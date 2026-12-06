@@ -124,18 +124,20 @@ struct PanSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Let go")
                 .kind(.segmented)
 
-            Button("Put it back") {
-                panX = 0
-                panY = 0
-                liveX = 0
-                liveY = 0
-            }
-            .horizontalAlignment(.center)
+            Button("Put it back", action: putItBack)
+                .horizontalAlignment(.center)
             // A SETPOINT, so the box TRAVELS home from wherever it was
             // left - the same two states, written the other way.
         }
         .spacing(12)
 
+    }
+
+    private func putItBack() {
+        panX = 0
+        panY = 0
+        liveX = 0
+        liveY = 0
     }
 
     /// The box under the finger.

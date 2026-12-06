@@ -26,10 +26,8 @@ struct IdentitySample: SampleContent, ExampleContent {
                     nextItem += 1
                 }
 
-                Button("Rotate") {
-                    items = Array(items.dropFirst()) + [items[0]]
-                }
-                .isEnabled(items.count > 1)
+                Button("Rotate") { items = Array(items.dropFirst()) + [items[0]] }
+                    .isEnabled(items.count > 1)
             }
             .spacing(10)
 
@@ -92,10 +90,8 @@ private struct IdentityRow: View {
                 .placeholder("type here")
                 .gridColumn(1)
 
-            Button("Remove") {
-                items = items.filter { $0 != item }
-            }
-            .gridColumn(2)
+            Button("Remove") { items = items.filter { $0 != item } }
+                .gridColumn(2)
         }
         .columns(.fixed(90), .fill, .automatic)
         .columnSpacing(10)

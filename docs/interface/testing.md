@@ -107,15 +107,17 @@ struct PanelPage: View {
                 .accessibilityIdentifier("panel")
             Text(said)
                 .accessibilityIdentifier("panel.said")
-            Button("Open", policy: .ignoreWhileRunning) {
-                guard let channel = $lift.motionChannel else { return }
-                let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
-                said = result == .reached(.animated) ? "open" : "stopped on the way"
-            }
-            .accessibilityIdentifier("panel.open")
+            Button("Open", policy: .ignoreWhileRunning, action: open)
+                .accessibilityIdentifier("panel.open")
             Button("Stop") { try $lift.motionChannel?.stop() }
                 .accessibilityIdentifier("panel.stop")
         }
+    }
+
+    private func open() async throws {
+        guard let channel = $lift.motionChannel else { return }
+        let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
+        said = result == .reached(.animated) ? "open" : "stopped on the way"
     }
 }
 

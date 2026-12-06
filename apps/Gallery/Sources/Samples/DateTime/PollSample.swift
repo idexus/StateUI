@@ -39,18 +39,8 @@ struct PollSample: SampleContent, ExampleContent {
                 .tint(Palette.accent)
                 .height(28)
 
-            Button(poll.isRunning || checking ? "Stop" : "Start") {
-                if poll.isRunning || checking {
-                    poll.stop()
-                    checking = false
-                    status = "Stopped"
-                    return
-                }
-
-                status = "Waiting"
-                poll.start()
-            }
-            .horizontalAlignment(.center)
+            Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
+                .horizontalAlignment(.center)
         }
         .spacing(12)
         .onCreated {
@@ -86,6 +76,18 @@ struct PollSample: SampleContent, ExampleContent {
             poll.stop()
             checking = false
         }
+    }
+
+    private func startOrStop() {
+        if poll.isRunning || checking {
+            poll.stop()
+            checking = false
+            status = "Stopped"
+            return
+        }
+
+        status = "Waiting"
+        poll.start()
     }
     // listing: end
 

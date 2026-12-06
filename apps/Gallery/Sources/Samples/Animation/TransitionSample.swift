@@ -61,11 +61,8 @@ struct TransitionSample: SampleContent, ExampleContent {
             .spacing(6)
 
             HStack {
-                Button("Add") {
-                    cards.insert(next, at: 0)
-                    next += 1
-                }
-                .accessibilityIdentifier("transition.add")
+                Button("Add", action: add)
+                    .accessibilityIdentifier("transition.add")
 
                 Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
                     .accessibilityIdentifier("transition.way")
@@ -73,10 +70,8 @@ struct TransitionSample: SampleContent, ExampleContent {
                 // A NOTE REMOVED is no more the stack's at once - the notes
                 // under it close over its place - and is drawn until it has
                 // gone where its transition says.
-                Button("Remove") {
-                    if !cards.isEmpty { removed.append(cards.removeFirst()) }
-                }
-                .accessibilityIdentifier("transition.remove")
+                Button("Remove", action: remove)
+                    .accessibilityIdentifier("transition.remove")
             }
             .spacing(8)
 
@@ -84,16 +79,11 @@ struct TransitionSample: SampleContent, ExampleContent {
                 // THE SAME NOTE PUT BACK while it is still leaving goes on
                 // from where it is drawn. A list's item is known by its id
                 // - its number here - as a named view is by its name.
-                Button("Put back") {
-                    if let number = removed.popLast() { cards.insert(number, at: 0) }
-                }
-                .accessibilityIdentifier("transition.putBack")
+                Button("Put back", action: putBack)
+                    .accessibilityIdentifier("transition.putBack")
 
-                Button("Clear") {
-                    cards.removeAll()
-                    removed.removeAll()
-                }
-                .accessibilityIdentifier("transition.clear")
+                Button("Clear", action: clear)
+                    .accessibilityIdentifier("transition.clear")
             }
             .spacing(8)
 
@@ -115,6 +105,24 @@ struct TransitionSample: SampleContent, ExampleContent {
             }
         }
         .spacing(12)
+    }
+
+    private func add() {
+        cards.insert(next, at: 0)
+        next += 1
+    }
+
+    private func remove() {
+        if !cards.isEmpty { removed.append(cards.removeFirst()) }
+    }
+
+    private func putBack() {
+        if let number = removed.popLast() { cards.insert(number, at: 0) }
+    }
+
+    private func clear() {
+        cards.removeAll()
+        removed.removeAll()
     }
     // listing: end
 

@@ -164,11 +164,9 @@ struct ConverterSample: SampleContent, ExampleContent {
                 Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
                     .accessibilityIdentifier("converters.going")
                     .fontSize(15)
-                Button("Change both") {
-                    // One handler, two writes: the result is worked out once, from both.
-                    (columns, cell) = columns == 2 ? (3, 100) : (2, 80)
-                }
-                .accessibilityIdentifier("converters.both")
+                // One handler, two writes: the result is worked out once, from both.
+                Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
+                    .accessibilityIdentifier("converters.both")
                 DebugInfoLabel()
             }
         }

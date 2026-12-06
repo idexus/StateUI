@@ -844,14 +844,16 @@ enum Listings {
                 .gridRow(0)
                 .clipsContent(true)
 
-                Button("Open all again") {
-                    apps = Self.all
-                    try put(2)
-                }
-                .horizontalAlignment(.center)
-                .gridRow(1)
+                Button("Open all again", action: openAllAgain)
+                    .horizontalAlignment(.center)
+                    .gridRow(1)
             }
             .rows(.fill, .automatic)
+        }
+
+        private func openAllAgain() throws {
+            apps = Self.all
+            try put(2)
         }
 
         /// The app `name` closed: the others close up; one before the card in front keeps
@@ -1483,13 +1485,9 @@ enum Listings {
                         .onFrameChanged { frame in
                             if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                         }
-                        Button("Send") {
-                            guard !draft.isEmpty else { return }
-                            messages.append(Message(text: draft, mine: true))
-                            draft = ""
-                        }
-                        .verticalAlignment(.end)
-                        .gridColumn(1)
+                        Button("Send", action: send)
+                            .verticalAlignment(.end)
+                            .gridColumn(1)
                     }
                     .columns(.fill, .automatic)
                 }
@@ -1498,6 +1496,12 @@ enum Listings {
             }
             // The bar at the top shows the same edge as the bottom view.
             .barScrollEdge(edge)
+        }
+
+        private func send() {
+            guard !draft.isEmpty else { return }
+            messages.append(Message(text: draft, mine: true))
+            draft = ""
         }
 
         /// A message in its bubble, at its side of the conversation.
@@ -1961,22 +1965,28 @@ enum Listings {
                     // THE WRITES RUN AT ONCE; what is awaited is what they
                     // started. Each press is a run of its own, so a press before
                     // the last has ended is heard beside it.
-                    Button(shown ? "Hide" : "Show", policy: .runConcurrently) {
-                        try await watch(try panel.presentationChange { shown.toggle() })
-                    }
+                    Button(shown ? "Hide" : "Show", policy: .runConcurrently, action: toggleShown)
 
-                    Button("Move", policy: .runConcurrently) {
-                        try await watch(try panel.presentationChange { far.toggle() })
-                    }
+                    Button("Move", policy: .runConcurrently, action: move)
 
-                    Button("Slide", policy: .runConcurrently) {
-                        try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
-                    }
+                    Button("Slide", policy: .runConcurrently, action: slide)
                 }
 
                 Text("the change · \(said)")
             }
             .motionLaw(.eased(.milliseconds(900)), for: $shift)
+        }
+
+        private func toggleShown() async throws {
+            try await watch(try panel.presentationChange { shown.toggle() })
+        }
+
+        private func move() async throws {
+            try await watch(try panel.presentationChange { far.toggle() })
+        }
+
+        private func slide() async throws {
+            try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
         }
 
         /// Says how `change` ended, once every movement it started has.
@@ -2252,20 +2262,24 @@ enum Listings {
             VStack {
                 TextField($words)
 
-                Button("Copy", policy: .ignoreWhileRunning) {
-                    try await application.clipboard.write(words)
-                    answer = "copied"
-                }
+                Button("Copy", policy: .ignoreWhileRunning, action: copy)
 
                 // What another application copied pastes here too; nil is an empty clipboard.
-                Button("Paste", policy: .ignoreWhileRunning) {
-                    guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
-                    words = pasted
-                    answer = "pasted"
-                }
+                Button("Paste", policy: .ignoreWhileRunning, action: paste)
 
                 Text(answer)
             }
+        }
+
+        private func copy() async throws {
+            try await application.clipboard.write(words)
+            answer = "copied"
+        }
+
+        private func paste() async throws {
+            guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
+            words = pasted
+            answer = "pasted"
         }
         """#,
         "ColorPickerSample": #"""
@@ -2360,26 +2374,14 @@ enum Listings {
                 // takes away - a card opened, the detail closed - takes with it
                 // every run it began, and a wait in it would never be answered.
                 HStack {
-                    Button("Open", policy: .runConcurrently) {
-                        guard opened == nil, let front = front else { return }
-                        try await change("Opened \(front.name)") { opened = front }
-                    }
+                    Button("Open", policy: .runConcurrently, action: openFront)
 
-                    Button("Back", policy: .runConcurrently) {
-                        guard let card = opened else { return }
-                        try await change("Back from \(card.name)") { opened = nil }
-                    }
+                    Button("Back", policy: .runConcurrently, action: back)
 
-                    Button("Close", policy: .runConcurrently) {
-                        guard opened == nil, let front = front else { return }
-                        try await change("Closed \(front.name)") { close(front) }
-                    }
+                    Button("Close", policy: .runConcurrently, action: closeFront)
 
                     // UNDO: the card last closed joins the board again where it stood.
-                    Button("Undo", policy: .runConcurrently) {
-                        guard let card = closed.last else { return }
-                        try await change("Brought back \(card.name)") { bringBack(card) }
-                    }
+                    Button("Undo", policy: .runConcurrently, action: undo)
                 }
                 .wraps(true)
                 .lineSpacing(0)
@@ -2395,10 +2397,7 @@ enum Listings {
                     HStack {
                         ForEach(closed, id: \.name) { card in
                             // The button leaves with its card: it waits for nothing.
-                            Button(card.name) {
-                                bringBack(card)
-                                said = "Brought back \(card.name)"
-                            }
+                            Button(card.name) { bringBackSaying(card) }
                         }
                     }
                 }
@@ -2512,6 +2511,31 @@ enum Listings {
             }
         }
 
+        private func openFront() async throws {
+            guard opened == nil, let front = front else { return }
+            try await change("Opened \(front.name)") { opened = front }
+        }
+
+        private func back() async throws {
+            guard let card = opened else { return }
+            try await change("Back from \(card.name)") { opened = nil }
+        }
+
+        private func closeFront() async throws {
+            guard opened == nil, let front = front else { return }
+            try await change("Closed \(front.name)") { close(front) }
+        }
+
+        private func undo() async throws {
+            guard let card = closed.last else { return }
+            try await change("Brought back \(card.name)") { bringBack(card) }
+        }
+
+        private func bringBackSaying(_ card: Card) {
+            bringBack(card)
+            said = "Brought back \(card.name)"
+        }
+
         /// Makes `update` a change of the board and says how what it started ended.
         private func change(_ words: String, _ update: () -> Void) async throws {
             let change = try board.presentationChange(update)
@@ -2616,19 +2640,12 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Write past the end of a list") {
-                    // A binding to the third element of a list of two: the write is dropped.
-                    let third = $pair[2]
-                    third.wrappedValue = 3
-                }
-                .horizontalAlignment(.center)
+                Button("Write past the end of a list", action: writePastTheEnd)
+                    .horizontalAlignment(.center)
 
                 // The second press supersedes the first, whose write is refused.
-                Button("Press twice, quickly", policy: .cancelPrevious) {
-                    try? await Task.sleep(for: .seconds(1))
-                    presses += 1
-                }
-                .horizontalAlignment(.center)
+                Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
+                    .horizontalAlignment(.center)
 
                 Text("\(presses) press(es) landed")
                     .horizontalAlignment(.center)
@@ -2643,6 +2660,17 @@ enum Listings {
                 Complaints.route { words in heard.post { $0 + [words] } }
             }
             .onDestroying { Complaints.route(to: nil) }
+        }
+
+        private func writePastTheEnd() {
+            // A binding to the third element of a list of two: the write is dropped.
+            let third = $pair[2]
+            third.wrappedValue = 3
+        }
+
+        private func pressLate() async throws {
+            try? await Task.sleep(for: .seconds(1))
+            presses += 1
         }
         """#,
         "ConcurrentAnimationSample": #"""
@@ -2813,34 +2841,36 @@ enum Listings {
                         ? "Press to count 200 × 100 on 200 concurrent tasks"
                         : "\(total) of \(expected) landed - none lost"))
 
-                Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning) {
-                    running = true
-                    total = 0
-                    expected = 200 * 100
-
-                    // The BINDING: a task cannot write the state, which is the
-                    // UI thread's, so it posts to it. Each task counts on its
-                    // own and posts once; `post { $0 + counted }` runs every
-                    // change over the one before, so all 200 land. Their jobs
-                    // are queued before the group ends, so the line after it
-                    // finds the total whole.
-                    let counter = $total
-
-                    await withTaskGroup(of: Void.self) { group in
-                        for _ in 0 ..< 200 {
-                            group.addTask {
-                                var counted = 0
-                                for _ in 0 ..< 100 { counted += 1 }
-                                counter.post { [counted] in $0 + counted }
-                            }
-                        }
-                    }
-
-                    running = false
-                }
-                .isEnabled(!running)
-                .horizontalAlignment(.center)
+                Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
+                    .isEnabled(!running)
+                    .horizontalAlignment(.center)
             }
+        }
+
+        private func count() async throws {
+            running = true
+            total = 0
+            expected = 200 * 100
+
+            // The BINDING: a task cannot write the state, which is the
+            // UI thread's, so it posts to it. Each task counts on its
+            // own and posts once; `post { $0 + counted }` runs every
+            // change over the one before, so all 200 land. Their jobs
+            // are queued before the group ends, so the line after it
+            // finds the total whole.
+            let counter = $total
+
+            await withTaskGroup(of: Void.self) { group in
+                for _ in 0 ..< 200 {
+                    group.addTask {
+                        var counted = 0
+                        for _ in 0 ..< 100 { counted += 1 }
+                        counter.post { [counted] in $0 + counted }
+                    }
+                }
+            }
+
+            running = false
         }
 
         // In a handler, just write it: it runs on MainActor, the UI thread.
@@ -3161,10 +3191,8 @@ enum Listings {
                         .horizontalAlignment(.start)
                     // The same result with no motion: the destination, at once.
                     Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
-                    Button("Change both") {
-                        // One handler, two writes: the result is worked out once, from both.
-                        (columns, cell) = columns == 2 ? (3, 100) : (2, 80)
-                    }
+                    // One handler, two writes: the result is worked out once, from both.
+                    Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
                     DebugInfoLabel()
                 }
             }
@@ -4042,10 +4070,8 @@ enum Listings {
                 }
 
                 // The system opens it in the application it gives its kind.
-                Button("Launch the saved file", policy: .ignoreWhileRunning) {
-                    if let saved { try await saved.launch() }
-                }
-                .isEnabled(saved != nil)
+                Button("Launch the saved file", policy: .ignoreWhileRunning) { if let saved { try await saved.launch() } }
+                    .isEnabled(saved != nil)
 
                 Button("Launch swift.org", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
 
@@ -4156,15 +4182,17 @@ enum Listings {
                 }
 
                 // The model calls through the handle it keeps; the view only pins it.
-                Button("Begin editing", policy: .ignoreWhileRunning) {
-                    do {
-                        says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
-                    } catch {
-                        says = "\(error)"
-                    }
-                }
+                Button("Begin editing", policy: .ignoreWhileRunning, action: beginEditing)
 
                 Text(says)
+            }
+        }
+
+        private func beginEditing() async throws {
+            do {
+                says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+            } catch {
+                says = "\(error)"
             }
         }
 
@@ -4329,13 +4357,15 @@ enum Listings {
 
                 // ONE READING, where the two above follow: pressed while the
                 // card moves, it says where the movement has got it to.
-                Button("Ask once", policy: .ignoreWhileRunning) {
-                    let sample = try await card.presentationSample()
-                    asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
-                }
+                Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
 
                 Text(asked)
             }
+        }
+
+        private func askOnce() async throws {
+            let sample = try await card.presentationSample()
+            asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
         }
 
         /// A rectangle in whole points: its corner, then its size.
@@ -5353,13 +5383,11 @@ enum Listings {
 
                 Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
 
-                Button("Animate the width") {
-                    // A plain write: the host carries the panel's width and the
-                    // slider's thumb off the same state, together, and the frame
-                    // reports say where the panel actually got to.
-                    width = width < 240 ? 340 : 140
-                }
-                .horizontalAlignment(.center)
+                // A plain write: the host carries the panel's width and the
+                // slider's thumb off the same state, together, and the frame
+                // reports say where the panel actually got to.
+                Button("Animate the width") { width = width < 240 ? 340 : 140 }
+                    .horizontalAlignment(.center)
             }
             // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
             // panel and not by the slider, which only show it.
@@ -5517,27 +5545,29 @@ enum Listings {
                 // What came back is read here, so an answer builds this closure.
                 DebugInfoLabel()
 
-                Button("Weather in Kraków", policy: .cancelPrevious) {
-                    said = "Asking…"
-                    do {
-                        let response = try await application.send(HTTPRequest(
-                            "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                                + "&current=temperature_2m,wind_speed_10m"))
-                        // Any status is an answer: only no answer at all throws.
-                        guard response.status == 200 else {
-                            said = "The server answered \(response.status)"
-                            return
-                        }
-                        let temperature = Self.number("temperature_2m", in: response.text)
-                        let wind = Self.number("wind_speed_10m", in: response.text)
-                        said = "\(temperature) °C, wind \(wind) km/h"
-                    } catch StateUIError.notPerformed(_, let reason) {
-                        said = "No answer: \(reason)"
-                    }
-                }
-                .horizontalAlignment(.center)
+                Button("Weather in Kraków", policy: .cancelPrevious, action: askTheWeather)
+                    .horizontalAlignment(.center)
 
                 Text(said)
+            }
+        }
+
+        private func askTheWeather() async throws {
+            said = "Asking…"
+            do {
+                let response = try await application.send(HTTPRequest(
+                    "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
+                        + "&current=temperature_2m,wind_speed_10m"))
+                // Any status is an answer: only no answer at all throws.
+                guard response.status == 200 else {
+                    said = "The server answered \(response.status)"
+                    return
+                }
+                let temperature = Self.number("temperature_2m", in: response.text)
+                let wind = Self.number("wind_speed_10m", in: response.text)
+                said = "\(temperature) °C, wind \(wind) km/h"
+            } catch StateUIError.notPerformed(_, let reason) {
+                said = "No answer: \(reason)"
             }
         }
 
@@ -6309,10 +6339,8 @@ enum Listings {
                         nextItem += 1
                     }
 
-                    Button("Rotate") {
-                        items = Array(items.dropFirst()) + [items[0]]
-                    }
-                    .isEnabled(items.count > 1)
+                    Button("Rotate") { items = Array(items.dropFirst()) + [items[0]] }
+                        .isEnabled(items.count > 1)
                 }
 
                 // Each row is identified by its ITEM - ForEach's rule, and the
@@ -6349,10 +6377,8 @@ enum Listings {
                         .placeholder("type here")
                         .gridColumn(1)
 
-                    Button("Remove") {
-                        items = items.filter { $0 != item }
-                    }
-                    .gridColumn(2)
+                    Button("Remove") { items = items.filter { $0 != item } }
+                        .gridColumn(2)
                 }
                 .columns(.fixed(90), .fill, .automatic)
             }
@@ -7660,14 +7686,9 @@ enum Listings {
                 SwitchRow("Springy rows", $springy)
 
                 HStack {
-                    Button("Add") {
-                        rows.insert(next, at: 0)
-                        next += 1
-                    }
+                    Button("Add", action: add)
 
-                    Button("Remove") {
-                        if !rows.isEmpty { rows.removeLast() }
-                    }
+                    Button("Remove") { if !rows.isEmpty { rows.removeLast() } }
 
                     Button("Shuffle") { rows.shuffle() }
                 }
@@ -7691,6 +7712,11 @@ enum Listings {
 
                 Button("Widen the other end") { wide.toggle() }
             }
+        }
+
+        private func add() {
+            rows.insert(next, at: 0)
+            next += 1
         }
 
         private func cell(
@@ -7717,12 +7743,8 @@ enum Listings {
         var body: some View {
             Grid {
                 HStack {
-                    Button("Start over") {
-                        first = 0
-                        count = 30
-                        asked = 0
-                    }
-                    .isEnabled(first > 0 || count > 30)
+                    Button("Start over", action: startOver)
+                        .isEnabled(first > 0 || count > 30)
 
                     Button("Other items") { first += 1000 }
 
@@ -7752,6 +7774,12 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
+        }
+
+        private func startOver() {
+            first = 0
+            count = 30
+            asked = 0
         }
         """#,
         "LocalizationSample": #"""
@@ -9395,17 +9423,19 @@ enum Listings {
                 // the state this page is reading.
                 Text(here)
 
-                Button("Go home, and count the visit") {
-                    nav.home()
-                    arrivals += 1
-                }
-                .horizontalAlignment(.center)
+                Button("Go home, and count the visit", action: goHome)
+                    .horizontalAlignment(.center)
 
                 Text("Arrived home \(arrivals) time(s)")
 
                 Button("Empty the stack") { nav.path = [] }
                     .horizontalAlignment(.center)
             }
+        }
+
+        private func goHome() {
+            nav.home()
+            arrivals += 1
         }
 
         /// Where the user is, in words - the section and how deep above it.
@@ -9733,15 +9763,17 @@ enum Listings {
                 }
 
                 // On one field the call is performed; on none or on both it throws before anything is sent.
-                Button("Focus", policy: .ignoreWhileRunning) {
-                    do {
-                        says = try await editor.focus() ? "Focused." : "Declined."
-                    } catch {
-                        says = "\(error)"
-                    }
-                }
+                Button("Focus", policy: .ignoreWhileRunning, action: focus)
 
                 Text(says)
+            }
+        }
+
+        private func focus() async throws {
+            do {
+                says = try await editor.focus() ? "Focused." : "Declined."
+            } catch {
+                says = "\(error)"
             }
         }
         """#,
@@ -10081,17 +10113,19 @@ enum Listings {
                 Picker(Self.lettings, selection: $letting) { $0 }
                     .kind(.segmented)
 
-                Button("Put it back") {
-                    panX = 0
-                    panY = 0
-                    liveX = 0
-                    liveY = 0
-                }
-                .horizontalAlignment(.center)
+                Button("Put it back", action: putItBack)
+                    .horizontalAlignment(.center)
                 // A SETPOINT, so the box TRAVELS home from wherever it was
                 // left - the same two states, written the other way.
             }
 
+        }
+
+        private func putItBack() {
+            panX = 0
+            panY = 0
+            liveX = 0
+            liveY = 0
         }
 
         /// The box under the finger.
@@ -10324,13 +10358,15 @@ enum Listings {
                 // that has been interrupted, and the number says so at a glance.
                 Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
 
-                Button("Back as it was") {
-                    pinch = 1
-                    turn = 0
-                    reports = 0
-                }
-                .horizontalAlignment(.center)
+                Button("Back as it was", action: backAsItWas)
+                    .horizontalAlignment(.center)
             }
+        }
+
+        private func backAsItWas() {
+            pinch = 1
+            turn = 0
+            reports = 0
         }
         """#,
         "PlatformSupportSample": #"""
@@ -10431,18 +10467,8 @@ enum Listings {
                 Spinner(checking)
                     .height(28)
 
-                Button(poll.isRunning || checking ? "Stop" : "Start") {
-                    if poll.isRunning || checking {
-                        poll.stop()
-                        checking = false
-                        status = "Stopped"
-                        return
-                    }
-
-                    status = "Waiting"
-                    poll.start()
-                }
-                .horizontalAlignment(.center)
+                Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
+                    .horizontalAlignment(.center)
             }
             .onCreated {
                 // Set here rather than in the initializer: the closure reaches this
@@ -10477,6 +10503,18 @@ enum Listings {
                 poll.stop()
                 checking = false
             }
+        }
+
+        private func startOrStop() {
+            if poll.isRunning || checking {
+                poll.stop()
+                checking = false
+                status = "Stopped"
+                return
+            }
+
+            status = "Waiting"
+            poll.start()
         }
         """#,
         "PositionDotsSample": #"""
@@ -11455,19 +11493,11 @@ enum Listings {
                 Text("Press Save, and watch Delete dim while it saves.")
 
                 HStack {
-                    Button("Save", gate: document) {
-                        said = "Saving…"
-                        try await Task.sleep(for: .milliseconds(1500))
-                        said = "Saved."
-                    }
-                    .isEnabled(!document.isBusy)
+                    Button("Save", gate: document, action: save)
+                        .isEnabled(!document.isBusy)
 
-                    Button("Delete", gate: document) {
-                        said = "Deleting…"
-                        try await Task.sleep(for: .milliseconds(1500))
-                        said = "Deleted."
-                    }
-                    .isEnabled(!document.isBusy)
+                    Button("Delete", gate: document, action: delete)
+                        .isEnabled(!document.isBusy)
                 }
 
                 HStack {
@@ -11477,6 +11507,18 @@ enum Listings {
                     Text(said)
                 }
             }
+        }
+
+        private func save() async throws {
+            said = "Saving…"
+            try await Task.sleep(for: .milliseconds(1500))
+            said = "Saved."
+        }
+
+        private func delete() async throws {
+            said = "Deleting…"
+            try await Task.sleep(for: .milliseconds(1500))
+            said = "Deleted."
         }
         """#,
         "ScenesSample": #"""
@@ -11819,11 +11861,7 @@ enum Listings {
                 // Said out loud, now, whatever the user was on. An ACT, because
                 // it is something that happens at a moment rather than a value a
                 // view can hold.
-                Button("Announce the count", policy: .ignoreWhileRunning) {
-                    let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                    try await application.announce(words)
-                    said = words
-                }
+                Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
                 .horizontalAlignment(.center)
 
                 // Shown as well as said: with no screen reader running there is
@@ -11874,6 +11912,12 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
             }
+        }
+
+        private func announceCount() async throws {
+            let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+            try await application.announce(words)
+            said = words
         }
 
         /// The described button, built as a VALUE so that turning the switch off
@@ -12133,16 +12177,18 @@ enum Listings {
                 TextField($address)
 
                 // False is a cancel; a platform with no share sheet throws why.
-                Button("Share", policy: .ignoreWhileRunning) {
-                    do {
-                        let shared = try await window.share(text: words, address: address)
-                        answer = shared ? "shared" : "cancelled"
-                    } catch {
-                        answer = "\(error)"
-                    }
-                }
+                Button("Share", policy: .ignoreWhileRunning, action: share)
 
                 Text(answer)
+            }
+        }
+
+        private func share() async throws {
+            do {
+                let shared = try await window.share(text: words, address: address)
+                answer = shared ? "shared" : "cancelled"
+            } catch {
+                answer = "\(error)"
             }
         }
         """#,
@@ -12229,12 +12275,14 @@ enum Listings {
                         .control(editor)
 
                     // The handle is the row's own, so the keyboard goes to this row's field.
-                    Button("Edit \(row)", policy: .ignoreWhileRunning) {
-                        says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
-                    }
-                    .gridColumn(1)
+                    Button("Edit \(row)", policy: .ignoreWhileRunning, action: edit)
+                        .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
+            }
+
+            private func edit() async throws {
+                says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
             }
         }
         """#,
@@ -14561,12 +14609,7 @@ enum Listings {
                         // Its click its own, its menu apart: from an arrow of its
                         // own, or held - its context menu.
                         let save = Button("Save") { saved += 1 }.id("save")
-                        let saveCopy = Button("Save a copy") {
-                            saved += 1
-                            added += 1
-                            recent.append("copy\(added).txt")
-                        }
-                        .id("saveCopy")
+                        let saveCopy = Button("Save a copy", action: saveACopy).id("saveCopy")
                         if saveMenuOnLongPress {
                             save.contextMenu { saveCopy }
                         } else {
@@ -14574,11 +14617,8 @@ enum Listings {
                         }
 
                         // A picture alone, unless it asks for its words beside it.
-                        Button("Add") {
-                            added += 1
-                            recent.append("file\(added).txt")
-                        }
-                        .id("add")
+                        Button("Add", action: add)
+                            .id("add")
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .shows(addWords ? .textAndIcon : .automatic)
                     }
@@ -14602,12 +14642,9 @@ enum Listings {
                     // Behind More, each group a section of its menu: these two
                     // together, Clear apart.
                     ToolbarGroup {
-                        Button("Duplicate") {
-                            added += 1
-                            recent.append("copy\(added).txt")
-                        }
-                        .id("duplicate")
-                        .isEnabled(!recent.isEmpty)
+                        Button("Duplicate", action: duplicate)
+                            .id("duplicate")
+                            .isEnabled(!recent.isEmpty)
 
                         Button("Forget last") { recent.removeLast() }
                             .id("forgetLast")
@@ -14646,17 +14683,11 @@ enum Listings {
 
                         // In the bar's overflow, its menu a submenu there.
                         Menu("Export") {
-                            Button("As text") {
-                                added += 1
-                                recent.append("export\(added).txt")
-                            }
-                            .id("foot.export.text")
+                            Button("As text") { export(as: "txt") }
+                                .id("foot.export.text")
 
-                            Button("As PDF") {
-                                added += 1
-                                recent.append("export\(added).pdf")
-                            }
-                            .id("foot.export.pdf")
+                            Button("As PDF") { export(as: "pdf") }
+                                .id("foot.export.pdf")
                         }
                         .id("foot.export")
                         .placement(at: .overflow)
@@ -14730,6 +14761,27 @@ enum Listings {
                             .id("foot.save.pdf")
                     }
                 }
+        }
+
+        private func saveACopy() {
+            saved += 1
+            added += 1
+            recent.append("copy\(added).txt")
+        }
+
+        private func add() {
+            added += 1
+            recent.append("file\(added).txt")
+        }
+
+        private func duplicate() {
+            added += 1
+            recent.append("copy\(added).txt")
+        }
+
+        private func export(as kind: String) {
+            added += 1
+            recent.append("export\(added).\(kind)")
         }
 
         /// A switch and what it says, told apart for scripts by `id`.
@@ -15050,33 +15102,23 @@ enum Listings {
                 }
 
                 HStack {
-                    Button("Add") {
-                        cards.insert(next, at: 0)
-                        next += 1
-                    }
+                    Button("Add", action: add)
 
                     Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
 
                     // A NOTE REMOVED is no more the stack's at once - the notes
                     // under it close over its place - and is drawn until it has
                     // gone where its transition says.
-                    Button("Remove") {
-                        if !cards.isEmpty { removed.append(cards.removeFirst()) }
-                    }
+                    Button("Remove", action: remove)
                 }
 
                 HStack {
                     // THE SAME NOTE PUT BACK while it is still leaving goes on
                     // from where it is drawn. A list's item is known by its id
                     // - its number here - as a named view is by its name.
-                    Button("Put back") {
-                        if let number = removed.popLast() { cards.insert(number, at: 0) }
-                    }
+                    Button("Put back", action: putBack)
 
-                    Button("Clear") {
-                        cards.removeAll()
-                        removed.removeAll()
-                    }
+                    Button("Clear", action: clear)
                 }
 
                 SwitchRow("Details", $detailed)
@@ -15094,6 +15136,24 @@ enum Listings {
                         .motionLaw(.eased(.milliseconds(900), curve: .sineInOut))
                 }
             }
+        }
+
+        private func add() {
+            cards.insert(next, at: 0)
+            next += 1
+        }
+
+        private func remove() {
+            if !cards.isEmpty { removed.append(cards.removeFirst()) }
+        }
+
+        private func putBack() {
+            if let number = removed.popLast() { cards.insert(number, at: 0) }
+        }
+
+        private func clear() {
+            cards.removeAll()
+            removed.removeAll()
         }
         """#,
         "TwoFingersSample": #"""
@@ -15265,11 +15325,9 @@ enum Listings {
                 Text(status)
                     .gridRow(2)
 
-                Button("Title?", policy: .ignoreWhileRunning) {
-                    answer = try await browser.evaluateJavaScript("document.title")
-                }
-                .horizontalAlignment(.center)
-                .gridRow(3)
+                Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
+                    .horizontalAlignment(.center)
+                    .gridRow(3)
 
                 Text(answer)
                     .gridRow(4)

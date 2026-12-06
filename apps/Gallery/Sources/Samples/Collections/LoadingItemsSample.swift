@@ -11,12 +11,8 @@ private struct LoadingList: ExampleContent {
     var body: some View {
         Grid {
             HStack {
-                Button("Start over") {
-                    first = 0
-                    count = 30
-                    asked = 0
-                }
-                .isEnabled(first > 0 || count > 30)
+                Button("Start over", action: startOver)
+                    .isEnabled(first > 0 || count > 30)
 
                 Button("Other items") { first += 1000 }
 
@@ -52,6 +48,12 @@ private struct LoadingList: ExampleContent {
         }
         .rows(.automatic, .fill)
         .rowSpacing(10)
+    }
+
+    private func startOver() {
+        first = 0
+        count = 30
+        asked = 0
     }
     // listing: end
 

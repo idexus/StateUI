@@ -81,11 +81,9 @@ private struct WebBrowserPart: ExampleContent {
                 .textColor(Palette.accent)
                 .gridRow(2)
 
-            Button("Title?", policy: .ignoreWhileRunning) {
-                answer = try await browser.evaluateJavaScript("document.title")
-            }
-            .horizontalAlignment(.center)
-            .gridRow(3)
+            Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
+                .horizontalAlignment(.center)
+                .gridRow(3)
 
             Text(answer)
                 .fontSize(12)

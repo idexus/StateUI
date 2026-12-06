@@ -117,13 +117,11 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .fontSize(13)
                 .horizontalTextAlignment(.center)
 
-            Button("Animate the width") {
-                // A plain write: the host carries the panel's width and the
-                // slider's thumb off the same state, together, and the frame
-                // reports say where the panel actually got to.
-                width = width < 240 ? 340 : 140
-            }
-            .horizontalAlignment(.center)
+            // A plain write: the host carries the panel's width and the
+            // slider's thumb off the same state, together, and the frame
+            // reports say where the panel actually got to.
+            Button("Animate the width") { width = width < 240 ? 340 : 140 }
+                .horizontalAlignment(.center)
         }
         .spacing(12)
         // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
@@ -234,11 +232,8 @@ struct FrameStages: ExampleContent {
 
             // ONE READING, where the two above follow: pressed while the
             // card moves, it says where the movement has got it to.
-            Button("Ask once", policy: .ignoreWhileRunning) {
-                let sample = try await card.presentationSample()
-                asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
-            }
-            .accessibilityIdentifier("stages.ask")
+            Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
+                .accessibilityIdentifier("stages.ask")
 
             Text(asked)
                 .accessibilityIdentifier("stages.asked")
@@ -246,6 +241,11 @@ struct FrameStages: ExampleContent {
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func askOnce() async throws {
+        let sample = try await card.presentationSample()
+        asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
     }
 
     /// A rectangle in whole points: its corner, then its size.

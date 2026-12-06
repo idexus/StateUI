@@ -173,6 +173,65 @@ final class DocumentationTests: XCTestCase {
             + "write `public` on each member instead")
     }
 
+    /// A BUTTON'S LONG ACTION IS A NAMED FUNCTION: in an example, a button's action that runs past its initializer's
+    /// line and is followed by modifiers is a function of its own passed as `action:` - the modifiers then read as
+    /// the button's, never as the action's tail. Read where the reader meets code: the handbook's examples, the
+    /// examples in `///`, and the Gallery's listings.
+    /// Design: docs/design/views/builders.md#a-buttons-action
+    func testAButtonsLongActionFollowedByModifiersIsANamedFunction() throws {
+        var blocks: [(place: String, lines: [String])] = []
+        let docs = SourceTree.repository.appendingPathComponent("docs")
+        var handbook = try SourceTree.files(under: docs, entering: { _ in true })
+            .filter { $0.hasSuffix(".md") }.map { docs.appendingPathComponent($0) }
+        handbook.append(SourceTree.repository.appendingPathComponent("README.md"))
+        for file in handbook {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            for block in text.components(separatedBy: "```swift").dropFirst() {
+                let code = block.components(separatedBy: "```").first ?? ""
+                blocks.append((file.lastPathComponent, code.components(separatedBy: "\n")))
+            }
+        }
+        for source in try SourceTree.allSources() {
+            var inside = false, lines: [String] = []
+            for line in source.text.components(separatedBy: "\n") {
+                let trimmed = line.trimmed
+                guard trimmed.hasPrefix("///") else { continue }
+                let said = String(trimmed.dropFirst(3))
+                if said.trimmed.hasPrefix("```") {
+                    if inside { blocks.append((source.path, lines)) }
+                    inside.toggle()
+                    lines = []
+                } else if inside {
+                    lines.append(said)
+                }
+            }
+        }
+        let listings = SourceTree.repository.appendingPathComponent("apps/Gallery/Sources/Gallery/Listings.swift")
+        blocks.append(("Listings.swift", try String(contentsOf: listings, encoding: .utf8).components(separatedBy: "\n")))
+
+        var long: [String] = []
+        for (place, lines) in blocks {
+            for (index, line) in lines.enumerated() where line.firstMatch(of: /\bButton\(.*\)\s*\{\s*$/) != nil
+                && !line.contains("action:") {
+                // The action's closing brace, then what follows it: on its line, else on the next.
+                var depth = 0, end = index
+                for (offset, each) in lines[index...].enumerated() {
+                    depth += each.filter { $0 == "{" }.count - each.filter { $0 == "}" }.count
+                    if depth <= 0 { end = index + offset; break }
+                }
+                guard end > index else { continue }
+                let after = String(lines[end].trimmed.drop { $0 == "}" || $0 == ")" })
+                let next = lines.dropFirst(end + 1).first { !$0.trimmed.isEmpty }?.trimmed ?? ""
+                if after.hasPrefix(".") || (after.isEmpty && next.hasPrefix(".")) {
+                    long.append("\(place): \(line.trimmed)")
+                }
+            }
+        }
+
+        XCTAssertGreaterThan(blocks.count, 100, "the scan read the examples")
+        XCTAssertEqual(long, [], "a long action followed by modifiers is a named function passed as `action:`")
+    }
+
     /// A handbook example imports Apple's Foundation only for a type of it: the C library's maths is
     /// `import StateUIFoundation`, and Foundation on Windows ships its ICU beside the application for one `sin`.
     func testAnExampleImportsFoundationOnlyForItsTypes() throws {

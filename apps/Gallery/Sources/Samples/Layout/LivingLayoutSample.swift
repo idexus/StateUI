@@ -70,16 +70,11 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("living.springy")
 
             HStack {
-                Button("Add") {
-                    rows.insert(next, at: 0)
-                    next += 1
-                }
-                .accessibilityIdentifier("living.add")
+                Button("Add", action: add)
+                    .accessibilityIdentifier("living.add")
 
-                Button("Remove") {
-                    if !rows.isEmpty { rows.removeLast() }
-                }
-                .accessibilityIdentifier("living.remove")
+                Button("Remove") { if !rows.isEmpty { rows.removeLast() } }
+                    .accessibilityIdentifier("living.remove")
 
                 Button("Shuffle") { rows.shuffle() }
                     .accessibilityIdentifier("living.shuffle")
@@ -109,6 +104,11 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             Button("Widen the other end") { wide.toggle() }
         }
         .spacing(10)
+    }
+
+    private func add() {
+        rows.insert(next, at: 0)
+        next += 1
     }
 
     private func cell(

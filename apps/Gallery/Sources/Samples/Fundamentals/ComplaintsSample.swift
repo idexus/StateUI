@@ -20,19 +20,12 @@ struct ComplaintsSample: SampleContent, ExampleContent {
     // listing: ComplaintsSample
     var body: some View {
         VStack {
-            Button("Write past the end of a list") {
-                // A binding to the third element of a list of two: the write is dropped.
-                let third = $pair[2]
-                third.wrappedValue = 3
-            }
-            .horizontalAlignment(.center)
+            Button("Write past the end of a list", action: writePastTheEnd)
+                .horizontalAlignment(.center)
 
             // The second press supersedes the first, whose write is refused.
-            Button("Press twice, quickly", policy: .cancelPrevious) {
-                try? await Task.sleep(for: .seconds(1))
-                presses += 1
-            }
-            .horizontalAlignment(.center)
+            Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
+                .horizontalAlignment(.center)
 
             Text("\(presses) press(es) landed")
                 .horizontalAlignment(.center)
@@ -49,6 +42,17 @@ struct ComplaintsSample: SampleContent, ExampleContent {
             Complaints.route { words in heard.post { $0 + [words] } }
         }
         .onDestroying { Complaints.route(to: nil) }
+    }
+
+    private func writePastTheEnd() {
+        // A binding to the third element of a list of two: the write is dropped.
+        let third = $pair[2]
+        third.wrappedValue = 3
+    }
+
+    private func pressLate() async throws {
+        try? await Task.sleep(for: .seconds(1))
+        presses += 1
     }
     // listing: end
 

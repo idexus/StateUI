@@ -33,11 +33,8 @@ struct NavigationSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
 
-            Button("Go home, and count the visit") {
-                nav.home()
-                arrivals += 1
-            }
-            .horizontalAlignment(.center)
+            Button("Go home, and count the visit", action: goHome)
+                .horizontalAlignment(.center)
 
             Text("Arrived home \(arrivals) time(s)")
                 .fontSize(13)
@@ -47,6 +44,11 @@ struct NavigationSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func goHome() {
+        nav.home()
+        arrivals += 1
     }
     // listing: end
 

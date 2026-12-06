@@ -185,20 +185,14 @@ struct ChangeAwaited: ExampleContent {
                 // THE WRITES RUN AT ONCE; what is awaited is what they
                 // started. Each press is a run of its own, so a press before
                 // the last has ended is heard beside it.
-                Button(shown ? "Hide" : "Show", policy: .runConcurrently) {
-                    try await watch(try panel.presentationChange { shown.toggle() })
-                }
-                .accessibilityIdentifier("change.toggle")
+                Button(shown ? "Hide" : "Show", policy: .runConcurrently, action: toggleShown)
+                    .accessibilityIdentifier("change.toggle")
 
-                Button("Move", policy: .runConcurrently) {
-                    try await watch(try panel.presentationChange { far.toggle() })
-                }
-                .accessibilityIdentifier("change.move")
+                Button("Move", policy: .runConcurrently, action: move)
+                    .accessibilityIdentifier("change.move")
 
-                Button("Slide", policy: .runConcurrently) {
-                    try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
-                }
-                .accessibilityIdentifier("change.slide")
+                Button("Slide", policy: .runConcurrently, action: slide)
+                    .accessibilityIdentifier("change.slide")
             }
             .spacing(8)
 
@@ -209,6 +203,18 @@ struct ChangeAwaited: ExampleContent {
         }
         .spacing(12)
         .motionLaw(.eased(.milliseconds(900)), for: $shift)
+    }
+
+    private func toggleShown() async throws {
+        try await watch(try panel.presentationChange { shown.toggle() })
+    }
+
+    private func move() async throws {
+        try await watch(try panel.presentationChange { far.toggle() })
+    }
+
+    private func slide() async throws {
+        try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
     }
 
     /// Says how `change` ended, once every movement it started has.

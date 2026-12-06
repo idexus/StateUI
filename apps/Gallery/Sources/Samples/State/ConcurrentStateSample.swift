@@ -45,35 +45,37 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
                 .textColor(total == expected && expected != 0 ? Palette.accent : Palette.subtle)
                 .horizontalTextAlignment(.center)
 
-            Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning) {
-                running = true
-                total = 0
-                expected = 200 * 100
-
-                // The BINDING: a task cannot write the state, which is the
-                // UI thread's, so it posts to it. Each task counts on its
-                // own and posts once; `post { $0 + counted }` runs every
-                // change over the one before, so all 200 land. Their jobs
-                // are queued before the group ends, so the line after it
-                // finds the total whole.
-                let counter = $total
-
-                await withTaskGroup(of: Void.self) { group in
-                    for _ in 0 ..< 200 {
-                        group.addTask {
-                            var counted = 0
-                            for _ in 0 ..< 100 { counted += 1 }
-                            counter.post { [counted] in $0 + counted }
-                        }
-                    }
-                }
-
-                running = false
-            }
-            .isEnabled(!running)
-            .horizontalAlignment(.center)
+            Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
+                .isEnabled(!running)
+                .horizontalAlignment(.center)
         }
         .spacing(16)
+    }
+
+    private func count() async throws {
+        running = true
+        total = 0
+        expected = 200 * 100
+
+        // The BINDING: a task cannot write the state, which is the
+        // UI thread's, so it posts to it. Each task counts on its
+        // own and posts once; `post { $0 + counted }` runs every
+        // change over the one before, so all 200 land. Their jobs
+        // are queued before the group ends, so the line after it
+        // finds the total whole.
+        let counter = $total
+
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0 ..< 200 {
+                group.addTask {
+                    var counted = 0
+                    for _ in 0 ..< 100 { counted += 1 }
+                    counter.post { [counted] in $0 + counted }
+                }
+            }
+        }
+
+        running = false
     }
 
     // In a handler, just write it: it runs on MainActor, the UI thread.

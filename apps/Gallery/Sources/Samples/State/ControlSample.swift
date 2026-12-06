@@ -76,14 +76,16 @@ private struct SharedTextRow: View {
                 .control(editor)
 
             // The handle is the row's own, so the keyboard goes to this row's field.
-            Button("Edit \(row)", policy: .ignoreWhileRunning) {
-                says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
-            }
-            .accessibilityIdentifier("control.edit.\(row)")
-            .gridColumn(1)
+            Button("Edit \(row)", policy: .ignoreWhileRunning, action: edit)
+                .accessibilityIdentifier("control.edit.\(row)")
+                .gridColumn(1)
         }
         .columns(.fill, .automatic)
         .columnSpacing(10)
+    }
+
+    private func edit() async throws {
+        says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
     }
 }
 // listing: end
@@ -224,14 +226,8 @@ private struct OneHandleTwoFields: ExampleContent {
             }
 
             // On one field the call is performed; on none or on both it throws before anything is sent.
-            Button("Focus", policy: .ignoreWhileRunning) {
-                do {
-                    says = try await editor.focus() ? "Focused." : "Declined."
-                } catch {
-                    says = "\(error)"
-                }
-            }
-            .accessibilityIdentifier("control.focus")
+            Button("Focus", policy: .ignoreWhileRunning, action: focus)
+                .accessibilityIdentifier("control.focus")
 
             Text(says)
                 .accessibilityIdentifier("control.fields.says")
@@ -240,6 +236,14 @@ private struct OneHandleTwoFields: ExampleContent {
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func focus() async throws {
+        do {
+            says = try await editor.focus() ? "Focused." : "Declined."
+        } catch {
+            says = "\(error)"
+        }
     }
     // listing: end
 
@@ -272,14 +276,8 @@ private struct FormKeepingItsHandle: ExampleContent {
             }
 
             // The model calls through the handle it keeps; the view only pins it.
-            Button("Begin editing", policy: .ignoreWhileRunning) {
-                do {
-                    says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
-                } catch {
-                    says = "\(error)"
-                }
-            }
-            .accessibilityIdentifier("control.form.begin")
+            Button("Begin editing", policy: .ignoreWhileRunning, action: beginEditing)
+                .accessibilityIdentifier("control.form.begin")
 
             Text(says)
                 .accessibilityIdentifier("control.form.says")
@@ -288,6 +286,14 @@ private struct FormKeepingItsHandle: ExampleContent {
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func beginEditing() async throws {
+        do {
+            says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+        } catch {
+            says = "\(error)"
+        }
     }
     // listing: end
 

@@ -303,12 +303,14 @@ struct Drawer: View {
     @State private var offset = 0.0
 
     var body: some View {
-        Button("Open") {
-            try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
-            offset = 0   // on the binding's spring, not the two seconds
-        }
-        .translationY($offset)
-        .motionLaw(.spring(), for: $offset)
+        Button("Open", action: open)
+            .translationY($offset)
+            .motionLaw(.spring(), for: $offset)
+    }
+
+    private func open() throws {
+        try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
+        offset = 0   // on the binding's spring, not the two seconds
     }
 }
 ```

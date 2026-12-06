@@ -77,15 +77,17 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
             .gridRow(0)
             .clipsContent(true)
 
-            Button("Open all again") {
-                apps = Self.all
-                try put(2)
-            }
-            .horizontalAlignment(.center)
-            .gridRow(1)
+            Button("Open all again", action: openAllAgain)
+                .horizontalAlignment(.center)
+                .gridRow(1)
         }
         .rows(.fill, .automatic)
         .rowSpacing(10)
+    }
+
+    private func openAllAgain() throws {
+        apps = Self.all
+        try put(2)
     }
 
     /// The app `name` closed: the others close up; one before the card in front keeps

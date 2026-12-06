@@ -459,11 +459,13 @@ struct Restorable: View {
             .toolbar {
                 ToolbarGroup {
                     Button("Keep layout") { kept = layout }
-                    Button("Restore layout") {
-                        if let kept { layout = kept }
-                    }.isEnabled(kept != nil)
+                    Button("Restore layout", action: restore).isEnabled(kept != nil)
                 }
             }
+    }
+
+    private func restore() {
+        if let kept { layout = kept }
     }
 }
 ```

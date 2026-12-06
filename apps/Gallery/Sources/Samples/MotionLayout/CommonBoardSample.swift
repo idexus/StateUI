@@ -78,30 +78,18 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // takes away - a card opened, the detail closed - takes with it
             // every run it began, and a wait in it would never be answered.
             HStack {
-                Button("Open", policy: .runConcurrently) {
-                    guard opened == nil, let front = front else { return }
-                    try await change("Opened \(front.name)") { opened = front }
-                }
-                .accessibilityIdentifier("board.open")
+                Button("Open", policy: .runConcurrently, action: openFront)
+                    .accessibilityIdentifier("board.open")
 
-                Button("Back", policy: .runConcurrently) {
-                    guard let card = opened else { return }
-                    try await change("Back from \(card.name)") { opened = nil }
-                }
-                .accessibilityIdentifier("board.back")
+                Button("Back", policy: .runConcurrently, action: back)
+                    .accessibilityIdentifier("board.back")
 
-                Button("Close", policy: .runConcurrently) {
-                    guard opened == nil, let front = front else { return }
-                    try await change("Closed \(front.name)") { close(front) }
-                }
-                .accessibilityIdentifier("board.close")
+                Button("Close", policy: .runConcurrently, action: closeFront)
+                    .accessibilityIdentifier("board.close")
 
                 // UNDO: the card last closed joins the board again where it stood.
-                Button("Undo", policy: .runConcurrently) {
-                    guard let card = closed.last else { return }
-                    try await change("Brought back \(card.name)") { bringBack(card) }
-                }
-                .accessibilityIdentifier("board.undo")
+                Button("Undo", policy: .runConcurrently, action: undo)
+                    .accessibilityIdentifier("board.undo")
             }
             .spacing(8)
             .wraps(true)
@@ -119,11 +107,8 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 HStack {
                     ForEach(closed, id: \.name) { card in
                         // The button leaves with its card: it waits for nothing.
-                        Button(card.name) {
-                            bringBack(card)
-                            said = "Brought back \(card.name)"
-                        }
-                        .accessibilityIdentifier("board.closed.\(card.name)")
+                        Button(card.name) { bringBackSaying(card) }
+                            .accessibilityIdentifier("board.closed.\(card.name)")
                     }
                 }
                 .spacing(8)
@@ -247,6 +232,31 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 (down, size) = (0, 1)
             }
         }
+    }
+
+    private func openFront() async throws {
+        guard opened == nil, let front = front else { return }
+        try await change("Opened \(front.name)") { opened = front }
+    }
+
+    private func back() async throws {
+        guard let card = opened else { return }
+        try await change("Back from \(card.name)") { opened = nil }
+    }
+
+    private func closeFront() async throws {
+        guard opened == nil, let front = front else { return }
+        try await change("Closed \(front.name)") { close(front) }
+    }
+
+    private func undo() async throws {
+        guard let card = closed.last else { return }
+        try await change("Brought back \(card.name)") { bringBack(card) }
+    }
+
+    private func bringBackSaying(_ card: Card) {
+        bringBack(card)
+        said = "Brought back \(card.name)"
     }
 
     /// Makes `update` a change of the board and says how what it started ended.

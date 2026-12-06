@@ -144,12 +144,8 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // Said out loud, now, whatever the user was on. An ACT, because
             // it is something that happens at a moment rather than a value a
             // view can hold.
-            Button("Announce the count", policy: .ignoreWhileRunning) {
-                let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                try await application.announce(words)
-                said = words
-            }
-            .accessibilityIdentifier("semantics.announce")
+            Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
+                .accessibilityIdentifier("semantics.announce")
             .horizontalAlignment(.center)
 
             // Shown as well as said: with no screen reader running there is
@@ -218,6 +214,12 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func announceCount() async throws {
+        let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+        try await application.announce(words)
+        said = words
     }
 
     /// The described button, built as a VALUE so that turning the switch off

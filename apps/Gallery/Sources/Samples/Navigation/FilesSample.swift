@@ -41,10 +41,8 @@ struct FilesSample: SampleContent, ExampleContent {
             }
 
             // The system opens it in the application it gives its kind.
-            Button("Launch the saved file", policy: .ignoreWhileRunning) {
-                if let saved { try await saved.launch() }
-            }
-            .isEnabled(saved != nil)
+            Button("Launch the saved file", policy: .ignoreWhileRunning) { if let saved { try await saved.launch() } }
+                .isEnabled(saved != nil)
 
             Button("Launch swift.org", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
 

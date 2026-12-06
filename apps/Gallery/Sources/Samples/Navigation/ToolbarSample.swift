@@ -118,12 +118,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     // Its click its own, its menu apart: from an arrow of its
                     // own, or held - its context menu.
                     let save = Button("Save") { saved += 1 }.id("save")
-                    let saveCopy = Button("Save a copy") {
-                        saved += 1
-                        added += 1
-                        recent.append("copy\(added).txt")
-                    }
-                    .id("saveCopy")
+                    let saveCopy = Button("Save a copy", action: saveACopy).id("saveCopy")
                     if saveMenuOnLongPress {
                         save.contextMenu { saveCopy }
                     } else {
@@ -131,11 +126,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     }
 
                     // A picture alone, unless it asks for its words beside it.
-                    Button("Add") {
-                        added += 1
-                        recent.append("file\(added).txt")
-                    }
-                    .id("add")
+                    Button("Add", action: add)
+                        .id("add")
                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                     .shows(addWords ? .textAndIcon : .automatic)
                 }
@@ -159,12 +151,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.
                 ToolbarGroup {
-                    Button("Duplicate") {
-                        added += 1
-                        recent.append("copy\(added).txt")
-                    }
-                    .id("duplicate")
-                    .isEnabled(!recent.isEmpty)
+                    Button("Duplicate", action: duplicate)
+                        .id("duplicate")
+                        .isEnabled(!recent.isEmpty)
 
                     Button("Forget last") { recent.removeLast() }
                         .id("forgetLast")
@@ -203,17 +192,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                     // In the bar's overflow, its menu a submenu there.
                     Menu("Export") {
-                        Button("As text") {
-                            added += 1
-                            recent.append("export\(added).txt")
-                        }
-                        .id("foot.export.text")
+                        Button("As text") { export(as: "txt") }
+                            .id("foot.export.text")
 
-                        Button("As PDF") {
-                            added += 1
-                            recent.append("export\(added).pdf")
-                        }
-                        .id("foot.export.pdf")
+                        Button("As PDF") { export(as: "pdf") }
+                            .id("foot.export.pdf")
                     }
                     .id("foot.export")
                     .placement(at: .overflow)
@@ -288,6 +271,27 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         .id("foot.save.pdf")
                 }
             }
+    }
+
+    private func saveACopy() {
+        saved += 1
+        added += 1
+        recent.append("copy\(added).txt")
+    }
+
+    private func add() {
+        added += 1
+        recent.append("file\(added).txt")
+    }
+
+    private func duplicate() {
+        added += 1
+        recent.append("copy\(added).txt")
+    }
+
+    private func export(as kind: String) {
+        added += 1
+        recent.append("export\(added).\(kind)")
     }
 
     /// A switch and what it says, told apart for scripts by `id`.

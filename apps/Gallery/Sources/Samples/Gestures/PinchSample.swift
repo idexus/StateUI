@@ -71,14 +71,16 @@ struct PinchSample: SampleContent, ExampleContent {
                 .fontSize(15)
                 .horizontalTextAlignment(.center)
 
-            Button("Back as it was") {
-                pinch = 1
-                turn = 0
-                reports = 0
-            }
-            .horizontalAlignment(.center)
+            Button("Back as it was", action: backAsItWas)
+                .horizontalAlignment(.center)
         }
         .spacing(12)
+    }
+
+    private func backAsItWas() {
+        pinch = 1
+        turn = 0
+        reports = 0
     }
     // listing: end
 

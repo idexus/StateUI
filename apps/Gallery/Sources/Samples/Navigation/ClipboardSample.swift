@@ -19,25 +19,29 @@ struct ClipboardSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("clipboard.words")
                 .accessibilityLabel("Words to copy")
 
-            Button("Copy", policy: .ignoreWhileRunning) {
-                try await application.clipboard.write(words)
-                answer = "copied"
-            }
-            .accessibilityIdentifier("clipboard.copy")
+            Button("Copy", policy: .ignoreWhileRunning, action: copy)
+                .accessibilityIdentifier("clipboard.copy")
 
             // What another application copied pastes here too; nil is an empty clipboard.
-            Button("Paste", policy: .ignoreWhileRunning) {
-                guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
-                words = pasted
-                answer = "pasted"
-            }
-            .accessibilityIdentifier("clipboard.paste")
+            Button("Paste", policy: .ignoreWhileRunning, action: paste)
+                .accessibilityIdentifier("clipboard.paste")
 
             Text(answer)
                 .fontSize(15)
                 .horizontalTextAlignment(.center)
         }
         .spacing(10)
+    }
+
+    private func copy() async throws {
+        try await application.clipboard.write(words)
+        answer = "copied"
+    }
+
+    private func paste() async throws {
+        guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
+        words = pasted
+        answer = "pasted"
     }
     // listing: end
 

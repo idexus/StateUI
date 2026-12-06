@@ -92,13 +92,9 @@ struct BottomViewSample: SampleContent, ExampleContent {
                     .onFrameChanged { frame in
                         if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                     }
-                    Button("Send") {
-                        guard !draft.isEmpty else { return }
-                        messages.append(Message(text: draft, mine: true))
-                        draft = ""
-                    }
-                    .verticalAlignment(.end)
-                    .gridColumn(1)
+                    Button("Send", action: send)
+                        .verticalAlignment(.end)
+                        .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
                 .columnSpacing(10)
@@ -109,6 +105,12 @@ struct BottomViewSample: SampleContent, ExampleContent {
         }
         // The bar at the top shows the same edge as the bottom view.
         .barScrollEdge(edge)
+    }
+
+    private func send() {
+        guard !draft.isEmpty else { return }
+        messages.append(Message(text: draft, mine: true))
+        draft = ""
     }
 
     /// A message in its bubble, at its side of the conversation.

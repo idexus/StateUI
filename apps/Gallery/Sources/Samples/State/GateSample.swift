@@ -127,21 +127,13 @@ private struct SaveAndDelete: ExampleContent {
                 .textColor(Palette.subtle)
 
             HStack {
-                Button("Save", gate: document) {
-                    said = "Saving…"
-                    try await Task.sleep(for: .milliseconds(1500))
-                    said = "Saved."
-                }
-                .isEnabled(!document.isBusy)
-                .accessibilityIdentifier("gate.save")
+                Button("Save", gate: document, action: save)
+                    .isEnabled(!document.isBusy)
+                    .accessibilityIdentifier("gate.save")
 
-                Button("Delete", gate: document) {
-                    said = "Deleting…"
-                    try await Task.sleep(for: .milliseconds(1500))
-                    said = "Deleted."
-                }
-                .isEnabled(!document.isBusy)
-                .accessibilityIdentifier("gate.delete")
+                Button("Delete", gate: document, action: delete)
+                    .isEnabled(!document.isBusy)
+                    .accessibilityIdentifier("gate.delete")
             }
             .spacing(10)
 
@@ -155,6 +147,18 @@ private struct SaveAndDelete: ExampleContent {
             .spacing(8)
         }
         .spacing(12)
+    }
+
+    private func save() async throws {
+        said = "Saving…"
+        try await Task.sleep(for: .milliseconds(1500))
+        said = "Saved."
+    }
+
+    private func delete() async throws {
+        said = "Deleting…"
+        try await Task.sleep(for: .milliseconds(1500))
+        said = "Deleted."
     }
     // listing: end
 

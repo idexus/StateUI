@@ -22,21 +22,23 @@ struct ShareSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Address to share")
 
             // False is a cancel; a platform with no share sheet throws why.
-            Button("Share", policy: .ignoreWhileRunning) {
-                do {
-                    let shared = try await window.share(text: words, address: address)
-                    answer = shared ? "shared" : "cancelled"
-                } catch {
-                    answer = "\(error)"
-                }
-            }
-            .accessibilityIdentifier("share.share")
+            Button("Share", policy: .ignoreWhileRunning, action: share)
+                .accessibilityIdentifier("share.share")
 
             Text(answer)
                 .fontSize(15)
                 .horizontalTextAlignment(.center)
         }
         .spacing(10)
+    }
+
+    private func share() async throws {
+        do {
+            let shared = try await window.share(text: words, address: address)
+            answer = shared ? "shared" : "cancelled"
+        } catch {
+            answer = "\(error)"
+        }
     }
     // listing: end
 

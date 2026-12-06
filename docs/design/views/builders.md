@@ -266,6 +266,18 @@ cannot read the gap a platform's button keeps, which differs from host to host,
 so the core says one. A label on a bar is the bar's item, sized by the bar:
 `iconSize` and `iconSpacing` are left out there, by name.
 
+## A button's action
+
+A button is written with its words and its action, the action its last
+argument, so a short one trails the initializer on its line:
+`Button("Save") { save() }`. An action that runs past that line and is
+followed by modifiers would leave the modifiers reading as its tail, so an
+example writes it as a function of its own passed as `action:` -
+`Button("Restore layout", action: restoreLayout).isEnabled(kept != nil)` - and
+a long action with nothing after it, or a short one, stays a trailing closure.
+A guard reads every example a reader meets - the handbook's, the ones in `///`
+and the Gallery's listings (`DocumentationTests`).
+
 ## A button in a menu
 
 A `Button` written in a menu's builder is the menu's command, a node of
