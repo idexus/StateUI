@@ -69,6 +69,23 @@ final class LabelTests: XCTestCase {
         XCTAssertNil(words.properties[PaddingElementContract.padding.token])
     }
 
+    /// A label written again with other words, another picture and another size is built again: each change reaches
+    /// the host.
+    func testALabelWrittenAnewIsBuiltAnew() throws {
+        let renders = Renders()
+        _ = renders.render(VStack { Label("Home", icon: .platform(.home)) }.node)
+        let patch = renders.render(VStack { Label("Away", icon: .platform(.star)).iconSize(20).iconSpacing(4) }.node)
+        let elements = patch.subtree
+
+        let words = try XCTUnwrap(elements.first { $0.type == TextContract.nodeType })
+        let picture = try XCTUnwrap(elements.first { $0.type == ImageContract.nodeType })
+        let row = try XCTUnwrap(elements.first { $0.type == StackContract.nodeType && $0.properties[StackElementContract.spacing.token] != nil })
+        XCTAssertEqual(words.properties[TextElementContract.text.token], .string("Away"))
+        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.platform(.star).memberValue)
+        XCTAssertEqual(picture.properties[VisualElementContract.width.token], .number(20))
+        XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(4))
+    }
+
     /// On a bar the bar sizes its item: a size and a gap written on the label are left out there, by name.
     func testABarLeavesItsSizeAndGapOutByName() throws {
         let page = VStack { Text("Page") }.toolbar { Label("Saved", icon: "saved.png").iconSize(20).iconSpacing(4) }
