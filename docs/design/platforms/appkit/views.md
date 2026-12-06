@@ -38,6 +38,13 @@ that says it is adjustable takes VoiceOver's increment and decrement; AppKit's
 own view - a control, a box, a scroller, a map, a page - steps as its own kind
 does, or not at all.
 
+A picture is the other way round: the view StateUI draws around the image view
+is the one element VoiceOver meets, an image named by the author's words or
+else the icon's own, and the image view inside, with its cell, is never one.
+Everything said of the picture - its words, being left out, its steps - then
+reaches the one element; an image view met beside it would name the icon a
+second time, or name a picture the author left out.
+
 ## A stated size
 
 A size the tree states for a view - its width, height and bounds - is what

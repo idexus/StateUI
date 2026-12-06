@@ -897,6 +897,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
+  reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
+  picture hidden from the screen reader was still read, and one given words was read twice. The view around it is
+  now the one element, an image named by the author's words or else the icon's.
 - **A browser's button showing its picture alone stands at its own height.** Stretched across a column, it grew with
   its width - a small picture drawn as wide as the column made the button as tall, pushing what followed out of the
   window; its own height is its picture's now, as on every other platform, and the picture still fills a button given

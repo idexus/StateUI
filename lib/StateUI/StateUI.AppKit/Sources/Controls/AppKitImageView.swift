@@ -37,6 +37,18 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
         // An icon, a template, stands in the words' color; any other picture draws its own.
         imageView.contentTintColor = .labelColor
         addSubview(imageView)
+        // The panel is the one element assistive technology meets for the picture, an image named by the icon's own
+        // words unless the author's stand: what is said of it - words, being left out, steps - reaches it alone.
+        // Design: docs/design/platforms/appkit/views.md#accessibility-on-the-control
+        imageView.setAccessibilityElement(false)
+        imageView.cell?.setAccessibilityElement(false)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.image)
+    }
+
+    /// The author's words, else the picture's own - an icon's description.
+    override func accessibilityLabel() -> String? {
+        super.accessibilityLabel() ?? imageView.image?.accessibilityDescription
     }
 
     convenience init() {

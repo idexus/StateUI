@@ -388,6 +388,33 @@ final class AppKitImageViewTests: XCTestCase {
 
         XCTAssertTrue(sameInk(icon, words), "the icon's \(String(describing: icon)), the words' \(String(describing: words))")
     }
+
+    /// A picture hidden from a screen reader is met by none - not the view, nor the image it holds, which an icon's
+    /// own description would name; one left to the platform is met once, by the author's words or else the icon's.
+    func testAPictureHiddenFromAScreenReaderIsMetByNone() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Image(.platform(.home)).accessibilityPresence(.hidden)
+                Image(.platform(.share)).accessibilityLabel("Share")
+                Image(.platform(.home))
+            }
+        }
+        defer { host.finish() }
+        let images = host.nativeViews(AppKitImageView.self)
+        // A control is met as itself or through its cell, as AppKit presents it.
+        func met(_ view: NSView) -> [String] {
+            let cell = (view as? NSControl)?.cell
+            let own: [String] = [view.isAccessibilityElement() ? view.accessibilityLabel() ?? "" : nil,
+                                 cell?.isAccessibilityElement() == true ? cell?.accessibilityLabel() ?? "" : nil]
+                .compactMap { $0 }
+            return own + view.subviews.flatMap(met)
+        }
+
+        XCTAssertEqual(met(images[0]), [], "hidden, the image it holds too")
+        XCTAssertEqual(met(images[1]), ["Share"], "met once, by the author's words")
+        XCTAssertEqual(met(images[2]).count, 1, "met once, by the icon's own words")
+        XCTAssertFalse(met(images[2]).first?.isEmpty ?? true, "named: \(met(images[2]))")
+    }
 }
 
 /// An application whose first window shows a run of SVGs and opens a second window showing them again.
