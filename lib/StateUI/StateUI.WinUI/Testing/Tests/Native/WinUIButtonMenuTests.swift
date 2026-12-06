@@ -61,6 +61,25 @@ final class WinUIButtonMenuTests: XCTestCase {
         }
     }
 
+    /// A bar's button behind "more" whose menu holds nothing is WinUI's bar button acting alone, no flyout on it; one
+    /// whose menu holds an entry opens its flyout there.
+    func testABarsButtonWhoseMenuHoldsNothingActsAloneBehindMore() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                Text("Actions").pageTitle("Actions").toolbar {
+                    Button("Save") {}.menu {}.placement(at: .overflow)
+                    Button("Share") {}.menu { Button("Mail") {} }.placement(at: .overflow)
+                }
+            }
+            let titleBar = try XCTUnwrap(host.window?.titleBar)
+            let opens = (0..<2).map { place in
+                WinUIStrings.read { stateui_winui_read(titleBar.handle, "action \(place) menuOpens", $0, $1) }
+            }
+
+            XCTAssertEqual(opens, ["", "click"], "Save acts alone; Share opens its flyout")
+        }
+    }
+
     /// A split button's context menu stands beside its flyout, each item running its own action: the context menu's
     /// numbered after the flyout's, so neither takes the other's place.
     func testASplitButtonsMenuAndItsContextMenuRunTheirOwnItems() throws {
