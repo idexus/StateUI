@@ -71,19 +71,19 @@ struct GTKToolbarMenu {
     let opening: ResolvedButtonMenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
     /// Everything the menu shows: a bar keeps its button while it says the same.
     struct Said: Equatable {
         let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
         Said(
-            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 }
 

@@ -92,9 +92,10 @@ struct WinUIToolbarActions {
     ) -> [(place: Int32, longPress: Bool, first: Int32, menu: WinUIMenu)] {
         var first: Int32 = 0
         return zip(actions.indices, actions).compactMap { place, action in
-            guard let opened = action.menu else { return nil }
             let behind = places[place] < 0
-            let menu = WinUIMenu(entries: behind ? opened.inOverflow : opened.entries)
+            // Behind "more", a button offering nothing there is its own action (`ButtonMenu.inOverflow`).
+            guard let opened = action.menu, let entries = behind ? opened.inOverflow : opened.entries else { return nil }
+            let menu = WinUIMenu(entries: entries)
             defer { first += Int32(menu.actions.count) }
             return (Int32(place), !behind && opened.opening == .longPress, first, menu)
         }

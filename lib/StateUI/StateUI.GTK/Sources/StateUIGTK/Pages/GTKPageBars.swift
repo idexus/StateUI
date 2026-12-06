@@ -495,15 +495,17 @@ extension GTKButtonView {
     /// raised in a `joined` group, in the overflow's menu a menu button opening what it offers there.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     static func action(_ action: GTKToolbarAction, inMenu: Bool = false, joined: Bool = false) -> GTKButtonView {
-        let opening = action.menu.map { inMenu ? .click : $0.opening } ?? .none
+        // In the overflow's menu, a button offering nothing there is its own action (`ButtonMenu.inOverflow`).
+        let menu = action.menu.flatMap { inMenu && $0.inOverflow == nil ? nil : $0 }
+        let opening = menu.map { inMenu ? .click : $0.opening } ?? .none
         let button = GTKButtonView(toggles: action.isOn != nil, menu: opening)
         // The linked box of a joined group raises a button and a menu button; a split button says so itself.
         if joined, opening == .arrow {
             gtk_widget_add_css_class(button.widget, "raised")
             gtk_widget_add_css_class(button.widget, GTKStyleSheet.linkedSplit)
         }
-        if let menu = action.menu {
-            button.setMenu(GTKMenu(inMenu ? menu.inOverflow : menu.entries, at: .button))
+        if let menu {
+            button.setMenu(GTKMenu(inMenu ? menu.inOverflow ?? [] : menu.entries, at: .button))
             button.showsArrow = inMenu || menu.showsArrow
         }
         if let isOn = action.isOn { gtk_toggle_button_set_active(button.widget.of(GtkToggleButton.self), isOn ? 1 : 0) }

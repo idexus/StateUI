@@ -44,10 +44,12 @@ struct AppKitToolbarMenu {
     let opening: ResolvedButtonMenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
-    /// The submenu an action opening this menu holds behind a bar's More, titled `title`: the entries it shows there.
-    func overflowSubmenu(titled title: String) -> NSMenu {
+    /// The submenu an action opening this menu holds behind a bar's More, titled `title`: the entries it shows there;
+    /// nil where the action stands there as its own item (`ButtonMenu.inOverflow`).
+    func overflowSubmenu(titled title: String) -> NSMenu? {
+        guard let inOverflow else { return nil }
         let submenu = NSMenu(title: title)
         submenu.autoenablesItems = false
         for item in AppKitMenus.items(inOverflow) {
@@ -62,12 +64,12 @@ struct AppKitToolbarMenu {
         let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
         Said(
-            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 }
 
@@ -505,10 +507,10 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             item.image = action.image
             item.isEnabled = action.isEnabled && !action.isLabel
             item.state = action.isOn == true ? .on : .off
-            if let opened = action.menu {
+            if let submenu = action.menu?.overflowSubmenu(titled: action.title) {
                 item.target = nil
                 item.action = nil
-                item.submenu = opened.overflowSubmenu(titled: action.title)
+                item.submenu = submenu
             }
             menu.addItem(item)
         }
@@ -564,11 +566,14 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         toolbar.items.first { $0.label == title && views[$0.itemIdentifier] == nil }
     }
 
-    /// Chooses the action `identifier` as the user does - on the bar or in its overflow - where it can be chosen.
+    /// Chooses the action `identifier` as the user does - on the bar, or its item in the overflow, where one opening a
+    /// submenu runs nothing - where it can be chosen.
     func performForTesting(_ identifier: NSToolbarItem.Identifier) {
-        guard let action = actions[identifier] ?? overflowActions.first(where: { $0.identifier == identifier }),
-              action.isEnabled, !action.isLabel
-        else { return }
+        if actions[identifier] == nil, let item = overflowItemForTesting(identifier) {
+            guard item.isEnabled, item.submenu == nil, let menu = item.menu else { return }
+            return menu.performActionForItem(at: menu.index(of: item))
+        }
+        guard let action = actions[identifier], action.isEnabled, !action.isLabel else { return }
         action.perform()
     }
 }

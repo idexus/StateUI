@@ -45,6 +45,23 @@
                 s.expect(try s.buttonMenu(of: save), "Save as", "its menu beside it")
                 s.expect(try s.menu(of: save), "Copy", "and its context menu, the user's asking away")
             },
+            ConformanceCase("aMenusContextMenuStandsBesideTheMenuItsClickOpens", proves: [
+                VerdictSubject(ContextMenuContract.self),
+            ], needs: [
+                VerdictSubject(TextElementContract.text, on: MenuContract.self),
+                VerdictSubject(ButtonMenuContract.self),
+            ]) { s in
+                s.start {
+                    VStack {
+                        Menu("Share") { Button("Mail") {} }
+                            .contextMenu { Button("Copy") {} }
+                            .id("share")
+                    }
+                }
+                let share = try s.element("share")
+                s.expect(try s.buttonMenu(of: share), "Mail", "its click opens its menu")
+                s.expect(try s.menu(of: share), "Copy", "and the user's asking its context menu")
+            },
             ConformanceCase("theMenuFollowsTheStatesItsEntriesRead", proves: [
                 VerdictSubject(ContextMenuContract.self),
             ], needs: [

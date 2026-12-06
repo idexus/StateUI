@@ -884,6 +884,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A bar's button whose menu holds nothing keeps its action behind the overflow.** On the Mac, an iPhone or iPad and
+  Android it stood there as a submenu of nothing, its action out of reach; it is now its own entry there, on every host.
 - **A separator hidden in a menu is gone from it.** `Separator().isVisible(false)` in a menu, a context menu or a
   button's menu drew a line there all the same; it now stands in none. A separator a state hides still draws its line,
   and says so.

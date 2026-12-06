@@ -114,15 +114,31 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(try opening(button(menu: false, clicks: true, type: .toolbarButton)), .none)
     }
 
+    /// A bar's button whose menu holds nothing stands behind the overflow as its own item - a split one and one whose
+    /// click opens its menu alike - never a submenu of nothing.
+    func testABarsButtonWhoseMenuHoldsNothingIsItsOwnItemBehindTheOverflow() throws {
+        for opening in [nil, ResolvedButtonMenuOpening.click] {
+            var patch = button(menu: false, clicks: true, opening: opening, type: .toolbarButton)
+            patch.children = .arranged([HostPatch(id: .named("menu"), type: .buttonMenu)])
+            let runtime = HostRuntime.still()
+            runtime.tree.apply(patch, complete: true)
+            let root = try XCTUnwrap(runtime.tree.root)
+
+            XCTAssertNotNil(ButtonMenu.menu(of: root), "it holds a menu")
+            XCTAssertNil(ButtonMenu.inOverflow(root), "which offers nothing there")
+            XCTAssertEqual(ButtonMenu.overflowEntry(of: root).kind, .item, "its own item")
+        }
+    }
+
     /// Behind the overflow a bar's button holding a menu offers its own action first where its click is its own,
     /// then a line and its menu's entries; one whose click opens its menu, the entries alone.
     func testABarsButtonOffersItsActionAndItsMenuBehindTheOverflow() throws {
         func offered(_ patch: HostPatch) throws -> [String] {
             let runtime = HostRuntime.still()
             runtime.tree.apply(patch, complete: true)
-            return ButtonMenu.inOverflow(try XCTUnwrap(runtime.tree.root)).map { entry in
+            return ButtonMenu.inOverflow(try XCTUnwrap(runtime.tree.root))?.map { entry in
                 entry.kind == .separator ? "-" : entry.element.map { "\($0.id)" } ?? "?"
-            }
+            } ?? ["its own item"]
         }
         XCTAssertEqual(
             try offered(button(menu: true, clicks: true, type: .toolbarButton)),
@@ -130,6 +146,6 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(
             try offered(button(menu: true, clicks: false, opening: .click, type: .toolbarButton)),
             ["named(\"mail\")", "-", "named(\"link\")"])
-        XCTAssertEqual(try offered(button(menu: false, clicks: true, type: .toolbarButton)), [])
+        XCTAssertEqual(try offered(button(menu: false, clicks: true, type: .toolbarButton)), ["its own item"])
     }
 }

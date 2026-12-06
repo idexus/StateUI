@@ -45,18 +45,18 @@ struct WinUIToolbarMenu {
     let opening: ResolvedButtonMenuOpening
     var showsArrow = true
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
     /// Everything the menu shows: a bar draws its buttons again where it says something else.
     struct Said: Equatable {
         let opening: ResolvedButtonMenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
-        Said(opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+        Said(opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 
     /// The control a button holding this menu stands as on the bar, as the relay numbers it: WinUI's bar button for

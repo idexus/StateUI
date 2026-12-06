@@ -51,14 +51,14 @@ struct UIKitToolbarAction {
         var isLabel = false
         var opening: ResolvedButtonMenuOpening = .none
         var menu: [MenuEntry.Said] = []
-        var inOverflow: [MenuEntry.Said] = []
+        var inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
         Said(
             title: title, icon: icon, isEnabled: isEnabled, isDestructive: isDestructive, identifier: identifier,
             mount: element?.element.mount, isOn: isOn, isLabel: isLabel, opening: menu?.opening ?? .none,
-            menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow.map(\.said) ?? [])
+            menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow?.map(\.said))
     }
 
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
@@ -104,10 +104,10 @@ struct UIKitToolbarAction {
         isDestructive ? .systemRed : tint
     }
 
-    /// Its entry behind the bar's overflow: its action, or, holding a menu, a submenu under its words - known by the
-    /// identifier its menu on the bar takes, as it stands in one place at a time.
+    /// Its entry behind the bar's overflow: its action, or, offering a menu there, a submenu under its words - known
+    /// by the identifier its menu on the bar takes, as it stands in one place at a time.
     var overflowEntry: UIMenuElement {
-        menu.map { UIKitMenus.menu($0.inOverflow, title: title, identifier: element?.menuIdentifier) } ?? menuAction
+        menu?.inOverflow.map { UIKitMenus.menu($0, title: title, identifier: element?.menuIdentifier) } ?? menuAction
     }
 
     /// The menu behind a bar's overflow: each group a section of it, a line between two.
@@ -136,6 +136,6 @@ struct UIKitToolbarAction {
 struct UIKitToolbarMenu {
     let opening: ResolvedButtonMenuOpening
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 }
 #endif

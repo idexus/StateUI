@@ -210,6 +210,11 @@ extension WebDriver {
     /// from the menu its More opens.
     func chooseAction(_ element: MountedElement) throws {
         if let button = try barButtons().first(where: { $0.item === element }) { return try click(button) }
+        // Behind the More of a bar at a page's foot: its own item there.
+        if footToolbars(in: runtime?.runtime.tree.root).contains(where: { $0.standsBehindForTesting(element) }) {
+            try openMore(holding: element)
+            return try click(try openItem(element.value(.text)?.string ?? "", depth: 0))
+        }
         guard let item = try behindTheBar(element) else { throw DriverCannot(.activate, on: element) }
         try click(item)
     }

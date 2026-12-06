@@ -194,7 +194,9 @@ extension AndroidElement {
             switch ButtonMenu.opening(of: item) {
             case .none: break
             case .click where action.onBar: action.entries = Self.menuEntries(ButtonMenu.entries(of: item), items: &items)
-            case _ where !action.onBar: action.entries = Self.menuEntries(ButtonMenu.inOverflow(item), items: &items)
+            // Behind the overflow, a submenu of what it offers there - none where it offers nothing: its own action.
+            case _ where !action.onBar:
+                action.entries = ButtonMenu.inOverflow(item).map { Self.menuEntries($0, items: &items) }
             default: splits.append(item)
             }
             return action

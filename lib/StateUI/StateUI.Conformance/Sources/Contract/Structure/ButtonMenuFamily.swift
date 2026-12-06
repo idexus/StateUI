@@ -15,7 +15,8 @@
         let bar = ToolbarButtonContract.nodeType.name
         return Specimens.wearing(ButtonMenuElementContract.self).flatMap { element in
             [offers(element), splits(element), follows(element)]
-        } + [offers(bar, at: .foot), splits(bar, at: .foot), submenu(at: .topOverflow), submenu(at: .footOverflow)]
+        } + [offers(bar, at: .foot), splits(bar, at: .foot), submenu(at: .topOverflow), submenu(at: .footOverflow),
+             holdingNothing(at: .topOverflow), holdingNothing(at: .footOverflow)]
     }
 
     /// A button's menu offers its entries, and an entry chosen runs.
@@ -85,6 +86,24 @@
             try s.perform(.activate, on: s.element("saveAs"))
             s.settle { heard.values == ["save as"] }
             s.expect(heard.values, ["save as"], "an entry of the submenu chosen")
+        }
+    }
+
+    /// A bar's button behind its overflow whose menu holds nothing stands there as its own action, at the top or at
+    /// the page's foot: no submenu of nothing in its place.
+    @MainActor
+    static func holdingNothing(at place: MenuButtons.BarPlace) -> ConformanceCase {
+        let element = ToolbarButtonContract.nodeType.name
+        return ConformanceCase("\(element)\(place.named).aButtonsMenuHoldingNothingLeavesItsOwnAction", proves: [
+            VerdictSubject(ButtonMenuContract.self),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: element)]) { s in
+            let heard = Received<String>()
+            s.start {
+                MenuButtons.standing(element, "Save", clicked: { heard.values.append("save") }, at: place, entries: {})
+            }
+            try s.perform(.activate, on: s.element("save"))
+            s.settle { heard.values == ["save"] }
+            s.expect(heard.values, ["save"], "its own action, chosen where it stands")
         }
     }
 

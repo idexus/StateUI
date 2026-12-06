@@ -185,9 +185,9 @@ final class AppKitBottomToolbar: NSView {
         item.image = action.image
         item.isEnabled = action.isEnabled && !action.isLabel
         item.state = action.isOn == true ? .on : .off
-        if let menu = action.menu {
+        if let submenu = action.menu?.overflowSubmenu(titled: action.title) {
             (item.target, item.action) = (nil, nil)
-            item.submenu = menu.overflowSubmenu(titled: action.title)
+            item.submenu = submenu
         }
         return item
     }
@@ -251,7 +251,8 @@ final class AppKitBottomToolbar: NSView {
 
     /// Chooses the overflow's item `item`, as the user does.
     func chooseForTesting(_ item: NSMenuItem) {
-        guard item.isEnabled else { return }
+        // An item opening a submenu runs nothing chosen: the user chooses within it.
+        guard item.isEnabled, item.submenu == nil else { return }
         choose(item)
     }
 }

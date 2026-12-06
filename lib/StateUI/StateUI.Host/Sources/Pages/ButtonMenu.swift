@@ -58,18 +58,19 @@
     }
 
     /// What a bar's button holding a menu offers behind the bar's overflow, as a submenu under its words: its own
-    /// action first where its click is its own, a line, then its menu's entries; none for a button holding no menu.
+    /// action first where its click is its own, a line, then its menu's entries; nil where it stands there as its own
+    /// item - a button holding no menu, or a menu holding nothing.
     /// Design: docs/design/host/pages.md#a-bar-buttons-menu
-    public static func inOverflow(_ button: MountedElement) -> [MenuEntry] {
+    public static func inOverflow(_ button: MountedElement) -> [MenuEntry]? {
         let entries = entries(of: button)
-        guard !entries.isEmpty, opening(of: button) != .click else { return entries }
+        guard !entries.isEmpty else { return nil }
+        guard opening(of: button) != .click else { return entries }
         return [MenuEntry.entry(of: button), .separator] + entries
     }
 
     /// A bar's item as its overflow lists it: an item, or - a button holding a menu - a submenu under its words
     /// holding what it offers there (`inOverflow`).
     public static func overflowEntry(of item: MountedElement) -> MenuEntry {
-        let offered = inOverflow(item)
-        return offered.isEmpty ? MenuEntry.entry(of: item) : MenuEntry(menu: item, entries: offered)
+        inOverflow(item).map { MenuEntry(menu: item, entries: $0) } ?? MenuEntry.entry(of: item)
     }
 }

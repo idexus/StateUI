@@ -309,7 +309,9 @@ and its menu behind the overflow, a flyout on WinUI's command bar, a menu
 button on GTK's header bar, a menu button on the Web's bar. Behind the
 overflow, a button holding a menu is a submenu under its words
 (`ButtonMenu.inOverflow`): its own action first where its click is its own,
-a line, then its menu's entries.
+a line, then its menu's entries. One whose menu holds nothing is its own item
+there - no submenu of nothing - and every host takes that answer
+(`inOverflow` is nil) rather than asking whether the button holds a menu.
 
 ## A bar with no room
 

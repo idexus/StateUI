@@ -127,7 +127,7 @@ extension WebDriver {
 
     /// Opens the More of the bar a bar's button `item` stands behind: the shown bar at the foot holding it there -
     /// one page of several showing theirs, or the page shown of a stack whose pages share it - or the window's bar.
-    private func openMore(holding item: MountedElement) throws {
+    func openMore(holding item: MountedElement) throws {
         let holding = footToolbars(in: runtime?.runtime.tree.root).filter { $0.standsBehindForTesting(item) }
         let shown = "e.checkVisibility({ visibilityProperty: true })"
         if let foot = try holding.first(where: { try WebBrowser.truth(shown, on: $0.more.node) }) {
@@ -137,7 +137,7 @@ extension WebDriver {
     }
 
     /// The button of the item `caption` in the menu open at `depth` - the outermost 0.
-    private func openItem(_ caption: String, depth: Int) throws -> Int32 {
+    func openItem(_ caption: String, depth: Int) throws -> Int32 {
         let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
         let script = "((m) => m && [...m.children].find((c) => [...c.querySelectorAll('span')].pop()?.textContent === "
             + "\(WebBrowser.quoted(caption))))(\(menus)[\(depth)])"
