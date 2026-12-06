@@ -102,6 +102,30 @@ final class WebLongPressMenuTests: XCTestCase {
         host.finish()
     }
 
+    /// A held finger on a button whose click opens its menu opens its context menu: the click is the menu's, the
+    /// asking the context menu's.
+    func testAHeldFingerOnAMenusButtonOpensItsContextMenu() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Share") { Button("Mail") {} }.contextMenu { Button("Copy") {} }
+            }
+        }
+        host.step()
+        let middle = try XCTUnwrap(place(of: "document.querySelector('[data-menu=\"opens\"]')"), "the menu's button")
+
+        touch("touchStart", [middle])
+        settle(host) { self.menuShows }
+        let shown = "document.querySelector('.stateui-menu:popover-open')?.textContent.trim() ?? ''"
+        XCTAssertEqual(try WebBrowser.evaluate(shown, on: 0), "Copy", "its context menu")
+        // The finger lifted and a touch beside, so no finger stays down for the next test.
+        touch("touchEnd", [])
+        touch("touchStart", [Point(x: 4, y: 4)])
+        touch("touchEnd", [])
+        settle(host) { !self.menuShows }
+        host.finish()
+    }
+
     /// Whether a menu stands over the page.
     private var menuShows: Bool {
         (try? WebBrowser.truth("document.querySelector('.stateui-menu:popover-open') !== null", on: 0)) ?? false

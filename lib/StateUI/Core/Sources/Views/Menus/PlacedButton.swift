@@ -72,6 +72,12 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
         with(button.controlState(state))
     }
 
+    /// The menu a held press or the other mouse button opens, as `View.contextMenu(_:)`: on a bar, the menu its
+    /// held press opens.
+    public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedButton {
+        with(button.contextMenu(items))
+    }
+
     /// `iconSide` from a state, as `Button.iconSide(_:)`.
     public func iconSide(_ state: Binding<IconSide>) -> PlacedButton {
         with(button.iconSide(state))

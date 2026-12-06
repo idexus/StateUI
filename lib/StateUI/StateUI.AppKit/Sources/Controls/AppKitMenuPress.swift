@@ -18,8 +18,12 @@ enum AppKitMenuPress {
         case click, away, longPressed
     }
 
-    /// Follows the press just begun on `view` until it is let go or held past the delay.
-    static func follow(on view: NSView) -> End {
+    /// Follows the press just begun on `view` until it is let go or held past the delay: AppKit's event tracking,
+    /// which a test replaces to say how a press ends.
+    static var follow: @MainActor (NSView) -> End = track(on:)
+
+    /// AppKit's event tracking of the press just begun on `view`.
+    private static func track(on view: NSView) -> End {
         guard let window = view.window else { return .away }
         let until = Date(timeIntervalSinceNow: delay)
         var letGo: NSEvent?

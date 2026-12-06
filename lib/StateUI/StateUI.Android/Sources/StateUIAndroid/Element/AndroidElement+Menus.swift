@@ -36,6 +36,7 @@ extension AndroidElement {
     /// Gives a button holding a menu its menu: its entries written as it opens, each item chosen heard by its element.
     func configureButtonMenu() {
         guard let button = view as? AndroidButtonView else { return }
+        button.opensContextMenuHeld = { [weak self] in self.map { ButtonMenu.opensContextMenuHeld($0.element) } ?? false }
         button.setMenu(ButtonMenu.opening(of: element), showsArrow: ButtonMenu.showsArrow(element)) {
             [weak self, weak button] menu in
             guard let self, let button else { return }

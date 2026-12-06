@@ -76,7 +76,7 @@ private struct DraftSheet: View {
                 ToolbarGroup {
                     Button("Save") { said = "Saved." }
                         .id("sheet.save")
-                        .menu(.split) {
+                        .menu {
                             Button("Save a copy") { said = "Saved a copy." }
                                 .id("sheet.saveCopy")
                         }

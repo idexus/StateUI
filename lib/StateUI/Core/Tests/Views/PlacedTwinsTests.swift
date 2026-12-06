@@ -48,7 +48,6 @@ final class PlacedTwinsTests: XCTestCase {
         "area(_:)",
         "backButtonTitle(_:)",
         "bottomView(scrollEdge:_:)",
-        "contextMenu(_:)",
         "control(_:)",
         "dragText(_:)",
         "gridColumn(_:)",

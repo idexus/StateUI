@@ -12,7 +12,7 @@ private struct SplitPage: View {
     let enabled: State<Bool>
 
     var body: some View {
-        Button("Save") {}.menu(.split) { Button("Save as") {} }.isEnabled(enabled.projectedValue)
+        Button("Save") {}.menu { Button("Save as") {} }.isEnabled(enabled.projectedValue)
     }
 }
 

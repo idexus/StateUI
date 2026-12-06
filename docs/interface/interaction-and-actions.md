@@ -977,9 +977,9 @@ hears it - so the main action takes Return while no field holds the keyboard.
 
 ### A button's menu
 
-A button can hold a menu, written as a menu is. How it opens beside the
-button's action is the `ButtonMenuOpening` given to `.menu`, and a `Menu` is
-the button whose click opens it:
+A button can hold a menu beside its action, written as a menu is, and a menu
+the user asks for away from its click - its context menu; a `Menu` is the
+button whose click opens it:
 
 ```swift
 struct Document: View {
@@ -994,7 +994,7 @@ struct Document: View {
             Button("Save") { last = "saved" }
                 .menu { Button("Save as…") { last = "saved as" } }
             Button("Open") { last = "opened" }
-                .menu(.longPress) { Button("Open recent") { last = "recent" } }
+                .contextMenu { Button("Open recent") { last = "recent" } }
         }
     }
 }
@@ -1005,13 +1005,14 @@ struct Document: View {
   the arrow away - a picture alone opening a menu, `Menu("More", icon: …)`.
 - A `Button` holding a menu splits: its click is its own action, and an arrow
   of its own beside it opens the menu.
-- `.menu(.longPress) { }` keeps the click the button's own and opens the menu
-  on a long press of the button - a mouse button or a finger held down; on Windows
-  and in a browser, as the user asks for any menu there: a finger held still or
-  the mouse's other button. It shows no arrow.
+- `.contextMenu { }` keeps the click the button's own and opens the menu as
+  the user asks for one away from it: the mouse's other button, a finger held
+  still, and on a Mac and on GNOME a mouse button held down too. It shows no
+  arrow, and a button splitting beside its own menu offers it as well.
 
-A button holding a menu offers no context menu of its own. On a bar it holds
-one the same way ([Toolbars](navigation-and-presentation.md#toolbars)).
+On a bar a button holds its menus the same way, one each: its context menu is
+the menu its held press opens
+([Toolbars](navigation-and-presentation.md#toolbars)).
 
 ### A view's keys
 

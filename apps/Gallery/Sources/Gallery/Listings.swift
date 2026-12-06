@@ -1759,7 +1759,7 @@ enum Listings {
             let look: StyleKey<Button>? = platformLook ? .platform : nil
 
             return VStack {
-                Text("Try each menu: Share's on a click, Save's on its arrow, Open's on a long press.")
+                Text("Try each menu: Share's on a click, Save's on its arrow, Open's held or with the other mouse button.")
 
                 HStack {
                     Menu("Share") {
@@ -1779,7 +1779,7 @@ enum Listings {
 
                     Button("Open") { last = "Opened" }
                         .style(look)
-                        .menu(.longPress) {
+                        .contextMenu {
                             Button("Report.txt") { last = "Opened Report.txt" }
                             Button("Notes.txt") { last = "Opened Notes.txt" }
                         }
@@ -12589,7 +12589,7 @@ enum Listings {
                         ToolbarGroup {
                             Button("Save") { said = "Saved." }
                                 .id("sheet.save")
-                                .menu(.split) {
+                                .menu {
                                     Button("Save a copy") { said = "Saved a copy." }
                                         .id("sheet.saveCopy")
                                 }
@@ -14461,17 +14461,19 @@ enum Listings {
                 .toolbar {
                     ToolbarGroup {
                         // Its click its own, its menu apart: from an arrow of its
-                        // own, or on a long press.
-                        Button("Save") { saved += 1 }
-                            .id("save")
-                            .menu(saveMenuOnLongPress ? .longPress : .split) {
-                                Button("Save a copy") {
-                                    saved += 1
-                                    added += 1
-                                    recent.append("copy\(added).txt")
-                                }
-                                .id("saveCopy")
-                            }
+                        // own, or held - its context menu.
+                        let save = Button("Save") { saved += 1 }.id("save")
+                        let saveCopy = Button("Save a copy") {
+                            saved += 1
+                            added += 1
+                            recent.append("copy\(added).txt")
+                        }
+                        .id("saveCopy")
+                        if saveMenuOnLongPress {
+                            save.contextMenu { saveCopy }
+                        } else {
+                            save.menu { saveCopy }
+                        }
 
                         // A picture alone, unless it asks for its words beside it.
                         Button("Add") {
@@ -14623,7 +14625,7 @@ enum Listings {
         private var footSave: Button {
             Button("Save") { saved += 1 }
                 .id("foot.save")
-                .menu(.split) {
+                .menu {
                     Button("Save a copy") { saved += 1 }
                         .id("foot.save.copy")
 

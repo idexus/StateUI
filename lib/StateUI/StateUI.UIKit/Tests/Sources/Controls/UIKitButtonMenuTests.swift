@@ -76,12 +76,12 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(arrow.accessibilityLabel, "Więcej")
     }
 
-    /// A long-press button keeps its tap and offers its menu as UIKit opens a button's on a long press, with no
-    /// arrow; a button whose tap opens its menu may leave its arrow out.
-    func testALongPressButtonAndAButtonWithoutItsArrow() throws {
+    /// A button holding a context menu keeps its tap, holds no menu of its own and shows no arrow: UIKit offers the
+    /// context menu as any view's, held; a button whose tap opens its menu may leave its arrow out.
+    func testAButtonsContextMenuIsHeldAndAMenuMayLeaveItsArrowOut() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Save") {}.menu(.longPress) { Button("Save as") }
+                Button("Save") {}.contextMenu { Button("Save as") }
                 Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).showsMenuArrow(false)
             }
         }
@@ -89,7 +89,8 @@ final class UIKitButtonMenuTests: XCTestCase {
 
         let buttons = host.views(UIKitButtonView.self)
         XCTAssertFalse(buttons[0].showsMenuAsPrimaryAction, "the tap is the button's own")
-        XCTAssertEqual(buttons[0].menu?.children.map(\.title), ["Save as"], "the menu held")
+        XCTAssertNil(buttons[0].menu, "no menu of its own")
+        XCTAssertEqual(buttons[0].interactions.filter { $0 is UIContextMenuInteraction }.count, 1, "its context menu, held")
         XCTAssertFalse(buttons[0].subviews.contains { $0 is UIButton }, "no arrow")
         XCTAssertTrue(buttons[1].showsMenuAsPrimaryAction)
         XCTAssertFalse(buttons[1].subviews.contains { $0 is UIButton }, "the arrow left out")
@@ -118,6 +119,21 @@ final class UIKitButtonMenuTests: XCTestCase {
         let arrow = try XCTUnwrap(buttons[0].subviews.compactMap { $0 as? UIButton }.first)
         let picture = try XCTUnwrap(buttons[0].imageView)
         XCTAssertLessThanOrEqual(picture.frame.maxX, arrow.frame.minX, "\(picture.frame) beside \(arrow.frame)")
+    }
+
+    /// A split button holding a context menu keeps both: its arrow opens its menu, and the button held its context
+    /// menu - an interaction of the button's alone, the arrow a control of its own.
+    func testASplitButtonsContextMenuStandsBesideItsArrowsMenu() throws {
+        let host = UIKitRuntime.running {
+            Button("Save") {}.menu { Button("Save as") }.contextMenu { Button("Copy") }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first)
+
+        XCTAssertNil(button.menu, "the button's press its own")
+        XCTAssertEqual(arrow.menu?.children.map(\.title), ["Save as"], "the arrow's menu")
+        XCTAssertEqual(button.interactions.filter { $0 is UIContextMenuInteraction }.count, 1, "its context menu, held")
     }
 
     /// Taking a view's context menu away leaves the button's own menu standing: UIKit opens it through an

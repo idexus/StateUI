@@ -317,8 +317,10 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         // The menu opens as the button is pressed, and stays pressed while it is open.
         case .click: pressed(showMenu)
         case .longPress: longPressed()
-        // AppKit tracks the press inside this call, until the button is let go.
-        case .none, .arrow: super.mouseDown(with: event)
+        case .none, .arrow:
+            // Held, its context menu opens - as the other mouse button opens it (AppKit's own `menu`); else AppKit
+            // tracks the press inside this call, until the button is let go.
+            if opensContextMenuHeld() { heldForContextMenu() } else { super.mouseDown(with: event) }
         }
         let inside = window.flatMap { drawnPoint(fromWindow: $0.mouseLocationOutsideOfEventStream) }.map(bounds.contains) ?? false
         reach = inside ? PressedFillArithmetic.underPointer : 1
@@ -336,9 +338,25 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     /// (`AppKitMenuPress`).
     private func longPressed() {
         pressed {
-            switch AppKitMenuPress.follow(on: self) {
+            switch AppKitMenuPress.follow(self) {
             case .click: onClicked?()
             case .longPressed: showMenu()
+            case .away: break
+            }
+        }
+    }
+
+    /// Whether a held press opens the button's context menu (`ButtonMenu.opensContextMenuHeld`), asked as it comes.
+    var opensContextMenuHeld: () -> Bool = { false }
+
+    /// A button whose context menu a held press opens: let go before the long press's delay, its click; held past it,
+    /// its context menu opens under it (`AppKitMenuPress`).
+    private func heldForContextMenu() {
+        pressed {
+            switch AppKitMenuPress.follow(self) {
+            case .click: onClicked?()
+            case .longPressed:
+                if let menu { Self.showsMenu(menu, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self) }
             case .away: break
             }
         }

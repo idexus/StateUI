@@ -47,10 +47,12 @@ final class WebBarButton: WebDOMView {
         }
         attribute("type", "button")
         if opening != .none {
-            menu = WebButtonMenu(on: self, opening) { [weak self] in
+            // A bar's button holds no context menu of its own: asked for a menu, its own opens.
+            let open = { [weak self] in
                 guard let self, let item else { return }
                 WebMenu(ButtonMenu.entries(of: item)).show(under: self)
             }
+            menu = WebButtonMenu(on: self, opening, open: open, asked: open)
         }
         listen("click") { [weak self] in
             guard let self, menu?.takes() != true, let item, let element = item.native as? WebElement else { return }

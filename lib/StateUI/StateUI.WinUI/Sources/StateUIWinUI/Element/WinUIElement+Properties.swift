@@ -9,14 +9,17 @@ extension WinUIElement {
     /// Gives the view its context menu again once the menu changed or went.
     /// Design: docs/design/platforms/winui/pages.md#menus
     func refreshContextMenu() {
-        // A button holding a menu offers that one: the menu's items' actions are the view's.
+        // A button holding a menu offers that one as its flyout, and its context menu beside it as any view does.
         let button = (view as? WinUIButtonView).flatMap { $0.opening == .none ? nil : $0 }
-        let menu = children.first { $0.type == (button == nil ? .contextMenu : .buttonMenu) }
-        guard contextMenuChanged || (hadContextMenu && menu == nil), let view else { return }
+        let context = children.first { $0.type == .contextMenu }
+        let held = button == nil ? nil : children.first { $0.type == .buttonMenu }
+        guard contextMenuChanged || (hadContextMenu && context == nil && held == nil), let view else { return }
         contextMenuChanged = false
-        hadContextMenu = menu != nil
-        if let button { return button.setMenu(WinUIMenu(entries: ButtonMenu.entries(of: element))) }
-        view.setContextMenu(WinUIMenu(menu))
+        hadContextMenu = context != nil || held != nil
+        guard let button else { return view.setContextMenu(WinUIMenu(context)) }
+        button.setMenu(WinUIMenu(entries: ButtonMenu.entries(of: element)))
+        // A held button's menu is its context menu (setMenu); any other's stands after its own menu's items.
+        if button.opening != .longPress { button.setContextMenu(WinUIMenu(context), after: button.menuActions.count) }
     }
 
     func makeView() -> WinUIView? {

@@ -20,7 +20,8 @@ extension WinUIDriver {
     func menu(of element: MountedElement) throws -> String {
         if element.type == .window { return try window(of: element).menuBar.menus }
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the menu of \(element.type.name)") }
-        return view.menus
+        // The context menu alone: a button's flyout stands beside it (`buttonMenu(of:)`).
+        return WinUIStrings.read { stateui_winui_context_menu(view.handle, $0, $1) }
     }
 
     /// The menu the driver opened last, while WinUI holds it open; nil once it closed.
@@ -172,7 +173,9 @@ extension WinUIDriver {
         let items = Self.flat(top).filter { Self.menuEntries.contains($0.type) }
         let index = items.firstIndex { $0 === element } ?? 0
         if top.type == .contextMenu || top.type == .buttonMenu, let owner = (top.parent?.native as? WinUIElement)?.view {
-            return (owner, index)
+            // A button's context menu's items stand after its own menu's.
+            let own = top.type == .contextMenu ? top.parent?.children.first { $0.type == .buttonMenu } : nil
+            return (owner, index + (own.map { Self.flat($0).filter { Self.menuEntries.contains($0.type) }.count } ?? 0))
         }
         guard let bar = runtime?.window?.menuBar else { return nil }
         return (bar, index)

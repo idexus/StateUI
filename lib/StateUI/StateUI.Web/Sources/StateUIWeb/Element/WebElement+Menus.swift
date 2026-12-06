@@ -11,20 +11,23 @@ extension WebElement {
     /// declares a context menu; a menu of no entries shows nothing.
     func offerContextMenu() {
         guard let view, !listensForMenu, element.children.contains(where: { $0.type == .contextMenu }) else { return }
-        // A button holding a menu offers that one (offerButtonMenu).
-        guard ButtonMenu.opening(of: element) == .none else { return }
+        // A split or a held button hears the asking itself and hands it on (offerButtonMenu): one listener a node.
+        guard !WebButtonMenu.hearsAskingForMenu(ButtonMenu.opening(of: element)) else { return }
         listensForMenu = true
-        view.listenForMenu { [weak self] in
-            guard let self, let declared = element.children.first(where: { $0.type == .contextMenu }) else { return }
-            let menu = WebMenu(MenuEntry.entries(of: declared))
-            menuShown = menu
-            menu.show(at: WebRelay.eventPointer.at)
-        }
+        view.listenForMenu { [weak self] in self?.showContextMenu() }
+    }
+
+    /// Shows the view's context menu, its entries as they stand now, at the pointer.
+    private func showContextMenu() {
+        guard let declared = element.children.first(where: { $0.type == .contextMenu }) else { return }
+        let menu = WebMenu(MenuEntry.entries(of: declared))
+        menuShown = menu
+        menu.show(at: WebRelay.eventPointer.at)
     }
 
     /// Makes a button holding a menu open it, its entries as they stand then, under the button, as the button
-    /// opens it: its click, an arrow of its own, or as the user asks for a menu. How a button opens its menu is its
-    /// own for good; whether its arrow shows follows the tree.
+    /// opens it: its click, an arrow of its own, or as the user asks for a menu - which its context menu takes where
+    /// it holds one. How a button opens its menu is its own for good; whether its arrow shows follows the tree.
     func offerButtonMenu() {
         guard let button = view as? WebButtonView else { return }
         let opening = ButtonMenu.opening(of: element)
@@ -32,11 +35,16 @@ extension WebElement {
         button.showsMenuArrow(ButtonMenu.showsArrow(element) || opening == .arrow)
         guard !listensForButtonMenu else { return }
         listensForButtonMenu = true
-        button.holdMenu(opening) { [weak self, weak button] in
+        let open = { [weak self, weak button] in
             guard let self, let button else { return }
             let menu = WebMenu(ButtonMenu.entries(of: element))
             menuShown = menu
             menu.show(under: button)
+        }
+        // Asked for a menu, the button's context menu where it takes the asking, else its own.
+        button.holdMenu(opening, open: open) { [weak self] in
+            guard let self else { return }
+            if ButtonMenu.opensContextMenuHeld(element) { showContextMenu() } else { open() }
         }
     }
 }

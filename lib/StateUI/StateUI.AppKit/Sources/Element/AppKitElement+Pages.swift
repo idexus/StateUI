@@ -59,9 +59,11 @@ extension AppKitElement {
     /// Attaches the view's context menu slot to AppKit. The slot stays a child for identity and sparse updates, but
     /// never becomes a visual child in the native layout.
     func configureContextMenu() {
-        // A button's menu is the menu it opens (configureButtonMenu).
-        let holdsMenu = (view as? AppKitButtonView).map { $0.opening != .none } ?? false
-        guard let view, !holdsMenu else { return }
+        guard let view else { return }
+        // A button's own menu stands apart (configureButtonMenu); its context menu a held press opens too.
+        (view as? AppKitButtonView)?.opensContextMenuHeld = { [weak self] in
+            self.map { ButtonMenu.opensContextMenuHeld($0.element) } ?? false
+        }
         let items = slot(.contextMenu).map { AppKitMenus.items(MenuEntry.entries(of: $0.element)) } ?? []
         guard !items.isEmpty else {
             view.menu = nil

@@ -889,8 +889,9 @@ int32_t stateui_winui_window_sheets(StateUIObjectRef window);
 /// A view's context menu: `count` entries, each of its `StateUIMenuEntry` kind, with its caption, whether it can be chosen, the identifier automation finds it by (empty for none), the files its
 /// picture may stand in - each ended by a line feed, empty for none - whether choosing it destroys something, and an
 /// item's shortcut, its key 0 for none (`stateui_winui_set_shortcut`), shown beside it; an item's choice told through
-/// `menuChosen` by its place among the items. None takes the menu away.
-void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int32_t const *kinds,
+/// `menuChosen` by its place among the items, the first `first` - after a button's own menu's. None takes the menu
+/// away.
+void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int32_t first, int32_t const *kinds,
                                     char const *const *titles, bool const *enabled, char const *const *identifiers,
                                     char const *const *icons, bool const *destructive, int32_t const *keys,
                                     int32_t const *modifiers, bool const *givesWay, int32_t count);
@@ -912,6 +913,9 @@ void stateui_winui_menu_bar_set_colors(StateUIObjectRef bar, StateUIBrush backgr
 /// chosen, "-" a separator, a submenu's entries - and a bar's menu's - in brackets after its caption, ";" between -
 /// in UTF-8; the length it needs.
 int32_t stateui_winui_menus(StateUIObjectRef element, char *utf8, int32_t capacity);
+
+/// A view's context menu alone - beside a button's flyout - as `stateui_winui_menus` writes one; what a test reads.
+int32_t stateui_winui_context_menu(StateUIObjectRef element, char *utf8, int32_t capacity);
 
 /// Chooses the item at `index` among those menus' items, submenus' included, as assistive technology does.
 void stateui_winui_menus_choose(StateUIObjectRef element, int32_t index);

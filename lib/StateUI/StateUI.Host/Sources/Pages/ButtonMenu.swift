@@ -36,6 +36,17 @@
         opening(of: button) == .click && button.value(.showsMenuArrow)?.bool != false
     }
 
+    /// Whether a held press opens `element`'s context menu, as the other mouse button does: a page's button holding
+    /// one whose click is its own - plain or split - which a host whose buttons open a held menu (AppKit, GTK) opens
+    /// on a held mouse press too.
+    /// Design: docs/design/views/controls.md#a-buttons-menu
+    public static func opensContextMenuHeld(_ element: MountedElement) -> Bool {
+        guard element.type == .button, opening(of: element) != .click,
+              let slot = element.children.first(where: { $0.type == .contextMenu })
+        else { return false }
+        return !MenuEntry.entries(of: slot).isEmpty
+    }
+
     /// The entries `button`'s menu holds, in order; none for a button holding no menu.
     public static func entries(of button: MountedElement) -> [MenuEntry] {
         menu(of: button).map(MenuEntry.entries(of:)) ?? []

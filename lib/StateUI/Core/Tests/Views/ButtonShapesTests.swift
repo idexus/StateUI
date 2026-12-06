@@ -37,9 +37,8 @@ final class ButtonShapesTests: XCTestCase {
             ("a menu opened as it says", VStack {
                 Button("Export") {}.menu { Button("As text") {} }
             }.node),
-            ("a split menu", VStack { Button("Export") {}.menu(.split) { Button("As text") {} } }.node),
-            ("a menu on a long press", VStack {
-                Button("Export") {}.menu(.longPress) { Button("As text") {} }
+            ("a context menu", VStack {
+                Button("Export") {}.contextMenu { Button("As text") {} }
             }.node),
             ("in a context menu", Text("Row").contextMenu {
                 Button("Copy") {}
@@ -63,10 +62,8 @@ final class ButtonShapesTests: XCTestCase {
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [] [Button "turn" ["EnabledElement.isEnabled=bool(false)", "TextElement.text=string(\"Turn\")", "VisualElement.accessibilityLabel=string(\"Turn the page\")"] [] ["ClickElement.clicked"] []]"#,
         "a menu opened as it says":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [] [Button 2 ["TextElement.text=string(\"Export\")"] [] ["ClickElement.clicked"] [ButtonMenu 3 [] [] [] [MenuItem 4 ["TextElement.text=string(\"As text\")"] [] ["ClickElement.clicked"] []]]]"#,
-        "a split menu":
-            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [] [Button 2 ["ButtonMenuElement.menuOpening=enumeration(1)", "TextElement.text=string(\"Export\")"] [] ["ClickElement.clicked"] [ButtonMenu 3 [] [] [] [MenuItem 4 ["TextElement.text=string(\"As text\")"] [] ["ClickElement.clicked"] []]]]"#,
-        "a menu on a long press":
-            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [] [Button 2 ["ButtonMenuElement.menuOpening=enumeration(2)", "TextElement.text=string(\"Export\")"] [] ["ClickElement.clicked"] [ButtonMenu 3 [] [] [] [MenuItem 4 ["TextElement.text=string(\"As text\")"] [] ["ClickElement.clicked"] []]]]"#,
+        "a context menu":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [] [Button 2 ["TextElement.text=string(\"Export\")"] [] ["ClickElement.clicked"] [ContextMenu 3 [] [] [] [MenuItem 4 ["TextElement.text=string(\"As text\")"] [] ["ClickElement.clicked"] []]]]"#,
         "in a context menu":
             #"Text 1 ["TextElement.text=string(\"Row\")"] [] [] [ContextMenu 2 [] [] [] [MenuItem 3 ["TextElement.text=string(\"Copy\")"] [] ["ClickElement.clicked"] [], MenuItem 4 ["TextElement.text=string(\"Paste\")"] [] ["ClickElement.clicked"] []]]"#,
         "on a bar":

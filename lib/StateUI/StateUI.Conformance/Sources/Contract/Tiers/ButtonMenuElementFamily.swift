@@ -12,27 +12,29 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(ButtonMenuElementContract.self).flatMap { element in
-            [held(element), arrow(element)]
-        } + [held(ToolbarButtonContract.nodeType.name, at: .foot)]
+            [apart(element), arrow(element)]
+        } + [apart(ToolbarButtonContract.nodeType.name, at: .foot)]
     }
 
-    /// A long-press button's click is its own action, and its menu stands apart.
+    /// A button's click is its own action and its menu stands apart: a page's button's beside it, by an arrow of its
+    /// own; a bar's button's, as a held press opens it.
     @MainActor
-    static func held(_ element: String, at place: MenuButtons.BarPlace = .top) -> ConformanceCase {
-        ConformanceCase("\(element)\(place.named).aButtonsClickIsItsOwnItsLongPressMenuApart", proves: [
+    static func apart(_ element: String, at place: MenuButtons.BarPlace = .top) -> ConformanceCase {
+        let held = element == ToolbarButtonContract.nodeType.name
+        return ConformanceCase("\(element)\(place.named).aButtonsClickIsItsOwnIts\(held ? "LongPress" : "Split")MenuApart", proves: [
             VerdictSubject(ButtonMenuElementContract.menuOpening, on: element),
         ], needs: [clicking(element), VerdictSubject(ClickElementContract.clicked, on: "MenuItem")]) { s in
             let heard = Received<String>()
             s.start {
                 MenuButtons.standing(
-                    element, "Save", clicked: { heard.values.append("save") }, opening: .longPress, at: place,
+                    element, "Save", clicked: { heard.values.append("save") }, held: held, at: place,
                     entries: { Button("Save as") { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
             try s.perform(.activate, on: save)
             s.settle { heard.values == ["save"] }
             s.expect(heard.values, ["save"], "a click is the button's own action")
-            s.expect(try s.buttonMenu(of: save), "Save as", "and its menu, held, stands apart")
+            s.expect(try s.buttonMenu(of: save), "Save as", "and its menu stands apart")
 
             try s.perform(.activate, on: s.element("saveAs"))
             s.settle { heard.values == ["save", "save as"] }
@@ -87,18 +89,20 @@ enum MenuButtons {
     }
 
     /// A button of `element`'s kind saying `text`, known by its words in lower case, clicked as `clicked` says,
-    /// holding a menu of `entries` opening as `opening` asks, its arrow as `arrow` says, `beside` views of its page - a
-    /// bar's button standing at `place`. With no action of its own it is a menu's button: its click opens it.
+    /// holding a menu of `entries` beside its action - or, `held`, the menu a held press opens: a page's button's
+    /// context menu - its arrow as `arrow` says, `beside` views of its page - a bar's button standing at `place`. With
+    /// no action of its own it is a menu's button: its click opens it.
     @MainActor
     static func standing(
         _ element: String, _ text: String, clicked: (@MainActor () -> Void)? = nil,
-        opening: ButtonMenuOpening = .automatic,
+        held: Bool = false,
         arrow: Bool? = nil, at place: BarPlace = .top, @MenuBuilder entries: @escaping @MainActor () -> MenuEntries,
         beside: [any View] = []
     ) -> AnyView {
         let id = text.lowercased()
         if element == "ToolbarButton" {
-            var item = ToolbarButton(text).menu(opening, entries).id(id)
+            var item = ToolbarButton(text).menu(entries).id(id)
+            if held { item = item.setValue(ButtonMenuElementContract.menuOpening, .longPress) }
             if let arrow { item = item.showsMenuArrow(arrow) }
             if let clicked {
                 item = item.onClicked(clicked)
@@ -121,7 +125,8 @@ enum MenuButtons {
             if let arrow { menu = menu.showsMenuArrow(arrow) }
             return AnyView(VStack { Beside([menu] + beside) })
         }
-        var button = Button(text, action: clicked).menu(opening, entries).id(id)
+        var button = held ? Button(text, action: clicked).contextMenu(entries).id(id)
+            : Button(text, action: clicked).menu(entries).id(id)
         if let arrow { button = button.showsMenuArrow(arrow) }
         return AnyView(VStack { Beside([button] + beside) })
     }

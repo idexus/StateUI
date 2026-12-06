@@ -158,7 +158,7 @@ final class ControlTests: XCTestCase {
 
             ControlCase("MenuButton", source: "Button.swift",
                 Button("Save") {}
-                    .menu(.longPress) { Button("Save as") }
+                    .contextMenu { Button("Save as") }
                     .showsMenuArrow(false)),
 
             ControlCase("IconButton", source: "Button.swift",
@@ -688,7 +688,7 @@ final class ControlTests: XCTestCase {
     /// guess at.
     /// A menu written again stands in for the last, all of it: a button's kind of menu, and a view's context menu.
     func testAMenuWrittenAgainStandsInForTheLast() {
-        let button = Button("Share").menu(.longPress) { Button("Mail") }.menu { Button("Message") }.node
+        let button = Button("Share").contextMenu { Button("Mail") }.menu { Button("Message") }.node
         XCTAssertNil(button.properties[ButtonMenuElementContract.menuOpening.token],
                      "the second menu says no opening, so none stands")
 

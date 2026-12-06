@@ -42,7 +42,7 @@ private struct SplitsOnBars: View {
     }
 
     private func split(_ title: String) -> Button {
-        Button(title) {}.menu(.split) { Button("\(title) a copy") }
+        Button(title) {}.menu { Button("\(title) a copy") }
     }
 
     private func picture(_ title: String) -> Button {

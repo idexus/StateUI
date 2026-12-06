@@ -406,14 +406,18 @@ class WinUIView {
     /// The color a color picker holds changed - the user's, or the program's: its channels as one ARGB number.
     func colorChosen(_ argb: UInt32) {}
 
-    /// What the items of the menus the view offers do, in their order: its context menu's, or a menu bar's.
+    /// What the items of the menus the view offers do, in their order: a button's own menu's, then its context
+    /// menu's - or a menu bar's.
     var menuActions: [() -> Void] = []
 
-    /// Gives the view `menu` as its context menu; an empty one takes it away.
+    /// Gives the view `menu` as its context menu, its items numbered after the `first` of `menuActions` - a button's
+    /// own menu's, written just before; an empty one takes it away.
     /// Design: docs/design/platforms/winui/pages.md#menus
-    func setContextMenu(_ menu: WinUIMenu) {
-        menuActions = menu.actions
-        menu.relayed { stateui_winui_set_context_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+    func setContextMenu(_ menu: WinUIMenu, after first: Int = 0) {
+        menuActions = Array(menuActions.prefix(first)) + menu.actions
+        menu.relayed {
+            stateui_winui_set_context_menu(handle, number, Int32(first), $0, $1, $2, $3, $4, $5, $6, $7, $8, $9)
+        }
     }
 
     /// The user holds the view down or lets it go: a scroller taken hold of, a button's press.

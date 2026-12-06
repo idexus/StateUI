@@ -9,13 +9,13 @@ import CStateUIWinUI
 import StateUIConformance
 import XCTest
 
-/// Buttons opening their menus by a click, with their arrow and without, and held.
+/// Buttons opening their menus by a click, with their arrow and without, and a button with its context menu.
 private struct MenuButtonsPage: View {
     var body: some View {
         VStack {
             Menu("Share") { Button("Mail") }
             Menu("More") { Button("Mail") }.showsMenuArrow(false)
-            Button("Save") {}.menu(.longPress) { Button("Save as") }
+            Button("Save") {}.contextMenu { Button("Save as") }
         }
     }
 }
@@ -24,17 +24,17 @@ private struct MenuButtonsPage: View {
 private struct MenuActionsPage: View {
     var body: some View {
         Text("Actions").pageTitle("Actions").toolbar {
-            Button("Save") {}.menu(.split) { Button("Save a copy") }
+            Button("Save") {}.menu { Button("Save a copy") }
             Menu("Sort") { Button("A to Z") }
             Menu("Share") { Button("Mail") }.showsMenuArrow(false)
-            Button("Keep") {}.menu(.longPress) { Button("Keep a copy") }
+            Button("Keep") {}.contextMenu { Button("Keep a copy") }
         }
     }
 }
 
 final class WinUIButtonMenuTests: XCTestCase {
     /// A button is WinUI's control for how it opens its menu: a DropDownButton showing its arrow, a Button opening
-    /// its flyout with none, and a Button holding a held menu as its context menu, its click opening nothing.
+    /// its flyout with none, and a Button with its context menu, its click opening nothing.
     func testAButtonIsMadeAsItOpensItsMenu() {
         onUIThread {
             let host = WinUIRuntime.running { MenuButtonsPage() }
@@ -58,6 +58,26 @@ final class WinUIButtonMenuTests: XCTestCase {
             }
 
             XCTAssertEqual(opens, ["split", "arrow", "click", "longPress"])
+        }
+    }
+
+    /// A split button's context menu stands beside its flyout, each item running its own action: the context menu's
+    /// numbered after the flyout's, so neither takes the other's place.
+    func testASplitButtonsMenuAndItsContextMenuRunTheirOwnItems() throws {
+        try onUIThread {
+            let heard = Received<String>()
+            let host = WinUIRuntime.running {
+                Button("Save") {}
+                    .menu { Button("Save as") { heard.values.append("save as") } }
+                    .contextMenu { Button("Copy") { heard.values.append("copy") } }
+            }
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+
+            stateui_winui_menus_choose(button.handle, 0)
+            host.settle { heard.values.count == 1 }
+            stateui_winui_menus_choose(button.handle, 1)
+            host.settle { heard.values.count == 2 }
+            XCTAssertEqual(heard.values, ["save as", "copy"], "the flyout's item, then the context menu's")
         }
     }
 

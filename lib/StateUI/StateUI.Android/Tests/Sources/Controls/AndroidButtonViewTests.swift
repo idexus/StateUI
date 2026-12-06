@@ -15,6 +15,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testAButtonNoLongerARoleWearsThePlainWords", testAButtonNoLongerARoleWearsThePlainWords),
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
             ("testALongPressOpensASplitButtonsMenuThoughItCanBeDragged", testALongPressOpensASplitButtonsMenuThoughItCanBeDragged),
+            ("testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne", testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne),
             ("testAnIconAloneFitsTheRoomInsideThePadding", testAnIconAloneFitsTheRoomInsideThePadding),
             ("testAnIconBesideWordsStandsWhereItsPositionSays", testAnIconBesideWordsStandsWhereItsPositionSays),
             ("testAWideButtonsIconStandsBesideItsWords", testAWideButtonsIconStandsBesideItsWords),
@@ -213,7 +214,7 @@ final class AndroidButtonViewTests: XCTestCase {
                     Menu("Share") { Button("Mail") }
                     Menu("Share") { Button("Mail") }.showsMenuArrow(false)
                     Button("Save") {}.menu { Button("Save as") }
-                    Button("Save") {}.menu(.longPress) { Button("Save as") }
+                    Button("Save") {}.contextMenu { Button("Save as") }
                 }
             }
             host.layOut()
@@ -243,6 +244,25 @@ final class AndroidButtonViewTests: XCTestCase {
             host.runtime.pump.turn()
             XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "and so where it cannot be dragged")
             XCTAssertEqual(heard.values, [], "no drag")
+        }
+    }
+
+    /// A long press on a split button holding a context menu is the context menu's: the button lets it go on to
+    /// Android's own; with its context menu emptied, the long press opens the split's menu again.
+    func testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne() throws {
+        try onMainActor {
+            let offered = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                Button("Save") {}.menu { Button("Save as") }
+                    .contextMenu { if offered.wrappedValue { Button("Copy") } }
+            }
+            host.layOut()
+            let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+
+            XCTAssertFalse(save.longClicked(), "the long press goes on to the context menu")
+            offered.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertTrue(save.longClicked(), "no context menu, the split's menu")
         }
     }
 

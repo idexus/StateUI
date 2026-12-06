@@ -49,6 +49,12 @@ public struct PlacedMenu: VisualElement, TextualElement, LetterSpacingElement, F
         with(self.menu.joins(menu))
     }
 
+    /// The menu a held press or the other mouse button opens, as `View.contextMenu(_:)` - on a bar, where its click
+    /// opens its own menu, left out, which is said.
+    public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedMenu {
+        with(menu.contextMenu(items))
+    }
+
     /// Whether the button opening it shows the arrow saying its click opens a menu, as `Menu.showsMenuArrow(_:)`.
     public func showsMenuArrow(_ value: Bool) -> PlacedMenu {
         with(menu.showsMenuArrow(value))

@@ -228,10 +228,11 @@ the patch says (`ButtonMenuElement.menuOpening`) - never from whether a click
 is heard:
 
 - no menu: a button;
-- unsaid, or `.split` asked of `.menu`: a split button, its click its own
-  action, its arrow a part of its own opening the menu;
-- `.longPress`: the click its own action, the menu opened by a long press of
-  the button, and no arrow;
+- unsaid - what `.menu` writes: a split button, its click its own action, its
+  arrow a part of its own opening the menu;
+- a held press, on a bar alone: a bar's button's context menu, its click its
+  own and no arrow (`Button.entry(of:on:)` makes it of the context menu); in a
+  page's content a button's context menu stays its context menu;
 - the click, which a `Menu` says and nothing else can - the opening's type is
   the hosts' alone: the click opens the menu, and an arrow pointing down says so
   unless `.showsMenuArrow(false)` takes it away - never an arrow up and down,
@@ -244,9 +245,9 @@ its menu otherwise, or showing its arrow otherwise, again
 (`Node+ButtonMenu.swift`, `remakes`), and a host reads how it opens from the
 patch the element is made from (`ButtonMenu.opening(made:)`). Where a toolkit
 draws no split button - UIKit, Android, the browser - or its menu buttons take
-no style - AppKit's - the host gives its own button the arrow. Holding is
-each platform's: a held mouse button on AppKit and GTK, a finger held on a
-touch screen, and on Windows and in the browser the user's asking for a
-menu - a finger or a pen held still, the mouse's other button. A button holding
-a menu offers no context menu of its own: on AppKit and WinUI the button's menu
-and the view's are one property.
+no style - AppKit's - the host gives its own button the arrow. A button's
+context menu opens as the platform opens one - the mouse's other button, a
+finger or a pen held still - and on AppKit and GTK a held mouse button opens a
+page's button's too, as their buttons open a held menu
+(`ButtonMenu.opensContextMenuHeld`). A split button offers its context menu
+beside its own: the button's menu is its arrow's, the context menu the view's.

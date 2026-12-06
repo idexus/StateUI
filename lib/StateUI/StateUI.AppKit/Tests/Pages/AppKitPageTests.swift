@@ -1120,7 +1120,7 @@ final class AppKitPageTests: XCTestCase {
                     .toolbar(.bottom) {
                         Menu("Sort") { Button("A to Z") {} }
                         Button("Save") { heard.values.append("save") }
-                            .menu(.split) { Button("Save as") {} }
+                            .menu { Button("Save as") {} }
                         ToolbarToggle("Pin", isOn: State(wrappedValue: true).projectedValue)
                         Menu("Share") { Button("Mail") {} }.placement(at: .overflow)
                     }
@@ -1183,7 +1183,7 @@ final class AppKitPageTests: XCTestCase {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
                         Button("Copy") { heard.values.append("copy") }
-                            .menu(.longPress) { Button("Copy as") {} }
+                            .contextMenu { Button("Copy as") {} }
                     }
             } destination: { _ in Text("Pushed") }
         }

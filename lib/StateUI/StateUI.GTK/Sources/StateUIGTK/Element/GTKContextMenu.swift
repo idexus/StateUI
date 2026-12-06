@@ -24,10 +24,14 @@ final class GTKContextMenu {
     /// How many menus stand on widgets now - what a test counts to see every one let go.
     static var shownCount: Int { shown.count }
 
+    /// Whether a mouse's long press opens it too - a page's button's context menu, a bar's held menu.
+    let longPressedByMouse: Bool
+
     /// `menu` on `widget`, which it opens over - on a long press of a mouse too where `longPressedByMouse`, a
     /// long-press button's menu.
     init(_ menu: GTKMenu, on widget: GTKWidget, longPressedByMouse: Bool = false) {
         self.menu = menu
+        self.longPressedByMouse = longPressedByMouse
         self.widget = widget
         number = Self.shown.reserve()
         popover = gtk_popover_menu_new_from_model(g_menu_model(menu.model))!

@@ -305,9 +305,14 @@ opened under it, at least as wide, as a pull-down opens its:
   height, set off by a line, opening the menu as it is pressed - enabled as its
   button is, and the menu opening for no part of a disabled button, however
   pressed;
-- a long-press button is let go before half a second for its click, and held
-  past it opens its menu, the press going on into it - AppKit's own event tracking
-  reads the press, with no timer.
+- a long-press button - a bar's at a page's foot - is let go before half a
+  second for its click, and held past it opens its menu, the press going on into
+  it - AppKit's own event tracking reads the press, with no timer.
+
+A button holding a context menu - a plain one or a split one - offers it as any
+view does, as its `menu` for the other mouse button, and a press held past the
+same half second opens it too, let go before it the button's click
+(`ButtonMenu.opensContextMenuHeld`, asked as the press comes).
 
 The button keeps room at its trailing edge for the arrow: its own size grows
 by it, and its cell sets its words and picture in the rest, its bezel the whole

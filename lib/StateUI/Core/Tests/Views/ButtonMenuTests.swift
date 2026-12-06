@@ -36,8 +36,9 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(Button("Go") {}.node.buttonMenuOpening, .none)
         XCTAssertEqual(Button("Save") {}.menu { Button("Save as") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.buttonMenuOpening, .arrow, "no click decides nothing")
-        XCTAssertEqual(Button("Share") {}.menu(.split) { Button("Mail") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Save") {}.menu(.longPress) { Button("Save as") }.node.buttonMenuOpening, .longPress)
+        XCTAssertEqual(Button("Share") {}.menu { Button("Mail") }.node.buttonMenuOpening, .arrow)
+        XCTAssertEqual(Button("Save") {}.contextMenu { Button("Save as") }.node.buttonMenuOpening, .none,
+                       "a held menu is the button's context menu, no menu of the button's")
         XCTAssertEqual(Menu("Share") { Button("Mail") }.node.buttonMenuOpening, .click)
         XCTAssertNil(Button("Save") {}.menu { Button("Save as") }.node.properties[.menuOpening],
                      "the opening written only as asked")
@@ -57,11 +58,11 @@ final class ButtonMenuTests: XCTestCase {
         let split = renders.render(Button("Save") {}.menu { Button("Save a copy") }.id("b").node)
         XCTAssertTrue(split.replace, "a button of its own action splits")
 
-        let held = renders.render(Button("Save") {}.menu(.longPress) { Button("Save a copy") }.id("b").node)
-        XCTAssertTrue(held.replace, "held, a button whose menu opens as it is held")
-
         let plain = renders.render(Button("Save") {}.id("b").node)
         XCTAssertTrue(plain.replace, "no menu, a button")
+
+        let held = renders.render(Button("Save") {}.contextMenu { Button("Save a copy") }.id("b").node)
+        XCTAssertFalse(held.replace, "a context menu makes no other button: the same button, offering it")
     }
 
     /// A button whose arrow is described otherwise is made again: a toolkit makes a button opening its menu with an

@@ -108,7 +108,7 @@ final class WebLeaveTests: XCTestCase {
     func testASplitButtonsArrowAndAnEmptyMenuLeaveNothing() throws {
         WebRuntime.shared?.finish()
         let before = (WebDOMView.liveCount, WebRelay.listenerCount)
-        let host = WebRuntime.running { Button("Save") {}.menu(.split) { Button("Save as") } }
+        let host = WebRuntime.running { Button("Save") {}.menu { Button("Save as") } }
         host.step()
         host.finish()
         XCTAssertEqual(WebDOMView.liveCount, before.0, "a split button's arrow outlived it")
@@ -672,7 +672,7 @@ private struct FullBarStack: View {
             Text("Bars")
                 .toolbar {
                     ToolbarGroup {
-                        Button("Save") {}.menu(.split) { Button("Save as") {} }
+                        Button("Save") {}.menu { Button("Save as") {} }
                         Button("Add") {}
                     }
                     Menu("Sort") {

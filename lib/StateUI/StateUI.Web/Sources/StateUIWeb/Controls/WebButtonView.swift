@@ -33,9 +33,10 @@ final class WebButtonView: WebDOMView, WebWordsView {
         }
     }
 
-    /// Makes the button open its menu - by `open` - as `opening` says (`WebButtonMenu`).
-    func holdMenu(_ opening: ResolvedButtonMenuOpening, _ open: @escaping () -> Void) {
-        menu = WebButtonMenu(on: self, opening, open)
+    /// Makes the button open its menu - by `open` - as `opening` says, `asked` answering the user's asking for a menu
+    /// (`WebButtonMenu`).
+    func holdMenu(_ opening: ResolvedButtonMenuOpening, open: @escaping () -> Void, asked: @escaping () -> Void) {
+        menu = WebButtonMenu(on: self, opening, open: open, asked: asked)
     }
 
     /// Whether a button whose click opens its menu shows the `▾` saying so.

@@ -362,7 +362,7 @@ final class UIKitPagesTests: XCTestCase {
                         Button("Bold").icon(.platform(.share))
                         Button("Italic")
                     }
-                    Button("Save") {}.menu(.split) { Button("Save as") }
+                    Button("Save") {}.menu { Button("Save as") }
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -392,7 +392,7 @@ final class UIKitPagesTests: XCTestCase {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
                         Button("Add")
-                        Button("Save") {}.menu(.split) { Button("Save as") }
+                        Button("Save") {}.menu { Button("Save as") }
                     }
                 }
             } destination: { _ in Text("Pushed") }

@@ -13,10 +13,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   a state are `Button($title) { … }`, and a function is `Button("Save", action: save)`. A `Button` takes no
   `.onClicked` - a link keeps it, hearing that it was chosen - and `Button()` is gone, as is a button with nothing
   to do: a picture alone is its words with `.showsText(false)`, which still name it to assistive technology, and a
-  button that only opens a menu is a `Menu`. A button's `.menu { … }` stands beside its action - an arrow of its
-  own, or a long press with `.menu(.longPress)` - and only a `Menu`'s click opens a menu: how a menu opens is what
-  the patch says, never whether a click is heard, so a host reads `ButtonMenuElementContract.menuOpening` as the
-  hosts' `ResolvedButtonMenuOpening`. A `ToolbarGroup` is made of its items,
+  button that only opens a menu is a `Menu`. A button's `.menu { … }` stands beside its action, an arrow of its
+  own, and a menu the user asks for away from its click - a held press, the other mouse button - is its
+  `.contextMenu { … }`, beside a split's menu too and on a bar its held menu; `.menu(.longPress)`, `.menu(.split)`
+  and `ButtonMenuOpening` are gone. Only a `Menu`'s click opens a menu: how a menu opens is what the patch says,
+  never whether a click is heard, so a host reads `ButtonMenuElementContract.menuOpening` as the hosts'
+  `ResolvedButtonMenuOpening`. A `ToolbarGroup` is made of its items,
   `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone. A map's marker is given its words
   where it is made, `MapMarker("Royal Castle", at: location)`, where it was `MapMarker(at: location).title("Royal
   Castle")`; `MapMarker(at:)` is a pin with no words, and `.subtitle` stays. A row of dots is made of how many there
@@ -578,7 +580,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
   A view whose item no handler removes now comes back to its place, once every handler has ended.
 - **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:` and
-  `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuOpening.held` is gone). An
+  `gate:` forms; a button's menu a held press opens is its `.contextMenu` (`ButtonMenuOpening.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
   and a test sends `DriverAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
 - **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:

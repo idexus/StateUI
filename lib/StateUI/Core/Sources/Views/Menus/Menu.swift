@@ -66,7 +66,7 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
 
     /// The button opening `items` by its click - what a menu in content and on a bar is.
     private static func opening(_ button: Button, _ items: () -> MenuEntries) -> Node {
-        button.menu(.automatic, items).setValue(ButtonMenuElementContract.menuOpening, .click).node
+        button.menu(items).setValue(ButtonMenuElementContract.menuOpening, .click).node
     }
 
     /// Who this menu is among the others, so it stays matched to itself when

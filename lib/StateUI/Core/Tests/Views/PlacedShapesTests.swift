@@ -74,6 +74,7 @@ final class PlacedShapesTests: XCTestCase {
             ("role", { $0.role(.destructive) }, { $0.role(.destructive) }),
             ("id", { $0.id("clear") }, { $0.id("clear") }),
             ("menu", { $0.menu { Button("Clear all") {} } }, { $0.menu { Button("Clear all") {} } }),
+            ("contextMenu", { $0.contextMenu { Button("Clear all") {} } }, { $0.contextMenu { Button("Clear all") {} } }),
             ("controlState", { $0.controlState(.hovered) { $0.opacity(0.5) } },
              { $0.controlState(.hovered) { $0.opacity(0.5) } }),
         ]
@@ -85,6 +86,7 @@ final class PlacedShapesTests: XCTestCase {
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("showsText", { $0.showsText(false) }, { $0.showsText(false) }),
             ("showsMenuArrow", { $0.showsMenuArrow(false) }, { $0.showsMenuArrow(false) }),
+            ("contextMenu", { $0.contextMenu { Button("By date") {} } }, { $0.contextMenu { Button("By date") {} } }),
             ("id", { $0.id("sort") }, { $0.id("sort") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Sort the list") }, { $0.accessibilityLabel("Sort the list") }),
         ]

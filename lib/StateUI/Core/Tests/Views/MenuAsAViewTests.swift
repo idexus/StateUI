@@ -34,7 +34,7 @@ final class MenuAsAViewTests: XCTestCase {
 
     /// A button with no action holding `items`, saying its click opens them.
     private static func opening(_ button: Button, @MenuBuilder _ items: () -> MenuEntries) -> Button {
-        button.menu(.automatic, items).setValue(ButtonMenuElementContract.menuOpening, .click)
+        button.menu(items).setValue(ButtonMenuElementContract.menuOpening, .click)
     }
 
     /// The spellings a menu's button is written with, as a `Menu` and as a button holding a menu, no action, and the

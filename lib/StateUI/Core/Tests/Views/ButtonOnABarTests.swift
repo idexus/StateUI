@@ -43,8 +43,8 @@ final class ButtonOnABarTests: XCTestCase {
              Button("Save").icon("save.png").showsText(false).accessibilityIdentifier("save")),
             (ToolbarButton().icon("save.png"), Button().icon("save.png")),
             (ToolbarButton("Sort").menu { Button("By name") }, Button("Sort").menu { Button("By name") }),
-            (ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as") }.showsMenuArrow(false),
-             Button("Save") {}.menu(.split) { Button("Save as") }.showsMenuArrow(false)),
+            (ToolbarButton("Save").onClicked {}.menu { Button("Save as") }.showsMenuArrow(false),
+             Button("Save") {}.menu { Button("Save as") }.showsMenuArrow(false)),
             (ToolbarButton("Share").background(.green).textColor(.blue).fontSize(15).padding(4),
              Button("Share").background(.green).textColor(.blue).fontSize(15).padding(4)),
             (ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed),
@@ -83,6 +83,30 @@ final class ButtonOnABarTests: XCTestCase {
         XCTAssertEqual(
             bar { ToolbarBuilder.buildExpression(Button("Add").hidesWithSidebar(true)) }.map(shape),
             bar { ToolbarBuilder.buildExpression(ToolbarButton("Add").hidesWithSidebar(true)) }.map(shape))
+    }
+
+    /// A bar's button holds one menu: its context menu is the menu its held press opens, beside no menu of its own -
+    /// written with both, or on a menu whose click opens its own, the context menu is left out by name; in a menu it
+    /// keeps the command out, as any slot of the view's does.
+    func testABarsButtonHoldsOneMenu() {
+        let bar = Node(contract: ToolbarButtonContract.self)
+        let held = Button.entry(of: Button("Save") {}.contextMenu { Button("Save as") {} }.node, on: bar)
+        XCTAssertEqual(held.leftOut, [])
+        XCTAssertEqual(held.made.properties[ButtonMenuElementContract.menuOpening.token],
+                       ResolvedButtonMenuOpening.longPress.memberValue)
+        XCTAssertEqual(held.made.children.map(\.type), [ButtonMenuContract.nodeType])
+
+        let both = Button.entry(of: Button("Save") {}.menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }.node,
+                                on: bar)
+        XCTAssertEqual(both.leftOut, ["contextMenu"])
+        XCTAssertNil(both.made.properties[ButtonMenuElementContract.menuOpening.token], "the split stays")
+
+        let menu = Button.entry(of: Menu("Sort") { Button("By name") {} }.contextMenu { Button("Reset") {} }.node, on: bar)
+        XCTAssertEqual(menu.leftOut, ["contextMenu"])
+
+        let inAMenu = Button.entry(of: Button("Save") {}.contextMenu { Button("Save as") {} }.node,
+                                   on: Node(contract: MenuItemContract.self))
+        XCTAssertEqual(inAMenu.refusing, ["ContextMenu"])
     }
 
     /// Every spelling in use leaves nothing out and nothing keeping it off.

@@ -62,8 +62,9 @@ control does not keep a flag of its own.
 
 A long press is decided in one place, the host's (`AndroidView.longClicked`),
 through the view's one long-press listener: a button's own menu - a split
-button's or one a long press opens, the road TalkBack offers - else the
-view's long press, where it is no drag yet, and its drag, else nothing the host takes, and
+button's or one a long press opens, the road TalkBack offers - unless the
+button holds a context menu, which takes it (`ButtonMenu.opensContextMenuHeld`,
+asked as the press comes), else the view's long press, where it is no drag yet, and its drag, else nothing the host takes, and
 Android goes on to the view's context menu. A long press taken is no tap of
 the listener's counting, and comes after the system's time: a view keeps
 none of its own. As Android's click, it lasts while the finger stays on the
@@ -290,8 +291,9 @@ it opens. Where its click opens the menu, an arrow pointing down - Material's
 room for it beyond its padding, so its words never run under it. A split
 button's arrow stands at its right edge in a part of its own, set off by a
 line: where the finger went down on it, the click opens the menu rather than
-being the button's, and a long press opens it too, the road TalkBack offers. A
-held menu opens with a long press. The arrow and the line are layers of the
+being the button's, and a long press opens it too, the road TalkBack offers -
+its context menu's instead where it holds one. A held menu opens with a long
+press. The arrow and the line are layers of the
 button's foreground, which an icon standing alone shares.
 
 ## A link

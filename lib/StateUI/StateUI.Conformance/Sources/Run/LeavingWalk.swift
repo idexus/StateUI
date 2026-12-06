@@ -153,7 +153,7 @@ struct ComingAndGoingOnTheBar: View {
             DeclaringPage(beside: [toggle], key: "\(shown)") {
                 guard shown, element == "ToolbarButton" else { return [] }
                 let button = ToolbarButton("Save").id("specimen")
-                return [dressed ? button.onClicked {}.menu(.split) { MenuItem("Save as") } : button]
+                return [dressed ? button.onClicked {}.menu { MenuItem("Save as") } : button]
             } toggles: {
                 guard shown, element == "ToolbarToggle" else { return [] }
                 let setting = ToolbarToggle("Ruler", isOn: false).id("specimen")

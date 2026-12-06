@@ -16,7 +16,7 @@ final class AppKitBarLongPressButton: NSButton {
     override func mouseDown(with event: NSEvent) {
         guard isEnabled else { return super.mouseDown(with: event) }
         highlight(true)
-        let end = AppKitMenuPress.follow(on: self)
+        let end = AppKitMenuPress.follow(self)
         highlight(false)
         switch end {
         case .click: sendAction(action, to: target)

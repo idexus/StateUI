@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a button and a toolbar button share: a menu, opened as its opening
-/// says, and the arrow saying a click opens it. A button whose click only opens
-/// a menu is a `Menu`.
+/// What a button and a toolbar button share: a menu beside its action, and the
+/// arrow saying a click opens it. A button whose click only opens a menu is a
+/// `Menu`.
 ///
 ///     Button("New") { newNote() }
 ///         .menu { Button("New folder") { newFolder() } }
@@ -12,7 +12,7 @@ public protocol ButtonMenuElement: PropertyContainer {}
 extension ButtonMenuElement {
     /// Whether a button whose click opens its menu shows the arrow saying so -
     /// true unless said; a button standing for its picture alone may leave it
-    /// out. A split button's arrow is its menu's, and a long-pressed one has none. It
+    /// out. A split button's arrow is its menu's, and a held menu shows none. It
     /// takes no state: the platform makes the button anew to show or hide it.
     public func showsMenuArrow(_ value: Bool) -> Modified {
         setValue(ButtonMenuElementContract.showsMenuArrow, value)
@@ -20,28 +20,20 @@ extension ButtonMenuElement {
 }
 
 extension ButtonMenuElement where Self: Element, Modified == Self {
-    /// A menu the button opens, holding what a menu holds - `Button`,
-    /// `Toggle`, `MenuToggle`, `Menu`, `Separator` - as `opening` says. A
-    /// button whose click only opens a menu is a `Menu`; a `Button` with its
-    /// action splits: its click is its own action, and its menu opens
-    /// from an arrow of its own. `.longPress` keeps the click the button's own
-    /// and opens the menu on a long press, with no arrow.
+    /// A menu beside the button's action, holding what a menu holds - `Button`, `Toggle`, `Menu`, `Separator`: the
+    /// button splits, its click its own and an arrow of its own opening the menu. A button whose click only opens a
+    /// menu is a `Menu`; a menu a held press or the other mouse button opens is its `.contextMenu`.
     ///
     ///     Button("Save") { save() }
     ///         .menu { Button("Save as…") { saveAs() } }
-    public func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
-        let menu = modified {
+    public func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Modified {
+        modified {
             // The button's one menu, after its own children; written again, it stands in for the last.
             // Design: docs/design/views/modifiers.md#slot-children
             $0.children.removeAll { $0.type == .buttonMenu }
             $0.children.append(Node(contract: ButtonMenuContract.self, children: entries().nodes))
-            // Its opening with it: a menu saying none takes no opening an earlier one said.
+            // Its opening with it: a split, said by none.
             $0.properties[ButtonMenuElementContract.menuOpening.token] = nil
-        }
-        return switch opening {
-        case .automatic: menu
-        case .split: menu.setValue(ButtonMenuElementContract.menuOpening, .arrow)
-        case .longPress: menu.setValue(ButtonMenuElementContract.menuOpening, .longPress)
         }
     }
 }

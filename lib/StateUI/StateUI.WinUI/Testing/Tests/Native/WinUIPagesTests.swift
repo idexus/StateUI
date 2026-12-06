@@ -777,7 +777,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    Button("Save") {}.menu(.split) { Button("Save a copy") }
+                    Button("Save") {}.menu { Button("Save a copy") }
                     Menu("Sort") { Button("A to Z") }
                 }
             }

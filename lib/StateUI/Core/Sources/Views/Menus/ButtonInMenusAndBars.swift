@@ -19,7 +19,7 @@ extension Button {
             carried: ProjectionRules.worn(by: target),
             readStates: [EnabledElementContract.isEnabled.token],
             carriedEvents: [ClickElementContract.clicked.token],
-            passedChildren: [ButtonMenuContract.nodeType],
+            passedChildren: onABar ? [ButtonMenuContract.nodeType, ContextMenuContract.nodeType] : [ButtonMenuContract.nodeType],
             carriedControlStates: onABar ? barStates : []))
         // A menu's entry is its words; a bar's action may be its picture alone.
         let spoken = made.carry(TextElementContract.text.token, of: button) == .carried
@@ -32,10 +32,18 @@ extension Button {
         case .destructive?: made.made.write(ActionElementContract.role, .destructive)
         case .primary?, .cancel?: made.refusing.append("role")
         }
-        // A button's own menu opens from a bar's action as from a page's; a menu's entry opens none.
+        // A button's own menu opens from a bar's action as from a page's; a menu's entry opens none. On a bar its
+        // context menu is the menu a held press opens - one menu a bar's button, the one beside its action first.
         let menus = button.children.filter { $0.type == ButtonMenuContract.nodeType }
+        let held = button.children.first { $0.type == ContextMenuContract.nodeType }
         if onABar {
             made.made.children = menus
+            if let held, menus.isEmpty {
+                made.made.children = [Node(contract: ButtonMenuContract.self, children: held.children)]
+                made.made.write(ButtonMenuElementContract.menuOpening, .longPress)
+            } else if held != nil {
+                made.leftOut.append("contextMenu")
+            }
         } else if !menus.isEmpty {
             made.refusing.append("menu")
         }

@@ -14,7 +14,7 @@ private struct SplitPage: View {
     let enabled: State<Bool>
 
     var body: some View {
-        Button("Save") {}.menu(.split) { Button("Save as") {} }.isEnabled(enabled.projectedValue)
+        Button("Save") {}.menu { Button("Save as") {} }.isEnabled(enabled.projectedValue)
     }
 }
 
@@ -526,13 +526,25 @@ final class AppKitButtonViewTests: XCTestCase {
         }
     }
 
-    /// A long-press button's click is its own and it shows no arrow; assistive technology asking for its menu opens it.
+    /// A button holding a context menu shows no arrow and its click is its own; its context menu is AppKit's own - the
+    /// other mouse button and assistive technology open it - and a held press opens it too, the press let go at once
+    /// its click; emptied, its context menu takes no press.
     @MainActor
-    func testAButtonsClickIsItsOwnItsLongPressMenuAsked() throws {
+    func testAButtonsClickIsItsOwnItsContextMenuOpensHeld() throws {
+        var shown: [[String]] = []
+        let showing = AppKitButtonView.showsMenu
+        AppKitButtonView.showsMenu = { menu, _, _ in shown.append(menu.items.map(\.title)) }
+        defer { AppKitButtonView.showsMenu = showing }
+        var ends: [AppKitMenuPress.End] = [.click, .longPressed]
+        let following = AppKitMenuPress.follow
+        AppKitMenuPress.follow = { _ in ends.removeFirst() }
+        defer { AppKitMenuPress.follow = following }
+        let offered = State(wrappedValue: true)
         let heard = Received<String>()
         let host = AppKitRuntime.running {
             HStack {
-                Button("Open") { heard.values.append("open") }.menu(.longPress) { Button("Report.txt") }
+                Button("Open") { heard.values.append("open") }
+                    .contextMenu { if offered.wrappedValue { Button("Report.txt") {} } }
             }
         }
         defer { host.finish() }
@@ -541,11 +553,38 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertTrue(button.subviews.isEmpty, "no arrow")
         button.performClick(nil)
         XCTAssertEqual(heard.values, ["open"])
+        XCTAssertEqual(button.menu?.items.map(\.title), ["Report.txt"], "AppKit's own context menu")
 
-        let watch = MenuWatch()
-        defer { watch.stop() }
-        XCTAssertTrue(try XCTUnwrap(button.cell).accessibilityPerformShowMenu())
-        XCTAssertEqual(watch.opened, ["Report.txt"], "its menu opened")
+        // Without the host's word AppKit would track the press until it is let go, so the word is read first.
+        guard button.opensContextMenuHeld() else { return XCTFail("a held press opens its context menu") }
+        let down = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: button.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        button.mouseDown(with: down)
+        XCTAssertEqual(heard.values, ["open", "open"], "let go at once, its click")
+        XCTAssertEqual(shown, [], "no menu on a click")
+        button.mouseDown(with: down)
+        XCTAssertEqual(shown, [["Report.txt"]], "held, its context menu")
+        XCTAssertEqual(heard.values, ["open", "open"], "held, no click")
+
+        offered.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertFalse(button.opensContextMenuHeld(), "emptied, its context menu takes no press")
+    }
+
+    /// A button whose click opens its menu holds its context menu apart, as AppKit's own `menu` for the other mouse
+    /// button: its press stays its menu's.
+    @MainActor
+    func testAMenusButtonHoldsItsContextMenuApart() throws {
+        let host = AppKitRuntime.running {
+            HStack { Menu("Share") { Button("Mail") {} }.contextMenu { Button("Copy") {} } }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
+
+        XCTAssertEqual(button.opening, .click)
+        XCTAssertEqual(button.menu?.items.map(\.title), ["Copy"], "the other mouse button's")
+        XCTAssertFalse(button.opensContextMenuHeld(), "a press is its menu's")
     }
 
     /// An icon alone in a button stands at its own size, smaller where the button is: an icon is never stretched

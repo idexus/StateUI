@@ -710,8 +710,9 @@ given a picture or a keyboard shortcut is written `ToolbarToggle`.
 
 A `Button` on the bar holds a menu as it does on a page
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): it splits, its
-click its own action and its menu beside it; `.longPress` opens the menu on a long
-press of the button. A `Menu` on the bar is the button whose click opens its menu,
+click its own action and its menu beside it; its `.contextMenu` is the menu its
+held press opens, one menu a bar's button - beside a menu of its own, or on a
+`Menu`, the context menu is left out, which is said. A `Menu` on the bar is the button whose click opens its menu,
 an arrow saying so unless `showsMenuArrow(false)`. Behind the overflow it is a submenu under its words,
 its own action first. A Mac draws the arrow on its toolbar's menu item, GTK and
 the Web on theirs; iOS, Android and WinUI draw none on a bar. A bar that has no

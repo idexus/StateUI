@@ -113,9 +113,10 @@ opening a menu; a SplitButton where the click is its own, its arrow part
 opening the menu; and a Button holding it as its context menu where the menu
 is held. Windows takes press and hold for the mouse's other button, so a held
 menu opens as any context menu does: a touch or a pen held still, the mouse's
-other button, or the keyboard's menu key. A DropDownButton's arrow is a part of
-its template, which nothing public hides, so showing the arrow or not makes the
-button anew.
+other button, or the keyboard's menu key. A button's context menu is its
+`ContextFlyout` beside its flyout, a SplitButton's included. A DropDownButton's
+arrow is a part of its template, which nothing public hides, so showing the
+arrow or not makes the button anew.
 
 ## A link
 

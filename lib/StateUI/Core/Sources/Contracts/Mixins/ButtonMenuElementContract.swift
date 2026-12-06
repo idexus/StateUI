@@ -7,7 +7,7 @@ public enum ButtonMenuElementContract: Tier {
     /// The tier's name.
     public static let name = "ButtonMenuElement"
 
-    /// How the menu opens - an arrow of its own when unsaid, a long press as `.menu(.longPress)` asks, or the click,
+    /// How the menu opens - an arrow of its own when unsaid, a held press for a bar's button's context menu, or the click,
     /// which a `Menu` says; a button is made anew when it changes.
     @_spi(Host) public static let menuOpening = ElementProperty<Self, ResolvedButtonMenuOpening>(
         "menuOpening", layer: .adaptive, remakes: true)

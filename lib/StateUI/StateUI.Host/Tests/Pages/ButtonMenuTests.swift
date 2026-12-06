@@ -42,6 +42,32 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(ButtonMenu.opening(made: nil), .none)
     }
 
+    /// A held press opens a page's button's context menu where its click is its own - plain or split - and never a
+    /// menu's, whose click opens its own, nor any other view's, nor a button's with no context menu.
+    func testAHeldPressOpensAButtonsContextMenu() throws {
+        func held(_ patch: HostPatch) throws -> Bool {
+            let runtime = HostRuntime.still()
+            runtime.tree.apply(patch, complete: true)
+            return ButtonMenu.opensContextMenuHeld(try XCTUnwrap(runtime.tree.root))
+        }
+        func context(_ patch: HostPatch, entries: Int = 1) -> HostPatch {
+            var patch = patch
+            var slot = HostPatch(id: .named("context"), type: .contextMenu)
+            slot.children = .arranged((0..<entries).map { HostPatch(id: .named("entry\($0)"), type: .menuItem) })
+            let held = if case .arranged(let children) = patch.children { children } else { [HostPatch]() }
+            patch.children = .arranged(held + [slot])
+            return patch
+        }
+        XCTAssertTrue(try held(context(button(menu: false, clicks: true))), "a plain button")
+        XCTAssertTrue(try held(context(button(menu: true, clicks: true))), "a split button")
+        XCTAssertFalse(try held(context(button(menu: true, clicks: false, opening: .click))), "a menu's click opens its own")
+        XCTAssertFalse(try held(button(menu: false, clicks: true)), "no context menu")
+        XCTAssertFalse(try held(context(button(menu: false, clicks: true), entries: 0)), "a context menu of no entries")
+        var text = HostPatch(id: .named("text"), type: .text)
+        text.properties[.text] = .string("Words")
+        XCTAssertFalse(try held(context(text)), "a view's own, which a held mouse press does not open")
+    }
+
     /// A button opening its menu by its click shows its arrow unless the tree says it shows none; another shows
     /// none of its own.
     func testAnArrowShowsUnlessTheTreeSaysNone() throws {

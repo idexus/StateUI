@@ -132,10 +132,6 @@ swift.conformance ButtonMenuContract: Swift.Sendable
 swift.conformance ButtonMenuElementContract: StateUI.Tier
 swift.conformance ButtonMenuElementContract: StateUI.WornContract
 swift.conformance ButtonMenuElementContract: Swift.Sendable
-swift.conformance ButtonMenuOpening: Swift.CaseIterable
-swift.conformance ButtonMenuOpening: Swift.Equatable
-swift.conformance ButtonMenuOpening: Swift.Hashable
-swift.conformance ButtonMenuOpening: Swift.Sendable
 swift.conformance ButtonRole: Swift.Equatable
 swift.conformance ButtonRole: Swift.Hashable
 swift.conformance ButtonRole: Swift.RawRepresentable
@@ -1180,7 +1176,6 @@ swift.enum BoxShape: enum BoxShape
 swift.enum ButtonContract: enum ButtonContract
 swift.enum ButtonMenuContract: enum ButtonMenuContract
 swift.enum ButtonMenuElementContract: enum ButtonMenuElementContract
-swift.enum ButtonMenuOpening: enum ButtonMenuOpening
 swift.enum ButtonRole: enum ButtonRole
 swift.enum Cadence: enum Cadence
 swift.enum CanvasContract: enum CanvasContract
@@ -1432,9 +1427,6 @@ swift.enum.case BoxShape.capsule: case capsule
 swift.enum.case BoxShape.ellipse: case ellipse
 swift.enum.case BoxShape.rectangle: case rectangle
 swift.enum.case BoxShape.roundedRectangle(_:): case roundedRectangle(Double)
-swift.enum.case ButtonMenuOpening.automatic: case automatic
-swift.enum.case ButtonMenuOpening.longPress: case longPress
-swift.enum.case ButtonMenuOpening.split: case split
 swift.enum.case ButtonRole.cancel: case cancel
 swift.enum.case ButtonRole.destructive: case destructive
 swift.enum.case ButtonRole.normal: case normal
@@ -2442,7 +2434,7 @@ swift.method Button.margin(horizontal:vertical:): @MainActor func margin(horizon
 swift.method Button.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method Button.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
+swift.method Button.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method Button.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Button.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
@@ -2605,7 +2597,7 @@ swift.method Button.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Button.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
+swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method ButtonProperties.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
@@ -7069,6 +7061,7 @@ swift.method PlacedButton.background(_:): @MainActor func background(_ value: Br
 swift.method PlacedButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method PlacedButton.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method PlacedButton.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedButton
 swift.method PlacedButton.controlState(_:): @MainActor func controlState(_ state: ControlState<Button>) -> PlacedButton
 swift.method PlacedButton.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Button>, _ setters: (Styling<Button, StyleScope.InControlState>) -> Styling<Button, StyleScope.InControlState>) -> PlacedButton
 swift.method PlacedButton.debugInfo(): @MainActor func debugInfo() -> String
@@ -7099,7 +7092,7 @@ swift.method PlacedButton.lineBreak(_:): @MainActor func lineBreak(_ state: Bind
 swift.method PlacedButton.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacedButton.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
+swift.method PlacedButton.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method PlacedButton.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
@@ -7167,6 +7160,7 @@ swift.method PlacedMenu.background(_:): @MainActor func background(_ state: Bind
 swift.method PlacedMenu.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method PlacedMenu.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method PlacedMenu.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method PlacedMenu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedMenu
 swift.method PlacedMenu.debugInfo(): @MainActor func debugInfo() -> String
 swift.method PlacedMenu.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
 swift.method PlacedMenu.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
@@ -12332,7 +12326,7 @@ swift.method ToolbarButton.isEnabled(_:): @MainActor func isEnabled(_ value: Boo
 swift.method ToolbarButton.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method ToolbarButton.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method ToolbarButton.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
+swift.method ToolbarButton.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ToolbarButton.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarButton.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarButton.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified

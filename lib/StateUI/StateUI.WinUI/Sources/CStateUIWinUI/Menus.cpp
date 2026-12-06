@@ -171,13 +171,16 @@ namespace {
             for (auto const &menu : bar.Items()) found.push_back(menu.Items());
         } else if (auto flyout = offered(element)) {
             found.push_back(flyout.Items());
+            // A button's context menu stands beside its flyout, its items numbered after the flyout's.
+            if (auto context = element.ContextFlyout().try_as<controls::MenuFlyout>(); context && context != flyout)
+                found.push_back(context.Items());
         }
         return found;
     }
 }
 
 extern "C" void stateui_winui_set_context_menu(
-    StateUIObjectRef handle, int64_t view, int32_t const *kinds, char const *const *titles, bool const *enabled,
+    StateUIObjectRef handle, int64_t view, int32_t first, int32_t const *kinds, char const *const *titles, bool const *enabled,
     char const *const *identifiers, char const *const *icons, bool const *destructive, int32_t const *keys,
     int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
@@ -187,7 +190,7 @@ extern "C" void stateui_winui_set_context_menu(
             element.ContextFlyout(nullptr);
         } else {
             controls::MenuFlyout flyout;
-            Writer writer{view, nullptr, {flyout.Items()}};
+            Writer writer{view, nullptr, {flyout.Items()}, first};
             for (int32_t index = 0; index < count; ++index) {
                 writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                              destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -362,6 +365,22 @@ extern "C" int32_t stateui_winui_menus(StateUIObjectRef handle, char *utf8, int3
         return static_cast<int32_t>(bytes.size());
     } catch (...) {
         report("reading a view's menus");
+        return 0;
+    }
+}
+
+extern "C" int32_t stateui_winui_context_menu(StateUIObjectRef handle, char *utf8, int32_t capacity) {
+    try {
+        auto flyout = as<xaml::UIElement>(handle).ContextFlyout().try_as<controls::MenuFlyout>();
+        auto bytes = winrt::to_string(flyout ? described(flyout.Items()) : std::wstring());
+        if (utf8 && capacity > 0) {
+            auto size = std::min<size_t>(bytes.size(), static_cast<size_t>(capacity - 1));
+            std::memcpy(utf8, bytes.data(), size);
+            utf8[size] = 0;
+        }
+        return static_cast<int32_t>(bytes.size());
+    } catch (...) {
+        report("reading a view's context menu");
         return 0;
     }
 }

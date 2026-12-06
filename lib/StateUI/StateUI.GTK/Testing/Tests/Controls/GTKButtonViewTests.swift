@@ -14,9 +14,9 @@ final class GTKButtonViewTests: XCTestCase {
     /// GTK's criticals said while a test ran - a call on a widget gone among them.
     nonisolated(unsafe) private static var criticals = 0
 
-    /// A button holding a menu opened as it is held lets the menu go as it leaves: its popover, its actions and its
-    /// place in the menus shown - once, GTK saying nothing of a popover let go twice.
-    func testALongPressMenuLeavesWithItsButton() {
+    /// A button's context menu leaves with the button: its popover, its actions and its place in the menus shown -
+    /// once, GTK saying nothing of a popover let go twice.
+    func testAButtonsContextMenuLeavesWithItsButton() {
         Self.criticals = 0
         let heard = g_log_set_handler(
             "Gtk", GLogLevelFlags(rawValue: 1 << 3), { _, _, _, _ in GTKButtonViewTests.criticals += 1 },
@@ -27,7 +27,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     if shown.wrappedValue {
-                        Button("Save") {}.menu(.longPress) { Button("Save as") }
+                        Button("Save") {}.contextMenu { Button("Save as") }
                     }
                 }
             }
@@ -36,9 +36,28 @@ final class GTKButtonViewTests: XCTestCase {
 
             shown.wrappedValue = false
             host.settle { host.views(GTKButtonView.self).isEmpty && GTKContextMenu.shownCount < menus }
-            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the long press's menu outlived its button")
+            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the context menu outlived its button")
         }
         XCTAssertEqual(Self.criticals, 0, "GTK said a critical as the button left")
+    }
+
+    /// A page's button's context menu opens on a mouse held too, as GNOME's buttons open a held menu - a plain button's
+    /// and a split one's alike; any other view's opens on a finger held and the secondary button alone.
+    func testAButtonsContextMenuOpensOnAHeldMouse() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Open") {}.contextMenu { Button("Report.txt") }
+                    Button("Save") {}.menu { Button("Save as") }.contextMenu { Button("Copy") }
+                    Text("Notes").contextMenu { Button("Archive") }
+                }
+            }
+            let buttons = { host.views(GTKButtonView.self) }
+            host.settle { buttons().count == 2 && buttons().allSatisfy { $0.contextMenu != nil } }
+            XCTAssertEqual(buttons().map { $0.contextMenu?.longPressedByMouse }, [true, true], "a button's, held")
+            let notes = host.views(GTKView.self).first { !($0 is GTKButtonView) && $0.contextMenu != nil }
+            XCTAssertEqual(notes?.contextMenu?.longPressedByMouse, false, "a view's, the secondary button")
+        }
     }
 
     /// A bar's button holding a menu opened as it is held lets the menu go as the bar lets the button go: the bar's
@@ -49,7 +68,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     if shown.wrappedValue {
-                        Button("Keep") {}.menu(.longPress) { Button("Keep a copy") }
+                        Button("Keep") {}.contextMenu { Button("Keep a copy") }
                     }
                     Button("Share")
                 }

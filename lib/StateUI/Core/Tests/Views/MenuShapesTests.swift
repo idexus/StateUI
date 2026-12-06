@@ -50,7 +50,7 @@ final class MenuShapesTests: XCTestCase {
             ("submenus from a list", Text("Row").contextMenu {
                 ["Work", "Home"].map { name in Menu(name) { Button("Open") {} }.id(name) }
             }.node),
-            ("a submenu in a button's menu", Button("Export") {}.menu(.split) {
+            ("a submenu in a button's menu", Button("Export") {}.menu {
                 Button("As text") {}
                 Menu("More") { Button("As PDF") {} }
             }.node),
@@ -68,7 +68,7 @@ final class MenuShapesTests: XCTestCase {
         "submenus from a list":
             #"Text 1 ["TextElement.text=string(\"Row\")"] [] [ContextMenu 2 [] [] [Menu "Work" ["TextElement.text=string(\"Work\")"] [] [MenuItem 3 ["TextElement.text=string(\"Open\")"] ["ClickElement.clicked"] []], Menu "Home" ["TextElement.text=string(\"Home\")"] [] [MenuItem 4 ["TextElement.text=string(\"Open\")"] ["ClickElement.clicked"] []]]]"#,
         "a submenu in a button's menu":
-            #"Button 1 ["ButtonMenuElement.menuOpening=enumeration(1)", "TextElement.text=string(\"Export\")"] ["ClickElement.clicked"] [ButtonMenu 2 [] [] [MenuItem 3 ["TextElement.text=string(\"As text\")"] ["ClickElement.clicked"] [], Menu 4 ["TextElement.text=string(\"More\")"] [] [MenuItem 5 ["TextElement.text=string(\"As PDF\")"] ["ClickElement.clicked"] []]]]"#,
+            #"Button 1 ["TextElement.text=string(\"Export\")"] ["ClickElement.clicked"] [ButtonMenu 2 [] [] [MenuItem 3 ["TextElement.text=string(\"As text\")"] ["ClickElement.clicked"] [], Menu 4 ["TextElement.text=string(\"More\")"] [] [MenuItem 5 ["TextElement.text=string(\"As PDF\")"] ["ClickElement.clicked"] []]]]"#,
     ]
 
     func testEveryMenuSpellingHandsTheHostsWhatItDid() {

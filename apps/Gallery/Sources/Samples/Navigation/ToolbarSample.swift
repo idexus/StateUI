@@ -116,17 +116,19 @@ struct ToolbarSample: SampleContent, ExampleContent {
             .toolbar {
                 ToolbarGroup {
                     // Its click its own, its menu apart: from an arrow of its
-                    // own, or on a long press.
-                    Button("Save") { saved += 1 }
-                        .id("save")
-                        .menu(saveMenuOnLongPress ? .longPress : .split) {
-                            Button("Save a copy") {
-                                saved += 1
-                                added += 1
-                                recent.append("copy\(added).txt")
-                            }
-                            .id("saveCopy")
-                        }
+                    // own, or held - its context menu.
+                    let save = Button("Save") { saved += 1 }.id("save")
+                    let saveCopy = Button("Save a copy") {
+                        saved += 1
+                        added += 1
+                        recent.append("copy\(added).txt")
+                    }
+                    .id("saveCopy")
+                    if saveMenuOnLongPress {
+                        save.contextMenu { saveCopy }
+                    } else {
+                        save.menu { saveCopy }
+                    }
 
                     // A picture alone, unless it asks for its words beside it.
                     Button("Add") {
@@ -279,7 +281,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
     private var footSave: Button {
         Button("Save") { saved += 1 }
             .id("foot.save")
-            .menu(.split) {
+            .menu {
                 Button("Save a copy") { saved += 1 }
                     .id("foot.save.copy")
 
