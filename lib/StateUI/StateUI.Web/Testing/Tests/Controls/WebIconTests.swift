@@ -21,6 +21,7 @@ final class WebIconTests: XCTestCase {
             VStack {
                 Button("Save").icon("test_dot.png").shows(.iconOnly)
                 Button("Change")
+                Button("Save").icon("test_dot.png").shows(.iconOnly).horizontalAlignment(.start)
             }
         }
         for _ in 0..<5 { host.step() }
@@ -28,8 +29,18 @@ final class WebIconTests: XCTestCase {
         let box = { (view: WebDOMView, side: String) in
             try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
         }
+        let picture = { (view: WebDOMView, side: String) in
+            try WebBrowser.number("e.querySelector('img').getBoundingClientRect().\(side)", on: view.node) ?? 0
+        }
+        let (stretched, own) = (buttons[0], buttons[2])
 
-        XCTAssertLessThan(try box(buttons[0], "height"), 60, "its own height, not its width's")
+        XCTAssertGreaterThan(try box(stretched, "width"), try box(own, "width") * 4, "stretched")
+        XCTAssertEqual(try box(stretched, "height"), try box(own, "height"), accuracy: 0.5,
+                       "its own height, not its width's")
+        for button in [stretched, own] {
+            XCTAssertGreaterThan(try picture(button, "height"), 0, "its picture shows")
+            XCTAssertGreaterThan(try picture(button, "width"), 0, "its picture shows")
+        }
         XCTAssertLessThan(try box(buttons[1], "bottom"), try WebBrowser.number("window.innerHeight", on: buttons[1].node) ?? 0,
                           "the view after it in reach")
     }

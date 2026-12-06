@@ -666,8 +666,8 @@ identities to items whose list can change.
 
 An item given an `icon` shows the picture alone on the bar; its words stay its
 name to assistive technology and its tip. `shows(.textAndIcon)` asks for the words
-beside the picture where the platform's bar shows both - WinUI and GTK for each
-item, Android where the bar has room. A Mac leaves that choice to the user,
+beside the picture where the platform's bar shows both - Android where the bar
+has room, WinUI, GTK and the Web for each item. A Mac leaves that choice to the user,
 through the toolbar's own display mode, and an iPhone's bar shows a picture or
 words, so there the item keeps its picture alone. `shows(.textOnly)` asks for
 its words alone, its picture left out, on every platform; behind the overflow
