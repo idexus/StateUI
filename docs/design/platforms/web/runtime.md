@@ -321,6 +321,18 @@ page's that ends, on the element or on one holding it, changing where or how
 large it stands - a sheet rising, a page arriving (`stateui.still`). A press
 aimed at a button on a sheet still rising lands where the button stood.
 
+A click is aimed as the user aims it: the driver clicks an element once its
+middle is the element's own, waiting while something still moving stands over
+it. A click whose aim never lands - the element stands outside the window, or
+something else stands at its middle - is not made: the driver throws
+`MissedAim`, naming the element, its middle, the window's size and what stands
+there, and the case fails by it rather than going on with a click that reached
+nothing. An element that takes no pointer itself
+([what takes no input](input.md#what-takes-no-input)) is clicked through
+where it stands in the window, the click going to what lies under it. A
+window's menus are read as its bar offers them, behind its More - none where
+the bar shows no More, which no user can click.
+
 XCTest's own loop runs on Swift's cooperative executor and awaits MainActor
 between its tests. Once a host runs, MainActor's executor is the UI thread's,
 which only an entry of the page drains, so a task of the suite's own drains

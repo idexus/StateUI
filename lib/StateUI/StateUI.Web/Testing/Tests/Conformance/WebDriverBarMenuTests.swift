@@ -84,4 +84,26 @@ final class WebDriverBarMenuTests: XCTestCase {
             XCTAssertEqual(heard.values.count, before + 1, "chosen on the page shown, \(pushed)")
         }
     }
+
+    /// A window's menus are read as its bar offers them: behind its More while its page shows menus, and none while
+    /// it shows none - the bar hiding its More, which no user can click.
+    func testAWindowsMenusAreReadAsItsBarOffersThem() throws {
+        let shows = State(wrappedValue: true)
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            if shows.wrappedValue {
+                Text("Notes").menuBar { Menu("File") { Button("New") {} } }
+            } else {
+                Text("Notes")
+            }
+        }
+        defer { driver.runtime?.finish() }
+        for _ in 0..<5 { driver.step() }
+        let window = try XCTUnwrap(tree.root?.first(type: .window))
+        XCTAssertEqual(try driver.menu(of: window), "File[New]", "behind its More")
+
+        shows.wrappedValue = false
+        for _ in 0..<5 { driver.step() }
+        XCTAssertEqual(try driver.menu(of: window), "", "no More shown, no menu")
+    }
 }

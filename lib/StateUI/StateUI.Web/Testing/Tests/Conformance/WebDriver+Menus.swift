@@ -25,12 +25,17 @@ extension WebDriver {
         })([...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open') && !m.parentElement.closest('.stateui-menu')))
         """
 
+    /// Whether the window's bar `e` shows its More, as its user sees it.
+    private static let moreShown = "((m) => !!m && m.checkVisibility({ visibilityProperty: true }))(e.querySelector('\(more)'))"
+
     /// The open menu standing deepest - a submenu inside another - as `menu(of:)` says one.
     private static let saidDeepest = saidOpen.replacingOccurrences(
         of: "[...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open') && !m.parentElement.closest('.stateui-menu'))",
         with: "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open')).pop()")
 
     func menu(of element: MountedElement) throws -> String {
+        // A window whose bar shows no More offers its user no menu to open.
+        if element.type == .window, try !WebBrowser.truth(Self.moreShown, on: bar(over: element)) { return "" }
         try open(menuOf: element)
         defer { press("Escape") }
         return try WebBrowser.evaluate(Self.saidOpen, on: 0) ?? ""

@@ -41,4 +41,65 @@ final class WebDriverAimTests: XCTestCase {
         let stands = try driver.numbers("stateui.box(e)", on: node)
         XCTAssertEqual([measured.x, measured.y], Array(stands.prefix(2)), "measured where the sheet brings it")
     }
+
+    /// A CLICK WHOSE AIM NEVER LANDS IS REFUSED: the mouse clicks a button where it stands; one standing outside the
+    /// window, or with something else at its middle, is clicked by no user - the driver says so, naming where the
+    /// button stands and what stands there, and clicks nothing.
+    func testAClickWhoseAimNeverLandsIsRefused() throws {
+        let heard = Received<String>()
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            VStack {
+                Button("Save") { heard.values.append("save") }.id("save")
+            }
+        }
+        defer { driver.runtime?.finish() }
+        for _ in 0..<5 { driver.step() }
+        let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+        let node = try driver.view(of: save, .activate).node
+        // What the test changes on the page it shares is undone whatever it finds.
+        defer {
+            try? WebBrowser.run("e.style.position = ''; e.style.top = ''; e.style.pointerEvents = ''", on: node)
+            try? WebBrowser.run("document.getElementById('cover')?.remove()")
+        }
+        let clicked = {
+            for _ in 0..<5 { driver.step() }
+            return heard.values
+        }
+
+        try driver.perform(.activate, on: save)
+        XCTAssertEqual(clicked(), ["save"], "a button in the window is clicked")
+
+        // Outside the window, where no scroll brings it.
+        try WebBrowser.run("e.style.position = 'fixed'; e.style.top = '5000px'", on: node)
+        XCTAssertThrowsError(try driver.perform(.activate, on: save), "outside the window") { error in
+            XCTAssertTrue("\(error)".contains("outside the window"), "\(error)")
+        }
+        XCTAssertEqual(clicked(), ["save"], "nothing clicked outside the window")
+
+        // In the window again, under something else.
+        try WebBrowser.run("e.style.position = ''; e.style.top = ''", on: node)
+        try WebBrowser.run(
+            "document.body.insertAdjacentHTML('beforeend', "
+                + "'<div id=\"cover\" style=\"position:fixed;inset:0;z-index:2147483647\"></div>')")
+        XCTAssertThrowsError(try driver.perform(.activate, on: save), "under a cover") { error in
+            XCTAssertTrue("\(error)".contains("div#cover stands there"), "\(error)")
+        }
+        XCTAssertEqual(clicked(), ["save"], "nothing clicked under what covers it")
+
+        try WebBrowser.run("document.getElementById('cover')?.remove()")
+        try driver.perform(.activate, on: save)
+        XCTAssertEqual(clicked(), ["save", "save"], "and clicked again once nothing covers it")
+
+        // Taking no pointer itself, it is clicked through: the click goes to what lies under it.
+        try WebBrowser.run("e.style.pointerEvents = 'none'", on: node)
+        XCTAssertNoThrow(try driver.perform(.activate, on: save), "a button taking no pointer")
+        XCTAssertEqual(clicked(), ["save", "save"], "which hears nothing of the click")
+
+        // Taking none and outside the window too, it is refused as any element there.
+        try WebBrowser.run("e.style.position = 'fixed'; e.style.top = '5000px'", on: node)
+        XCTAssertThrowsError(try driver.perform(.activate, on: save), "no pointer, outside the window") { error in
+            XCTAssertTrue(error is WebDriver.MissedAim, "\(error)")
+        }
+    }
 }
