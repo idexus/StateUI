@@ -67,7 +67,11 @@ struct WinUIToolbarActions {
             }
         WinUIStrings.withCStrings(actions.map(\.title)) { titles in
             WinUIStrings.withCStrings(actions.map { $0.identifier ?? "" }) { identifiers in
-                WinUIStrings.withCStrings(actions.map { WinUIStrings.lines($0.icon) }) { icons in
+                // A picture the item leaves out on the bar stays its entry's behind "more".
+                let icons = zip(actions, places).map { action, place in
+                    WinUIStrings.lines(place < 0 || action.showsPicture ? action.icon : [])
+                }
+                WinUIStrings.withCStrings(icons) { icons in
                     let spelled = actions.map { $0.shortcut.flatMap(WinUIShortcuts.spelled) ?? (key: 0, modifiers: 0) }
                     set(
                         handle, titles, identifiers, icons, actions.map(\.showsWords), actions.map(\.isDestructive),

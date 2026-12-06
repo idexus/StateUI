@@ -10,6 +10,26 @@ import StateUIConformance
 import XCTest
 
 final class WinUIPagesTests: XCTestCase {
+    /// What an item shows is the bar's: one showing its words alone stands with no picture on the bar, and behind
+    /// "more" - an entry of its menu - with its picture, as every entry there.
+    func testAnItemsWordsAloneAreTheBarsNotItsMores() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                Text("Actions").pageTitle("Actions").toolbar {
+                    Button("Save") {}.icon("test_dot.png").shows(.textOnly)
+                    Button("Share") {}.icon("test_dot.png").shows(.textOnly).placement(at: .overflow)
+                }
+            }
+            let titleBar = try XCTUnwrap(host.window?.titleBar)
+            let icons = (0..<2).map { place in
+                WinUIStrings.read { stateui_winui_read(titleBar.handle, "action \(place) icon", $0, $1) }
+            }
+
+            XCTAssertEqual(icons[0], "", "on the bar, its words alone")
+            XCTAssertNotEqual(icons[1], "", "behind more, an entry with its picture")
+        }
+    }
+
     /// A bar's edge shows only where a window told a bar stands: a list's row, a popover, an overlay and a page no
     /// window told of a bar draw no line.
     func testABarsEdgeShowsOnlyWhereABarStands() {

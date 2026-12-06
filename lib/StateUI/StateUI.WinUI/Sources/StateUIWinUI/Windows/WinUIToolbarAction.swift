@@ -15,6 +15,9 @@ struct WinUIToolbarAction {
     var isDestructive = false
     /// Whether its words stand beside its picture (`MountedElement.showsActionWords`).
     var showsWords = true
+    /// Whether its picture stands on the bar (`MountedElement.showsActionPicture`); behind "more", an entry of its
+    /// menu, it shows its picture as every entry there.
+    var showsPicture = true
     /// The keys pressing it while its window is in front; nil for none.
     var shortcut: KeyboardShortcut?
     /// The mount of the toolbar item it stands for; none for the way back.
@@ -32,7 +35,8 @@ struct WinUIToolbarAction {
     /// Whether two actions draw the same button. What an action performs is taken again on every composition.
     func draws(like other: WinUIToolbarAction) -> Bool {
         title == other.title && isEnabled == other.isEnabled && identifier == other.identifier && icon == other.icon
-            && isDestructive == other.isDestructive && showsWords == other.showsWords && shortcut == other.shortcut
+            && isDestructive == other.isDestructive && showsWords == other.showsWords
+            && showsPicture == other.showsPicture && shortcut == other.shortcut
             && isOn == other.isOn && menu?.said == other.menu?.said && standsAlone == other.standsAlone
             && isLabel == other.isLabel
     }
