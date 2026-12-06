@@ -889,6 +889,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A browser's button showing its picture alone stands at its own height.** Stretched across a column, it grew with
+  its width - a small picture drawn as wide as the column made the button as tall, pushing what followed out of the
+  window; its own height is its picture's now, as on every other platform, and the picture still fills a button given
+  a size.
 - **A workspace panel's `…` lists its tools as their overflow.** A tool holding a menu is a submenu under its words -
   its own action first, a line, then its menu - a `Menu` among the tools its submenu, and a `Separator` between
   tools a line; before, a tool's menu was lost there, a `Menu` stood as an entry choosing nothing, and separators

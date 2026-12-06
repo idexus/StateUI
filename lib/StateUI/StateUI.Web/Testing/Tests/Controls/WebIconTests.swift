@@ -14,6 +14,26 @@ final class WebIconTests: XCTestCase {
         WebTestLoop.started
     }
 
+    /// A button showing its picture alone, stretched across a column, stands at its own height - its picture's, its
+    /// look's least - not at the height its width would draw the picture at: the view after it stays in reach.
+    func testALonePictureInAStretchedButtonKeepsItsOwnHeight() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save").icon("test_dot.png").shows(.iconOnly)
+                Button("Change")
+            }
+        }
+        for _ in 0..<5 { host.step() }
+        let buttons = host.views(WebButtonView.self)
+        let box = { (view: WebDOMView, side: String) in
+            try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
+        }
+
+        XCTAssertLessThan(try box(buttons[0], "height"), 60, "its own height, not its width's")
+        XCTAssertLessThan(try box(buttons[1], "bottom"), try WebBrowser.number("window.innerHeight", on: buttons[1].node) ?? 0,
+                          "the view after it in reach")
+    }
+
     func testASizedIconsLiveAreaFillsItsSquare() throws {
         let host = WebRuntime.running {
             VStack {
