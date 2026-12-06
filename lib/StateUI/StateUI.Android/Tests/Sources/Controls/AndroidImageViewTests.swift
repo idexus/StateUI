@@ -18,6 +18,7 @@ final class AndroidImageViewTests: XCTestCase {
             ("testAReadingLandingForAViewThatLeftIsLetGo", testAReadingLandingForAViewThatLeftIsLetGo),
             ("testEveryIconIsADrawableOfTheApplications", testEveryIconIsADrawableOfTheApplications),
             ("testAnIconIsDrawnInTheWordsColor", testAnIconIsDrawnInTheWordsColor),
+            ("testAnIconsTintTakenAwayLeavesTheWordsColor", testAnIconsTintTakenAwayLeavesTheWordsColor),
             ("testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt", testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt),
             ("testAnIconImageWithAWrittenSideHoldsItsLiveArea", testAnIconImageWithAWrittenSideHoldsItsLiveArea),
             ("testAnIconImagesMarginStandsWholePastItsSquare", testAnIconImagesMarginStandsWholePastItsSquare),
@@ -251,6 +252,38 @@ final class AndroidImageViewTests: XCTestCase {
                 XCTAssertEqual(Java.callInt(mask.reference, JavaAPI.bitmapHeight), side, "\(icon)")
                 XCTAssertTrue(Java.callStaticBool(JavaAPI.views, TestJava.isMask, .object(mask.reference)), "\(icon)")
             }
+        }
+    }
+
+    /// An icon given a tint is drawn in it, and, the tint taken away, in the words' color again - the theme's color
+    /// its drawing wears, which a tint cleared on the view would take off it.
+    func testAnIconsTintTakenAwayLeavesTheWordsColor() throws {
+        try onMainActor {
+            let tinted = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                HStack {
+                    let icon = Image(.platform(.add))
+                    tinted.wrappedValue ? icon.tint(Color(red: 255, green: 0, blue: 0)) : icon
+                    Text("Add")
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let image = try XCTUnwrap(host.views(AndroidImageView.self).first)
+            let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
+            let ink = { UInt32(bitPattern: Java.callStaticInt(TestJava.testPictures, TestJava.imageInk, .object(image.reference))) }
+            XCTAssertEqual(ink() & 0xFFFFFF, 0xFF0000, "in its tint: \(String(ink(), radix: 16))")
+
+            tinted.wrappedValue = false
+            host.runtime.pump.turn()
+            host.layOut()
+            let color = UInt32(bitPattern: Java.callInt(label.reference, AndroidDriver.getCurrentTextColor))
+            for shift: UInt32 in [0, 8, 16] {
+                let (drawn, given) = (Int(ink() >> shift & 0xFF), Int(color >> shift & 0xFF))
+                XCTAssertLessThanOrEqual(abs(drawn - given), 4, "\(String(ink(), radix: 16)) for \(String(color, radix: 16))")
+            }
+            XCTAssertEqual(ink() >> 24, color >> 24, "\(String(ink(), radix: 16)) for \(String(color, radix: 16))")
         }
     }
 

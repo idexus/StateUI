@@ -16,7 +16,7 @@ final class AndroidImageView: AndroidView {
     /// The color an icon of the platform's is drawn in, as Android's packed ARGB; nil for the theme's color of words.
     /// A picture of the application's keeps its own colors.
     var tint: Int32? {
-        didSet { if tint != oldValue { showTint() } }
+        didSet { if tint != oldValue, held != nil { show(held?.bitmap) } }
     }
 
     /// How the picture fills the view.
@@ -134,23 +134,18 @@ final class AndroidImageView: AndroidView {
             }
             if let drawable {
                 Java.call(drawable, JavaAPI.setTargetDensity, .int(AndroidPictures.displayDensity))
+                // An icon's drawing wears the theme's color of words; its tint, where one is said, stands in its place.
+                // On the view a tint list would take the theme's color off the drawing once cleared.
+                if case .icon = picture, let tint {
+                    let list = Java.callStaticObject(JavaAPI.colorStateList, JavaAPI.colorStateListOf, .int(tint))
+                    Java.call(drawable, JavaAPI.setBitmapTintList, .object(list))
+                    Java.release(local: list)
+                }
             }
             let shown = drawable.flatMap { drawable in
                 Java.callStaticObject(JavaAPI.views, JavaAPI.outsetDrawable, .object(drawable), .int(outset))
             }
             Java.call(reference, JavaAPI.setImageDrawable, .object(shown))
-        }
-        showTint()
-    }
-
-    /// Draws an icon in its tint, and any other picture - or an icon with none - as it is drawn.
-    private func showTint() {
-        Java.frame {
-            let isIcon = if case .icon = picture { true } else { false }
-            guard isIcon, let tint else { return Java.call(reference, JavaAPI.setImageTintList, .object(nil)) }
-            let list = Java.callStaticObject(JavaAPI.colorStateList, JavaAPI.colorStateListOf, .int(tint))
-            Java.call(reference, JavaAPI.setImageTintList, .object(list))
-            Java.release(local: list)
         }
     }
 
