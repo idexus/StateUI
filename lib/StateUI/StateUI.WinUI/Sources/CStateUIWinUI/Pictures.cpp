@@ -502,6 +502,20 @@ extern "C" StateUIObjectRef stateui_winui_image_make(void) {
     }
 }
 
+extern "C" void stateui_winui_image_tint(StateUIObjectRef handle, uint32_t argb, bool tinted) {
+    try {
+        // An icon is a FontIcon in a box, drawn in the words' color it inherits unless a tint is said; a picture of
+        // the application's keeps its own colors.
+        auto box = shownIn(stageOf(handle)).try_as<controls::Viewbox>();
+        auto icon = box ? box.Child().try_as<controls::FontIcon>() : controls::FontIcon{nullptr};
+        if (!icon) return;
+        if (tinted) icon.Foreground(xaml::Media::SolidColorBrush(color(argb)));
+        else icon.ClearValue(controls::IconElement::ForegroundProperty());
+    } catch (...) {
+        report("tinting an image's icon");
+    }
+}
+
 extern "C" bool stateui_winui_image_set(
     StateUIObjectRef handle, char const *const *names, int32_t count, int32_t aspect, double *size
 ) {

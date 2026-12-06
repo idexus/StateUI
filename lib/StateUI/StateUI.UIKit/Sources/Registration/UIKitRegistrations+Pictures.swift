@@ -13,6 +13,9 @@ extension UIKitRegistrations {
             image.applies(ImageContract.source, ContentModeElementContract.contentMode) { view, values in
                 view.apply(source: values[ImageContract.source], aspect: values[ContentModeElementContract.contentMode] ?? .fit)
             }
+            image.property(TintElementContract.tint) { view, tint in
+                view.iconTint = tint.flatMap { UIColor(stateUI: $0.memberValue) }
+            }
         }
     }
 }

@@ -95,6 +95,22 @@ final class LabelTests: XCTestCase {
         XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(4))
     }
 
+    /// The color written for its words is its picture's too - an icon of the platform's drawn in it, as a button's -
+    /// from a state as well, handed on; a label saying none leaves its picture the words' own.
+    func testTheColorOfItsWordsIsItsPicturesToo() throws {
+        let plain = row(Label("Home", icon: .platform(.home)))
+        XCTAssertNil(plain.children[0].properties[TintElementContract.tint.token], "the words' own")
+
+        let colored = row(Label("Home", icon: .platform(.home)).textColor(.orange))
+        XCTAssertEqual(colored.children[0].properties[TintElementContract.tint.token], Color.orange.memberValue)
+        XCTAssertEqual(colored.children[1].properties[TextColorElementContract.textColor.token], Color.orange.memberValue)
+
+        let color = State(wrappedValue: Color.orange)
+        let carried = row(Label("Home", icon: .platform(.home)).textColor(color.projectedValue))
+        XCTAssertNotNil(carried.children[0].driven[TintElementContract.tint.token], "the picture's tint carried")
+        XCTAssertNotNil(carried.children[1].driven[TextColorElementContract.textColor.token], "the words' color carried")
+    }
+
     /// On a bar the bar sizes its item: a size and a gap written on the label are left out there, by name.
     func testABarLeavesItsSizeAndGapOutByName() throws {
         let page = VStack { Text("Page") }.toolbar { Label("Saved", icon: "saved.png").iconSize(20).iconSpacing(4) }

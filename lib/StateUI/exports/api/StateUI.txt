@@ -4887,6 +4887,7 @@ swift.method Image.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<B
 swift.method Image.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Image.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Image.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method Image.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Image.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Image.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified

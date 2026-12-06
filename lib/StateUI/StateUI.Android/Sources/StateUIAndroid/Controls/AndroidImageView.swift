@@ -13,6 +13,12 @@ final class AndroidImageView: AndroidView {
     /// The picture, as the tree names it; nil for none.
     private(set) var picture: HostPicture?
 
+    /// The color an icon of the platform's is drawn in, as Android's packed ARGB; nil for the theme's color of words.
+    /// A picture of the application's keeps its own colors.
+    var tint: Int32? {
+        didSet { if tint != oldValue { showTint() } }
+    }
+
     /// How the picture fills the view.
     private var aspect: ContentMode = .fit
 
@@ -133,6 +139,18 @@ final class AndroidImageView: AndroidView {
                 Java.callStaticObject(JavaAPI.views, JavaAPI.outsetDrawable, .object(drawable), .int(outset))
             }
             Java.call(reference, JavaAPI.setImageDrawable, .object(shown))
+        }
+        showTint()
+    }
+
+    /// Draws an icon in its tint, and any other picture - or an icon with none - as it is drawn.
+    private func showTint() {
+        Java.frame {
+            let isIcon = if case .icon = picture { true } else { false }
+            guard isIcon, let tint else { return Java.call(reference, JavaAPI.setImageTintList, .object(nil)) }
+            let list = Java.callStaticObject(JavaAPI.colorStateList, JavaAPI.colorStateListOf, .int(tint))
+            Java.call(reference, JavaAPI.setImageTintList, .object(list))
+            Java.release(local: list)
         }
     }
 

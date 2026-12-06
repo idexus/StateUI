@@ -6227,6 +6227,14 @@ enum Listings {
                 .columns(.fill(count: 4))
                 .rows(.automatic(count: 8))
 
+                SectionTitle("In a tint of their own")
+
+                HStack {
+                    Image(.platform(.star)).tint(.orange).width(24).height(24)
+                    Image(.platform(.heart)).tint(.red).width(24).height(24)
+                    Image(.platform(.checkmark)).tint(.green).width(24).height(24)
+                }
+
                 SectionTitle("In the button's color")
 
                 HStack {

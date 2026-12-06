@@ -15,6 +15,28 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Image"),
+            ConformanceCase("anUnsizedIconIsDrawnAtASizeOfItsOwn", proves: [
+                VerdictSubject(ImageContract.source),
+            ]) { s in
+                let frames = Received<[Double]>()
+                s.start {
+                    VStack {
+                        Image(.platform(.home)).onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                            .id("image")
+                    }
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+                }
+                // A host may read the icon's size a frame after it first lays the image out.
+                let size = { frames.values.last.map(ViewFrameReport.place).map { ($0[2], $0[3]) } }
+                s.settle { (size()?.0 ?? 0) > 0 && (size()?.1 ?? 0) > 0 }
+                s.expect((size()?.0 ?? 0) > 0 && (size()?.1 ?? 0) > 0, true, "a size of its own: \(size().map { "\($0)" } ?? "none")")
+                let image = try s.element("image")
+                let side = Int(min(size()?.0 ?? 0, size()?.1 ?? 0))
+                let grid = (0..<max(side, 1)).flatMap { x in (0..<max(side, 1)).map { Point(x: Double(x), y: Double($0)) } }
+                try s.settle { try s.colors(of: image, at: grid).contains { $0 != nil } }
+                s.expect(try s.colors(of: image, at: grid).contains { $0 != nil }, true, "drawn")
+            },
             ConformanceCase("aPictureFromBytesStandsAtItsOwnSize", proves: [
                 VerdictSubject(ImageContract.source),
             ]) { s in

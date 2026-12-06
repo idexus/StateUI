@@ -68,6 +68,7 @@ Image
   contentMode
   isAnimating
   source
+  tint
 ItemsView
   endReachedWithin
   items

@@ -351,6 +351,7 @@ enum JavaAPI {
     static let newImageView = Java.method(imageView, "<init>", "(Landroid/content/Context;)V")
     static let setImageBitmap = Java.method(imageView, "setImageBitmap", "(Landroid/graphics/Bitmap;)V")
     static let setImageDrawable = Java.method(imageView, "setImageDrawable", "(Landroid/graphics/drawable/Drawable;)V")
+    static let setImageTintList = Java.method(imageView, "setImageTintList", "(Landroid/content/res/ColorStateList;)V")
     static let bitmapDrawable = Java.findClass("android/graphics/drawable/BitmapDrawable")
     static let setTargetDensity = Java.method(bitmapDrawable, "setTargetDensity", "(I)V")
     static let setScaleType = Java.method(imageView, "setScaleType", "(Landroid/widget/ImageView$ScaleType;)V")

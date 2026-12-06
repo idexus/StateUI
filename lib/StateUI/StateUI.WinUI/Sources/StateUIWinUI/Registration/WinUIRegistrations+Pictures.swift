@@ -13,6 +13,7 @@ extension WinUIRegistrations {
                     picture: HostPicture(values[ImageContract.source], dark: false),
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit)
             }
+            image.property(TintElementContract.tint) { view, tint in view.tint = tint?.memberValue.argb }
         }
     }
 }

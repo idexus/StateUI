@@ -3,7 +3,9 @@
 
 /// A control's accent: the color the platform draws what is chosen, filled
 /// or under way in - a switch that is on, the covered part of a slider, a
-/// ticked box, the filled part of a bar, a spinner.
+/// ticked box, the filled part of a bar, a spinner - and the color an image
+/// draws an icon of the platform's in, the words' color where none is said;
+/// a picture of the application's keeps its own colors.
 ///
 /// A host with no way to tint a control draws the platform's own accent.
 public protocol TintElement: PropertyContainer {}
@@ -13,6 +15,7 @@ extension TintElement {
     ///
     ///     Toggle($isOn).tint(.orange)
     ///     Slider($volume).tint(.orange)
+    ///     Image(.platform(.star)).tint(.orange)
     public func tint(_ value: Color) -> Modified {
         setValue(TintElementContract.tint, value)
     }

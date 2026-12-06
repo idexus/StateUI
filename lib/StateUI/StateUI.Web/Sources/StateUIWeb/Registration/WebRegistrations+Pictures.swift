@@ -17,6 +17,7 @@ extension WebRegistrations {
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     sideWritten: values[VisualElementContract.width] != nil || values[VisualElementContract.height] != nil)
             }
+            image.property(TintElementContract.tint) { view, tint in view.setTint(WebCSS.color(tint?.memberValue)) }
         }
     }
 }

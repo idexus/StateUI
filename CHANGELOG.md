@@ -634,6 +634,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **An image draws an icon of the platform's in its `tint`.** `Image(.platform(.star)).tint(.orange)`, from a state
+  too; where none is said the icon stands in the color of the words around it, as before, and a picture of the
+  application's keeps its own colors. A `Label`'s `textColor` colors its icon as its words, as a button's does.
+  [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **`Label` is words with a picture before them that nobody chooses.** `Label("Home", icon: .platform(.home))`, its
   words from a state too, `Label($status, icon: …)`: among views StateUI composes it the same on every platform, its
   picture before its words in a row, the words naming it to a screen reader; on a page's bar it is the bar's own

@@ -16,6 +16,11 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
 
     private(set) var aspect: ContentMode = .fit
 
+    /// The color an icon, a template, is drawn in; nil for the words' color. Any other picture draws its own.
+    var tint: NSColor? {
+        didSet { imageView.contentTintColor = tint ?? .labelColor }
+    }
+
     /// The picture as given; a drawing - an SVG's, a PDF's - is shown as pixels of the size it stands at.
     private(set) var image: NSImage?
 

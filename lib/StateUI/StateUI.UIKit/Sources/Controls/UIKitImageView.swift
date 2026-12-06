@@ -19,6 +19,19 @@ final class UIKitImageView: UIImageView, UIKitSteppable {
 
     private var source: ImageSource?
 
+    /// Whether the picture shown is an icon of the platform's, which is drawn in a color; any other draws its own.
+    private var isIcon = false
+
+    /// The color an icon is drawn in; nil for the color of the words around it.
+    var iconTint: UIColor? {
+        didSet { showTint() }
+    }
+
+    /// Draws an icon in its tint or the words' color, and any other picture in its own.
+    private func showTint() {
+        tintColor = isIcon ? iconTint ?? .label : nil
+    }
+
     init() {
         super.init(frame: .zero)
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: UIKitImageView, _) in view.showPicture() }
@@ -54,8 +67,9 @@ final class UIKitImageView: UIImageView, UIKitSteppable {
         let dark = traitCollection.userInterfaceStyle == .dark
         let picture = HostPicture(source, dark: dark)
         image = picture.flatMap(UIKitRuntime.image)
-        // An icon is drawn in the color of the words around it, not the accent.
-        if case .icon = picture { tintColor = .label } else { tintColor = nil }
+        // An icon is drawn in its tint, else the color of the words around it - not the accent.
+        isIcon = if case .icon = picture { true } else { false }
+        showTint()
         invalidateIntrinsicContentSize()
         onSized?()
     }

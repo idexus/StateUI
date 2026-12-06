@@ -17,6 +17,7 @@ extension AndroidRegistrations {
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     sideWritten: values[VisualElementContract.width] != nil || values[VisualElementContract.height] != nil)
             }
+            image.property(TintElementContract.tint) { view, tint in view.tint = tint.flatMap { AndroidView.argb($0.memberValue) } }
         }
     }
 }

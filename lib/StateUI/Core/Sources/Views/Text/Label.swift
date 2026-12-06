@@ -27,6 +27,10 @@ public struct Label: View {
     /// The gap between its picture and its words; nil for `spacing`.
     private var iconSpacing: Given<Double>?
 
+    /// The color its words are written in, which an icon of the platform's before them is drawn in too; nil for
+    /// the words' own.
+    private var color: Given<Color>?
+
     /// The gap unless one is written.
     /// Design: docs/design/views/builders.md#a-label-among-views
     static let spacing = 6.0
@@ -62,7 +66,7 @@ public struct Label: View {
 
     /// Its picture, which a screen reader leaves to its words, in its square where one is written.
     private var picture: Image {
-        let picture = Image(icon).accessibilityPresence(.hidden).verticalAlignment(.center)
+        let picture = tinted(Image(icon).accessibilityPresence(.hidden).verticalAlignment(.center))
         switch iconSize {
         case nil: return picture
         case .value(let side)?: return picture.contentMode(.fit).width(side).height(side)
@@ -87,6 +91,15 @@ extension Label {
         var copy = self
         copy.written.write(change, on: Self.self)
         return copy
+    }
+
+    /// `picture` in the color written for the words; on a bar the bar draws its item's picture.
+    private func tinted(_ picture: Image) -> Image {
+        switch color {
+        case nil: picture
+        case .value(let color)?: picture.tint(color)
+        case .state(let color)?: picture.tint(color)
+        }
     }
 
     /// A copy with its words changed by `change`.
@@ -148,11 +161,20 @@ extension Label {
 }
 
 extension Label {
-    /// The color of its words, as a `Text`'s.
-    public func textColor(_ value: Color) -> Self { words { $0.textColor(value) } }
+    /// The color its words are written in - an icon of the platform's before them drawn in it too, as a button's
+    /// is; a picture of the application's keeps its own colors.
+    public func textColor(_ value: Color) -> Self {
+        var copy = words { $0.textColor(value) }
+        copy.color = .value(value)
+        return copy
+    }
 
-    /// The color of its words from a state, `$x`.
-    public func textColor(_ state: Binding<Color>) -> Self { words { $0.textColor(state) } }
+    /// The same from a state, `$x`: the host sets each new color as it stands, and no view is built again.
+    public func textColor(_ state: Binding<Color>) -> Self {
+        var copy = words { $0.textColor(state) }
+        copy.color = .state(state)
+        return copy
+    }
 
     /// The size of its words, in points.
     public func fontSize(_ value: Double) -> Self { words { $0.fontSize(value) } }

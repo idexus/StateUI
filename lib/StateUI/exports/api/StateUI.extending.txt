@@ -373,6 +373,7 @@ swift.conformance Image: StateUI.ImageProperties
 swift.conformance Image: StateUI.ModifiableElement
 swift.conformance Image: StateUI.PropertyContainer
 swift.conformance Image: StateUI.StyleTarget
+swift.conformance Image: StateUI.TintElement
 swift.conformance Image: StateUI.ViewProperties
 swift.conformance Image: StateUI.VisualElement
 swift.conformance Image: StateUI.VisualElementProperties

@@ -1605,6 +1605,10 @@ StateUIObjectRef stateui_winui_image_make(void);
 bool stateui_winui_image_set(StateUIObjectRef image, char const *const *names, int32_t count, int32_t aspect,
                              double *size);
 
+/// Draws the icon `image` shows in `argb` - 0xAARRGGBB - where `tinted`, else in the words' color it inherits; a
+/// picture of the application's keeps its own colors.
+void stateui_winui_image_tint(StateUIObjectRef image, uint32_t argb, bool tinted);
+
 /// The size of the bitmap `image` shows, in DIPs; zero until it is read, and for an SVG. Once it is read, the
 /// layout holding the image is asked to measure again.
 void stateui_winui_image_size(StateUIObjectRef image, double *size);

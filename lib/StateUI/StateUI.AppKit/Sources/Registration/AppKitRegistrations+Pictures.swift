@@ -22,6 +22,7 @@ extension AppKitRegistrations {
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     animationPlaying: values[ImageContract.isAnimating] ?? false)
             }
+            image.property(TintElementContract.tint) { view, tint in view.tint = tint.flatMap { nsColor($0.memberValue) } }
         }
     }
 }

@@ -11,7 +11,7 @@ Toggle($on)
     .tint(.green)
 ```
 
-Worn by: [Picker](../Picker.md) · [ProgressBar](../ProgressBar.md) · [Slider](../Slider.md) · [Spinner](../Spinner.md) · [Toggle](../Toggle.md)
+Worn by: [Image](../Image.md) · [Picker](../Picker.md) · [ProgressBar](../ProgressBar.md) · [Slider](../Slider.md) · [Spinner](../Spinner.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TintElementContract.swift`.
 

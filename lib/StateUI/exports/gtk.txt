@@ -79,6 +79,7 @@ Grid
 Image
   contentMode
   source
+  tint
 ItemsView
   endReachedWithin
   items

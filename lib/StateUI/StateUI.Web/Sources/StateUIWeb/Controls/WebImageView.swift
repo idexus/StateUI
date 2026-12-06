@@ -69,14 +69,27 @@ final class WebImageView: WebDOMView {
         }
     }
 
-    /// Wears `icon` as a mask over the color of the words around it; nil wears none.
+    /// The color an icon is drawn in, as CSS writes it; nil for the color of the words around it.
+    private var tint: String?
+
+    /// Draws an icon in `tint`, else in the words' color; a picture of the application's keeps its own.
+    func setTint(_ tint: String?) {
+        self.tint = tint
+        if isIcon { style("background-color", tint ?? "currentColor") }
+    }
+
+    /// Whether the picture shown is an icon of the Web's own, a mask over a color.
+    private var isIcon = false
+
+    /// Wears `icon` as a mask over its tint or the color of the words around it; nil wears none.
     private func mask(_ icon: PlatformIcon?) {
+        isIcon = icon != nil
         let url = icon.map(WebIcons.url)
         for name in ["mask-image", "-webkit-mask-image"] { style(name, url) }
         for name in ["mask-size", "-webkit-mask-size"] { style(name, icon == nil ? nil : "contain") }
         for name in ["mask-repeat", "-webkit-mask-repeat"] { style(name, icon == nil ? nil : "no-repeat") }
         for name in ["mask-position", "-webkit-mask-position"] { style(name, icon == nil ? nil : "center") }
-        style("background-color", icon == nil ? nil : "currentColor")
+        style("background-color", icon == nil ? nil : tint ?? "currentColor")
     }
 
     /// The picture's own size, which the view stands at where its layout gives it none - its proportions binding

@@ -23,8 +23,18 @@ final class WinUIImageView: WinUIView {
     /// The drawings of an SVG by their DIPs: the one shown and the one on its way.
     private var rasters = PictureRasters()
 
+    /// The color an icon of the platform's is drawn in, as packed ARGB; nil for the words' color.
+    var tint: UInt32? {
+        didSet { if tint != oldValue { showTint() } }
+    }
+
     init() {
         super.init { _ in stateui_winui_image_make() }
+    }
+
+    /// Draws the icon shown in its tint, or in the words' color.
+    private func showTint() {
+        stateui_winui_image_tint(handle, tint ?? 0, tint != nil)
     }
 
     /// Shows `picture`, filling its room as `aspect` says. Its layout is told itself: WinUI hears nothing from a
@@ -42,6 +52,7 @@ final class WinUIImageView: WinUIView {
         rasters = PictureRasters()
         if let placed { draw(in: placed) }
         placingLayout?.invalidateMeasurements()
+        showTint()
     }
 
     /// The picture's own size, whatever the room offered: an SVG's declared, a bitmap's once read. WinUI is asked

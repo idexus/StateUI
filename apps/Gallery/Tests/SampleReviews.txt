@@ -57,7 +57,7 @@ HandOnViewSample.swift 2095bcfc94c3fc4c
 HomeScreenSample.swift 245a074261da99dc
 HostTimeSample.swift 65664d961eebd1a3
 IconButtonSample.swift e370843006813f5b
-IconSample.swift 88efe577304c88e7
+IconSample.swift 4ba7a5b5fca89a3a
 IdentitySample.swift 592d1cb2fb2095b3
 ImageSample.swift 258dcb5670063f88
 InteropActsSample.swift be8376e3d0cf94b3

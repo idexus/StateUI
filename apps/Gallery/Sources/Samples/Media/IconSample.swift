@@ -33,6 +33,15 @@ struct IconSample: SampleContent, ExampleContent {
             .rows(.automatic(count: 8))
             .rowSpacing(12)
 
+            SectionTitle("In a tint of their own")
+
+            HStack {
+                Image(.platform(.star)).tint(.orange).width(24).height(24)
+                Image(.platform(.heart)).tint(.red).width(24).height(24)
+                Image(.platform(.checkmark)).tint(.green).width(24).height(24)
+            }
+            .spacing(12)
+
             SectionTitle("In the button's color")
 
             HStack {
@@ -68,7 +77,7 @@ struct IconSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each icon is the platform's own, in the color of what holds it; press Make another for new bytes.")
+        Text("Each icon is the platform's own, in the color of what holds it or its tint; press Make another for new bytes.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

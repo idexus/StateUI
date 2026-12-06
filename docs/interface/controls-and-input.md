@@ -618,7 +618,10 @@ platform image type.
 An icon is chosen by its meaning from a closed set, `PlatformIcon`, and each host draws
 it as its platform draws its own - an SF Symbol, a Material Symbol on Android,
 a Segoe Fluent Icons glyph, the GTK theme's symbolic icon - in the color of
-what holds it, at the platform's icon size where nothing gives it room. Bytes
+what holds it, or in an image's `tint`, at the platform's icon size where
+nothing gives it room; a picture of the application's keeps its own colors
+under a tint. A `Label`'s `textColor` colors its icon as its words, as a
+button's colors its icon. Bytes
 are a picture encoded whole - a PNG or a JPEG the application downloaded or
 made - shown at one pixel a point:
 
@@ -628,6 +631,7 @@ let downloaded: [UInt8] = []
 Image(.platform(.star))
     .width(24)
     .height(24)
+    .tint(.orange)
 
 Button("Share") {}
     .icon(.platform(.share))

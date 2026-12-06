@@ -9,8 +9,8 @@ public enum ImageContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// An image is a view whose picture is fitted.
-    public static let tiers: [any Tier.Type] = [ViewContract.self, ContentModeElementContract.self]
+    /// An image is a view whose picture is fitted, an icon of the platform's drawn in its tint.
+    public static let tiers: [any Tier.Type] = [ViewContract.self, ContentModeElementContract.self, TintElementContract.self]
 
     /// Whether an animated picture is running.
     public static let isAnimating = ElementProperty<Self, Bool>("isAnimating", layer: .native)
