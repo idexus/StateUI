@@ -119,6 +119,11 @@ with a chevron at its trailing edge, the whole height, set off by a line,
 opening the menu with a tap; the button keeps room for it inside its padding,
 so its words never run under the arrow, which takes the words' color.
 
+VoiceOver meets a split button by its words and, beside them, its arrow - a
+button of UIKit's own named by the platform's word for more
+(`ButtonMenu.arrowWords`), opening the split's menu; a button holding a menu
+left out leaves its words and its arrow out with it.
+
 ## A link
 
 UIKit has no link control of its own. A link is a plain `UIButton`, its title

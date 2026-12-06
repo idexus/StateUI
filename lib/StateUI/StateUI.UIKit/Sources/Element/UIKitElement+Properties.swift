@@ -123,7 +123,7 @@ extension UIKitElement {
         let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
         if accessibilityStanding == nil { accessibilityStanding = target.isAccessibilityElement }
         let words = element.accessibilityDescription
-        target.accessibility(words, holdingNoChildren: element.children.isEmpty, standing: accessibilityStanding ?? false)
+        target.accessibility(words, holdingNoChildren: !element.holdsShownElements, standing: accessibilityStanding ?? false)
         (view as? UIKitSwitchView)?.authoredLabel = words.label
         // A kind said stands in place of the view's own kind, and a value said over its own: unsaid again, the view's
         // own come back.

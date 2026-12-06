@@ -451,7 +451,10 @@ steps, and neither reaches a disabled branch.
 Whether a view is an element to assistive technology is one rule
 (`AccessibilityDescription.isElement(standing:)`): as its presence says, else as
 the view stood of itself before any word reached it - never as the last word
-left it.
+left it. An element left out alone keeps met only the elements the tree shows
+in it (`holdsShownElements`): a slot - a button's menu, its context menu -
+stands in no element, so a button holding only its menus, left out alone,
+leaves out all its toolkit draws of it.
 
 Where a toolkit's screen reader reads a row by its name alone - a list's
 container - the row is named by what its entry says (`spokenWords`): an

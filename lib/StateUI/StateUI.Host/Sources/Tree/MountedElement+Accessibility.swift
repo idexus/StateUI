@@ -87,6 +87,14 @@ extension MountedElement {
             actions: actions, headingLevel: headingLevel, presence: presence)
     }
 
+    /// Whether the element holds an element the tree shows in it, which assistive technology meets apart - no slot:
+    /// a button's menu, its context menu, stand in no button. Left out alone, an element holding none leaves out all
+    /// its toolkit draws of it.
+    /// Design: docs/design/host/tree.md#what-assistive-technology-meets
+    public var holdsShownElements: Bool {
+        children.contains { !NodeType.slotTypes.contains($0.type) }
+    }
+
     /// Whether the element says its picture alone stands (`TextAndIconElement`).
     private var saysIconOnly: Bool {
         value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .iconOnly

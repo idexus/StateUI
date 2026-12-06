@@ -881,6 +881,28 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.applied, ["grip"], "the same native divider receives the new name")
     }
 
+    /// AN ELEMENT HOLDS THE ELEMENTS SHOWN IN IT, NOT ITS SLOTS: a button's menu and its context menu are no element
+    /// standing in it, so a button holding them holds none a screen reader meets apart - left out alone, it leaves out
+    /// all a toolkit draws of it; a stack holding words holds them.
+    @MainActor
+    func testAnElementHoldsTheElementsShownInItNotItsSlots() throws {
+        let (tree, _) = Self.tree()
+        var button = HostPatch(id: .named("button"), type: .button)
+        button.children = .arranged([
+            HostPatch(id: .named("menu"), type: .buttonMenu), HostPatch(id: .named("context"), type: .contextMenu),
+        ])
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.children = .arranged([HostPatch(id: .named("words"), type: .text)])
+        var root = HostPatch(id: .named("root"), type: .stack)
+        root.children = .arranged([button, stack])
+        tree.apply(root, complete: true)
+        let held = try XCTUnwrap(tree.root).children
+
+        XCTAssertFalse(held[0].holdsShownElements, "a button holding its menus")
+        XCTAssertTrue(held[1].holdsShownElements, "a stack holding words")
+        XCTAssertFalse(held[1].children[0].holdsShownElements, "words")
+    }
+
     func testAnElementsAccessibilityDescriptionIsItsOwn() {
         let (tree, _) = Self.tree()
         func label(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {

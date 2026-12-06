@@ -240,7 +240,7 @@ final class UIKitButtonView: UIButton {
         face.contentInsets = .zero
         let button = UIButton(configuration: face)
         button.showsMenuAsPrimaryAction = true
-        button.accessibilityLabel = CoreLink().chromeWords.more
+        button.accessibilityLabel = ButtonMenu.arrowWords(for: .arrow)
         let line = UIView()
         line.isUserInteractionEnabled = false
         addSubview(line)

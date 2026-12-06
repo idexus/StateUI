@@ -914,6 +914,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   button, named by the platform's word for more, opened by Enter, Space or a click - and looks as it did.
 - **In a browser, a disabled split button's arrow opens nothing.** The browser told the arrow's part a click though
   its button was disabled, and the split's menu opened.
+- **On an iPhone or an iPad, a button holding a menu left out is met by none.** Its menu counted as an element it
+  held, so left out alone it still let VoiceOver read its words and its split's arrow; a button's menus are no
+  element shown in it.
 - **On a Mac, VoiceOver meets a split button's arrow and its context menu.** The arrow, a part inside the button, was
   met by no one, and asking the button for a menu always opened the split's; the arrow is now met beside the button
   as a menu button named by the platform's word for more, as AppKit's own split button is met as two, and asking for

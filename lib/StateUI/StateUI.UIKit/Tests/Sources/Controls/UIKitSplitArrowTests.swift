@@ -39,4 +39,32 @@ final class UIKitSplitArrowTests: XCTestCase {
         XCTAssertTrue(touched() === arrow, "enabled, a touch reaches its arrow")
         XCTAssertFalse(arrow.accessibilityTraits.contains(.notEnabled))
     }
+
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: VoiceOver meets a split button by its words and, beside
+    /// them, its arrow - a button of its own named by the platform's word for more; a split left out leaves its arrow
+    /// out with it.
+    /// Design: docs/design/platforms/uikit/controls.md#a-buttons-menu
+    func testAScreenReaderReachesASplitsMenuByItsArrow() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Save") {}.menu { Button("Save as") {} }
+                Button("Hidden") {}.menu { Button("Gone") {} }.accessibilityPresence(.hidden)
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let buttons = host.views(UIKitButtonView.self)
+        // What VoiceOver meets of a view: the view where it is an element, else the elements it says it holds, else
+        // those among its subviews - nothing where it hides them.
+        func met(_ node: Any) -> [String] {
+            guard let object = node as? NSObject, !object.accessibilityElementsHidden else { return [] }
+            if let view = node as? UIView, view.isHidden { return [] }
+            if object.isAccessibilityElement { return [object.accessibilityLabel ?? ""] }
+            if let elements = object.accessibilityElements { return elements.flatMap(met) }
+            return (node as? UIView)?.subviews.flatMap(met) ?? []
+        }
+
+        XCTAssertEqual(met(buttons[0]), ["Save", ButtonMenu.arrowWords(for: .arrow)], "the button, its arrow beside it")
+        XCTAssertEqual(met(buttons[1]), [], "a split left out, its arrow with it")
+    }
 }
