@@ -575,7 +575,8 @@ final class AppKitButtonViewTests: XCTestCase {
     /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: VoiceOver meets a split button's arrow as a menu button of
     /// its own, named by the platform's word for more, beside the button met by its words, and pressing it opens the
     /// split's menu; the reader's ask for a menu on the button opens its context menu where it holds one, else the
-    /// split's - AppKit's own answer never asked, which pops a view's menu up late.
+    /// split's - AppKit's own answer never asked, which pops a view's menu up late. A split left out leaves its arrow
+    /// out with it, and a button left out is walked as AppKit walks it - asking it for what it holds.
     /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
     @MainActor
     func testAScreenReaderReachesASplitsMenuByItsArrow() throws {
@@ -587,6 +588,9 @@ final class AppKitButtonViewTests: XCTestCase {
             VStack {
                 Button("Save") {}.menu { Button("As PDF") {} }.contextMenu { Button("Copy") {} }
                 Button("Share") {}.menu { Button("Mail") {} }
+                Button("Plain hidden") {}.accessibilityPresence(.hidden)
+                Button("Hidden") {}.menu { Button("Gone") {} }.accessibilityPresence(.hidden)
+                Button("Out") {}.menu { Button("Gone") {} }.accessibilityPresence(.hiddenWithContents)
             }
         }
         defer { host.finish() }
@@ -602,7 +606,7 @@ final class AppKitButtonViewTests: XCTestCase {
             return own + (element.accessibilityChildren() ?? []).flatMap(met)
         }
         let arrows = met(content).filter { $0.role == .menuButton && $0.words == more }
-        XCTAssertEqual(arrows.count, 2, "each split's arrow met: \(met(content).map { "\($0.role?.rawValue ?? "") \($0.words)" })")
+        XCTAssertEqual(arrows.count, 2, "each split's arrow met, none of a split left out: \(met(content).map { "\($0.role?.rawValue ?? "") \($0.words)" })")
         XCTAssertEqual(met(content).filter { $0.role == .button }.map(\.words), ["Save", "Share"], "each button by its words")
 
         _ = arrows.first?.element.accessibilityPerformPress()

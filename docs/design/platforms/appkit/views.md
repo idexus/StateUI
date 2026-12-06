@@ -327,7 +327,9 @@ button's. VoiceOver meets a split button as two, as AppKit's own split button
 (`NSComboButton`) is met: the button's cell by its words, and beside it the
 arrow, a menu button named by the platform's word for more
 (`ButtonMenu.arrowWords`), opening the split's menu - the button's view, no
-element itself, holds both. Assistive technology asking the button for a menu
+element itself, holds both, and nothing where the button is left out; it
+answers so itself, as AppKit's own answer for a cell left out asks the view
+again without end. Assistive technology asking the button for a menu
 opens its context menu where a held press opens one, as the other mouse button
 does, else the menu it holds, however it opens; AppKit's own answer is never
 asked of a button holding a menu, as it pops a view's menu up late.
