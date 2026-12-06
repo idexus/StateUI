@@ -1077,7 +1077,7 @@ destructive; a window's role, a menu of its own or no words keep it out, said
 so - a command opening entries of its own is a `Menu`, and a list of
 submenus, `[Menu]`, stands as written. What a page gives a button and a menu
 does not show - a width, a font - is left out, said by name. A submenu takes
-its words, from a state too, a picture - `Menu("Move", icon: .platform(.up))`,
+its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone.
 

@@ -34,7 +34,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   words or its runs, never both, so one text no longer shows words on a bar and runs on a page, and a text of runs
   on a bar shows nothing, which is said. A button whose click only opens a menu is a `Menu`, in content and on a bar
   alike: `Menu("Sort") { Button("By name") { … } }`, where it was `Button("Sort").menu { … }`;
-  `Menu("More", icon: picture) { … }` gives it a picture - beside a submenu's words too, where the platform's menus
+  `Menu("More") { … }.icon(picture)` gives it a picture - beside a submenu's words too, where the platform's menus
   draw pictures; a menu on the menu bar shows its words alone - and `Menu($title) { … }` its words from a state; being
   enabled from a state, `.isEnabled($canMove)`, holds a submenu out of reach as it changes. A menu on a page wears a
   button's style,

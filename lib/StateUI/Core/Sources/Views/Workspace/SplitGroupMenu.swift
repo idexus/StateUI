@@ -32,7 +32,7 @@ struct SplitGroupMenu: View {
             }
         }
         let tabTargets = items(tabMoves), panelTargets = items(panelMoves)
-        return Menu(words.panelMenu, icon: .platform(.more)) {
+        return Menu(words.panelMenu) {
             if !shown.isEmpty {
                 shown
                 Separator()
@@ -42,6 +42,7 @@ struct SplitGroupMenu: View {
             if let tabTargets { Menu(words.moveTabTo) { tabTargets } }
             if let panelTargets { Menu(words.movePanelTo) { panelTargets } }
         }
+        .icon(.platform(.more))
         .shows(.iconOnly)
         .style(.panelMenu)
         .showsMenuArrow(false)

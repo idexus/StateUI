@@ -16,7 +16,7 @@ struct SplitTabPicker: View {
             return Button(tab.selected ? "✓ " + tab.title : tab.title) { perform(.select(id)) }
         }
         let shown = tabs.first { $0.selected }?.title ?? ""
-        let menu = icon.map { Menu(shown, icon: $0) { items } } ?? Menu(shown) { items }
+        let menu = icon.map { Menu(shown) { items }.icon($0) } ?? Menu(shown) { items }
         // The hand carries the tab it shows, as it carries a tab.
         return menu
             .style(.panelTabPicker)

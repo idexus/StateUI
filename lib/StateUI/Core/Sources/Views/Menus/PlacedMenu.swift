@@ -60,6 +60,11 @@ public struct PlacedMenu: VisualElement, TextualElement, LetterSpacingElement, F
         with(menu.showsMenuArrow(value))
     }
 
+    /// Its picture, as `Menu.icon(_:)`.
+    public func icon(_ value: ImageSource) -> PlacedMenu {
+        with(menu.icon(value))
+    }
+
     /// The look a bar's item wears, by its key; nil for the bar's own. Placed, its style is the bar's: a page's
     /// buttons' key is said before its place, and a bar leaves it out.
     public func style(_ key: StyleKey<ToolbarButton>?) -> PlacedMenu {

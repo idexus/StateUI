@@ -47,10 +47,11 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             .spacing(12)
 
             HStack {
-                Menu("More", icon: .platform(.more)) {
+                Menu("More") {
                     Button("Rename") { last = "Renamed" }
                     Button("Delete") { last = "Deleted" }
                 }
+                .icon(.platform(.more))
                 .shows(.iconOnly)
                 .style(look)
                 .showsMenuArrow(showsArrow)

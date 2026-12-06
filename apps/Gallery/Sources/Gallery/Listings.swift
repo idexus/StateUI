@@ -1786,10 +1786,11 @@ enum Listings {
                 }
 
                 HStack {
-                    Menu("More", icon: .platform(.more)) {
+                    Menu("More") {
                         Button("Rename") { last = "Renamed" }
                         Button("Delete") { last = "Deleted" }
                     }
+                    .icon(.platform(.more))
                     .shows(.iconOnly)
                     .style(look)
                     .showsMenuArrow(showsArrow)
@@ -2889,7 +2890,7 @@ enum Listings {
                                 }
                                 .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
-                                Menu("Move", icon: .platform(.up)) {
+                                Menu("Move") {
                                     Button("To the top") {
                                         items.remove(at: index)
                                         items.insert(item, at: 0)
@@ -2897,6 +2898,7 @@ enum Listings {
                                     }
                                     .isEnabled(index > 0)
                                 }
+                                .icon(.platform(.up))
 
                                 // A setting: its check follows the state, and
                                 // choosing it turns the state over.

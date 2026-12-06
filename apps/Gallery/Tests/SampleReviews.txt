@@ -17,7 +17,7 @@ BottomViewSample.swift 3b11a18e63837402
 BoundPropertiesSample.swift 5f798e00d67602c1
 BrushSample.swift 4e29a0bfc1e47055
 BuilderSample.swift d8bb6c467b3688e9
-ButtonMenuSample.swift 02d8d71f2b01daf3
+ButtonMenuSample.swift c863e763465872fe
 ButtonRoleSample.swift 003ed8b6c5145c5e
 ButtonSample.swift e39b4e32e669a4a6
 CanvasSample.swift 834746e280fa8476
@@ -29,7 +29,7 @@ ComplaintsSample.swift cb5bfdcad11a1be3
 ConcurrentAnimationSample.swift 0162a38d8c6786a4
 ConcurrentStateSample.swift 67c23c14c95d2e04
 ConnectivitySample.swift 3ce823a71c796809
-ContextMenuSample.swift d4e115ee48520f0d
+ContextMenuSample.swift e8a86feacd6b709a
 ControlSample.swift 3c2315dace64a617
 ControlStateSample.swift ee08551c282fdcca
 ConverterSample.swift 37c5bbc4fbec39bb

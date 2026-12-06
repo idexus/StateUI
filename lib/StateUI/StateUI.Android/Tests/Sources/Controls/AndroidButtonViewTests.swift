@@ -319,7 +319,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
                     Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
-                    Menu("More", icon: .platform(.more)) { Button("Mail") }.shows(.iconOnly).padding(horizontal: 16, vertical: 8)
+                    Menu("More") { Button("Mail") }.icon(.platform(.more)).shows(.iconOnly).padding(horizontal: 16, vertical: 8)
                 }
                 .horizontalAlignment(.start)
             }

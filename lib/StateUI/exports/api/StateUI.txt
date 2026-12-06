@@ -1851,8 +1851,6 @@ swift.init MapMarker.init(_:at:): @MainActor init(_ text: String, at location: M
 swift.init MapMarker.init(at:): @MainActor init(at location: MapLocation)
 swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiusMeters: Double)
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
-swift.init Menu.init(_:icon:items:): @MainActor init(_ state: Binding<String>, icon: ImageSource, @MenuBuilder items: () -> MenuEntries)
-swift.init Menu.init(_:icon:items:): @MainActor init(_ text: String, icon: ImageSource, @MenuBuilder items: () -> MenuEntries)
 swift.init Menu.init(_:items:): @MainActor init(_ state: Binding<String>, @MenuBuilder items: () -> MenuEntries)
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
@@ -6032,6 +6030,7 @@ swift.method Menu.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<
 swift.method Menu.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
 swift.method Menu.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Menu.icon(_:): @MainActor func icon(_ value: ImageSource) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Menu.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -7399,6 +7398,7 @@ swift.method PlacedMenu.fontSize(_:): @MainActor func fontSize(_ state: Binding<
 swift.method PlacedMenu.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedMenu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
+swift.method PlacedMenu.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedMenu
 swift.method PlacedMenu.id(_:): @MainActor func id(_ value: some Hashable) -> PlacedMenu
 swift.method PlacedMenu.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PlacedMenu.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified

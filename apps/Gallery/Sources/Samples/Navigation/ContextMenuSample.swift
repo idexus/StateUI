@@ -33,7 +33,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                             }
                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
-                            Menu("Move", icon: .platform(.up)) {
+                            Menu("Move") {
                                 Button("To the top") {
                                     items.remove(at: index)
                                     items.insert(item, at: 0)
@@ -41,6 +41,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                 }
                                 .isEnabled(index > 0)
                             }
+                            .icon(.platform(.up))
 
                             // A setting: its check follows the state, and
                             // choosing it turns the state over.

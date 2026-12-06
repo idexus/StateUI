@@ -43,20 +43,9 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
         node = Self.opening(Button(text), items)
     }
 
-    /// A menu captioned `text` with a picture, `icon`, holding whatever the closure lists: the button opening it in
-    /// content and on a bar shows the picture beside its words.
-    public init(_ text: String, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
-        node = Self.opening(Button(text).icon(icon), items)
-    }
-
     /// A menu captioned from a state, `$x`, holding whatever the closure lists: its words read as it is shown.
     public init(_ state: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
         node = Self.opening(Button(state), items)
-    }
-
-    /// A menu captioned from a state with a picture, `icon`, holding whatever the closure lists.
-    public init(_ state: Binding<String>, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
-        node = Self.opening(Button(state).icon(icon), items)
     }
 
     /// The menu `node` describes - a menu given its place on a bar, as written.
@@ -98,6 +87,14 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     /// Whether the button opening the menu in content or on a bar shows the arrow saying its click opens a menu.
     public func showsMenuArrow(_ value: Bool) -> Self {
         setValue(ButtonMenuElementContract.showsMenuArrow, value)
+    }
+
+    /// Its picture: beside its words on the button opening it in content and on a bar, beside a submenu's words
+    /// where the platform's menus show one; a menu on the menu bar shows its words alone.
+    ///
+    ///     Menu("More") { … }.icon(.platform(.more)).shows(.iconOnly)
+    public func icon(_ value: ImageSource) -> Self {
+        setValue(IconElementContract.icon, value)
     }
 
     /// The keyed style it wears: a menu on a page is the button opening it, so it wears a button's style, by a key of

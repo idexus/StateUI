@@ -335,9 +335,13 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Menu("Sort") { Button("By name") {} }.menu { Button("By date") {} }"#,
             open: #"_ = Menu("Sort") { Button("By name") {}; Button("By date") {} }"#),
         Road(
-            name: "a menu's picture given beside its initializer",
-            closed: #"_ = Menu("Move") { Button("Up") {} }.icon(.platform(.more))"#,
-            open: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") {} }"#),
+            name: "a menu's picture given in its initializer",
+            closed: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") {} }"#,
+            open: #"_ = Menu("Move") { Button("Up") {} }.icon(.platform(.more))"#),
+        Road(
+            name: "a placed menu's picture given in its initializer",
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort", icon: .platform(.more)) { Button("A") {} }.placement(at: .end) }"#,
+            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).icon(.platform(.more)) }"#),
         Road(
             name: "a menu given a button's role",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.role(.destructive)"#,

@@ -43,7 +43,7 @@ final class MenuAsAViewTests: XCTestCase {
         let key = StyleKey<Button>("panelMenu")
         return [
             (Menu("Sort") { Button("By name") }, Self.opening(Button("Sort")) { Button("By name") }),
-            (Menu("More", icon: "more.png") { Button("Mail") }.shows(.iconOnly).style(key).showsMenuArrow(false)
+            (Menu("More") { Button("Mail") }.icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more"),
              Self.opening(Button("More").icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more")) { Button("Mail") }),
@@ -142,7 +142,7 @@ final class MenuAsAViewTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let words = State(wrappedValue: "Recent")
         for menu in [Menu("Edit") { Button("Undo") }.isEnabled(enabled.projectedValue),
-                     Menu("Move", icon: "move.png") { Button("Up") }, Menu(words.projectedValue) { Button("a.txt") }] {
+                     Menu("Move") { Button("Up") }.icon("move.png"), Menu(words.projectedValue) { Button("a.txt") }] {
             let made = Menu.entry(of: menu.node)
             XCTAssertEqual(made.leftOut, [], "\(menu.node)")
             XCTAssertEqual(made.refusing, [], "\(menu.node)")
@@ -152,11 +152,11 @@ final class MenuAsAViewTests: XCTestCase {
     /// A submenu shows its picture beside its words where the platform's menus draw pictures; a menu on the menu bar
     /// shows its words alone, its picture left out by name.
     func testASubmenuShowsItsPictureAndAMenuBarsMenuItsWords() throws {
-        let row = Renders().render(Text("Row").contextMenu { Menu("Move", icon: "move.png") { Button("Up") } }.node)
+        let row = Renders().render(Text("Row").contextMenu { Menu("Move") { Button("Up") }.icon("move.png") }.node)
         let submenu = try XCTUnwrap(row.subtree.first { $0.type == MenuContract.nodeType })
         XCTAssertEqual(submenu.properties[IconElementContract.icon.token], ImageSource("move.png").memberValue)
 
-        let top = Menu.menuBarMenu(Menu("File", icon: "file.png") { Button("New") })
+        let top = Menu.menuBarMenu(Menu("File") { Button("New") }.icon("file.png"))
         XCTAssertNil(top.made.properties[IconElementContract.icon.token])
         XCTAssertEqual(top.leftOut, ["icon"])
     }

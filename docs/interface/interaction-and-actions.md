@@ -1002,7 +1002,7 @@ struct Document: View {
 
 - A `Menu` in content is the button opening it: a click opens the menu, and an
   arrow pointing down after the words says so. `.showsMenuArrow(false)` takes
-  the arrow away - a picture alone opening a menu, `Menu("More", icon: …)`.
+  the arrow away - a picture alone opening a menu, `Menu("More") { … }.icon(…)`.
 - A `Button` holding a menu splits: its click is its own action, and an arrow
   of its own beside it opens the menu.
 - `.contextMenu { }` keeps the click the button's own and opens the menu as
