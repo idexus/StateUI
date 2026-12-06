@@ -104,7 +104,8 @@ enum GTKRealization {
         .partial(ViewContract.longPressDuration,
             missing: "GTK waits from half to twice its long-press time: a time beyond either stands at that end."),
         .partial(VisualElementContract.accessibilityPresence,
-            missing: "GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too."),
+            missing: "GTK leaves an accessible out with everything in it, and fixes a widget's role once it is shown: "
+            + "`.hidden` leaves what the view holds out too, and a view is left out, or met again, only as it is made."),
         .partial(VisualElementContract.accessibilityHeading,
             missing: "GTK fixes a widget's role once it is shown: a view "
             + "becomes a heading, or stops being one, only as it is made; its level changes."),

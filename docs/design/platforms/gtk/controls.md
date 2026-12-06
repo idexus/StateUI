@@ -330,10 +330,18 @@ GTK says a value only of a range, a role of its own.
 
 GTK 4 tells assistive technology no identifier before 4.22, and from 4.22
 only a GtkBuilder file's id, which no public call sets on a widget made in
-code; so `accessibilityIdentifier` is not planned on GTK. A hidden state leaves out the element itself and passes its
-children up to its parent, which is what a hidden element asks; an element
-left out with its children takes the same state on its own widget alone, and
-the widgets under it keep theirs.
+code; so `accessibilityIdentifier` is not planned on GTK.
+
+An element left out takes the role none, GTK's own for a widget it does not
+present (`gtk_accessible_should_present`), as GNOME marks a picture that only
+decorates. GTK presents nothing under such a widget either, so an element
+hidden alone leaves out what it holds too. GTK's hidden state is whether a
+widget is mapped - GTK writes it at every map and unmap - so the host never
+writes it. A role holds only while assistive technology has not met the
+widget, so presence, as a heading, is said as the element is made: one said
+once the widget is shown leaves its role as it stood. A picture's panel is an
+image to assistive technology, as GTK's own picture is, and a switch's words,
+which name the switch, are not met beside it.
 
 A word said to a screen reader goes through the window's accessible, and only
 where its context is GTK's AT-SPI one: without the accessibility bus GTK

@@ -7,8 +7,8 @@ import CStateUIGTK
 
 /// What assistive technology meets of the view, in GTK's accessible terms.
 extension GTKView {
-    /// Puts the element's words on the widget: its label and its hint - its own where nil - its level as a heading,
-    /// and whether it is left out.
+    /// Puts the element's words on the widget: its label and its hint - its own where nil - its role, and its level
+    /// as a heading.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
     func setAccessibility(_ description: AccessibilityDescription) {
         accessibility = description
@@ -28,20 +28,10 @@ extension GTKView {
             gtk_accessible_update_property_value(accessible, 1, &properties, &value)
             g_value_unset(&value)
         }
-
-        var states = [GTK_ACCESSIBLE_STATE_HIDDEN]
-        if description.presence == .hidden || description.presence == .hiddenWithContents {
-            var hidden = GValue()
-            g_value_init(&hidden, g_type_from_name("gboolean"))
-            g_value_set_boolean(&hidden, 1)
-            gtk_accessible_update_state_value(accessible, 1, &states, &hidden)
-            g_value_unset(&hidden)
-        } else {
-            gtk_accessible_reset_state(accessible, GTK_ACCESSIBLE_STATE_HIDDEN)
-        }
         (self as? GTKSwitchView)?.authoredLabel = description.label
 
-        guard description.headingLevel > 0, becomeHeading() else { return }
+        let role = presentRole(of: description)
+        guard description.headingLevel > 0, role == GTK_ACCESSIBLE_ROLE_HEADING else { return }
         var level = GValue()
         g_value_init(&level, g_type_from_name("gint"))
         g_value_set_int(&level, description.headingLevel)
@@ -56,17 +46,31 @@ extension GTKView {
         setAccessibility(accessibility)
     }
 
-    /// Makes the widget assistive technology meets a heading while it has not met it yet, as GTK allows; whether it
-    /// is one.
-    private func becomeHeading() -> Bool {
+    /// Presents the widget assistive technology meets in the role the element asks - none where it is left out, a
+    /// heading, else its class's own - while assistive technology has not met it, as GTK allows; the role it stands in.
+    /// GTK's hidden state is whether a widget is mapped, so the role alone leaves an element out.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    private func presentRole(of description: AccessibilityDescription) -> GtkAccessibleRole {
         let met = presentedControl
-        if gtk_accessible_get_accessible_role(met.opaque) == GTK_ACCESSIBLE_ROLE_HEADING { return true }
-        guard gtk_widget_get_root(met) == nil else { return false }
-        var role = GValue()
-        g_value_init(&role, gtk_accessible_role_get_type())
-        g_value_set_enum(&role, Int32(GTK_ACCESSIBLE_ROLE_HEADING.rawValue))
-        g_object_set_property(met.of(GObject.self), "accessible-role", &role)
-        g_value_unset(&role)
-        return true
+        let standing = gtk_accessible_get_accessible_role(met.opaque)
+        let ownClass = met.of(GTypeInstance.self).pointee.g_class
+            .map { UnsafeMutableRawPointer($0).assumingMemoryBound(to: GtkWidgetClass.self) }
+        let wanted = switch description.presence {
+        case .hidden?, .hiddenWithContents?: GTK_ACCESSIBLE_ROLE_NONE
+        default: description.headingLevel > 0 ? GTK_ACCESSIBLE_ROLE_HEADING
+            : gtk_widget_class_get_accessible_role(ownClass)
+        }
+        guard wanted != standing, gtk_widget_get_root(met) == nil else { return standing }
+        Self.present(met, as: wanted)
+        return wanted
+    }
+
+    /// Presents `widget` in `role`, which only a widget assistive technology has not met yet takes.
+    static func present(_ widget: GTKWidget, as role: GtkAccessibleRole) {
+        var value = GValue()
+        g_value_init(&value, gtk_accessible_role_get_type())
+        g_value_set_enum(&value, Int32(role.rawValue))
+        g_object_set_property(widget.of(GObject.self), "accessible-role", &value)
+        g_value_unset(&value)
     }
 }

@@ -47,6 +47,8 @@ final class GTKCheckBoxViewTests: XCTestCase {
                 UnsafeMutableRawPointer(toggle.control.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), "Wi-Fi")
             XCTAssertNil(named, "the switch named by its words")
             g_free(named)
+            XCTAssertEqual(gtk_accessible_get_accessible_role(toggle.caption.opaque), GTK_ACCESSIBLE_ROLE_NONE,
+                           "the words naming it, not met beside it")
 
             host.layOut()
             XCTAssertEqual(toggle.place(of: toggle.caption).minX, 0, "the words from the start")

@@ -33,12 +33,7 @@ final class GTKSwitchView: GTKToggleView {
         gtk_box_append(row.of(GtkBox.self), caption)
         gtk_box_append(row.of(GtkBox.self), control)
         // The words name the switch, which assistive technology meets alone.
-        var hidden = GValue()
-        g_value_init(&hidden, g_type_from_name("gboolean"))
-        g_value_set_boolean(&hidden, 1)
-        var states = [GTK_ACCESSIBLE_STATE_HIDDEN]
-        gtk_accessible_update_state_value(caption.opaque, 1, &states, &hidden)
-        g_value_unset(&hidden)
+        GTKView.present(caption, as: GTK_ACCESSIBLE_ROLE_NONE)
         super.init(row, control: control, turning: "active")
         let click = gtk_gesture_click_new()!
         connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in

@@ -436,11 +436,11 @@ extension GTKDriver {
             }
             return nil
         case .accessibilityPresence:
-            // GTK leaves an accessible out with everything in it, its one hidden state - the view alone as the
-            // register records it missing.
-            let hidden = !differs(stateui_test_accessible_state_is(
-                UnsafeMutableRawPointer(accessible), Int32(GTK_ACCESSIBLE_STATE_HIDDEN.rawValue), 1))
-            guard hidden else { return AccessibilityPresence.element.memberValue }
+            // GTK presents no accessible whose role is none, nor anything in it - the view alone as the register
+            // records it missing.
+            guard gtk_accessible_get_accessible_role(accessible) == GTK_ACCESSIBLE_ROLE_NONE else {
+                return AccessibilityPresence.element.memberValue
+            }
             let alone = element.accessibilityDescription.presence == .hidden
                 && register.judgment(of: "accessibilityPresence", on: element.type.name, from: "VisualElement")
                     .map { if case .partial = $0 { true } else { false } } == true

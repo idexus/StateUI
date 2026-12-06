@@ -41,6 +41,10 @@ final class GTKImageView: GTKPanelView {
     private var texture: OpaquePointer?
     private var rasters = PictureRasters()
 
+    override init() {
+        super.init(type: GTKImagePanelType.type)
+    }
+
     isolated deinit {
         if let texture { g_object_unref(UnsafeMutableRawPointer(texture)) }
     }

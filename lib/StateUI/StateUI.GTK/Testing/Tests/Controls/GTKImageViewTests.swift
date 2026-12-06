@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import CGTKTesting
 import CStateUIGTK
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
@@ -127,6 +128,35 @@ final class GTKImageViewTests: XCTestCase {
         }
     }
 
+    /// A picture is met as an image, by the words the author gives it, none where it gives none; one hidden from a
+    /// screen reader, named or not, is presented in no role. The panel drawing it is what assistive technology
+    /// meets - nothing stands inside it.
+    func testAPictureHiddenFromAScreenReaderIsMetByNone() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Image(.platform(.home)).accessibilityPresence(.hidden)
+                    Image(.platform(.share)).accessibilityLabel("Share")
+                    Image(.platform(.home))
+                    Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                }
+            }
+            let images = host.views(GTKImageView.self)
+            XCTAssertEqual(images.count, 4)
+            XCTAssertNil(gtk_widget_get_first_child(images[0].widget), "the panel draws the picture itself")
+
+            XCTAssertEqual(images.map { gtk_accessible_get_accessible_role($0.widget.opaque) }, [
+                GTK_ACCESSIBLE_ROLE_NONE, GTK_ACCESSIBLE_ROLE_IMG, GTK_ACCESSIBLE_ROLE_IMG, GTK_ACCESSIBLE_ROLE_NONE,
+            ])
+            // GTK's check answers nothing where the accessible holds the words, else what it holds.
+            let named = stateui_test_accessible_property_is_words(
+                UnsafeMutableRawPointer(images[1].widget.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), "Share")
+            XCTAssertNil(named, "named by the author's words")
+            g_free(named)
+            XCTAssertEqual(gtk_test_accessible_has_property(images[2].widget.opaque, GTK_ACCESSIBLE_PROPERTY_LABEL), 0)
+        }
+    }
+
     /// Every icon stands in Adwaita, which holds the fewest of the themes: what it has no icon of, the host brings.
     func testEveryIconStandsInAdwaita() {
         onUIThread {
@@ -167,17 +197,48 @@ final class GTKImageViewTests: XCTestCase {
 
             var color = GdkRGBA()
             gtk_widget_get_color(image.widget, &color)
-            // The icon's lines are thin: its most opaque pixel among a grid's, a pixel apart.
-            var points: [(Double, Double)] = []
-            for y in 0..<32 { for x in 0..<32 { points.append((Double(x), Double(y))) } }
-            let drawn = image.pixels(at: points).max { $0 >> 24 < $1 >> 24 } ?? 0
-            let alpha = Double(drawn >> 24)
-            XCTAssertGreaterThan(alpha, 0, "the icon is drawn")
-            // The pixel is premultiplied: each channel over its alpha is the words' own.
-            for (shift, channel) in [(16, color.red), (8, color.green), (0, color.blue)] {
-                let own = Double(drawn >> UInt32(shift) & 0xFF) / max(alpha, 1)
-                XCTAssertEqual(own, Double(channel), accuracy: 0.03, String(drawn, radix: 16))
+            Self.assertDrawn(image, in: [color.red, color.green, color.blue])
+        }
+    }
+
+    /// An icon given a tint is drawn in it and, the tint taken away, in the words' color again.
+    func testAnIconsTintTakenAwayLeavesTheWordsColor() throws {
+        try onUIThread {
+            let tinted = State(wrappedValue: true)
+            let host = GTKRuntime.running {
+                VStack {
+                    let icon = Image(.platform(.add))
+                    (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
             }
+            let image = try XCTUnwrap(host.views(GTKImageView.self).first)
+            host.settle { image.frame.width == 32 }
+            Self.assertDrawn(image, in: [1, 0, 0], "in its tint")
+
+            tinted.wrappedValue = false
+            host.runtime.pump.turn()
+            var color = GdkRGBA()
+            gtk_widget_get_color(image.widget, &color)
+            Self.assertDrawn(image, in: [color.red, color.green, color.blue], "the words' color again")
+        }
+    }
+
+    /// Asserts the icon `image` draws in its 32-point room is drawn in `color`, red, green and blue from 0 to 1: its
+    /// lines are thin, so its most opaque pixel among a grid's, a pixel apart, is read.
+    private static func assertDrawn(
+        _ image: GTKImageView, in color: [Float], _ message: String = "", line: UInt = #line
+    ) {
+        var points: [(Double, Double)] = []
+        for y in 0..<32 { for x in 0..<32 { points.append((Double(x), Double(y))) } }
+        let drawn = image.pixels(at: points).max { $0 >> 24 < $1 >> 24 } ?? 0
+        let alpha = Double(drawn >> 24)
+        XCTAssertGreaterThan(alpha, 0, "the icon is drawn \(message)", line: line)
+        // The pixel is premultiplied: each channel over its alpha is the color's own.
+        for (shift, channel) in zip([16, 8, 0], color) {
+            let own = Double(drawn >> UInt32(shift) & 0xFF) / max(alpha, 1)
+            XCTAssertEqual(own, Double(channel), accuracy: 0.03, "\(String(drawn, radix: 16)) \(message)", line: line)
         }
     }
 

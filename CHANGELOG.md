@@ -909,6 +909,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
   foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
   said.
+- **On Linux, an element left out of what a screen reader meets stays out.** GTK takes a widget's hidden state for
+  whether it is shown, so an element written `.accessibilityPresence(.hidden)` from the start was met by Orca once
+  its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
+  presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
+  as it stood, as whether it is a heading does.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is

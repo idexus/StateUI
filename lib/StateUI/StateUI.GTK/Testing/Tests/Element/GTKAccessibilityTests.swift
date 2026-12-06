@@ -44,6 +44,52 @@ final class GTKAccessibilityTests: XCTestCase {
         }
     }
 
+    /// GTK's criticals said while a test ran - a role GTK refuses among them.
+    nonisolated(unsafe) private static var criticals = 0
+
+    /// AN ELEMENT LEFT OUT IS NOT PRESENTED IN A SHOWN WINDOW: GTK presents no widget whose role is none - one made
+    /// before the window showed, one made into it later, one whose parent is hidden and shown again; GTK's own hidden
+    /// state follows whether a widget is mapped, and says nothing of the element. A presence said once the widget
+    /// is shown leaves its role as it stood, and GTK refuses nothing.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    func testAnElementLeftOutIsNotPresentedInAShownWindow() {
+        Self.criticals = 0
+        let heard = g_log_set_handler(
+            "Gtk", GLogLevelFlags(rawValue: 1 << 3), { _, _, _, _ in GTKAccessibilityTests.criticals += 1 }, nil)
+        defer { g_log_remove_handler("Gtk", heard) }
+        onUIThread {
+            let (later, turned) = (State(wrappedValue: false), State(wrappedValue: false))
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Before").accessibilityPresence(.hidden)
+                    VStack { Text("Inside") }.accessibilityPresence(.hiddenWithContents)
+                    Text("Turned").accessibilityPresence(turned.wrappedValue ? .hidden : .element)
+                    if later.wrappedValue { Text("Later").accessibilityPresence(.hidden) }
+                }
+            }
+            let role = { (view: GTKView) in gtk_accessible_get_accessible_role(view.presentedControl.opaque) }
+            let text = { (words: String) in host.views(GTKTextView.self).first { $0.text == words } }
+            let root = host.views(GTKStackView.self)[0]
+            XCTAssertNotEqual(gtk_widget_get_mapped(root.widget), 0, "the window is shown")
+
+            XCTAssertEqual(text("Before").map(role), GTK_ACCESSIBLE_ROLE_NONE, "made before the window showed")
+            XCTAssertEqual(role(host.views(GTKStackView.self)[1]), GTK_ACCESSIBLE_ROLE_NONE, "left out with what it holds")
+            later.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertEqual(text("Later").map(role), GTK_ACCESSIBLE_ROLE_NONE, "made into the shown window")
+            gtk_widget_set_visible(root.widget, 0)
+            gtk_widget_set_visible(root.widget, 1)
+            host.runtime.pump.turn()
+            XCTAssertEqual(text("Before").map(role), GTK_ACCESSIBLE_ROLE_NONE, "its parent hidden and shown again")
+
+            let shown = text("Turned").map(role)
+            turned.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertEqual(text("Turned").map(role), shown, "said once shown: as it stood")
+        }
+        XCTAssertEqual(Self.criticals, 0, "GTK refused nothing")
+    }
+
     /// Words the element no longer says are taken back.
     func testWordsNoLongerSaidAreTakenBack() throws {
         try onUIThread {
