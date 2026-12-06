@@ -6,6 +6,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     @State private var last = "nothing yet"
     @State private var showsArrow = true
     @State private var platformLook = false
+    @State private var exports = true
     // listing: end
 
     static let id = "buttonMenu"
@@ -18,7 +19,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
         let look: StyleKey<Button>? = platformLook ? .platform : nil
 
         return VStack {
-            Text("Try each menu: Share's on a click, Save's on its arrow, Open's held or with the other mouse button.")
+            Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
                 .fontSize(14)
 
             HStack {
@@ -43,6 +44,20 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                         Button("Report.txt") { last = "Opened Report.txt" }
                         Button("Notes.txt") { last = "Opened Notes.txt" }
                     }
+            }
+            .spacing(12)
+
+            HStack {
+                // A split beside its own context menu, enabled as the switch says.
+                Button("Export") { last = "Exported" }
+                    .style(look)
+                    .menu { Button("As PDF") { last = "Exported as PDF" } }
+                    .contextMenu { Button("Copy") { last = "Copied" } }
+                    .isEnabled($exports)
+
+                Toggle("Export", isOn: $exports).kind(.switch)
+                    .accessibilityIdentifier("switch.export")
+                    .verticalAlignment(.center)
             }
             .spacing(12)
 
@@ -76,7 +91,8 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Open's menu is its context menu: a finger held opens it, and the other mouse button; "
-            + "on a Mac and GNOME a held mouse too.")
+            + "on a Mac and GNOME a held mouse too. Export holds both: its arrow opens its menu, a press held its "
+            + "context menu, and a screen reader meets its arrow on its own.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

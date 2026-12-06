@@ -17,7 +17,7 @@ BottomViewSample.swift 3b11a18e63837402
 BoundPropertiesSample.swift 5f798e00d67602c1
 BrushSample.swift 4e29a0bfc1e47055
 BuilderSample.swift d8bb6c467b3688e9
-ButtonMenuSample.swift c863e763465872fe
+ButtonMenuSample.swift 4ba0f4cdb3ad9fc3
 ButtonRoleSample.swift 003ed8b6c5145c5e
 ButtonSample.swift e39b4e32e669a4a6
 CanvasSample.swift 834746e280fa8476
@@ -29,7 +29,7 @@ ComplaintsSample.swift cb5bfdcad11a1be3
 ConcurrentAnimationSample.swift 0162a38d8c6786a4
 ConcurrentStateSample.swift 67c23c14c95d2e04
 ConnectivitySample.swift 3ce823a71c796809
-ContextMenuSample.swift e8a86feacd6b709a
+ContextMenuSample.swift dc6add6fd998ed95
 ControlSample.swift 3c2315dace64a617
 ControlStateSample.swift ee08551c282fdcca
 ConverterSample.swift 37c5bbc4fbec39bb
@@ -119,7 +119,7 @@ SearchFieldSample.swift c5041834cee967f1
 SearchSample.swift b26a75105a3bfbca
 SelectableTextSample.swift 3650704192751d7d
 SelectingItemsSample.swift b95112055548d207
-SemanticsSample.swift 2e547b3a012a0a38
+SemanticsSample.swift f3ff1a17fe26348c
 ShapesSample.swift 14c007e33e00c722
 ShareSample.swift 7cc4566d4765e2f4
 SheetsSample.swift 5129513db187560c
@@ -133,7 +133,7 @@ StackLayoutSample.swift b3cad0d5078880df
 StateClassSample.swift 453b37109a38896d
 StateSample.swift 847c7333d241c5ea
 StepperSample.swift 4f0349bf609efb4c
-StudioDomainSample.swift 1977e62a6379632e
+StudioDomainSample.swift 38f58e103f03cf48
 StyleSample.swift 848c77ea501a3c37
 SurfaceSample.swift 8539cc2620abebae
 SwipeSample.swift a47e2a0994f2b8f9

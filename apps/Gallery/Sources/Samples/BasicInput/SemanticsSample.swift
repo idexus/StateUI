@@ -204,6 +204,18 @@ struct SemanticsSample: SampleContent, ExampleContent {
             Surface(Palette.outline)
                 .height(1)
                 .accessibilityPresence(.hidden)
+
+            // A picture is met by the words it is given; one left out is not,
+            // though it has words.
+            HStack {
+                Image(.platform(.share))
+                    .accessibilityLabel("Share")
+                Image(.platform(.home))
+                    .accessibilityLabel("Home")
+                    .accessibilityPresence(.hidden)
+            }
+            .spacing(16)
+            .horizontalAlignment(.center)
         }
         .spacing(12)
     }

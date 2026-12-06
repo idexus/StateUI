@@ -6,6 +6,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
     @State private var items = ["Alpha", "Beta", "Gamma"]
     @State private var chosen = "nothing yet"
     @State private var large = false
+    @State private var removable = true
     // listing: end
 
     static let id = "contextMenu"
@@ -27,19 +28,12 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                         .padding(horizontal: 14, vertical: 10)
                         .background(Palette.raised)
                         .contextMenu {
-                            Button("Duplicate") {
-                                items.insert(item + " copy", at: index + 1)
-                                chosen = "duplicated \(item)"
-                            }
-                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                            Button("Duplicate") { duplicate(at: index) }
+                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
                             Menu("Move") {
-                                Button("To the top") {
-                                    items.remove(at: index)
-                                    items.insert(item, at: 0)
-                                    chosen = "moved \(item) to the top"
-                                }
-                                .isEnabled(index > 0)
+                                Button("To the top") { moveToTop(at: index) }
+                                    .isEnabled(index > 0)
                             }
                             .icon(.platform(.up))
 
@@ -49,29 +43,49 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
                             Separator()
 
-                            Button("Remove") {
-                                items.remove(at: index)
-                                chosen = "removed \(item)"
-                            }
-                            .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
-                            .role(.destructive)
+                            // Enabled as the switch below says.
+                            Button("Remove") { remove(at: index) }
+                                .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                                .role(.destructive)
+                                .isEnabled($removable)
                         }
                 }
             }
             .spacing(2)
 
+            Toggle("Rows can be removed", isOn: $removable).kind(.switch)
+                .accessibilityIdentifier("switch.rows.can.be.removed")
+
             Text("Last: \(chosen)")
                 .fontSize(13)
                 .textColor(Palette.accent)
 
-            Button("Start again") {
-                items = ["Alpha", "Beta", "Gamma"]
-                chosen = "nothing yet"
-                large = false
-            }
-            .horizontalAlignment(.start)
+            Button("Start again", action: startAgain)
+                .horizontalAlignment(.start)
         }
         .spacing(12)
+    }
+
+    private func duplicate(at index: Int) {
+        items.insert(items[index] + " copy", at: index + 1)
+        chosen = "duplicated \(items[index])"
+    }
+
+    private func moveToTop(at index: Int) {
+        let item = items.remove(at: index)
+        items.insert(item, at: 0)
+        chosen = "moved \(item) to the top"
+    }
+
+    private func remove(at index: Int) {
+        chosen = "removed \(items.remove(at: index))"
+    }
+
+    private func startAgain() {
+        items = ["Alpha", "Beta", "Gamma"]
+        chosen = "nothing yet"
+        large = false
+        removable = true
     }
     // listing: end
 
@@ -79,7 +93,8 @@ struct ContextMenuSample: SampleContent, ExampleContent {
         VStack {
             Text("Right-click or long-press a row. The entries are the same a menu bar takes - "
                 + "an item, a setting's toggle, a submenu and a separator - attached to a view "
-                + "instead of to a page. A `Toggle` shows a check and turns its state when chosen.")
+                + "instead of to a page. A `Toggle` shows a check and turns its state when chosen, "
+                + "and Remove is enabled by a state: turn the switch off and it dims.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

@@ -25,9 +25,7 @@ struct StudioWorkspacePage: View {
             .toolbar {
                 ToolbarGroup {
                     Button("Keep layout") { kept = layout }
-                    Button("Restore layout") {
-                        if let kept { layout = kept }
-                    }.isEnabled(kept != nil)
+                    Button("Restore layout", action: restoreLayout).isEnabled(kept != nil)
                     Button("Reset sizes") { resetSizes() }
                 }
             }
@@ -82,6 +80,10 @@ struct StudioWorkspacePage: View {
         var edited = layout
         for branch in branches { try? edited.resetSize(branch) }
         if edited.revision != layout.revision { layout = edited }
+    }
+
+    private func restoreLayout() {
+        if let kept { layout = kept }
     }
 
     private func takeLinked() {

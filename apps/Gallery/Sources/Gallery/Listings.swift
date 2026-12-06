@@ -1753,13 +1753,14 @@ enum Listings {
         @State private var last = "nothing yet"
         @State private var showsArrow = true
         @State private var platformLook = false
+        @State private var exports = true
 
         var body: some View {
             // The platform's own buttons, or the gallery's every button wears.
             let look: StyleKey<Button>? = platformLook ? .platform : nil
 
             return VStack {
-                Text("Try each menu: Share's on a click, Save's on its arrow, Open's held or with the other mouse button.")
+                Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
 
                 HStack {
                     Menu("Share") {
@@ -1783,6 +1784,18 @@ enum Listings {
                             Button("Report.txt") { last = "Opened Report.txt" }
                             Button("Notes.txt") { last = "Opened Notes.txt" }
                         }
+                }
+
+                HStack {
+                    // A split beside its own context menu, enabled as the switch says.
+                    Button("Export") { last = "Exported" }
+                        .style(look)
+                        .menu { Button("As PDF") { last = "Exported as PDF" } }
+                        .contextMenu { Button("Copy") { last = "Copied" } }
+                        .isEnabled($exports)
+
+                    Toggle("Export", isOn: $exports).kind(.switch)
+                        .verticalAlignment(.center)
                 }
 
                 HStack {
@@ -2872,6 +2885,7 @@ enum Listings {
         @State private var items = ["Alpha", "Beta", "Gamma"]
         @State private var chosen = "nothing yet"
         @State private var large = false
+        @State private var removable = true
 
         var body: some View {
             VStack {
@@ -2884,19 +2898,12 @@ enum Listings {
                         let (index, item) = pair
                         return Text(item)
                             .contextMenu {
-                                Button("Duplicate") {
-                                    items.insert(item + " copy", at: index + 1)
-                                    chosen = "duplicated \(item)"
-                                }
-                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                Button("Duplicate") { duplicate(at: index) }
+                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
                                 Menu("Move") {
-                                    Button("To the top") {
-                                        items.remove(at: index)
-                                        items.insert(item, at: 0)
-                                        chosen = "moved \(item) to the top"
-                                    }
-                                    .isEnabled(index > 0)
+                                    Button("To the top") { moveToTop(at: index) }
+                                        .isEnabled(index > 0)
                                 }
                                 .icon(.platform(.up))
 
@@ -2906,25 +2913,44 @@ enum Listings {
 
                                 Separator()
 
-                                Button("Remove") {
-                                    items.remove(at: index)
-                                    chosen = "removed \(item)"
-                                }
-                                .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
-                                .role(.destructive)
+                                // Enabled as the switch below says.
+                                Button("Remove") { remove(at: index) }
+                                    .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                                    .role(.destructive)
+                                    .isEnabled($removable)
                             }
                     }
                 }
 
+                Toggle("Rows can be removed", isOn: $removable).kind(.switch)
+
                 Text("Last: \(chosen)")
 
-                Button("Start again") {
-                    items = ["Alpha", "Beta", "Gamma"]
-                    chosen = "nothing yet"
-                    large = false
-                }
-                .horizontalAlignment(.start)
+                Button("Start again", action: startAgain)
+                    .horizontalAlignment(.start)
             }
+        }
+
+        private func duplicate(at index: Int) {
+            items.insert(items[index] + " copy", at: index + 1)
+            chosen = "duplicated \(items[index])"
+        }
+
+        private func moveToTop(at index: Int) {
+            let item = items.remove(at: index)
+            items.insert(item, at: 0)
+            chosen = "moved \(item) to the top"
+        }
+
+        private func remove(at index: Int) {
+            chosen = "removed \(items.remove(at: index))"
+        }
+
+        private func startAgain() {
+            items = ["Alpha", "Beta", "Gamma"]
+            chosen = "nothing yet"
+            large = false
+            removable = true
         }
         """#,
         "ControlStateSample": #"""
@@ -11838,6 +11864,15 @@ enum Listings {
                 Surface(Palette.outline)
                     .height(1)
                     .accessibilityPresence(.hidden)
+
+                // A picture is met by the words it is given; one left out is not,
+                // though it has words.
+                HStack {
+                    Image(.platform(.share))
+                    Image(.platform(.home))
+                        .accessibilityPresence(.hidden)
+                }
+                .horizontalAlignment(.center)
             }
         }
 
@@ -13046,6 +13081,9 @@ enum Listings {
 
             func save() { savedText = text }
 
+            /// The words as last saved again.
+            func revert() { text = savedText }
+
         }
 
         /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
@@ -13064,6 +13102,11 @@ enum Listings {
 
             subscript(id: Int) -> StudioDocument? {
                 StudioFile(rawValue: id).flatMap { files[$0] }
+            }
+
+            /// Every note's words saved.
+            func saveAll() {
+                for note in files.values { note.save() }
             }
 
             /// The notes closing `items` takes the last tab of, of those holding words not saved: none where a tab of
@@ -13252,6 +13295,15 @@ enum Listings {
             }
         }
 
+        /// Maximizes the tab, or restores it where it stands maximized.
+        static func turnMaximized(_ tab: SplitTabID, in layout: Binding<SplitLayout<StudioItem>>) throws {
+            if layout.wrappedValue.isMaximized(tab) {
+                try layout.wrappedValue.restore(tab)
+            } else {
+                try layout.wrappedValue.maximize(tab)
+            }
+        }
+
         /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
         static func workspace(
             _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession,
@@ -13269,7 +13321,13 @@ enum Listings {
             .dividerStyle(.dots)
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
+                    // A split tool: the arrow beside it holds what else saving does.
                     Button("Save") { documents[file]?.save() }.icon(.platform(.download)).shows(.iconOnly).id("save")
+                        .menu {
+                            Button("Save all") { documents.saveAll() }
+                            Button("Revert to saved") { documents[file]?.revert() }
+                        }
+                    Separator()
                     Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
                     Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
                 }
@@ -13281,13 +13339,8 @@ enum Listings {
                 }
                 if let tab = group.selected {
                     let maximized = layout.wrappedValue.isMaximized(tab.id)
-                    Button(maximized ? "Restore" : "Maximize") {
-                        if layout.wrappedValue.isMaximized(tab.id) {
-                            try layout.wrappedValue.restore(tab.id)
-                        } else {
-                            try layout.wrappedValue.maximize(tab.id)
-                        }
-                    }.icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
+                    Button(maximized ? "Restore" : "Maximize") { try turnMaximized(tab.id, in: layout) }
+                        .icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
                         .id("maximize")
                 }
             }
@@ -13344,9 +13397,7 @@ enum Listings {
                     .toolbar {
                         ToolbarGroup {
                             Button("Keep layout") { kept = layout }
-                            Button("Restore layout") {
-                                if let kept { layout = kept }
-                            }.isEnabled(kept != nil)
+                            Button("Restore layout", action: restoreLayout).isEnabled(kept != nil)
                             Button("Reset sizes") { resetSizes() }
                         }
                     }
@@ -13401,6 +13452,10 @@ enum Listings {
                 var edited = layout
                 for branch in branches { try? edited.resetSize(branch) }
                 if edited.revision != layout.revision { layout = edited }
+            }
+
+            private func restoreLayout() {
+                if let kept { layout = kept }
             }
 
             private func takeLinked() {

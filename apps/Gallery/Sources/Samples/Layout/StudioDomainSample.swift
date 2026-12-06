@@ -74,6 +74,9 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
         func save() { savedText = text }
 
+        /// The words as last saved again.
+        func revert() { text = savedText }
+
     }
 
     /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
@@ -92,6 +95,11 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
         subscript(id: Int) -> StudioDocument? {
             StudioFile(rawValue: id).flatMap { files[$0] }
+        }
+
+        /// Every note's words saved.
+        func saveAll() {
+            for note in files.values { note.save() }
         }
 
         /// The notes closing `items` takes the last tab of, of those holding words not saved: none where a tab of
@@ -285,6 +293,15 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
     }
 
+    /// Maximizes the tab, or restores it where it stands maximized.
+    static func turnMaximized(_ tab: SplitTabID, in layout: Binding<SplitLayout<StudioItem>>) throws {
+        if layout.wrappedValue.isMaximized(tab) {
+            try layout.wrappedValue.restore(tab)
+        } else {
+            try layout.wrappedValue.maximize(tab)
+        }
+    }
+
     /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
     static func workspace(
         _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession,
@@ -302,7 +319,13 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .dividerStyle(.dots)
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
+                // A split tool: the arrow beside it holds what else saving does.
                 Button("Save") { documents[file]?.save() }.icon(.platform(.download)).shows(.iconOnly).id("save")
+                    .menu {
+                        Button("Save all") { documents.saveAll() }
+                        Button("Revert to saved") { documents[file]?.revert() }
+                    }
+                Separator()
                 Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
                 Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
             }
@@ -314,13 +337,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             }
             if let tab = group.selected {
                 let maximized = layout.wrappedValue.isMaximized(tab.id)
-                Button(maximized ? "Restore" : "Maximize") {
-                    if layout.wrappedValue.isMaximized(tab.id) {
-                        try layout.wrappedValue.restore(tab.id)
-                    } else {
-                        try layout.wrappedValue.maximize(tab.id)
-                    }
-                }.icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
+                Button(maximized ? "Restore" : "Maximize") { try turnMaximized(tab.id, in: layout) }
+                    .icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
                     .id("maximize")
             }
         }
