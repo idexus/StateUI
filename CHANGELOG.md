@@ -914,6 +914,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
   presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
   as it stood, as whether it is a heading does.
+- **In a browser, an element left out alone says nothing.** A picture given words, a heading or words with a hint,
+  left out of what a screen reader meets, was still met by its words; such an element now carries none of its own.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is

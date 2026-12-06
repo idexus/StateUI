@@ -28,11 +28,12 @@ An element's words for assistive technology are ARIA's: its label
 `aria-label`, what it does `aria-description`, its level as a heading the
 `heading` role with `aria-level`, hidden with what it holds `aria-hidden`,
 hidden alone the `none` role, its value `aria-valuetext`. One writer says the
-role, from all the element is: a heading, else skipped, else the kind it says
+role, from all the element is: skipped, else a heading, else the kind it says
 - `button`, `switch`, `slider`, `link`, `img`, `paragraph` - else its own - a
 container the user taps a button - so a tap coming or going leaves a heading
-a heading. Its
-identifier, which a driver finds it by, is `data-identifier`.
+a heading. An element left out alone says nothing of its own - no label, hint,
+value or level - as ARIA meets an element with words whatever its role says.
+Its identifier, which a driver finds it by, is `data-identifier`.
 
 ## Words
 

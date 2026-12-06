@@ -5,8 +5,9 @@
 @testable import StateUIWeb
 import XCTest
 
-/// What the screen reader is told, as the page's live region says it. The browser says it, so the suite runs it in
-/// one (the stateui tool's `WebSuite.inBrowser`).
+/// What the screen reader is told, as the page's live region says it, and what it meets, as the browser's
+/// accessibility tree holds it. The browser says both, so the suite runs it in one (the stateui tool's
+/// `WebSuite.inBrowser`).
 @MainActor
 final class WebScreenReaderTests: XCTestCase {
     override func setUp() async throws {
@@ -29,6 +30,34 @@ final class WebScreenReaderTests: XCTestCase {
             }
             XCTAssertEqual(said, String(repeating: "Saved ", count: count) + "\(count)")
         }
+    }
+
+    /// WHAT THE SCREEN READER MEETS, as the browser's accessibility tree holds it: a picture the author names, as an
+    /// image by those words; one left to the platform, by none; an element left out, by none - though it has words,
+    /// a hint or a heading's level of its own.
+    func testAnElementLeftOutIsMetByNone() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Image(.platform(.home)).accessibilityPresence(.hidden)
+                Image(.platform(.share)).accessibilityLabel("Share")
+                Image(.platform(.home))
+                Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                Text("Title").accessibilityHeading(.h2).accessibilityPresence(.hidden)
+                Text("Saved").accessibilityHint("Saves the draft").accessibilityPresence(.hidden)
+            }
+        }
+        for _ in 0..<5 { host.step() }
+        // The role and name the tree holds of a view's element; nothing where it leaves the element out.
+        let met = { (view: WebDOMView) throws -> String in
+            try WebBrowser.run("e.dataset.stateuiAsked = ''", on: view.node)
+            defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: view.node) }
+            return WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? "nothing selected"
+        }
+        let pictures = host.views(WebImageView.self)
+        XCTAssertEqual(pictures.count, 4)
+
+        XCTAssertEqual(try pictures.map(met), ["", "image Share", "", ""])
+        XCTAssertEqual(try host.views(WebTextView.self).map(met), ["", ""], "a heading and a hint left out alike")
     }
 
     /// Tells the screen reader words made here, which go as the function returns.

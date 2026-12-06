@@ -433,12 +433,14 @@ class WebDOMView {
     /// Design: docs/design/platforms/web/controls.md#what-assistive-technology-meets
     func setAccessibility(_ description: AccessibilityDescription) {
         attribute("data-identifier", description.identifier)
-        named.attribute("aria-label", description.label?.isEmpty == false ? description.label : nil)
-        named.attribute("aria-description", description.hint?.isEmpty == false ? description.hint : nil)
-        spoken = (description.headingLevel > 0, description.presence == .hidden, description.role)
+        // An element left out alone says nothing of its own: ARIA meets one with words whatever its role says.
+        let says = description.presence != .hidden
+        named.attribute("aria-label", says && description.label?.isEmpty == false ? description.label : nil)
+        named.attribute("aria-description", says && description.hint?.isEmpty == false ? description.hint : nil)
+        spoken = (description.headingLevel > 0, !says, description.role)
         writeRole()
-        attribute("aria-valuetext", description.value)
-        attribute("aria-level", spoken.heading ? String(description.headingLevel) : nil)
+        attribute("aria-valuetext", says ? description.value : nil)
+        attribute("aria-level", spoken.heading && says ? String(description.headingLevel) : nil)
         attribute("aria-hidden", description.presence == .hiddenWithContents ? "true" : nil)
     }
 
@@ -470,7 +472,7 @@ class WebDOMView {
     /// The one writer of the view's role, from all it is: a heading, else skipped, else the kind it says, else its
     /// own (`role`) - a container the user taps a button.
     private func writeRole() {
-        attribute("role", spoken.heading ? "heading" : spoken.skipped ? "none" : spoken.kind.map(Self.role) ?? role)
+        attribute("role", spoken.skipped ? "none" : spoken.heading ? "heading" : spoken.kind.map(Self.role) ?? role)
     }
 
     /// The document's role for a kind the view says it is.
