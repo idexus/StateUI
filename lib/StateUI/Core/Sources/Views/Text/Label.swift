@@ -29,7 +29,7 @@ public struct Label: View {
 
     /// The gap unless one is written.
     /// Design: docs/design/views/builders.md#a-label-among-views
-    static let spacing = 8.0
+    static let spacing = 6.0
 
     /// What every view's modifiers wrote on it.
     private var written = WrittenOnView()
@@ -47,11 +47,11 @@ public struct Label: View {
         self.icon = icon
     }
 
-    /// Its picture before its words, in a row.
+    /// Its picture before its words, in a row, both in its middle.
     public var body: some View {
         let row = HStack {
             picture
-            words
+            words.verticalAlignment(.center)
         }
         switch iconSpacing {
         case nil: return row.spacing(Self.spacing)
@@ -133,7 +133,7 @@ extension Label {
     /// The same from a state, `$x`: the host sets each new value as it stands, and no view is built again.
     public func iconSize(_ state: Binding<Double>) -> Self { with { $0.iconSize = .state(state) } }
 
-    /// The gap between its picture and its words, in points; 8 unless set.
+    /// The gap between its picture and its words, in points; 6 unless set.
     public func iconSpacing(_ value: Double) -> Self { with { $0.iconSpacing = .value(value) } }
 
     /// The same from a state, `$x`: the host sets each new value as it stands, and no view is built again.

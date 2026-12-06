@@ -257,8 +257,11 @@ Among views a `Label` is StateUI's composition, the same on every platform: a
 row of its picture and its words. The picture is left to the words for a
 screen reader - the words name the label - and stands at the platform's own
 size for a glyph, at its own pixels for a file, as an `Image` does, unless
-`iconSize` writes the square it is fitted in. The gap between the two is 8
-points unless `iconSpacing` writes another (`Label.spacing`): a composition
+`iconSize` writes the square it is fitted in. Both stand in the row's middle,
+the words at their own height - a row made taller by its picture or a
+neighbor does not stretch them, which would draw them at its top. The gap
+between the two is 6 points unless `iconSpacing` writes another
+(`Label.spacing`): a composition
 cannot read the gap a platform's button keeps, which differs from host to host,
 so the core says one. A label on a bar is the bar's item, sized by the bar:
 `iconSize` and `iconSpacing` are left out there, by name.

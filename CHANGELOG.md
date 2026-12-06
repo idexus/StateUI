@@ -638,7 +638,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   words from a state too, `Label($status, icon: …)`: among views StateUI composes it the same on every platform, its
   picture before its words in a row, the words naming it to a screen reader; on a page's bar it is the bar's own
   words with their picture. A glyph stands at the platform's size and a file at its pixels unless `.iconSize(_:)`
-  writes the square; the two stand 8 points apart unless `.iconSpacing(_:)` says otherwise - both left out on a bar,
+  writes the square; the two stand in the row's middle, 6 points apart unless `.iconSpacing(_:)` says otherwise - both left out on a bar,
   by name. Its words take a text's look, its row a padding, a border and a background.
   [Words with a picture](docs/interface/controls-and-input.md#words-with-a-picture)
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is

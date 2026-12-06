@@ -4,9 +4,9 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// Among views a `Label` is its picture before its words, in a row: the picture left to the words for a screen
-/// reader, at its own size or in the square `iconSize` writes, 8 points from the words or as `iconSpacing` says; the
-/// words wear their look, the row the rest.
+/// Among views a `Label` is its picture before its words, in a row, both in its middle: the picture left to the words
+/// for a screen reader, at its own size or in the square `iconSize` writes, 6 points from the words or as `iconSpacing`
+/// says; the words wear their look, the row the rest.
 @MainActor
 final class LabelTests: XCTestCase {
     override func setUp() async throws {
@@ -22,7 +22,7 @@ final class LabelTests: XCTestCase {
 
         XCTAssertEqual(row.type, StackContract.nodeType)
         XCTAssertEqual(row.properties[StackContract.orientation.token], Orientation.horizontal.memberValue)
-        XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(8), "8 points apart")
+        XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(6), "6 points apart")
         XCTAssertEqual(row.children.map(\.type), [ImageContract.nodeType, TextContract.nodeType])
         let picture = row.children[0]
         XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.platform(.home).memberValue)
@@ -31,6 +31,15 @@ final class LabelTests: XCTestCase {
         XCTAssertNil(picture.properties[VisualElementContract.width.token], "at its own size")
         XCTAssertNil(picture.properties[VisualElementContract.height.token], "at its own size")
         XCTAssertEqual(row.children[1].properties[TextElementContract.text.token], .string("Home"))
+    }
+
+    /// The picture and the words stand in the middle of the row, however tall the row is made.
+    func testItsPictureAndItsWordsStandInTheRowsMiddle() throws {
+        let row = row(Label("Home", icon: .platform(.home)))
+        for child in row.children {
+            XCTAssertEqual(child.properties[ViewContract.verticalAlignment.token], Alignment.center.memberValue,
+                           "\(child.type)")
+        }
     }
 
     func testItsPictureStandsInTheSquareWrittenAsFarFromItsWordsAsWritten() throws {

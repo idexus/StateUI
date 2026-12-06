@@ -291,7 +291,8 @@ StateUI composes it, the same on every platform: its picture before its words
 in a row, the words naming it to a screen reader. A platform's glyph stands
 at the platform's own size and a file at its own pixels, unless `iconSize`
 writes the square the picture is fitted in - a row of pictures from files
-wants one; the two stand 8 points apart unless `iconSpacing` says otherwise.
+wants one; the two stand in the row's middle, 6 points apart unless
+`iconSpacing` says otherwise.
 Its words take a text's look - `textColor`, `fontWeight`, `textRole` - and a
 padding, a border or a background stand around the whole label. On a page's
 bar it is the bar's own words with their picture
