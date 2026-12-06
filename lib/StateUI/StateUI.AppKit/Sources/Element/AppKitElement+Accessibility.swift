@@ -65,12 +65,19 @@ extension AppKitElement {
     /// Design: docs/design/platforms/appkit/views.md#accessibility-on-the-control
     private func applyReaderActions(_ description: AccessibilityDescription, to target: NSAccessibilityProtocol,
         of view: NSView) {
-        if !description.actions.isEmpty || accessibilityActionsSaid {
-            target.setAccessibilityCustomActions(description.actions.isEmpty ? nil : description.actions.map { name in
-                NSAccessibilityCustomAction(name: name) { [weak self] in self?.hear(.accessibilityAction(name)) ?? false }
-            })
+        // A split's arrow is an action of the button's beside the author's, heard by no handler: AppKit's own split
+        // is met as two segments of a cell of its own, which a button cannot hold.
+        let button = view as? AppKitButtonView
+        let arrow = button.flatMap { ButtonMenu.arrowWords(for: $0.opening) }.map { words in
+            NSAccessibilityCustomAction(name: words) { [weak button] in button?.arrowAsked() ?? false }
         }
-        accessibilityActionsSaid = !description.actions.isEmpty
+        let actions = description.actions.map { name in
+            NSAccessibilityCustomAction(name: name) { [weak self] in self?.hear(.accessibilityAction(name)) ?? false }
+        } + (arrow.map { [$0] } ?? [])
+        if !actions.isEmpty || accessibilityActionsSaid {
+            target.setAccessibilityCustomActions(actions.isEmpty ? nil : actions)
+        }
+        accessibilityActionsSaid = !actions.isEmpty
         (view as? AppKitPanelView)?.stepAction = description.role == .adjustable
             ? { [weak self] step in self?.hear(.accessibilityAdjustment(step)) ?? false }
             : nil

@@ -292,14 +292,12 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         return true
     }
 
-    /// What VoiceOver meets of the button: its cell, and beside it a split's arrow, a menu button of its own - as
-    /// AppKit's own split button (`NSComboButton`) is met as two; nothing of a button left out. AppKit's own answer is
-    /// never asked: for a cell left out it asks the view again, without end.
-    /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
-    override func accessibilityChildren() -> [Any]? {
-        guard let cell, cell.isAccessibilityElement() else { return [] }
-        let part = (arrow?.line == nil ? nil : arrow?.view as? NSButton)?.cell
-        return [cell] + (part.map { [$0] } ?? [])
+    /// A screen reader asked for the split's menu by its arrow's action: shown as the arrow shows it, none while the
+    /// button takes no press; whether it was.
+    func arrowAsked() -> Bool {
+        guard opening == .arrow, isEnabled else { return false }
+        showMenu()
+        return true
     }
 
     /// How a button's menu is shown: AppKit's own pop-up, which a test replaces to count what opens.

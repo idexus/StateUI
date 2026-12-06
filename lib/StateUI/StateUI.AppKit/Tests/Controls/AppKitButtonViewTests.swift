@@ -436,8 +436,8 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(cell.accessibilityRole(), .menuButton)
     }
 
-    /// A split button's click is its own; its arrow is a part of its own at its trailing edge, set off by a line, a
-    /// menu button to assistive technology, its words clear of it.
+    /// A split button's click is its own; its arrow is a part of its own at its trailing edge, set off by a line, its
+    /// words clear of it.
     @MainActor
     func testASplitButtonsArrowIsAPartOfItsOwn() throws {
         let heard = Received<String>()
@@ -459,7 +459,6 @@ final class AppKitButtonViewTests: XCTestCase {
         let part = try XCTUnwrap(button.subviews.compactMap { $0 as? NSButton }.first)
         XCTAssertEqual(part.frame.maxX, button.bounds.maxX, accuracy: 0.5)
         XCTAssertEqual(part.frame.height, button.bounds.height, accuracy: 0.5)
-        XCTAssertEqual(part.cell?.accessibilityRole(), .menuButton)
         let words = try XCTUnwrap(button.cell).titleRect(forBounds: button.bounds)
         XCTAssertLessThanOrEqual(words.midX + button.attributedTitle.size().width / 2, part.frame.minX)
 
@@ -467,8 +466,8 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(heard.values, ["save"], "the click its own")
     }
 
-    /// A split button's arrow says to assistive technology what the library's words say of the menu behind it, in
-    /// the system's language.
+    /// A split button's arrow, an action of the button's to assistive technology, says what the library's words say
+    /// of the menu behind it, in the system's language.
     @MainActor
     func testASplitButtonsArrowIsNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale
@@ -486,8 +485,7 @@ final class AppKitButtonViewTests: XCTestCase {
         defer { host.finish() }
 
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
-        let part = try XCTUnwrap(button.subviews.compactMap { $0 as? NSButton }.first)
-        XCTAssertEqual(part.cell?.accessibilityLabel(), "Więcej")
+        XCTAssertEqual(button.cell?.accessibilityCustomActions()?.map(\.name), ["Więcej"])
     }
 
     /// A split button draws its words in the middle of the room before its arrow part, styled or AppKit's own.
@@ -572,11 +570,12 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertFalse(button.opensContextMenuHeld(), "emptied, its context menu takes no press")
     }
 
-    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: VoiceOver meets a split button's arrow as a menu button of
-    /// its own, named by the platform's word for more, beside the button met by its words, and pressing it opens the
-    /// split's menu; the reader's ask for a menu on the button opens its context menu where it holds one, else the
-    /// split's - AppKit's own answer never asked, which pops a view's menu up late. A split left out leaves its arrow
-    /// out with it, and a button left out is walked as AppKit walks it - asking it for what it holds.
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: VoiceOver meets a split button by its words, offering its
+    /// arrow as an action of its own named by the platform's word for more, which opens the split's menu - none while
+    /// the button is disabled - and which the application hears nothing of, an action of its own of the same word
+    /// heard as before; a plain button offers none, and a split left out is met by none. The reader's ask for a menu
+    /// opens the button's context menu where it holds one, else the split's - AppKit's own answer never asked, which
+    /// pops a view's menu up late.
     /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
     @MainActor
     func testAScreenReaderReachesASplitsMenuByItsArrow() throws {
@@ -584,10 +583,13 @@ final class AppKitButtonViewTests: XCTestCase {
         let showing = AppKitButtonView.showsMenu
         AppKitButtonView.showsMenu = { menu, _, _ in shown.append(menu.items.map(\.title)) }
         defer { AppKitButtonView.showsMenu = showing }
+        let heard = Received<String>()
+        let more = CoreLink().chromeWords.more
         let host = AppKitRuntime.running {
             VStack {
                 Button("Save") {}.menu { Button("As PDF") {} }.contextMenu { Button("Copy") {} }
-                Button("Share") {}.menu { Button("Mail") {} }
+                Button("Share") {}.menu { Button("Mail") {} }.accessibilityAction(more) { heard.values.append("author") }
+                Button("Plain") {}
                 Button("Plain hidden") {}.accessibilityPresence(.hidden)
                 Button("Hidden") {}.menu { Button("Gone") {} }.accessibilityPresence(.hidden)
                 Button("Out") {}.menu { Button("Gone") {} }.accessibilityPresence(.hiddenWithContents)
@@ -596,29 +598,39 @@ final class AppKitButtonViewTests: XCTestCase {
         defer { host.finish() }
         let buttons = host.nativeViews(AppKitButtonView.self)
         let content = try XCTUnwrap(buttons.first?.window?.contentView)
-        let more = CoreLink().chromeWords.more
-        // What VoiceOver walks from the window's content: each element met, its role and words, and what it holds.
-        func met(_ node: Any) -> [(role: NSAccessibility.Role?, words: String, element: NSAccessibilityProtocol)] {
+        // What VoiceOver walks from the window's content: each element met, its words, and what it holds.
+        func met(_ node: Any) -> [(words: String, element: NSAccessibilityProtocol)] {
             guard let element = node as? NSAccessibilityProtocol else { return [] }
             let own = element.isAccessibilityElement()
-                ? [(element.accessibilityRole(), element.accessibilityLabel() ?? element.accessibilityTitle() ?? "", element)]
-                : []
+                ? [(element.accessibilityLabel() ?? element.accessibilityTitle() ?? "", element)] : []
             return own + (element.accessibilityChildren() ?? []).flatMap(met)
         }
-        let arrows = met(content).filter { $0.role == .menuButton && $0.words == more }
-        XCTAssertEqual(arrows.count, 2, "each split's arrow met, none of a split left out: \(met(content).map { "\($0.role?.rawValue ?? "") \($0.words)" })")
-        XCTAssertEqual(met(content).filter { $0.role == .button }.map(\.words), ["Save", "Share"], "each button by its words")
+        let walked = met(content).filter { ["Save", "Share", "Plain", "Plain hidden", "Hidden", "Out"].contains($0.words) }
+        XCTAssertEqual(walked.map(\.words), ["Save", "Share", "Plain"], "each button met by its words, none left out")
+        let actions = { (words: String) in
+            walked.first { $0.words == words }?.element.accessibilityCustomActions() ?? []
+        }
+        XCTAssertEqual(actions("Save").map(\.name), [more], "a split's arrow")
+        XCTAssertEqual(actions("Share").map(\.name), [more, more], "the author's, then the arrow")
+        XCTAssertEqual(actions("Plain").map(\.name), [], "no split, no arrow")
 
-        _ = arrows.first?.element.accessibilityPerformPress()
+        XCTAssertTrue(actions("Save").first?.handler?() ?? false)
         XCTAssertEqual(shown.last.map { $0.contains("As PDF") }, true, "the arrow opens the split's menu: \(shown)")
-
-        let cells = buttons.compactMap { $0.cell }
-        buttons[0].isEnabled = false
+        _ = actions("Share").first?.handler?()
+        host.runtime.pump.turn()
+        XCTAssertEqual(heard.values, ["author"], "the author's action heard")
         let opened = shown.count
-        _ = arrows.first?.element.accessibilityPerformPress()
-        XCTAssertEqual(shown.count, opened, "a disabled split's arrow opens nothing")
+        XCTAssertTrue(actions("Share").last?.handler?() ?? false)
+        XCTAssertEqual(shown.count, opened + 1, "the arrow's opens its menu")
+        host.runtime.pump.turn()
+        XCTAssertEqual(heard.values, ["author"], "of which the application hears nothing")
+
+        buttons[0].isEnabled = false
+        XCTAssertFalse(actions("Save").first?.handler?() ?? true, "a disabled split's arrow opens nothing")
+        XCTAssertEqual(shown.count, opened + 1)
         buttons[0].isEnabled = true
 
+        let cells = buttons.compactMap { $0.cell }
         XCTAssertTrue(cells[0].accessibilityPerformShowMenu())
         XCTAssertEqual(shown.last, ["Copy"], "the reader's ask, beside a context menu: the context menu")
         XCTAssertTrue(cells[1].accessibilityPerformShowMenu())

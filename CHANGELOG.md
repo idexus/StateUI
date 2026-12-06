@@ -917,10 +917,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **On an iPhone or an iPad, a button holding a menu left out is met by none.** Its menu counted as an element it
   held, so left out alone it still let VoiceOver read its words and its split's arrow; a button's menus are no
   element shown in it.
-- **On a Mac, VoiceOver meets a split button's arrow and its context menu.** The arrow, a part inside the button, was
-  met by no one, and asking the button for a menu always opened the split's; the arrow is now met beside the button
-  as a menu button named by the platform's word for more, as AppKit's own split button is met as two, and asking for
-  a menu opens the button's context menu where it holds one.
+- **On a Mac, VoiceOver reaches a split button's arrow and its context menu.** The arrow, a part inside the button,
+  was met by no one, and asking the button for a menu always opened the split's; the button now offers its arrow as
+  an action of its own, named by the platform's word for more, and asking for a menu opens its context menu where it
+  holds one.
 - **On Android, TalkBack reaches a split button's menu by its arrow.** TalkBack takes no part of a press, so a split
   button's menu opened only by a long press - which its context menu takes where it holds one; the button now offers
   its arrow as an action of its own, named by the platform's word for more, which the application does not hear.

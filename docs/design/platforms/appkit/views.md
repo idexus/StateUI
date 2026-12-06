@@ -323,16 +323,17 @@ same half second opens it too, let go before it the button's click
 
 The button keeps room at its trailing edge for the arrow: its own size grows
 by it, and its cell sets its words and picture in the rest, its bezel the whole
-button's. VoiceOver meets a split button as two, as AppKit's own split button
-(`NSComboButton`) is met: the button's cell by its words, and beside it the
-arrow, a menu button named by the platform's word for more
-(`ButtonMenu.arrowWords`), opening the split's menu - the button's view, no
-element itself, holds both, and nothing where the button is left out; it
-answers so itself, as AppKit's own answer for a cell left out asks the view
-again without end. Assistive technology asking the button for a menu
-opens its context menu where a held press opens one, as the other mouse button
-does, else the menu it holds, however it opens; AppKit's own answer is never
-asked of a button holding a menu, as it pops a view's menu up late.
+button's. VoiceOver meets a split button as one button, its arrow an action of
+its own beside the author's - named by the platform's word for more
+(`ButtonMenu.arrowWords`), opening the split's menu, none while the button is
+disabled, heard by no handler. AppKit's own split button (`NSComboButton`) is
+met as two segments of a cell of its own, which a button's cell cannot hold,
+and the button's view handing VoiceOver its arrow beside its cell nests the
+button in itself, as AppKit's server reads a cell's children through its view.
+Assistive technology asking the button for a menu opens its context menu where
+a held press opens one, as the other mouse button does, else the menu it holds,
+however it opens; AppKit's own answer is never asked of a button holding a
+menu, as it pops a view's menu up late.
 
 ## A link
 
