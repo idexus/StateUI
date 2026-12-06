@@ -884,6 +884,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A separator hidden in a menu is gone from it.** `Separator().isVisible(false)` in a menu, a context menu or a
+  button's menu drew a line there all the same; it now stands in none. A separator a state hides still draws its line,
+  and says so.
 - **A desktop's bar at a page's foot stands its buttons bare.** On every desktop - the Mac, GTK, WinUI and a desktop
   browser - the foot's buttons are clear at rest and lit under the pointer, and no group stands on a ground there - a
   group of one neither - its groups told apart by room; the bar at the top keeps its look. On the Mac a split button

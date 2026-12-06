@@ -11,6 +11,10 @@ extension Separator {
         return line
     }
 
+    /// Whether the separator is hidden for good, `.isVisible(false)`: no line of a menu, nothing of it shown to leave
+    /// out.
+    var hiddenForGood: Bool { node.properties[VisualElementContract.isVisible.token] == .bool(false) }
+
     /// What is said, once, of a separator written in a menu with more than its id.
     static let leftOutOfAMenu =
         "A Separator in a menu is the menu's own line: what was written on it beside its id was left out"

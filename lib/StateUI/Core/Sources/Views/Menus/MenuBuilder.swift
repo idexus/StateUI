@@ -67,9 +67,9 @@ public enum MenuBuilder {
     }
 
     /// A line between entries: the menu's own, which keeps the separator's `.id()` and nothing else written on
-    /// it.
+    /// it; none for a separator hidden for good.
     public static func buildExpression(_ expression: Separator) -> MenuEntries {
-        MenuEntries([expression.menuLine])
+        MenuEntries(expression.hiddenForGood ? [] : [expression.menuLine])
     }
 
     /// Several entries a host or a conformance case made, from something that already produced a list.

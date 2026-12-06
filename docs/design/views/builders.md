@@ -173,7 +173,10 @@ no handler, no reading, no pin. `Separator().margin(12)` is still a
 `Separator`, so the compiler cannot refuse it: what was left out is said once
 (`complain`). `Node.saysOnlyWhoItIs` reads every field an author's modifier
 writes, and `SeparatorInMenuTests` holds its list against the node's fields,
-so a field a node gains is weighed.
+so a field a node gains is weighed. A separator hidden for good,
+`.isVisible(false)`, is no line at all, and nothing of it is said
+(`Separator.hiddenForGood`). A menu's line carries no visibility of its own, so
+one a state hides is still the line, its visibility left out and said.
 
 Its complaint is one sentence where a bar's `Text` names what it left out: a
 line takes nothing but its id, so whatever was written on it is left out, and

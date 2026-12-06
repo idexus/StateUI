@@ -92,6 +92,38 @@ final class SeparatorInMenuTests: XCTestCase {
         XCTAssertTrue(hasComplained("A Separator in a menu is the menu's own line"))
     }
 
+    /// A separator hidden for good is no line of the menu - in a menu, a context menu and a button's menu alike; one
+    /// a state hides is still the menu's line, its visibility left out, as a menu's line carries none of its own.
+    func testASeparatorHiddenForGoodIsNoLineOfTheMenu() throws {
+        let hidden = Menu.entry(of: Menu("Edit") {
+            Button("Cut")
+            Separator().isVisible(false)
+            Button("Delete")
+        }.node).made
+        XCTAssertEqual(hidden.children.map(\.type), ["MenuItem", "MenuItem"])
+
+        let row = Text("Row").contextMenu {
+            Button("Cut")
+            Separator().id("line").isVisible(false)
+            Button("Delete")
+        }
+        XCTAssertEqual(try XCTUnwrap(row.node.built.children.last).children.map(\.type), ["MenuItem", "MenuItem"])
+
+        let button = Button("More").menu {
+            Button("Copy")
+            Separator().isVisible(false)
+        }
+        XCTAssertEqual(try XCTUnwrap(button.node.built.children.last).children.map(\.type), ["MenuItem"])
+
+        let shown = State(wrappedValue: false)
+        let bound = Menu.entry(of: Menu("Edit") {
+            Button("Cut")
+            Separator().isVisible(shown.projectedValue)
+            Button("Delete")
+        }.node).made
+        XCTAssertEqual(bound.children.map(\.type), ["MenuItem", "MenuSeparator", "MenuItem"], "a state's: the line")
+    }
+
     /// A separator saying no more than who it is says nothing to leave out.
     func testASeparatorWithAnIdAloneSaysOnlyWhoItIs() {
         XCTAssertTrue(Separator().node.saysOnlyWhoItIs)
