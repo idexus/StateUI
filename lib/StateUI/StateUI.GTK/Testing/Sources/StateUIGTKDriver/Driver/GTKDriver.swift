@@ -244,8 +244,11 @@ final class GTKDriver: HostDriver {
     }
 
     func perform(_ act: DriverAction, on element: MountedElement) throws {
+        // A bar's item and a menu's entry take keys only as a shortcut; a toggle its own shortcut - any other key
+        // is its view's, heard below.
         if case .pressKeys(let shortcut) = act,
-           [.toggle, .toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type) {
+           [.toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type)
+               || (element.type == .toggle && element.keyboardShortcut == shortcut) {
             // The window's shortcut for the keys, run as its controller runs it for them.
             guard let window = runtime?.windows.first(where: { window in
                 window.element.map { owner in element.enclosing(type: .window) === owner } == true
