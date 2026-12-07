@@ -71,6 +71,30 @@ final class ShownByAStateInAContextTests: XCTestCase {
                     }
                 }.node
             },
+            Holder(name: "a menu on the menu bar", type: MenuContract.nodeType) { shown in
+                Text("Page").menuBar {
+                    Menu("File") {
+                        Button("Save") {}.isVisible(shown).id("save")
+                        Button("Open") {}.id("open")
+                    }
+                }.node
+            },
+            Holder(name: "a toggle on a bar", type: ToolbarGroupContract.nodeType) { shown in
+                Text("Page").toolbar {
+                    ToolbarGroup {
+                        Toggle("Ruler", isOn: State(wrappedValue: false).projectedValue).isVisible(shown).id("save")
+                        Button("Open") {}.id("open")
+                    }
+                }.node
+            },
+            Holder(name: "a menu on a bar", type: ToolbarGroupContract.nodeType) { shown in
+                Text("Page").toolbar {
+                    ToolbarGroup {
+                        Menu("Sort") { Button("By name") {} }.isVisible(shown).id("save")
+                        Button("Open") {}.id("open")
+                    }
+                }.node
+            },
             Holder(name: "a bar's words in a group", type: ToolbarGroupContract.nodeType) { shown in
                 Text("Page").toolbar {
                     ToolbarGroup {
@@ -107,26 +131,105 @@ final class ShownByAStateInAContextTests: XCTestCase {
         }
     }
 
-    /// An item standing alone on a bar stands in a group of its own: the group goes and comes back with it.
+    /// A row holding the menu, as an application writes it: a view's body, and a list's rows.
+    private struct Row: View {
+        let shown: Binding<Bool>
+        var body: some View {
+            Text("Row").contextMenu {
+                Button("Save") {}.isVisible(shown).id("save")
+                Button("Open") {}.id("open")
+            }
+        }
+    }
+
+    /// The holder under a composed view and in a list's rows reads the state as one standing alone does.
+    func testAHolderUnderAViewAndInARowReadsTheState() throws {
+        let trees: [(String, (Binding<Bool>) -> Node)] = [
+            ("a view's body", { shown in VStack { Row(shown: shown) }.node }),
+            ("a list's rows", { shown in
+                VStack {
+                    ForEach(["a", "b"], id: \.self) { name in
+                        Text(name).contextMenu {
+                            Button("Save") {}.isVisible(shown).id("save")
+                            Button("Open") {}.id("open")
+                        }
+                    }
+                }.node
+            }),
+        ]
+        for (name, tree) in trees {
+            Renderer.shared.clearInvalidation()
+            Renderer.shared.clearStates()
+            let shown = State(wrappedValue: true)
+            let renders = Renders()
+            func menus(_ patch: HostPatch) -> [String] {
+                patch.subtree.filter { $0.type == ContextMenuContract.nodeType }.map { $0.children.map { "\($0.id)" }.joined(separator: " ") }
+            }
+            let first = menus(renders.render(tree(shown.projectedValue)))
+            XCTAssertFalse(first.isEmpty, name)
+            XCTAssertTrue(first.allSatisfy { $0 == "\"save\" \"open\"" }, "\(name): \(first)")
+            for (turn, expected) in [(false, "\"open\""), (true, "\"save\" \"open\"")] {
+                Renderer.shared.clearInvalidation()
+                shown.wrappedValue = turn
+                let again = menus(renders.revisit(changed: Renderer.shared.pendingChanges))
+                XCTAssertEqual(again.count, first.count, "\(name), shown \(turn): every menu described again")
+                XCTAssertTrue(again.allSatisfy { $0 == expected }, "\(name), shown \(turn): \(again)")
+            }
+        }
+    }
+
+    /// An item standing alone on a bar stands in a group of its own, placed or not - behind More too: the group goes
+    /// and comes back with it.
     func testAnItemStandingAloneTakesItsGroupWithIt() throws {
-        let shown = State(wrappedValue: true)
-        let renders = Renders()
         func groups(_ patch: HostPatch) -> [String] {
             let page = patch.subtree.first { $0.type == TextContract.nodeType }
             return page.map { $0.children.filter { $0.type == ToolbarGroupContract.nodeType }
                 .map { $0.children.map { "\($0.id)" }.joined() } } ?? []
         }
-        let first = renders.render(Text("Page").toolbar {
-            Button("Save") {}.isVisible(shown.projectedValue).id("save")
-            Button("Open") {}.id("open")
-        }.node)
-        XCTAssertEqual(groups(first).count, 2)
-        Renderer.shared.clearInvalidation()
-        shown.wrappedValue = false
-        XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)), ["\"open\""], "no group left empty")
-        Renderer.shared.clearInvalidation()
-        shown.wrappedValue = true
-        XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 2)
+        let bars: [(String, (Binding<Bool>) -> Node)] = [
+            ("alone", { shown in
+                Text("Page").toolbar {
+                    Button("Save") {}.isVisible(shown).id("save")
+                    Button("Open") {}.id("open")
+                }.node
+            }),
+            ("behind More", { shown in
+                Text("Page").toolbar {
+                    Button("Save") {}.isVisible(shown).id("save").placement(at: .overflow)
+                    Button("Open") {}.id("open").placement(at: .overflow)
+                }.node
+            }),
+        ]
+        for (name, bar) in bars {
+            Renderer.shared.clearInvalidation()
+            Renderer.shared.clearStates()
+            let shown = State(wrappedValue: true)
+            let renders = Renders()
+            XCTAssertEqual(groups(renders.render(bar(shown.projectedValue))).count, 2, name)
+            Renderer.shared.clearInvalidation()
+            shown.wrappedValue = false
+            XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)), ["\"open\""],
+                           "\(name): no group left empty")
+            Renderer.shared.clearInvalidation()
+            shown.wrappedValue = true
+            XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 2, name)
+        }
+    }
+
+    /// A panel's tools stand again in its group's `…`, each holding the state it is shown by, as the tool does.
+    func testAPanelsToolsInItsMenuHoldTheirStates() {
+        let shown = State(wrappedValue: true)
+        let key = VisualElementContract.isVisible.token
+        let tools = [
+            Separator().isVisible(shown.projectedValue).node,
+            Button("Cut") {}.isVisible(shown.projectedValue).node,
+            Button("Share") {}.menu { Button("Mail") {} }.isVisible(shown.projectedValue).node,
+        ]
+        for tool in tools {
+            let entries = SplitGroupMenu.overflowEntries(of: tool)
+            XCTAssertEqual(entries.count, 1, tool.type.name)
+            XCTAssertNotNil(entries.first?.driven[key], "\(tool.type.name): the state it is shown by")
+        }
     }
 
     /// Entries with no id are matched by their place, as beside an `if`: the first hidden, the entry standing first
@@ -176,12 +279,31 @@ final class ShownByAStateInAContextTests: XCTestCase {
         XCTAssertEqual(try entries(Button("Save") {}.isVisible(false).isVisible(shown.projectedValue)), ["\"save\"", "\"open\""])
     }
 
-    /// A view among views keeps being shown from a state as the host follows it: only a view made in another context
-    /// is read by its holder.
+    /// A view among views keeps being shown from a state as the host follows it - the library's, an application's
+    /// own, one standing in a slot: only a node made in another context is read by its holder.
     func testAViewAmongViewsHandsTheHostTheState() throws {
         let shown = State(wrappedValue: true)
-        let patch = Renders().render(VStack { Text("Ready").isVisible(shown.projectedValue).id("ready") }.node)
-        let ready = try XCTUnwrap(patch.subtree.first { $0.id == .named("ready") })
-        XCTAssertNotNil(ready.driven?.attachments[VisualElementContract.isVisible.token], "the host follows the state")
+        let presented = State(wrappedValue: true)
+        let patch = Renders().render(VStack {
+            Text("Ready").isVisible(shown.projectedValue).id("ready")
+            Lamp().isVisible(shown.projectedValue).id("lamp")
+        }.sheet(isPresented: presented.projectedValue) { Lamp().isVisible(shown.projectedValue).id("lampInASheet") }
+            .node)
+        for id in ["ready", "lamp", "lampInASheet"] {
+            let view = try XCTUnwrap(patch.subtree.first { $0.id == .named(id) }, id)
+            XCTAssertNotNil(view.driven?.attachments[VisualElementContract.isVisible.token], "\(id): the host follows the state")
+        }
     }
+}
+
+/// An element of an application's own, declared the way an application declares one.
+private enum LampContract: ElementContract {
+    static let nodeType: NodeType = "Test.ShownLamp"
+    static let tiers: [any Tier.Type] = [ViewContract.self]
+    static let members: [any ContractMember] = []
+}
+
+/// The element's view: its node from its contract.
+private struct Lamp: ElementView {
+    var node = Node(contract: LampContract.self)
 }

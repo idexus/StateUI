@@ -60,7 +60,10 @@ extension SplitGroupMenu {
         if tool.type == SeparatorContract.nodeType {
             var separator = Separator()
             separator.node = tool
-            return separator.hiddenForGood ? [] : [Node(contract: MenuSeparatorContract.self)]
+            // A line shown from a state holds it, read by the menu holding the line.
+            var line = Node(contract: MenuSeparatorContract.self)
+            line.driven[VisualElementContract.isVisible.token] = tool.driven[VisualElementContract.isVisible.token]
+            return separator.hiddenForGood ? [] : [line]
         }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []

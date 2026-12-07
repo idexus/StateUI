@@ -30,6 +30,23 @@ final class LifetimeInAContextTests: XCTestCase {
         XCTAssertEqual(heard, ["created", "leaving"])
     }
 
+    /// A bar's action is in the states the pointer puts it in, so a listener of them is heard there.
+    func testABarsActionHearsTheStatesItIsIn() throws {
+        var heard: [ControlState<Button>] = []
+        let made = Button.entry(
+            of: Button("Share") {}.onControlStateChanged([.hovered]) { heard.append($0) }.node,
+            on: Node(contract: ToolbarButtonContract.self))
+        XCTAssertFalse(made.refused)
+        var item = made.made
+        item.identity = Text("x").id("c").node.identity
+        let renders = Renders()
+        let action = try XCTUnwrap(renders.render(stack([item], id: "root")).child("c"))
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(action.events?[HoverElementContract.pointerEntered.token] ?? -1, with: []))
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [.hovered])
+    }
+
     /// A panel's tool standing again in its group's `…` is the same tool: its creation, leaving and watches are the
     /// tool's where it stands, never heard twice.
     func testAToolsEntryInItsGroupsMenuHearsNoLifetimeOfItsOwn() throws {

@@ -233,7 +233,13 @@ own contract does not wear being visible is read so: a view among views hands
 its host the state, which the host follows itself. The later of a value and a
 state wins, as for any member. An entry so shown comes and goes as one an
 `if` brings: an entry with no id beside it is matched by its place, so an id
-keeps each itself ([menus collect without keys](#menus-collect-without-keys)). `ShownByAStateInAContextTests` holds every
+keeps each itself ([menus collect without keys](#menus-collect-without-keys)),
+and its creation and its leaving are heard each time it comes and goes - a
+view among views, hidden, stays. The rule is fenced by the child's own
+contract: a node whose contract wears being visible, the library's or an
+application's, hands its host the state; a node of no contract is left as it
+stands. A panel's tools stand again in its group's `…` holding the states they
+are shown by, a line among them too. `ShownByAStateInAContextTests` holds every
 holder against the same holder written without the view, through turns of the
 state.
 

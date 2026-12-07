@@ -11,8 +11,11 @@ extension Node {
         let key = VisualElementContract.isVisible.token
         var shown: [(index: Int, attachment: StateAttachment, current: () -> CarriedForm)] = []
         for index in children.indices {
+            // Its own contract decides: a node of none is left as it stands.
             guard let attachment = children[index].driven[key], let current = attachment.current,
-                  !HostRegister.wears(children[index].type.name, VisualElementContract.name) else { continue }
+                  let contract = children[index].contract,
+                  !contract.worn.contains(where: { ObjectIdentifier($0) == ObjectIdentifier(VisualElementContract.self) })
+            else { continue }
             children[index].driven[key] = nil
             shown.append((index, attachment, current))
         }

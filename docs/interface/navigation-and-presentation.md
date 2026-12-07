@@ -1084,7 +1084,9 @@ command opening entries of its own is a `Menu`, and a list of submenus,
 `[Menu]`, stands as written. An entry or a line shown from a state,
 `.isVisible($offersRemove)`, comes and goes with the state, the menu described
 again alone; beside an entry with no id the others are matched by their
-place, as beside an `if`. A submenu takes
+place, as beside an `if`. An entry's `.onCreated` and `.onDestroying` run as
+it comes and goes so - each time the state hides it and shows it again -
+where a view among views, hidden, stays and hears neither. A submenu takes
 its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone.
