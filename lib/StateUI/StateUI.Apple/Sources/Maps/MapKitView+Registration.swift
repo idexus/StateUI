@@ -21,8 +21,8 @@ extension MapKitView {
             map.property(MapContract.region) { view, region in
                 if let region { view.show(region, sliding: false) }
             }
-            map.applies(MapContract.kind, MapContract.showsTraffic) { view, values in
-                view.style(values[MapContract.kind] ?? .standard, traffic: values[MapContract.showsTraffic] ?? false)
+            map.applies(MapContract.imagery, MapContract.showsTraffic) { view, values in
+                view.style(values[MapContract.imagery] ?? .standard, traffic: values[MapContract.showsTraffic] ?? false)
             }
             map.property(MapContract.isScrollEnabled) { view, on in view.isScrollEnabled = on ?? true }
             map.property(MapContract.isZoomEnabled) { view, on in view.isZoomEnabled = on ?? true }
@@ -30,7 +30,7 @@ extension MapKitView {
             map.declares(MapContract.locationTapped)
             map.children(
                 MapMarkerContract.self,
-                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.kind,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.meaning,
                 MapMarkerContract.location,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { view, pins in

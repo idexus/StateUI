@@ -234,7 +234,7 @@ extension ControlDictionary {
             @State var tapped = "nowhere yet"
 
             Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
-                .kind(.hybrid)
+                .imagery(.hybrid)
                 .onLocationTapped { place in tapped = "\(place.latitude), \(place.longitude)" }
             """#),
 

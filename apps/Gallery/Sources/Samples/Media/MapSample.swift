@@ -6,15 +6,15 @@ struct MapSample: SampleContent, ExampleContent {
     @State private var said = "tap the map, a marker, or its details"
 
     @State private var map = Control<Map>()
-    @State private var kind = MapKind.standard
+    @State private var imagery = MapImagery.standard
     @State private var traffic = false
     @State private var showsMe = false
     @State private var locked = false
 
     /// The places the map marks.
     private static let places = [
-        Place(name: "Wawel Castle", address: "Wawel 5", type: .place, latitude: 50.0540, longitude: 19.9354),
-        Place(name: "Main Market Square", address: "Main Market Square 1/3", type: .searchResult,
+        Place(name: "Wawel Castle", address: "Wawel 5", meaning: .place, latitude: 50.0540, longitude: 19.9354),
+        Place(name: "Main Market Square", address: "Main Market Square 1/3", meaning: .searchResult,
               latitude: 50.0617, longitude: 19.9373),
     ]
 
@@ -22,7 +22,7 @@ struct MapSample: SampleContent, ExampleContent {
     private struct Place {
         let name: String
         let address: String
-        let type: MapMarkerKind
+        let meaning: MapMarkerMeaning
         let latitude: Double
         let longitude: Double
     }
@@ -55,11 +55,11 @@ struct MapSample: SampleContent, ExampleContent {
                 }
 
                 // What it DRAWS, cycled so all three can be seen.
-                Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid") {
-                    kind =
-                        kind == .standard
+                Button(imagery == .standard ? "Street" : imagery == .satellite ? "Satellite" : "Hybrid") {
+                    imagery =
+                        imagery == .standard
                         ? .satellite
-                        : kind == .satellite ? .hybrid : .standard
+                        : imagery == .satellite ? .hybrid : .standard
                 }
             }
             .spacing(8)
@@ -85,7 +85,7 @@ struct MapSample: SampleContent, ExampleContent {
             Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
                 .control(map)
                 // What the map draws, and whether the user may move it.
-                .kind(kind)
+                .imagery(imagery)
                 .showsTraffic(traffic)
                 .showsUserLocation(showsMe)
                 .isZoomEnabled(!locked)
@@ -99,7 +99,7 @@ struct MapSample: SampleContent, ExampleContent {
                             .subtitle(place.address)
                             // What the marker stands for, which is what decides
                             // the icon the platform draws for it.
-                            .kind(place.type)
+                            .meaning(place.meaning)
                             .onSelected { said = "marker: \(place.name)" }
                             .onDetailsClicked { said = "details: \(place.name)" }
                     }

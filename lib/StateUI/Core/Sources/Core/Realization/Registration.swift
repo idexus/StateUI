@@ -95,8 +95,8 @@
     /// registered so has no view of its own. `properties` and `events` are what the view realizes of each child -
     /// members of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    /// registration.children(MapMarkerContract.self, properties: MapMarkerContract.title, events:
-    /// MapMarkerContract.selected) { map, markers in map.show(markers.map { ($0, $0.value(MapMarkerContract.title) ??
+    /// registration.children(MapMarkerContract.self, properties: TextElementContract.text, events:
+    /// MapMarkerContract.selected) { map, markers in map.show(markers.map { ($0, $0.value(TextElementContract.text) ??
     /// "") }) }
     ///
     /// - Parameters:

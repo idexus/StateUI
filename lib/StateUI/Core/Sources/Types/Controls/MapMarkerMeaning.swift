@@ -4,9 +4,9 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// What a map marker stands for - what `.kind` takes, and what decides the icon
-/// the platform draws.
-public enum MapMarkerKind: Int32, Sendable {
+/// What a map marker stands for - what `.meaning` takes, and what decides the
+/// icon the platform draws.
+public enum MapMarkerMeaning: Int32, Sendable {
     /// Somewhere on the map, with no more said. The default.
     case generic = 0
 
@@ -20,4 +20,4 @@ public enum MapMarkerKind: Int32, Sendable {
     case searchResult = 3
 }
 
-extension MapMarkerKind: HostRepresentable {}
+extension MapMarkerMeaning: HostRepresentable {}

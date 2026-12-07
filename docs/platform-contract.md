@@ -642,8 +642,8 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Link](controls/Link.md) | `address` | 1 | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ |
-| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `kind` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
-| [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `kind`, `location`, `onSelected` (`selected`), `subtitle`, `title` | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
+| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
+| [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `meaning`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MotionLayout](controls/MotionLayout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
@@ -715,19 +715,20 @@ realizes the element and each of its members.
 `gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `headerSpacing`,
 `height`, `hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
 `horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconSide`,
-`iconSize`, `iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`,
-`isAnimating`, `isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`,
-`isMaximizable`, `isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`,
-`isReadOnly`, `isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`,
-`isSelectable`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`,
-`isZoomEnabled`, `items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`,
-`kind`, `language`, `layoutBodies`, `layoutBody`, `layoutDirection`,
-`layoutFrame`, `letsInputThrough`, `letterSpacing`, `lineAlignment`,
-`lineBreak`, `lineCap`, `lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`,
-`location`, `longPressDuration`, `margin`, `maximum`, `maximumHeight`,
-`maximumLength`, `maximumLines`, `maximumWidth`, `menuOpening`, `minimum`,
-`minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`,
-`opacity`, `options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
+`iconSize`, `iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `imagery`,
+`inputPurpose`, `isAnimating`, `isDraggable`, `isEnabled`,
+`isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`, `isOn`, `isOpen`,
+`isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`, `isRefreshing`,
+`isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
+`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
+`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
+`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
+`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
+`lineJoin`, `lineSpacing`, `lineWidth`, `location`, `longPressDuration`,
+`margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
+`maximumWidth`, `meaning`, `menuOpening`, `minimum`, `minimumHeight`,
+`minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`,
+`options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
 `panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
 `placeholderColor`, `points`, `position`, `presentationFrame`, `preview`,
 `progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,

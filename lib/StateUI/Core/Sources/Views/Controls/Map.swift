@@ -6,8 +6,8 @@ public protocol MapProperties: PropertyContainer {}
 
 extension MapProperties {
     /// How the world is drawn - streets, satellite photography, or both.
-    public func kind(_ value: MapKind) -> Modified {
-        setValue(MapContract.kind, value)
+    public func imagery(_ value: MapImagery) -> Modified {
+        setValue(MapContract.imagery, value)
     }
 
     /// Whether a drag pans it.
@@ -142,7 +142,7 @@ public struct MapMarker: Element {
     ///   - location: where it stands.
     public init(_ text: String, at location: MapLocation) {
         self.init(at: location)
-        node.write(MapMarkerContract.title, text)
+        node.write(TextElementContract.text, text)
     }
 
     /// Who this marker is among the map's others, so a marker put before it
@@ -166,9 +166,9 @@ public struct MapMarker: Element {
 
     /// What the marker stands for, which is what decides the icon the platform
     /// draws for it.
-    public func kind(_ value: MapMarkerKind) -> Self {
+    public func meaning(_ value: MapMarkerMeaning) -> Self {
         var copy = self
-        copy.node.write(MapMarkerContract.kind, value)
+        copy.node.write(MapMarkerContract.meaning, value)
         return copy
     }
 
@@ -220,7 +220,7 @@ public struct MapMarker: Element {
 }
 
 /// How the world is drawn.
-public enum MapKind: Int32, Sendable, HostRepresentable {
+public enum MapImagery: Int32, Sendable, HostRepresentable {
     /// Roads and their names - the default.
     case standard = 0
 
@@ -304,9 +304,9 @@ public struct MapRegion: Equatable, Sendable, HostRepresentable {
 // MARK: - The acts
 
 extension Map {
-    /// `kind` from a state, `$x`: the host shows each new kind of map as it stands, and no view is rebuilt for it.
-    public func kind(_ state: Binding<MapKind>) -> Modified {
-        twin(MapContract.kind, by: state)
+    /// `imagery` from a state, `$x`: the host shows each new imagery as it stands, and no view is rebuilt for it.
+    public func imagery(_ state: Binding<MapImagery>) -> Modified {
+        twin(MapContract.imagery, by: state)
     }
 
     /// `isScrollEnabled` from a state, `$x`: the host sets each new value as it stands.
@@ -353,5 +353,5 @@ extension Control where Target == Map {
     }
 }
 
-// A map's kind is a choice a property can be handed as `$x` - see StateChoice.
-extension MapKind: StateChoice {}
+// A map's imagery is a choice a property can be handed as `$x` - see StateChoice.
+extension MapImagery: StateChoice {}

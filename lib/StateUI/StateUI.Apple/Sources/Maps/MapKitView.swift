@@ -6,7 +6,7 @@ import MapKit
 @_spi(Host) import StateUIHost
 
 /// A Map on Apple's platforms: MapKit's own map. It shows the region the tree gives it or an act slides it to, the
-/// kind of map and what the user may do with it, and its markers as MapKit's markers; a click on the map itself is
+/// imagery it draws and what the user may do with it, and its markers as MapKit's markers; a click on the map itself is
 /// heard where it fell, one on a marker on the marker. Each host's own map hears the user's click or tap, dresses a
 /// marker in its platform's colors and gives its callout the details button the platform shows.
 /// Design: docs/design/platforms/apple/maps.md#a-map
@@ -56,9 +56,9 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         degrees.isFinite ? min(max(degrees, 0), most) : most
     }
 
-    /// Draws the world as `type` says, the roads colored by traffic where `traffic` and the map has roads.
-    public func style(_ type: MapKind, traffic: Bool) {
-        switch type {
+    /// Draws the world as `imagery` says, the roads colored by traffic where `traffic` and the map has roads.
+    public func style(_ imagery: MapImagery, traffic: Bool) {
+        switch imagery {
         case .standard:
             let configuration = MKStandardMapConfiguration()
             configuration.showsTraffic = traffic
@@ -88,7 +88,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         for child in children {
             if let pin = pins[child] {
                 pin.take()
-                if let marker = view(for: pin) as? MKMarkerAnnotationView { dress(marker, as: pin.type) }
+                if let marker = view(for: pin) as? MKMarkerAnnotationView { dress(marker, as: pin.meaning) }
             } else {
                 let pin = MapKitMarker(child)
                 pin.take()
@@ -110,8 +110,8 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
             width: width, height: height)
     }
 
-    /// The kind of map drawn.
-    public var shownType: MapKind {
+    /// The imagery the map draws.
+    public var shownImagery: MapImagery {
         switch preferredConfiguration {
         case is MKImageryMapConfiguration: .satellite
         case is MKHybridMapConfiguration: .hybrid
@@ -141,7 +141,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         onLocationTapped?(MapLocation(latitude: place.latitude, longitude: place.longitude))
     }
 
-    /// The view MapKit shows for a marker: its callout, dressed as its kind says.
+    /// The view MapKit shows for a marker: its callout, dressed as its meaning says.
     public func mapView(_ map: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
         guard let pin = annotation as? MapKitMarker,
               let marker = map.dequeueReusableAnnotationView(withIdentifier: Self.marker, for: pin)
@@ -149,7 +149,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         else { return nil }
         marker.canShowCallout = true
         dressCallout(marker, of: pin)
-        dress(marker, as: pin.type)
+        dress(marker, as: pin.meaning)
         return marker
     }
 
@@ -158,8 +158,8 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.selected)
     }
 
-    /// Gives `marker` the color and symbol of a marker's kind (`MapMarkerLook`), as the platform draws them.
-    open func dress(_ marker: MKMarkerAnnotationView, as type: MapMarkerKind) {}
+    /// Gives `marker` the color and symbol of a marker's meaning (`MapMarkerLook`), as the platform draws them.
+    open func dress(_ marker: MKMarkerAnnotationView, as meaning: MapMarkerMeaning) {}
 
     /// Gives `marker`'s callout the details button the platform shows, whose click is heard on `pin`.
     open func dressCallout(_ marker: MKMarkerAnnotationView, of pin: MapKitMarker) {}

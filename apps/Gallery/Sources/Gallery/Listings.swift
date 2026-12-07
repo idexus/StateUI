@@ -8266,15 +8266,15 @@ enum Listings {
         @State private var said = "tap the map, a marker, or its details"
 
         @State private var map = Control<Map>()
-        @State private var kind = MapKind.standard
+        @State private var imagery = MapImagery.standard
         @State private var traffic = false
         @State private var showsMe = false
         @State private var locked = false
 
         /// The places the map marks.
         private static let places = [
-            Place(name: "Wawel Castle", address: "Wawel 5", type: .place, latitude: 50.0540, longitude: 19.9354),
-            Place(name: "Main Market Square", address: "Main Market Square 1/3", type: .searchResult,
+            Place(name: "Wawel Castle", address: "Wawel 5", meaning: .place, latitude: 50.0540, longitude: 19.9354),
+            Place(name: "Main Market Square", address: "Main Market Square 1/3", meaning: .searchResult,
                   latitude: 50.0617, longitude: 19.9373),
         ]
 
@@ -8282,7 +8282,7 @@ enum Listings {
         private struct Place {
             let name: String
             let address: String
-            let type: MapMarkerKind
+            let meaning: MapMarkerMeaning
             let latitude: Double
             let longitude: Double
         }
@@ -8305,11 +8305,11 @@ enum Listings {
                     }
 
                     // What it DRAWS, cycled so all three can be seen.
-                    Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid") {
-                        kind =
-                            kind == .standard
+                    Button(imagery == .standard ? "Street" : imagery == .satellite ? "Satellite" : "Hybrid") {
+                        imagery =
+                            imagery == .standard
                             ? .satellite
-                            : kind == .satellite ? .hybrid : .standard
+                            : imagery == .satellite ? .hybrid : .standard
                     }
                 }
                 .horizontalAlignment(.center)
@@ -8333,7 +8333,7 @@ enum Listings {
                 Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
                     .control(map)
                     // What the map draws, and whether the user may move it.
-                    .kind(kind)
+                    .imagery(imagery)
                     .showsTraffic(traffic)
                     .showsUserLocation(showsMe)
                     .isZoomEnabled(!locked)
@@ -8347,7 +8347,7 @@ enum Listings {
                                 .subtitle(place.address)
                                 // What the marker stands for, which is what decides
                                 // the icon the platform draws for it.
-                                .kind(place.type)
+                                .meaning(place.meaning)
                                 .onSelected { said = "marker: \(place.name)" }
                                 .onDetailsClicked { said = "details: \(place.name)" }
                         }
@@ -18586,7 +18586,7 @@ extension Listings {
         // Platforms/Android/Swift/Host/GoogleMapView.swift
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.showTraffic(on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
@@ -18594,8 +18594,8 @@ extension Listings {
             map.declares(MapContract.locationTapped)
             map.children(
                 MapMarkerContract.self,
-                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.kind,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.meaning,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
@@ -19046,7 +19046,7 @@ extension Listings {
         // Platforms/Web/Host/GoogleMapElement.swift
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.set("traffic", on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.set("user-location", on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.set("no-zoom", on == false) }
@@ -19054,8 +19054,8 @@ extension Listings {
             map.declares(MapContract.locationTapped)
             map.children(
                 MapMarkerContract.self,
-                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.kind,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.meaning,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)

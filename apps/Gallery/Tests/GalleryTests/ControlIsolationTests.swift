@@ -25,7 +25,7 @@ final class ControlIsolationTests: XCTestCase {
             """,
             """
             func callback(_ child: ControlChild<MapMarkerContract>) {
-                _ = child.value(MapMarkerContract.title)
+                _ = child.value(TextElementContract.text)
             }
             """,
             """

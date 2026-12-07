@@ -7,6 +7,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A map's imagery and a marker's meaning are named by what they are.** `Map(…).imagery(.satellite)` with a
+  `MapImagery` replaces `.kind(_:)` and `MapKind`, and `MapMarker(…).meaning(.place)` with a `MapMarkerMeaning`
+  replaces `.kind(_:)` and `MapMarkerKind`: a kind names a control's form, and neither is one. A marker's words are
+  `TextElementContract.text`, as every element's words are, where they were `MapMarkerContract.title` - a host's or a
+  head's map reads `child.value(TextElementContract.text)`, `MapContract.imagery` and `MapMarkerContract.meaning`.
 - **A setting in a menu and on a bar is a `Toggle`.** `Toggle("Ruler", isOn: $ruler)` written in a menu is its
   checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and

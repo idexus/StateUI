@@ -526,15 +526,15 @@ swift.conformance Map: StateUI.VisualElement
 swift.conformance Map: StateUI.VisualElementProperties
 swift.conformance MapContract: StateUI.Contract
 swift.conformance MapContract: StateUI.ElementContract
-swift.conformance MapKind: StateUI.CarriedValue
-swift.conformance MapKind: StateUI.HostRepresentable
-swift.conformance MapKind: StateUI.LaneValue
-swift.conformance MapKind: StateUI.StateChoice
+swift.conformance MapImagery: StateUI.CarriedValue
+swift.conformance MapImagery: StateUI.HostRepresentable
+swift.conformance MapImagery: StateUI.LaneValue
+swift.conformance MapImagery: StateUI.StateChoice
 swift.conformance MapLocation: StateUI.HostRepresentable
 swift.conformance MapMarker: StateUI.Element
 swift.conformance MapMarkerContract: StateUI.Contract
 swift.conformance MapMarkerContract: StateUI.ElementContract
-swift.conformance MapMarkerKind: StateUI.HostRepresentable
+swift.conformance MapMarkerMeaning: StateUI.HostRepresentable
 swift.conformance MapProperties: StateUI.PropertyContainer
 swift.conformance MapRegion: StateUI.HostRepresentable
 swift.conformance Material: StateUI.CarriedValue
@@ -1673,12 +1673,12 @@ swift.init LineCap.init(rawValue:): init?(rawValue: Int32)
 swift.init LineJoin.init(carried:): init?(carried: CarriedForm)
 swift.init LineJoin.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init LineJoin.init(rawValue:): init?(rawValue: Int32)
-swift.init MapKind.init(carried:): init?(carried: CarriedForm)
-swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init MapKind.init(rawValue:): init?(rawValue: Int32)
+swift.init MapImagery.init(carried:): init?(carried: CarriedForm)
+swift.init MapImagery.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init MapImagery.init(rawValue:): init?(rawValue: Int32)
 swift.init MapLocation.init(memberValue:): init?(memberValue: MemberValue)
-swift.init MapMarkerKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init MapMarkerKind.init(rawValue:): init?(rawValue: Int32)
+swift.init MapMarkerMeaning.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init MapMarkerMeaning.init(rawValue:): init?(rawValue: Int32)
 swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Material.init(carried:): init?(carried: CarriedForm)
 swift.init Material.init(memberValue:): init?(memberValue: MemberValue)
@@ -2562,11 +2562,11 @@ swift.property Link.node: @MainActor var node: Node
 swift.property Link.nodes: @MainActor var nodes: [Node] { get }
 swift.property Map.node: @MainActor var node: Node
 swift.property Map.nodes: @MainActor var nodes: [Node] { get }
-swift.property MapKind.carried: var carried: CarriedForm { get }
-swift.property MapKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property MapImagery.carried: var carried: CarriedForm { get }
+swift.property MapImagery.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property MapLocation.memberValue: var memberValue: MemberValue { get }
 swift.property MapMarker.node: @MainActor var node: Node
-swift.property MapMarkerKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property MapMarkerMeaning.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property MapRegion.memberValue: var memberValue: MemberValue { get }
 swift.property Material.carried: var carried: CarriedForm { get }
 swift.property Material.memberValue: var memberValue: MemberValue { get }
@@ -2941,12 +2941,12 @@ swift.type.method LineCap.list(from:): static func list(from value: MemberValue)
 swift.type.method LineCap.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method LineJoin.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method LineJoin.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method MapKind.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method MapKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapImagery.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapImagery.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapLocation.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapLocation.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method MapMarkerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method MapMarkerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method MapMarkerMeaning.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method MapMarkerMeaning.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method MapRegion.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method MapRegion.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Material.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3281,13 +3281,14 @@ swift.type.property MapContract.members: static let members: [any ContractMember
 swift.type.property MapContract.nodeType: static let nodeType: NodeType
 swift.type.property MapContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property MapContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property MapKind.laneKind: static var laneKind: LaneKind { get }
-swift.type.property MapKind.lanes: static var lanes: Int { get }
-swift.type.property MapKind.moving: static var moving: MotionValues { get }
+swift.type.property MapImagery.laneKind: static var laneKind: LaneKind { get }
+swift.type.property MapImagery.lanes: static var lanes: Int { get }
+swift.type.property MapImagery.moving: static var moving: MotionValues { get }
 swift.type.property MapMarkerContract.layer: static let layer: ElementLayer
 swift.type.property MapMarkerContract.layer: static var layer: ElementLayer { get }
 swift.type.property MapMarkerContract.members: static let members: [any ContractMember]
 swift.type.property MapMarkerContract.nodeType: static let nodeType: NodeType
+swift.type.property MapMarkerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property MapMarkerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Material.laneKind: static var laneKind: LaneKind { get }
 swift.type.property Material.lanes: static var lanes: Int { get }

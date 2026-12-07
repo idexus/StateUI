@@ -869,11 +869,11 @@ or on a marker's details:
 @State var said = "tap the map or a marker"
 
 Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-    .kind(.hybrid)
+    .imagery(.hybrid)
     .markers {
         MapMarker("Wawel Castle", at: MapLocation(latitude: 50.0540, longitude: 19.9354))
             .subtitle("Wawel 5")
-            .kind(.place)
+            .meaning(.place)
             .onSelected { said = "the castle" }
             .onDetailsClicked { said = "the castle's details" }
     }

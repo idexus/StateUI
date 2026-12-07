@@ -200,7 +200,7 @@ view of its own. The Gallery's Google map draws its markers so:
 // Platforms/Android/Swift/Host/GoogleMapView.swift
 StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports) }) { map in
     map.property(MapContract.region) { control, region in control.show(region) }
-    map.property(MapContract.kind) { control, type in control.show(type) }
+    map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
     map.property(MapContract.showsTraffic) { control, on in control.showTraffic(on ?? false) }
     map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
     map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
@@ -208,8 +208,8 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports
     map.declares(MapContract.locationTapped)
     map.children(
         MapMarkerContract.self,
-        properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-        MapMarkerContract.kind,
+        properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+        MapMarkerContract.meaning,
         events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
     ) { control, markers in
         control.show(markers)

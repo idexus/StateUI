@@ -26,7 +26,7 @@ values and the state holding the selected one together
 
 ## Closed vocabularies are numbered here
 
-A closed vocabulary a control uses - `IconSide`, `MapKind`,
+A closed vocabulary a control uses - `IconSide`, `MapImagery`,
 `WebNavigationKind`, `WebNavigationResult` - crosses as an `.enumeration`
 whose numbers are the library's own, in declaration order, the rule of
 [closed vocabularies](../types/vocabularies.md#written-out-and-appended). A

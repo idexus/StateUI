@@ -553,7 +553,7 @@ final class DrivenPatchTests: XCTestCase {
         let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
         let split = SidebarView { Text("x") } detail: { Text("y") }
         let driven: [(Node, PropertyKey, String)] = [
-            (Map().kind(State(wrappedValue: MapKind.satellite).projectedValue).node, MapContract.kind.token, "type"),
+            (Map().imagery(State(wrappedValue: MapImagery.satellite).projectedValue).node, MapContract.imagery.token, "imagery"),
             (Map().isScrollEnabled(flag.projectedValue).node, MapContract.isScrollEnabled.token, "isScrollEnabled"),
             (Map().isZoomEnabled(flag.projectedValue).node, MapContract.isZoomEnabled.token, "isZoomEnabled"),
             (Map().showsTraffic(flag.projectedValue).node, MapContract.showsTraffic.token, "showsTraffic"),

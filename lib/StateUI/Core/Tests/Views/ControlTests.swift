@@ -432,7 +432,7 @@ final class ControlTests: XCTestCase {
             // in HostActCallShapeTests rather than here.
             ControlCase("Map", source: "Map.swift",
                 Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
-                    .kind(.hybrid)
+                    .imagery(.hybrid)
                     .isScrollEnabled(true)
                     .isZoomEnabled(true)
                     .showsTraffic(false)
@@ -440,7 +440,7 @@ final class ControlTests: XCTestCase {
                     .markers {
                         MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                             .subtitle("Plac Zamkowy 4")
-                            .kind(.place)
+                            .meaning(.place)
                             .onSelected {}
                             .onDetailsClicked {}
 
@@ -937,7 +937,7 @@ final class ControlTests: XCTestCase {
             "Views/Mixins/TextualElement.swift|text:String", "Views/Text/Text.swift|text:String",
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
             "Views/Controls/Map.swift|label:String", "Views/Controls/Map.swift|subtitle:String",
-            "Views/Controls/Map.swift|kind:MapMarkerKind",
+            "Views/Controls/Map.swift|meaning:MapMarkerMeaning",
             "Views/Collections/GalleryView.swift|galleryLayout:GalleryLayout",
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",

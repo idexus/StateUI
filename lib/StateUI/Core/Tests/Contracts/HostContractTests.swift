@@ -54,7 +54,7 @@ final class HostContractTests: XCTestCase {
     func testProviderSurfaceDoesNotBecomeABaseHostRequirement() {
         XCTAssertEqual(Self.layer(of: NodeType.map), .provider)
         XCTAssertEqual(Self.layer(of: NodeType.mapMarker), .provider)
-        XCTAssertEqual(Self.layer(of: MapMarkerContract.kind.token), .provider)
+        XCTAssertEqual(Self.layer(of: MapMarkerContract.meaning.token), .provider)
         XCTAssertEqual(Self.layer(of: PropertyKey.region), .provider)
         XCTAssertEqual(Self.layer(of: EventKey.locationTapped), .provider)
     }

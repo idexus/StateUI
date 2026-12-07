@@ -93,11 +93,11 @@
         switch element {
         case "BottomView" where member == nil || member == BottomViewContract.scrollEdge.name:
             return AnyView(words.bottomView(scrollEdge: says(ScrollEdgeTreatment.self) ?? .automatic) { Text("Bar") })
-        case "MapMarker" where member == nil || member == MapMarkerContract.kind.name:
+        case "MapMarker" where member == nil || member == MapMarkerContract.meaning.name:
             let marker = MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
             let map = Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                 radiusMeters: 5_000))
-                .markers { says(MapMarkerKind.self).map { marker.kind($0) } ?? marker }.height(300)
+                .markers { says(MapMarkerMeaning.self).map { marker.meaning($0) } ?? marker }.height(300)
             return AnyView(VStack { Beside([map] + after) })
         case "Page" where member == nil || member == IconElementContract.icon.name:
             let titled = words.pageTitle("Page")

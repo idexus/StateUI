@@ -240,7 +240,7 @@ element of its own on the page.
 // Platforms/Web/Host/GoogleMapElement.swift
 StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(reports) }) { map in
     map.property(MapContract.region) { control, region in control.show(region) }
-    map.property(MapContract.kind) { control, type in control.show(type) }
+    map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
     map.property(MapContract.showsTraffic) { control, on in control.set("traffic", on ?? false) }
     map.property(MapContract.showsUserLocation) { control, on in control.set("user-location", on ?? false) }
     map.property(MapContract.isZoomEnabled) { control, on in control.set("no-zoom", on == false) }
@@ -248,8 +248,8 @@ StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(repo
     map.declares(MapContract.locationTapped)
     map.children(
         MapMarkerContract.self,
-        properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-        MapMarkerContract.kind,
+        properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+        MapMarkerContract.meaning,
         events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
     ) { control, markers in
         control.show(markers)

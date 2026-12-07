@@ -494,19 +494,19 @@ swift.conformance Map: StateUI.Views
 swift.conformance Map: Swift.Sendable
 swift.conformance MapContract: StateUI.WornContract
 swift.conformance MapContract: Swift.Sendable
-swift.conformance MapKind: Swift.Equatable
-swift.conformance MapKind: Swift.Hashable
-swift.conformance MapKind: Swift.RawRepresentable
-swift.conformance MapKind: Swift.Sendable
+swift.conformance MapImagery: Swift.Equatable
+swift.conformance MapImagery: Swift.Hashable
+swift.conformance MapImagery: Swift.RawRepresentable
+swift.conformance MapImagery: Swift.Sendable
 swift.conformance MapLocation: Swift.Equatable
 swift.conformance MapLocation: Swift.Sendable
 swift.conformance MapMarker: Swift.Sendable
 swift.conformance MapMarkerContract: StateUI.WornContract
 swift.conformance MapMarkerContract: Swift.Sendable
-swift.conformance MapMarkerKind: Swift.Equatable
-swift.conformance MapMarkerKind: Swift.Hashable
-swift.conformance MapMarkerKind: Swift.RawRepresentable
-swift.conformance MapMarkerKind: Swift.Sendable
+swift.conformance MapMarkerMeaning: Swift.Equatable
+swift.conformance MapMarkerMeaning: Swift.Hashable
+swift.conformance MapMarkerMeaning: Swift.RawRepresentable
+swift.conformance MapMarkerMeaning: Swift.Sendable
 swift.conformance MapRegion: Swift.Equatable
 swift.conformance MapRegion: Swift.Sendable
 swift.conformance Material: Swift.Equatable
@@ -1247,10 +1247,10 @@ swift.enum LineHeightElementContract: enum LineHeightElementContract
 swift.enum LineJoin: enum LineJoin
 swift.enum LinkContract: enum LinkContract
 swift.enum MapContract: enum MapContract
-swift.enum MapKind: enum MapKind
+swift.enum MapImagery: enum MapImagery
 swift.enum MapMarkerBuilder: @resultBuilder enum MapMarkerBuilder
 swift.enum MapMarkerContract: enum MapMarkerContract
-swift.enum MapMarkerKind: enum MapMarkerKind
+swift.enum MapMarkerMeaning: enum MapMarkerMeaning
 swift.enum MenuBarBuilder: @resultBuilder enum MenuBarBuilder
 swift.enum MenuBarContract: enum MenuBarContract
 swift.enum MenuBuilder: @MainActor @resultBuilder enum MenuBuilder
@@ -1554,13 +1554,13 @@ swift.enum.case LineCap.square: case square
 swift.enum.case LineJoin.bevel: case bevel
 swift.enum.case LineJoin.miter: case miter
 swift.enum.case LineJoin.round: case round
-swift.enum.case MapKind.hybrid: case hybrid
-swift.enum.case MapKind.satellite: case satellite
-swift.enum.case MapKind.standard: case standard
-swift.enum.case MapMarkerKind.generic: case generic
-swift.enum.case MapMarkerKind.place: case place
-swift.enum.case MapMarkerKind.saved: case saved
-swift.enum.case MapMarkerKind.searchResult: case searchResult
+swift.enum.case MapImagery.hybrid: case hybrid
+swift.enum.case MapImagery.satellite: case satellite
+swift.enum.case MapImagery.standard: case standard
+swift.enum.case MapMarkerMeaning.generic: case generic
+swift.enum.case MapMarkerMeaning.place: case place
+swift.enum.case MapMarkerMeaning.saved: case saved
+swift.enum.case MapMarkerMeaning.searchResult: case searchResult
 swift.enum.case MotionArrival.animated: case animated
 swift.enum.case MotionArrival.immediate(_:): case immediate(MotionImmediateReason)
 swift.enum.case MotionImmediateReason.alreadyAtDestination: case alreadyAtDestination
@@ -5810,6 +5810,7 @@ swift.method Map.height(_:): @MainActor func height(_ state: Binding<Double>) ->
 swift.method Map.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Map.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Map.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method Map.imagery(_:): @MainActor func imagery(_ state: Binding<MapImagery>) -> Map.Modified
 swift.method Map.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Map.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
 swift.method Map.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
@@ -5817,7 +5818,6 @@ swift.method Map.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>
 swift.method Map.isScrollEnabled(_:): @MainActor func isScrollEnabled(_ state: Binding<Bool>) -> Map.Modified
 swift.method Map.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Map.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ state: Binding<Bool>) -> Map.Modified
-swift.method Map.kind(_:): @MainActor func kind(_ state: Binding<MapKind>) -> Map.Modified
 swift.method Map.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Map.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method Map.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
@@ -5974,7 +5974,7 @@ swift.method Map.width(_:): @MainActor func width(_ state: Binding<Double>) -> S
 swift.method Map.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MapMarker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MapMarker.id(_:): @MainActor func id(_ value: some Hashable) -> MapMarker
-swift.method MapMarker.kind(_:): @MainActor func kind(_ value: MapMarkerKind) -> MapMarker
+swift.method MapMarker.meaning(_:): @MainActor func meaning(_ value: MapMarkerMeaning) -> MapMarker
 swift.method MapMarker.onDetailsClicked(_:): @MainActor func onDetailsClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> MapMarker
 swift.method MapMarker.onDetailsClicked(gate:_:): @MainActor func onDetailsClicked(gate: Gate, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.onDetailsClicked(policy:_:): @MainActor func onDetailsClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> MapMarker
@@ -5982,9 +5982,9 @@ swift.method MapMarker.onSelected(_:): @MainActor func onSelected(_ handler: @es
 swift.method MapMarker.onSelected(gate:_:): @MainActor func onSelected(gate: Gate, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.onSelected(policy:_:): @MainActor func onSelected(policy: GatePolicy, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.subtitle(_:): @MainActor func subtitle(_ value: String) -> MapMarker
+swift.method MapProperties.imagery(_:): @MainActor func imagery(_ value: MapImagery) -> Self.Modified
 swift.method MapProperties.isScrollEnabled(_:): @MainActor func isScrollEnabled(_ value: Bool) -> Self.Modified
 swift.method MapProperties.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ value: Bool) -> Self.Modified
-swift.method MapProperties.kind(_:): @MainActor func kind(_ value: MapKind) -> Self.Modified
 swift.method MapProperties.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
 swift.method Menu.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -10959,6 +10959,7 @@ swift.method Styling.iconSize(_:): @MainActor func iconSize(_ value: Double) -> 
 swift.method Styling.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.ignoresInput(_:): @MainActor func ignoresInput(_ value: Bool) -> Self.Modified
 swift.method Styling.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
+swift.method Styling.imagery(_:): @MainActor func imagery(_ value: MapImagery) -> Self.Modified
 swift.method Styling.inputPurpose(_:): @MainActor func inputPurpose(_ value: InputPurpose) -> Self.Modified
 swift.method Styling.isAnimating(_:): @MainActor func isAnimating(_ value: Bool) -> Self.Modified
 swift.method Styling.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
@@ -10971,7 +10972,6 @@ swift.method Styling.isSpellCheckEnabled(_:): @MainActor func isSpellCheckEnable
 swift.method Styling.isTextPredictionEnabled(_:): @MainActor func isTextPredictionEnabled(_ value: Bool) -> Self.Modified
 swift.method Styling.isVisible(_:): @MainActor func isVisible(_ value: Bool) -> Self.Modified
 swift.method Styling.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ value: Bool) -> Self.Modified
-swift.method Styling.kind(_:): @MainActor func kind(_ value: MapKind) -> Self.Modified
 swift.method Styling.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Self.Modified
 swift.method Styling.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Styling.layoutDirection(_:): @MainActor func layoutDirection(_ value: LayoutDirection) -> Self.Modified
@@ -14570,9 +14570,9 @@ swift.type.property LineHeightElementContract.lineHeight: static let lineHeight:
 swift.type.property LineHeightElementContract.name: static let name: String
 swift.type.property LinkContract.address: static let address: ElementProperty<LinkContract, String>
 swift.type.property LinkContract.name: static var name: String { get }
+swift.type.property MapContract.imagery: static let imagery: ElementProperty<MapContract, MapImagery>
 swift.type.property MapContract.isScrollEnabled: static let isScrollEnabled: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.isZoomEnabled: static let isZoomEnabled: ElementProperty<MapContract, Bool>
-swift.type.property MapContract.kind: static let kind: ElementProperty<MapContract, MapKind>
 swift.type.property MapContract.locationTapped: static let locationTapped: ElementEvent<MapContract, MapLocation>
 swift.type.property MapContract.moveToRegion: static let moveToRegion: ElementAct<MapContract, MapRegion, Void>
 swift.type.property MapContract.name: static var name: String { get }
@@ -14580,12 +14580,11 @@ swift.type.property MapContract.region: static let region: ElementProperty<MapCo
 swift.type.property MapContract.showsTraffic: static let showsTraffic: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.showsUserLocation: static let showsUserLocation: ElementProperty<MapContract, Bool>
 swift.type.property MapMarkerContract.detailsClicked: static let detailsClicked: ElementEvent<MapMarkerContract, Void>
-swift.type.property MapMarkerContract.kind: static let kind: ElementProperty<MapMarkerContract, MapMarkerKind>
 swift.type.property MapMarkerContract.location: static let location: ElementProperty<MapMarkerContract, MapLocation>
+swift.type.property MapMarkerContract.meaning: static let meaning: ElementProperty<MapMarkerContract, MapMarkerMeaning>
 swift.type.property MapMarkerContract.name: static var name: String { get }
 swift.type.property MapMarkerContract.selected: static let selected: ElementEvent<MapMarkerContract, Void>
 swift.type.property MapMarkerContract.subtitle: static let subtitle: ElementProperty<MapMarkerContract, String>
-swift.type.property MapMarkerContract.title: static let title: ElementProperty<MapMarkerContract, String>
 swift.type.property MenuBarContract.name: static var name: String { get }
 swift.type.property MenuBarContract.order: static let order: ElementProperty<MenuBarContract, Int>
 swift.type.property MenuContract.name: static var name: String { get }

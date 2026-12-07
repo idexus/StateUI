@@ -1,8 +1,8 @@
-# revision 2.1
+# revision 3.1
 MapMarker: 🧩
 MapMarker.detailsClicked: 🧩
-MapMarker.kind: 🧩
 MapMarker.location: 🧩
+MapMarker.meaning: 🧩
 MapMarker.selected: 🧩
 MapMarker.subtitle: 🧩
-MapMarker.title: 🧩
+MapMarker.text: 🧩

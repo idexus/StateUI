@@ -9,11 +9,11 @@ public enum MapMarkerContract: ElementContract {
     /// An optional provider supplies it; no base host has to.
     public static let layer: ElementLayer = .provider
 
+    /// The tiers it wears: its words, the callout's first line, in bold.
+    public static let tiers: [any Tier.Type] = [TextElementContract.self]
+
     /// The line under the title in the callout.
     public static let subtitle = ElementProperty<Self, String>("subtitle", layer: .provider)
-
-    /// The callout's first line, in bold.
-    public static let title = ElementProperty<Self, String>("title", layer: .provider)
 
     /// Where it stands.
     public static let location = ElementProperty<Self, MapLocation>("location", layer: .provider, travels: false)
@@ -26,10 +26,10 @@ public enum MapMarkerContract: ElementContract {
 
     /// What the marker stands for, which decides the icon the platform draws for
     /// it.
-    public static let kind = ElementProperty<Self, MapMarkerKind>("kind", layer: .provider)
+    public static let meaning = ElementProperty<Self, MapMarkerMeaning>("meaning", layer: .provider)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [
-        detailsClicked, kind, location, selected, subtitle, title,
+        detailsClicked, location, meaning, selected, subtitle,
     ]
 }

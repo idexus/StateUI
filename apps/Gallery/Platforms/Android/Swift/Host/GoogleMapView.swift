@@ -58,13 +58,13 @@ final class GoogleMapView: AndroidControl {
     }
 
     /// How the world is drawn.
-    func show(_ type: MapKind?) {
-        let kind: Int32 = switch type ?? .standard {
+    func show(_ imagery: MapImagery?) {
+        let type: Int32 = switch imagery ?? .standard {
         case .standard: 0
         case .satellite: 1
         case .hybrid: 2
         }
-        Java.call(view.reference, Self.typing, .int(kind))
+        Java.call(view.reference, Self.typing, .int(type))
     }
 
     func showTraffic(_ on: Bool) {
@@ -82,8 +82,8 @@ final class GoogleMapView: AndroidControl {
         Java.call(view.reference, Self.allowing, .bool(self.zooms), .bool(self.scrolls))
     }
 
-    /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
-    /// what is under the label - so the view keeps a marker the same for as long as its child lives.
+    /// Shows `children` as the map's markers, a line each - its number, where it stands, its meaning, its words and
+    /// what is under them - so the view keeps a marker the same for as long as its child lives.
     func show(_ children: [ControlChild<MapMarkerContract>]) {
         var kept: [ControlChild<MapMarkerContract>: Int64] = [:]
         markers = [:]
@@ -93,14 +93,14 @@ final class GoogleMapView: AndroidControl {
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MapMarkerContract.kind) ?? .generic {
+            let meaning = switch child.value(MapMarkerContract.meaning) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
-            return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MapMarkerContract.title)), Self.line(child.value(MapMarkerContract.subtitle))]
+            return [String(number), String(location.latitude), String(location.longitude), meaning,
+                    Self.line(child.value(TextElementContract.text)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
@@ -136,7 +136,7 @@ extension GoogleMapView {
         // listing: android.md.children
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.showTraffic(on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
@@ -144,8 +144,8 @@ extension GoogleMapView {
             map.declares(MapContract.locationTapped)
             map.children(
                 MapMarkerContract.self,
-                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.kind,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.meaning,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)

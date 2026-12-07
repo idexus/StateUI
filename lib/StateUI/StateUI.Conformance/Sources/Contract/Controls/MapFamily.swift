@@ -62,7 +62,7 @@
                 s.settle { !heard.values.isEmpty }
                 s.expect(heard.values.count, 1, "heard once")
             },
-            MemberCases.holds(MapContract.kind, on: "Map", .standard, then: .satellite),
+            MemberCases.holds(MapContract.imagery, on: "Map", .standard, then: .satellite),
             MemberCases.holds(MapContract.isScrollEnabled, on: "Map", true, then: false),
             MemberCases.holds(MapContract.isZoomEnabled, on: "Map", true, then: false),
             MemberCases.holds(MapContract.showsTraffic, on: "Map", false, then: true),

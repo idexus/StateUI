@@ -199,6 +199,7 @@ extension NodeType {
     static let isSpellCheckEnabled = TextInputContract.isSpellCheckEnabled.token
     static let isTextPredictionEnabled = TextInputContract.isTextPredictionEnabled.token
     static let showsTraffic = MapContract.showsTraffic.token
+    static let imagery = MapContract.imagery.token
     static let isVisible = VisualElementContract.isVisible.token
     static let isZoomEnabled = MapContract.isZoomEnabled.token
     static let options = PickerContract.options.token
@@ -210,6 +211,7 @@ extension NodeType {
     static let showsMenuArrow = ButtonMenuElementContract.showsMenuArrow.token
     static let lineHeight = LineHeightElementContract.lineHeight.token
     static let location = MapMarkerContract.location.token
+    static let meaning = MapMarkerContract.meaning.token
     static let subtitle = MapMarkerContract.subtitle.token
     static let margin = ViewContract.margin.token
     static let maximumLength = TextInputContract.maximumLength.token

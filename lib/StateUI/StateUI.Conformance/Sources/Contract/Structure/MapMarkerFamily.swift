@@ -12,24 +12,24 @@
     public static var cases: [ConformanceCase] {
         [
             ConformanceCase("aMapMarkerStandsOnItsMapAsTheTreeSays", proves: [
-                VerdictSubject(MapMarkerContract.self), VerdictSubject(MapMarkerContract.title),
+                VerdictSubject(MapMarkerContract.self), VerdictSubject(TextElementContract.text, on: MapMarkerContract.self),
                 VerdictSubject(MapMarkerContract.subtitle),
-                VerdictSubject(MapMarkerContract.kind), VerdictSubject(MapMarkerContract.location),
+                VerdictSubject(MapMarkerContract.meaning), VerdictSubject(MapMarkerContract.location),
             ]) { s in
                 s.start {
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                             radiusMeters: 5_000)).markers {
                             MapMarker("Home", at: MapLocation(latitude: 52.23,
-                                longitude: 21.02)).subtitle("Nowy Świat 1").kind(.place)
+                                longitude: 21.02)).subtitle("Nowy Świat 1").meaning(.place)
                         }.height(300)
                     }
                 }
                 let marker = try s.element(ofType: MapMarkerContract.nodeType)
 
-                s.expect(try s.held(MapMarkerContract.title, on: marker), "Home")
+                s.expect(try s.held(TextElementContract.text, on: marker), "Home")
                 s.expect(try s.held(MapMarkerContract.subtitle, on: marker), "Nowy Świat 1")
-                s.expect(try s.held(MapMarkerContract.kind, on: marker), .place)
+                s.expect(try s.held(MapMarkerContract.meaning, on: marker), .place)
                 s.expect(try s.held(MapMarkerContract.location, on: marker),
                     MapLocation(latitude: 52.23, longitude: 21.02))
             },

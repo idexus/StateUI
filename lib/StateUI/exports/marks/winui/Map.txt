@@ -1,8 +1,8 @@
-# revision 5.2
+# revision 6.2
 Map: 🧩
+Map.imagery: 🧩
 Map.isScrollEnabled: 🧩
 Map.isZoomEnabled: 🧩
-Map.kind: 🧩
 Map.locationTapped: 🧩
 Map.moveToRegion: 🧩
 Map.region: 🧩

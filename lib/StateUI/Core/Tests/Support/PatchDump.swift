@@ -205,10 +205,10 @@ enum PatchDump {
             return spelled(member, as: ContentMode.self)
         case PropertyKey.iconSide.name:
             return spelled(member, as: IconSide.self)
-        case MapContract.kind.token.name:
-            return spelled(member, as: MapKind.self)
-        case MapMarkerContract.kind.token.name:
-            return spelled(member, as: MapMarkerKind.self)
+        case MapContract.imagery.token.name:
+            return spelled(member, as: MapImagery.self)
+        case MapMarkerContract.meaning.token.name:
+            return spelled(member, as: MapMarkerMeaning.self)
         case PropertyKey.layoutDirection.name:
             return spelled(member, as: LayoutDirection.self)
         case PropertyKey.accessibilityHeading.name:

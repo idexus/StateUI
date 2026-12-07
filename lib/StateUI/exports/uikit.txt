@@ -100,18 +100,18 @@ Link
   textColor
   clicked()
 Map
+  imagery
   isScrollEnabled
   isZoomEnabled
-  kind
   region
   showsTraffic
   showsUserLocation
   locationTapped()
 MapMarker
-  kind
   location
+  meaning
   subtitle
-  title
+  text
   detailsClicked()
   selected()
 MotionLayout

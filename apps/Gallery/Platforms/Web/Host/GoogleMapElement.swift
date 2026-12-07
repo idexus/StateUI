@@ -55,8 +55,8 @@ final class GoogleMapElement: WebControl {
     }
 
     /// How the world is drawn.
-    func show(_ type: MapKind?) {
-        let name = switch type ?? .standard {
+    func show(_ imagery: MapImagery?) {
+        let name = switch imagery ?? .standard {
         case .standard: "standard"
         case .satellite: "satellite"
         case .hybrid: "hybrid"
@@ -64,8 +64,8 @@ final class GoogleMapElement: WebControl {
         element.setAttribute("map-type", name)
     }
 
-    /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
-    /// what is under the label - so the element keeps a marker the same for as long as its child lives.
+    /// Shows `children` as the map's markers, a line each - its number, where it stands, its meaning, its words and
+    /// what is under them - so the element keeps a marker the same for as long as its child lives.
     func show(_ children: [ControlChild<MapMarkerContract>]) {
         var kept: [ControlChild<MapMarkerContract>: Int] = [:]
         markers = [:]
@@ -75,14 +75,14 @@ final class GoogleMapElement: WebControl {
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MapMarkerContract.kind) ?? .generic {
+            let meaning = switch child.value(MapMarkerContract.meaning) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
-            return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MapMarkerContract.title)), Self.line(child.value(MapMarkerContract.subtitle))]
+            return [String(number), String(location.latitude), String(location.longitude), meaning,
+                    Self.line(child.value(TextElementContract.text)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
@@ -112,7 +112,7 @@ extension GoogleMapElement {
         // listing: web.md.children
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.set("traffic", on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.set("user-location", on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.set("no-zoom", on == false) }
@@ -120,8 +120,8 @@ extension GoogleMapElement {
             map.declares(MapContract.locationTapped)
             map.children(
                 MapMarkerContract.self,
-                properties: MapMarkerContract.title, MapMarkerContract.subtitle, MapMarkerContract.location,
-                MapMarkerContract.kind,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.meaning,
                 events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)

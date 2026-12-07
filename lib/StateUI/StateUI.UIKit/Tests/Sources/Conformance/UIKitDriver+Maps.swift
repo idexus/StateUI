@@ -10,14 +10,14 @@ import MapKit
 @testable import StateUIUIKit
 @_spi(Host) import StateUIConformance
 
-/// A map and its markers as MapKit holds them: the region shown, the kind of map and what the user may do; a marker's
+/// A map and its markers as MapKit holds them: the region shown, the imagery drawn and what the user may do; a marker's
 /// annotation and the marker MapKit drew for it; a tap on the map, a marker selected, its details opened.
 extension UIKitDriver {
     /// What MapKit's map holds of `property`; nil for what is not the map's.
     func mapHolds(_ property: PropertyKey, _ map: UIKitMapView) -> MemberValue? {
         switch property {
         case .region: map.shownRegion.memberValue
-        case MapContract.kind.token: map.shownType.memberValue
+        case MapContract.imagery.token: map.shownImagery.memberValue
         case .showsTraffic: map.showsTrafficNow.memberValue
         case .isScrollEnabled: map.isScrollEnabled.memberValue
         case .isZoomEnabled: map.isZoomEnabled.memberValue
@@ -26,18 +26,18 @@ extension UIKitDriver {
         }
     }
 
-    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the kind its marker shows.
+    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the meaning its marker shows.
     func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
-        case MapMarkerContract.title.token: return pin.title?.memberValue
+        case TextElementContract.text.token: return pin.title?.memberValue
         case MapMarkerContract.subtitle.token: return pin.subtitle?.memberValue
         case .location: return MapLocation(latitude: pin.coordinate.latitude,
             longitude: pin.coordinate.longitude).memberValue
-        case MapMarkerContract.kind.token:
+        case MapMarkerContract.meaning.token:
             let tint = try marker(of: pin, on: map).markerTintColor
-            let kinds: [MapMarkerKind] = [.generic, .place, .saved, .searchResult]
-            return kinds.first { UIKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
+            let meanings: [MapMarkerMeaning] = [.generic, .place, .saved, .searchResult]
+            return meanings.first { UIKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
         default: throw DriverCannot("read \(property.memberName) of a MapMarker")
         }
     }

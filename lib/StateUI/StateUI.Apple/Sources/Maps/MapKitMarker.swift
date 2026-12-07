@@ -4,7 +4,7 @@
 import MapKit
 @_spi(Host) import StateUI
 
-/// A map's marker as MapKit holds it: its place, its label and subtitle as the marker's title and subtitle, its kind,
+/// A map's marker as MapKit holds it: its place, its words and subtitle as the marker's title and subtitle, its meaning,
 /// and the child it stands for, whose events it raises.
 /// Design: docs/design/platforms/apple/maps.md#a-map
 @_spi(Host) @MainActor
@@ -21,8 +21,8 @@ public final class MapKitMarker: NSObject, @MainActor MKAnnotation {
     /// The child's subtitle.
     @objc public dynamic var subtitle: String?
 
-    /// The child's kind.
-    public private(set) var type = MapMarkerKind.generic
+    /// What the child stands for.
+    public private(set) var meaning = MapMarkerMeaning.generic
 
     /// The marker of `child`, its values not yet taken.
     public init(_ child: ControlChild<MapMarkerContract>) {
@@ -34,8 +34,8 @@ public final class MapKitMarker: NSObject, @MainActor MKAnnotation {
     public func take() {
         let location = child.value(MapMarkerContract.location) ?? MapLocation(latitude: 0, longitude: 0)
         coordinate = CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)
-        title = child.value(MapMarkerContract.title)
+        title = child.value(TextElementContract.text)
         subtitle = child.value(MapMarkerContract.subtitle)
-        type = child.value(MapMarkerContract.kind) ?? .generic
+        meaning = child.value(MapMarkerContract.meaning) ?? .generic
     }
 }
