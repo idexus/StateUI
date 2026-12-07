@@ -149,7 +149,9 @@ final class KeyGuardTests: XCTestCase {
         // The toolkits'.
         "LanguageTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
         "AndroidPictures.swift": toolkit + ": the assets' files", "GTKStyleSheet.swift": toolkit + ": CSS rules",
-        "GTKMenu.swift": toolkit + ": GAction names", "GTKQuestion.swift": toolkit + ": a dialog's responses",
+        "GTKMenu.swift": toolkit + ": GAction names",
+        "GTKView+Accessibility.swift": toolkit + ": the type names of the parents a kept role was said under",
+        "GTKQuestion.swift": toolkit + ": a dialog's responses",
         "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebIFrameView.swift": toolkit,
         "WebImageView.swift": toolkit + ": the DOM's attributes",
         "AppKitWindowToolbar.swift": "the words a back button says, in the language the system speaks",
