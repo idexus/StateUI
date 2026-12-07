@@ -1,6 +1,7 @@
-# revision 3.1
+# revision 4.1
 Button.text: ✅
 Link.text: ✅
+MapMarker.text: ✅
 Menu.text: ✅
 MenuItem.text: ✅
 MenuToggle.text: ✅

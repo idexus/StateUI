@@ -97,7 +97,7 @@ Slider 5
 Spinner 2
 Capsule 2
 ToggleElement 5
-TextElement 3
+TextElement 4
 Ellipse 2
 Grid 2
 Stack 7
@@ -119,7 +119,7 @@ BottomView 8
 appkit MotionLayout 2
 gtk MotionLayout 2
 web MotionLayout 2
-MapMarker 3
+MapMarker 4
 MenuToggle 5
 Sheet 2
 ActionElement 2

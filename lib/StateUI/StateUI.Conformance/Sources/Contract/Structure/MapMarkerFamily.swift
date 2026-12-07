@@ -4,12 +4,15 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `MapMarkerContract` on a host: a marker stands on its map where the tree puts it, with its label, address and kind,
-/// and a click on it, or on its details, is heard.
+/// `MapMarkerContract` on a host: a marker stands on its map where the tree puts it, with its words, address and
+/// meaning, and a click on it, or on its details, is heard.
 @_spi(Host) public enum MapMarkerFamily: ConformanceFamily {
     public static let name = "MapMarker"
 
-    public static var cases: [ConformanceCase] {
+    public static var cases: [ConformanceCase] { written.proving(MapMarkerContract.self) }
+
+    /// Every case written for the contract: its own members, and its words, which the words' family takes up.
+    @MainActor static var written: [ConformanceCase] {
         [
             ConformanceCase("aMapMarkerStandsOnItsMapAsTheTreeSays", proves: [
                 VerdictSubject(MapMarkerContract.self), VerdictSubject(TextElementContract.text, on: MapMarkerContract.self),
