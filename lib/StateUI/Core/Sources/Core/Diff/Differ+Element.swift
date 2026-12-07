@@ -41,28 +41,50 @@ extension Differ {
         }
 
         if let carried = expand(work) { return carried }
+        prepareOwn(work)
+        if let described = describedChildren(work) { return finish(work, children: described) }
+
+        describesPageRoot = standsAPageRootsView(work)
+        let children = reconcileChildren(
+            of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
+        describeHeld(work, children: children)
+        describesPageRoot = false
+        return finish(work, children: children)
+    }
+
+    /// The element's own steps before its children: a page's view described, a split's room prepared, its own
+    /// members compared, its enablement entered - in a frame of their own, gone before the children are walked.
+    @inline(never)
+    private func prepareOwn(_ work: ElementWork) {
         if work.node.type == .page { describePage(work) }
         if work.node.type == .splitView { prepareSplit(work) }
         prepare(work)
         enterEnablement(work)
+    }
 
-        let children: [RenderedNode]
-        if let described = work.described {
-            children = described.children
-            work.patch.children = described.patch.children
-        } else {
-            // An anchor at a page's root is no view of the page: the view it holds is.
-            // Design: docs/design/core/identity-and-diffing.md#a-views-anchor
-            describesPageRoot = work.atPageRoot && work.node.type == .anchor
-            children = reconcileChildren(
-                of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
-            if let sizes = work.splitSizes {
-                sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
-            }
-            describeWorkspace(work, children: children)
-            describesPageRoot = false
+    /// The children a page described already, put on its patch; nil where they are still to walk.
+    @inline(never)
+    private func describedChildren(_ work: ElementWork) -> [RenderedNode]? {
+        guard let described = work.described else { return nil }
+        work.patch.children = described.patch.children
+        return described.children
+    }
+
+    /// Whether the element is an anchor at a page's root, whose view stands for the page: an anchor at a page's root
+    /// is no view of the page, the view it holds is.
+    /// Design: docs/design/core/identity-and-diffing.md#a-views-anchor
+    @inline(never)
+    private func standsAPageRootsView(_ work: ElementWork) -> Bool {
+        work.atPageRoot && work.node.type == .anchor
+    }
+
+    /// What the element says of the children it holds once they are walked: a split's sizes, a workspace's parts.
+    @inline(never)
+    private func describeHeld(_ work: ElementWork, children: [RenderedNode]) {
+        if let sizes = work.splitSizes {
+            sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
         }
-        return finish(work, children: children)
+        describeWorkspace(work, children: children)
     }
 
     /// What the element says of its enablement, put on the walk for everything it holds - in a frame of its own,
