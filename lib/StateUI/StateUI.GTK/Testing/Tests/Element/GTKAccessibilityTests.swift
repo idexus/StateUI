@@ -90,6 +90,22 @@ final class GTKAccessibilityTests: XCTestCase {
         XCTAssertEqual(Self.criticals, 0, "GTK refused nothing")
     }
 
+    /// A split button left out with its contents as it is made is not presented - libadwaita's split, its words and
+    /// its arrow with it - once its window is shown.
+    func testASplitLeftOutAsItIsMadeIsNotPresented() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Save") {}.menu { Button("Save as") {} }.accessibilityPresence(.hiddenWithContents)
+                }
+            }
+            let split = host.views(GTKButtonView.self)[0]
+            XCTAssertEqual(split.opening, .arrow, "a split")
+            XCTAssertNotEqual(gtk_widget_get_mapped(split.widget), 0, "shown")
+            XCTAssertEqual(gtk_accessible_get_accessible_role(split.presentedControl.opaque), GTK_ACCESSIBLE_ROLE_NONE)
+        }
+    }
+
     /// Words the element no longer says are taken back.
     func testWordsNoLongerSaidAreTakenBack() throws {
         try onUIThread {

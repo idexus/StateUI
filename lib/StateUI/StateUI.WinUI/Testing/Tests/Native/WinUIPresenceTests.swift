@@ -36,6 +36,24 @@ final class WinUIPresenceTests: XCTestCase {
         }
     }
 
+    /// A split button left out with its contents as it is made is met by none: neither the split nor its words nor
+    /// its arrow.
+    func testASplitLeftOutAsItIsMadeIsMetByNone() {
+        onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Save") {}.menu { Button("Save as") {} }.accessibilityPresence(.hiddenWithContents)
+                }
+            }
+            for _ in 0..<5 { host.step() }
+            let split = host.views(WinUIButtonView.self)[0]
+            XCTAssertEqual(split.opening, .arrow, "a split")
+            let facts = split.automationFacts
+            XCTAssertFalse(facts.isControl || facts.isContent, "the split met")
+            XCTAssertEqual(facts.children, 0, "what the split holds met")
+        }
+    }
+
     /// A button left out with its contents keeps its words out as they are shown anew: a line break the state
     /// changes makes WinUI's words again.
     func testAButtonLeftOutKeepsItsWordsOutAsTheyAreShownAnew() {
