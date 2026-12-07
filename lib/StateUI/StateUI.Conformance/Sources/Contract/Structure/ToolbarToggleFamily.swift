@@ -5,8 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// `ToolbarToggleContract` on a host: a setting on the visible page's bar stands on as the tree says, choosing it turns
-/// its state over - on the bar or in its overflow alike - it shows its `off:` picture while off, and its words beside
-/// its picture where it says so.
+/// its state over - on the bar or in its overflow alike - and its words beside its picture where it says so.
 @_spi(Host) public enum ToolbarToggleFamily: ConformanceFamily {
     public static let name = "ToolbarToggle"
 
@@ -30,23 +29,6 @@
                 s.expect(try s.held(ToggleElementContract.isOn, on: s.element("ruler")), true, "on as the tree changed it")
             },
 
-            ConformanceCase("anItemShowsItsOnPictureWhileOn", proves: [
-                VerdictSubject(ToggleElementContract.offIcon, on: ToolbarToggleContract.self),
-            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let on = State(wrappedValue: false)
-                s.start {
-                    Self.page(beside: [Button("Change") { on.wrappedValue.toggle() }.id("change")],
-                              key: "\(on.wrappedValue)") {
-                        [ToolbarToggle("Ruler", isOn: on.wrappedValue).icon(on: "test_wide.png", off: "test_dot.png").id("ruler")]
-                    }
-                }
-                try s.settle { try s.held(IconElementContract.icon, on: s.element("ruler")) == "test_dot.png" }
-                s.expect(try s.held(IconElementContract.icon, on: s.element("ruler")), "test_dot.png", "off, its own")
-
-                try s.perform(.activate, on: s.element("change"))
-                try s.settle { try s.held(IconElementContract.icon, on: s.element("ruler")) == "test_wide.png" }
-                s.expect(try s.held(IconElementContract.icon, on: s.element("ruler")), "test_wide.png", "on, its on picture")
-            },
         ]
     }
 

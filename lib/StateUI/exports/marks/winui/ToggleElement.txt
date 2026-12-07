@@ -1,8 +1,10 @@
-# revision 4.2
+# revision 5.2
 MenuToggle.isOn: ✅
+MenuToggle.offIcon: ✅
 MenuToggle.toggled: ✅
 Toggle.isOn: ✅
 Toggle.offIcon: – WinUI's toggle switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar.
 Toggle.toggled: ✅
 ToolbarToggle.isOn: ✓ activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed
+ToolbarToggle.offIcon: ✅
 ToolbarToggle.toggled: ✓ activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed

@@ -1,8 +1,10 @@
-# revision 4.1
+# revision 5.1
 MenuToggle.isOn: ✅
+MenuToggle.offIcon: ✅
 MenuToggle.toggled: ✅
 Toggle.isOn: ✅
 Toggle.offIcon: – A check box and a switch in a page show their words alone: a toggle's picture stands in a menu and on a bar.
 Toggle.toggled: ✅
 ToolbarToggle.isOn: ✅
+ToolbarToggle.offIcon: ✅
 ToolbarToggle.toggled: ✅

@@ -14,6 +14,27 @@
                           with: [Write(TextElementContract.text, "Go")]),
             MemberCases.holds(IconElementContract.icon, on: "Toggle", "test_dot.png", then: "test_wide.png",
                           with: [Write(TextElementContract.text, "Ruler")]),
+            ConformanceCase("MenuToggle.anEntryShowsItsOnePictureInBothStates", proves: [
+                VerdictSubject(IconElementContract.icon, on: "MenuToggle"),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let on = State(wrappedValue: false)
+                s.start {
+                    VStack {
+                        Text("Row").contextMenu {
+                            MenuToggle("Ruler", isOn: on.wrappedValue).icon("test_dot.png").id("ruler")
+                        }.id("row")
+                        Button("Change") { on.wrappedValue.toggle() }.id("change")
+                    }
+                }
+                let ruler = try s.element("ruler")
+                try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_dot.png" }
+                s.expect(try s.held(IconElementContract.icon, on: ruler), "test_dot.png", "off, its picture")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == true }
+                s.expect(try s.held(IconElementContract.icon, on: ruler), "test_dot.png", "on, the same picture")
+            },
+
             ConformanceCase("ToolbarLabel.aLabelShowsItsPicture", proves: [VerdictSubject(IconElementContract.icon, on: ToolbarLabelContract.self)]) { s in
                 s.start { ToolbarLabelFamily.page { [Label("Saved", icon: "test_dot.png").placement().id("saved")] } }
 

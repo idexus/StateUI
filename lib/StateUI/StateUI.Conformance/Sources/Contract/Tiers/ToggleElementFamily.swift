@@ -13,6 +13,47 @@
         Specimens.forms[ToggleContract.name, default: []].flatMap(flips) + [
             MemberCases.holds(ToggleElementContract.offIcon, on: "Toggle", "test_dot.png", then: "test_wide.png",
                               with: [Write(TextElementContract.text, "Ruler")]),
+            ConformanceCase("MenuToggle.anEntryShowsItsOffPictureWhileOff", proves: [
+                VerdictSubject(ToggleElementContract.offIcon, on: MenuToggleContract.self),
+            ], needs: [
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+                VerdictSubject(IconElementContract.icon, on: "MenuToggle"),
+            ]) { s in
+                let on = State(wrappedValue: false)
+                s.start {
+                    VStack {
+                        Text("Row").contextMenu {
+                            MenuToggle("Ruler", isOn: on.wrappedValue).icon(on: "test_wide.png", off: "test_dot.png")
+                                .id("ruler")
+                        }.id("row")
+                        Button("Change") { on.wrappedValue.toggle() }.id("change")
+                    }
+                }
+                let ruler = try s.element("ruler")
+                try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_dot.png" }
+                s.expect(try s.held(IconElementContract.icon, on: ruler), "test_dot.png", "off, its off picture")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_wide.png" }
+                s.expect(try s.held(IconElementContract.icon, on: ruler), "test_wide.png", "on, its icon")
+            },
+            ConformanceCase("ToolbarToggle.anItemShowsItsOffPictureWhileOff", proves: [
+                VerdictSubject(ToggleElementContract.offIcon, on: ToolbarToggleContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let on = State(wrappedValue: false)
+                s.start {
+                    ToolbarToggleFamily.page(beside: [Button("Change") { on.wrappedValue.toggle() }.id("change")],
+                              key: "\(on.wrappedValue)") {
+                        [ToolbarToggle("Ruler", isOn: on.wrappedValue).icon(on: "test_wide.png", off: "test_dot.png").id("ruler")]
+                    }
+                }
+                try s.settle { try s.held(IconElementContract.icon, on: s.element("ruler")) == "test_dot.png" }
+                s.expect(try s.held(IconElementContract.icon, on: s.element("ruler")), "test_dot.png", "off, its own")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.held(IconElementContract.icon, on: s.element("ruler")) == "test_wide.png" }
+                s.expect(try s.held(IconElementContract.icon, on: s.element("ruler")), "test_wide.png", "on, its on picture")
+            },
             ConformanceCase("MenuToggle.anEntryChosenTurnsItsStateOver", proves: [
                 VerdictSubject(ToggleElementContract.toggled, on: MenuToggleContract.self),
                 VerdictSubject(ToggleElementContract.isOn, on: MenuToggleContract.self),
