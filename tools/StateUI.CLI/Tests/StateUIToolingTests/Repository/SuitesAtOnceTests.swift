@@ -69,6 +69,12 @@ final class SuitesAtOnceTests: XCTestCase {
                 return [Phase(name: "first", passed: true)]
             }),
             ("second", { said in
+                // It ends once the first has said its first line: the order told is then the plan's alone, whichever
+                // the machine started first.
+                let deadline = ContinuousClock.now + .seconds(10)
+                while !told.withLock({ $0.contains("first 1") }), ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(2))
+                }
                 said.output(ProcessOutput(stream: .standardOutput, text: "second 1"))
                 return [Phase(name: "second", passed: true)]
             }),
