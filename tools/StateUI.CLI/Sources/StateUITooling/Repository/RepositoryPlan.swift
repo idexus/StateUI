@@ -31,11 +31,15 @@ public struct RepositoryPlan: Sendable {
     private let checkout: URL
     private let suites: HostSuite
     private let tools: ToolResolver
+    private let permit: BuildPermit
 
     /// The plans of the checkout at `checkout`.
-    public init(checkout: URL, environment: [String: String] = ProcessInfo.processInfo.environment) {
+    public init(
+        checkout: URL, environment: [String: String] = ProcessInfo.processInfo.environment, permit: BuildPermit = BuildPermit()
+    ) {
         self.checkout = checkout
-        suites = HostSuite(checkout: checkout, environment: environment)
+        self.permit = permit
+        suites = HostSuite(checkout: checkout, environment: environment, permit: permit)
         tools = ToolResolver(environment: environment)
     }
 
@@ -79,7 +83,8 @@ public struct RepositoryPlan: Sendable {
                 let environment = ProcessEnvironment.inherited.removing(
                     "STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_UPDATE_SAMPLES", "STATEUI_STALE_ONLY")
                 let passed = try await TestRun.swift(
-                    tools.swift, ["test", "--package-path", checkout.appendingPathComponent(package).path], environment, reporter)
+                    tools.swift, ["test", "--package-path", checkout.appendingPathComponent(package).path], environment, reporter,
+                    scratch: .leased(permit))
                 phases.append(SuiteResult.Phase(name: id, passed: passed))
                 continue
             }
@@ -87,7 +92,7 @@ public struct RepositoryPlan: Sendable {
                 for (name, package) in Self.portable where package.hasPrefix("apps/") {
                     let application = TestSuiteDescription(
                         id: package, detail: "", kind: .package, packageUri: FileURI.string(checkout.appendingPathComponent(package)), host: .appkit)
-                    let ran = try await TestRunner(tools: tools).run(application, device: nil, checkout: checkout, reporter: reporter)
+                    let ran = try await TestRunner(tools: tools, permit: permit).run(application, device: nil, checkout: checkout, reporter: reporter)
                     phases.append(SuiteResult.Phase(name: "\(id) \(name)", passed: ran.passed))
                 }
                 continue

@@ -12,6 +12,7 @@ import StateUIToolingProtocol
 struct ToolDistribution: Sendable {
     let checkout: URL
     let tools: ToolResolver
+    var permit = BuildPermit()
 
     /// The archive's name, with no extension: `stateui-0.8.5-macos-arm64`.
     static func name(of machine: Machine = .current) -> String {
@@ -47,7 +48,7 @@ struct ToolDistribution: Sendable {
         placing.append("--static-swift-stdlib")
         #endif
         reporter.progress("building stateui \(Release.version) for release")
-        guard try await run(tools.swift, ["build"] + placing, reporter: reporter) else {
+        guard try await TestRun.swift(tools.swift, ["build"] + placing, .inherited, reporter, scratch: .leased(permit)) else {
             return SuiteResult(suite: "distribution", phases: [SuiteResult.Phase(name: "build", passed: false)])
         }
         let bin = try await ProductFolder.of(tools.swift, placing: placing)

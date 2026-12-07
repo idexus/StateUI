@@ -11,7 +11,7 @@ import XCTest
 /// facade.
 final class HostSuiteTests: XCTestCase {
     /// The suite's tests, then each API record, are phases of their own; one differing fails the suite alone; what
-    /// would record anything never reaches it; and the machine's permit is let go.
+    /// would record anything never reaches it; and what the suite held is let go.
     func testEachPhaseStandsApartAndNothingIsRecorded() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
@@ -39,11 +39,38 @@ final class HostSuiteTests: XCTestCase {
         let lines = try String(contentsOf: asked, encoding: .utf8).split(separator: "\n")
         XCTAssertTrue(lines.allSatisfy { $0.contains("update=none") }, lines.joined(separator: "\n"))
         XCTAssertTrue(lines.first?.hasPrefix("test --package-path \(root.path)/lib/StateUI/StateUI.AppKit") == true)
-        XCTAssertNil(permit.holder)
+        XCTAssertEqual(permit.holders, [], "everything let go")
     }
 
-    /// The UIKit suite runs on a simulator: a device named is refused before anything is built, and the machine's
-    /// permit is let go.
+    /// A host's suite holds the scratch folder it builds in, and no other: while AppKit's runs, its package's folder
+    /// is held in its name and another host's is free, so the two run side by side.
+    func testASuiteHoldsItsOwnScratchFolderAlone() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let (swift, running) = (root.appendingPathComponent("swift"), root.appendingPathComponent("running"))
+        let script = """
+            #!/bin/sh
+            case "$*" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) : > '\(running.path)'; sleep 1; echo 'Executed 1 test, with 0 failures' ;; esac
+            exit 0
+            """
+        try script.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let permit = BuildPermit(folder: root.appendingPathComponent("state"))
+        let appKit = BuildResource.folder(root.appendingPathComponent("lib/StateUI/StateUI.AppKit/.build"))
+        let web = BuildResource.folder(root.appendingPathComponent("lib/StateUI/StateUI.Web/Testing/.build/web"))
+
+        let suite = Task { try await HostSuite(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: permit).run(.appkit) }
+        while !FileManager.default.fileExists(atPath: running.path) { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(permit.holder(of: appKit)?.hasPrefix("the AppKit host's suite") == true, "\(permit.holders)")
+        XCTAssertNil(try permit.take(appKit, for: "another AppKit suite"), "the same folder waits")
+        let other = try XCTUnwrap(try permit.take(web, for: "the Web host's suite"), "another host's folder is free")
+        other.release()
+        _ = try await suite.value
+        XCTAssertEqual(permit.holders, [], "everything let go")
+    }
+
+    /// The UIKit suite runs on a simulator: a device named is refused before anything is built, and nothing is held.
     func testTheUIKitSuiteRefusesADevice() async throws {
         #if os(macOS)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
@@ -57,7 +84,7 @@ final class HostSuiteTests: XCTestCase {
             XCTAssertEqual(error.code, .invalidConfiguration)
             XCTAssertTrue(error.message.contains("runs on a simulator"), error.message)
         }
-        XCTAssertNil(permit.holder)
+        XCTAssertEqual(permit.holders, [], "everything let go")
         #endif
     }
 

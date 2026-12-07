@@ -12,6 +12,7 @@ import StateUIToolingProtocol
 struct WinUISuite {
     let checkout: URL
     let tools: ToolResolver
+    let permit: BuildPermit
     /// Whether the API phase writes its records rather than holds them.
     var recordingAPI = false
     let packages: WinUIPackages
@@ -26,16 +27,19 @@ struct WinUISuite {
     }
 
     func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
-        try await WinUIProjection(library: checkout, packages: packages).ready(reporter: reporter)
+        try await WinUIProjection(library: checkout, packages: packages, permit: permit).ready(reporter: reporter)
         var phases: [SuiteResult.Phase] = []
         if filter == nil {
             reporter.progress("testing the foundation on Windows")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], environment, reporter)))
+                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], environment, reporter, scratch: .leased(permit))))
         }
         let testing = checkout.appendingPathComponent("lib/StateUI/StateUI.WinUI/Testing").path
+        let lease = try await permit.hold(
+            .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the WinUI host's suite", reporter: reporter)
+        defer { lease.release() }
         reporter.progress("building the WinUI host's tests")
-        guard try await swift(["build", "--package-path", testing, "--build-tests"], environment, reporter) else {
+        guard try await swift(["build", "--package-path", testing, "--build-tests"], environment, reporter, scratch: .held(lease)) else {
             return phases + [SuiteResult.Phase(name: "tests", passed: false)]
         }
         let products = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: environment)
@@ -51,7 +55,7 @@ struct WinUISuite {
             reporter: reporter)
         reporter.progress("testing the WinUI host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing, "--skip-build"] + Self.narrowing(filter), environment, reporter)))
+            ["test", "--package-path", testing, "--skip-build"] + Self.narrowing(filter), environment, reporter, scratch: .held(lease))))
 
         reporter.progress("checking the API records")
         let maps = ["StateUI/StateUI.WinUI/Sources/CStateUIWinUI/include", "Backends/WebView.WinUI/Relay/include", "StateUI/StateUI.Host/CStateUIHost"]
@@ -62,12 +66,15 @@ struct WinUISuite {
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter)))
+                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter,
+                scratch: .leased(permit))))
         }
         return phases
     }
 
-    private func swift(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter)
+    private func swift(
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch)
     }
 }

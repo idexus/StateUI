@@ -22,7 +22,7 @@ public struct BuildReporter: Sendable {
 /// Design: docs/design/tooling/builds.md#an-application-build
 public struct ApplicationBuilder: Sendable {
     private let environment: [String: String]
-    private let permit: BuildPermit
+    let permit: BuildPermit
     private let tools: ToolResolver
     private let destinations: @Sendable (HostFamily) async -> [Destination]
 
@@ -144,9 +144,7 @@ public struct ApplicationBuilder: Sendable {
             compiler: (await ToolOutput.text(compiler, ["--version"]))?.split(separator: "\n").first.map(String.init) ?? "",
             sdk: target.sdkIdentity, library: try FileURI.url(libraryUri))
 
-        let lease = try await permit.acquire(for: "\(application.name) for \(host.rawValue), stateui \(ProcessInfo.processInfo.processIdentifier)") {
-            reporter.progress("waiting for \($0)")
-        }
+        let lease = try await permit.hold(.folder(context.scratch), for: "\(application.name) for \(host.rawValue)", reporter: reporter)
         defer { lease.release() }
 
         let root = try project.workspaceUri.map(FileURI.url) ?? folderOfApplication
@@ -179,7 +177,8 @@ public struct ApplicationBuilder: Sendable {
         if context.host == .winui {
             // A running head holds its executable, which publishing writes again: it stops first.
             RunningPrograms.stop(runningFrom: ArtifactStore(application: context.application).folder(of: context.artifact))
-            try await WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment)).ready(reporter: reporter)
+            try await WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment), permit: permit)
+                .ready(reporter: reporter)
         }
         reporter.progress("building \(context.product)")
         let said = Gathered()

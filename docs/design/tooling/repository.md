@@ -16,8 +16,9 @@ API that differs read as what they are, and the command fails if any phase
 did. Nothing is written: `STATEUI_UPDATE_EXPORTS`, `STATEUI_UPDATE_DOCS`,
 `STATEUI_STALE_ONLY` and `STATEUI_FILTER` are taken out of what the suite
 inherits - recording marks and exports is a request of its own, never a
-variable left in a shell. The suite builds a test
-application, so it waits for the machine's one application build. AppKit's,
+variable left in a shell. The suite holds the scratch folder it builds in and
+the device it runs on ([Builds](builds.md#builds-side-by-side)), so two hosts'
+suites run side by side and two runs of one host's wait. AppKit's,
 UIKit's, Android's, GTK's and the Web's suites run this way (`appkit.yml`,
 `uikit.yml`, `android.yml`, `gtk.yml`, `web.yml`); WinUI's moves with its
 row.

@@ -16,6 +16,7 @@ struct UIKitSuite {
 
     let checkout: URL
     let tools: ToolResolver
+    let permit: BuildPermit
     /// Whether the API phase writes its records rather than holds them.
     var recordingAPI = false
     let destinations: @Sendable () async -> [Destination]
@@ -48,6 +49,8 @@ struct UIKitSuite {
             + [("-F", frameworks), ("-L", libraries), ("-rpath", frameworks), ("-rpath", libraries)].flatMap { ["-Xlinker", $0.0, "-Xlinker", $0.1] }
         let common = ["--package-path", package.path, "--scratch-path", context.scratch.path, "--configuration", "debug",
                       "--triple", triple, "--sdk", sdk.path] + found
+        let lease = try await permit.hold(.folder(context.scratch), for: "the UIKit host's suite", reporter: reporter)
+        defer { lease.release() }
         reporter.progress("building the UIKit host's tests")
         let built = try await ProcessRunner().run(
             ProcessRequest(tools.swift, arguments: ["build", "--product", product] + common, environment: environment), output: reporter.output)
@@ -66,6 +69,9 @@ struct UIKitSuite {
         // The suite stands as a screen reader does: UIKit's accessibility answers for its controls as for a VoiceOver
         // user. Written after the build, so a simulator just booted for the first time has settled.
         // Design: docs/design/tooling/repository.md#the-uikit-hosts-suite
+        let onSimulator = try await permit.hold(
+            .device(simulator.udid), for: "the UIKit host's suite on \(simulator.name)", reporter: reporter)
+        defer { onSimulator.release() }
         reporter.progress("turning \(simulator.name)'s accessibility on")
         for key in ["ApplicationAccessibilityEnabled", "AccessibilityEnabled"] {
             try await ToolStep.run(
@@ -75,7 +81,7 @@ struct UIKitSuite {
 
         let summary = Summary()
         let launch = SimulatorLaunch(
-            simulator: simulator, bundle: bundle, identifier: Self.identity.identifier,
+            simulator: simulator, bundle: bundle, identifier: Self.identity.identifier, holding: .held,
             logs: work.appendingPathComponent("logs"),
             environment: HandedEnvironment(of: Self.launched(filter: filter, environment: environment)))
         let suite = BuildResult(
@@ -86,6 +92,7 @@ struct UIKitSuite {
             summary.read(line.text)
             reporter.output(line)
         }))
+        onSimulator.release()
         // A filter that matched nothing proves nothing.
         var phases = [SuiteResult.Phase(name: "tests", passed: summary.passed && !(filter != nil && summary.ranNone))]
 
@@ -94,12 +101,10 @@ struct UIKitSuite {
             let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: binaries.path).setting("STATEUI_API_TRIPLE", to: triple)
                 .setting("STATEUI_API_SDK", to: sdk.path).setting("STATEUI_API_ARGUMENTS", to: "")
-            let result = try await ProcessRunner().run(
-                ProcessRequest(tools.swift, arguments: [
-                    "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
-                ], environment: held), output: reporter.output)
-            try Task.checkCancellation()
-            phases.append(SuiteResult.Phase(name: "api \(module)", passed: result.succeeded))
+            let passed = try await TestRun.swift(
+                tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+                held, reporter, scratch: .leased(permit))
+            phases.append(SuiteResult.Phase(name: "api \(module)", passed: passed))
         }
         return phases
     }

@@ -11,6 +11,7 @@ import StateUIToolingProtocol
 struct GTKSuite {
     let checkout: URL
     let tools: ToolResolver
+    let permit: BuildPermit
     /// Whether the API phase writes its records rather than holds them.
     var recordingAPI = false
 
@@ -21,12 +22,15 @@ struct GTKSuite {
         if filter == nil {
             reporter.progress("testing the foundation on Linux")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], desktop, reporter)))
+                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], desktop, reporter, scratch: .leased(permit))))
         }
         let testing = checkout.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing").path
+        let lease = try await permit.hold(
+            .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the GTK host's suite", reporter: reporter)
+        defer { lease.release() }
         reporter.progress("testing the GTK host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing] + (filter.map { ["--filter", $0] } ?? []), desktop, reporter)))
+            ["test", "--package-path", testing] + (filter.map { ["--filter", $0] } ?? []), desktop, reporter, scratch: .held(lease))))
 
         reporter.progress("checking the API records")
         let modules = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: environment).path
@@ -41,12 +45,15 @@ struct GTKSuite {
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter)))
+                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter,
+                scratch: .leased(permit))))
         }
         return phases
     }
 
-    private func swift(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter)
+    private func swift(
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch)
     }
 }

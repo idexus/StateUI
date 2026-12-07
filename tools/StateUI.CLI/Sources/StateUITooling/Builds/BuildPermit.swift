@@ -11,12 +11,32 @@ import Darwin
 import Glibc
 #endif
 
-/// The machine's one application build at a time: a lock the system holds on a file in the user's state folder,
-/// which every `stateui` of every checkout takes before it builds an application - and the system lets go of when
-/// the process holding it ends, however it ends.
-/// Design: docs/design/tooling/builds.md#one-application-build-at-a-time
+/// What two builds on one machine cannot use at once.
+/// Design: docs/design/tooling/builds.md#builds-side-by-side
+public enum BuildResource: Sendable, Hashable {
+    /// A folder builds write: a SwiftPM scratch folder - what a build makes there, and what is run or packaged from
+    /// it afterwards - or one several builds share, as WinUI's projection.
+    case folder(URL)
+
+    /// A device, a simulator or an emulator, by its identifier: what is installed and run on it.
+    case device(String)
+
+    /// The name of its lock in the state folder: a folder's by where it stands, one for every path naming it,
+    /// before it is made and after.
+    var key: String {
+        switch self {
+        case .folder(let folder): "folder-\(BuildContext.digest(RealPath.ofPlace(folder).path))"
+        case .device(let identifier): "device-\(BuildContext.digest(identifier))"
+        }
+    }
+}
+
+/// Builds side by side, each in a scratch folder of its own: a lock the system holds on a file of the resource in
+/// the user's state folder, which every `stateui` of every checkout takes before it builds there or works on that
+/// device - and the system lets go of when the process holding it ends, however it ends.
+/// Design: docs/design/tooling/builds.md#builds-side-by-side
 public struct BuildPermit: Sendable {
-    /// The folder of the lock and of what says who holds it.
+    /// The folder of the locks and of what says who holds each.
     public let folder: URL
 
     /// The permit of `folder`: the user's own state folder unless given.
@@ -44,23 +64,26 @@ public struct BuildPermit: Sendable {
         return base.appendingPathComponent("stateui")
     }
 
-    /// The permit, taken at once - `nil` while another holds it.
-    public func take(for owner: String) throws -> Lease? {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        guard let lock = try Lock(file: folder.appendingPathComponent("build.lock")) else { return nil }
+    /// `resource`, taken at once - `nil` while another holds it.
+    public func take(_ resource: BuildResource, for owner: String) throws -> Lease? {
+        let locks = folder.appendingPathComponent("builds")
+        try FileManager.default.createDirectory(at: locks, withIntermediateDirectories: true)
+        guard let lock = try Lock(file: locks.appendingPathComponent("\(resource.key).lock")) else { return nil }
+        let ownerFile = ownerFile(of: resource)
         try? Data(owner.utf8).write(to: ownerFile)
-        return Lease(lock: lock, ownerFile: ownerFile)
+        return Lease(resource, lock: lock, ownerFile: ownerFile)
     }
 
-    /// The permit, waited for - `waiting` told who holds it, as the holder said, whenever that changes - until it is
+    /// `resource`, waited for - `waiting` told who holds it, as the holder said, whenever that changes - until it is
     /// free or the wait is cancelled, which throws `CancellationError`.
     public func acquire(
-        for owner: String, poll: Duration = .milliseconds(250), waiting: @Sendable (String) -> Void = { _ in }
+        _ resource: BuildResource, for owner: String, poll: Duration = .milliseconds(250),
+        waiting: @Sendable (String) -> Void = { _ in }
     ) async throws -> Lease {
         var told: String?
         while true {
-            if let lease = try take(for: owner) { return lease }
-            if let holder, holder != told {
+            if let lease = try take(resource, for: owner) { return lease }
+            if let holder = holder(of: resource), holder != told {
                 waiting(holder)
                 told = holder
             }
@@ -68,24 +91,46 @@ public struct BuildPermit: Sendable {
         }
     }
 
-    /// Who holds the permit, as its holder said; `nil` where nobody said.
-    public var holder: String? {
-        (try? Data(contentsOf: ownerFile)).flatMap { String(data: $0, encoding: .utf8) }
+    /// Who holds `resource`, as its holder said; `nil` where nobody said.
+    public func holder(of resource: BuildResource) -> String? {
+        (try? Data(contentsOf: ownerFile(of: resource))).flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    private var ownerFile: URL { folder.appendingPathComponent("build.owner") }
+    /// What the holders' own words say is held now, in order: none where nothing is built and no device worked on.
+    /// A holder that ended without letting go leaves its words until the next one writes its own - the lock itself
+    /// the system let go of - so this is for a test's reading, never for deciding who may build.
+    var holders: [String] {
+        let locks = folder.appendingPathComponent("builds")
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: locks.path)) ?? []
+        return files.filter { $0.hasSuffix(".owner") }.sorted()
+            .compactMap { try? String(contentsOf: locks.appendingPathComponent($0), encoding: .utf8) }
+    }
 
-    /// The permit held, until `release()` or the lease's end.
+    private func ownerFile(of resource: BuildResource) -> URL {
+        folder.appendingPathComponent("builds").appendingPathComponent("\(resource.key).owner")
+    }
+
+    /// `resource` held for `work` - what the holder says it is doing - the reporter told whom it waits for.
+    func hold(_ resource: BuildResource, for work: String, reporter: BuildReporter) async throws -> Lease {
+        try await acquire(resource, for: "\(work), stateui \(ProcessInfo.processInfo.processIdentifier)") {
+            reporter.progress("waiting for \($0)")
+        }
+    }
+
+    /// A resource held, until `release()` or the lease's end.
     public final class Lease: Sendable {
+        /// What is held.
+        public let resource: BuildResource
         private let lock: Mutex<Lock?>
         private let ownerFile: URL
 
-        fileprivate init(lock: Lock, ownerFile: URL) {
+        fileprivate init(_ resource: BuildResource, lock: Lock, ownerFile: URL) {
+            self.resource = resource
             self.lock = Mutex(lock)
             self.ownerFile = ownerFile
         }
 
-        /// Lets go of the permit; again, nothing.
+        /// Lets go of the resource; again, nothing.
         public func release() {
             guard let held = lock.withLock({ held in defer { held = nil }; return held }) else { return }
             try? FileManager.default.removeItem(at: ownerFile)
@@ -93,6 +138,25 @@ public struct BuildPermit: Sendable {
         }
 
         deinit { release() }
+    }
+}
+
+/// How the device a launch installs and starts on is held: every launch says, so none works on a device another
+/// run's tests stand on.
+/// Design: docs/design/tooling/builds.md#builds-side-by-side
+enum DeviceUse: Sendable {
+    /// Leased from the permit, from the install until the application has started.
+    case leased(BuildPermit)
+
+    /// Held already by the operation the launch is a step of: a suite's whole run on the device.
+    case held
+
+    /// The lease of `device` the launch takes itself for `work`; nil where its operation holds the device.
+    func lease(_ device: String, for work: String, reporter: BuildReporter) async throws -> BuildPermit.Lease? {
+        switch self {
+        case .leased(let permit): try await permit.hold(.device(device), for: work, reporter: reporter)
+        case .held: nil
+        }
     }
 }
 

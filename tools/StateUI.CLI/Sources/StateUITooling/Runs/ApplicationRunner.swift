@@ -60,12 +60,12 @@ public struct ApplicationRunner: Sendable {
         case .simulator:
             let logs = root.appendingPathComponent(".stateui/operations").appendingPathComponent(operation)
             return try await SimulatorLaunch(
-                simulator: destination, bundle: bundle, identifier: identifier, logs: logs,
+                simulator: destination, bundle: bundle, identifier: identifier, holding: .leased(builder.permit), logs: logs,
                 environment: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment))
                 .run(built, held: request.debugger, reporter: reporter)
         case .device:
             return try await DeviceLaunch(
-                device: destination, bundle: bundle, identifier: identifier,
+                device: destination, holding: .leased(builder.permit), bundle: bundle, identifier: identifier,
                 environment: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment))
                 .run(built, held: request.debugger, reporter: reporter)
         case .machine, .emulator, .browser, .guest, .remote:
@@ -118,7 +118,7 @@ public struct ApplicationRunner: Sendable {
         let (package, activity) = try await AndroidHead.badging(of: apk, tools: tools)
         let ndk = request.debugger ? tools.ndk(for: await tools.swift()?.sdk) : nil
         return try await AndroidLaunch(
-            device: built.destination ?? destination, apk: apk, package: package, activity: activity, ndk: ndk, tools: tools,
+            device: built.destination ?? destination, holding: .leased(builder.permit), apk: apk, package: package, activity: activity, ndk: ndk, tools: tools,
             environment: HandedEnvironment(for: request, own: environment)).run(built, debugger: request.debugger, reporter: reporter)
     }
 }

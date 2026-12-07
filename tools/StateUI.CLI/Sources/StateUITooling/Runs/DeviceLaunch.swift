@@ -10,6 +10,8 @@ import StateUIToolingProtocol
 /// Design: docs/design/tooling/runs.md#on-a-device
 struct DeviceLaunch {
     var device: Destination
+    /// How the device is held while the application is installed and started.
+    var holding: DeviceUse
     var bundle: URL
     var identifier: String
     /// What the run hands the application of the tool's environment.
@@ -25,6 +27,8 @@ struct DeviceLaunch {
     }
 
     func run(_ built: BuildResult, held: Bool, reporter: RunReporter) async throws -> RunResult {
+        let onDevice = try await holding.lease(device.id, for: "\(identifier) starting on \(device.name)", reporter: reporter.build)
+        defer { onDevice?.release() }
         reporter.build.progress("installing on \(device.name)")
         try await ToolStep.run(.name("xcrun"), ["devicectl", "device", "install", "app", "--device", device.id, bundle.path], limit: .seconds(600))
         reporter.build.progress("starting \(identifier)")
@@ -60,6 +64,7 @@ struct DeviceLaunch {
                 reporter.started(LaunchedApplication(
                     build: built, process: process, held: held,
                     debugger: held ? process.map { DebugDescriptors.device(device.id, process: $0, bundle: bundle) } : nil))
+                onDevice?.release()
                 _ = try await console.value
                 try Task.checkCancellation()
             } onCancel: {

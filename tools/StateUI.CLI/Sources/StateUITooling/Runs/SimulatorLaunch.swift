@@ -14,6 +14,8 @@ struct SimulatorLaunch {
     var simulator: Destination
     var bundle: URL
     var identifier: String
+    /// How the simulator is held while the application is installed and started.
+    var holding: DeviceUse
     /// The folder the application's two streams are written in.
     var logs: URL
     /// What the run hands the application of the tool's environment.
@@ -36,6 +38,9 @@ struct SimulatorLaunch {
         reporter.build.progress("booting \(simulator.name)")
         try await ToolStep.run(.name("xcrun"), ["simctl", "bootstatus", simulator.udid, "-b"], limit: .seconds(300))
         _ = try? await ToolStep.run(.name("open"), ["-a", "Simulator", "--args", "-CurrentDeviceUDID", simulator.udid])
+        let onSimulator = try await holding.lease(
+            simulator.udid, for: "\(identifier) starting on \(simulator.name)", reporter: reporter.build)
+        defer { onSimulator?.release() }
         reporter.build.progress("installing on \(simulator.name)")
         try await ToolStep.run(.name("xcrun"), ["simctl", "install", simulator.udid, bundle.path], limit: .seconds(300))
 
@@ -48,6 +53,7 @@ struct SimulatorLaunch {
         let launched = LaunchedApplication(
             build: built, process: process, held: held, debugger: held ? DebugDescriptors.simulator(process: process) : nil)
         reporter.started(launched)
+        onSimulator?.release()
 
         var tails = [FileTail(out, as: .standardOutput), FileTail(err, as: .standardError)]
         while Self.alive(process) {

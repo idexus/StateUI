@@ -11,6 +11,7 @@ import StateUIToolingProtocol
 struct WebSuite {
     let checkout: URL
     let tools: ToolResolver
+    let permit: BuildPermit
     /// Whether the API phase writes its records rather than holds them.
     var recordingAPI = false
 
@@ -68,6 +69,8 @@ struct WebSuite {
         let target = try await BuildTarget.web(compiler: tools.swift, configuration: .debug)
         guard let sdk = target.webSDK else { throw ToolingError(.internalError, "The Web target named no Swift SDK.") }
         let scratch = testing.appendingPathComponent(".build/web")
+        let lease = try await permit.hold(.folder(scratch), for: "the Web host's suite", reporter: reporter)
+        defer { lease.release() }
         // The tests' archive only gains members: one of a source since renamed or gone would link twice. Made anew.
         try? FileManager.default.removeItem(at: scratch.appendingPathComponent("out/Products/Debug-webassembly-wasm32/libStateUIWebTests.a"))
         let common = ["--package-path", testing.path, "--scratch-path", scratch.path, "--swift-sdk", sdk]
@@ -180,10 +183,8 @@ struct WebSuite {
             .setting("STATEUI_API_MODULES", to: products).setting("STATEUI_API_TRIPLE", to: "wasm32-unknown-wasip1")
             .setting("STATEUI_API_SDK", to: value("sdkRootPath"))
             .setting("STATEUI_API_ARGUMENTS", to: ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(map)"].joined(separator: "\n"))
-        let result = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
-            "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
-        ], environment: held), output: reporter.output)
-        try Task.checkCancellation()
-        return result.succeeded
+        return try await TestRun.swift(
+            tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+            held, reporter, scratch: .leased(permit))
     }
 }

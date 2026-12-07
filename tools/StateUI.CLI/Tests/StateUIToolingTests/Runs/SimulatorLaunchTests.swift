@@ -14,7 +14,7 @@ final class SimulatorLaunchTests: XCTestCase {
         let logs = FileManager.default.temporaryDirectory.appendingPathComponent("launch-\(UUID().uuidString)")
         let launch = SimulatorLaunch(
             simulator: Destination(id: "none", udid: "no-such-device", name: "None", kind: .simulator, version: "27.0"),
-            bundle: logs.appendingPathComponent("None.app"), identifier: "com.example.none", logs: logs,
+            bundle: logs.appendingPathComponent("None.app"), identifier: "com.example.none", holding: .held, logs: logs,
             environment: HandedEnvironment(of: [:]))
         do {
             _ = try await launch.launch(
@@ -77,7 +77,7 @@ final class SimulatorLaunchTests: XCTestCase {
         let logs = FileManager.default.temporaryDirectory.appendingPathComponent("launch-\(UUID().uuidString)")
         var launch = SimulatorLaunch(
             simulator: Destination(id: "none", udid: "the-udid", name: "None", kind: .simulator, version: "27.0"),
-            bundle: logs.appendingPathComponent("None.app"), identifier: "com.example.none", logs: logs,
+            bundle: logs.appendingPathComponent("None.app"), identifier: "com.example.none", holding: .held, logs: logs,
             environment: HandedEnvironment(of: [:]))
         launch.simctl = { arguments, _, _ in try simctl.asked(arguments) }
         return (launch, logs.appendingPathComponent("stdout.log"), logs.appendingPathComponent("stderr.log"))

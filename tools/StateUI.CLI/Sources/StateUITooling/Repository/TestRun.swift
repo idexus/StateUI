@@ -7,10 +7,45 @@ import StateUIToolingProtocol
 /// A suite's step run with SwiftPM: whether it passed - and whether it ran any test at all, filtered or not, since
 /// a run of none proves nothing and records nothing.
 enum TestRun {
-    /// Runs `swift` with `arguments`, its output said through `reporter`.
+    /// How the scratch folder a run builds in is held: every run says, so none builds in a folder nobody holds.
+    /// Design: docs/design/tooling/builds.md#builds-side-by-side
+    enum Scratch {
+        /// Leased from the permit for this run alone.
+        case leased(BuildPermit)
+
+        /// Held already by the operation the run is a step of, whose lease this is.
+        case held(BuildPermit.Lease)
+    }
+
+    /// The scratch folder `arguments` build in: the one they name, else the package's own `.build`.
+    static func scratch(of arguments: [String]) -> URL {
+        func value(after option: String) -> String? {
+            arguments.firstIndex(of: option).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
+        }
+        if let named = value(after: "--scratch-path") { return URL(fileURLWithPath: named) }
+        let package = value(after: "--package-path") ?? FileManager.default.currentDirectoryPath
+        return URL(fileURLWithPath: package).appendingPathComponent(".build")
+    }
+
+    /// Runs `swift` with `arguments`, its output said through `reporter`, the scratch folder it builds in held as
+    /// `scratch` says: leased for the run - waited for where another holds it - or the operation's own lease, which
+    /// must be of that folder.
     static func swift(
-        _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter
+        _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter,
+        scratch: Scratch
     ) async throws -> Bool {
+        let folder = BuildResource.folder(Self.scratch(of: arguments))
+        let leased: BuildPermit.Lease?
+        switch scratch {
+        case .leased(let permit):
+            leased = try await permit.hold(folder, for: "swift \(arguments.first ?? "")", reporter: reporter)
+        case .held(let lease):
+            guard lease.resource.key == folder.key else {
+                throw ToolingError(.internalError, "A run building in \(Self.scratch(of: arguments).path) was handed the lease of another folder.")
+            }
+            leased = nil
+        }
+        defer { leased?.release() }
         let said = Gathered()
         let result = try await ProcessRunner().run(
             ProcessRequest(swift, arguments: arguments, environment: environment),

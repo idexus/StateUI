@@ -98,7 +98,7 @@ final class ApplicationBuilderTests: XCTestCase {
         }
         XCTAssertEqual(try journal.record(of: "op-2").state, .failed)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: program.path)[.modificationDate] as? Date, written)
-        XCTAssertNil(bench.permit.holder)
+        XCTAssertEqual(bench.permit.holders, [], "its scratch folder let go")
     }
 
     /// A Web head built for debugging keeps its DWARF, which the browser's debugger reads; a release module is linked

@@ -23,6 +23,18 @@ enum RealPath {
         #endif
     }
 
+    /// Where `url` stands or will stand: the real path of the nearest folder above it that exists, the rest of its
+    /// path after it - one answer before the file is made and after, which `of(_:)` alone does not give.
+    static func ofPlace(_ url: URL) -> URL {
+        var existing = lexical(url)
+        var rest: [String] = []
+        while !FileManager.default.fileExists(atPath: existing.path), existing.pathComponents.count > 1 {
+            rest.insert(existing.lastPathComponent, at: 0)
+            existing.deleteLastPathComponent()
+        }
+        return rest.reduce(of(existing)) { $0.appendingPathComponent($1) }
+    }
+
     /// `url` with each `.` left out and each `..` taking the folder before it, and nothing else rewritten.
     static func lexical(_ url: URL) -> URL {
         #if os(Windows)

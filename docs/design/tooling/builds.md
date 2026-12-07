@@ -20,19 +20,49 @@ dependency twice. Source contents and the checkout's revision are not in it
 either - a commit to the library keeps the incremental build. A result names
 the paths its build wrote; no client spells them.
 
-## One application build at a time
+## Builds side by side
 
-Two application builds at once rewrite the same Swift object folders and can
-run stale output, so a machine builds one application at a time
-(`BuildPermit`): a lock the system holds on `build.lock` in the user's state
-folder - `~/Library/Application Support/stateui` on macOS,
+Builds run at once, each in a folder of its own, and wait only for what two of
+them would share (`BuildPermit`, `BuildResource`). A build holds the SwiftPM
+scratch folder it writes - an application's `<application>/.build/<host>/<key>`,
+a host suite's own, the package's `.build` of a plain `swift test` - from
+before it compiles until nothing reads what it made: two builds in one folder
+would rewrite the same objects, and the second could run or package the
+first's stale output. An application's builds for two hosts, two hosts'
+suites, a suite beside an application - their folders differ, so neither waits.
+What still waits its turn, by design: two runs of one host's suite (one
+scratch folder, whatever device each names), everything on one device, and
+every step on the checkout's root package - an API record, the documents
+rendered from the marks - which is short.
+
+A device, a simulator or an emulator is held too, by its identifier: a
+suite from its install until what it proved is taken off the device, an
+application's launch from its install until it has started (`DeviceUse`) -
+an application started on a device a suite's tests stand on would take its
+screen. A folder several builds share is held while it is made: WinUI's
+projection is checked again once the wait is over, so the second build finds
+the first's. A NuGet package is unpacked beside its place and put there at
+once (`WinUIPackages.place`), so one found is one finished.
+
+Each is a lock the system holds on a file of the resource under `builds` in
+the user's state folder - `~/Library/Application Support/stateui` on macOS,
 `$XDG_STATE_HOME/stateui` (else `~/.local/state/stateui`) on Linux,
 `%LOCALAPPDATA%\stateui` on Windows, or the folder `STATEUI_STATE` names -
-shared by every `stateui` of every checkout. `flock` holds it on macOS and Linux, `LockFileEx` on Windows; the
-system lets go of it when the holding process ends however it ends, so a crash
-leaves no lock behind. A waiter tries again every quarter second, is told who
-holds it as the holder wrote in `build.owner` beside it, and can be cancelled
-while it waits.
+shared by every `stateui` of every checkout. A folder's is named by where it
+stands - the real path of the nearest folder above it that exists, the rest
+after it - so it is one lock by every path naming the folder, before its first
+build makes it and after. `flock` holds it on macOS and Linux, `LockFileEx`
+on Windows; the system lets go of it when the holding process ends however it
+ends, so a crash leaves no lock behind. A waiter tries again every quarter
+second, is told who holds it as the holder wrote in the `.owner` file beside
+the lock, and can be cancelled while it waits. An operation holding several
+takes them in one order - its scratch folder, a shared folder, its device, the
+root package's folder for a step - so no two wait on each other.
+
+Every run of SwiftPM says how its scratch folder is held (`TestRun.swift`,
+`scratch:`): leased for that run, or the lease its operation holds, which
+must be of that folder - a build in a folder nobody holds does not compile,
+and `BuildPermitTests` reads the tool's sources for one run past it.
 
 ## An application build
 
@@ -40,7 +70,7 @@ while it waits.
 application - the one named, else the only one - and refuses before anything
 runs what cannot be: a host whose row has not moved to the tool, an
 application with no head for it, one naming no checkout. It resolves the
-build's context, waits for the machine's permit, journals the operation, and
+build's context, waits for its scratch folder, journals the operation, and
 runs `swift build --product <Name><Host>` in the head's own package,
 `Platforms/<Host>` - which enables the host's trait on the application - with
 the target's triple and SDK: an AppKit head's only for an

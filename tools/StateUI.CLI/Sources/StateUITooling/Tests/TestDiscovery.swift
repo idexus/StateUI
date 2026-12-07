@@ -64,6 +64,7 @@ enum TestDiscovery {
 /// Design: docs/design/tooling/tests.md
 struct TestRunner {
     let tools: ToolResolver
+    var permit = BuildPermit()
 
     /// Runs `suite`, a host's on `device` where it runs on one, the checkout's suites from `checkout`, `filter`ed where
     /// given.
@@ -72,7 +73,7 @@ struct TestRunner {
     ) async throws -> SuiteResult {
         if suite.kind == .host, let host = suite.host {
             guard let checkout else { throw ToolingError(.projectNotFound, "A host's suite runs in a StateUI checkout.") }
-            let ran = try await HostSuite(checkout: checkout).run(host, filter: filter, device: device, reporter: reporter)
+            let ran = try await HostSuite(checkout: checkout, permit: permit).run(host, filter: filter, device: device, reporter: reporter)
             return SuiteResult(suite: suite.id, phases: ran.phases)
         }
         let package = try FileURI.url(suite.packageUri)
@@ -84,7 +85,7 @@ struct TestRunner {
         }
         if let filter { arguments += ["--filter", filter] }
         reporter.progress("testing \(suite.id)")
-        let passed = try await TestRun.swift(tools.swift, arguments, environment, reporter)
+        let passed = try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
         return SuiteResult(suite: suite.id, phases: [SuiteResult.Phase(name: "tests", passed: passed)])
     }
 }

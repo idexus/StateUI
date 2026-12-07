@@ -22,8 +22,9 @@ WinUI, the Windows App SDK and WebView2, in
 `lib/StateUI/StateUI.WinUI/.projection`, with WinUI's header for drawing with
 DirectX into its elements beside it. Its `versions.txt` names the pins it
 was made of; a build makes it again before SwiftPM compiles where a pin
-changed. One application build at a time on a machine keeps two builds from
-writing it at once.
+changed. Its folder is held while it is made, and checked again once a wait
+for it is over, so two builds finding none make it once
+([Builds](builds.md#builds-side-by-side)).
 
 ## The head
 

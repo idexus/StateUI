@@ -15,6 +15,7 @@ struct AndroidSuite {
 
     let checkout: URL
     let tools: ToolResolver
+    let permit: BuildPermit
     /// Whether the API phase writes its records rather than holds them.
     var recordingAPI = false
     let android: AndroidTools
@@ -43,6 +44,7 @@ struct AndroidSuite {
         if buildOnly {
             guard let architecture else { throw ToolingError(.invalidConfiguration, "Name the architecture the test APK is built for: arm64 or x86_64.") }
             let built = try await build(architecture, environment: environment, reporter: reporter)
+            built.lease.release()
             return SuiteResult(suite: "host:android", phases: [SuiteResult.Phase(name: "build", passed: true)], artifactUri: FileURI.string(built.folder))
         }
 
@@ -52,6 +54,8 @@ struct AndroidSuite {
             throw ToolingError(.invalidConfiguration, "\(target.name) does not say its ABI.")
         }
         var built: Built?
+        // The scratch folder is held until the API records are read from it.
+        defer { built?.lease.release() }
         let folder: URL
         if let artifact {
             folder = artifact
@@ -62,6 +66,9 @@ struct AndroidSuite {
         }
         let apk = folder.appendingPathComponent("\(product).apk")
         let (package, _) = try await AndroidHead.badging(of: apk, tools: android)
+        // The device is the run's from the install until what it proved is taken off it.
+        let onDevice = try await permit.hold(.device(target.id), for: "the Android host's suite on \(target.name)", reporter: reporter)
+        defer { onDevice.release() }
         let passed = try await runTests(apk, package: package, on: target, filter: filter, reporter: reporter)
         var phases = [SuiteResult.Phase(name: "tests", passed: passed)]
         // The device reads no repository: what a run proved is held to the records here, or written there.
@@ -71,6 +78,7 @@ struct AndroidSuite {
         } else if passed, filter == nil || filter?.contains("AndroidConformanceTests") == true {
             phases += try await holdRecords(package: package, on: target, whole: filter == nil, declared: declared, reporter: reporter)
         }
+        onDevice.release()
         if let built {
             phases.append(SuiteResult.Phase(name: "api StateUIAndroid", passed: try await recordAPI(built, environment: environment, reporter: reporter)))
         }
@@ -104,6 +112,8 @@ struct AndroidSuite {
     // MARK: Building
 
     struct Built {
+        /// The scratch folder held, which the caller lets go of once nothing reads what was built.
+        var lease: BuildPermit.Lease
         var folder: URL
         var binaries: URL
         var triple: String
@@ -123,6 +133,7 @@ struct AndroidSuite {
             sdk: target.sdkIdentity, library: checkout)
         let common = ["--package-path", tests.path, "--scratch-path", context.scratch.path, "--configuration", "debug"] + target.arguments
         let building = target.environment.reduce(environment) { $0.setting($1.key, to: $1.value) }
+        let lease = try await permit.hold(.folder(context.scratch), for: "the Android host's suite", reporter: reporter)
         reporter.progress("building the Android host's tests for \(abi)")
         let result = try await ProcessRunner().run(
             ProcessRequest(compiler, arguments: ["build", "--product", product] + common, environment: building), output: reporter.output)
@@ -142,7 +153,8 @@ struct AndroidSuite {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(identity).write(to: folder.appendingPathComponent("suite.json"))
-        return Built(folder: folder, binaries: binaries, triple: target.arguments.last ?? "", swiftSDK: swiftSDK, compiler: compiler)
+        return Built(
+            lease: lease, folder: folder, binaries: binaries, triple: target.arguments.last ?? "", swiftSDK: swiftSDK, compiler: compiler)
     }
 
     /// The checkout's commit, or empty outside git.
@@ -329,10 +341,8 @@ struct AndroidSuite {
         let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: "StateUIAndroid")
             .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
             .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
-        let result = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
-            "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
-        ], environment: held), output: reporter.output)
-        try Task.checkCancellation()
-        return result.succeeded
+        return try await TestRun.swift(
+            tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+            held, reporter, scratch: .leased(permit))
     }
 }

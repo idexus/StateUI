@@ -11,6 +11,7 @@ import StateUIToolingProtocol
 struct ConformanceMetadata {
     let checkout: URL
     let tools: ToolResolver
+    var permit = BuildPermit()
 
     private var package: String { checkout.appendingPathComponent("lib/StateUI/StateUI.Conformance").path }
 
@@ -31,11 +32,10 @@ struct ConformanceMetadata {
     /// The helper's program, built first.
     private func helper(reporter: BuildReporter) async throws -> URL {
         reporter.progress("building stateui-conformance-metadata")
-        let built = try await ProcessRunner().run(
-            ProcessRequest(tools.swift, arguments: ["build", "--package-path", package, "--product", "stateui-conformance-metadata"],
-                           environment: ProcessEnvironment.inherited),
-            output: reporter.output)
-        guard built.succeeded else { throw ToolingError(.toolFailed, "stateui-conformance-metadata did not build.") }
+        let built = try await TestRun.swift(
+            tools.swift, ["build", "--package-path", package, "--product", "stateui-conformance-metadata"], ProcessEnvironment.inherited,
+            reporter, scratch: .leased(permit))
+        guard built else { throw ToolingError(.toolFailed, "stateui-conformance-metadata did not build.") }
         let folder = try await ProductFolder.of(tools.swift, placing: ["--package-path", package])
         #if os(Windows)
         return folder.appendingPathComponent("stateui-conformance-metadata.exe")

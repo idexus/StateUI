@@ -11,6 +11,7 @@ import StateUIToolingProtocol
 struct Handbook {
     let checkout: URL
     let tools: ToolResolver
+    var permit = BuildPermit()
 
     /// The dictionary and the platform contract held to the marks, or rendered from them where `update`.
     func documents(update: Bool, reporter: BuildReporter) async throws -> SuiteResult.Phase {
@@ -18,7 +19,8 @@ struct Handbook {
         let environment = update ? base.setting("STATEUI_UPDATE_DOCS", to: "1") : base.removing("STATEUI_UPDATE_DOCS")
         reporter.progress(update ? "rendering the control dictionary and the platform contract" : "holding the documents to the marks")
         let passed = try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.path, "--filter", "ControlDictionaryTests"], environment, reporter)
+            tools.swift, ["test", "--package-path", checkout.path, "--filter", "ControlDictionaryTests"], environment, reporter,
+            scratch: .leased(permit))
         return SuiteResult.Phase(name: update ? "documents rendered" : "documents held", passed: passed)
     }
 
@@ -30,7 +32,8 @@ struct Handbook {
         reporter.progress(update ? "writing the samples' listings and their review" : "holding the samples' listings to their code")
         let tests = update ? "SampleListingsTests|SampleReviewTests" : "SampleListingsTests|SampleReviewTests|SampleCodeTests"
         let passed = try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.appendingPathComponent("apps/Gallery").path, "--filter", tests], environment, reporter)
+            tools.swift, ["test", "--package-path", checkout.appendingPathComponent("apps/Gallery").path, "--filter", tests], environment, reporter,
+            scratch: .leased(permit))
         return SuiteResult.Phase(name: update ? "samples written" : "samples held", passed: passed)
     }
 }
