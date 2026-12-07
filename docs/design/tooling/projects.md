@@ -141,6 +141,12 @@ own, `Platforms/<Host>`, which enables its host's trait on it. So a
 description of the application is the same whatever is built, and the hosts
 an application has are its heads' packages.
 
+SwiftPM holds a scratch folder for as long as it builds or tests in it, and
+whoever asks it about that package meanwhile waits - a minute and more beside
+a test run. So the reader asks for the description in a scratch folder of its
+own, `<package>/.build/describe`: the description needs nothing a build
+made, and reading a project never waits for one.
+
 ## A checkout
 
 A StateUI checkout is a folder holding the library's `Package.swift`, its

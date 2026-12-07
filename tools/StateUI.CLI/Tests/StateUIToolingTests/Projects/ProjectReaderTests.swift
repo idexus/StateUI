@@ -48,6 +48,22 @@ final class ProjectReaderTests: XCTestCase {
         XCTAssertEqual(project.libraries.first?.revision?.count, isWorkingTree ? 40 : nil)
     }
 
+    /// A DESCRIPTION NEVER WAITS FOR A BUILD: SwiftPM reads the package in a scratch folder of the reader's own, so
+    /// the package's own - which a build or a test run there holds for as long as it runs - is never asked for.
+    func testADescriptionIsReadInAScratchFolderOfTheReadersOwn() async throws {
+        let folder = try package([
+            "Package.swift": "// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: \"Demo\")\n",
+            "stateui.json": Self.mark,
+        ])
+
+        let project = try await ProjectReader().describe(containing: folder)
+
+        XCTAssertEqual(project.applications.map(\.name), ["Demo"])
+        let scratch = folder.appendingPathComponent(".build")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: scratch.path), ["describe"], "what the description made")
+        XCTAssertEqual(ProjectReader.describing(folder).prefix(3), ["package", "--scratch-path", scratch.appendingPathComponent("describe").path])
+    }
+
     /// The project is the nearest folder up that holds an application: inside an application, the application.
     func testTheNearestApplicationIsTheProject() async throws {
         let sources = Self.repository.appendingPathComponent("apps/HelloWorld/Sources")

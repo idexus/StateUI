@@ -80,11 +80,17 @@ public struct ProjectReader: Sendable {
         return (application, checkout)
     }
 
+    /// What SwiftPM is asked, to describe `package`: in a scratch folder of the reader's own, as SwiftPM waits for
+    /// whoever builds or tests in the one it is given.
+    static func describing(_ package: URL) -> [String] {
+        ["package", "--scratch-path", package.appendingPathComponent(".build/describe").path, "describe", "--type", "json"]
+    }
+
     /// Design: docs/design/tooling/projects.md#swiftpm-reads-a-package-without-a-host
     private func describePackage(_ package: URL) async throws -> PackageDescription {
         let output = Gathered()
         let request = ProcessRequest(
-            tools.swift, arguments: ["package", "describe", "--type", "json"],
+            tools.swift, arguments: Self.describing(package),
             environment: ProcessEnvironment.inherited,
             workingDirectory: package.path, timeout: .seconds(300))
         let result: ProcessResult

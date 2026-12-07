@@ -653,6 +653,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   for two hosts, two hosts' suites, a suite beside an application - where one build held the machine before. A build
   holds its SwiftPM scratch folder, a suite and an application's launch the device they work on, and a build waiting
   says for whom; two runs of one host's suite, and everything on one device, still take turns.
+- **Reading a project never waits for a build.** `stateui` asks SwiftPM for an application's description in a
+  scratch folder of its own (`.build/describe`), so a project is read at once beside a build or a test run of that
+  application, where it waited until they ended.
 - **A toggle may stand its control alone.** `Toggle("Wi-Fi", isOn: $wifi).shows(.iconOnly)` takes its words out of
   sight - they still name it to assistive technology - and any other choice shows them; on a bar it chooses as an
   item's does, and a menu, which always shows an entry's words, leaves it out by name.
