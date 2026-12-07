@@ -71,7 +71,7 @@ TextColorElement 7
 TintElement 6
 ContextMenu 6
 winui VisualElement 5
-gtk VisualElement 2
+gtk VisualElement 3
 winui Layout 3
 gtk Layout 3
 gtk TextInput 2

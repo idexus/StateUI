@@ -1,11 +1,11 @@
-# revision 40.2
+# revision 40.3
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Button.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Button.accessibilityHeading: ✅
 Button.accessibilityHint: ✅
 Button.accessibilityLabel: ✅
-Button.accessibilityPresence: ❌ what the case waited for never came
+Button.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Button.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Button.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Button.height: ✅
@@ -35,10 +35,10 @@ Button.zIndex: ✅
 Canvas.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Canvas.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Canvas.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Canvas.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Canvas.accessibilityHeading: ✅
 Canvas.accessibilityHint: ✅
 Canvas.accessibilityLabel: ✅
-Canvas.accessibilityPresence: ❌ what the case waited for never came
+Canvas.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Canvas.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Canvas.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Canvas.height: ✅
@@ -68,10 +68,10 @@ Canvas.zIndex: ✅
 Capsule.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Capsule.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Capsule.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Capsule.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Capsule.accessibilityHeading: ✅
 Capsule.accessibilityHint: ✅
 Capsule.accessibilityLabel: ✅
-Capsule.accessibilityPresence: ❌ what the case waited for never came
+Capsule.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Capsule.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Capsule.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Capsule.height: ✅
@@ -101,10 +101,10 @@ Capsule.zIndex: ✅
 ColorPicker.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ColorPicker.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ColorPicker.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-ColorPicker.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+ColorPicker.accessibilityHeading: ✅
 ColorPicker.accessibilityHint: ✅
 ColorPicker.accessibilityLabel: ✅
-ColorPicker.accessibilityPresence: ❌ what the case waited for never came
+ColorPicker.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 ColorPicker.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 ColorPicker.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 ColorPicker.height: ✅
@@ -134,10 +134,10 @@ ColorPicker.zIndex: ✅
 DatePicker.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 DatePicker.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 DatePicker.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-DatePicker.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+DatePicker.accessibilityHeading: ✅
 DatePicker.accessibilityHint: ✅
 DatePicker.accessibilityLabel: ✅
-DatePicker.accessibilityPresence: ❌ what the case waited for never came
+DatePicker.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 DatePicker.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 DatePicker.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 DatePicker.height: ✅
@@ -167,10 +167,10 @@ DatePicker.zIndex: ✅
 Ellipse.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Ellipse.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Ellipse.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Ellipse.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Ellipse.accessibilityHeading: ✅
 Ellipse.accessibilityHint: ✅
 Ellipse.accessibilityLabel: ✅
-Ellipse.accessibilityPresence: ❌ what the case waited for never came
+Ellipse.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Ellipse.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Ellipse.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Ellipse.height: ✅
@@ -200,10 +200,10 @@ Ellipse.zIndex: ✅
 Grid.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Grid.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Grid.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Grid.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Grid.accessibilityHeading: ✅
 Grid.accessibilityHint: ✅
 Grid.accessibilityLabel: ✅
-Grid.accessibilityPresence: ❌ what the case waited for never came
+Grid.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Grid.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Grid.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Grid.height: ✅
@@ -233,10 +233,10 @@ Grid.zIndex: ✅
 Image.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Image.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Image.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Image.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Image.accessibilityHeading: ✅
 Image.accessibilityHint: ✅
 Image.accessibilityLabel: ✅
-Image.accessibilityPresence: ❌ what the case waited for never came
+Image.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Image.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Image.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Image.height: ✅
@@ -266,10 +266,10 @@ Image.zIndex: ✅
 ItemsView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ItemsView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ItemsView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-ItemsView.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+ItemsView.accessibilityHeading: ✅
 ItemsView.accessibilityHint: ✅
 ItemsView.accessibilityLabel: ✅
-ItemsView.accessibilityPresence: ❌ what the case waited for never came
+ItemsView.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 ItemsView.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 ItemsView.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 ItemsView.height: ✅
@@ -299,10 +299,10 @@ ItemsView.zIndex: ✅
 Line.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Line.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Line.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Line.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Line.accessibilityHeading: ✅
 Line.accessibilityHint: ✅
 Line.accessibilityLabel: ✅
-Line.accessibilityPresence: ❌ what the case waited for never came
+Line.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Line.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Line.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Line.height: ✅
@@ -332,10 +332,10 @@ Line.zIndex: ✅
 Link.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Link.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Link.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Link.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Link.accessibilityHeading: ✅
 Link.accessibilityHint: ✅
 Link.accessibilityLabel: ✅
-Link.accessibilityPresence: ❌ what the case waited for never came
+Link.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Link.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Link.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Link.height: ✅
@@ -398,10 +398,10 @@ Map.zIndex: 🧩
 MotionLayout.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 MotionLayout.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 MotionLayout.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-MotionLayout.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+MotionLayout.accessibilityHeading: ✅
 MotionLayout.accessibilityHint: ✅
 MotionLayout.accessibilityLabel: ✅
-MotionLayout.accessibilityPresence: ❌ what the case waited for never came
+MotionLayout.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 MotionLayout.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 MotionLayout.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 MotionLayout.height: ✅
@@ -431,10 +431,10 @@ MotionLayout.zIndex: ✅
 Path.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Path.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Path.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Path.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Path.accessibilityHeading: ✅
 Path.accessibilityHint: ✅
 Path.accessibilityLabel: ✅
-Path.accessibilityPresence: ❌ what the case waited for never came
+Path.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Path.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Path.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Path.height: ✅
@@ -464,10 +464,10 @@ Path.zIndex: ✅
 Picker.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Picker.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Picker.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Picker.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Picker.accessibilityHeading: ✅
 Picker.accessibilityHint: ✅
 Picker.accessibilityLabel: ✅
-Picker.accessibilityPresence: ❌ what the case waited for never came
+Picker.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Picker.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Picker.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Picker.height: ✅
@@ -497,10 +497,10 @@ Picker.zIndex: ✅
 Polygon.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Polygon.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Polygon.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Polygon.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Polygon.accessibilityHeading: ✅
 Polygon.accessibilityHint: ✅
 Polygon.accessibilityLabel: ✅
-Polygon.accessibilityPresence: ❌ what the case waited for never came
+Polygon.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Polygon.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Polygon.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Polygon.height: ✅
@@ -530,10 +530,10 @@ Polygon.zIndex: ✅
 Polyline.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Polyline.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Polyline.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Polyline.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Polyline.accessibilityHeading: ✅
 Polyline.accessibilityHint: ✅
 Polyline.accessibilityLabel: ✅
-Polyline.accessibilityPresence: ❌ what the case waited for never came
+Polyline.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Polyline.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Polyline.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Polyline.height: ✅
@@ -563,10 +563,10 @@ Polyline.zIndex: ✅
 ProgressBar.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ProgressBar.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ProgressBar.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-ProgressBar.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+ProgressBar.accessibilityHeading: ✅
 ProgressBar.accessibilityHint: ✅
 ProgressBar.accessibilityLabel: ✅
-ProgressBar.accessibilityPresence: ❌ what the case waited for never came
+ProgressBar.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 ProgressBar.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 ProgressBar.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 ProgressBar.height: ✅
@@ -596,10 +596,10 @@ ProgressBar.zIndex: ✅
 Rectangle.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Rectangle.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Rectangle.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Rectangle.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Rectangle.accessibilityHeading: ✅
 Rectangle.accessibilityHint: ✅
 Rectangle.accessibilityLabel: ✅
-Rectangle.accessibilityPresence: ❌ what the case waited for never came
+Rectangle.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Rectangle.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Rectangle.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Rectangle.height: ✅
@@ -629,10 +629,10 @@ Rectangle.zIndex: ✅
 ScrollView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ScrollView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ScrollView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-ScrollView.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+ScrollView.accessibilityHeading: ✅
 ScrollView.accessibilityHint: ✅
 ScrollView.accessibilityLabel: ✅
-ScrollView.accessibilityPresence: ❌ what the case waited for never came
+ScrollView.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 ScrollView.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 ScrollView.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 ScrollView.height: ✅
@@ -662,10 +662,10 @@ ScrollView.zIndex: ✅
 SearchField.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 SearchField.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 SearchField.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-SearchField.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+SearchField.accessibilityHeading: ✅
 SearchField.accessibilityHint: ✅
 SearchField.accessibilityLabel: ✅
-SearchField.accessibilityPresence: ❌ what the case waited for never came
+SearchField.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 SearchField.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 SearchField.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 SearchField.height: ✅
@@ -695,10 +695,10 @@ SearchField.zIndex: ✅
 Separator.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Separator.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Separator.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Separator.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Separator.accessibilityHeading: ✅
 Separator.accessibilityHint: ✅
 Separator.accessibilityLabel: ✅
-Separator.accessibilityPresence: ❌ what the case waited for never came
+Separator.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Separator.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Separator.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Separator.height: ✅
@@ -728,10 +728,10 @@ Separator.zIndex: ✅
 Slider.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Slider.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Slider.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Slider.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Slider.accessibilityHeading: ✅
 Slider.accessibilityHint: ✅
 Slider.accessibilityLabel: ✅
-Slider.accessibilityPresence: ❌ what the case waited for never came
+Slider.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Slider.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Slider.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Slider.height: ✅
@@ -761,10 +761,10 @@ Slider.zIndex: ✅
 Spacer.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Spacer.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Spacer.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Spacer.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Spacer.accessibilityHeading: ✅
 Spacer.accessibilityHint: ✅
 Spacer.accessibilityLabel: ✅
-Spacer.accessibilityPresence: ❌ what the case waited for never came
+Spacer.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Spacer.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Spacer.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Spacer.height: ✅
@@ -794,10 +794,10 @@ Spacer.zIndex: ✅
 Spinner.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Spinner.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Spinner.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Spinner.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Spinner.accessibilityHeading: ✅
 Spinner.accessibilityHint: ✅
 Spinner.accessibilityLabel: ✅
-Spinner.accessibilityPresence: ❌ what the case waited for never came
+Spinner.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Spinner.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Spinner.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Spinner.height: ✅
@@ -827,10 +827,10 @@ Spinner.zIndex: ✅
 SplitView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 SplitView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 SplitView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-SplitView.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+SplitView.accessibilityHeading: ✅
 SplitView.accessibilityHint: ✅
 SplitView.accessibilityLabel: ✅
-SplitView.accessibilityPresence: ❌ what the case waited for never came
+SplitView.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 SplitView.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 SplitView.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 SplitView.height: ✅
@@ -860,10 +860,10 @@ SplitView.zIndex: ✅
 SplitWorkspace.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 SplitWorkspace.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 SplitWorkspace.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-SplitWorkspace.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+SplitWorkspace.accessibilityHeading: ✅
 SplitWorkspace.accessibilityHint: ✅
 SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.accessibilityPresence: ❌ what the case waited for never came
+SplitWorkspace.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 SplitWorkspace.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 SplitWorkspace.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 SplitWorkspace.height: ✅
@@ -893,10 +893,10 @@ SplitWorkspace.zIndex: ✅
 Stack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Stack.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Stack.accessibilityHeading: ✅
 Stack.accessibilityHint: ✅
 Stack.accessibilityLabel: ✅
-Stack.accessibilityPresence: ❌ what the case waited for never came
+Stack.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Stack.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Stack.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Stack.height: ✅
@@ -926,10 +926,10 @@ Stack.zIndex: ✅
 Stepper.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Stepper.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Stepper.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Stepper.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Stepper.accessibilityHeading: ✅
 Stepper.accessibilityHint: ✅
 Stepper.accessibilityLabel: ✅
-Stepper.accessibilityPresence: ❌ what the case waited for never came
+Stepper.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Stepper.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Stepper.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Stepper.height: ✅
@@ -959,10 +959,10 @@ Stepper.zIndex: ✅
 Surface.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Surface.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Surface.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Surface.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Surface.accessibilityHeading: ✅
 Surface.accessibilityHint: ✅
 Surface.accessibilityLabel: ✅
-Surface.accessibilityPresence: ❌ what the case waited for never came
+Surface.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Surface.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Surface.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Surface.height: ✅
@@ -992,10 +992,10 @@ Surface.zIndex: ✅
 Text.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Text.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Text.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Text.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Text.accessibilityHeading: ✅
 Text.accessibilityHint: ✅
 Text.accessibilityLabel: ✅
-Text.accessibilityPresence: ❌ what the case waited for never came
+Text.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Text.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Text.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Text.height: ✅
@@ -1025,10 +1025,10 @@ Text.zIndex: ✅
 TextEditor.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 TextEditor.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 TextEditor.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-TextEditor.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+TextEditor.accessibilityHeading: ✅
 TextEditor.accessibilityHint: ✅
 TextEditor.accessibilityLabel: ✅
-TextEditor.accessibilityPresence: ❌ what the case waited for never came
+TextEditor.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 TextEditor.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 TextEditor.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 TextEditor.height: ✅
@@ -1058,10 +1058,10 @@ TextEditor.zIndex: ✅
 TextField.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 TextField.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 TextField.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-TextField.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+TextField.accessibilityHeading: ✅
 TextField.accessibilityHint: ✅
 TextField.accessibilityLabel: ✅
-TextField.accessibilityPresence: ❌ what the case waited for never came
+TextField.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 TextField.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 TextField.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 TextField.height: ✅
@@ -1091,10 +1091,10 @@ TextField.zIndex: ✅
 TimePicker.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 TimePicker.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 TimePicker.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-TimePicker.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+TimePicker.accessibilityHeading: ✅
 TimePicker.accessibilityHint: ✅
 TimePicker.accessibilityLabel: ✅
-TimePicker.accessibilityPresence: ❌ what the case waited for never came
+TimePicker.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 TimePicker.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 TimePicker.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 TimePicker.height: ✅
@@ -1124,10 +1124,10 @@ TimePicker.zIndex: ✅
 Toggle.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Toggle.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Toggle.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Toggle.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Toggle.accessibilityHeading: ✅
 Toggle.accessibilityHint: ✅
 Toggle.accessibilityLabel: ✅
-Toggle.accessibilityPresence: ❌ what the case waited for never came
+Toggle.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 Toggle.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 Toggle.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 Toggle.height: ✅
@@ -1157,10 +1157,10 @@ Toggle.zIndex: ✅
 WebView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-WebView.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+WebView.accessibilityHeading: ✅
 WebView.accessibilityHint: ✅
 WebView.accessibilityLabel: ✅
-WebView.accessibilityPresence: ❌ what the case waited for never came
+WebView.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 WebView.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 WebView.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 WebView.height: ✅
@@ -1190,10 +1190,10 @@ WebView.zIndex: ✅
 ZStack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ZStack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ZStack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-ZStack.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+ZStack.accessibilityHeading: ✅
 ZStack.accessibilityHint: ✅
 ZStack.accessibilityLabel: ✅
-ZStack.accessibilityPresence: ❌ what the case waited for never came
+ZStack.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
 ZStack.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
 ZStack.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
 ZStack.height: ✅

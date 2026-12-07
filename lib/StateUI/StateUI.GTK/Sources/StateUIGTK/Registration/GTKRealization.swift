@@ -104,11 +104,7 @@ enum GTKRealization {
         .partial(ViewContract.longPressDuration,
             missing: "GTK waits from half to twice its long-press time: a time beyond either stands at that end."),
         .partial(VisualElementContract.accessibilityPresence,
-            missing: "GTK leaves an accessible out with everything in it, and fixes a widget's role once it is shown: "
-            + "`.hidden` leaves what the view holds out too, and a view is left out, or met again, only as it is made."),
-        .partial(VisualElementContract.accessibilityHeading,
-            missing: "GTK fixes a widget's role once it is shown: a view "
-            + "becomes a heading, or stops being one, only as it is made; its level changes."),
+            missing: "GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too."),
         .partial(FilledShapeContract.fill, missing: "GTK blurs nothing behind a figure: a blur or glass shows the theme's color standing in, its tint over it."),
         .partial(BackgroundElementContract.background, on: VisualElementContract.self,
             missing: "A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it."),

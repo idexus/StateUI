@@ -929,6 +929,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
   presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
   as it stood, as whether it is a heading does.
+- **On Linux, a presence or a heading said once a view is shown reaches Orca.** GTK takes a widget's role only
+  while no screen reader has met it, so an element left out, met again or made a heading after its window showed
+  stood as it was. The panel holding the view now takes it out of the window and puts it back in its place - the
+  same widget, its children and its keyboard focus kept - with the role written while it is out. A layout said to be
+  met no longer asks GTK for a role it refuses.
 - **On Linux, a split button's action is named by its words.** libadwaita names a split's main part by the split
   itself, which said nothing, so Orca met Save's or Export's action as "More Options" - the words of its arrow. The
   split now says its words, and the words written anew, as its label; its arrow keeps the toolkit's own.

@@ -54,9 +54,9 @@ extension GTKElement {
             view.setIgnoresInput(child.ignoresInput)
             if let viewport = (self.view as? GTKSplitView)?.panes.viewports[child.mount]?.viewport {
                 viewport.setIgnoresInput(true)
-                viewport.setAccessibility(child.accessibilityDescription)
+                viewport.setAccessibility(child.accessibilityDescription, reseating: false)
             }
-            view.setAccessibility(child.accessibilityDescription)
+            view.setAccessibility(child.accessibilityDescription, reseating: false)
             return (child.mount, view)
         }
     }

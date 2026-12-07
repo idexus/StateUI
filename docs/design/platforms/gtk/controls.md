@@ -320,11 +320,9 @@ What an element says for assistive technology is the host layer's
 ([what assistive technology meets](../../host/tree.md#what-assistive-technology-meets));
 the host puts it on the widget as GTK's accessible label and description,
 reset where the element says nothing so a widget's own words stand. A heading
-takes GTK's heading role with its level. GTK fixes a widget's role once
-assistive technology has met it, so a widget becomes a heading only while it
-stands in no window - as the element's first properties find it - and a GTK
-widget in a role other than its own is not named by the words it shows, so a
-heading's label is its words, written again as they change. libadwaita names
+takes GTK's heading role with its level, and a GTK widget in a role other
+than its own is not named by the words it shows, so a heading's label is its
+words, written again as they change. libadwaita names
 a split button's main part by the split itself, whose own words name nothing -
 its name, worked out of what it holds, would be its arrow's "More Options" - so
 a split's label is its words too, whether its element said anything of it or
@@ -341,9 +339,17 @@ present (`gtk_accessible_should_present`), as GNOME marks a picture that only
 decorates. GTK presents nothing under such a widget either, so an element
 hidden alone leaves out what it holds too. GTK's hidden state is whether a
 widget is mapped - GTK writes it at every map and unmap - so the host never
-writes it. A role holds only while assistive technology has not met the
-widget, so presence, as a heading, is said as the element is made: one said
-once the widget is shown leaves its role as it stood. A picture's panel is an
+writes it.
+
+GTK takes a widget's role only while assistive technology has not met it -
+its accessible context is realized once met, and only leaving the window
+unrealizes it. A role said once the widget is shown - a presence, a heading -
+is written while the widget is out of its window: the StateUI panel holding it
+takes it out and puts it back after the same sibling, the same widget with its
+children, its keyboard focus kept. A view kept as it leaves is never taken out
+mid-exit, and a widget a parent of GTK's own holds - one that keeps its child
+by its own call - keeps the role it stood in. A class saying no role of its own
+stands in GENERIC, as GTK shows it, never in the WIDGET GTK refuses. A picture's panel is an
 image to assistive technology, as GTK's own picture is, and a switch's words,
 which name the switch, are not met beside it.
 

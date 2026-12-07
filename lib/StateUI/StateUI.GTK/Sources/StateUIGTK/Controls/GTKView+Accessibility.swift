@@ -8,9 +8,10 @@ import CStateUIGTK
 /// What assistive technology meets of the view, in GTK's accessible terms.
 extension GTKView {
     /// Puts the element's words on the widget: its label and its hint - its own where nil - its role, and its level
-    /// as a heading.
+    /// as a heading - re-seated in its panel where GTK fixed its role, unless `reseating` is false: a view kept as it
+    /// leaves stays where it stands.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ description: AccessibilityDescription) {
+    func setAccessibility(_ description: AccessibilityDescription, reseating: Bool = true) {
         accessibility = description
         let accessible = presentedControl.opaque
         // GTK names a view by its own words only in its own role: a heading - and a split, which names its main part -
@@ -31,7 +32,7 @@ extension GTKView {
         }
         (self as? GTKSwitchView)?.authoredLabel = description.label
 
-        let role = presentRole(of: description)
+        let role = presentRole(of: description, reseating: reseating)
         guard description.headingLevel > 0, role == GTK_ACCESSIBLE_ROLE_HEADING else { return }
         var level = GValue()
         g_value_init(&level, g_type_from_name("gint"))
@@ -54,19 +55,39 @@ extension GTKView {
     /// heading, else its class's own - while assistive technology has not met it, as GTK allows; the role it stands in.
     /// GTK's hidden state is whether a widget is mapped, so the role alone leaves an element out.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
-    private func presentRole(of description: AccessibilityDescription) -> GtkAccessibleRole {
+    private func presentRole(of description: AccessibilityDescription, reseating: Bool) -> GtkAccessibleRole {
         let met = presentedControl
         let standing = gtk_accessible_get_accessible_role(met.opaque)
         let ownClass = met.of(GTypeInstance.self).pointee.g_class
             .map { UnsafeMutableRawPointer($0).assumingMemoryBound(to: GtkWidgetClass.self) }
+        // A class saying no role of its own (WIDGET, which GTK takes from no one) stands as GTK shows it: GENERIC.
+        let own = gtk_widget_class_get_accessible_role(ownClass)
         let wanted = switch description.presence {
         case .hidden?, .hiddenWithContents?: GTK_ACCESSIBLE_ROLE_NONE
         default: description.headingLevel > 0 ? GTK_ACCESSIBLE_ROLE_HEADING
-            : gtk_widget_class_get_accessible_role(ownClass)
+            : own == GTK_ACCESSIBLE_ROLE_WIDGET ? GTK_ACCESSIBLE_ROLE_GENERIC : own
         }
-        guard wanted != standing, gtk_widget_get_root(met) == nil else { return standing }
-        Self.present(met, as: wanted)
-        return wanted
+        guard wanted != standing else { return standing }
+        guard gtk_widget_get_root(met) != nil else {
+            Self.present(met, as: wanted)
+            return wanted
+        }
+        // GTK fixes the role of a widget assistive technology met; one its panel takes out and puts back takes one.
+        return reseating && reseat { Self.present(met, as: wanted) } ? wanted : standing
+    }
+
+    /// Takes the view out of the StateUI panel holding it and puts it back in its place, `between` done while it is
+    /// out of its window; false where no panel holds it - its parent owns it.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    private func reseat(_ between: () -> Void) -> Bool {
+        guard let parent = gtk_widget_get_parent(widget), GTKPanel.holds(parent) else { return false }
+        let before = gtk_widget_get_prev_sibling(widget)
+        g_object_ref(UnsafeMutableRawPointer(widget.opaque))
+        defer { g_object_unref(UnsafeMutableRawPointer(widget.opaque)) }
+        gtk_widget_unparent(widget)
+        between()
+        gtk_widget_insert_after(widget, parent, before)
+        return true
     }
 
     /// Presents `widget` in `role`, which only a widget assistive technology has not met yet takes.

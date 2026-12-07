@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import CStateUIGTK
-@_spi(Host) import StateUI
-@_spi(Host) import StateUIHost
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
 @testable import StateUIGTK
 @testable import StateUIGTKDriver
 import XCTest
@@ -50,7 +50,8 @@ final class GTKAccessibilityTests: XCTestCase {
     /// AN ELEMENT LEFT OUT IS NOT PRESENTED IN A SHOWN WINDOW: GTK presents no widget whose role is none - one made
     /// before the window showed, one made into it later, one whose parent is hidden and shown again; GTK's own hidden
     /// state follows whether a widget is mapped, and says nothing of the element. A presence said once the widget
-    /// is shown leaves its role as it stood, and GTK refuses nothing.
+    /// is shown takes it too: the panel holding the widget takes it out and puts it back in its place, the role
+    /// written while it is out - and GTK refuses nothing.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
     func testAnElementLeftOutIsNotPresentedInAShownWindow() {
         Self.criticals = 0
@@ -82,10 +83,124 @@ final class GTKAccessibilityTests: XCTestCase {
             host.runtime.pump.turn()
             XCTAssertEqual(text("Before").map(role), GTK_ACCESSIBLE_ROLE_NONE, "its parent hidden and shown again")
 
-            let shown = text("Turned").map(role)
+            let inner = host.views(GTKStackView.self)[1].widget
             turned.wrappedValue = true
             host.runtime.pump.turn()
-            XCTAssertEqual(text("Turned").map(role), shown, "said once shown: as it stood")
+            XCTAssertEqual(text("Turned").map(role), GTK_ACCESSIBLE_ROLE_NONE, "said once shown: re-seated in it")
+            let turnedWidget = text("Turned")?.widget
+            XCTAssertEqual(turnedWidget.flatMap { gtk_widget_get_prev_sibling($0) }, inner, "in its place")
+            XCTAssertEqual(turnedWidget.flatMap { gtk_widget_get_parent($0) }, root.widget, "in its panel")
+            XCTAssertNotEqual(turnedWidget.map { gtk_widget_get_mapped($0) }, 0, "shown")
+        }
+        XCTAssertEqual(Self.criticals, 0, "GTK refused nothing")
+    }
+
+    /// A HEADING SAID ONCE SHOWN IS ONE: the panel re-seats the words, which take the heading's role and its level,
+    /// and say none again as the heading goes.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    func testAHeadingSaidOnceShownIsOne() throws {
+        try onUIThread {
+            let heading = State(wrappedValue: AccessibilityHeadingLevel.none)
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Before")
+                    Text("Title").accessibilityHeading(heading.projectedValue)
+                }
+            }
+            let title = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text == "Title" })
+            let standing = gtk_accessible_get_accessible_role(title.presentedControl.opaque)
+            heading.wrappedValue = .h2
+            host.runtime.pump.turn()
+            XCTAssertEqual(gtk_accessible_get_accessible_role(title.presentedControl.opaque), GTK_ACCESSIBLE_ROLE_HEADING)
+            heading.wrappedValue = .none
+            host.runtime.pump.turn()
+            XCTAssertEqual(gtk_accessible_get_accessible_role(title.presentedControl.opaque), standing, "its own again")
+        }
+    }
+
+    /// A FIELD RE-SEATED KEEPS THE KEYBOARD: its presence said once shown, the field it holds keeps the focus.
+    func testAFieldReseatedKeepsTheKeyboard() throws {
+        try onUIThread {
+            let (presence, words) = (State(wrappedValue: AccessibilityPresence.element), State(wrappedValue: "Ada"))
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Before")
+                    TextField(words.projectedValue).accessibilityPresence(presence.projectedValue)
+                }
+            }
+            let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
+            gtk_widget_grab_focus(field.widget)
+            host.runtime.pump.turn()
+            let root = try XCTUnwrap(gtk_widget_get_root(field.widget))
+            let held = { gtk_root_get_focus(root).map { $0 == field.widget || gtk_widget_is_ancestor($0, field.widget) != 0 } }
+            XCTAssertEqual(held(), true, "focused")
+            presence.wrappedValue = .hidden
+            host.runtime.pump.turn()
+            XCTAssertEqual(held(), true, "focused still, re-seated")
+        }
+    }
+
+    /// A VIEW KEPT AS IT LEAVES IS NOT RE-SEATED: it stays in its panel as it was, drawn out by its exit.
+    func testAViewKeptAsItLeavesIsNotReseated() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let host = GTKRuntime.bare(clock: clock)
+            let leaving = Transition(enter: .identity, exit: .opacity)
+            let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            func rows(_ order: [String]) -> HostPatch {
+                var stack = HostPatch(id: .named("stack"), type: .stack)
+                stack.layoutMotion = law
+                stack.children = .arranged(order.map { name in
+                    var row = HostPatch(id: .named(name), type: .text)
+                    row.properties = [.text: .string(name)]
+                    if name == "b" { row.properties[.transition] = leaving.memberValue }
+                    row.layoutMotion = law
+                    return row
+                })
+                return stack
+            }
+            host.apply(rows(["a", "b", "c"]))
+            host.layOut()
+            let layout = try XCTUnwrap(host.view(id: .named("stack")) as? GTKLayoutView)
+            let gone = try XCTUnwrap(host.view(id: .named("b")))
+            let standing = gtk_accessible_get_accessible_role(gone.presentedControl.opaque)
+            let before = gtk_widget_get_prev_sibling(gone.widget)
+
+            host.apply(rows(["a", "c"]))
+            host.layOut()
+            XCTAssertTrue(layout.leaving.contains { $0 === gone }, "kept as it leaves")
+            try XCTSkipIf(gtk_widget_get_root(gone.widget) == nil, "a bare host stands in no window")
+            XCTAssertEqual(gone.accessibility?.presence, .hiddenWithContents, "told it leaves")
+            XCTAssertEqual(gtk_widget_get_prev_sibling(gone.widget), before, "where it stood")
+            XCTAssertEqual(gtk_accessible_get_accessible_role(gone.presentedControl.opaque), standing, "not re-seated")
+        }
+    }
+
+    /// A VIEW NO PANEL HOLDS KEEPS ITS ROLE: a parent of GTK's own - a box here - owns its child, so the view is not
+    /// re-seated and a presence said once shown leaves it as it stood; a layout said to be met stands in its own role,
+    /// GENERIC; GTK refuses nothing.
+    func testAViewNoPanelHoldsKeepsItsRole() throws {
+        Self.criticals = 0
+        let heard = g_log_set_handler(
+            "Gtk", GLogLevelFlags(rawValue: 1 << 3), { _, _, _, _ in GTKAccessibilityTests.criticals += 1 }, nil)
+        defer { g_log_remove_handler("Gtk", heard) }
+        try onUIThread {
+            let host = GTKRuntime.running { VStack { Text("Held") }.accessibilityPresence(.element) }
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text == "Held" })
+            let panel = try XCTUnwrap(gtk_widget_get_parent(text.widget))
+            let box = try XCTUnwrap(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0))
+            gtk_widget_insert_after(box, panel, text.widget)
+            g_object_ref(UnsafeMutableRawPointer(text.widget.opaque))
+            gtk_widget_unparent(text.widget)
+            gtk_box_append(box.of(GtkBox.self), text.widget)
+            g_object_unref(UnsafeMutableRawPointer(text.widget.opaque))
+            host.runtime.pump.turn()
+            let standing = gtk_accessible_get_accessible_role(text.presentedControl.opaque)
+
+            text.setAccessibility(AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0,
+                                                           presence: .hidden))
+            XCTAssertEqual(gtk_accessible_get_accessible_role(text.presentedControl.opaque), standing, "as it stood")
+            XCTAssertEqual(gtk_widget_get_parent(text.widget), box, "its box holds it still")
         }
         XCTAssertEqual(Self.criticals, 0, "GTK refused nothing")
     }
