@@ -77,6 +77,50 @@ like.
   speak member by member; one member reached by several modifiers, each
   setting one of its values, has no one place where its support is proved.
 
+## What an element cannot be without stands in its initializer
+
+An element's initializer holds what the element cannot be without: its purpose
+value - a switch's state, a slider's value, a field's words, a picker's
+selection - given as a value or as a state, a button's action, and its words,
+the face its user and a screen reader know it by. A picture stands there only
+where the element is a picture with words, a `Label`; a button's and a menu's
+picture is a modifier, `.icon(x)`. Everything
+else - its look, which of its parts show (`.shows`), its options, what it
+observes and where it stands - is a modifier. A `kind` is a control's form: a
+switch or a check box, a different native control made anew.
+
+```swift
+struct Settings: View {
+    @State private var wifi = true
+    @State private var volume = 0.5
+
+    var body: some View {
+        VStack {
+            Toggle("Wi-Fi", isOn: $wifi).kind(.switch)
+            Slider($volume)
+            Button("Save", action: save).icon(.platform(.download))
+            Label("Home", icon: .platform(.home))
+        }
+    }
+
+    private func save() {}
+}
+```
+
+**Deliberately rejected:**
+
+- A purpose value written a second way. A modifier writing a switch's state
+  beside its initializer would give one value two owners, and whichever wins,
+  the other is read nowhere.
+- A button without words. Assistive technology names every control; a picture
+  standing alone is a button's words out of sight, `.shows(.iconOnly)`, which
+  still name it.
+- A face written as a closure of views. It is a second spelling of the same
+  element, its arguments reversed, and it promises content a platform's button,
+  menu or bar cannot hold.
+- A `kind` saying which parts of a face show. A form is another native control;
+  which parts show is look, which a style or a state may write.
+
 ## A model's properties are `@State`
 
 StateUI has one state declaration, `@State`, and a class you own declares with
@@ -209,6 +253,31 @@ platform's. The first would rebuild each platform's accessibility and input by
 hand; the second breaks with the platform's next version. What a native control
 cannot do stands in the [platform matrix](../platform-contract.md) as `–` with
 its reason, or `☑️` with what is missing.
+
+## One meaning, one element
+
+What means the same is written once and stands wherever its context allows that
+meaning: a `Button` is a page's button, a bar's item and a menu's entry - the
+same value in each. The context decides only its look and the native form it
+takes there, and leaves out by name what it cannot show.
+
+```swift
+struct Editor: View {
+    var body: some View {
+        let saving = Button("Save", action: save)
+        VStack { saving }
+            .toolbar { saving }
+            .contextMenu { saving }
+    }
+
+    private func save() {}
+}
+```
+
+**Deliberately rejected:** a type of its own for each place - a bar's button, a
+menu's item. Two types for one meaning split its support, its tests and its
+documentation, and a context refusing a meaning it allows refuses the author's
+code for no reason the author can see.
 
 ## Every host is Swift, and decides little
 
