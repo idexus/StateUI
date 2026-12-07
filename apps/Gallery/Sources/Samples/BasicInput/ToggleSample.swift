@@ -33,7 +33,7 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("toggle.sound")
                 .tint(Palette.accent)
                 // The keys turn it as a click does, whatever turned it last.
-                .keyboardShortcut("s", modifiers: [.primary, .alt])
+                .keyboardShortcut("l", modifiers: [.primary, .shift])
                 // Its control alone, its words out of sight still naming it.
                 .shows(showsWords ? .automatic : .iconOnly)
                 // Runs after the binding's write-back, carrying what the
@@ -86,7 +86,7 @@ struct ToggleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Automatic is the form this platform gives a setting. Tap the words: they belong to the toggle, so "
-            + "they flip it, and a screen reader calls it by them. Command-Option-S - Ctrl+Alt+S off Apple's "
+            + "they flip it, and a screen reader calls it by them. Command-Shift-L - Ctrl+Shift+L off Apple's "
             + "platforms - turns Sound from the keyboard. One choice of several is a `Picker` offered as radio "
             + "buttons.")
             .fontSize(12)

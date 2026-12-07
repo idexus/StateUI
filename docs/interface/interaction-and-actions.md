@@ -904,7 +904,8 @@ a page out of sight - beneath a stack's top, behind another tab - takes none.
 Two controls in one window stating the same shortcut is said in debug: which of
 them acts is then not yours to choose.
 
-A menu bar's entry and a bar's item take a shortcut the same way, and the
+A toggle takes a shortcut the same way and turns as a click turns it, against
+what it shows. A menu bar's entry and a bar's item take one too, and the
 shortcut chooses them as a click does; a menu shows it beside the entry's
 words:
 

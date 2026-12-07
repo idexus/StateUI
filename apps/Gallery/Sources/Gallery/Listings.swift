@@ -14423,7 +14423,7 @@ enum Listings {
                     // state and words.
                     .kind(form)
                     // The keys turn it as a click does, whatever turned it last.
-                    .keyboardShortcut("s", modifiers: [.primary, .alt])
+                    .keyboardShortcut("l", modifiers: [.primary, .shift])
                     // Its control alone, its words out of sight still naming it.
                     .shows(showsWords ? .automatic : .iconOnly)
                     // Runs after the binding's write-back, carrying what the
