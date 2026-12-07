@@ -80,6 +80,11 @@ final class ProjectionTableTests: XCTestCase {
                 verdict: .leftOut("isEnabled")),
             Row(written: "isEnabled", context: "Button in a menu", made: Self.inAMenu(Button("Save") {}.isEnabled(false)),
                 verdict: .carried),
+            // The name automation finds it by: every bar's item and menu's entry has one, the bar's words too.
+            Row(written: "accessibilityIdentifier", context: "Text on a bar",
+                made: Self.onABar(Text("Ready").accessibilityIdentifier("status")), verdict: .carried),
+            Row(written: "accessibilityIdentifier", context: "Button in a menu",
+                made: Self.inAMenu(Button("Save") {}.accessibilityIdentifier("save")), verdict: .carried),
             // A sheet presented by a state would never show: it keeps the view out.
             Row(written: "Sheet", context: "Button in a menu",
                 made: Self.inAMenu(Button("Save") {}.sheet(isPresented: shown.projectedValue) { Text("S") }),

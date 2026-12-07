@@ -51,6 +51,7 @@ extension UIKitDriver {
             switch property {
             case .text: return label.words.text?.memberValue
             case .icon: return label.picture.image?.accessibilityIdentifier.map { .string($0) }
+            case .accessibilityIdentifier: return label.accessibilityIdentifier.map { .string($0) }
             default: break
             }
         }

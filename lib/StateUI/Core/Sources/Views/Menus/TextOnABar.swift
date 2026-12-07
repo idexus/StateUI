@@ -3,14 +3,14 @@
 
 extension Text {
     /// What the text is on a bar, made on `fresh`, a bar's label: its words - written, or its state's read as the
-    /// bar is described - who it is and the look a bar's words wear are the label's; the rest is left out, and a
-    /// behavior no bar honors refuses the item; each said by name, of the `view` it was written as, with the members
-    /// `unshown` names, which the view kept off its text, left out too.
+    /// bar is described - who it is, its name for automation and the look a bar's words wear are the label's; the rest
+    /// is left out, and a behavior no bar honors refuses the item; each said by name, of the `view` it was written as,
+    /// with the members `unshown` names, which the view kept off its text, left out too.
     /// Design: docs/design/views/builders.md#a-text-on-a-bar
     func barWords(on fresh: Node, of view: String = "Text", leaving unshown: [String] = []) -> Projection {
         let words = TextElementContract.text.token
         var made = node.projected(onto: fresh, by: ProjectionRules(
-            own: [words], carried: Self.barLook, refusing: Self.barBehavior, passedChildren: [TextSpansContract.nodeType]))
+            own: [words], carried: Self.barLook, passedChildren: [TextSpansContract.nodeType]))
         switch made.carry(words, of: node) {
         case .carried: break
         case .unread: complain(Self.unreadOnABar(view))
@@ -28,9 +28,6 @@ extension Text {
 
     /// The members a bar's words carry: what its label wears.
     static let barLook = ProjectionRules.worn(by: ToolbarLabelContract.self)
-
-    /// What a bar's words cannot honor, which refuses the item.
-    static let barBehavior: Set<PropertyKey> = [AutomationElementContract.accessibilityIdentifier.token]
 
 
     /// What is said of a `view` on a bar written with what a bar does not show: `names`, left out.

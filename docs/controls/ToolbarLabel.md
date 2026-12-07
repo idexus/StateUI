@@ -15,7 +15,7 @@ Text("Inbox")
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
-Inherits: [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md)
+Inherits: [AutomationElement](tiers/AutomationElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -34,13 +34,13 @@ Inherits: [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextEle
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (15)</th><th>Realization</th></tr></thead>
+<thead><tr><th>Host</th><th>Created</th><th>Members (16)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>2 ✅ · 13 –</td><td>an <code>NSTextField</code> label as an <code>NSToolbarItem</code>'s view; a disabled <code>NSMenuItem</code> in the overflow</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>2 ✅ · 13 –</td><td>a <code>UIBarButtonItem</code> holding a label, off its shared background; a disabled <code>UIAction</code> in the overflow</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>2 ✅ · 13 –</td><td>a <code>TextView</code> as a <code>Toolbar</code> <code>MenuItem</code>'s action view</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>2 ✅ · 13 –</td><td>a <code>TextBlock</code> in a <code>CommandBar</code>'s <code>AppBarElementContainer</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>2 ✅ · 13 –</td><td>a <code>GtkLabel</code> in an <code>AdwHeaderBar</code> or a <code>GtkActionBar</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>15 ✅</td><td><code>&lt;span&gt;</code> in an ARIA <code>toolbar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>3 ✅ · 13 –</td><td>a <code>UIBarButtonItem</code> holding a label, off its shared background; a disabled <code>UIAction</code> in the overflow</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>2 ✅ · 14 –</td><td>a <code>TextView</code> as a <code>Toolbar</code> <code>MenuItem</code>'s action view</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>3 ✅ · 13 –</td><td>a <code>TextBlock</code> in a <code>CommandBar</code>'s <code>AppBarElementContainer</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>2 ✅ · 14 –</td><td>a <code>GtkLabel</code> in an <code>AdwHeaderBar</code> or a <code>GtkActionBar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>16 ✅</td><td><code>&lt;span&gt;</code> in an ARIA <code>toolbar</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarLabelContract.swift`.
@@ -48,6 +48,16 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarLabelContr
 ## ToolbarLabel's own members
 
 ToolbarLabel declares no members of its own.
+
+## From [AutomationElement](tiers/AutomationElement.md)
+
+What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>accessibilityIdentifier</code></td><td>property</td><td><code>String</code></td><td>native</td><td align="center"></td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: not realized<br>Android Views: An Android bar's words are a menu entry, which holds no identifier: automation finds it by its title.<br>GTK 4: GTK 4 tells assistive technology no identifier before 4.22, and from 4.22 only a GtkBuilder file's id, which no public call sets on a widget made in code.</td></tr></tbody>
+</table>
 
 ## From [StyledElement](tiers/StyledElement.md)
 

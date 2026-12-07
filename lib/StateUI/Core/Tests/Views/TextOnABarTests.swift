@@ -112,13 +112,11 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertTrue(hasComplained(Text.leftOutOfABar(["style"])))
     }
 
-    /// A behavior a bar's words cannot honor - a handler, a handle, being enabled, a name for automation, being shown
-    /// as a state says - refuses the item: nothing stands on the bar or in its group, and what refused it is said by
-    /// name.
+    /// A behavior a bar's words cannot honor - a handler, a handle, being shown as a state says - refuses the item:
+    /// nothing stands on the bar or in its group, and what refused it is said by name.
     func testABehaviorTheBarCannotHonorRefusesTheItemByName() throws {
         let cases: [(Text, [String])] = [
             (Text("Ready").onTapped {}, ["tapped"]),
-            (Text("Ready").accessibilityIdentifier("status"), ["accessibilityIdentifier"]),
             (Text("Ready").control(Control<Text>()), ["control"]),
             (Text("Ready").isVisible(State(wrappedValue: true).projectedValue), ["isVisible"]),
         ]

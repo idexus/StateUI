@@ -10,8 +10,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A context leaves out what it cannot draw, and the command stays.** A `Button` written in a menu with a window's
   role (`.primary`, `.cancel`), a menu of its own or a context menu is the menu's command, those left out by name,
   where it stood in no menu; on a bar a window's role is left out the same way. A context menu on a toggle, a
-  submenu or a bar's words is left out by name, and so is being enabled on a bar's words. Only what would silently
-  break still keeps a view out: a handle, a handler of an event the context does not raise, a sheet.
+  submenu or a bar's words is left out by name, and so is being enabled on a bar's words. A bar's words carry their
+  name for automation, `.accessibilityIdentifier`, as its buttons do - `ToolbarLabelContract` wears
+  `AutomationElementContract` - where it kept them off the bar. Only what would silently break still keeps a view
+  out: a handle, a handler of an event the context does not raise, a sheet.
 - **A split's sizes are given by name.** `SplitView(.horizontal, layout: $split) { … }` replaces
   `SplitView(.horizontal, $split) { … }`: the state of a `SplitViewLayout` the split shows and writes is its
   `layout:`.

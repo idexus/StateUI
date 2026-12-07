@@ -75,12 +75,13 @@ final class WebBarButton: WebDOMView {
         WebRelay.setText(words.node, entry.title)
         words.setShown(isLabel || item.showsActionWords)
         showBarLook { item.value($0) }
+        // The name automation finds it by: a bar's words have one as its buttons do.
+        attribute("data-identifier", entry.identifier)
         guard !isLabel else { return }
         attribute("aria-label", entry.title)
         attribute("title", entry.title)
         attribute("disabled", entry.isEnabled ? nil : "")
         attribute("data-destructive", entry.isDestructive ? "" : nil)
-        attribute("data-identifier", entry.identifier)
         if opening == .none { attribute("aria-haspopup", item.type == .menu ? "menu" : nil) }
         // A button whose click opens its menu says so by its arrow, unless the tree says it shows none.
         attribute("data-bare", opening == .click && !ButtonMenu.showsArrow(item) ? "" : nil)

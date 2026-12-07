@@ -100,8 +100,10 @@ struct UIKitToolbarAction {
     private func labelItem(tint: UIColor?) -> UIBarButtonItem {
         let label = UIKitBarLabel(title, image: image)
         label.tint(tint)
+        label.accessibilityIdentifier = identifier
         element?.barLabel = label
         let item = UIBarButtonItem(customView: label)
+        item.accessibilityIdentifier = identifier
         item.hidesSharedBackground = true
         return item
     }

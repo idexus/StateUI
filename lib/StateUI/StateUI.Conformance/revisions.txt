@@ -87,7 +87,7 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 15
+AutomationElement 16
 Layout 16
 PaddingElement 8
 MotionLayout 29

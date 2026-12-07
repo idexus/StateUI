@@ -233,6 +233,8 @@ enum AppKitRealization {
             why: "An NSToolbarItem holds no accessibility identifier."),
         .unrealized(AutomationElementContract.accessibilityIdentifier, on: ToolbarToggleContract.self,
             why: "An NSToolbarItem holds no accessibility identifier."),
+        .unrealized(AutomationElementContract.accessibilityIdentifier, on: ToolbarLabelContract.self,
+            why: "An NSToolbarItem holds no accessibility identifier."),
         .complete(ToolbarGroupContract.barEdge),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),

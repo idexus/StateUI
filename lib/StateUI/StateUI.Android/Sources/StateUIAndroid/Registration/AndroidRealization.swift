@@ -178,6 +178,8 @@ enum AndroidRealization {
             missing: "Android shows the words beside the picture only where the bar has room: an upright phone keeps the picture alone."),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: ToolbarToggleContract.self,
             reason: "An Android bar action is a menu entry, which holds no identifier: automation finds it by its title."),
+        .notPlanned(AutomationElementContract.accessibilityIdentifier, on: ToolbarLabelContract.self,
+            reason: "An Android bar's words are a menu entry, which holds no identifier: automation finds it by its title."),
         .complete(IconElementContract.icon, on: ToolbarToggleContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarToggleContract.self),
         .partial(ToggleElementContract.isOn, on: ToolbarToggleContract.self,

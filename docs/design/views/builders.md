@@ -217,7 +217,7 @@ A `Text` written in a bar's builder is the bar's words, a node of
 `ToolbarLabelContract` built fresh for it (`Text.barWords`, on the walk of a
 view written in another context), as a separator in
 a menu is the menu's line. It carries the text's words, who it is - its
-`.id()` - and the look a bar's item wears: the words' color and font, a
+`.id()` - its name for automation, and the look a bar's item wears: the words' color and font, a
 background, a border, padding - the members the label's contract wears, read
 from it, never listed by hand. A host whose bar is the platform's own marks
 them `–`; one that draws its bar itself shows them
@@ -226,8 +226,7 @@ What a bar's words cannot show - a line limit, letter spacing, a look from a
 state, a style asked for by a key of `Text`, which names a text's style - is
 left out, and said by name, and so are being enabled, which words nobody acts
 on do not show, and a context menu, which no press opens there. A behavior no
-bar honors - a handler, a handle, a name for automation, being shown as a
-state says - refuses
+bar honors - a handler, a handle, being shown as a state says - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
 said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
 refused). Being shown given as a value is honored: false places nothing.

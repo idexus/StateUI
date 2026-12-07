@@ -405,7 +405,7 @@ namespace {
     /// secondary color of words, standing on the bar itself - no fill, no stop for the keyboard - told by its place as
     /// an action is.
     /// Design: docs/design/platforms/winui/pages.md#the-bar-at-the-foot
-    controls::Control barLabel(int32_t index, char const *words, char const *icon) {
+    controls::Control barLabel(int32_t index, char const *words, char const *identifier, char const *icon) {
         controls::StackPanel content;
         content.Orientation(controls::Orientation::Horizontal);
         content.Spacing(6);
@@ -430,6 +430,7 @@ namespace {
         label.VerticalAlignment(xaml::VerticalAlignment::Center);
         label.VerticalContentAlignment(xaml::VerticalAlignment::Center);
         xaml::Automation::AutomationProperties::SetName(label, text(words));
+        if (identifier && *identifier) xaml::Automation::AutomationProperties::SetAutomationId(label, text(identifier));
         return label;
     }
 
@@ -602,7 +603,7 @@ void stateui::setActions(
         bool onCapsule = capsules[index] > 0;
         if (capsules[index] == 1 || capsules[index] == 2) commands.Append(capsule(row));
         auto action = states[index] == labelState
-            ? barLabel(index, texts[index], icons[index])
+            ? barLabel(index, texts[index], identifiers[index], icons[index])
             : barAction(owner, view, index, texts[index], identifiers[index], icons[index], words[index],
                         destructive[index], enabled[index], keys[index], modifiers[index], givesWay[index],
                         states[index], openings[index], onCapsule);
