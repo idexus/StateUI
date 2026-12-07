@@ -7,6 +7,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
     @State private var chosen = "nothing yet"
     @State private var large = false
     @State private var removable = true
+    @State private var offersRemove = true
     // listing: end
 
     static let id = "contextMenu"
@@ -41,13 +42,16 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                             // choosing it turns the state over.
                             Toggle("Large text", isOn: $large)
 
+                            // Shown, with its line, as the second switch says.
                             Separator()
+                                .isVisible($offersRemove)
 
-                            // Enabled as the switch below says.
+                            // Enabled as the first switch below says.
                             Button("Remove") { remove(at: index) }
                                 .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
                                 .role(.destructive)
                                 .isEnabled($removable)
+                                .isVisible($offersRemove)
                         }
                 }
             }
@@ -55,6 +59,9 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
             Toggle("Rows can be removed", isOn: $removable).kind(.switch)
                 .accessibilityIdentifier("switch.rows.can.be.removed")
+
+            Toggle("Remove in the menu", isOn: $offersRemove).kind(.switch)
+                .accessibilityIdentifier("switch.remove.in.the.menu")
 
             Text("Last: \(chosen)")
                 .fontSize(13)
@@ -86,6 +93,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
         chosen = "nothing yet"
         large = false
         removable = true
+        offersRemove = true
     }
     // listing: end
 

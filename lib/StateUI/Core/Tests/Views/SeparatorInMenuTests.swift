@@ -93,7 +93,7 @@ final class SeparatorInMenuTests: XCTestCase {
     }
 
     /// A separator hidden for good is no line of the menu - in a menu, a context menu and a button's menu alike; one
-    /// a state hides is still the menu's line, its visibility left out, as a menu's line carries none of its own.
+    /// shown by a state is the menu's line holding the state, which the menu reads as it is described.
     func testASeparatorHiddenForGoodIsNoLineOfTheMenu() throws {
         let hidden = Menu.entry(of: Menu("Edit") {
             Button("Cut")
@@ -122,6 +122,7 @@ final class SeparatorInMenuTests: XCTestCase {
             Button("Delete")
         }.node).made
         XCTAssertEqual(bound.children.map(\.type), ["MenuItem", "MenuSeparator", "MenuItem"], "a state's: the line")
+        XCTAssertNotNil(bound.children[1].driven[VisualElementContract.isVisible.token], "holding the state")
     }
 
     /// A separator saying no more than who it is says nothing to leave out.

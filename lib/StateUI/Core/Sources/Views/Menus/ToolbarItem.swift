@@ -31,7 +31,10 @@ extension ToolbarItem {
         guard !isRefused else { return [] }
         var group = (self as? any PlacedToolbarItem)?.alone ?? Node(contract: ToolbarGroupContract.self)
         group.write(ToolbarGroupContract.standsAlone, true)
-        group.children = [node]
+        // Shown from a state, the item takes its group with it: the bar's holder reads it.
+        var item = node
+        group.driven[VisualElementContract.isVisible.token] = item.driven.removeValue(forKey: VisualElementContract.isVisible.token)
+        group.children = [item]
         return [group]
     }
 

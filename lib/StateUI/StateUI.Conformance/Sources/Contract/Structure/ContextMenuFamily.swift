@@ -79,6 +79,31 @@
                 try s.settle { try s.menu(of: row) == "Copy;-;Paste;Share[Mail;Chat]" }
                 s.expect(try s.menu(of: row), "Copy;-;Paste;Share[Mail;Chat]", "an entry added to the submenu")
             },
+            ConformanceCase("anEntryAStateShowsComesAndGoesWithIt", proves: [
+                VerdictSubject(ContextMenuContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let shown = State(wrappedValue: true)
+                s.start {
+                    VStack {
+                        Text("Row").contextMenu {
+                            Button("Open").id("open")
+                            Separator().isVisible(shown.projectedValue).id("line")
+                            Button("Delete").isVisible(shown.projectedValue).id("delete")
+                        }.id("row")
+                        Button("Hide") { shown.wrappedValue.toggle() }.id("hide")
+                    }
+                }
+                let row = try s.element("row")
+                s.expect(try s.menu(of: row), "Open;-;Delete")
+
+                try s.perform(.activate, on: s.element("hide"))
+                try s.settle { try s.menu(of: row) == "Open" }
+                s.expect(try s.menu(of: row), "Open", "the entry and its line the state hides left out")
+
+                try s.perform(.activate, on: s.element("hide"))
+                try s.settle { try s.menu(of: row) == "Open;-;Delete" }
+                s.expect(try s.menu(of: row), "Open;-;Delete", "and shown again")
+            },
             ConformanceCase("aMenuWithNoEntriesIsNone", proves: [
                 VerdictSubject(ContextMenuContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

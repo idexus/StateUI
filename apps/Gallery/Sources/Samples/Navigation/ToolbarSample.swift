@@ -44,6 +44,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
     /// Whether the branch declaring the actions is disabled.
     @State private var locked = false
 
+    /// Whether Clear stands behind More.
+    @State private var offersClear = true
+
     /// Whether the page shows the bar at its foot.
     @State private var atFoot = true
 
@@ -97,6 +100,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 SectionTitle("A group of one")
 
                 switchRow($groupOfOne, "Sort in a group of its own", id: "toolbar.groupOfOne")
+                switchRow($offersClear, "Clear behind More", id: "toolbar.offersClear")
 
                 SectionTitle("At the page's foot")
 
@@ -166,6 +170,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     .placement(at: .overflow)
                     .role(.destructive)
                     .isEnabled(saved > 0)
+                    // Shown as the switch below says, the bar described
+                    // again alone.
+                    .isVisible($offersClear)
 
                 // Words behind More: an entry nobody chooses.
                 Text("Saved \(saved) time(s)")

@@ -13,7 +13,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   submenu or a bar's words is left out by name, and so is being enabled on a bar's words. A bar's words carry their
   name for automation, `.accessibilityIdentifier`, as its buttons do - `ToolbarLabelContract` wears
   `AutomationElementContract` - where it kept them off the bar. Only what would silently break still keeps a view
-  out: a handle, a handler of an event the context does not raise, a sheet.
+  out: a handle, a handler of an event the context does not raise, a sheet. Being shown from a state,
+  `.isVisible($x)`, is carried into a menu and onto a bar - an entry, a line, a submenu, an item and its group of
+  its own come and go with the state, the menu or the bar described again alone - where it kept them out.
 - **A split's sizes are given by name.** `SplitView(.horizontal, layout: $split) { … }` replaces
   `SplitView(.horizontal, $split) { … }`: the state of a `SplitViewLayout` the split shows and writes is its
   `layout:`.

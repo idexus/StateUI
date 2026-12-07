@@ -175,8 +175,9 @@ no handler, no reading, no pin. `Separator().margin(12)` is still a
 writes, and `SeparatorInMenuTests` holds its list against the node's fields,
 so a field a node gains is weighed. A separator hidden for good,
 `.isVisible(false)`, is no line at all, and nothing of it is said
-(`Separator.hiddenForGood`). A menu's line carries no visibility of its own, so
-one a state hides is still the line, its visibility left out and said.
+(`Separator.hiddenForGood`). One shown by a state is the line holding the
+state, which the menu reads as it is described ([a view shown by a state in
+another context](#a-view-shown-by-a-state-in-another-context)).
 
 Its complaint is one sentence where a bar's `Text` names what it left out: a
 line takes nothing but its id, so whatever was written on it is left out, and
@@ -205,11 +206,30 @@ would never show: the item stands nowhere, said by name. It leaves out by
 name a facet it cannot draw - a look, a window's role, a menu of the view's
 own in a menu, a context menu where no press opens one, being enabled on
 words nobody acts on - and the command stays. It carries what the made node
-has. The caller carries what is its own - a bar's words, a setting's value -
+has, and being shown from a state, which the made node's holder reads. The caller carries what is its own - a bar's words, a setting's value -
 and says what the walk returned. One walk serves every such view, so a field
 a node gains has a fate in every context at once: `TextOnABarTests` holds the
 walk against the node's fields, and `ProjectionTableTests` holds each degree
 in every context against one table.
+
+## A view shown by a state in another context
+
+A view written in a menu or on a bar with `.isVisible($x)` is carried there,
+though no menu's entry, bar's item or line wears being visible: the
+projection hands the made node the state, and the node holding it - a menu, a
+context menu, a button's menu, a bar's group, the bar itself for an item
+standing alone, whose group of its own takes the state - reads it as the
+differ describes the holder (`Node.readsWhatItsChildrenShow`, run in
+`Differ.prepare`). A child the state hides is left out of the holder's
+children, so the hosts are handed the holder as if written without it, and a
+write describes the holder alone again, no body rebuilt. Only a child whose
+own contract does not wear being visible is read so: a view among views hands
+its host the state, which the host follows itself. The later of a value and a
+state wins, as for any member. An entry so shown comes and goes as one an
+`if` brings: an entry with no id beside it is matched by its place, so an id
+keeps each itself ([menus collect without keys](#menus-collect-without-keys)). `ShownByAStateInAContextTests` holds every
+holder against the same holder written without the view, through turns of the
+state.
 
 ## A text on a bar
 
@@ -226,7 +246,7 @@ What a bar's words cannot show - a line limit, letter spacing, a look from a
 state, a style asked for by a key of `Text`, which names a text's style - is
 left out, and said by name, and so are being enabled, which words nobody acts
 on do not show, and a context menu, which no press opens there. A behavior no
-bar honors - a handler, a handle, being shown as a state says - refuses
+bar honors - a handler, a handle - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
 said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
 refused). Being shown given as a value is honored: false places nothing.

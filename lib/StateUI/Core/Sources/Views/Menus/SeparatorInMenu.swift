@@ -5,15 +5,24 @@ extension Separator {
     /// The line this separator is among a menu's entries: who it is, and nothing else written on it.
     /// Design: docs/design/views/builders.md#a-separator-among-a-menus-entries
     var menuLine: Node {
-        if !node.saysOnlyWhoItIs { complain(Self.leftOutOfAMenu) }
+        let key = VisualElementContract.isVisible.token
+        var written = node
+        let shown = written.driven.removeValue(forKey: key)
+        if shown != nil { written.properties[key] = nil }
+        if !written.saysOnlyWhoItIs { complain(Self.leftOutOfAMenu) }
         var line = Node(contract: MenuSeparatorContract.self)
         line.identity = node.identity
+        // Shown from a state, the line goes with it, read by the menu holding it.
+        line.driven[key] = shown
         return line
     }
 
-    /// Whether the separator is hidden for good, `.isVisible(false)`: no line of a menu, nothing of it shown to leave
-    /// out.
-    var hiddenForGood: Bool { node.properties[VisualElementContract.isVisible.token] == .bool(false) }
+    /// Whether the separator is hidden for good, `.isVisible(false)` with no state written after it: no line of a
+    /// menu, nothing of it shown to leave out.
+    var hiddenForGood: Bool {
+        node.driven[VisualElementContract.isVisible.token] == nil
+            && node.properties[VisualElementContract.isVisible.token] == .bool(false)
+    }
 
     /// What is said, once, of a separator written in a menu with more than its id.
     static let leftOutOfAMenu =

@@ -2916,6 +2916,7 @@ enum Listings {
         @State private var chosen = "nothing yet"
         @State private var large = false
         @State private var removable = true
+        @State private var offersRemove = true
 
         var body: some View {
             VStack {
@@ -2941,18 +2942,23 @@ enum Listings {
                                 // choosing it turns the state over.
                                 Toggle("Large text", isOn: $large)
 
+                                // Shown, with its line, as the second switch says.
                                 Separator()
+                                    .isVisible($offersRemove)
 
-                                // Enabled as the switch below says.
+                                // Enabled as the first switch below says.
                                 Button("Remove") { remove(at: index) }
                                     .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
                                     .role(.destructive)
                                     .isEnabled($removable)
+                                    .isVisible($offersRemove)
                             }
                     }
                 }
 
                 Toggle("Rows can be removed", isOn: $removable).kind(.switch)
+
+                Toggle("Remove in the menu", isOn: $offersRemove).kind(.switch)
 
                 Text("Last: \(chosen)")
 
@@ -2981,6 +2987,7 @@ enum Listings {
             chosen = "nothing yet"
             large = false
             removable = true
+            offersRemove = true
         }
         """#,
         "ControlStateSample": #"""
@@ -14571,6 +14578,9 @@ enum Listings {
         /// Whether the branch declaring the actions is disabled.
         @State private var locked = false
 
+        /// Whether Clear stands behind More.
+        @State private var offersClear = true
+
         /// Whether the page shows the bar at its foot.
         @State private var atFoot = true
 
@@ -14611,6 +14621,7 @@ enum Listings {
                     SectionTitle("A group of one")
 
                     switchRow($groupOfOne, "Sort in a group of its own", id: "toolbar.groupOfOne")
+                    switchRow($offersClear, "Clear behind More", id: "toolbar.offersClear")
 
                     SectionTitle("At the page's foot")
 
@@ -14677,6 +14688,9 @@ enum Listings {
                         .placement(at: .overflow)
                         .role(.destructive)
                         .isEnabled(saved > 0)
+                        // Shown as the switch below says, the bar described
+                        // again alone.
+                        .isVisible($offersClear)
 
                     // Words behind More: an entry nobody chooses.
                     Text("Saved \(saved) time(s)")

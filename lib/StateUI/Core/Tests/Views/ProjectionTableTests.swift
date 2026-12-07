@@ -85,6 +85,15 @@ final class ProjectionTableTests: XCTestCase {
                 made: Self.onABar(Text("Ready").accessibilityIdentifier("status")), verdict: .carried),
             Row(written: "accessibilityIdentifier", context: "Button in a menu",
                 made: Self.inAMenu(Button("Save") {}.accessibilityIdentifier("save")), verdict: .carried),
+            // Being shown from a state: the made node takes it, and its holder reads it as it is described.
+            Row(written: "isVisible", context: "Button in a menu", made: Self.inAMenu(Button("Save") {}.isVisible(shown.projectedValue)),
+                verdict: .carried),
+            Row(written: "isVisible", context: "Toggle on a bar",
+                made: Self.onABar(Toggle("Ruler", isOn: on.projectedValue).isVisible(shown.projectedValue)), verdict: .carried),
+            Row(written: "isVisible", context: "Menu in a menu",
+                made: Self.inAMenu(Menu("Sort") { Button("By name") {} }.isVisible(shown.projectedValue)), verdict: .carried),
+            Row(written: "isVisible", context: "Text on a bar", made: Self.onABar(Text("Ready").isVisible(shown.projectedValue)),
+                verdict: .carried),
             // A sheet presented by a state would never show: it keeps the view out.
             Row(written: "Sheet", context: "Button in a menu",
                 made: Self.inAMenu(Button("Save") {}.sheet(isPresented: shown.projectedValue) { Text("S") }),

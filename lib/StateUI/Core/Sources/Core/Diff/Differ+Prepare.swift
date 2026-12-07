@@ -63,6 +63,7 @@ extension Differ {
         let (id, rendered) = (work.id, work.rendered)
         var node = work.node
         defer { work.node = node }
+        node.readsWhatItsChildrenShow()
 
         // What the element reads of a state it was handed - a picker's place, a tab, a stack's pages - read here, so
         // the element is that state's reader, never the body that wrote it.

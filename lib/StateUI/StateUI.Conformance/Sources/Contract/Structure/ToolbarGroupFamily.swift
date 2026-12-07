@@ -98,6 +98,31 @@
                 s.expect(try alone("share"), true, "a lone item's own")
                 s.expect(try alone("bold"), false, "one its author declared, of one too")
             },
+            ConformanceCase("anItemAStateShowsComesAndGoesWithIt", proves: [VerdictSubject(ToolbarGroupContract.self)]) { s in
+                let shown = State(wrappedValue: true)
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar {
+                            ToolbarGroup {
+                                Button("Bold") {}.id("bold")
+                                Button("Italic") {}.isVisible(shown.projectedValue).id("italic")
+                            }
+                            Button("Share") {}.isVisible(shown.projectedValue).id("share")
+                        }
+                    } destination: { _ in Text("Pushed") }
+                }
+                let bar = { try s.bar(of: try shownPage(s)) }
+                try s.settle { try bar() == "|[bold italic] [share]|" }
+                s.expect(try bar(), "|[bold italic] [share]|")
+
+                shown.wrappedValue = false
+                try s.settle { try bar() == "|[bold]|" }
+                s.expect(try bar(), "|[bold]|", "an item the state hides left out, one alone with its group")
+
+                shown.wrappedValue = true
+                try s.settle { try bar() == "|[bold italic] [share]|" }
+                s.expect(try bar(), "|[bold italic] [share]|", "and shown again")
+            },
             MemberCases.holds(ToolbarGroupContract.spacing, on: "ToolbarGroup", 4, then: 12),
             ConformanceCase("groupsStandByTheirOrder", proves: [VerdictSubject(ToolbarGroupContract.order)]) { s in
                 s.start {

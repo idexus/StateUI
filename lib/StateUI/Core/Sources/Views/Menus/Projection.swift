@@ -34,9 +34,11 @@ extension Node {
         var made = Projection(made: fresh)
         made.made.identity = node.identity
 
+        let shown = VisualElementContract.isVisible.token
         for (key, value) in node.properties where !rules.own.contains(key) {
-            if key == VisualElementContract.isVisible.token {
-                made.hidden = value == .bool(false)
+            if key == shown {
+                // A state written later than the value took it over.
+                made.hidden = node.driven[shown] == nil && value == .bool(false)
             } else if rules.refusing.contains(key) {
                 made.refusing.append(Self.memberName(key.name))
             } else if key != StyledElementContract.style.token, rules.carried.contains(key.key) {
@@ -48,7 +50,10 @@ extension Node {
         // A member from a state - carried, or read as the view is described - is read as the made node is
         // described where the context takes it, else refuses what refuses, else is left out.
         for key in node.driven.keys where !rules.own.contains(key) {
-            if rules.readStates.contains(key) {
+            if key == shown, node.driven[key]?.current != nil {
+                // Being shown from a state goes with the made node, which its holder reads as it is described.
+                made.made.driven[key] = node.driven[key]
+            } else if rules.readStates.contains(key) {
                 if made.carry(key, of: node) == .unread { made.leftOut.append(Self.memberName(key.name)) }
             } else if Self.refusesFromAState(key, rules) {
                 made.refusing.append(Self.memberName(key.name))
@@ -113,8 +118,8 @@ extension Node {
         return made
     }
 
-    /// Whether `key` from a state keeps the view off: its being shown or presented, or a behavior the context cannot
-    /// honor.
+    /// Whether `key` from a state keeps the view off: its being shown where no holder can read it, its being
+    /// presented, or a behavior the context cannot honor.
     private static func refusesFromAState(_ key: PropertyKey, _ rules: ProjectionRules) -> Bool {
         key == VisualElementContract.isVisible.token || key == PresentedElementContract.isPresented.token
             || rules.refusing.contains(key)

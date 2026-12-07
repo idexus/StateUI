@@ -597,7 +597,9 @@ so being enabled, a role or an `.id` reads the same said before them or after.
 What a page
 gives a button and a bar does not show - a width, a style key of `Button`,
 which names a look of the page's buttons - is left out, said by name; a
-button with neither words nor a picture stands on no bar.
+button with neither words nor a picture stands on no bar. An item shown from a
+state, `.isVisible($offersClear)`, comes and goes with it, a group of its own
+with it.
 
 The items are built with the body declaring them, so an item follows the state
 it reads - Save enables itself as `hasChanges` moves, with nothing written by
@@ -1079,7 +1081,10 @@ destructive; with no words it stands in no menu, said so. What a page gives a
 button and a menu does not show - a width, a font, a window's role, a menu or a
 context menu of its own - is left out, said by name, and the command stays: a
 command opening entries of its own is a `Menu`, and a list of submenus,
-`[Menu]`, stands as written. A submenu takes
+`[Menu]`, stands as written. An entry or a line shown from a state,
+`.isVisible($offersRemove)`, comes and goes with the state, the menu described
+again alone; beside an entry with no id the others are matched by their
+place, as beside an `if`. A submenu takes
 its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone.
