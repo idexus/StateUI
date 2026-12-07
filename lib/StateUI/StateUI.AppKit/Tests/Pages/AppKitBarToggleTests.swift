@@ -37,4 +37,28 @@ final class AppKitBarToggleTests: XCTestCase {
         XCTAssertEqual(style("Ruler"), .plain, "one picture, off")
         XCTAssertEqual(style("Grid"), .plain, "two pictures, off")
     }
+
+    /// WORDS OUT OF SIGHT FROM A STATE STILL NAME THE TOGGLE: `.shows($shown)` turned to its control alone and back,
+    /// the words leave the check box and come back, and VoiceOver's name follows - the host's channel presents the
+    /// value, and the element's words for assistive technology are put on again.
+    func testWordsOutOfSightFromAStateStillNameTheToggle() throws {
+        let shown = State(wrappedValue: TextAndIconShown.automatic)
+        let host = AppKitRuntime.running {
+            VStack { Toggle("Sound", isOn: true).kind(.checkbox).shows(shown.projectedValue).id("sound") }
+        }
+        defer { host.finish() }
+        let box = try XCTUnwrap(host.viewForTesting(id: .named("sound")) as? AppKitCheckBoxView)
+        XCTAssertEqual(box.title, "Sound")
+
+        shown.wrappedValue = .iconOnly
+        host.runtime.pump.turn()
+        host.displayFrameForTesting()
+        XCTAssertEqual(box.title, "", "its words out of sight")
+        XCTAssertEqual(box.accessibilityLabel(), "Sound", "they name it still")
+
+        shown.wrappedValue = .automatic
+        host.runtime.pump.turn()
+        host.displayFrameForTesting()
+        XCTAssertEqual(box.title, "Sound", "its words back")
+    }
 }
