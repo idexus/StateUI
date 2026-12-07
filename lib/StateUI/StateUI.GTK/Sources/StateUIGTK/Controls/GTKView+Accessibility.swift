@@ -82,11 +82,17 @@ extension GTKView {
     private func reseat(_ between: () -> Void) -> Bool {
         guard let parent = gtk_widget_get_parent(widget), GTKPanel.holds(parent) else { return false }
         let before = gtk_widget_get_prev_sibling(widget)
+        // A focus taken out of its window goes to an ancestor after the next painted frame; given back, it stays.
+        let root = gtk_widget_get_root(widget)
+        let focus = root.flatMap { gtk_root_get_focus($0) }.flatMap { held in
+            held == widget || gtk_widget_is_ancestor(held, widget) != 0 ? held : nil
+        }
         g_object_ref(UnsafeMutableRawPointer(widget.opaque))
         defer { g_object_unref(UnsafeMutableRawPointer(widget.opaque)) }
         gtk_widget_unparent(widget)
         between()
         gtk_widget_insert_after(widget, parent, before)
+        if let root, let focus { gtk_root_set_focus(root, focus) }
         return true
     }
 

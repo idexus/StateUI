@@ -119,7 +119,7 @@ SearchFieldSample.swift c5041834cee967f1
 SearchSample.swift b26a75105a3bfbca
 SelectableTextSample.swift 3650704192751d7d
 SelectingItemsSample.swift b95112055548d207
-SemanticsSample.swift 32ef6345fd66f11f
+SemanticsSample.swift 8eaff31124c444ad
 ShapesSample.swift 14c007e33e00c722
 ShareSample.swift 594ff121031f5f41
 SheetsSample.swift 5129513db187560c

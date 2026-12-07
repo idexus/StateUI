@@ -10,6 +10,11 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
     @State private var rating = 3
 
+    /// Whether the first title is a heading, and whether the second panel is
+    /// walked past - each said again while the page shows.
+    @State private var largeIsHeading = false
+    @State private var skipsPanel = true
+
     /// The last thing said out loud, shown - because a machine with no screen
     /// reader running shows nothing at all otherwise, and what was said is the
     /// whole point of the button.
@@ -100,6 +105,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 Text("Drawn large")
                     .fontSize(20)
                     .fontWeight(.bold)
+                    .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                 // Read as a heading: somewhere a user jumping through the page
                 // can land.
@@ -109,6 +115,9 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     .accessibilityHeading(.h1)
             }
             .spacing(4)
+
+            SwitchRow("Read the first as a heading", $largeIsHeading)
+                .horizontalAlignment(.center)
 
             SectionTitle("One thing made of parts")
 
@@ -176,25 +185,32 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .style(.card)
 
                 // The whole panel, and everything in it, is not there at all
-                // to a screen reader - one word instead of one per view.
+                // to a screen reader - one word instead of one per view - and
+                // is again as the switch turns it back.
                 ZStack {
                     VStack {
-                        Text("Skipped")
+                        Text(skipsPanel ? "Skipped" : "Walked too")
                             .fontSize(15)
                             .fontWeight(.bold)
 
-                        Text("Neither line is read")
+                        Text(skipsPanel ? "Neither line is read" : "Both lines are read")
                             .fontSize(12)
                             .textColor(Palette.subtle)
+
+                        Button("Open") { taps += 1 }
+                            .accessibilityIdentifier("semantics.open")
                     }
                     .spacing(2)
                     .padding(12)
                 }
                 .style(.card)
-                .accessibilityPresence(.hiddenWithContents)
+                .accessibilityPresence(skipsPanel ? .hiddenWithContents : .element)
             }
             .spacing(12)
             .horizontalAlignment(.center)
+
+            SwitchRow("Walk past the second panel", $skipsPanel)
+                .horizontalAlignment(.center)
 
             // A rule is decoration: a stop that would waste the user's time.
             Surface(Palette.outline)
@@ -270,12 +286,18 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Turn the switch off and the description is taken off the control it "
+            Text("Turn the first switch off and the description is taken off the control it "
                 + "was on, rather than a second button being drawn: a property that goes "
                 + "away is cleared back to the host's native default. To hear any of it, turn on "
                 + "the platform's screen reader - VoiceOver on Apple, TalkBack on "
                 + "Android, Narrator on Windows, Orca on GNOME - and touch the two "
                 + "buttons in turn.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("The other two switches say a heading and a panel's presence again while the "
+                + "page shows: the screen reader meets the title as a heading, and the panel "
+                + "with everything in it, as they turn.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

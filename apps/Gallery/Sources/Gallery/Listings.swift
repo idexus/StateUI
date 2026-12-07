@@ -11763,6 +11763,11 @@ enum Listings {
 
         @State private var rating = 3
 
+        /// Whether the first title is a heading, and whether the second panel is
+        /// walked past - each said again while the page shows.
+        @State private var largeIsHeading = false
+        @State private var skipsPanel = true
+
         /// The last thing said out loud, shown - because a machine with no screen
         /// reader running shows nothing at all otherwise, and what was said is the
         /// whole point of the button.
@@ -11827,6 +11832,7 @@ enum Listings {
                 VStack {
                     Text("Drawn large")
                         .fontWeight(.bold)
+                        .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                     // Read as a heading: somewhere a user jumping through the page
                     // can land.
@@ -11834,6 +11840,9 @@ enum Listings {
                         .fontWeight(.bold)
                         .accessibilityHeading(.h1)
                 }
+
+                SwitchRow("Read the first as a heading", $largeIsHeading)
+                    .horizontalAlignment(.center)
 
                 SectionTitle("One thing made of parts")
 
@@ -11884,19 +11893,25 @@ enum Listings {
                     .style(.card)
 
                     // The whole panel, and everything in it, is not there at all
-                    // to a screen reader - one word instead of one per view.
+                    // to a screen reader - one word instead of one per view - and
+                    // is again as the switch turns it back.
                     ZStack {
                         VStack {
-                            Text("Skipped")
+                            Text(skipsPanel ? "Skipped" : "Walked too")
                                 .fontWeight(.bold)
 
-                            Text("Neither line is read")
+                            Text(skipsPanel ? "Neither line is read" : "Both lines are read")
+
+                            Button("Open") { taps += 1 }
                         }
                     }
                     .style(.card)
-                    .accessibilityPresence(.hiddenWithContents)
+                    .accessibilityPresence(skipsPanel ? .hiddenWithContents : .element)
                 }
                 .horizontalAlignment(.center)
+
+                SwitchRow("Walk past the second panel", $skipsPanel)
+                    .horizontalAlignment(.center)
 
                 // A rule is decoration: a stop that would waste the user's time.
                 Surface(Palette.outline)

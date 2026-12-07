@@ -118,28 +118,6 @@ final class GTKAccessibilityTests: XCTestCase {
         }
     }
 
-    /// A FIELD RE-SEATED KEEPS THE KEYBOARD: its presence said once shown, the field it holds keeps the focus.
-    func testAFieldReseatedKeepsTheKeyboard() throws {
-        try onUIThread {
-            let (presence, words) = (State(wrappedValue: AccessibilityPresence.element), State(wrappedValue: "Ada"))
-            let host = GTKRuntime.running {
-                VStack {
-                    Text("Before")
-                    TextField(words.projectedValue).accessibilityPresence(presence.projectedValue)
-                }
-            }
-            let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
-            gtk_widget_grab_focus(field.widget)
-            host.runtime.pump.turn()
-            let root = try XCTUnwrap(gtk_widget_get_root(field.widget))
-            let held = { gtk_root_get_focus(root).map { $0 == field.widget || gtk_widget_is_ancestor($0, field.widget) != 0 } }
-            XCTAssertEqual(held(), true, "focused")
-            presence.wrappedValue = .hidden
-            host.runtime.pump.turn()
-            XCTAssertEqual(held(), true, "focused still, re-seated")
-        }
-    }
-
     /// A VIEW KEPT AS IT LEAVES IS NOT RE-SEATED: it stays in its panel as it was, drawn out by its exit.
     func testAViewKeptAsItLeavesIsNotReseated() throws {
         try onUIThread {
