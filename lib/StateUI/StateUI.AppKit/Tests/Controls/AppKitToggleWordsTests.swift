@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import AppKit
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIAppKit
+import XCTest
+
+/// A toggle's words out of sight as AppKit holds them: the control alone, as small as its control, named still.
+@MainActor
+final class AppKitToggleWordsTests: XCTestCase {
+
+    /// WORDS OUT OF SIGHT FROM A STATE STILL NAME THE TOGGLE: `.shows($shown)` turned to its control alone and back,
+    /// the words leave the check box and come back, and VoiceOver's name follows - the host's channel presents the
+    /// value, and the element's words for assistive technology are put on again.
+    func testWordsOutOfSightFromAStateStillNameTheToggle() throws {
+        let shown = State(wrappedValue: TextAndIconShown.automatic)
+        let host = AppKitRuntime.running {
+            VStack { Toggle("Sound", isOn: true).kind(.checkbox).shows(shown.projectedValue).id("sound") }
+        }
+        defer { host.finish() }
+        let box = try XCTUnwrap(host.viewForTesting(id: .named("sound")) as? AppKitCheckBoxView)
+        XCTAssertEqual(box.title, "Sound")
+
+        shown.wrappedValue = .iconOnly
+        host.runtime.pump.turn()
+        host.displayFrameForTesting()
+        XCTAssertEqual(box.title, "", "its words out of sight")
+        XCTAssertEqual(box.accessibilityLabel(), "Sound", "they name it still")
+
+        shown.wrappedValue = .automatic
+        host.runtime.pump.turn()
+        host.displayFrameForTesting()
+        XCTAssertEqual(box.title, "Sound", "its words back")
+    }
+
+    /// A TOGGLE STANDING ALONE IS AS SMALL AS ITS CONTROL: in a stack that does not fill, said its control alone - by a
+    /// value or from a state - it measures as its box or its switch, and grows back with its words.
+    func testAToggleStandingAloneIsAsSmallAsItsControl() throws {
+        let shown = State(wrappedValue: TextAndIconShown.iconOnly)
+        let host = AppKitRuntime.running {
+            VStack {
+                HStack {
+                    Toggle("Sound and every other noise", isOn: true).kind(.checkbox).shows(.iconOnly).id("box")
+                    Toggle("Sound and every other noise", isOn: true).kind(.switch).shows(shown.projectedValue).id("switch")
+                }
+            }
+        }
+        defer { host.finish() }
+        let box = try XCTUnwrap(host.viewForTesting(id: .named("box")))
+        let slider = try XCTUnwrap(host.viewForTesting(id: .named("switch")) as? AppKitSwitchView)
+        let layOut = {
+            host.displayFrameForTesting()
+            for controller in host.windowsForTesting { controller.window?.contentView?.layoutSubtreeIfNeeded() }
+        }
+        layOut()
+        XCTAssertGreaterThan(box.frame.width, 10, "laid out")
+        XCTAssertLessThan(box.frame.width, 30, "the box alone")
+        XCTAssertEqual(slider.frame.width, slider.control.intrinsicContentSize.width, accuracy: 1, "the switch alone")
+
+        shown.wrappedValue = .automatic
+        host.runtime.pump.turn()
+        layOut()
+        XCTAssertGreaterThan(slider.frame.width, slider.control.intrinsicContentSize.width + 50, "its words back beside it")
+    }
+}

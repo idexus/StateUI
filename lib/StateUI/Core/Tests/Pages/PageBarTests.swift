@@ -200,6 +200,24 @@ final class PageBarTests: XCTestCase {
         XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
     }
 
+    /// A placed toggle in a group stands where its group does, as a placed button: the same item as the toggle
+    /// written there, its own placement left out, and said once.
+    func testAPlacedTogglesPlacementInAGroupIsLeftOut() {
+        let placed = ToolbarGroup {
+            Toggle("Ruler", isOn: true).placement(at: .start).hidesWithSidebar(true).icon("ruler.png")
+            Toggle("Grid", isOn: false)
+        }
+        let plain = ToolbarGroup {
+            Toggle("Ruler", isOn: true).icon("ruler.png")
+            Toggle("Grid", isOn: false)
+        }
+
+        XCTAssertEqual(placed.node.children.map(\.type), ["ToolbarToggle", "ToolbarToggle"])
+        XCTAssertEqual(placed.node.children.map(\.properties), plain.node.children.map(\.properties))
+        XCTAssertEqual(placed.node.properties.keys.map(\.name), [], "the group says no place of the toggle's")
+        XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
+    }
+
     /// A group its author declared says where it stands - its pane, its position, its order, whether it hides with
     /// the sidebar - on itself and nothing on its items, at a page's foot as at its top; only a lone item's own group
     /// says it stands alone.
