@@ -50,6 +50,7 @@ extension AndroidDriver {
             // The color the figure is drawn with - Android blurs nothing, so a blur's stand-in is that color.
             return shape.fillForTesting.flatMap(Color.init(memberValue:)).map { StandIns.material(painted: $0).memberValue }
         case (.isOn, let toggle as AndroidToggleView): return toggle.isOn.memberValue
+        case (.shows, let toggle as AndroidToggleView): return TextAndIconReading.said(text: !toggle.text.isEmpty, icon: false)
         case (ToggleContract.kind.token, is AndroidSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AndroidCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (LanguageElementContract.language.token, let words as AndroidTextualView): return Self.textLocale(of: words)

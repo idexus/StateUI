@@ -28,6 +28,23 @@ class AndroidToggleView: AndroidTextualView {
         Java.call(reference, JavaAPI.setChecked, .bool(on))
     }
 
+    /// Its words, beside it where they stand in sight; out of sight they name it still
+    /// (`MountedElement.accessibilityDescription`).
+    override func setText(_ text: String) {
+        words = text
+        super.setText(wordsShown ? text : "")
+    }
+
+    /// Whether its words stand in sight.
+    func setWordsShown(_ shown: Bool) {
+        guard shown != wordsShown else { return }
+        wordsShown = shown
+        setText(words)
+    }
+
+    private var words = ""
+    private var wordsShown = true
+
     /// Turns it as the user's tap does: the control flips and its listener reports the turn.
     func turnAsTheUser() {
         _ = Java.callBool(reference, JavaAPI.performClick)

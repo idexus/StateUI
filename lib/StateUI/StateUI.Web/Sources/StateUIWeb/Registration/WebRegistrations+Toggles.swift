@@ -20,6 +20,9 @@ extension WebRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
+            toggle.property(TextAndIconElementContract.shows) { view, shows in
+                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+            }
             toggle.declares(ToggleElementContract.toggled)
         })
     }

@@ -117,6 +117,7 @@ enum WebRealization {
         .complete(PickerContract.kind),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
         .notPlanned(IconElementContract.icon, on: ToggleContract.self,
             reason: "A check box and a switch in a page show their words alone: a toggle's picture stands in a menu and on a bar."),
         .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,

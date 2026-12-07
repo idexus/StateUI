@@ -42,8 +42,18 @@ final class UIKitCheckBoxView: UIButton {
 
     /// The words it says beside its box.
     func setText(_ text: String) {
-        configuration?.title = text.isEmpty ? nil : text
+        words = text
+        configuration?.title = text.isEmpty || !wordsShown ? nil : text
     }
+
+    /// Whether its words stand beside its box; out of sight they name it still.
+    func setWordsShown(_ shown: Bool) {
+        wordsShown = shown
+        setText(words)
+    }
+
+    private var words = ""
+    private var wordsShown = true
 
     /// The words' look: the button's own where the tree says nothing.
     func setLook(_ look: TextLook) {

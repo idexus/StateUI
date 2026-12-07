@@ -12510,6 +12510,7 @@ swift.method Toggle.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>)
 swift.method Toggle.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Toggle.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
 swift.method Toggle.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified

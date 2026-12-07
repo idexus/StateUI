@@ -23,13 +23,14 @@ extension AppKitRegistrations {
         }, members: { (toggle: Registration<ToggleContract, NSView>) in
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
-                TextMembers.captionMembers) { view, values in
+                TextAndIconElementContract.shows, TextMembers.captionMembers) { view, values in
                 (view as! any AppKitToggling).apply(
                     on: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     text: TextMembers.caption(values),
-                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) })
+                    textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) },
+                    wordsShown: TextAndIconArithmetic.toggleShowsWords(values[TextAndIconElementContract.shows]))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

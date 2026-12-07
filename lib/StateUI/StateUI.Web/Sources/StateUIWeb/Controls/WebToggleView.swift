@@ -50,11 +50,26 @@ final class WebToggleView: WebDOMView {
         WebRelay.callMethod(box.node, "click")
     }
 
-    /// The words it says beside it, and their color; empty words show none.
+    /// The words it says beside it, and their color; empty words, or words out of sight, show none.
     func setWords(_ words: String, color: MemberValue?) {
+        self.words = words
         WebRelay.setText(caption.node, words)
         caption.style("color", WebCSS.color(color))
-        attribute("data-words", words.isEmpty ? nil : "")
+        showWords()
+    }
+
+    /// Whether its words stand beside it; out of sight they name it still (`MountedElement.accessibilityDescription`).
+    func setWordsShown(_ shown: Bool) {
+        wordsShown = shown
+        showWords()
+    }
+
+    private var words = ""
+    private var wordsShown = true
+
+    private func showWords() {
+        caption.attribute("hidden", wordsShown ? nil : "")
+        attribute("data-words", words.isEmpty || !wordsShown ? nil : "")
     }
 
     override func setEnabled(_ enabled: Bool) {

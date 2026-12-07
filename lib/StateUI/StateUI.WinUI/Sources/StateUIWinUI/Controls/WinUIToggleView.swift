@@ -28,11 +28,22 @@ class WinUIToggleView: WinUIView {
     }
 
     /// The words the control says - a switch's header over its track, a check box's words beside its box - and
-    /// their color; nil for the platform's.
+    /// their color; nil for the platform's. Out of sight they name it still (`MountedElement.accessibilityDescription`).
     func setWords(_ words: String, color: MemberValue?) {
+        self.words = (words, color)
         let argb = color?.argb
-        stateui_winui_toggle_set_words(handle, words, argb != nil, argb ?? 0)
+        stateui_winui_toggle_set_words(handle, wordsShown ? words : "", argb != nil, argb ?? 0)
     }
+
+    /// Whether its words stand in sight.
+    func setWordsShown(_ shown: Bool) {
+        guard shown != wordsShown else { return }
+        wordsShown = shown
+        setWords(words.text, color: words.color)
+    }
+
+    private var words: (text: String, color: MemberValue?) = ("", nil)
+    private var wordsShown = true
 
     /// The words the control says now, read back from WinUI.
     var text: String {

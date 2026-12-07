@@ -28,6 +28,13 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(shown(nil, text: false, onABar: false), "icon")
     }
 
+    /// A toggle among views shows its words unless it says its picture alone: its control stands where a picture
+    /// would, so its words go out of sight and keep naming it, and an unsaid or any other choice shows them.
+    func testAToggleAmongViewsShowsItsWordsUnlessItStandsAlone() {
+        XCTAssertTrue(TextAndIconArithmetic.toggleShowsWords(nil), "unsaid")
+        XCTAssertEqual(TextAndIconShown.allCases.map(TextAndIconArithmetic.toggleShowsWords), [true, true, true, false])
+    }
+
     /// The words are given in their case where the words or the case changed, and the look where the font or the
     /// color did; nothing where nothing of them changed - though the whole look is there to read.
     func testAnElementsWordsAndLookAreReadWhereTheyChanged() throws {

@@ -1007,6 +1007,33 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertFalse(try element("beside").changesAccessibility([.text]), "words in sight change nothing of it")
     }
 
+    /// A toggle among views whose words stand out of sight is named by them - its control stands where a picture
+    /// would - unless the author names it; one showing its words is named by them where they stand.
+    @MainActor
+    func testWordsOutOfSightNameTheToggle() throws {
+        let (tree, _) = Self.tree()
+        func toggle(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
+            var toggle = HostPatch(id: .named(id), type: .toggle)
+            toggle.properties = properties
+            return toggle
+        }
+        var root = HostPatch(id: .named("root"), type: .stack)
+        root.children = .arranged([
+            toggle("alone", [.text: .string("Wi-Fi"), .shows: TextAndIconShown.iconOnly.memberValue]),
+            toggle("named", [
+                .text: .string("Wi-Fi"), .shows: TextAndIconShown.iconOnly.memberValue, .accessibilityLabel: .string("Net"),
+            ]),
+            toggle("beside", [.text: .string("Wi-Fi"), .shows: TextAndIconShown.textOnly.memberValue]),
+        ])
+        tree.apply(root, complete: true)
+        func element(_ id: String) throws -> MountedElement { try XCTUnwrap(tree.root?.first(id: .named(id))) }
+
+        XCTAssertEqual(try element("alone").accessibilityDescription.label, "Wi-Fi")
+        XCTAssertEqual(try element("named").accessibilityDescription.label, "Net", "the author's words first")
+        XCTAssertNil(try element("beside").accessibilityDescription.label, "words in sight name it themselves")
+        XCTAssertTrue(try element("alone").changesAccessibility([.text]))
+    }
+
     /// Whether a view is an element to assistive technology: as its presence says, else as the view stood of itself
     /// before any word reached it - never as the last word left it.
     func testAViewIsAnElementAsItsPresenceSaysElseAsItStoodOfItself() {

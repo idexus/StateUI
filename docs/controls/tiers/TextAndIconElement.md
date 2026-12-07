@@ -13,7 +13,7 @@ Button("Delete") { deleted = true }
     .shows($shown)
 ```
 
-Worn by: [Button](../Button.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
+Worn by: [Button](../Button.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextAndIconElementContract.swift`.
 

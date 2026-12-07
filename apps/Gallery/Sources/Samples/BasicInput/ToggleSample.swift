@@ -5,6 +5,7 @@ import StateUI
 struct ToggleSample: SampleContent, ExampleContent {
     // listing: ToggleSample
     @State private var soundOn = true
+    @State private var showsWords = true
     @State private var form = ToggleKind.automatic
     @State private var alignment = Alignment.fill
     @State private var said = "not flipped yet"
@@ -33,12 +34,17 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .tint(Palette.accent)
                 // The keys turn it as a click does, whatever turned it last.
                 .keyboardShortcut("s", modifiers: [.primary, .alt])
+                // Its control alone, its words out of sight still naming it.
+                .shows(showsWords ? .automatic : .iconOnly)
                 // Runs after the binding's write-back, carrying what the
                 // toggle NOW is.
                 .onToggled { on in said = on ? "flipped on" : "flipped off" }
                 // Filling its row, a switch's words stand at the start and
                 // the switch at the end; aligned, it is as wide as the two.
                 .horizontalAlignment($alignment)
+
+            Toggle("Words beside it", isOn: $showsWords)
+                .accessibilityIdentifier("toggle.words")
 
             Picker(Self.forms, selection: $form) { "\($0)".titled }
                 .accessibilityIdentifier("toggle.form")

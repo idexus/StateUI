@@ -398,6 +398,9 @@ final class GTKDriver: HostDriver {
                 return StandIns.material(painted: drawn).memberValue
             }
         case (.isOn, let toggle as GTKToggleView): return toggle.isOn.memberValue
+        case (.shows, let toggle as GTKSwitchView):
+            return TextAndIconReading.said(text: gtk_widget_get_visible(toggle.caption) != 0, icon: false)
+        case (.shows, let check as GTKCheckBoxView): return TextAndIconReading.said(text: !check.text.isEmpty, icon: false)
         case (ToggleContract.kind.token, is GTKSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is GTKCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (.color, let picker as GTKColorPickerView):

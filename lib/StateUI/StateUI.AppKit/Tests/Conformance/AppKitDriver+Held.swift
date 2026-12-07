@@ -28,6 +28,12 @@ extension AppKitDriver {
             throw DriverCannot("read a heading's level", because: "AppKit marks a heading, not its level")
         case .tooltip: return view.toolTip.memberValue
         case .isSelectable where view is AppKitTextView: return (view as! AppKitTextView).isSelectable.memberValue
+        case .shows where view is AppKitSwitchView:
+            // A switch's words stand beside it; its control stands where a picture would.
+            return TextAndIconReading.said(text: !(view as! AppKitSwitchView).caption.isHidden, icon: false)
+        case .shows where view is AppKitCheckBoxView:
+            // A check box's image is its box: it stands where a picture would.
+            return TextAndIconReading.said(text: !(view as! NSButton).title.isEmpty, icon: false)
         case .shows where view is NSButton:
             let button = view as! NSButton
             return TextAndIconReading.said(

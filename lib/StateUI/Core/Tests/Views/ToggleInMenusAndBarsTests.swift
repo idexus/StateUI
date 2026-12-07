@@ -120,6 +120,33 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
     }
 
+    /// Which of a toggle's words and picture show reaches its bar's item as it reaches a `ToolbarToggle`; a menu's
+    /// entry, which always shows its words, leaves it out by name.
+    func testAToggleCarriesWhatItShowsOntoABarAndLeavesItOutOfAMenu() throws {
+        let toggle = Toggle("Ruler", isOn: true).icon("ruler.png").shows(.iconOnly)
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(toggle) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon("ruler.png").shows(.iconOnly)) }
+                .map(shape))
+        let entry = toggle.entry(on: Node(contract: MenuToggleContract.self))
+        XCTAssertEqual(entry.leftOut, ["shows"])
+        XCTAssertFalse(entry.refused)
+    }
+
+    /// What a toggle shows, from a state, takes on a bar the fate it takes on a button: one rule for both.
+    func testWhatAToggleShowsFromAStateFaresOnABarAsAButtons() throws {
+        let shown = State(wrappedValue: TextAndIconShown.iconOnly)
+        let toggle = Toggle("Ruler", isOn: true).icon("ruler.png").shows(shown.projectedValue)
+            .entry(on: Node(contract: ToolbarToggleContract.self))
+        let button = Button.entry(
+            of: Button("Ruler") {}.icon("ruler.png").shows(shown.projectedValue).node,
+            on: Node(contract: ToolbarButtonContract.self))
+        XCTAssertEqual(toggle.leftOut, button.leftOut)
+        XCTAssertEqual(toggle.refused, button.refused)
+        XCTAssertEqual(toggle.made.properties[TextAndIconElementContract.shows.token],
+                       button.made.properties[TextAndIconElementContract.shows.token])
+    }
+
     /// A choice writes the state once, before `.onToggled` runs; the application's write is shown and heard by
     /// nobody, and describes the entry alone again.
     func testAChoiceWritesTheStateOnceBeforeOnToggled() throws {

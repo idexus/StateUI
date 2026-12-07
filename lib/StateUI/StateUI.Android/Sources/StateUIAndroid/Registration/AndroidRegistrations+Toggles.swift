@@ -25,6 +25,9 @@ extension AndroidRegistrations {
                 view.setText(TextMembers.caption(values))
                 view.setLook(TextMembers.captionLook(values))
             }
+            toggle.property(TextAndIconElementContract.shows) { view, shows in
+                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+            }
             toggle.declares(ToggleElementContract.toggled)
         })
     }

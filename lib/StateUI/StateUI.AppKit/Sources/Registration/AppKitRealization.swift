@@ -188,6 +188,7 @@ enum AppKitRealization {
         .complete(PickerContract.kind),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
         .notPlanned(IconElementContract.icon, on: ToggleContract.self,
             reason: "A Mac's check box and switch in a view show their words alone: a toggle's picture stands in a menu and on a bar."),
         .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,

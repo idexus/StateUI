@@ -45,6 +45,9 @@ extension WebDriver {
             let rightToLeft = try WebBrowser.truth("getComputedStyle(e).direction === 'rtl'", on: e)
             return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
         case (.isOn, is WebToggleView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).memberValue
+        case (.shows, is WebToggleView):
+            let shown = try WebBrowser.truth("getComputedStyle(e.querySelector('span')).display !== 'none'", on: e)
+            return TextAndIconReading.said(text: shown, icon: false)
         case (ToggleContract.kind.token, is WebToggleView):
             let slides = try WebBrowser.truth("e.querySelector('input').getAttribute('role') === 'switch'", on: e)
             return (slides ? ToggleForm.switch : .checkbox).kind.memberValue

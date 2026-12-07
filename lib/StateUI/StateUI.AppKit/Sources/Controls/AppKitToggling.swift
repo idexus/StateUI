@@ -10,8 +10,9 @@ protocol AppKitToggling: NSView {
     /// What the toggle does as the user flips it, handed whether it is on.
     var onToggled: ((Bool) -> Void)? { get set }
 
-    /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, and its words.
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?)
+    /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, and its words - in sight
+    /// where `wordsShown`, naming it either way.
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool)
 
     /// Turns it as the user's click does: its control flips and reports the turn.
     func turnAsTheUser()
@@ -19,8 +20,8 @@ protocol AppKitToggling: NSView {
 
 extension AppKitSwitchView: AppKitToggling {
     /// The switch takes the user's accent color, not a tint.
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?) {
-        apply(toggled: on, enabled: enabled, text: text, textColor: textColor)
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
+        apply(toggled: on, enabled: enabled, text: text, textColor: textColor, wordsShown: wordsShown)
     }
 }
 
@@ -30,8 +31,8 @@ extension AppKitCheckBoxView: AppKitToggling {
     }
 
 
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?) {
-        apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor)
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
+        apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor, wordsShown: wordsShown)
     }
 }
 

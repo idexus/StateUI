@@ -511,7 +511,8 @@ stand after its box; a switch's stand at its start and the switch at its end,
 mirrored right to left. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
 is for a menu's entry and a bar's item: among views a toggle shows its words
 alone. `.keyboardShortcut("r")` turns it from the keyboard while its window is
-in front, as a click does.
+in front, as a click does, and `.shows(.iconOnly)` stands its control alone,
+its words out of sight still naming it to assistive technology.
 
 A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its

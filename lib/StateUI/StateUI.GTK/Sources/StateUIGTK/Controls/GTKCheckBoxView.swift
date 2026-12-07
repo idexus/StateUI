@@ -19,6 +19,10 @@ final class GTKCheckBoxView: GTKToggleView {
 
     override var isOn: Bool { gtk_check_button_get_active(widget.of(GtkCheckButton.self)) != 0 }
 
+    override func showWords() {
+        setCaption(words, look: look)
+    }
+
     /// The box while it is ticked.
     override var accent: String? { " > check:checked" }
 
@@ -31,10 +35,11 @@ final class GTKCheckBoxView: GTKToggleView {
         gtk_check_button_get_label(widget.of(GtkCheckButton.self)).map { String(cString: $0) } ?? ""
     }
 
-    /// The words beside the box, and how they look; empty words show none.
+    /// The words beside the box, and how they look; empty words, or words out of sight, show none.
     override func setCaption(_ text: String, look: TextLook) {
         self.look = look
-        gtk_check_button_set_label(widget.of(GtkCheckButton.self), text.isEmpty ? nil : text)
+        words = text
+        gtk_check_button_set_label(widget.of(GtkCheckButton.self), text.isEmpty || !wordsShown ? nil : text)
         var child = gtk_widget_get_first_child(widget)
         while let each = child, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_label_get_type()) == 0 {
             child = gtk_widget_get_next_sibling(each)

@@ -570,6 +570,9 @@ final class UIKitDriver: HostDriver {
         case (.maximumLength, let field as any UIKitTextInputView): return field.typing.maximumLength.map(\.memberValue)
         case (.isPassword, let field as UITextField): return field.isSecureTextEntry.memberValue
         case (.text, let button as UIKitButtonView): return (button.configuration?.title ?? "").memberValue
+        case (.shows, let toggle as UIKitSwitchView): return TextAndIconReading.said(text: !toggle.caption.isHidden, icon: false)
+        case (.shows, let check as UIKitCheckBoxView):
+            return TextAndIconReading.said(text: check.configuration?.title != nil, icon: false)
         case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.memberValue
         case (.isOn, let check as UIKitCheckBoxView): return check.isOn.memberValue
         case (ToggleContract.kind.token, is UIKitSwitchView): return ToggleForm.switch.kind.memberValue

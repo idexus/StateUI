@@ -29,6 +29,9 @@ extension UIKitRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
+            toggle.property(TextAndIconElementContract.shows) { view, shows in
+                (view as! any UIKitToggling).setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+            }
             toggle.declares(ToggleElementContract.toggled)
         })
     }

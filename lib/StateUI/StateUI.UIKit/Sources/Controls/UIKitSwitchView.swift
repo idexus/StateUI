@@ -73,7 +73,19 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
     func setCaption(_ text: String, color: UIColor?) {
         caption.text = text
         caption.textColor = color ?? .label
-        caption.isHidden = text.isEmpty
+        showWords()
+    }
+
+    /// Whether its words stand in sight; out of sight they name it still.
+    func setWordsShown(_ shown: Bool) {
+        wordsShown = shown
+        showWords()
+    }
+
+    private var wordsShown = true
+
+    private func showWords() {
+        caption.isHidden = (caption.text ?? "").isEmpty || !wordsShown
         name()
         invalidateIntrinsicContentSize()
         setNeedsLayout()
@@ -103,7 +115,7 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
 
     /// The switch named for VoiceOver by the author's label, else by its words.
     private func name() {
-        control.accessibilityLabel = authoredLabel ?? (caption.isHidden ? nil : caption.text)
+        control.accessibilityLabel = authoredLabel ?? ((caption.text ?? "").isEmpty ? nil : caption.text)
     }
 
     @objc private func captionTapped() {

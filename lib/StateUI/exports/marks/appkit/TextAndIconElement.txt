@@ -1,4 +1,5 @@
-# revision 4.1
+# revision 5.1
 Button.shows: ✅
+Toggle.shows: ✅
 ToolbarButton.shows: ☑️ A Mac shows a toolbar's words beside its pictures as its user sets the whole toolbar, not item by item.
 ToolbarToggle.shows: ☑️ A Mac shows a toolbar's words beside its pictures as its user sets the whole toolbar, not item by item.

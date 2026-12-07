@@ -40,8 +40,24 @@ class GTKToggleView: GTKView {
         _ = gtk_widget_activate(control)
     }
 
-    /// The words beside it, in their look: each form stands them its own way.
+    /// The words beside it, in their look: each form stands them its own way - in sight where `wordsShown`.
     func setCaption(_ text: String, look: TextLook) {}
+
+    /// The words last given.
+    var words = ""
+
+    /// Whether its words stand in sight; out of sight they name it still (`MountedElement.accessibilityDescription`).
+    private(set) var wordsShown = true
+
+    /// Stands its words in sight or out of it.
+    func setWordsShown(_ shown: Bool) {
+        guard shown != wordsShown else { return }
+        wordsShown = shown
+        showWords()
+    }
+
+    /// Shows its words again as `wordsShown` says: each form its own way.
+    func showWords() {}
 
     override func detach() {
         super.detach()

@@ -6,14 +6,59 @@
 
 /// `TextAndIconElementContract` on a host: an element showing words and a picture - a button, a bar's item - shows
 /// them as the tree says - both, its picture alone, its words alone - each case made for every element wearing the
-/// tier; a button's words out of sight name it.
+/// tier; a button's words out of sight name it. A toggle among views shows no picture: its control stands alone, its
+/// words out of sight naming it, in each of its forms.
 @_spi(Host) public enum TextAndIconElementFamily: ConformanceFamily {
     public static let name = "TextAndIconElement"
 
     public static var cases: [ConformanceCase] {
         // A bar's item is named by its title on every platform; a button standing for its picture by its words.
-        Specimens.wearing(TextAndIconElementContract.self).flatMap { [besidePicture($0), wordsAlone($0)] }
-            + [outOfSightNaming("Button")]
+        let toggles = Specimens.forms[ToggleContract.name, default: []]
+        return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) }
+            .flatMap { [besidePicture($0), wordsAlone($0)] }
+            + [outOfSightNaming("Button")] + toggles.flatMap { [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
+    }
+
+    /// A toggle standing as `specimen`: its words beside it, then its control alone as it says, then its words again.
+    @MainActor
+    static func toggleStandsAlone(_ specimen: String) -> ConformanceCase {
+        let form = ToggleKind.allCases.first { Specimens.name(ToggleContract.kind, $0) == specimen } ?? .automatic
+        return ConformanceCase("\(specimen).itsControlStandsAloneAsItSays", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: specimen),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let shown = State(wrappedValue: TextAndIconShown.automatic)
+            s.start {
+                VStack {
+                    Toggle("Ruler", isOn: true).kind(form).shows(shown.wrappedValue).id("ruler")
+                    Button("Alone") { shown.wrappedValue = .iconOnly }.id("alone")
+                    Button("Words") { shown.wrappedValue = .textOnly }.id("words")
+                }
+            }
+            let held = { try s.held(TextAndIconElementContract.shows, on: s.element("ruler")) }
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "its words beside it, unsaid")
+
+            try s.perform(.activate, on: s.element("alone"))
+            try s.settle { try held() == .iconOnly }
+            s.expect(try held(), .iconOnly, "its control alone")
+
+            try s.perform(.activate, on: s.element("words"))
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "its words beside it again")
+        }
+    }
+
+    /// A toggle standing as `specimen` with its words out of sight: they name it.
+    @MainActor
+    static func toggleOutOfSightNaming(_ specimen: String) -> ConformanceCase {
+        let form = ToggleKind.allCases.first { Specimens.name(ToggleContract.kind, $0) == specimen } ?? .automatic
+        return ConformanceCase("\(specimen).itsWordsOutOfSightNameIt", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: specimen),
+        ], needs: [VerdictSubject(VisualElementContract.accessibilityLabel, on: specimen)]) { s in
+            s.start { VStack { Toggle("Ruler", isOn: true).kind(form).shows(.iconOnly).id("ruler") } }
+            try s.settle { try s.held(VisualElementContract.accessibilityLabel, on: s.element("ruler")) == "Ruler" }
+            s.expect(try s.held(VisualElementContract.accessibilityLabel, on: s.element("ruler")), "Ruler", "its words name it")
+        }
     }
 
     /// Its words out of sight name it to assistive technology.

@@ -340,6 +340,12 @@ asking it of everything that changed: the words, the picture and `shows` are
 its registration's to show, and asked of what is left over they never name the
 button.
 
+A toggle among views shows no picture: its control stands where a picture
+would (`TextAndIconArithmetic.toggleShowsWords`), so `.iconOnly` leaves the
+control alone, its words out of sight naming it
+(`MountedElement.wordsOutOfSight`) - each host writes that name as it writes
+any, and its view only takes its words out of sight.
+
 ## A bar's capsules
 
 Where a host draws a capsule behind its bar's buttons, which buttons stand on

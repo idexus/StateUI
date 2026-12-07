@@ -201,6 +201,7 @@ enum GTKRealization {
         .complete(PickerContract.kind),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
         .notPlanned(IconElementContract.icon, on: ToggleContract.self,
             reason: "GTK's switch and check button in a view show their words alone: a toggle's picture stands on a bar."),
         .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,

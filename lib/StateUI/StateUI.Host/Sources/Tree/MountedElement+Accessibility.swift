@@ -100,10 +100,10 @@ extension MountedElement {
         value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .iconOnly
     }
 
-    /// The words an element showing words and a picture leaves out of sight (`TextAndIconArithmetic`), which name it;
-    /// nil where they show, or it has none.
+    /// The words an element showing words and a picture leaves out of sight (`TextAndIconArithmetic`), which name it -
+    /// a toggle among views standing its control where a picture would; nil where they show, or it has none.
     var wordsOutOfSight: String? {
-        guard saysIconOnly, HostPicture(value(.icon)) != nil, let words = string(.text),
+        guard saysIconOnly, type == .toggle || HostPicture(value(.icon)) != nil, let words = string(.text),
               !words.isEmpty
         else { return nil }
         return words

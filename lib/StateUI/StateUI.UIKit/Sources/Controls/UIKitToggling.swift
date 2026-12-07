@@ -25,6 +25,9 @@ protocol UIKitToggling: UIView {
 
     /// The words beside it, in their look.
     func setWords(_ text: String, look: TextLook)
+
+    /// Whether its words stand in sight; out of sight they name it still (`MountedElement.accessibilityDescription`).
+    func setWordsShown(_ shown: Bool)
 }
 
 extension UIKitSwitchView: UIKitToggling {

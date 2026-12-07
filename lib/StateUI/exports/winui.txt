@@ -365,6 +365,7 @@ TimePicker
 Toggle
   isOn
   keyboardShortcut
+  shows
   text
   textCase
   textColor

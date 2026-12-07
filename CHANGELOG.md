@@ -642,6 +642,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A toggle may stand its control alone.** `Toggle("Wi-Fi", isOn: $wifi).shows(.iconOnly)` takes its words out of
+  sight - they still name it to assistive technology - and any other choice shows them; on a bar it chooses as an
+  item's does, and a menu, which always shows an entry's words, leaves it out by name.
 - **A toggle turns from the keyboard.** `Toggle("Ruler", isOn: $ruler).keyboardShortcut("r")` turns it while its
   window is in front, as a click does - against what it shows, whoever turned it last - its control holding the turn
   and `.onToggled` hearing it once; written in a menu or on a bar the shortcut stands beside the entry or on the item.

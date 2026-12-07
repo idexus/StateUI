@@ -67,16 +67,22 @@ final class GTKSwitchView: GTKToggleView {
         gtk_label_get_text(caption.opaque).map { String(cString: $0) } ?? ""
     }
 
-    /// The words beside the switch, and how they look; empty words show none.
+    /// The words beside the switch, and how they look; empty words, or words out of sight, show none - naming it
+    /// still.
     override func setCaption(_ text: String, look: TextLook) {
         self.look = look
+        words = text
         gtk_label_set_text(caption.opaque, text)
-        gtk_widget_set_visible(caption, text.isEmpty ? 0 : 1)
+        gtk_widget_set_visible(caption, text.isEmpty || !wordsShown ? 0 : 1)
         let list = pango_attr_list_new()!
         look.insert(into: list)
         gtk_label_set_attributes(caption.opaque, list)
         pango_attr_list_unref(list)
         name()
+    }
+
+    override func showWords() {
+        setCaption(words, look: look)
     }
 
     /// Turns the switch as the user's click on its words does.
