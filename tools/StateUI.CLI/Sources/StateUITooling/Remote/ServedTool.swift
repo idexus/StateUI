@@ -26,12 +26,15 @@ public struct ServedTool: Sendable {
 
     let road: Road
     let workspaceUri: String
+    /// How long after Parallels lost the program before running it the program is started again.
+    var askingAgainAfter = Duration.seconds(3)
 
     /// The stateui `executable` serves when run with `arguments`, its workspace `workspaceUri` as the served tool
-    /// names it.
-    public init(executable: ProcessExecutable, arguments: [String], workspaceUri: String) {
+    /// names it; a program Parallels lost before running it is started again `askingAgainAfter`.
+    public init(executable: ProcessExecutable, arguments: [String], workspaceUri: String, askingAgainAfter: Duration = .seconds(3)) {
         road = .program(executable, arguments)
         self.workspaceUri = workspaceUri
+        self.askingAgainAfter = askingAgainAfter
     }
 
     /// The stateui whose service listens on `address` at `port`, its workspace `workspaceUri` as it names it.
@@ -144,37 +147,49 @@ public struct ServedTool: Sendable {
     }
 
     /// Starts the served tool, opens a connection, runs `body` over it, then shuts it down. A served tool that ends
-    /// before answering is said with the last lines it wrote to its standard error - a crash's own words.
+    /// before answering is said with the last lines it wrote to its standard error - a crash's own words. A program
+    /// Parallels lost before running it - no connection opened, nothing of `body` run - is started again (`LostJob`).
     private func converse<Result: Sendable>(_ body: @Sendable (Conversation) async throws -> Result) async throws -> Result {
         guard case .program(let executable, let arguments) = road else { return try await converseByService(opening: true, body) }
         BrokenPipe.ignore()
         let configuration = Configuration(executable: executable.subprocess, arguments: Arguments(arguments))
-        do {
-            return try await Subprocess.run(configuration, input: .inputWriter, output: .sequence, error: .sequence) { execution in
-                let writer = execution.standardInputWriter
-                let conversation = Conversation(write: { _ = try await writer.write($0) }, finish: { try? await writer.finish() })
-                async let reading: Void = conversation.read(execution.standardOutput.map { $0.withUnsafeBytes { Array($0) } })
-                async let diagnostics: [String] = Self.lastLines(of: execution.standardError)
-                defer { conversation.endEvents() }
-                let result: Swift.Result<Result, any Error>
-                do {
-                    try await conversation.open(workspaceUri: workspaceUri)
-                    result = .success(try await body(conversation))
-                } catch {
-                    result = .failure(error)
-                }
-                await conversation.close()
-                let (_, said) = await (reading, diagnostics)
-                if case .failure(let error) = result, !said.isEmpty, Self.ended(error) {
-                    let words = (error as? ToolingError)?.message ?? "The served stateui failed: \(error)."
-                    throw ToolingError((error as? ToolingError)?.code ?? .toolFailed, words + " It wrote:\n" + said.joined(separator: "\n"))
-                }
-                return try result.get()
-            }.closureResult
-        } catch let error as SubprocessError {
-            throw ToolingError(.toolFailed, "The served stateui could not be reached: \(error.description)")
+        for ask in 1... {
+            do {
+                return try await Subprocess.run(configuration, input: .inputWriter, output: .sequence, error: .sequence) { execution in
+                    let writer = execution.standardInputWriter
+                    let conversation = Conversation(write: { _ = try await writer.write($0) }, finish: { try? await writer.finish() })
+                    async let reading: Void = conversation.read(execution.standardOutput.map { $0.withUnsafeBytes { Array($0) } })
+                    async let diagnostics: [String] = Self.lastLines(of: execution.standardError)
+                    defer { conversation.endEvents() }
+                    var opened = false
+                    let result: Swift.Result<Result, any Error>
+                    do {
+                        try await conversation.open(workspaceUri: workspaceUri)
+                        opened = true
+                        result = .success(try await body(conversation))
+                    } catch {
+                        result = .failure(error)
+                    }
+                    await conversation.close()
+                    let (_, said) = await (reading, diagnostics)
+                    if case .failure(let error) = result, !said.isEmpty, Self.ended(error) {
+                        if !opened, ask < LostJob.asks, LostJob.told(by: said.joined(separator: "\n")) { throw Lost() }
+                        let words = (error as? ToolingError)?.message ?? "The served stateui failed: \(error)."
+                        throw ToolingError((error as? ToolingError)?.code ?? .toolFailed, words + " It wrote:\n" + said.joined(separator: "\n"))
+                    }
+                    return try result.get()
+                }.closureResult
+            } catch is Lost {
+                try await Task.sleep(for: askingAgainAfter)
+            } catch let error as SubprocessError {
+                throw ToolingError(.toolFailed, "The served stateui could not be reached: \(error.description)")
+            }
         }
+        throw ToolingError(.internalError, "The served stateui was asked no time.")
     }
+
+    /// The program was lost before it ran: asked again.
+    private struct Lost: Error {}
 
     /// Connects to the served tool's service, opens a connection where `opening` - its pairing proved by the HMAC of
     /// the service's challenge - runs `body` over it, then shuts it down.

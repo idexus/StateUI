@@ -19,20 +19,20 @@ struct GuestCommands: Sendable {
 
     /// What `program`, run with `arguments` in the guest as its user and reading `input`, wrote - each line told to
     /// `output` as it comes - and the status it ended with, nil where it did not end by itself. A job Parallels lost
-    /// before running it is asked again, up to five times.
+    /// before running it is asked again (`LostJob`).
     func status(
         _ program: String, _ arguments: [String], timeout: Duration = .seconds(120), input: String? = nil,
         output: @escaping @Sendable (ProcessOutput) -> Void = { _ in }
     ) async -> (status: Int?, output: String) {
         let program = await located(program)
-        for attempt in 1...5 {
+        for attempt in 1...LostJob.asks {
             let said = Gathered()
             let result = try? await ProcessRunner().run(
                 ProcessRequest(.path(prlctl.path), arguments: ["exec", guest.id, "--current-user", program] + arguments,
                                timeout: timeout, input: input),
                 output: { line in said.add(line); output(line) })
             let text = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).joined(separator: "\n")
-            if text.contains("PrlJob_GetResult") || text.contains("PrlJob_GetRetCode"), attempt < 5 {
+            if LostJob.told(by: text), attempt < LostJob.asks {
                 try? await Task.sleep(for: .seconds(3))
                 continue
             }

@@ -662,6 +662,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   them, where each host was a run of its own that rendered them again; `--device`, once a device, goes to the host
   it is a device of. A round's phases stand under their host (`host:appkit tests`), one host's too, and a round
   no longer holds a host's API records: the host's own suite and `stateui repo api check --host <host>` do.
+- **A guest's tool Parallels lost is started again.** Where `prlctl exec` loses the guest's `stateui` before running
+  it (`PrlJob_GetResult`, `PrlJob_GetRetCode`) - most often where two guests are asked at the same moment - the tool
+  starts it anew, five times in all, where the work failed saying "The served stateui ended its output"; a
+  connection once opened is never asked twice.
 - **Reading a project never waits for a build.** `stateui` asks SwiftPM for an application's description in a
   scratch folder of its own (`.build/describe`), so a project is read at once beside a build or a test run of that
   application, where it waited until they ended.

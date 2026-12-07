@@ -50,14 +50,13 @@ The tool reaches a guest by its identifier, which no rename changes, through
 `prlctl exec <guest> --current-user`: as its user, who must be logged in to
 its desktop - Parallels runs nothing as a user who is not (`Unable to
 authenticate the user`), and a head's window opens in that session. A job
-Parallels loses before running anything (`PrlJob_GetResult`,
-`PrlJob_GetRetCode`) is asked again, up to five times. On Windows a program
-is named by its whole path, which `where.exe` gives: `prlctl exec` searches
-no user's path there. A Linux guest's program runs with what its user's
-login shell and desktop set and `prlctl exec` does not: the login shell's
-search path - where swiftly puts Swift - and the session's display, bus,
-runtime folder and session type, read from `systemctl --user
-show-environment`.
+Parallels loses before running anything is asked again ([A job Parallels
+lost](#a-job-parallels-lost)). On Windows a program is named by its whole
+path, which `where.exe` gives: `prlctl exec` searches no user's path there.
+A Linux guest's program runs with what its user's login shell and desktop
+set and `prlctl exec` does not: the login shell's search path - where
+swiftly puts Swift - and the session's display, bus, runtime folder and
+session type, read from `systemctl --user show-environment`.
 
 What the tool lays in a guest stands under its user's home, `stateui-guest`
 (`WorkPlaces`), as on any machine another one works on. A folder of the Mac
@@ -66,6 +65,18 @@ is reached in the guest through the nearest share holding it -
 by name, the Mac's home where the guest shares it, `Home`, or every disk
 where it shares them all, `AllFiles`. Of a folder shared by name and the
 whole Mac's share of the same path, the folder shared by name is taken.
+
+## A job Parallels lost
+
+`prlctl exec` sometimes loses a job before running anything: it answers
+`PrlJob_GetResult: Invalid argument` or `PrlJob_GetRetCode: Invalid
+argument`, and the program never ran - more often where two guests are
+asked at the same moment. Such a job is asked again, five times in all, a
+few seconds apart (`LostJob`): a guest's command (`GuestCommands.status`),
+and the start of the guest's served tool (`ServedTool`), which is asked
+again only while no connection opened - nothing of the call ran - so an
+operation that began is never run twice. One lost every time is said with
+Parallels' words.
 
 ## Laying the guest's tool
 
