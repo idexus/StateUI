@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A split's sizes are given by name.** `SplitView(.horizontal, layout: $split) { … }` replaces
+  `SplitView(.horizontal, $split) { … }`: the state of a `SplitViewLayout` the split shows and writes is its
+  `layout:`.
 - **A map's imagery and a marker's meaning are named by what they are.** `Map(…).imagery(.satellite)` with a
   `MapImagery` replaces `.kind(_:)` and `MapKind`, and `MapMarker(…).meaning(.place)` with a `MapMarkerMeaning`
   replaces `.kind(_:)` and `MapMarkerKind`: a kind names a control's form, and neither is one. A marker's words are

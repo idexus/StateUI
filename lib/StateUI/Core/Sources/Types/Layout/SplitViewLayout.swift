@@ -9,7 +9,7 @@
 ///
 ///     @State private var split = SplitViewLayout()
 ///
-///     SplitView(.horizontal, $split) {
+///     SplitView(.horizontal, layout: $split) {
 ///         Text("Source").id("source")
 ///         Text("Preview").id("preview")
 ///     }

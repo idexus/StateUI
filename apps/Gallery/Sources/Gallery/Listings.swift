@@ -12644,7 +12644,7 @@ enum Listings {
         var body: some View {
             VStack {
                 // Its sizes, each axis's, kept across launches.
-                SplitView(vertical ? .vertical : .horizontal, $comparison) {
+                SplitView(vertical ? .vertical : .horizontal, layout: $comparison) {
                     Text("let value = 1")
                         .id("original")
                     TextEditor($draft)

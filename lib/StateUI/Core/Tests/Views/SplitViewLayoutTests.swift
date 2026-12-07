@@ -18,7 +18,7 @@ private struct Editor: View {
 
     var body: some View {
         Editor.bodies += 1
-        return SplitView(.horizontal, $split) {
+        return SplitView(.horizontal, layout: $split) {
             Text("Source").id("source")
             Text("Preview").id("preview")
         }
@@ -39,7 +39,7 @@ final class SplitViewLayoutTests: XCTestCase {
 
     private func split(_ layout: State<SplitViewLayout>, _ orientation: Orientation = .horizontal, third: Bool = true,
                        sourceLength: GridLength = .fill) -> Node {
-        SplitView(orientation, layout.projectedValue) {
+        SplitView(orientation, layout: layout.projectedValue) {
             Text("Source").id("source").splitLength(sourceLength)
             Text("Seven").id(7)
             if third { Text("Third") }

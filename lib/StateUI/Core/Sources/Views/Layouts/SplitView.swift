@@ -32,12 +32,12 @@ public struct SplitView: Layout, DividedElement {
     ///
     ///     @State private var split = SplitViewLayout()
     ///
-    ///     SplitView(.horizontal, $split) {
+    ///     SplitView(.horizontal, layout: $split) {
     ///         Text("Source").id("source")
     ///         Text("Preview").id("preview")
     ///     }
     public init<Content: Views>(
-        _ orientation: Orientation, _ layout: Binding<SplitViewLayout>, @ViewBuilder content: @escaping () -> Content
+        _ orientation: Orientation, layout: Binding<SplitViewLayout>, @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(orientation, content: content)
         node.split = SplitDescription(layout: layout)

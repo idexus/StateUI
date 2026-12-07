@@ -32,7 +32,7 @@ let comparison = SplitView(.vertical) {
     Text("Notes").splitLength(.fill)
 }
 .dividerThickness($thickness)
-let kept = SplitView(.horizontal, $sizes) {
+let kept = SplitView(.horizontal, layout: $sizes) {
     Text("Source").id("source")
     Text("Preview").id("preview").splitLength(.automatic)
 }
@@ -89,7 +89,7 @@ struct Review: View {
 
     var body: some View {
         VStack {
-            SplitView(.horizontal, $split) {
+            SplitView(.horizontal, layout: $split) {
                 Text("Source").id("source")
                 Text("Preview").id("preview")
             }

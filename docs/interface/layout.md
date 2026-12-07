@@ -355,7 +355,7 @@ adjustments. An explicit child `.id` associates those adjustments with the
 same panel across insertion and reordering.
 
 The sizes the user gives are a value, `SplitViewLayout`, which a state keeps
-when the split is lent it: `SplitView(.horizontal, $split) { … }` shows the
+when the split is lent it: `SplitView(.horizontal, layout: $split) { … }` shows the
 sizes the state holds and writes into it each one the user gives, along either
 axis, the other axis's kept for when the split turns. Kept under
 `@State(sceneKey:)` the sizes come back with the window, under
@@ -376,7 +376,7 @@ struct Review: View {
     @State(sceneKey: .reviewSplit) private var split = SplitViewLayout()
 
     var body: some View {
-        SplitView(.horizontal, $split) {
+        SplitView(.horizontal, layout: $split) {
             Text("Source").id("source")
             Text("Preview").id("preview")
         }

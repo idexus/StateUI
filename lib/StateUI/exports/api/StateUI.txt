@@ -1907,8 +1907,8 @@ swift.init SplitLayout.init(openings:landscape:portrait:): init(openings: [Split
 swift.init SplitLayout.init(regions:): init(regions: SplitRegions<Item>)
 swift.init SplitTab.init(_:content:): init(_ title: String, @ViewBuilder content: @escaping () -> Content)
 swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
-swift.init SplitView.init(_:_:content:): @MainActor init<Content>(_ orientation: Orientation, _ layout: Binding<SplitViewLayout>, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init SplitView.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init SplitView.init(_:layout:content:): @MainActor init<Content>(_ orientation: Orientation, layout: Binding<SplitViewLayout>, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init SplitViewLayout.init(): init()
 swift.init SplitWorkspace.init(_:tab:): @MainActor init(_ state: Binding<SplitLayout<Item>>, tab: @escaping @MainActor @Sendable (SplitTabContext<Item>) -> SplitTab<Content>)
 swift.init Stack.init(_:): @MainActor init(_ orientation: Orientation)
