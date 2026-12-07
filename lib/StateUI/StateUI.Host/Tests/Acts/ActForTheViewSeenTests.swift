@@ -21,6 +21,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
         func focus(_ element: MountedElement) {}
 
         /// What performs an act the toolkit does not itself; whether it took the act.

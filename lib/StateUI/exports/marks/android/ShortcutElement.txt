@@ -1,6 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.keyboardShortcut: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 MenuItem.keyboardShortcut: ✅
 MenuToggle.keyboardShortcut: ✅
+Toggle.keyboardShortcut: ✓ pressKeys on Toggle: the key event no view took handed to the host as the application's activity hands it
 ToolbarButton.keyboardShortcut: ✅
 ToolbarToggle.keyboardShortcut: ✅

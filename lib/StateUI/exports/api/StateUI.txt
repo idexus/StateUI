@@ -12375,6 +12375,7 @@ swift.method Toggle.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) 
 swift.method Toggle.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.isFocused(into:): @MainActor func isFocused(into state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
 swift.method Toggle.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Toggle.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified

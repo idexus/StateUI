@@ -81,8 +81,7 @@ final class GTKSwitchView: GTKToggleView {
 
     /// Turns the switch as the user's click on its words does.
     func clickWords() {
-        guard gtk_widget_is_sensitive(control) != 0 else { return }
-        _ = gtk_widget_activate(control)
+        turnAsTheUser()
     }
 
     /// Names the switch to assistive technology: by the element's label, else by its words.

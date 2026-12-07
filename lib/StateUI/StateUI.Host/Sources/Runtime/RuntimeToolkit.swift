@@ -26,6 +26,10 @@
     /// to (`NextField`).
     func focus(_ element: MountedElement)
 
+    /// Turns `toggle` as the user's click turns it: its own control flips and reports the turn, once - what its
+    /// shortcut does (`KeyboardShortcuts.act`).
+    func turn(_ toggle: MountedElement)
+
     /// Reads again what the platform tells no change of - the time zone, the languages - as the application comes
     /// back to the front: what the user changed meanwhile stands in the environment before they look.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front

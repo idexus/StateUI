@@ -9,7 +9,7 @@ Button("Save") { print("saved") }
     .keyboardShortcut("s")
 ```
 
-Worn by: [Button](../Button.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
+Worn by: [Button](../Button.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ShortcutElementContract.swift`.
 

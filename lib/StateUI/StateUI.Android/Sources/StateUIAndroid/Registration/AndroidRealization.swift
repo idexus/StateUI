@@ -139,6 +139,7 @@ enum AndroidRealization {
         .complete(SessionElementContract.stopped, on: SceneContract.self),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(ToggleContract.kind),
+        .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .notPlanned(IconElementContract.icon, on: ToggleContract.self,
             reason: "Android's switch and check box in a view show their words alone: a toggle's picture stands on a bar."),
         .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,

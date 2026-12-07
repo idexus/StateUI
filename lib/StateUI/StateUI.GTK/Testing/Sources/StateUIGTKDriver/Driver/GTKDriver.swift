@@ -244,7 +244,8 @@ final class GTKDriver: HostDriver {
     }
 
     func perform(_ act: DriverAction, on element: MountedElement) throws {
-        if case .pressKeys(let shortcut) = act, [.toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type) {
+        if case .pressKeys(let shortcut) = act,
+           [.toggle, .toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type) {
             // The window's shortcut for the keys, run as its controller runs it for them.
             guard let window = runtime?.windows.first(where: { window in
                 window.element.map { owner in element.enclosing(type: .window) === owner } == true

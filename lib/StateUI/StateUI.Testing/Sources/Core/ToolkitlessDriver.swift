@@ -210,6 +210,12 @@ extension ToolkitlessDriver: RuntimeToolkit {
     func focus(_ element: MountedElement) {
         if let runtime { moveFocus(to: element, in: runtime) }
     }
+
+    /// The toggle's control is the tree's: the turn is reported as a host's control reports the user's.
+    func turn(_ toggle: MountedElement) {
+        guard let runtime else { return }
+        toggle.reportUserChange(.isOn, .toggled, .bool(!(toggle.value(.isOn)?.bool ?? false)), in: runtime)
+    }
 }
 
 /// The clock a test's window winds, a frame at a time - or the test's own, wound by hand.

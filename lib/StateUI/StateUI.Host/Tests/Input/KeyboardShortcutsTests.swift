@@ -41,6 +41,35 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertFalse(KeyboardShortcuts.acts(try XCTUnwrap(root.first(id: .named("entry")))))
     }
 
+    /// A toolkit recording the toggles it turned as the user does.
+    private final class Turning: RuntimeToolkit {
+        var turned: [ElementID] = []
+        func presentRendered(touchedChrome: Bool) {}
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func focus(_ element: MountedElement) {}
+        func turn(_ toggle: MountedElement) { turned.append(toggle.id) }
+    }
+
+    /// A toggle's shortcut turns its own control as the user's click does - once, the control then reporting the turn
+    /// itself - where a button is clicked and a menu's or a bar's setting chosen; a disabled toggle is turned by none.
+    func testAToggleShortcutTurnsItsOwnControl() throws {
+        let (ruler, grid) = (KeyboardShortcut("r"), KeyboardShortcut("g"))
+        let runtime = mount([element("ruler", .toggle, ruler), element("grid", .toggle, grid, enabled: false)])
+        let toolkit = Turning()
+        runtime.toolkit = toolkit
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertTrue(KeyboardShortcuts.acts(try XCTUnwrap(root.first(id: .named("ruler")))))
+        XCTAssertEqual(KeyboardShortcuts.stated(under: root), [ruler, grid], "a window offers a toggle's shortcut")
+        XCTAssertTrue(KeyboardShortcuts.press(ruler, under: root, in: runtime))
+        XCTAssertEqual(toolkit.turned, [.named("ruler")], "its own control turned, once")
+
+        XCTAssertFalse(KeyboardShortcuts.press(grid, under: root, in: runtime))
+        XCTAssertEqual(toolkit.turned, [.named("ruler")], "a disabled toggle turned by none")
+    }
+
     /// The shortcuts a menu bar's entries state are found apart from the window's others: a toolkit whose main menu
     /// holds them keeps them off the window.
     func testAMenuBarsEntriesShortcutsAreFoundApart() throws {

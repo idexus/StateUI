@@ -1,6 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.keyboardShortcut: ✅
 MenuItem.keyboardShortcut: ✅
 MenuToggle.keyboardShortcut: ✅
+Toggle.keyboardShortcut: ✓ pressKeys on Toggle: the shortcut controller's action run, no key event
 ToolbarButton.keyboardShortcut: ✓ pressKeys on ToolbarButton: the shortcut controller's action run, no key event
 ToolbarToggle.keyboardShortcut: ✅

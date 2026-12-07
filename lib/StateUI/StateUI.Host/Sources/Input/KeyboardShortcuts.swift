@@ -7,11 +7,11 @@
 /// and a shortcut stated twice.
 /// Design: docs/design/types/keyboard.md#in-a-window
 @_spi(Host) @MainActor public enum KeyboardShortcuts {
-    /// What a shortcut acts on: a button, a bar's item, or an entry of a menu bar - never a context menu's entry,
-    /// whose shortcut the platform only shows beside it.
+    /// What a shortcut acts on: a button, a toggle, a bar's item, or an entry of a menu bar - never a context menu's
+    /// entry, whose shortcut the platform only shows beside it.
     public static func acts(_ element: MountedElement) -> Bool {
         switch element.type {
-        case .button, .toolbarButton, .toolbarToggle: true
+        case .button, .toggle, .toolbarButton, .toolbarToggle: true
         case .menuItem, .menuToggle: element.enclosing(type: .contextMenu) == nil
         default: false
         }
@@ -65,17 +65,27 @@
         Set(actors(under: root).filter { $0.enclosing(type: .menuBar) != nil }.compactMap(\.keyboardShortcut))
     }
 
-    /// A pressed `shortcut` reaching the element under `root` it acts on: a button clicked, an item chosen
-    /// (`MountedElement.chosen`) - unless it gives way to typing while a field holds the keyboard (`typing`).
-    /// Whether one took it.
+    /// A pressed `shortcut` reaching the element under `root` it acts on (`act(on:in:)`) - unless it gives way to
+    /// typing while a field holds the keyboard (`typing`). Whether one took it.
     @discardableResult
     public static func press(
         _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false
     ) -> Bool {
         if typing, givesWayToTyping(shortcut) { return false }
         guard let target = target(of: shortcut, under: root) else { return false }
-        if target.type == .button { target.send(.clicked, [], in: runtime) } else { target.chosen(in: runtime) }
+        act(on: target, in: runtime)
         return true
+    }
+
+    /// What a shortcut does to `target`, the element it reached: a button clicked, a toggle turned by its own control
+    /// as the user's click turns it (`RuntimeToolkit.turn`), a bar's item or a menu's entry chosen
+    /// (`MountedElement.chosen`).
+    public static func act(on target: MountedElement, in runtime: HostRuntime) {
+        switch target.type {
+        case .button: target.send(.clicked, [], in: runtime)
+        case .toggle: runtime.toolkit?.turn(target)
+        default: target.chosen(in: runtime)
+        }
     }
 
     /// Every shortcut more than one element in sight under `root` states, in reading order of its first.

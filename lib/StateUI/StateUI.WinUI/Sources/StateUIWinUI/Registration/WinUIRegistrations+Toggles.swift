@@ -6,7 +6,8 @@
 
 extension WinUIRegistrations {
     /// A toggle, a switch or a check box: whether it is on, whether it can be turned, and the turn the user makes; its color,
-    /// and the words it says and their color.
+    /// the words it says and their color, and the keys that turn it - WinUI's own accelerator on it, which turns it as
+    /// the user does.
     static func toggles(_ registry: Registry<WinUIView>) {
         // Each form is another control: the toggle is made as the one it is made with, Windows' own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> WinUIToggleView in
@@ -20,6 +21,7 @@ extension WinUIRegistrations {
             toggle.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
+            toggle.property(ShortcutElementContract.keyboardShortcut) { view, shortcut in view.setShortcut(shortcut) }
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }

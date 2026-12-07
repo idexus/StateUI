@@ -28,6 +28,11 @@ class AndroidToggleView: AndroidTextualView {
         Java.call(reference, JavaAPI.setChecked, .bool(on))
     }
 
+    /// Turns it as the user's tap does: the control flips and its listener reports the turn.
+    func turnAsTheUser() {
+        _ = Java.callBool(reference, JavaAPI.performClick)
+    }
+
     override func detach() {
         super.detach()
         onToggled = nil

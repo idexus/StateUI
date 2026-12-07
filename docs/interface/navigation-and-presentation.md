@@ -710,7 +710,7 @@ $showsRuler)` stands as the bar's two-state button, `.placement` and
 `.hidesWithSidebar` place it, and what it wears of a page's look that a
 bar's item does not - a form, a tint - is left out, said by name.
 `.icon(_:)` gives it one picture both ways, `.icon(on:off:)` one for each
-state. An item given a keyboard shortcut is written `ToolbarToggle`.
+state, and `.keyboardShortcut` its keys.
 
 A `Button` on the bar holds a menu as it does on a page
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): it splits, its
@@ -1142,8 +1142,7 @@ struct Page: View {
 written on the toggle is the page's and is left out of a menu, said by name;
 a handle or a gesture keeps it out of the menu, said so too. Its pictures,
 `.icon(_:)` or `.icon(on:off:)`, stand beside its words where the platform's
-menus draw pictures. An entry given a keyboard shortcut is written
-`MenuToggle`.
+menus draw pictures, and its `.keyboardShortcut` beside them too.
 A `Button` acts: it shows no check, and choosing it runs its action.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared

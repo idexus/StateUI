@@ -14421,6 +14421,8 @@ enum Listings {
                     // Another form is another control, made anew on the same
                     // state and words.
                     .kind(form)
+                    // The keys turn it as a click does, whatever turned it last.
+                    .keyboardShortcut("s", modifiers: [.primary, .alt])
                     // Runs after the binding's write-back, carrying what the
                     // toggle NOW is.
                     .onToggled { on in said = on ? "flipped on" : "flipped off" }

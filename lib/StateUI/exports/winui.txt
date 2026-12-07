@@ -364,6 +364,7 @@ TimePicker
   timeChanged()
 Toggle
   isOn
+  keyboardShortcut
   text
   textCase
   textColor

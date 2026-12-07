@@ -34,6 +34,12 @@ class GTKToggleView: GTKView {
     /// Turns the control on or off.
     func setOn(_ on: Bool) {}
 
+    /// Turns it as the user's click does: the control flips and reports the turn.
+    func turnAsTheUser() {
+        guard gtk_widget_is_sensitive(control) != 0 else { return }
+        _ = gtk_widget_activate(control)
+    }
+
     /// The words beside it, in their look: each form stands them its own way.
     func setCaption(_ text: String, look: TextLook) {}
 

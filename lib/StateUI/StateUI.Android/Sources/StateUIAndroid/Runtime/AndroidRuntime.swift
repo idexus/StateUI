@@ -552,4 +552,8 @@ extension AndroidRuntime: RuntimeToolkit {
     func focus(_ element: MountedElement) {
         acts.focus(element)
     }
+
+    func turn(_ toggle: MountedElement) {
+        ((toggle.native as? AndroidElement)?.view as? AndroidToggleView)?.turnAsTheUser()
+    }
 }

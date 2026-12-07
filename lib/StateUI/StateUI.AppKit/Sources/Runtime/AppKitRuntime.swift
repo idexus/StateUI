@@ -267,5 +267,9 @@ extension AppKitRuntime: RuntimeToolkit {
     func focus(_ element: MountedElement) {
         acts.focus(element)
     }
+
+    func turn(_ toggle: MountedElement) {
+        ((toggle.native as? AppKitElement)?.view as? any AppKitToggling)?.turnAsTheUser()
+    }
 }
 #endif

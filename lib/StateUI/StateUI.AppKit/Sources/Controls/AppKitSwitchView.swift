@@ -105,6 +105,11 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     }
 
     @objc private func captionClicked() {
+        turnAsTheUser()
+    }
+
+    /// Turns it as the user's click does: the switch flips and reports the turn.
+    func turnAsTheUser() {
         guard control.isEnabled else { return }
         control.performClick(nil)
     }

@@ -107,6 +107,11 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
     }
 
     @objc private func captionTapped() {
+        turnAsTheUser()
+    }
+
+    /// Turns it as the user's tap does: the switch flips and reports the turn.
+    func turnAsTheUser() {
         guard control.isEnabled else { return }
         control.setOn(!control.isOn, animated: true)
         control.sendActions(for: .valueChanged)

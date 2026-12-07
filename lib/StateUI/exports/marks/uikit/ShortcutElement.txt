@@ -1,6 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.keyboardShortcut: ✅
 MenuItem.keyboardShortcut: ☑️ UIKit shows a shortcut in the main menu alone, none in a context menu.
 MenuToggle.keyboardShortcut: ☑️ UIKit shows a shortcut in the main menu alone, none in a context menu.
+Toggle.keyboardShortcut: ✓ pressKeys on Toggle: the window's or the main menu's key command performed, no key pressed
 ToolbarButton.keyboardShortcut: ✓ pressKeys on ToolbarButton: the window's or the main menu's key command performed, no key pressed
 ToolbarToggle.keyboardShortcut: ✅

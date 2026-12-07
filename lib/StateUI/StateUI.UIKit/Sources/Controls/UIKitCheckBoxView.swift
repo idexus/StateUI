@@ -62,6 +62,12 @@ final class UIKitCheckBoxView: UIButton {
         onToggled?(isOn)
     }
 
+    /// Turns it as the user's tap does: the box flips and reports the turn.
+    func turnAsTheUser() {
+        guard isEnabled else { return }
+        tapped()
+    }
+
     private func showTick() {
         let symbol = isOn ? "checkmark.square.fill" : "square"
         configuration?.image = UIImage(systemName: symbol)

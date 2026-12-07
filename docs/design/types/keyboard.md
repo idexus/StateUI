@@ -132,15 +132,21 @@ does.
 ## In a window
 
 What a shortcut reaches is decided once, in the host layer
-(`KeyboardShortcuts`): the elements it acts on are buttons, bars' items and
-the entries of a menu bar, standing in sight - shown, on the top page of a
+(`KeyboardShortcuts`): the elements it acts on are buttons, toggles, bars'
+items and the entries of a menu bar, standing in sight - shown, on the top page of a
 stack, the selected tab, the sheet over the others - and enabled; the first in
 reading order takes a pressed one. A bar or a menu written on an arrangement
 stands in its slots, apart from its pages, and in sight with the arrangement
 whichever page it shows - the chrome shows its items, so their shortcuts act. A shortcut two elements in sight state in
 one window is said once, as the patch stating it is applied, since which acts
 is then not the application's choice. A pressed shortcut clicks a button and
-chooses an item as the user choosing it does (`MountedElement.chosen`).
+chooses an item as the user choosing it does (`MountedElement.chosen`); it
+turns a toggle as the user's click does - through the toggle's own control
+(`RuntimeToolkit.turn`), which flips and reports the turn once - so the
+control holds the turn and the turn goes against what it shows now, whoever
+turned it last (`KeyboardShortcuts.act`). A choice reported in the toggle's
+name would leave its control as it stood: a report from a control never
+returns to it.
 
 ## On each platform
 
@@ -162,7 +168,12 @@ in the main menu - which the window's root then leaves out of its own. Where
 the toolkit holds none - AppKit's toolbar item, GTK's menus and header bar,
 Android's bar - the window holds them: AppKit's content view after its key
 equivalents, a GTK shortcut controller on the window (`GTKWindowShortcuts`),
-Android's keys no view takes; the host layer then chooses the item. A key
+Android's keys no view takes; the host layer then chooses the item. A toggle
+goes the same way: AppKit's switch holds no key equivalent and its check box
+takes the switch's road, so one press is one turn whichever form it is made
+as; GTK's window and Android's activity hand it on, UIKit's root offers its
+key command, the page's listener presses it, and WinUI's accelerator on the
+toggle itself turns it through its own toggle. A key
 giving way to typing passes over a menu bar too: AppKit offers the bar every
 key before the field, so the bar (`AppKitMainMenu`) answers no key giving way
 while a field is typed into.

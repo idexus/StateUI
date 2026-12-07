@@ -143,6 +143,7 @@ private final class Walk: RuntimeToolkit {
         if let completion = call.completion { runtime.core.fail(completion, reason: "the walk performs no act") }
     }
     func open(link address: String) {}
+    func turn(_ toggle: MountedElement) {}
     func focus(_ element: MountedElement) {}
 }
 

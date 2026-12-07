@@ -113,6 +113,7 @@ extension Bench: RuntimeToolkit {
     func presentFrame(movedChrome: Bool) {}
     func perform(_ call: HostActCall) {}
     func open(link address: String) {}
+    func turn(_ toggle: MountedElement) {}
     func focus(_ element: MountedElement) {}
 }
 

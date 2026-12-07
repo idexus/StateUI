@@ -12,6 +12,9 @@ protocol AppKitToggling: NSView {
 
     /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, and its words.
     func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?)
+
+    /// Turns it as the user's click does: its control flips and reports the turn.
+    func turnAsTheUser()
 }
 
 extension AppKitSwitchView: AppKitToggling {
@@ -22,6 +25,11 @@ extension AppKitSwitchView: AppKitToggling {
 }
 
 extension AppKitCheckBoxView: AppKitToggling {
+    func turnAsTheUser() {
+        performClick(nil)
+    }
+
+
     func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?) {
         apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor)
     }

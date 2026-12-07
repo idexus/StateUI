@@ -1,6 +1,7 @@
-# revision 1.2
+# revision 2.2
 Button.keyboardShortcut: ✅
 MenuItem.keyboardShortcut: ✅
 MenuToggle.keyboardShortcut: ✅
+Toggle.keyboardShortcut: ✅
 ToolbarButton.keyboardShortcut: ✅
 ToolbarToggle.keyboardShortcut: ✅

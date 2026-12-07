@@ -104,6 +104,22 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
     }
 
+    /// A toggle's keyboard shortcut reaches its menu's entry and its bar's item as it reaches a `MenuToggle` and a
+    /// `ToolbarToggle`, nothing left out.
+    func testAToggleCarriesItsShortcutIntoAMenuAndOntoABar() throws {
+        let toggle = Toggle("Ruler", isOn: true).keyboardShortcut("r")
+        XCTAssertEqual(shape(try menu { MenuBuilder.buildExpression(toggle) }),
+                       shape(try menu { MenuBuilder.buildExpression(MenuToggle("Ruler", isOn: true).keyboardShortcut("r")) }))
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(toggle) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).keyboardShortcut("r")) }.map(shape))
+        for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
+            let made = toggle.entry(on: Node(contract: target))
+            XCTAssertEqual(made.leftOut, [], target.name)
+            XCTAssertEqual(made.refusing, [], target.name)
+        }
+    }
+
     /// A choice writes the state once, before `.onToggled` runs; the application's write is shown and heard by
     /// nobody, and describes the entry alone again.
     func testAChoiceWritesTheStateOnceBeforeOnToggled() throws {

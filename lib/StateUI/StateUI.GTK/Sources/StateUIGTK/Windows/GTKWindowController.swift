@@ -147,14 +147,15 @@ final class GTKWindowController {
             pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
     }
 
-    /// A bar's item or a menu bar's entry chosen by a shortcut pressed in the window, unless it gives way to typing
-    /// while a field is typed into; a button's shortcut is its own controller's. Whether one took it.
+    /// A toggle, a bar's item or a menu bar's entry reached by a shortcut pressed in the window
+    /// (`KeyboardShortcuts.act`), unless it gives way to typing while a field is typed into; a button's shortcut is its
+    /// own controller's. Whether one took it.
     private func choose(by shortcut: KeyboardShortcut) -> Bool {
         guard let element, let runtime,
               let target = KeyboardShortcuts.target(of: shortcut, under: element), target.type != .button,
               !(KeyboardShortcuts.givesWayToTyping(shortcut) && GTKShortcuts.typing(in: window.widget))
         else { return false }
-        target.chosen(in: runtime)
+        KeyboardShortcuts.act(on: target, in: runtime)
         return true
     }
 

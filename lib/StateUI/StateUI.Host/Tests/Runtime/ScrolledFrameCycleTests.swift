@@ -20,6 +20,7 @@ final class ScrolledFrameCycleTests: XCTestCase {
         var onAct: ((HostActCall) -> Void)?
         func perform(_ call: HostActCall) { onAct?(call) }
         func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
         func focus(_ element: MountedElement) {}
     }
 

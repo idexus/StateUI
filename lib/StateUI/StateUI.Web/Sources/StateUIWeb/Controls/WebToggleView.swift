@@ -45,6 +45,11 @@ final class WebToggleView: WebDOMView {
         WebRelay.setFlag(box.node, "checked", on)
     }
 
+    /// Turns it as the user's click does: the box's own click flips it, and its `change` reports the turn.
+    func turnAsTheUser() {
+        WebRelay.callMethod(box.node, "click")
+    }
+
     /// The words it says beside it, and their color; empty words show none.
     func setWords(_ words: String, color: MemberValue?) {
         WebRelay.setText(caption.node, words)

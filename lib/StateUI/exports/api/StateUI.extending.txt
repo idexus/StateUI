@@ -1367,6 +1367,7 @@ swift.conformance Toggle: StateUI.FocusElement
 swift.conformance Toggle: StateUI.KeyboardElement
 swift.conformance Toggle: StateUI.ModifiableElement
 swift.conformance Toggle: StateUI.PropertyContainer
+swift.conformance Toggle: StateUI.ShortcutElement
 swift.conformance Toggle: StateUI.StyleTarget
 swift.conformance Toggle: StateUI.TextColorElement
 swift.conformance Toggle: StateUI.TextualElement

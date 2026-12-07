@@ -14,6 +14,9 @@ protocol UIKitToggling: UIView {
     /// Turns it as the program says: shown, and heard by nobody.
     func setOn(_ on: Bool)
 
+    /// Turns it as the user's tap does: it flips and reports the turn.
+    func turnAsTheUser()
+
     /// Whether the user may flip it.
     func setEnabled(_ enabled: Bool)
 

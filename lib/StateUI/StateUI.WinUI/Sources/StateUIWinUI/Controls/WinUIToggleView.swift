@@ -22,6 +22,11 @@ class WinUIToggleView: WinUIView {
         stateui_winui_toggle_set_on(handle, on)
     }
 
+    /// Turns it as the user does: the control flips through its own toggle and reports the turn.
+    func turnAsTheUser() {
+        stateui_winui_toggle_press(handle)
+    }
+
     /// The words the control says - a switch's header over its track, a check box's words beside its box - and
     /// their color; nil for the platform's.
     func setWords(_ words: String, color: MemberValue?) {

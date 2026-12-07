@@ -250,6 +250,10 @@ extension WinUIRuntime: RuntimeToolkit {
     func focus(_ element: MountedElement) {
         acts.focus(element)
     }
+
+    func turn(_ toggle: MountedElement) {
+        ((toggle.native as? WinUIElement)?.view as? WinUIToggleView)?.turnAsTheUser()
+    }
 }
 
 extension WinUIRuntime {

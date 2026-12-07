@@ -4,9 +4,9 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `ShortcutElementContract` on a host: the keys an element is given choose it from the keyboard, unless it is out of
-/// reach or a field is being typed into; it holds the keys the tree gives it and changes it to, on every element
-/// wearing the tier.
+/// `ShortcutElementContract` on a host: the keys an element is given choose it from the keyboard - a toggle's turn it
+/// as a click does - unless it is out of reach or a field is being typed into; it holds the keys the tree gives it
+/// and changes it to, on every element wearing the tier.
 @_spi(Host) public enum ShortcutElementFamily: ConformanceFamily {
     public static let name = "ShortcutElement"
 
@@ -59,6 +59,56 @@
                 s.turn()
                 s.expect(heard.values, [], "the key is the field's, the button stays as it was")
             },
-        ] + (ButtonFamily.written + ItemElementCases.written).proving(ShortcutElementContract.self)
+        ] + Specimens.forms[ToggleContract.name, default: []].map(turns)
+            + (ButtonFamily.written + ItemElementCases.written).proving(ShortcutElementContract.self)
+    }
+
+    /// A toggle standing as `specimen` - one of its forms: its shortcut turns it as a click does, against what it shows
+    /// now whoever turned it last, its control holding the turn and the turn heard once; a disabled one's turns
+    /// nothing.
+    @MainActor static func turns(_ specimen: String) -> ConformanceCase {
+        let form = ToggleKind.allCases.first { Specimens.name(ToggleContract.kind, $0) == specimen } ?? .automatic
+        return ConformanceCase("\(specimen).aShortcutTurnsTheToggle", proves: [
+            VerdictSubject(ShortcutElementContract.keyboardShortcut, on: specimen),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(ToggleElementContract.isOn, on: specimen),
+            VerdictSubject(ToggleElementContract.toggled, on: specimen),
+        ]) { s in
+            let on = State(wrappedValue: false)
+            let heard = Received<Bool>()
+            s.start {
+                VStack {
+                    Toggle("Ruler", isOn: on.projectedValue).kind(form).keyboardShortcut("r")
+                        .onToggled { heard.values.append($0) }.id("ruler")
+                    Toggle("Grid", isOn: false).kind(form).keyboardShortcut("g").isEnabled(false).id("grid")
+                    Button("On") { on.wrappedValue = true }.id("on")
+                }
+            }
+            let ruler = try s.element("ruler")
+
+            try s.perform(.pressKeys(KeyboardShortcut("r")), on: ruler)
+            s.settle { on.wrappedValue }
+            s.expect(on.wrappedValue, true, "the shortcut turns it on")
+            try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == true }
+            s.expect(try s.held(ToggleElementContract.isOn, on: ruler), true, "its control holds the turn")
+
+            try s.perform(.toggle, on: ruler)
+            s.settle { !on.wrappedValue }
+            try s.perform(.activate, on: s.element("on"))
+            try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == true }
+
+            try s.perform(.pressKeys(KeyboardShortcut("r")), on: ruler)
+            s.settle { !on.wrappedValue }
+            s.expect(on.wrappedValue, false, "turned by the hand, then on by the program: the shortcut turns it off")
+            try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == false }
+            s.expect(try s.held(ToggleElementContract.isOn, on: ruler), false, "its control holds the turn")
+            s.expect(heard.values, [true, false, false], "each turn heard once - by the keys, the hand, the keys")
+
+            let grid = try s.element("grid")
+            try s.perform(.pressKeys(KeyboardShortcut("g")), on: grid)
+            s.turn()
+            s.expect(try s.held(ToggleElementContract.isOn, on: grid), false, "a disabled toggle's shortcut turns nothing")
+        }
     }
 }

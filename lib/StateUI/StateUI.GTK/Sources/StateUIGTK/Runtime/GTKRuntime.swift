@@ -288,6 +288,10 @@ extension GTKRuntime: RuntimeToolkit {
     func focus(_ element: MountedElement) {
         acts.focus(element)
     }
+
+    func turn(_ toggle: MountedElement) {
+        ((toggle.native as? GTKElement)?.view as? GTKToggleView)?.turnAsTheUser()
+    }
 }
 
 extension GTKRuntime {
