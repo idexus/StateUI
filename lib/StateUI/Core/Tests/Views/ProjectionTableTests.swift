@@ -94,6 +94,18 @@ final class ProjectionTableTests: XCTestCase {
                 made: Self.inAMenu(Menu("Sort") { Button("By name") {} }.isVisible(shown.projectedValue)), verdict: .carried),
             Row(written: "isVisible", context: "Text on a bar", made: Self.onABar(Text("Ready").isVisible(shown.projectedValue)),
                 verdict: .carried),
+            // What the core runs for any node in the tree runs for the made node: it is one.
+            Row(written: "onCreated", context: "Button in a menu", made: Self.inAMenu(Button("Save") {}.onCreated {}),
+                verdict: .carried),
+            Row(written: "onChanged", context: "Text on a bar", made: Self.onABar(Text("Ready").onChanged(1) {}),
+                verdict: .carried),
+            Row(written: "onDestroying", context: "Toggle in a menu",
+                made: Self.inAMenu(Toggle("Ruler", isOn: on.projectedValue).onDestroying {}), verdict: .carried),
+            // The states a bar's action is in are heard there; a menu's entry is in none.
+            Row(written: "onControlStateChanged", context: "Button on a bar",
+                made: Self.onABar(Button("Save") {}.onControlStateChanged([.hovered]) { _ in }), verdict: .carried),
+            Row(written: "onControlStateChanged", context: "Button in a menu",
+                made: Self.inAMenu(Button("Save") {}.onControlStateChanged { _ in }), verdict: .refused("onControlStateChanged")),
             // A sheet presented by a state would never show: it keeps the view out.
             Row(written: "Sheet", context: "Button in a menu",
                 made: Self.inAMenu(Button("Save") {}.sheet(isPresented: shown.projectedValue) { Text("S") }),

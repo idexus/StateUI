@@ -15,7 +15,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `AutomationElementContract` - where it kept them off the bar. Only what would silently break still keeps a view
   out: a handle, a handler of an event the context does not raise, a sheet. Being shown from a state,
   `.isVisible($x)`, is carried into a menu and onto a bar - an entry, a line, a submenu, an item and its group of
-  its own come and go with the state, the menu or the bar described again alone - where it kept them out.
+  its own come and go with the state, the menu or the bar described again alone - where it kept them out. So do
+  `.onCreated`, `.onDestroying` and `.onChanged`, which run for the entry or the item as for any view, and
+  `.onControlStateChanged` on a bar's action, which is in the states it hears.
 - **A split's sizes are given by name.** `SplitView(.horizontal, layout: $split) { … }` replaces
   `SplitView(.horizontal, $split) { … }`: the state of a `SplitViewLayout` the split shows and writes is its
   `layout:`.

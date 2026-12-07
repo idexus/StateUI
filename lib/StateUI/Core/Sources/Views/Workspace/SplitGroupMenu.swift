@@ -108,5 +108,9 @@ extension MenuItem {
         node.identity = fresh.identity
         node.properties[ShortcutElementContract.keyboardShortcut.token] = nil
         node.properties[AutomationElementContract.accessibilityIdentifier.token] = nil
+        // Its creation, its leaving and its watches are the tool's, heard where it stands, never twice.
+        node.created = []
+        node.destroying = []
+        node.watches = []
     }
 }

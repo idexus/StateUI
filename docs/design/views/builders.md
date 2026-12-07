@@ -206,7 +206,13 @@ would never show: the item stands nowhere, said by name. It leaves out by
 name a facet it cannot draw - a look, a window's role, a menu of the view's
 own in a menu, a context menu where no press opens one, being enabled on
 words nobody acts on - and the command stays. It carries what the made node
-has, and being shown from a state, which the made node's holder reads. The caller carries what is its own - a bar's words, a setting's value -
+has, and being shown from a state, which the made node's holder reads. The
+made node is a node of the tree, so what the core runs for any node - a
+watched value's change, its creation, its leaving - runs for it; the states a
+context's node is in are heard where the context carries them, on a bar's
+action, and a menu's entry, in none, refuses a listener. A panel's tool
+standing again in its group's `…` hears none of it twice: its lifetime is the
+tool's. The caller carries what is its own - a bar's words, a setting's value -
 and says what the walk returned. One walk serves every such view, so a field
 a node gains has a fate in every context at once: `TextOnABarTests` holds the
 walk against the node's fields, and `ProjectionTableTests` holds each degree

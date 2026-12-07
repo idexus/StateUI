@@ -103,11 +103,22 @@ extension Node {
                 made.refusing.append(child.type.name)
             }
         }
+        // The made node is a node of the tree: what the core runs for any node - a watch, its creation, its
+        // leaving - runs for it. The states a context's node is in are heard where it carries them.
+        made.made.watches = node.watches
+        made.made.created = node.created
+        made.made.destroying = node.destroying
+        for listener in node.controlStateListeners {
+            if !rules.carriedControlStates.isEmpty,
+               listener.states.map({ $0.isSubset(of: rules.carriedControlStates) }) ?? true {
+                made.made.controlStateListeners.append(listener)
+            } else {
+                made.refusing.append("onControlStateChanged")
+            }
+        }
         for (field, written) in [
-            ("control", node.control != nil), ("onChanged", !node.watches.isEmpty), ("onCreated", !node.created.isEmpty),
-            ("onDestroying", !node.destroying.isEmpty), ("onHostEvent", !node.hostEvents.isEmpty),
+            ("control", node.control != nil), ("onHostEvent", !node.hostEvents.isEmpty),
             ("engine", !node.engines.isEmpty), ("samples", !node.shownReadings.isEmpty),
-            ("onControlStateChanged", !node.controlStateListeners.isEmpty),
         ] where written { made.refusing.append(field) }
         for (field, written) in [
             ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),
