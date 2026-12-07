@@ -45,25 +45,53 @@ final class WebDriverColorTests: XCTestCase {
         }
     }
 
-    /// A view standing partly past the window's edge: its points out there show nothing, those in the window its color.
-    func testAViewPastTheWindowsEdgeReadsWhatTheWindowShows() throws {
-        let red = Color(red: 255, green: 0, blue: 0)
+    /// A view standing partly past an edge of the window, each of the four in turn: its points out there show
+    /// nothing, those in the window its color - read together and each alone.
+    func testAViewPastAnEdgeOfTheWindowReadsWhatTheWindowShows() throws {
+        let home = try reading(movedBy: Point(x: 0, y: 0), at: [])
+        let (box, width, height) = (home.box, home.window.x, home.window.y)
+        // The shape is 20 by 12: six points of it past the edge, read along the row or the column crossing it.
+        let row = stride(from: 0.5, to: 20, by: 1).map { Point(x: $0, y: 6) }
+        let column = stride(from: 0.5, to: 12, by: 1).map { Point(x: 10, y: $0) }
+        let edges: [(String, Point, [Point])] = [
+            ("left", Point(x: -box.x - 6, y: 0), row), ("top", Point(x: 0, y: -box.y - 6), column),
+            ("right", Point(x: width - box.x - 14, y: 0), row), ("bottom", Point(x: 0, y: height - box.y - 6), column),
+        ]
+        for (edge, moved, points) in edges {
+            let read = try reading(movedBy: moved, at: points)
+            // Which points stand in the window: the window's bar lies over its top, so the color there is not asked.
+            let inWindow = points.map { point in
+                let (x, y) = (read.box.x + point.x, read.box.y + point.y)
+                return x >= 0 && x < width && y >= 0 && y < height
+            }
+            XCTAssertTrue(inWindow.contains(false) && inWindow.contains(true), "the shape crosses the window's \(edge) edge")
+            XCTAssertEqual(read.together.map { $0 != nil }, inWindow, "past the \(edge) edge")
+            XCTAssertEqual(read.alone, read.together, "each point alone, \(edge)")
+        }
+    }
+
+    private static let red = Color(red: 255, green: 0, blue: 0)
+
+    /// A page whose red shape, 20 by 12, stands moved by `moved`: its box, the window's size, and its colors at
+    /// `points` read together and each alone.
+    private func reading(
+        movedBy moved: Point, at points: [Point]
+    ) throws -> (box: Rect, window: Point, together: [Color?], alone: [Color?]) {
         let driver = WebDriver()
         let tree = driver.start(clock: nil, reducesMotion: false) {
-            VStack { Rectangle().fill(red).width(20).height(12).translationX(-6).id("shape") }
+            VStack { Rectangle().fill(Self.red).width(20).height(12).translationX(moved.x).translationY(moved.y).id("shape") }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
         }
         defer { driver.runtime?.finish() }
         driver.step()
         let shape = try XCTUnwrap(tree.root?.first(id: .named("shape")), "the shape")
-        let left = try driver.box(of: XCTUnwrap((shape.native as? WebElement)?.view).node).x
-        XCTAssertLessThan(left, -2, "the shape begins past the window's edge")
-        let row = stride(from: 0.5, to: 20, by: 1).map { Point(x: $0, y: 6) }
-
-        let colors = try driver.colors(of: shape, at: row)
-
-        XCTAssertEqual(colors, row.map { left + $0.x < 0 ? nil : red })
-        XCTAssertEqual(try row.map { try driver.color(of: shape, at: $0) }, colors, "each point alone")
+        let node = try XCTUnwrap((shape.native as? WebElement)?.view).node
+        let window = Point(
+            x: try XCTUnwrap(WebBrowser.number("innerWidth", on: node)), y: try XCTUnwrap(WebBrowser.number("innerHeight", on: node)))
+        return (
+            try driver.box(of: node), window, try driver.colors(of: shape, at: points),
+            try points.map { try driver.color(of: shape, at: $0) }
+        )
     }
 }
