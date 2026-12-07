@@ -562,8 +562,9 @@ final class GateTests: XCTestCase {
         renders.fire(id)
         renders.render(Text("gone").node)
         latch.open()
-        try await waitUntil { latch.waiting == 0 }
-        await settle()
+        // The handler the latch resumed goes on a moment later - on a busy machine after any count of turns - so
+        // the test waits for what it writes, not for the latch.
+        try await waitUntil { hasComplained("`refusalTeaches`") }
 
         XCTAssertTrue(hasComplained("`refusalTeaches`"), "the refusal names the state")
         XCTAssertTrue(hasComplained("Task.detached"), "and says where the work belongs")

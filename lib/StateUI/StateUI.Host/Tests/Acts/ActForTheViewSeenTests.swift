@@ -53,13 +53,18 @@ final class ActForTheViewSeenTests: XCTestCase {
     private var time = 0.0
 
     /// Turns until nothing is left to run: a handler's act is performed as the turn that took it is presented,
-    /// and the handler it answers goes on once the main actor runs it.
-    private func turn(_ runtime: HostRuntime) async {
+    /// and the handler it answers goes on once the main actor runs it - a moment later, on a busy machine after
+    /// any count of turns, so a test that reads the handler's answer waits until it is `answered`.
+    private func turn(_ runtime: HostRuntime, until answered: () -> Bool = { true }) async {
         for _ in 0..<6 {
             runtime.pump.turn()
             runtime.displayCycle.frame(now: time)
             time += 16
             await Task.yield()
+        }
+        for _ in 0..<20_000 {
+            guard !answered() else { break }
+            try? await Task.sleep(nanoseconds: 200_000)
         }
     }
 
@@ -69,6 +74,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         let page = Page()
         page.focusesAsCreated = true
         let (runtime, toolkit) = await open(page)
+        await turn(runtime) { page.answers.count == 1 }
         let field = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
 
         XCTAssertEqual(toolkit.refused, [])
@@ -87,7 +93,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         XCTAssertNil(runtime.tree.root?.first(id: .named("editor")))
 
         page.shown = true
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 1 }
 
         let field = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
         XCTAssertEqual(toolkit.refused, [])
@@ -102,7 +108,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         let field = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
 
         page.act { page.enabled = false }
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 1 }
 
         XCTAssertTrue(toolkit.reached.first === field, "the same view, changed")
         XCTAssertTrue(runtime.tree.root?.first(id: .named("editor")) === field)
@@ -117,7 +123,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         let old = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
 
         page.act { page.other = true }
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 1 }
 
         let new = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
         XCTAssertFalse(new === old, "another view stands under the same name")
@@ -128,7 +134,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         XCTAssertTrue(page.answers.first?.contains("was made after") == true, "\(page.answers)")
 
         page.act {}
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 2 }
 
         XCTAssertTrue(toolkit.reached.first === new, "the handle the new view wears reaches it")
         XCTAssertEqual(page.answers.last, "took")
@@ -201,7 +207,7 @@ final class ActForTheViewSeenTests: XCTestCase {
 
         // Made again in the breath that calls: the act is received for a view its caller never saw.
         page.spin { page.other = true }
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 1 }
         let second = try XCTUnwrap(runtime.tree.root?.first(id: .named("wheel")))
         XCTAssertFalse(second === first)
         XCTAssertEqual(received, 1)
@@ -215,12 +221,12 @@ final class ActForTheViewSeenTests: XCTestCase {
         page.other = false
         runtime.pump.turn()
         XCTAssertFalse(runtime.tree.root?.first(id: .named("wheel")) === second, "another view stands in its place")
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 2 }
         XCTAssertTrue(page.answers.last?.contains("left before its act began") == true, "\(page.answers)")
         XCTAssertTrue(spun.isEmpty, "the performer began on no view its caller did not see")
 
         page.spin {}
-        await turn(runtime)
+        await turn(runtime) { page.answers.count == 3 }
         XCTAssertEqual(spun.count, 1)
         XCTAssertTrue(spun.first === runtime.tree.root?.first(id: .named("wheel")), "the handle reaches the view standing")
         XCTAssertEqual(page.answers.last, "spun")
