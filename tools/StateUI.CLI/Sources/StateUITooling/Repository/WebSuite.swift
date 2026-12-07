@@ -60,6 +60,7 @@ struct WebSuite {
         "WebTextRunsTests",
         "WebDriverBarMenuTests",
         "WebDriverAimTests",
+        "WebDriverColorTests",
     ]
 
     private var testing: URL { checkout.appendingPathComponent("lib/StateUI/StateUI.Web/Testing") }

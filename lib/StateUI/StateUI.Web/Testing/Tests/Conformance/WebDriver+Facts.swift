@@ -64,26 +64,34 @@ extension WebDriver {
         return Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
     }
 
-    /// The color the window shows at `point` of `element`, where it differs from what shows there without the
-    /// element: the page's own picture, a pixel of it read with the element and again with it unseen - which lays
-    /// nothing out anew.
+    /// The color the window shows at `point` of `element`; nil where it shows what stands there without it.
     func color(of element: MountedElement, at point: Point) throws -> Color? {
-        guard let view = (element.native as? WebElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
-        let box = try box(of: view.node)
-        // The point of the view's frame, which a picture filling its room reaches past.
-        let at = Point(x: box.x + view.reach + point.x, y: box.y + view.reach + point.y)
-        let shown = try pixel(at)
-        try WebBrowser.run("e.dataset.stateuiSeen = e.style.visibility; e.style.visibility = 'hidden'", on: view.node)
-        let behind = try pixel(at)
-        try WebBrowser.run("e.style.visibility = e.dataset.stateuiSeen; delete e.dataset.stateuiSeen", on: view.node)
-        return shown == behind ? nil : shown
+        try colors(of: element, at: [point])[0]
     }
 
-    /// The color of the window's picture at `point` in it.
-    private func pixel(_ point: Point) throws -> Color {
-        let channels = (WebBrowser.ask([("pixel", .points([point]))]) ?? "").split(separator: ",").compactMap { Int($0) }
-        guard channels.count == 4 else { throw DriverCannot("read the window's picture") }
-        return Color(red: channels[0], green: channels[1], blue: channels[2], opacity: Double(channels[3]) / 255)
+    /// The colors the window shows at each of `points` of `element`, where they differ from what shows there
+    /// without the element: two pictures of the page's own, one with the element and one with it unseen - which lays
+    /// nothing out anew - however many the points.
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
+        guard let view = (element.native as? WebElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
+        let box = try box(of: view.node)
+        // The points of the view's frame, which a picture filling its room reaches past.
+        let at = points.map { Point(x: box.x + view.reach + $0.x, y: box.y + view.reach + $0.y) }
+        let shown = try pixels(at)
+        try WebBrowser.run("e.dataset.stateuiSeen = e.style.visibility; e.style.visibility = 'hidden'", on: view.node)
+        let behind = try pixels(at)
+        try WebBrowser.run("e.style.visibility = e.dataset.stateuiSeen; delete e.dataset.stateuiSeen", on: view.node)
+        return zip(shown, behind).map { $0 == $1 ? nil : $0 }
+    }
+
+    /// The colors of the window's picture at `points` in it, read from one picture.
+    private func pixels(_ points: [Point]) throws -> [Color] {
+        guard !points.isEmpty else { return [] }
+        let channels = (WebBrowser.ask([("pixel", .points(points))]) ?? "").split(separator: ",").compactMap { Int($0) }
+        guard channels.count == 4 * points.count else { throw DriverCannot("read the window's picture") }
+        return points.indices.map {
+            Color(red: channels[4 * $0], green: channels[4 * $0 + 1], blue: channels[4 * $0 + 2], opacity: Double(channels[4 * $0 + 3]) / 255)
+        }
     }
 
     func question(over element: MountedElement) throws -> ShownQuestion? {
