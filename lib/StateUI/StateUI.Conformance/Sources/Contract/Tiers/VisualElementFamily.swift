@@ -20,7 +20,7 @@
             let held: [ConformanceCase] = [
                 shown(element), opacity(element), enabled(element), sized(element), bounded(element), toItsMost(element),
                 reachable(element), framed(element), drawnFramed(element), styled(element), layered(element),
-                headed(element),
+                headed(element), leftOutAsMade(element),
                 MemberCases.holds(VisualElementContract.accessibilityLabel, on: element, "Confirm", then: "Save"),
                 MemberCases.holds(VisualElementContract.accessibilityHint, on: element, "Saves the form", then: "Saves it all"),
                 MemberCases.holds(VisualElementContract.accessibilityRole, on: element, .button, then: .adjustable),
@@ -350,6 +350,27 @@
             }
             s.expect(try s.isHeading(s.element("heading")), true, "made a heading")
             s.expect(try s.isHeading(s.element("plain")), false, "made plain")
+        }
+    }
+
+    /// An element left out as it is made stays out once its window is shown, words of its own or none, and one met
+    /// as it is made is met: what an application writes from the start is what assistive technology finds.
+    @MainActor
+    static func leftOutAsMade(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).isLeftOutAsItIsMade", proves: [
+            VerdictSubject(VisualElementContract.accessibilityPresence, on: element),
+        ]) { s in
+            s.start {
+                VStack {
+                    Specimens.view(element, named + [Write(VisualElementContract.accessibilityPresence, .hiddenWithContents)],
+                                   id: "out")
+                    Specimens.view(element, named + [Write(VisualElementContract.accessibilityPresence, .element)], id: "met")
+                }
+            }
+            let held = { (id: String) in try s.held(VisualElementContract.accessibilityPresence, on: s.element(id)) }
+            try s.settle { try held("out") == .hiddenWithContents }
+            s.expect(try held("out"), .hiddenWithContents, "left out as it was made")
+            s.expect(try held("met"), .element, "met as it was made")
         }
     }
 
