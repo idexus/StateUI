@@ -6214,6 +6214,7 @@ swift.method Menu.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> S
 swift.method MenuToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method MenuToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MenuToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
+swift.method MenuToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
 swift.method MenuToggle.id(_:): @MainActor func id(_ value: some Hashable) -> MenuToggle
 swift.method MenuToggle.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method MenuToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
@@ -12531,6 +12532,7 @@ swift.method Toggle.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Toggle.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toggle.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
@@ -12634,8 +12636,8 @@ swift.method ToolbarToggle.fontSize(_:): @MainActor func fontSize(_ value: Doubl
 swift.method ToolbarToggle.fontWeight(_:): @MainActor func fontWeight(_ value: FontWeight) -> Self.Modified
 swift.method ToolbarToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarToggle.Modified
 swift.method ToolbarToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method ToolbarToggle.icon(_:on:): @MainActor func icon(_ value: ImageSource, on: ImageSource) -> ToolbarToggle
-swift.method ToolbarToggle.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarToggle.Modified
+swift.method ToolbarToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
+swift.method ToolbarToggle.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarToggle
 swift.method ToolbarToggle.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
@@ -14743,6 +14745,7 @@ swift.type.property ToggleContract.kind: static let kind: ElementProperty<Toggle
 swift.type.property ToggleContract.name: static var name: String { get }
 swift.type.property ToggleElementContract.isOn: static let isOn: ElementProperty<ToggleElementContract, Bool>
 swift.type.property ToggleElementContract.name: static let name: String
+swift.type.property ToggleElementContract.offIcon: static let offIcon: ElementProperty<ToggleElementContract, ImageSource>
 swift.type.property ToggleElementContract.toggled: static let toggled: ElementEvent<ToggleElementContract, Bool>
 swift.type.property ToolbarButtonContract.name: static var name: String { get }
 swift.type.property ToolbarGroupContract.barEdge: static let barEdge: ElementProperty<ToolbarGroupContract, ToolbarEdge>
@@ -14755,7 +14758,6 @@ swift.type.property ToolbarGroupContract.spacing: static let spacing: ElementPro
 swift.type.property ToolbarGroupContract.standsAlone: static let standsAlone: ElementProperty<ToolbarGroupContract, Bool>
 swift.type.property ToolbarLabelContract.name: static var name: String { get }
 swift.type.property ToolbarToggleContract.name: static var name: String { get }
-swift.type.property ToolbarToggleContract.onIcon: static let onIcon: ElementProperty<ToolbarToggleContract, ImageSource>
 swift.type.property TransitionEffect.identity: static let identity: TransitionEffect
 swift.type.property TransitionEffect.opacity: static let opacity: TransitionEffect
 swift.type.property ViewContract.allowsDrop: static let allowsDrop: ElementProperty<ViewContract, Bool>

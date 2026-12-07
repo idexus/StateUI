@@ -1,4 +1,4 @@
-# revision 3.2
+# revision 4.2
 Button.icon: ✅
 Menu.icon: ✅
 MenuItem.icon: ✅
@@ -6,6 +6,7 @@ MenuToggle.icon: ✅
 NavigationStack.icon: ✅
 Page.icon: ✅
 TabView.icon: ✅
+Toggle.icon: – WinUI's toggle switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar.
 ToolbarButton.icon: ✅
 ToolbarLabel.icon: ✅
 ToolbarToggle.icon: ✅

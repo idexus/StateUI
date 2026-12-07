@@ -97,7 +97,7 @@ extension AppKitWindowController {
             isEnabled: item.isEffectivelyEnabled,
             perform: { [weak item] in item?.appKit.clicked(nil) },
             isOn: isOn,
-            standsOut: isOn == true && item.value(.onIcon) == nil,
+            standsOut: item.standsOutAsOn,
             menu: menu(of: item),
             isLabel: item.type == .toolbarLabel,
             showsPicture: item.showsActionPicture)

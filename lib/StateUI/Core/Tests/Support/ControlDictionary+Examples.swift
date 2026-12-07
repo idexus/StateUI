@@ -280,7 +280,7 @@ extension ControlDictionary {
             Text("Draft")
                 .toolbar {
                     ToolbarToggle("Inspector", isOn: $showsInspector)
-                        .icon("sidebar.png", on: "sidebar_filled.png")
+                        .icon(on: "sidebar_filled.png", off: "sidebar.png")
                 }
             """#),
 

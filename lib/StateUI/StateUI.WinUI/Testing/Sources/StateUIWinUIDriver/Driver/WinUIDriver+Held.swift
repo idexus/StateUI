@@ -610,10 +610,10 @@ extension WinUIDriver {
         case "text": return .string(titleBar.drawn[place].title)
         case "isEnabled": return said.enabled.memberValue
         case "icon":
-            // Its own picture, or a setting's on picture.
+            // Its icon, or a setting's off picture.
             let shown = try action("icon")
-            let on = element.value(.onIcon)?.string ?? ""
-            return PictureArithmetic.files(for: on).contains(shown) ? ImageSource(on).memberValue
+            let off = element.value(.offIcon)?.string ?? ""
+            return PictureArithmetic.files(for: off).contains(shown) ? ImageSource(off).memberValue
                 : Self.picture(shown, named: element)
         case "isOn": return (try action("checked") == "1").memberValue
         case "role": return (try action("destructive") == "1" ? ActionRole.destructive : .normal).memberValue

@@ -1,7 +1,8 @@
-# revision 3.1
+# revision 4.1
 MenuToggle.isOn: ✅
 MenuToggle.toggled: ✅
 Toggle.isOn: ✅
+Toggle.offIcon: – UIKit's switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar.
 Toggle.toggled: ✅
 ToolbarToggle.isOn: ✅
 ToolbarToggle.toggled: ✅

@@ -11,6 +11,8 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.forms[ToggleContract.name, default: []].flatMap(flips) + [
+            MemberCases.holds(ToggleElementContract.offIcon, on: "Toggle", "test_dot.png", then: "test_wide.png",
+                              with: [Write(TextElementContract.text, "Ruler")]),
             ConformanceCase("MenuToggle.anEntryChosenTurnsItsStateOver", proves: [
                 VerdictSubject(ToggleElementContract.toggled, on: MenuToggleContract.self),
                 VerdictSubject(ToggleElementContract.isOn, on: MenuToggleContract.self),

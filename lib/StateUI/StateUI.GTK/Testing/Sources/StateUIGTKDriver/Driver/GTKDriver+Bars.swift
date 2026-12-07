@@ -108,8 +108,8 @@ extension GTKDriver {
             else { return nil }
             defer { g_free(name) }
             let shown = String(cString: name)
-            // Its own picture, or a setting's on picture.
-            let names = [element.value(.icon), element.value(.onIcon)].compactMap { $0?.string }
+            // Its icon, or a setting's off picture.
+            let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
             return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
         case .shows:
             let shown = child.map { [$0] + GTKTestHost.descendants(of: $0) } ?? []

@@ -5,10 +5,10 @@
 /// view, on the part of its bar it names.
 ///
 ///     ToolbarToggle("Inspector", isOn: $showsInspector)
-///         .icon("sidebar.png", on: "sidebar_filled.png")
+///         .icon(on: "sidebar_filled.png", off: "sidebar.png")
 ///
 /// Choosing it turns its state over; the bar shows it on or off as the
-/// platform shows a two-state button, and its `on:` picture while it is on.
+/// platform shows a two-state button, and its `off:` picture while it is off.
 /// Its words are always its name - to assistive technology, in its tip and
 /// in the overflow, where it stands checked or not. An item that acts is a
 /// `ToolbarButton`.
@@ -46,12 +46,6 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
         node.addHandler(ToggleElementContract.toggled.token) {
             if let turned = EventBuffer.current.value()?.bool { isOn.wrappedValue = turned }
         }
-    }
-
-    /// Its picture while off, and `on` while on - each resolved from the
-    /// application's image resources.
-    public func icon(_ value: ImageSource, on: ImageSource) -> Modified {
-        setValue(IconElementContract.icon, value).setValue(ToolbarToggleContract.onIcon, on)
     }
 
     /// Who this item is among the others of its declaration, so an item

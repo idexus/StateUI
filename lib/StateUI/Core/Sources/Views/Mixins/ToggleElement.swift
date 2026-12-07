@@ -25,3 +25,11 @@ extension ToggleElement where Modified == Self {
         modified { $0.addHandler(ToggleElementContract.toggled, gate: gate, handler) }
     }
 }
+
+extension ToggleElement where Self: ItemElement, Modified == Self {
+    /// Its picture while on, and `off` while off - each resolved from the application's image resources. `.icon(_:)`
+    /// alone stands both ways.
+    public func icon(on: ImageSource, off: ImageSource) -> Modified {
+        setValue(IconElementContract.icon, on).setValue(ToggleElementContract.offIcon, off)
+    }
+}

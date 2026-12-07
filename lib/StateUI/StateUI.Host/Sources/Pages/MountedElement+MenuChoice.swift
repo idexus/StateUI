@@ -13,10 +13,16 @@
         return value(.isOn)?.bool != true
     }
 
-    /// The picture this item shows - on its bar, in a menu, behind an overflow: a bar's setting its `on:` picture while
-    /// it stands on, else its own.
+    /// The picture this item shows - on its bar, in a menu, behind an overflow: a setting's `off:` picture while it
+    /// stands off, else its icon.
     public var itemPicture: HostPicture? {
         HostPicture(MenuEntry.picture(of: self))
+    }
+
+    /// Whether this is a setting standing on with one picture both ways, so its host marks it on itself; two pictures
+    /// say it by the picture.
+    public var standsOutAsOn: Bool {
+        turnsWhenChosen == false && value(.offIcon) == nil
     }
 
     /// The user chose this entry: a setting's turns the other way - onto its state, then its `toggled` - and one that

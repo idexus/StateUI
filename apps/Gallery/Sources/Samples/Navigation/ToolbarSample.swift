@@ -145,8 +145,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 ToolbarToggle("Favorite", isOn: $favorite)
                     .id("favorite")
                     .icon(
-                        ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
+                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
+                        off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.

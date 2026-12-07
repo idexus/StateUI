@@ -40,7 +40,7 @@ private struct BarredPage: View {
 
                 ToolbarToggle("Ruler", isOn: true)
                     .id("ruler")
-                    .icon("ruler.png", on: "ruler_on.png")
+                    .icon(on: "ruler_on.png", off: "ruler.png")
                     .shows(.textAndIcon)
                     .placement(at: .start)
                     .onToggled { _ in }
@@ -108,7 +108,8 @@ final class PageBarTests: XCTestCase {
         let ruler = try XCTUnwrap(label.children[2].children.first)
         XCTAssertEqual(ruler.type, "ToolbarToggle")
         XCTAssertEqual(ruler.properties["isOn"], .bool(true))
-        XCTAssertEqual(ruler.properties["onIcon"], .string("ruler_on.png"))
+        XCTAssertEqual(ruler.properties["icon"], .string("ruler_on.png"), "its picture while on")
+        XCTAssertEqual(ruler.properties["offIcon"], .string("ruler.png"))
         XCTAssertNotNil(ruler.events?["toggled"])
 
         let menus = try XCTUnwrap(label.children.first { $0.type == "MenuBar" })

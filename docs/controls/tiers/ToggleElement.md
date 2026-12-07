@@ -21,3 +21,4 @@ How each of them realizes these members is on its own page.
 | --- | --- | --- | --- |
 | `isOn` | property | `Bool` | native |
 | `onToggled` (`toggled`) | event | `Bool` | native |
+| `offIcon` | property | `ImageSource` | adaptive |

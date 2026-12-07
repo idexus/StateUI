@@ -562,13 +562,15 @@ the entry acts. A window with no such field does nothing.
 
 A setting's entry - a `MenuToggle` - stands checked or not
 (`ToggleElementContract.isOn`), which each host shows as its toolkit marks a
-setting: a check beside it. Choosing an entry is one rule on every host
+setting: a check beside it, and the picture of its state. Choosing an entry is one rule on every host
 (`MountedElement.chosen`): a setting's turns the other way - `toggled` with
 the way it turned to, written through a binding - and a `MenuItem`, what a
 `Button` in a menu is, which acts and shows no mark, is clicked. A setting on a bar - a `ToolbarToggle` -
-turns by the same rule, and the picture it shows on the bar and behind its
-overflow is its `on:` picture while it stands on, else its own
-(`MountedElement.itemPicture`, which every host's entry reads).
+turns by the same rule. The picture a setting shows - a menu's, a bar's, and
+behind its overflow - is its `off:` picture while it stands off, else its
+icon (`MountedElement.itemPicture`, which every host's entry reads); one
+picture stands both ways, and a host whose item holds no state marks one
+standing on itself (`standsOutAsOn`).
 
 A menu is walked from the tree, never a channel of its own, so the two-way
 `MenuToggle(_:isOn: $state)` - and a `Toggle` of a state written in a menu,

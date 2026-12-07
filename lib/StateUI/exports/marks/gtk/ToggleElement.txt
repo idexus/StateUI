@@ -1,7 +1,8 @@
-# revision 3.1
+# revision 4.1
 MenuToggle.isOn: ✅
 MenuToggle.toggled: ✅
 Toggle.isOn: ✅
+Toggle.offIcon: – GTK's switch and check button in a view show their words alone: a toggle's picture stands on a bar.
 Toggle.toggled: ✅
 ToolbarToggle.isOn: ✅
 ToolbarToggle.toggled: ✅

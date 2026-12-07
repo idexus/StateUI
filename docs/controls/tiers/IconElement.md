@@ -11,7 +11,7 @@ Button("Share") { shared = true }
     .icon(.platform(.share))
 ```
 
-Worn by: [Button](../Button.md) · [Menu](../Menu.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [TabView](../TabView.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)
+Worn by: [Button](../Button.md) · [Menu](../Menu.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [TabView](../TabView.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconElementContract.swift`.
 

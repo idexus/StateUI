@@ -17,7 +17,7 @@ android TextAlignmentElement 2
 appkit TextInput 3
 android TextInput 2
 ToolbarButton 6
-ToolbarToggle 3
+ToolbarToggle 4
 ToolbarGroup 12
 TitleView 3
 MenuBar 5
@@ -46,7 +46,7 @@ Picker 8
 Image 5
 Page 10
 PageElement 7
-IconElement 3
+IconElement 4
 BackgroundElement 10
 View 61
 RefreshElement 2
@@ -96,7 +96,7 @@ ScrollView 9
 Slider 5
 Spinner 2
 Capsule 2
-ToggleElement 3
+ToggleElement 4
 TextElement 3
 Ellipse 2
 Grid 2
@@ -120,7 +120,7 @@ appkit MotionLayout 2
 gtk MotionLayout 2
 web MotionLayout 2
 MapMarker 2
-MenuToggle 3
+MenuToggle 4
 Sheet 2
 ActionElement 2
 Menu 4

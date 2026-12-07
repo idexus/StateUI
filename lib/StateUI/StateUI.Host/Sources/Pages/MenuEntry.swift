@@ -97,11 +97,14 @@
         }
     }
 
-    /// The picture `element` shows: a bar's setting its `on:` picture while it stands on, else its own.
+    /// The picture `element` shows: a setting's `off:` picture while it stands off, else its icon.
     /// Design: docs/design/host/pages.md#a-checked-entry
     static func picture(of element: MountedElement?) -> MemberValue? {
         guard let element else { return nil }
-        if element.type == .toolbarToggle, element.value(.isOn)?.bool == true, let on = element.value(.onIcon) { return on }
+        if element.type == .toolbarToggle || element.type == .menuToggle, element.value(.isOn)?.bool != true,
+           let off = element.value(.offIcon) {
+            return off
+        }
         return element.value(.icon)
     }
 

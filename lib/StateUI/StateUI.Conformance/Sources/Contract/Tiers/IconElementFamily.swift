@@ -12,6 +12,8 @@
         [
             MemberCases.holds(IconElementContract.icon, on: "Button", "test_dot.png", then: "test_wide.png",
                           with: [Write(TextElementContract.text, "Go")]),
+            MemberCases.holds(IconElementContract.icon, on: "Toggle", "test_dot.png", then: "test_wide.png",
+                          with: [Write(TextElementContract.text, "Ruler")]),
             ConformanceCase("ToolbarLabel.aLabelShowsItsPicture", proves: [VerdictSubject(IconElementContract.icon, on: ToolbarLabelContract.self)]) { s in
                 s.start { ToolbarLabelFamily.page { [Label("Saved", icon: "test_dot.png").placement().id("saved")] } }
 

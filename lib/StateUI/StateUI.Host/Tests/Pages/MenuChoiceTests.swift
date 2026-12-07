@@ -32,29 +32,38 @@ final class MenuChoiceTests: XCTestCase {
         XCTAssertEqual(MenuEntry.entries(of: entries).map(\.isOn), [true, false, nil])
     }
 
-    /// A setting on a bar turns as a menu's does, and shows its `on:` picture while it stands on - in its overflow's
-    /// entry too - its own while off or where it gives none.
-    func testABarsSettingTurnsAndShowsItsOnPictureWhileOn() throws {
-        let runtime = HostRuntime.still()
-        func toggle(_ id: String, on: Bool, onIcon: Bool) -> HostPatch {
-            var toggle = HostPatch(id: .named(id), type: .toolbarToggle)
-            toggle.properties = [.isOn: .bool(on), .icon: .string("off.png")]
-            if onIcon { toggle.properties[.onIcon] = .string("on.png") }
+    /// A setting - a bar's, a menu's - shows its `off:` picture while it stands off or rests unwritten, in a bar's
+    /// overflow too, and its icon while on or where it gives no other; one picture stands out as on, two say it.
+    func testASettingShowsItsOffPictureWhileOff() throws {
+        func toggle(_ id: String, _ type: NodeType, on: Bool?, offIcon: Bool) -> HostPatch {
+            var toggle = HostPatch(id: .named(id), type: type)
+            toggle.properties = [.icon: .string("on.png")]
+            if let on { toggle.properties[.isOn] = .bool(on) }
+            if offIcon { toggle.properties[.offIcon] = .string("off.png") }
             return toggle
         }
-        var group = HostPatch(id: .named("group"), type: .toolbarGroup)
-        group.children = .arranged([
-            toggle("on", on: true, onIcon: true), toggle("off", on: false, onIcon: true),
-            toggle("plain", on: true, onIcon: false),
-        ])
-        var root = HostPatch(id: .named("root"), type: .page)
-        root.children = .arranged([group])
-        runtime.tree.apply(root, complete: true)
-        let items = try XCTUnwrap(runtime.tree.root?.first(id: .named("group"))).children
+        for (type, holder, root) in [
+            (NodeType.toolbarToggle, NodeType.toolbarGroup, NodeType.page), (.menuToggle, .contextMenu, .text),
+        ] {
+            let runtime = HostRuntime.still()
+            var group = HostPatch(id: .named("holder"), type: holder)
+            group.children = .arranged([
+                toggle("two on", type, on: true, offIcon: true), toggle("two off", type, on: false, offIcon: true),
+                toggle("two resting", type, on: nil, offIcon: true), toggle("one on", type, on: true, offIcon: false),
+                toggle("one off", type, on: false, offIcon: false),
+            ])
+            var top = HostPatch(id: .named("root"), type: root)
+            top.children = .arranged([group])
+            runtime.tree.apply(top, complete: true)
+            let items = try XCTUnwrap(runtime.tree.root?.first(id: .named("holder"))).children
 
-        XCTAssertEqual(items.map(\.turnsWhenChosen), [false, true, false])
-        XCTAssertEqual(items.map { MenuEntry.entry(of: $0).icon }, [.file("on.png"), .file("off.png"), .file("off.png")])
-        XCTAssertEqual(items.map { MenuEntry.entry(of: $0).isOn }, [true, false, true])
+            XCTAssertEqual(items.map(\.turnsWhenChosen), [false, true, true, false, true], "\(type)")
+            XCTAssertEqual(
+                items.map { MenuEntry.entry(of: $0).icon },
+                [.file("on.png"), .file("off.png"), .file("off.png"), .file("on.png"), .file("on.png")], "\(type)")
+            XCTAssertEqual(items.map(\.itemPicture), items.map { MenuEntry.entry(of: $0).icon }, "\(type)")
+            XCTAssertEqual(items.map(\.standsOutAsOn), [false, false, false, true, false], "\(type)")
+        }
     }
 
     /// An entry carries the shortcut its item states, for a host to show beside its words; a submenu and a line carry

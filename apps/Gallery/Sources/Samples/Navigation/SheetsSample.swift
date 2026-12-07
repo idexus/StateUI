@@ -89,8 +89,8 @@ private struct DraftSheet: View {
                 ToolbarToggle("Pin", isOn: $pinned)
                     .id("sheet.pin")
                     .icon(
-                        ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
+                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
+                        off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
                 Button("Delete") { said = "Deleted." }
                     .id("sheet.delete")
