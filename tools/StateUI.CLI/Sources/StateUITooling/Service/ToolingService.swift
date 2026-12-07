@@ -454,34 +454,28 @@ public struct ToolingService: Sendable {
     }
 
     /// Runs the conformance families `selection` takes of each of `hosts`, at once, in the StateUI checkout holding
-    /// `folder` - UIKit's and Android's on the device of `devices` that is theirs; one host alone on the machine
-    /// `devices` names, where this one works the host on another - recording their verdicts where `record`, then
-    /// holding the documents to the marks, or rendering them, once.
+    /// `folder` - UIKit's and Android's on the device of `devices` that is theirs, a host this machine works on
+    /// another on the machine of `devices` that works it - recording their verdicts where `record`, then holding the
+    /// documents to the marks, or rendering them, once: unless the one asking keeps them itself (`documents`).
     ///
     /// - Throws: ``ToolingError`` `PROJECT_NOT_FOUND` outside a checkout; `INVALID_CONFIGURATION`, before any host
-    ///   starts, for an unknown family, a device that is not one host's, and a host worked elsewhere named with others.
+    ///   starts, for an unknown family, a device that is not one host's, and a host worked elsewhere whose machine is
+    ///   not named.
     public func runConformance(
-        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String], in folder: URL, reporter: BuildReporter
+        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String], documents: Bool = true, in folder: URL,
+        reporter: BuildReporter
     ) async throws -> SuiteResult {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
         let remotes = try RemoteMachines(project: folder).list()
-        let away = Set(hosts).sorted().filter { host in
+        let away = Set(hosts.filter { host in
             RemoteWork.elsewhere(host, remotes: remotes) || devices.contains { RemoteWork.asks(host, device: $0, remotes: remotes) }
-        }
-        guard let host = away.first else {
-            return try await ConformanceRun(checkout: checkout).run(hosts, selection: selection, record: record, devices: devices, reporter: reporter)
-        }
-        guard Set(hosts).count == 1 else {
-            throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine, in a round of their own: --host \(host.rawValue) --device <its machine>.")
-        }
-        guard devices.count == 1 else {
-            throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
-        }
+        })
+        let elsewhere = away.isEmpty
+            ? nil : ConformanceRun.Elsewhere(hosts: away, work: RemoteWork(guests: ParallelsGuests(), remotes: remotes), checkout: checkout)
         return try await ConformanceRun(checkout: checkout).run(
-            [host], selection: selection, record: record, devices: devices, elsewhere: RemoteWork(guests: ParallelsGuests(), remotes: remotes),
-            reporter: reporter)
+            hosts, selection: selection, record: record, devices: devices, elsewhere: elsewhere, documents: documents, reporter: reporter)
     }
 
     /// Packages `editor`'s extension from the checkout holding `folder` - `repository/integrationPackage`.
@@ -583,7 +577,8 @@ public struct ToolingService: Sendable {
             try await Self.reporting(context) { reporter in
                 try await runConformance(
                     [request.host], selection: request.selection, record: request.record, devices: request.device.map { [$0] } ?? [],
-                    in: try request.folderUri.map(FileURI.url) ?? Self.folder(of: caller), reporter: reporter.build)
+                    documents: request.documents ?? true, in: try request.folderUri.map(FileURI.url) ?? Self.folder(of: caller),
+                    reporter: reporter.build)
             }
         }
         methods.mutation("repository/plan") { (request: PlanRequest, context: OperationContext, caller: RequestContext) in

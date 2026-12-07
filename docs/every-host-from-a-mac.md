@@ -141,6 +141,14 @@ Mac:
 stateui repo conformance run --host gtk --device Ubuntu --changed --record
 ```
 
+Both guests' hosts join the Mac's own in one round, each on the guest named
+for it, at once:
+
+```bash
+stateui repo conformance run --host appkit --host winui --host gtk --changed --record \
+    --device "Windows 11" --device Ubuntu
+```
+
 ## What stays in the guest
 
 A guest paired with the project (`stateui guest pair --device <guest>`) is

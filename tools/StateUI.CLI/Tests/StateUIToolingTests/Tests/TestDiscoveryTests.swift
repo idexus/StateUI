@@ -126,17 +126,19 @@ final class TestDiscoveryTests: XCTestCase {
     }
 
     /// On a Mac a GTK or WinUI conformance run goes to another machine, and one named by no guest or machine paired is
-    /// refused before anything runs.
+    /// refused before anything runs - alone and beside a host this machine runs, in the same words.
     func testAGuestsConformanceRunIsRefusedWithoutItsMachine() async throws {
         for marked in ["lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"] { try write("", to: marked) }
         try write(#"{ "schemaVersion": 1, "library": { "path": "." }, "projects": [] }"#, to: "stateui-workspace.json")
         for host in [HostFamily.gtk, .winui] {
-            do {
-                _ = try await ToolingService().runConformance([host], selection: .all, record: true, devices: [], in: root, reporter: BuildReporter())
-                XCTFail("\(host)'s families ran on the Mac")
-            } catch let error as ToolingError {
-                XCTAssertEqual(error.code, .invalidConfiguration)
-                XCTAssertTrue(error.message.contains("families run on another machine"), error.message)
+            for hosts in [[host], [.appkit, host]] {
+                do {
+                    _ = try await ToolingService().runConformance(hosts, selection: .all, record: true, devices: [], in: root, reporter: BuildReporter())
+                    XCTFail("\(host)'s families ran on the Mac")
+                } catch let error as ToolingError {
+                    XCTAssertEqual(error.code, .invalidConfiguration)
+                    XCTAssertTrue(error.message.contains("families run on another machine: name a guest or a machine paired"), error.message)
+                }
             }
         }
     }

@@ -66,6 +66,11 @@ final class HostSuiteTests: XCTestCase {
         let lines = try String(contentsOf: asked, encoding: .utf8).split(separator: "\n").map(String.init)
         XCTAssertEqual(lines, ["test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests"])
         XCTAssertEqual(permit.holders, [], "everything let go")
+
+        // The suite's own run holds them, filtered or whole: only a round leaves them out.
+        let filtered = try await HostSuite(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: permit)
+            .run(.appkit, filter: "AppKitConformanceTests")
+        XCTAssertEqual(filtered.phases.map(\.name), ["tests", "api StateUIAppKit", "api StateUITesting"])
     }
 
     /// A host's suite holds the scratch folder it builds in, and no other: while AppKit's runs, its package's folder

@@ -168,10 +168,11 @@ none. Under `--changed` a host whose families stand fresh runs nothing, and
 where every host's do, the documents are left too. One host's round is the
 same round. What cannot run is refused before any host starts: a family no
 contract declares, a host this machine does not run, a device that is not one
-host's. `--device`, once a device, names UIKit's simulator and Android's
-device or emulator: each goes to the host whose own choice among its
-destinations finds it (`HostDevices`), and a host named none takes its own
-choice.
+host's, a host worked on another machine whose machine is not named.
+`--device`, once a device, names UIKit's simulator, Android's device or
+emulator, and the machine of a host worked elsewhere: each goes to the host
+whose own choice among its destinations finds it (`HostDevices`), and a host
+named none takes its own choice.
 
 A driver that reads the repository tells the stale families itself
 (`STATEUI_STALE_ONLY=1`). Android's device reads none: the tool names the
@@ -189,21 +190,34 @@ the change.
 
 A host this machine works on another - GTK and WinUI on a Mac, a host a
 machine paired runs - makes its run there ([Work on another
-machine](service.md#work-on-another-machine)), in a round of its own:
-`--device` names the guest or the machine, the checkout is copied there and
-that machine's stateui runs the families in its copy
+machine](service.md#work-on-another-machine)), beside the round's other
+hosts: `--device` names its guest or its machine, the checkout is copied
+there and that machine's stateui runs the families in its copy
 (`repository/conformance` with the copy's `folderUri`), holding them to the
-marks copied with it. Recorded, the host's `lib/StateUI/exports/marks/<host>`
-is fetched home - what the copy lacks removed - with what the host declares,
-`lib/StateUI/exports/<host>.txt`, and the documents rendered here from them,
-the round's last phase; what that machine did besides in its copy - its own
-documents - is said as its copy's, and nothing else of the copy returns.
-Where the host's families stand fresh here, nothing is copied or run.
+marks copied with it. It is asked for the families alone (`documents`
+`false`): the documents are the round's, held or rendered here once, and a
+second time there would build the root's tests on that machine for nothing.
+Recorded, the host's `lib/StateUI/exports/marks/<host>` is fetched home -
+what the copy lacks removed - with what the host declares,
+`lib/StateUI/exports/<host>.txt`, and nothing else of the copy returns; a
+phase that machine answers beside the host's own is said as its copy's.
 
-An editor asks for the same run as an operation, `repository/conformance`:
+A machine works one host of a round - it runs one command at a time - so one
+named that two hosts would take is refused, as is a name that is no machine
+working the host: told from the machines listed once, before any is started
+or anything is copied (`OtherMachines`, what the reach itself goes by, so the
+check and the reach never differ). A round that takes every family, or the
+ones named, refuses a host elsewhere whose machine is not named before
+anything is built; under `--changed` the reader of a revision says first
+which hosts run, and one whose families stand fresh needs no machine - nothing
+is copied or run for it.
+
+An editor asks for one host's round as an operation, `repository/conformance`:
 the host, the selection - `{"changed": true}`, `{"families": [...]}` or
-`{"all": true}` - whether it records, and the device; its result is the run's
-phases, which the editor names where one failed.
+`{"all": true}` - whether it records, the device, and `documents`, `false`
+where the one asking keeps the documents itself - they are held or rendered
+where it is absent; its result is the run's phases, which the editor names
+where one failed.
 
 ## The API records
 

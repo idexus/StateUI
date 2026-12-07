@@ -210,8 +210,8 @@ public struct RemoteWork: Sendable {
 
     /// Runs `host`'s conformance families `selection` takes on the machine `device` names - the checkout at `checkout`
     /// copied there - held to the marks there, or recorded: the host's marks and what it declares then fetched into
-    /// `checkout`. Answers that machine's phases of the host; what else it did in its copy - the documents it holds
-    /// or renders there - is said as its copy's.
+    /// `checkout`. That machine is asked for the families alone, the documents being this round's; it answers its
+    /// phases of the host, and what else it did in its copy is said as its copy's.
     func conformance(
         _ host: HostFamily, selection: ConformanceSelection, record: Bool, device: String?, checkout: URL, reporter: BuildReporter
     ) async throws -> [SuiteResult.Phase] {
@@ -220,7 +220,8 @@ public struct RemoteWork: Sendable {
         let there = reached.places.join([reached.places.root] + Self.relative(checkout, from: common))
         let ran = try await reached.served.operation(
             "repository/conformance",
-            try JSONValue(encoding: ConformanceRequest(host: host, selection: selection, record: record, folderUri: reached.places.uri(of: there))),
+            try JSONValue(encoding: ConformanceRequest(
+                host: host, selection: selection, record: record, folderUri: reached.places.uri(of: there), documents: false)),
             reporter: reporter).decode(SuiteResult.self)
         if record {
             let exports = ["lib", "StateUI", "exports"]
@@ -277,9 +278,7 @@ public struct RemoteWork: Sendable {
 
     /// Whether `device` names a machine this one works on: a machine paired, or a guest of this Mac.
     func names(_ device: String) async -> Bool {
-        if remotes.contains(where: { $0.name == device }) { return true }
-        guard guests.prlctl != nil else { return false }
-        return await guests.list().contains { $0.name == device || $0.id == device }
+        (try? await machines().named(device, for: nil)) != nil
     }
 
     /// The machine `request` names, reached, with the application's project - its `projectUri`, else `folder`'s - and
@@ -318,48 +317,27 @@ public struct RemoteWork: Sendable {
     func reached(
         _ device: String?, host: HostFamily?, onItsDevice: Bool = false, checkout: URL, reporter: BuildReporter
     ) async throws -> Reached {
-        guard let device else {
-            throw ToolingError(.invalidConfiguration, "No machine is named for \(host?.folder ?? "the") work: `stateui devices` lists them.")
-        }
-        let paired = remotes.first { machine in
-            machine.name == device && (host.map { onItsDevice ? machine.deviceHosts.contains($0) : machine.machineHosts.contains($0) } ?? true)
-        }
-        if !onItsDevice, host.map({ HostPlaces.place(of: $0) == .guest }) ?? true, guests.prlctl != nil || paired == nil {
-            if let guest = try await guest(device, host: host, needed: paired == nil) {
-                let readied = try await self.readied(guest, checkout: checkout, reporter: reporter)
-                var (served, road, through) = (readied.served, "prlctl exec", RemoteMachine?.none)
-                if let paired {
-                    let network = ServedTool(remote: paired, workspaceUri: readied.places.uri(of: readied.places.root))
-                    if await Self.speaks(network) { (served, road, through) = (network, "its service at \(paired.address):\(paired.port)", paired) }
-                }
-                reporter.progress("working in \(guest.name) through \(road)")
-                return Reached(
-                    name: guest.name, destination: ParallelsGuests.destination(of: guest), places: readied.places.of(try Self.client()),
-                    served: served, remote: through)
+        switch try await machines().named(device, for: host, onItsDevice: onItsDevice) {
+        case .guest(let guest, let paired):
+            let readied = try await self.readied(guest, checkout: checkout, reporter: reporter)
+            var (served, road, through) = (readied.served, "prlctl exec", RemoteMachine?.none)
+            if let paired {
+                let network = ServedTool(remote: paired, workspaceUri: readied.places.uri(of: readied.places.root))
+                if await Self.speaks(network) { (served, road, through) = (network, "its service at \(paired.address):\(paired.port)", paired) }
             }
+            reporter.progress("working in \(guest.name) through \(road)")
+            return Reached(
+                name: guest.name, destination: ParallelsGuests.destination(of: guest), places: readied.places.of(try Self.client()),
+                served: served, remote: through)
+        case .paired(let paired):
+            reporter.progress("working on \(paired.name) through its service at \(paired.address):\(paired.port)")
+            return try await self.paired(paired)
         }
-        guard let paired else {
-            let listed = host.map { "`stateui devices --host \($0.rawValue)`" } ?? "`stateui remote list`"
-            throw ToolingError(.invalidConfiguration, "No guest or machine paired named \(device) works \(host.map { "\($0.folder) heads" } ?? "this checkout") here: \(listed) lists them.")
-        }
-        reporter.progress("working on \(paired.name) through its service at \(paired.address):\(paired.port)")
-        return try await self.paired(paired)
     }
 
-    /// The guest of this Mac `device` names, of `host`'s system where one is given; nil where none is and it is not
-    /// `needed`.
-    private func guest(_ device: String, host: HostFamily?, needed: Bool) async throws -> ParallelsGuests.Guest? {
-        guard guests.prlctl != nil else {
-            throw ToolingError(.missingToolchain, "Parallels Desktop's prlctl is not here: its Pro or Business edition has it.")
-        }
-        guard let guest = await guests.list().first(where: { $0.name == device || $0.id == device }) else {
-            if needed { throw ToolingError(.invalidConfiguration, "No guest named \(device) stands here: `stateui devices` lists them.") }
-            return nil
-        }
-        if let host, guest.system != ParallelsGuests.system(for: host) {
-            throw ToolingError(.invalidConfiguration, "\(guest.name) runs \(guest.os): a \(host.folder) head is built in another system.")
-        }
-        return guest
+    /// The machines that work for this one, this Mac's guests listed now.
+    func machines() async -> OtherMachines {
+        OtherMachines(guests: guests.prlctl == nil ? nil : await guests.list(), remotes: remotes)
     }
 
     /// `guest` running, its stateui - of the StateUI checkout `checkout` - laid where it stands not, was laid from other

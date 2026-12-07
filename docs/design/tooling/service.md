@@ -163,7 +163,13 @@ host's own suite run there, by that machine's own stateui (`RemoteWork`):
 where the device names a machine paired with the project that runs the host
 as its own program, or, on a Mac, a guest for GTK and WinUI; or where the
 request's `machine` names a machine paired that runs the host on its devices,
-its `device` then that machine's own ([Destinations](destinations.md#where-a-hosts-heads-run)). A guest is
+its `device` then that machine's own ([Destinations](destinations.md#where-a-hosts-heads-run)). Which
+machine a name stands for is told from the machines listed - this Mac's
+guests, the machines paired - with nothing started or laid (`OtherMachines`):
+a guest of the host's system by its name or id, else a machine paired
+running the host; a name of none, a guest of another system and a guest where
+`prlctl` is not here are refused there, so a conformance round refuses them
+before any host starts, in the same words. A guest is
 reached through `prlctl exec` - started, its stateui laid where it is not the
 checkout's ([Guests](guests.md#a-head-worked-in-a-guest)) - and its
 connection is then its service's where the Mac is paired with it and it

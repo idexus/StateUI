@@ -486,9 +486,12 @@ export const ConformanceSelection: Decoder<ConformanceSelection> = (value, path)
 
 export interface ConformanceRequest {
     host: HostFamily; selection: ConformanceSelection; record: boolean; device?: string; folderUri?: string;
+    /** Whether the documents are held or rendered after the families: they are where it is absent. */
+    documents?: boolean;
 }
 export const ConformanceRequest = object<ConformanceRequest>({
     host: HostFamily, selection: ConformanceSelection, record: boolean, device: optional(string), folderUri: optional(string),
+    documents: optional(boolean),
 });
 
 export type PlanKind = "portable" | "native";

@@ -38,6 +38,26 @@ final class HostDevicesTests: XCTestCase {
         XCTAssertThrowsError(try HostDevices.assigned(["iPhone 18 Pro"], to: [.appkit, .web], takes: takes), "no host of the round takes one")
     }
 
+    /// A MACHINE WORKS ONE HOST OF A ROUND: one that two hosts worked elsewhere take is refused in a machine's words,
+    /// and so is a second machine of one host; a machine and a device named together go each to its host.
+    func testAMachineWorksOneHostOfARound() throws {
+        let works: (HostFamily, String) -> Bool = { host, device in
+            switch host {
+            case .gtk: ["Ubuntu", "Fedora"].contains(device)
+            case .web: device == "Ubuntu"
+            default: self.takes(host, device)
+            }
+        }
+        for (devices, hosts, word) in [(["Ubuntu"], [HostFamily.appkit, .gtk, .web], "a machine runs one host's families at a time"),
+                                       (["Ubuntu", "Fedora"], [.appkit, .gtk], "one machine")] {
+            XCTAssertThrowsError(try HostDevices.assigned(devices, to: hosts, machines: [.gtk, .web], takes: works), devices.joined()) { error in
+                XCTAssertTrue((error as? ToolingError)?.message.contains(word) == true, "\(error)")
+            }
+        }
+        XCTAssertEqual(try HostDevices.assigned(["Ubuntu", "emulator-5554"], to: [.android, .gtk], machines: [.gtk], takes: works),
+                       [.android: "emulator-5554", .gtk: "Ubuntu"])
+    }
+
     /// A HOST NAMED ALONE TAKES THE DEVICE NAMED, its or not - the machine its families run on is one - and refuses
     /// it in its own words; two are still refused.
     func testAHostNamedAloneTakesTheDeviceNamed() throws {

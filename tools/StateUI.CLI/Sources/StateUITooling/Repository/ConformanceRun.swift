@@ -37,27 +37,54 @@ public struct ConformanceRun: Sendable {
         let run: (@Sendable (BuildReporter) async throws -> [SuiteResult.Phase])?
     }
 
+    /// The hosts of a round this machine works on another, each on a machine of its own.
+    public struct Elsewhere: Sendable {
+        let hosts: Set<HostFamily>
+        /// Lists the other machines, once: what refuses, in the words of the reach, a name that is no machine working
+        /// a host's families.
+        let machines: @Sendable () async -> @Sendable (HostFamily, String) throws -> Void
+        /// Runs a host's families on the machine named, answering its phases.
+        let run: @Sendable (HostFamily, ConformanceSelection, Bool, String, BuildReporter) async throws -> [SuiteResult.Phase]
+    }
+
     /// Runs the families `selection` takes of each of `hosts`, in the matrix's order - UIKit's and Android's on the
-    /// device of `devices` that is theirs - holding their verdicts, or writing them where `record`. One host alone
-    /// may run on the machine `devices` names, through `elsewhere`.
+    /// device of `devices` that is theirs, a host of `elsewhere` on the machine of `devices` that works it - holding
+    /// their verdicts, or writing them where `record`; then the documents, unless the one asking keeps them itself
+    /// (`documents`).
     ///
     /// - Throws: ``ToolingError`` `INVALID_CONFIGURATION`, before any host starts, for a family no contract
-    ///   declares, a host this machine does not run, and a device that is not one host's.
+    ///   declares, a host this machine does not run, a device that is not one host's, and a host worked elsewhere
+    ///   whose machine is not named.
     public func run(
-        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String] = [], elsewhere: RemoteWork? = nil,
-        reporter: BuildReporter
+        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String] = [], elsewhere: Elsewhere? = nil,
+        documents: Bool = true, reporter: BuildReporter
     ) async throws -> SuiteResult {
         let hosts = Set(hosts).sorted()
+        let away = elsewhere?.hosts ?? []
+        if let foreign = hosts.first(where: { !away.contains($0) && [nil, .guest, .remote].contains(HostPlaces.place(of: $0)) }) {
+            throw ToolingError(.invalidConfiguration, "This machine runs no \(foreign.folder) families: `stateui devices --host \(foreign.rawValue)` lists where they run.")
+        }
         var listed: [HostFamily: [Destination]] = [:]
-        if elsewhere == nil {
-            if let foreign = hosts.first(where: { [nil, .guest, .remote].contains(HostPlaces.place(of: $0)) }) {
-                throw ToolingError(.invalidConfiguration, "This machine runs no \(foreign.folder) families: `stateui devices --host \(foreign.rawValue)` lists where they run.")
+        for host in hosts where !away.contains(host) && HostPlaces.place(of: host) == .device { listed[host] = await destinations(host) }
+        // The other machines are listed only where a name is given to tell one by.
+        let refusing = devices.isEmpty ? nil : await elsewhere?.machines()
+        var device = try HostDevices.assigned(devices, to: hosts, machines: away) { host, named in
+            guard away.contains(host) else { return listed[host].map { (try? choice(named, of: host, from: $0)) != nil } ?? false }
+            return (try? refusing?(host, named)) != nil
+        }
+        // A host with nothing to run needs no device and no machine: only one that runs chooses its own, and refuses
+        // where it has none - which every host does unless the round takes the stale families alone.
+        func settle(_ running: [HostFamily]) throws {
+            for host in running {
+                if away.contains(host) {
+                    guard let named = device[host] else { throw Self.unnamed(host) }
+                    try refusing?(host, named)
+                } else if let destinations = listed[host] {
+                    device[host] = try choice(device[host], of: host, from: destinations).id
+                }
             }
-            for host in hosts where HostPlaces.place(of: host) == .device { listed[host] = await destinations(host) }
         }
-        var device = try HostDevices.assigned(devices, to: hosts) { host, named in
-            listed[host].map { (try? choice(named, of: host, from: $0)) != nil } ?? false
-        }
+        if selection != .changed { try settle(hosts.filter(away.contains)) }
         let statuses = try await ConformanceMetadata(checkout: checkout, tools: tools, permit: permit).statuses(of: hosts, reporter: reporter)
         if case .families(let names) = selection {
             let known = Set(statuses.flatMap { $0.families.map(\.name) })
@@ -65,19 +92,23 @@ public struct ConformanceRun: Sendable {
                 throw ToolingError(.invalidConfiguration, "No conformance family \(unknown): `stateui repo conformance status` lists them.")
             }
         }
-        // A host with nothing to run needs no device: only one that runs chooses its own, and refuses where it has none.
-        for status in statuses where !(selection == .changed && status.stale.isEmpty) {
-            if let destinations = listed[status.host] { device[status.host] = try choice(device[status.host], of: status.host, from: destinations).id }
-        }
+        try settle(statuses.filter { !(selection == .changed && $0.stale.isEmpty) }.map(\.host))
         let (frozen, chosen) = (listed, device)
         let suites = HostSuite(checkout: checkout, environment: environment, permit: permit, destinations: { frozen[$0] ?? [] })
         let parts = statuses.map { status in
-            part(of: status, selection: selection, record: record, device: chosen[status.host], suites: suites, elsewhere: elsewhere)
+            part(
+                of: status, selection: selection, record: record, device: chosen[status.host], suites: suites,
+                elsewhere: away.contains(status.host) ? elsewhere : nil)
         }
         let handbook = Handbook(checkout: checkout, tools: tools, permit: permit)
-        let phases = try await Self.phases(
-            of: parts, atOnce: atOnce, documents: { try await handbook.documents(update: record, reporter: $0) }, reporter: reporter)
+        let held: @Sendable (BuildReporter) async throws -> SuiteResult.Phase = { try await handbook.documents(update: record, reporter: $0) }
+        let phases = try await Self.phases(of: parts, atOnce: atOnce, documents: documents ? held : nil, reporter: reporter)
         return SuiteResult(suite: "conformance:\(hosts.map(\.rawValue).joined(separator: ","))", phases: phases)
+    }
+
+    /// What refuses `host`, worked on another machine, where none is named: its families never run here instead.
+    private static func unnamed(_ host: HostFamily) -> ToolingError {
+        ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
     }
 
     /// The destination `host` runs its families on: the one `named`, else its own choice.
@@ -89,13 +120,14 @@ public struct ConformanceRun: Sendable {
     /// The part of the host `status` is of: its families `selection` takes run through its suite here, or on the
     /// machine `device` names through `elsewhere`; nothing to run where it asks for the stale ones and none is.
     private func part(
-        of status: ConformanceStatus, selection: ConformanceSelection, record: Bool, device: String?, suites: HostSuite, elsewhere: RemoteWork?
+        of status: ConformanceStatus, selection: ConformanceSelection, record: Bool, device: String?, suites: HostSuite, elsewhere: Elsewhere?
     ) -> Part {
-        let (host, stale, checkout) = (status.host, status.stale.map(\.name), checkout)
+        let (host, stale) = (status.host, status.stale.map(\.name))
         if selection == .changed, stale.isEmpty { return Part(host: host, run: nil) }
         if let elsewhere {
             return Part(host: host) { reporter in
-                try await elsewhere.conformance(host, selection: selection, record: record, device: device, checkout: checkout, reporter: reporter)
+                guard let device else { throw Self.unnamed(host) }
+                return try await elsewhere.run(host, selection, record, device, reporter)
             }
         }
         // A host whose driver reads the repository tells its stale families itself; Android's device reads none.
@@ -114,10 +146,10 @@ public struct ConformanceRun: Sendable {
     }
 
     /// A round's phases: each part's under `host:<host>` - the hosts at once, `atOnce` at a time, none stopping
-    /// another - then `documents`, once, where any host had families to run, however its run ended. A cancelled
-    /// round throws before the documents.
+    /// another - then `documents`, once, where any host had families to run, however its run ended; none where the
+    /// one asking keeps the documents itself. A cancelled round throws before the documents.
     static func phases(
-        of parts: [Part], atOnce: Int, documents: @Sendable (BuildReporter) async throws -> SuiteResult.Phase, reporter: BuildReporter
+        of parts: [Part], atOnce: Int, documents: (@Sendable (BuildReporter) async throws -> SuiteResult.Phase)?, reporter: BuildReporter
     ) async throws -> [SuiteResult.Phase] {
         let suites: [SuitesAtOnce.Suite] = parts.map { part in
             let id = "host:\(part.host.rawValue)"
@@ -127,7 +159,7 @@ public struct ConformanceRun: Sendable {
             })
         }
         var phases = try await SuitesAtOnce.run(suites, atOnce: atOnce, reporter: reporter)
-        if parts.contains(where: { $0.run != nil }) { phases.append(try await documents(reporter)) }
+        if let documents, parts.contains(where: { $0.run != nil }) { phases.append(try await documents(reporter)) }
         return phases
     }
 
@@ -146,5 +178,20 @@ public struct ConformanceRun: Sendable {
         default:
             return "\(families.map { "\(tests)/test(\($0.joined(separator: "|")))[0-9]*$" } ?? tests)|\(declared)"
         }
+    }
+}
+
+extension ConformanceRun.Elsewhere {
+    /// `hosts` worked through `work`, the checkout at `checkout` copied to each one's machine.
+    public init(hosts: Set<HostFamily>, work: RemoteWork, checkout: URL) {
+        self.init(
+            hosts: hosts,
+            machines: {
+                let listed = await work.machines()
+                return { host, named in _ = try listed.named(named, for: host) }
+            },
+            run: { host, selection, record, machine, reporter in
+                try await work.conformance(host, selection: selection, record: record, device: machine, checkout: checkout, reporter: reporter)
+            })
     }
 }

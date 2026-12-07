@@ -452,11 +452,14 @@ stateui repo conformance run --host uikit --family Button --record --device "iPh
 ```
 
 Several hosts named make one round: they run at once, and the documents are
-rendered once after them - each device goes to the host it is a device of:
+rendered once after them - each device goes to the host it is a device of,
+and a host worked on another machine names that machine as its device:
 
 ```bash
 stateui repo conformance run --host appkit --host uikit --host android --host web --changed --record \
     --device "iPhone 18 Pro" --device emulator-5554
+stateui repo conformance run --host appkit --host uikit --host android --host winui --host gtk --host web \
+    --changed --record --device "iPhone 18 Pro" --device emulator-5554 --device "Windows 11" --device Ubuntu
 ```
 
 The run's last phase writes the tables of `docs/platform-contract.md` and the

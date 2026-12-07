@@ -4,6 +4,7 @@
 import Foundation
 @testable import StateUITooling
 import StateUIToolingProtocol
+import Synchronization
 import XCTest
 
 final class TestRunTests: XCTestCase {
@@ -46,27 +47,50 @@ final class ConformanceRunTests: XCTestCase {
     }
 
     #if os(macOS)
-    /// A ROUND THROUGH THE TOOL'S OWN STEPS, SwiftPM and the library's reader of a revision stood in for: the reader
-    /// is built, the host's families run through its suite - no API record asked for - and the documents are held
-    /// once; a family no contract declares is refused before any test runs; fresh families run nothing.
-    func testARoundRunsItsFamiliesWithoutTheAPIRecordsThenHoldsTheDocuments() async throws {
+    /// A checkout whose SwiftPM and reader of a revision are stood in for, keeping what SwiftPM was asked.
+    private struct Stood {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("round-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root.appendingPathComponent("bin"), withIntermediateDirectories: true)
-        let (asked, swift, status) = (root.appendingPathComponent("asked"), root.appendingPathComponent("swift"), root.appendingPathComponent("status"))
-        let programs = [
-            swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac",
-            root.appendingPathComponent("bin/stateui-conformance-metadata"): "cat \"\(status.path)-$4\"",
-        ]
-        for (program, script) in programs {
-            try "#!/bin/sh\n\(script)\nexit 0\n".write(to: program, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+        var swift: URL { root.appendingPathComponent("swift") }
+        var asked: URL { root.appendingPathComponent("asked") }
+        private var status: URL { root.appendingPathComponent("status") }
+
+        init() throws {
+            try FileManager.default.createDirectory(at: root.appendingPathComponent("bin"), withIntermediateDirectories: true)
+            let programs = [
+                swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac",
+                root.appendingPathComponent("bin/stateui-conformance-metadata"): "cat \"\(status.path)-$4\"",
+            ]
+            for (program, script) in programs {
+                try "#!/bin/sh\n\(script)\nexit 0\n".write(to: program, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+            }
         }
+
+        /// Says `host`'s one family stands `state`.
         func families(_ state: String, of host: HostFamily = .appkit) throws {
             try #"{"host":"\#(host.rawValue)","families":[{"name":"Button","revision":"1.1","status":"\#(state)","files":[]}]}"#
                 .write(to: URL(fileURLWithPath: "\(status.path)-\(host.rawValue)"), atomically: true, encoding: .utf8)
         }
-        func lines() throws -> [String] { try String(contentsOf: asked, encoding: .utf8).split(separator: "\n").map(String.init) }
+
+        /// What SwiftPM was asked, a line a call; `forgetting` it afterwards.
+        func lines(forgetting: Bool = false) -> [String] {
+            let lines = ((try? String(contentsOf: asked, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+            if forgetting { try? FileManager.default.removeItem(at: asked) }
+            return lines
+        }
+
+        func tests(forgetting: Bool = false) -> [String] { lines(forgetting: forgetting).filter { $0.hasPrefix("test ") } }
+    }
+
+    /// A ROUND THROUGH THE TOOL'S OWN STEPS, SwiftPM and the library's reader of a revision stood in for: the reader
+    /// is built, the host's families run through its suite - no API record asked for - and the documents are held
+    /// once; a family no contract declares is refused before any test runs; fresh families run nothing.
+    func testARoundRunsItsFamiliesWithoutTheAPIRecordsThenHoldsTheDocuments() async throws {
+        let stood = try Stood()
+        let (root, asked, swift) = (stood.root, stood.asked, stood.swift)
+        defer { try? FileManager.default.removeItem(at: root) }
+        func families(_ state: String, of host: HostFamily = .appkit) throws { try stood.families(state, of: host) }
+        func lines() throws -> [String] { stood.lines() }
         let permit = BuildPermit(folder: root.appendingPathComponent("state"))
         let phones = ["emulator-5554", "190a991d"].map { Destination(id: $0, udid: $0, name: $0, kind: .device, version: "15") }
         let rounds = ConformanceRun(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: permit, destinations: { _ in phones })
@@ -115,6 +139,93 @@ final class ConformanceRunTests: XCTestCase {
         }
         XCTAssertEqual(try lines().filter { $0.hasPrefix("test ") }, [], "refused before any host started")
         XCTAssertEqual(permit.holders, [], "everything let go")
+    }
+
+    /// HOSTS WORKED ON OTHER MACHINES RUN BESIDE THE OTHERS, the road to them stood in for: each on the machine named
+    /// for it, its phases under its host, one that throws stopping none, the documents held once, here. A fresh one
+    /// under `--changed` names no machine and is never reached. A round whose machine is not told, is no machine or
+    /// is named for two hosts is refused before the reader is built; a stale one's under `--changed`, once the reader
+    /// said so, before any test.
+    func testHostsWorkedElsewhereRunBesideTheOthers() async throws {
+        let stood = try Stood()
+        defer { try? FileManager.default.removeItem(at: stood.root) }
+        let reached = Mutex<[String]>([])
+        let listings = Mutex(0)
+        let elsewhere = ConformanceRun.Elsewhere(
+            hosts: [.winui, .gtk],
+            machines: {
+                listings.withLock { $0 += 1 }
+                return { host, named in
+                    guard named == "Both" || named == (host == .gtk ? "Ubuntu" : "Windows 11") else {
+                        throw ToolingError(.invalidConfiguration, "No guest named \(named) stands here.")
+                    }
+                }
+            },
+            run: { host, selection, record, machine, _ in
+                reached.withLock { $0.append("\(host.rawValue) on \(machine), \(selection), recorded \(record)") }
+                if host == .gtk { throw ToolingError(.toolFailed, "Ubuntu went away") }
+                return [SuiteResult.Phase(name: "tests", passed: true)]
+            })
+        let permit = BuildPermit(folder: stood.root.appendingPathComponent("state"))
+        let rounds = ConformanceRun(checkout: stood.root, environment: ["SWIFT_BIN": stood.swift.path], permit: permit)
+        for host in [HostFamily.appkit, .winui, .gtk] { try stood.families("stale", of: host) }
+
+        let ran = try await rounds.run(
+            [.gtk, .appkit, .winui], selection: .all, record: false, devices: ["Ubuntu", "Windows 11"], elsewhere: elsewhere,
+            reporter: BuildReporter())
+        XCTAssertEqual(ran.suite, "conformance:appkit,winui,gtk")
+        XCTAssertEqual(ran.phases.map(\.name), ["host:appkit tests", "host:winui tests", "host:gtk failed", "documents held"])
+        XCTAssertEqual(ran.phases.map(\.passed), [true, true, false, true])
+        XCTAssertEqual(reached.withLock { $0 }.sorted(), ["gtk on Ubuntu, all, recorded false", "winui on Windows 11, all, recorded false"])
+        XCTAssertEqual(listings.withLock { $0 }, 1, "the other machines listed once")
+        XCTAssertEqual(stood.tests(forgetting: true).count, 2, "this machine's families, then the documents once")
+
+        try stood.families("fresh", of: .gtk)
+        reached.withLock { $0 = [] }
+        listings.withLock { $0 = 0 }
+        let fresh = try await rounds.run([.appkit, .gtk], selection: .changed, record: false, elsewhere: elsewhere, reporter: BuildReporter())
+        XCTAssertEqual(fresh.phases.map(\.name), ["host:appkit tests", "host:gtk every family fresh", "documents held"])
+        XCTAssertEqual(reached.withLock { $0 }, [], "a fresh host is never reached")
+        XCTAssertEqual(listings.withLock { $0 }, 0, "no name given, no machine listed")
+
+        try stood.families("stale", of: .gtk)
+        _ = stood.lines(forgetting: true)
+        let refusals: [(hosts: [HostFamily], selection: ConformanceSelection, devices: [String], word: String)] = [
+            ([.appkit, .gtk], .all, [], "name a guest or a machine paired"),
+            ([.appkit, .gtk], .families(["Button"]), [], "name a guest or a machine paired"),
+            ([.gtk], .all, ["Fedora"], "No guest named Fedora"),
+            ([.appkit, .gtk], .all, ["Fedora"], "takes Fedora"),
+            ([.winui, .gtk], .all, ["Both"], "a machine runs one host's families at a time"),
+            ([.appkit, .gtk], .changed, [], "name a guest or a machine paired"),
+        ]
+        for refusal in refusals {
+            do {
+                _ = try await rounds.run(
+                    refusal.hosts, selection: refusal.selection, record: false, devices: refusal.devices, elsewhere: elsewhere,
+                    reporter: BuildReporter())
+                XCTFail("a round ran: \(refusal)")
+            } catch let error as ToolingError {
+                XCTAssertEqual(error.code, .invalidConfiguration)
+                XCTAssertTrue(error.message.contains(refusal.word), "\(refusal.devices): \(error.message)")
+            }
+            let built = stood.lines().filter { $0.contains("--product stateui-conformance-metadata") }.count
+            XCTAssertEqual(built, refusal.selection == .changed ? 1 : 0, "the reader says what is stale; nothing else needs it")
+        }
+        XCTAssertEqual(stood.tests(), [], "refused before any host started")
+        XCTAssertEqual(reached.withLock { $0 }, [], "no machine reached")
+        XCTAssertEqual(permit.holders, [], "everything let go")
+    }
+
+    /// A ROUND ASKED FOR THE FAMILIES ALONE holds no documents: the one asking keeps them.
+    func testARoundAskedForTheFamiliesAloneHoldsNoDocuments() async throws {
+        let stood = try Stood()
+        defer { try? FileManager.default.removeItem(at: stood.root) }
+        try stood.families("stale")
+        let rounds = ConformanceRun(
+            checkout: stood.root, environment: ["SWIFT_BIN": stood.swift.path], permit: BuildPermit(folder: stood.root.appendingPathComponent("state")))
+        let ran = try await rounds.run([.appkit], selection: .all, record: false, documents: false, reporter: BuildReporter())
+        XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "host:appkit tests", passed: true)])
+        XCTAssertEqual(stood.tests(), ["test --package-path \(stood.root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests|AppKitDeclarationExportTests"])
     }
     #endif
 

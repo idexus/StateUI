@@ -88,6 +88,13 @@ final class ConformanceRoundTests: XCTestCase {
         XCTAssertEqual(documents.count, 1)
     }
 
+    /// A ROUND WHOSE ASKER KEEPS THE DOCUMENTS WORKS NONE: its hosts' phases alone.
+    func testARoundAskedForTheFamiliesAloneWorksNoDocuments() async throws {
+        let phases = try await ConformanceRun.phases(
+            of: [Part(host: .gtk) { _ in [Phase(name: "tests", passed: true)] }], atOnce: 2, documents: nil, reporter: BuildReporter())
+        XCTAssertEqual(phases, [Phase(name: "host:gtk tests", passed: true)])
+    }
+
     /// A CANCELLED ROUND WORKS NO DOCUMENTS: it throws as cancelled.
     func testACancelledRoundLeavesTheDocuments() async throws {
         let documents = Documents()
