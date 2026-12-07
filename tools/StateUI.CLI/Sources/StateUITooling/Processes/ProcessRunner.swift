@@ -76,11 +76,9 @@ public struct ProcessRunner: Sendable {
                 let status: TerminationStatus
                 do {
                     status = try await withTaskCancellationHandler {
-                        if let input = request.input {
-                            try await Self.captured(configuration, input: .string(input), session: session, output: output)
-                        } else {
-                            try await Self.captured(configuration, input: .none, session: session, output: output)
-                        }
+                        // No input is an empty one, written and ended at once: a program given none of its own reads
+                        // its end, where Windows hands it a standard input it may not read.
+                        try await Self.captured(configuration, input: .string(request.input ?? ""), session: session, output: output)
                     } onCancel: {
                         session.stop()
                     }

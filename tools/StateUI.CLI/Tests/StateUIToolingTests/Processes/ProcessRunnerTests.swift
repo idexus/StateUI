@@ -35,11 +35,17 @@ final class ProcessRunnerTests: XCTestCase {
         let written = "zażółć\ntwo words \"quoted\" $HOME\n"
         var request = Probe.request("input")
         request.input = written
-        let (_, lines) = try await Probe.run(request)
-        XCTAssertEqual(try JSONDecoder().decode(String.self, from: Data(lines.of(.standardOutput).joined().utf8)), written)
+        let (result, lines) = try await Probe.run(request)
+        let wrote = lines.of(.standardOutput).joined()
+        XCTAssertEqual(
+            try? JSONDecoder().decode(String.self, from: Data(wrote.utf8)), written,
+            "the probe wrote \(wrote.debugDescription), said \(lines.of(.standardError)), and ended \(result)")
 
-        let (_, none) = try await Probe.run(Probe.request("input"))
-        XCTAssertEqual(try JSONDecoder().decode(String.self, from: Data(none.of(.standardOutput).joined().utf8)), "")
+        let (ended, none) = try await Probe.run(Probe.request("input"))
+        let read = none.of(.standardOutput).joined()
+        XCTAssertEqual(
+            try? JSONDecoder().decode(String.self, from: Data(read.utf8)), "",
+            "with no input the probe wrote \(read.debugDescription), said \(none.of(.standardError)), and ended \(ended)")
     }
 
     /// An empty argument reaches the program as one; on Windows, whose command line would lose it, the run is

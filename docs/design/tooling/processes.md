@@ -24,7 +24,10 @@ decided, and a variable this tool inherited reaches no program that was not
 meant to see it.
 
 A captured program reads the request's input, `ProcessRequest.input`, then
-its end; a request with none gives it its end at once. Text that a shell
+its end; a request with none gives it its end at once - no input is an empty
+one, written and ended, on every platform alike: left to the system, Windows
+hands such a program a standard input it may not read, and one reading it
+falls. Text that a shell
 between the tool and the program would read - a line with `$PATH` sent
 through `prlctl exec` - travels as input, never as an argument.
 
