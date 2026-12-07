@@ -52,7 +52,8 @@ extension GTKView {
     }
 
     /// Presents the widget assistive technology meets in the role the element asks - none where it is left out, a
-    /// heading, else its class's own - while assistive technology has not met it, as GTK allows; the role it stands in.
+    /// heading, else its class's own - written while the widget stands out of its window, as GTK allows: as it is made,
+    /// or re-seated by its panel; the role it stands in.
     /// GTK's hidden state is whether a widget is mapped, so the role alone leaves an element out.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
     private func presentRole(of description: AccessibilityDescription, reseating: Bool) -> GtkAccessibleRole {
@@ -80,7 +81,10 @@ extension GTKView {
     /// out of its window; false where no panel holds it - its parent owns it.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
     private func reseat(_ between: () -> Void) -> Bool {
-        guard let parent = gtk_widget_get_parent(widget), GTKPanel.holds(parent) else { return false }
+        guard let parent = gtk_widget_get_parent(widget), GTKPanel.holds(parent) else {
+            Self.keptRole(under: gtk_widget_get_parent(widget))
+            return false
+        }
         let before = gtk_widget_get_prev_sibling(widget)
         // A focus taken out of its window goes to an ancestor after the next painted frame; given back, it stays.
         let root = gtk_widget_get_root(widget)
@@ -94,6 +98,17 @@ extension GTKView {
         gtk_widget_insert_after(widget, parent, before)
         if let root, let focus { gtk_root_set_focus(root, focus) }
         return true
+    }
+
+    /// The kinds of parent a role kept was said of, each once.
+    private static var keptUnder: Set<String> = []
+
+    /// Says once for each kind of parent that a view it holds keeps its role: no StateUI panel can take it out.
+    private static func keptRole(under parent: GTKWidget?) {
+        let kind = parent.map { String(cString: g_type_name_from_instance($0.of(GTypeInstance.self))) } ?? "no parent"
+        guard keptUnder.insert(kind).inserted else { return }
+        GTKRuntime.log.note("A view \(kind) holds keeps its role: a presence or a heading said once it is shown "
+            + "reaches assistive technology only as the view is made again.")
     }
 
     /// Presents `widget` in `role`, which only a widget assistive technology has not met yet takes.

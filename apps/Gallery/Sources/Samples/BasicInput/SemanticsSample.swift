@@ -10,10 +10,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
     @State private var rating = 3
 
-    /// Whether the first title is a heading, and whether the second panel is
-    /// walked past - each said again while the page shows.
+    /// Whether the first title is a heading, and whether the Home picture is
+    /// left out - each said again while the page shows.
     @State private var largeIsHeading = false
-    @State private var skipsPanel = true
+    @State private var homeLeftOut = true
 
     /// The last thing said out loud, shown - because a machine with no screen
     /// reader running shows nothing at all otherwise, and what was said is the
@@ -185,32 +185,25 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .style(.card)
 
                 // The whole panel, and everything in it, is not there at all
-                // to a screen reader - one word instead of one per view - and
-                // is again as the switch turns it back.
+                // to a screen reader - one word instead of one per view.
                 ZStack {
                     VStack {
-                        Text(skipsPanel ? "Skipped" : "Walked too")
+                        Text("Skipped")
                             .fontSize(15)
                             .fontWeight(.bold)
 
-                        Text(skipsPanel ? "Neither line is read" : "Both lines are read")
+                        Text("Neither line is read")
                             .fontSize(12)
                             .textColor(Palette.subtle)
-
-                        Button("Open") { taps += 1 }
-                            .accessibilityIdentifier("semantics.open")
                     }
                     .spacing(2)
                     .padding(12)
                 }
                 .style(.card)
-                .accessibilityPresence(skipsPanel ? .hiddenWithContents : .element)
+                .accessibilityPresence(.hiddenWithContents)
             }
             .spacing(12)
             .horizontalAlignment(.center)
-
-            SwitchRow("Walk past the second panel", $skipsPanel)
-                .horizontalAlignment(.center)
 
             // A rule is decoration: a stop that would waste the user's time.
             Surface(Palette.outline)
@@ -218,16 +211,19 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .accessibilityPresence(.hidden)
 
             // A picture is met by the words it is given; one left out is not,
-            // though it has words.
+            // though it has words - and is again as the switch turns it back.
             HStack {
                 Image(.platform(.share))
                     .accessibilityLabel("Share")
                 Image(.platform(.home))
                     .accessibilityLabel("Home")
-                    .accessibilityPresence(.hidden)
+                    .accessibilityPresence(homeLeftOut ? .hidden : .element)
             }
             .spacing(16)
             .horizontalAlignment(.center)
+
+            SwitchRow("Leave the Home picture out", $homeLeftOut)
+                .horizontalAlignment(.center)
         }
         .spacing(12)
     }
@@ -295,9 +291,9 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The other two switches say a heading and a panel's presence again while the "
-                + "page shows: the screen reader meets the title as a heading, and the panel "
-                + "with everything in it, as they turn.")
+            Text("The other two switches say a heading and a picture's presence again while "
+                + "the page shows: the screen reader meets the title as a heading, and the "
+                + "Home picture, as they turn.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

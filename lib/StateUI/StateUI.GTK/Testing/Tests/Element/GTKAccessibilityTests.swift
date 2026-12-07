@@ -47,6 +47,9 @@ final class GTKAccessibilityTests: XCTestCase {
     /// GTK's criticals said while a test ran - a role GTK refuses among them.
     nonisolated(unsafe) private static var criticals = 0
 
+    /// The host's log lines while a test listens.
+    nonisolated(unsafe) private static var logged: [String] = []
+
     /// AN ELEMENT LEFT OUT IS NOT PRESENTED IN A SHOWN WINDOW: GTK presents no widget whose role is none - one made
     /// before the window showed, one made into it later, one whose parent is hidden and shown again; GTK's own hidden
     /// state follows whether a widget is mapped, and says nothing of the element. A presence said once the widget
@@ -118,8 +121,37 @@ final class GTKAccessibilityTests: XCTestCase {
         }
     }
 
-    /// A SUBTREE RE-SEATED KEEPS WHAT IT SHOWS: a panel left out with everything in it, once shown, keeps its
-    /// scroller where it was scrolled and its field's caret where it stood.
+    /// A FIELD RE-SEATED KEEPS THE KEYBOARD: GTK moves a focus taken out of its window to an ancestor after the next
+    /// painted frame; the panel gives it back, so the field holds it still once frames are painted.
+    func testAFieldReseatedKeepsTheKeyboard() throws {
+        try onUIThread {
+            let presence = State(wrappedValue: AccessibilityPresence.element)
+            let host = GTKRuntime.running {
+                VStack {
+                    // Something before it the keyboard could go to.
+                    Button("Before") {}
+                    TextField("Ada").accessibilityPresence(presence.projectedValue)
+                }
+            }
+            let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
+            gtk_widget_grab_focus(field.widget)
+            for _ in 0..<5 { host.step() }
+            let root = try XCTUnwrap(gtk_widget_get_root(field.widget))
+            let held = { gtk_root_get_focus(root).map { $0 == field.widget || gtk_widget_is_ancestor($0, field.widget) != 0 } }
+            XCTAssertEqual(held(), true, "focused")
+            let clock = gtk_widget_get_native(field.widget).flatMap { gtk_native_get_surface($0) }
+                .flatMap { gdk_surface_get_frame_clock($0) }
+            let first = clock.map { gdk_frame_clock_get_frame_counter($0) } ?? 0
+
+            presence.wrappedValue = .hidden
+            for _ in 0..<40 { host.step() }
+            XCTAssertGreaterThan(clock.map { gdk_frame_clock_get_frame_counter($0) } ?? 0, first, "frames painted")
+            XCTAssertEqual(held(), true, "focused still, re-seated, frames painted")
+        }
+    }
+
+    /// A SUBTREE RE-SEATED KEEPS WHAT IT SHOWS: a panel left out with everything in it, once shown, keeps its field's
+    /// words and caret, its scroller where it was scrolled and its list where it was - read after frames are painted.
     func testASubtreeReseatedKeepsWhatItShows() throws {
         try onUIThread {
             let (presence, words) = (State(wrappedValue: AccessibilityPresence.element), State(wrappedValue: "Ada Lovelace"))
@@ -129,27 +161,35 @@ final class GTKAccessibilityTests: XCTestCase {
                     VStack {
                         TextField(words.projectedValue)
                         ScrollView { VStack { ForEach(0..<60) { Text("Line \($0)") } } }.height(120)
+                        ItemsView(Array(0..<100)) { Text("Row \($0)") }.height(150)
                     }
                     .accessibilityPresence(presence.projectedValue)
                 }
             }
-            for _ in 0..<5 { host.runtime.pump.turn() }
+            for _ in 0..<10 { host.step() }
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             let scroller = try XCTUnwrap(host.views(GTKScrollView.self).first?.scroller)
+            let list = try XCTUnwrap(host.views(GTKItemsView.self).first.flatMap { gtk_widget_get_first_child($0.widget) })
             let editable = field.widget.opaque
             gtk_editable_set_position(editable, 4)
             let vertical = gtk_scrolled_window_get_vadjustment(scroller.widget.opaque)
+            let listVertical = gtk_scrolled_window_get_vadjustment(list.opaque)
             gtk_adjustment_set_value(vertical, 300)
-            let (caret, offset) = (gtk_editable_get_position(editable), gtk_adjustment_get_value(vertical))
+            gtk_adjustment_set_value(listVertical, 400)
+            for _ in 0..<5 { host.step() }
+            let (caret, offset, listOffset) = (gtk_editable_get_position(editable), gtk_adjustment_get_value(vertical),
+                                               gtk_adjustment_get_value(listVertical))
             XCTAssertEqual(caret, 4)
             XCTAssertGreaterThan(offset, 0, "scrolled")
+            XCTAssertGreaterThan(listOffset, 0, "the list scrolled")
 
             presence.wrappedValue = .hiddenWithContents
-            for _ in 0..<5 { host.runtime.pump.turn() }
+            for _ in 0..<40 { host.step() }
             let panel = try XCTUnwrap(host.views(GTKStackView.self).first { $0.accessibility?.presence == .hiddenWithContents })
             XCTAssertEqual(gtk_accessible_get_accessible_role(panel.presentedControl.opaque), GTK_ACCESSIBLE_ROLE_NONE, "re-seated")
             XCTAssertEqual(gtk_editable_get_position(editable), caret, "the caret where it stood")
             XCTAssertEqual(gtk_adjustment_get_value(vertical), offset, "the scroller where it was")
+            XCTAssertEqual(gtk_adjustment_get_value(listVertical), listOffset, "the list where it was")
             XCTAssertEqual(gtk_editable_get_text(editable).map { String(cString: $0) }, "Ada Lovelace")
         }
     }
@@ -211,10 +251,15 @@ final class GTKAccessibilityTests: XCTestCase {
             host.runtime.pump.turn()
             let standing = gtk_accessible_get_accessible_role(text.presentedControl.opaque)
 
+            let log = GTKRuntime.log
+            defer { GTKRuntime.log = log }
+            Self.logged = []
+            GTKRuntime.log = HostLog(host: "GTK") { GTKAccessibilityTests.logged.append($0) }
             text.setAccessibility(AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0,
                                                            presence: .hidden))
             XCTAssertEqual(gtk_accessible_get_accessible_role(text.presentedControl.opaque), standing, "as it stood")
             XCTAssertEqual(gtk_widget_get_parent(text.widget), box, "its box holds it still")
+            XCTAssertEqual(Self.logged.filter { $0.contains("GtkBox holds keeps its role") }.count, 1, "said once, heard")
         }
         XCTAssertEqual(Self.criticals, 0, "GTK refused nothing")
     }

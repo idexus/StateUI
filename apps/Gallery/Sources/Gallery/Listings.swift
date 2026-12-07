@@ -11763,10 +11763,10 @@ enum Listings {
 
         @State private var rating = 3
 
-        /// Whether the first title is a heading, and whether the second panel is
-        /// walked past - each said again while the page shows.
+        /// Whether the first title is a heading, and whether the Home picture is
+        /// left out - each said again while the page shows.
         @State private var largeIsHeading = false
-        @State private var skipsPanel = true
+        @State private var homeLeftOut = true
 
         /// The last thing said out loud, shown - because a machine with no screen
         /// reader running shows nothing at all otherwise, and what was said is the
@@ -11893,25 +11893,19 @@ enum Listings {
                     .style(.card)
 
                     // The whole panel, and everything in it, is not there at all
-                    // to a screen reader - one word instead of one per view - and
-                    // is again as the switch turns it back.
+                    // to a screen reader - one word instead of one per view.
                     ZStack {
                         VStack {
-                            Text(skipsPanel ? "Skipped" : "Walked too")
+                            Text("Skipped")
                                 .fontWeight(.bold)
 
-                            Text(skipsPanel ? "Neither line is read" : "Both lines are read")
-
-                            Button("Open") { taps += 1 }
+                            Text("Neither line is read")
                         }
                     }
                     .style(.card)
-                    .accessibilityPresence(skipsPanel ? .hiddenWithContents : .element)
+                    .accessibilityPresence(.hiddenWithContents)
                 }
                 .horizontalAlignment(.center)
-
-                SwitchRow("Walk past the second panel", $skipsPanel)
-                    .horizontalAlignment(.center)
 
                 // A rule is decoration: a stop that would waste the user's time.
                 Surface(Palette.outline)
@@ -11919,13 +11913,16 @@ enum Listings {
                     .accessibilityPresence(.hidden)
 
                 // A picture is met by the words it is given; one left out is not,
-                // though it has words.
+                // though it has words - and is again as the switch turns it back.
                 HStack {
                     Image(.platform(.share))
                     Image(.platform(.home))
-                        .accessibilityPresence(.hidden)
+                        .accessibilityPresence(homeLeftOut ? .hidden : .element)
                 }
                 .horizontalAlignment(.center)
+
+                SwitchRow("Leave the Home picture out", $homeLeftOut)
+                    .horizontalAlignment(.center)
             }
         }
 

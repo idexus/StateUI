@@ -927,8 +927,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **On Linux, an element left out of what a screen reader meets stays out.** GTK takes a widget's hidden state for
   whether it is shown, so an element written `.accessibilityPresence(.hidden)` from the start was met by Orca once
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
-  presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
-  as it stood, as whether it is a heading does.
+  presented, and a picture is met as an image.
 - **On Linux, a presence or a heading said once a view is shown reaches Orca.** GTK takes a widget's role only
   while no screen reader has met it, so an element left out, met again or made a heading after its window showed
   stood as it was. The panel holding the view now takes it out of the window and puts it back in its place - the
