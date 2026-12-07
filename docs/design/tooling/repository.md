@@ -153,8 +153,25 @@ nothing. The verdicts are held to `lib/StateUI/exports/marks/<host>`, and the
 control dictionary and the platform contract to them (`ControlDictionaryTests`);
 `--record` writes the verdicts instead - `STATEUI_UPDATE_EXPORTS=1` handed to
 the host's driver, the UIKit test application included - and renders the
-documents (`STATEUI_UPDATE_DOCS=1`), each a phase of its own. An API record is
-never written by a conformance run: its phases hold.
+documents (`STATEUI_UPDATE_DOCS=1`), each a phase of its own. A round reads no
+API record: its families prove no module's API, and the host's own suite and
+`stateui repo api check` hold the records ([The API records](#the-api-records)).
+
+Several hosts make one round, `--host` once a host. The library's reader of a
+revision is built once; the hosts run at once - as many as the machine
+carries, each told whole in the matrix's order, as a plan's suites are
+([A plan](#a-plan)) - each host's phases under `host:<host>`; and the
+documents are held or rendered once, after every host, however its run ended:
+what the others recorded stands in the marks, and a document left behind them
+would fail the repository's own tests. A host that fails or throws stops
+none. Under `--changed` a host whose families stand fresh runs nothing, and
+where every host's do, the documents are left too. One host's round is the
+same round. What cannot run is refused before any host starts: a family no
+contract declares, a host this machine does not run, a device that is not one
+host's. `--device`, once a device, names UIKit's simulator and Android's
+device or emulator: each goes to the host whose own choice among its
+destinations finds it (`HostDevices`), and a host named none takes its own
+choice.
 
 A driver that reads the repository tells the stale families itself
 (`STATEUI_STALE_ONLY=1`). Android's device reads none: the tool names the
@@ -172,14 +189,16 @@ the change.
 
 A host this machine works on another - GTK and WinUI on a Mac, a host a
 machine paired runs - makes its run there ([Work on another
-machine](service.md#work-on-another-machine)): `--device` names the guest or
-the machine, the checkout is copied there and that machine's stateui runs the
-families in its copy (`repository/conformance` with the copy's `folderUri`),
-holding them to the marks copied with it. Recorded, the host's
-`lib/StateUI/exports/marks/<host>` is fetched home - what the copy lacks
-removed - with what the host declares, `lib/StateUI/exports/<host>.txt`, and
-the documents rendered here from them, a phase after that machine's; nothing
-else of its copy returns.
+machine](service.md#work-on-another-machine)), in a round of its own:
+`--device` names the guest or the machine, the checkout is copied there and
+that machine's stateui runs the families in its copy
+(`repository/conformance` with the copy's `folderUri`), holding them to the
+marks copied with it. Recorded, the host's `lib/StateUI/exports/marks/<host>`
+is fetched home - what the copy lacks removed - with what the host declares,
+`lib/StateUI/exports/<host>.txt`, and the documents rendered here from them,
+the round's last phase; what that machine did besides in its copy - its own
+documents - is said as its copy's, and nothing else of the copy returns.
+Where the host's families stand fresh here, nothing is copied or run.
 
 An editor asks for the same run as an operation, `repository/conformance`:
 the host, the selection - `{"changed": true}`, `{"families": [...]}` or
@@ -194,9 +213,9 @@ application writes and what an extension writes - to
 `stateui repo api record` writes them (`STATEUI_UPDATE_EXPORTS=1`). With
 `--host <host>` the host's suite runs - its build is what the records are
 read from - and its API phase alone records: the facade's, its backends' and
-`StateUITesting`'s. A suite's tests and a conformance run never write an API
-record: the variables that record are taken from an API phase unless it is
-asked to.
+`StateUITesting`'s. A suite's tests never write an API record: the variables
+that record are taken from an API phase unless it is asked to. A conformance
+round has no API phase (`APIRecords.leftOut`).
 
 ## The handbook's own outputs
 

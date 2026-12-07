@@ -42,6 +42,32 @@ final class HostSuiteTests: XCTestCase {
         XCTAssertEqual(permit.holders, [], "everything let go")
     }
 
+    /// A CONFORMANCE ROUND'S RUN OF THE SUITE LEAVES THE API RECORDS OUT: its families prove no module's API, so
+    /// the suite answers its tests alone and asks the root package nothing.
+    func testARunLeavingTheAPIRecordsOutAsksTheRootPackageNothing() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let (asked, swift) = (root.appendingPathComponent("asked"), root.appendingPathComponent("swift"))
+        let script = """
+            #!/bin/sh
+            echo "$*" >> '\(asked.path)'
+            case "$*" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac
+            exit 0
+            """
+        try script.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let permit = BuildPermit(folder: root.appendingPathComponent("state"))
+
+        let result = try await HostSuite(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: permit)
+            .run(.appkit, filter: "AppKitConformanceTests", api: .leftOut)
+
+        XCTAssertEqual(result.phases, [SuiteResult.Phase(name: "tests", passed: true)])
+        let lines = try String(contentsOf: asked, encoding: .utf8).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines, ["test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests"])
+        XCTAssertEqual(permit.holders, [], "everything let go")
+    }
+
     /// A host's suite holds the scratch folder it builds in, and no other: while AppKit's runs, its package's folder
     /// is held in its name and another host's is free, so the two run side by side.
     func testASuiteHoldsItsOwnScratchFolderAlone() async throws {

@@ -15,9 +15,16 @@ struct ConformanceMetadata {
 
     private var package: String { checkout.appendingPathComponent("lib/StateUI/StateUI.Conformance").path }
 
-    /// `host`'s families, after the helper is built where it changed.
-    func status(of host: HostFamily, reporter: BuildReporter) async throws -> ConformanceStatus {
+    /// The families of each of `hosts`, in their order, after the helper is built - once - where it changed.
+    func statuses(of hosts: [HostFamily], reporter: BuildReporter) async throws -> [ConformanceStatus] {
         let program = try await helper(reporter: reporter)
+        var statuses: [ConformanceStatus] = []
+        for host in hosts { statuses.append(try await status(of: host, by: program)) }
+        return statuses
+    }
+
+    /// `host`'s families, as the helper built at `program` says them.
+    private func status(of host: HostFamily, by program: URL) async throws -> ConformanceStatus {
         let said = Gathered()
         let result = try await ProcessRunner().run(
             ProcessRequest(.path(program.path), arguments: ["--repository", checkout.path, "--host", host.rawValue, "--format", "json"]),

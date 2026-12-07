@@ -451,6 +451,14 @@ stateui repo conformance run --host appkit --changed --record
 stateui repo conformance run --host uikit --family Button --record --device "iPhone 18 Pro"
 ```
 
+Several hosts named make one round: they run at once, and the documents are
+rendered once after them - each device goes to the host it is a device of:
+
+```bash
+stateui repo conformance run --host appkit --host uikit --host android --host web --changed --record \
+    --device "iPhone 18 Pro" --device emulator-5554
+```
+
 The run's last phase writes the tables of `docs/platform-contract.md` and the
 pages of `docs/controls/` from the contracts and every host's verdicts
 (`stateui repo docs update`). Without `--record`, the verdicts are held to the

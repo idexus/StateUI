@@ -24,11 +24,15 @@
   "result" : {
     "phases" : [
       {
-        "name" : "tests",
+        "name" : "host:android tests",
         "passed" : true
       },
       {
-        "name" : "documents",
+        "name" : "host:android marks android recorded",
+        "passed" : true
+      },
+      {
+        "name" : "documents rendered",
         "passed" : true
       }
     ],

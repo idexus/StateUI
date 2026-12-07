@@ -14,12 +14,12 @@ struct RepoCommand: AsyncParsableCommand {
     /// `stateui repo test --suite host:<host>`, `stateui repo test --plan portable | native [--suite <id>]`.
     struct Test: AsyncParsableCommand {
         static let configuration = CommandConfiguration(
-            abstract: "Runs a suite of the checkout's own - host:appkit, host:uikit, host:android, host:winui, host:gtk or host:web: the host's tests, every conformance verdict held, then its API records - or a plan of them in order: portable, the owner packages every machine runs; native, this machine's host suites.")
+            abstract: "Runs a suite of the checkout's own - host:appkit, host:uikit, host:android, host:winui, host:gtk or host:web: the host's tests, every conformance verdict held, then its API records - or a plan of them at once: portable, the owner packages every machine runs; native, this machine's host suites.")
 
         @Option(help: "The suite: host:appkit, host:uikit, host:android, host:winui, host:gtk or host:web; with --plan, one of the plan's.")
         var suite: String?
 
-        @Option(help: "portable (the library, the host layer, the conformance runner, application testing, the Gallery, HelloWorld, the tool) or native (this machine's host suites): each run apart, in order.")
+        @Option(help: "portable (the library, the host layer, the conformance runner, application testing, the Gallery, HelloWorld, the tool) or native (this machine's host suites): the suites at once, each told whole in the plan's order.")
         var plan: PlanKind?
 
         @Option(help: "host:uikit's simulator, by name or UDID - the booted one, else an iPhone, when left out; host:android's device or emulator; host:gtk's or host:winui's guest, on a Mac; with --plan, a guest or a machine paired runs the plan.")
@@ -96,13 +96,13 @@ struct RepoCommand: AsyncParsableCommand {
             }
         }
     
-        /// `stateui repo conformance run --host <host> (--changed | --family <name>... | --all) [--record]`.
+        /// `stateui repo conformance run --host <host>... (--changed | --family <name>... | --all) [--record]`.
         struct Run: AsyncParsableCommand {
             static let configuration = CommandConfiguration(
-                abstract: "Runs a host's conformance families whole - the stale ones, the ones named or every one - holding their verdicts to the marks, or recording them and rendering the dictionary.")
+                abstract: "Runs the hosts' conformance families whole, the hosts at once - the stale ones, the ones named or every one - holding their verdicts to the marks, or recording them and rendering the dictionary.")
 
-            @Option(help: "The host.")
-            var host: HostFamily
+            @Option(help: "A host; one option a host.")
+            var host: [HostFamily]
 
             @Flag(help: "The families whose verdicts stand at another revision, or at none.")
             var changed = false
@@ -116,12 +116,13 @@ struct RepoCommand: AsyncParsableCommand {
             @Flag(help: "Write the verdicts into lib/StateUI/exports/marks and render the control dictionary and the platform contract from them, instead of holding them.")
             var record = false
 
-            @Option(help: "UIKit's simulator, Android's device or emulator, or the machine a host this one works on another runs on - a guest, a machine paired - by name or id.")
-            var device: String?
+            @Option(help: "UIKit's simulator, Android's device or emulator, or the machine a host this one works on another runs on - a guest, a machine paired - by name or id; one option a device.")
+            var device: [String] = []
 
             @OptionGroup var output: OutputOptions
 
             func validate() throws {
+                guard !host.isEmpty else { throw ValidationError("Name a host: --host <host>.") }
                 guard [changed, !family.isEmpty, all].filter({ $0 }).count == 1 else {
                     throw ValidationError("Name exactly one of --changed, --family or --all.")
                 }
@@ -133,7 +134,7 @@ struct RepoCommand: AsyncParsableCommand {
                 var passed = true
                 try await output.answer({
                     let ran = try await ToolingService().runConformance(
-                        host, selection: selection, record: record, device: device, in: here, reporter: BuildOptions.terminal)
+                        host, selection: selection, record: record, devices: device, in: here, reporter: BuildOptions.terminal)
                     passed = ran.passed
                     return ran
                 }) { (ran: SuiteResult) in

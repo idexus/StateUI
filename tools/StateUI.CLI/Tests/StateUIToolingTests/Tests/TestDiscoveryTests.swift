@@ -132,7 +132,7 @@ final class TestDiscoveryTests: XCTestCase {
         try write(#"{ "schemaVersion": 1, "library": { "path": "." }, "projects": [] }"#, to: "stateui-workspace.json")
         for host in [HostFamily.gtk, .winui] {
             do {
-                _ = try await ToolingService().runConformance(host, selection: .all, record: true, device: nil, in: root, reporter: BuildReporter())
+                _ = try await ToolingService().runConformance([host], selection: .all, record: true, devices: [], in: root, reporter: BuildReporter())
                 XCTFail("\(host)'s families ran on the Mac")
             } catch let error as ToolingError {
                 XCTAssertEqual(error.code, .invalidConfiguration)

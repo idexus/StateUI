@@ -210,34 +210,44 @@ public struct RemoteWork: Sendable {
 
     /// Runs `host`'s conformance families `selection` takes on the machine `device` names - the checkout at `checkout`
     /// copied there - held to the marks there, or recorded: the host's marks and what it declares then fetched into
-    /// `checkout`, and its documents rendered here from them, a phase of its own.
+    /// `checkout`. Answers that machine's phases of the host; what else it did in its copy - the documents it holds
+    /// or renders there - is said as its copy's.
     func conformance(
         _ host: HostFamily, selection: ConformanceSelection, record: Bool, device: String?, checkout: URL, reporter: BuildReporter
-    ) async throws -> SuiteResult {
+    ) async throws -> [SuiteResult.Phase] {
         let reached = try await self.reached(device, host: host, checkout: checkout, reporter: reporter)
         let common = try await copied([checkout], into: reached, reporter: reporter)
         let there = reached.places.join([reached.places.root] + Self.relative(checkout, from: common))
-        var ran = try await reached.served.operation(
+        let ran = try await reached.served.operation(
             "repository/conformance",
             try JSONValue(encoding: ConformanceRequest(host: host, selection: selection, record: record, folderUri: reached.places.uri(of: there))),
             reporter: reporter).decode(SuiteResult.self)
-        guard record else { return ran }
-        let exports = ["lib", "StateUI", "exports"]
-        let marks = exports + ["marks", host.rawValue]
-        let home = exports.reduce(checkout) { $0.appendingPathComponent($1) }
-        let marksHome = marks.reduce(checkout) { $0.appendingPathComponent($1) }
-        try FileManager.default.createDirectory(at: marksHome, withIntermediateDirectories: true)
-        try await reached.served.session { session in
-            _ = try await FolderTransfer.fetch(reached.places.join([there] + marks), into: marksHome, over: session, progress: reporter.progress)
-            // The run wrote what the host declares beside its marks: left there, the next copy would write over it.
-            _ = try await FolderTransfer.fetch(
-                reached.places.join([there] + exports), files: ["\(host.rawValue).txt"], into: home, over: session,
-                progress: reporter.progress)
+        if record {
+            let exports = ["lib", "StateUI", "exports"]
+            let marks = exports + ["marks", host.rawValue]
+            let home = exports.reduce(checkout) { $0.appendingPathComponent($1) }
+            let marksHome = marks.reduce(checkout) { $0.appendingPathComponent($1) }
+            try FileManager.default.createDirectory(at: marksHome, withIntermediateDirectories: true)
+            try await reached.served.session { session in
+                _ = try await FolderTransfer.fetch(reached.places.join([there] + marks), into: marksHome, over: session, progress: reporter.progress)
+                // The run wrote what the host declares beside its marks: left there, the next copy would write over it.
+                _ = try await FolderTransfer.fetch(
+                    reached.places.join([there] + exports), files: ["\(host.rawValue).txt"], into: home, over: session,
+                    progress: reporter.progress)
+            }
         }
-        var rendered = try await Handbook(checkout: checkout, tools: ToolResolver()).documents(update: true, reporter: reporter)
-        rendered.name += " here from the marks fetched"
-        ran.phases.append(rendered)
-        return ran
+        return Self.phases(ran.phases, of: host, on: reached.name)
+    }
+
+    /// What the machine `machine` answered of `host`'s round there, as this machine's round says it: the host's own
+    /// phases by their names, every other as done in that machine's copy.
+    static func phases(_ answered: [SuiteResult.Phase], of host: HostFamily, on machine: String) -> [SuiteResult.Phase] {
+        let own = "host:\(host.rawValue) "
+        return answered.map { phase in
+            SuiteResult.Phase(
+                name: phase.name.hasPrefix(own) ? String(phase.name.dropFirst(own.count)) : "\(phase.name) in \(machine)'s copy",
+                passed: phase.passed)
+        }
     }
 
     /// Runs the `kind` plan of the checkout at `checkout` - its suite `only` where named - on the machine `device` names,

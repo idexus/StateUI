@@ -16,8 +16,8 @@ struct AndroidSuite {
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
     let android: AndroidTools
     let destinations: @Sendable () async -> [Destination]
 
@@ -79,7 +79,7 @@ struct AndroidSuite {
             phases += try await holdRecords(package: package, on: target, whole: filter == nil, declared: declared, reporter: reporter)
         }
         onDevice.release()
-        if let built {
+        if let built, api != .leftOut {
             phases.append(SuiteResult.Phase(name: "api StateUIAndroid", passed: try await recordAPI(built, environment: environment, reporter: reporter)))
         }
         return SuiteResult(suite: "host:android", phases: phases)
@@ -338,7 +338,7 @@ struct AndroidSuite {
         let android = checkout.appendingPathComponent("lib/StateUI/StateUI.Android/Sources/CStateUIAndroid/include/module.modulemap").path
         let host = checkout.appendingPathComponent("lib/StateUI/StateUI.Host/CStateUIHost/module.modulemap").path
         let arguments = ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(android)", "-Xcc", "-fmodule-map-file=\(host)"]
-        let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: "StateUIAndroid")
+        let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: "StateUIAndroid")
             .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
             .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
         return try await TestRun.swift(

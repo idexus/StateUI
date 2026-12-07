@@ -399,12 +399,8 @@ public struct ToolingService: Sendable {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
-        let metadata = ConformanceMetadata(checkout: checkout, tools: ToolResolver())
-        var statuses: [ConformanceStatus] = []
-        for host in hosts.isEmpty ? HostFamily.allCases : hosts {
-            statuses.append(try await metadata.status(of: host, reporter: reporter))
-        }
-        return statuses
+        return try await ConformanceMetadata(checkout: checkout, tools: ToolResolver())
+            .statuses(of: hosts.isEmpty ? HostFamily.allCases : hosts, reporter: reporter)
     }
 
     /// Holds the API records of the StateUI checkout holding `folder` - the library's, or with `host` its facade's,
@@ -417,7 +413,7 @@ public struct ToolingService: Sendable {
         }
         let suites = HostSuite(checkout: checkout)
         guard let host else { return try await suites.runLibraryAPI(recording: record, reporter: reporter) }
-        return try await suites.run(host, device: device, recordingAPI: record, reporter: reporter)
+        return try await suites.run(host, device: device, api: record ? .recorded : .held, reporter: reporter)
     }
 
     /// Runs the `kind` plan of the StateUI checkout holding `folder` - its suite `only` where named - on the device
@@ -457,26 +453,35 @@ public struct ToolingService: Sendable {
         return SuiteResult(suite: samples ? "samples" : "docs", phases: [phase])
     }
 
-    /// Runs `host`'s conformance families `selection` takes in the StateUI checkout holding `folder` - on the machine
-    /// `device` names where this one works the host on another - recording their verdicts and rendering the documents
-    /// where `record`.
+    /// Runs the conformance families `selection` takes of each of `hosts`, at once, in the StateUI checkout holding
+    /// `folder` - UIKit's and Android's on the device of `devices` that is theirs; one host alone on the machine
+    /// `devices` names, where this one works the host on another - recording their verdicts where `record`, then
+    /// holding the documents to the marks, or rendering them, once.
     ///
-    /// - Throws: ``ToolingError`` `PROJECT_NOT_FOUND` outside a checkout, `INVALID_CONFIGURATION` for an unknown family.
+    /// - Throws: ``ToolingError`` `PROJECT_NOT_FOUND` outside a checkout; `INVALID_CONFIGURATION`, before any host
+    ///   starts, for an unknown family, a device that is not one host's, and a host worked elsewhere named with others.
     public func runConformance(
-        _ host: HostFamily, selection: ConformanceSelection, record: Bool, device: String?, in folder: URL, reporter: BuildReporter
+        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String], in folder: URL, reporter: BuildReporter
     ) async throws -> SuiteResult {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
         let remotes = try RemoteMachines(project: folder).list()
-        if RemoteWork.elsewhere(host, remotes: remotes) || RemoteWork.asks(host, device: device, remotes: remotes) {
-            guard device != nil else {
-                throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
-            }
-            return try await RemoteWork(guests: ParallelsGuests(), remotes: remotes).conformance(
-                host, selection: selection, record: record, device: device, checkout: checkout, reporter: reporter)
+        let away = Set(hosts).sorted().filter { host in
+            RemoteWork.elsewhere(host, remotes: remotes) || devices.contains { RemoteWork.asks(host, device: $0, remotes: remotes) }
         }
-        return try await ConformanceRun(checkout: checkout).run(host, selection: selection, record: record, device: device, reporter: reporter)
+        guard let host = away.first else {
+            return try await ConformanceRun(checkout: checkout).run(hosts, selection: selection, record: record, devices: devices, reporter: reporter)
+        }
+        guard Set(hosts).count == 1 else {
+            throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine, in a round of their own: --host \(host.rawValue) --device <its machine>.")
+        }
+        guard devices.count == 1 else {
+            throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
+        }
+        return try await ConformanceRun(checkout: checkout).run(
+            [host], selection: selection, record: record, devices: devices, elsewhere: RemoteWork(guests: ParallelsGuests(), remotes: remotes),
+            reporter: reporter)
     }
 
     /// Packages `editor`'s extension from the checkout holding `folder` - `repository/integrationPackage`.
@@ -577,7 +582,7 @@ public struct ToolingService: Sendable {
         methods.mutation("repository/conformance") { (request: ConformanceRequest, context: OperationContext, caller: RequestContext) in
             try await Self.reporting(context) { reporter in
                 try await runConformance(
-                    request.host, selection: request.selection, record: request.record, device: request.device,
+                    [request.host], selection: request.selection, record: request.record, devices: request.device.map { [$0] } ?? [],
                     in: try request.folderUri.map(FileURI.url) ?? Self.folder(of: caller), reporter: reporter.build)
             }
         }

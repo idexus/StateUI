@@ -12,8 +12,8 @@ struct WebSuite {
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
 
     /// The host's own test classes that need a browser's own page: they run a host.
     static let inBrowser = [
@@ -83,7 +83,11 @@ struct WebSuite {
         guard built.succeeded else { return [SuiteResult.Phase(name: "tests", passed: false)] }
         let products = try await ProductFolder.of(tools.swift, placing: common, environment: building).path
 
-        var phases = [SuiteResult.Phase(name: "api StateUIWeb", passed: try await recordAPI(sdk: sdk, products: products, environment: environment, reporter: reporter))]
+        var phases: [SuiteResult.Phase] = []
+        if api != .leftOut {
+            phases.append(SuiteResult.Phase(
+                name: "api StateUIWeb", passed: try await recordAPI(sdk: sdk, products: products, environment: environment, reporter: reporter)))
+        }
         let program = "\(products)/StateUIWebTests-test-runner.wasm"
         let runner = testing.appendingPathComponent("JavaScript").path
         let listed = (await ToolOutput.standardOutput(.name("node"), ["\(runner)/run.mjs", relay, program, "--list-tests"]) ?? "")
@@ -180,7 +184,7 @@ struct WebSuite {
             shown.split(separator: "\n").first { $0.hasPrefix("\(key): ") }.map { String($0.dropFirst(key.count + 2)) } ?? ""
         }
         let map = checkout.appendingPathComponent("lib/StateUI/StateUI.Web/Sources/CStateUIWeb/module.modulemap").path
-        let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: "StateUIWeb")
+        let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: "StateUIWeb")
             .setting("STATEUI_API_MODULES", to: products).setting("STATEUI_API_TRIPLE", to: "wasm32-unknown-wasip1")
             .setting("STATEUI_API_SDK", to: value("sdkRootPath"))
             .setting("STATEUI_API_ARGUMENTS", to: ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(map)"].joined(separator: "\n"))

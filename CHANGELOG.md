@@ -657,6 +657,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   suites at a time as the machine carries - one for every two processors and every two gigabytes of memory - where
   they ran one after another; what the suites say is still told in the plan's order, each suite whole, and a
   suite's end is said the moment it comes. The library's tests run in processes side by side.
+- **A conformance round takes several hosts.** `stateui repo conformance run --host appkit --host uikit --host
+  android --host web --changed --record` runs the hosts' families at once and renders the documents once after
+  them, where each host was a run of its own that rendered them again; `--device`, once a device, goes to the host
+  it is a device of. A round's phases stand under their host (`host:appkit tests`), one host's too, and a round
+  no longer holds a host's API records: the host's own suite and `stateui repo api check --host <host>` do.
 - **Reading a project never waits for a build.** `stateui` asks SwiftPM for an application's description in a
   scratch folder of its own (`.build/describe`), so a project is read at once beside a build or a test run of that
   application, where it waited until they ended.

@@ -17,8 +17,8 @@ struct UIKitSuite {
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
     let destinations: @Sendable () async -> [Destination]
 
     func run(device: String?, filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws
@@ -95,10 +95,11 @@ struct UIKitSuite {
         onSimulator.release()
         // A filter that matched nothing proves nothing.
         var phases = [SuiteResult.Phase(name: "tests", passed: summary.passed && !(filter != nil && summary.ranNone))]
+        guard api != .leftOut else { return phases }
 
         reporter.progress("checking the API records")
         for module in ["StateUIUIKit", "StateUITesting"] {
-            let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
+            let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: binaries.path).setting("STATEUI_API_TRIPLE", to: triple)
                 .setting("STATEUI_API_SDK", to: sdk.path).setting("STATEUI_API_ARGUMENTS", to: "")
             let passed = try await TestRun.swift(

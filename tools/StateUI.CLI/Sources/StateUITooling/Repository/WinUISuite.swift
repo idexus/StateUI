@@ -13,8 +13,8 @@ struct WinUISuite {
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
     let packages: WinUIPackages
 
     /// The conformance suite, some fifteen minutes: run only where a filter names it.
@@ -57,12 +57,14 @@ struct WinUISuite {
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
             ["test", "--package-path", testing, "--skip-build"] + Self.narrowing(filter), environment, reporter, scratch: .held(lease))))
 
+        guard api != .leftOut else { return phases }
+
         reporter.progress("checking the API records")
         let maps = ["StateUI/StateUI.WinUI/Sources/CStateUIWinUI/include", "Backends/WebView.WinUI/Relay/include", "StateUI/StateUI.Host/CStateUIHost"]
             .map { "-fmodule-map-file=\(checkout.appendingPathComponent("lib/\($0)/module.modulemap").path)" }
         let arguments = maps.flatMap { ["-Xcc", $0] }
         for module in ["StateUIWinUI", "StateUIWebViewWinUI"] {
-            let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
+            let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(

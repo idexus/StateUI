@@ -4,8 +4,8 @@
 import Foundation
 import StateUIToolingProtocol
 
-/// A plan's suites run at once: as many as the machine carries, each told whole in the plan's order, none stopping
-/// another.
+/// Suites run at once - a plan's, the hosts of a conformance round: as many as the machine carries, each told whole
+/// in their order, none stopping another.
 /// Design: docs/design/tooling/repository.md#a-plan
 enum SuitesAtOnce {
     /// A suite: its id, and its run answering its phases, saying what it does through the reporter it is handed.

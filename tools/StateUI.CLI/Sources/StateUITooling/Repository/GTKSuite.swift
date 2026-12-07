@@ -12,8 +12,8 @@ struct GTKSuite {
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
 
     func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         // Every machine meets one desktop: a user who chose the accent, as GNOME's from 47 on.
@@ -32,6 +32,8 @@ struct GTKSuite {
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
             ["test", "--package-path", testing] + (filter.map { ["--filter", $0] } ?? []), desktop, reporter, scratch: .held(lease))))
 
+        guard api != .leftOut else { return phases }
+
         reporter.progress("checking the API records")
         let modules = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: environment).path
         let maps = ["StateUI/StateUI.GTK/Sources/CStateUIGTK", "StateUI/StateUI.GTK/Sources/CStateUISoup", "StateUI/StateUI.Host/CStateUIHost",
@@ -41,7 +43,7 @@ struct GTKSuite {
             .split(whereSeparator: \.isWhitespace).map(String.init)
         let arguments = (maps + flags).flatMap { ["-Xcc", $0] }
         for module in ["StateUIGTK", "StateUIWebViewGTK"] {
-            let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
+            let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(

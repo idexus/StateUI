@@ -254,7 +254,9 @@ final class ProtocolExamplesTests: XCTestCase {
                     request: ConformanceRequest(host: .android, selection: .changed, record: true, device: "emulator-5554")))),
                 ("response", try response("20", OperationHandle(operationId: operation, state: .queued))),
                 ("result", try JSONValue(encoding: SuiteResult(suite: "conformance:android", phases: [
-                    SuiteResult.Phase(name: "tests", passed: true), SuiteResult.Phase(name: "documents", passed: true),
+                    SuiteResult.Phase(name: "host:android tests", passed: true),
+                    SuiteResult.Phase(name: "host:android marks android recorded", passed: true),
+                    SuiteResult.Phase(name: "documents rendered", passed: true),
                 ]))),
             ], answeredAsWritten: false),
             Example(name: "repository-plan", messages: [
