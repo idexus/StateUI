@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Collects the entries of a menu written as consecutive statements: a
-/// `Button`, the menu's command, a `Toggle` or a `MenuToggle`, a setting's
-/// entry, a `Menu` opening one level down and a `Separator`, the line between
-/// them.
+/// `Button`, the menu's command, a `Toggle`, a setting's entry, a `Menu`
+/// opening one level down and a `Separator`, the line between them.
 ///
 ///     Menu("View") {
 ///         Button("Zoom in") { zoom(+1) }
@@ -27,8 +26,8 @@ public enum MenuBuilder {
         MenuEntries([expression.node])
     }
 
-    /// A setting's entry, standing checked or not.
-    public static func buildExpression(_ expression: MenuToggle) -> MenuEntries {
+    /// A setting's entry a host or a conformance case made; an application writes a `Toggle`.
+    @_spi(Host) public static func buildExpression(_ expression: MenuToggle) -> MenuEntries {
         MenuEntries([expression.node])
     }
 
@@ -82,8 +81,8 @@ public enum MenuBuilder {
         MenuEntries(expression.map(\.node))
     }
 
-    /// Several settings' entries, from something that already produced a list.
-    public static func buildExpression(_ expression: [MenuToggle]) -> MenuEntries {
+    /// Several settings' entries a host or a conformance case made, from something that already produced a list.
+    @_spi(Host) public static func buildExpression(_ expression: [MenuToggle]) -> MenuEntries {
         MenuEntries(expression.map(\.node))
     }
 

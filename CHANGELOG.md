@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A setting in a menu and on a bar is a `Toggle`.** `Toggle("Ruler", isOn: $ruler)` written in a menu is its
+  checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
+  `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
+  their initializers and the builders' overloads taking them are a host's (`@_spi(Host)`).
 - **A placed toggle is a `PlacedToggle`.** `Toggle(…).placement(…)` and `.hidesWithSidebar(…)` give a `PlacedToggle`,
   which takes what the toggle takes in any order - its picture, keys, look and handlers read the same said before
   the place or after - where they gave the bar's own `ToolbarToggle`.

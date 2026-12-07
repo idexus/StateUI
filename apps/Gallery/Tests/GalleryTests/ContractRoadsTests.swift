@@ -613,6 +613,14 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = SearchField("Name").isPassword(true)"#,
             open: #"_ = TextField("Name").isPassword(true)"#),
         Road(
+            name: "a menu's setting made as the host's entry",
+            closed: #"_ = MenuToggle("Ruler", isOn: true)"#,
+            open: #"_ = Text("Row").contextMenu { Toggle("Ruler", isOn: true) }"#),
+        Road(
+            name: "a bar's setting made as the host's item",
+            closed: #"_ = ToolbarToggle("Ruler", isOn: true)"#,
+            open: #"_ = Text("Notes").toolbar { Toggle("Ruler", isOn: true) }"#),
+        Road(
             name: "a toggle's picture from a style",
             closed: #"_ = Style<Toggle>().icon("ruler.png")"#,
             open: #"_ = Toggle("Ruler", isOn: true).icon("ruler.png")"#),

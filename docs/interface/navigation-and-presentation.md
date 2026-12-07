@@ -686,32 +686,30 @@ VStack { … }
     }
 ```
 
-A setting on the bar is a `ToolbarToggle`: on or off as its `isOn` says, and
-given a binding, choosing it turns the state over. It stands as the
-platform's two-state button - selected on iOS, an `AppBarToggleButton` on
-Windows, a toggle button in GNOME's header bar, a pressed button on the Web -
-and `.icon(on:off:)` gives it a picture for each state, `.icon(_:)` one for
-both; behind the overflow it stands checked or not, as a `MenuToggle` does in
-a menu. A Mac's toolbar item holds no state of its own: it shows the picture
-of its state, and one with a single picture stands out while on; Android's
-bar shows the state by the picture alone.
+A setting on the bar is a `Toggle` written there - the bar's own item for it,
+a `ToolbarToggle`: on or off as its `isOn` says, and given a binding, choosing
+it turns the state over. It stands as the platform's two-state button -
+selected on iOS, an `AppBarToggleButton` on Windows, a toggle button in
+GNOME's header bar, a pressed button on the Web - and `.icon(on:off:)` gives it
+a picture for each state, `.icon(_:)` one for both; behind the overflow it
+stands checked or not, as it does in a menu. A Mac's toolbar item holds no
+state of its own: it shows the picture of its state, and one with a single
+picture stands out while on; Android's bar shows the state by the picture
+alone.
 
 ```swift
 @State private var showsInspector = false
 
 VStack { … }
     .toolbar {
-        ToolbarToggle("Inspector", isOn: $showsInspector)
+        Toggle("Inspector", isOn: $showsInspector)
             .icon(on: "sidebar_filled.png", off: "sidebar.png")
     }
 ```
 
-A `Toggle` written on the bar is the same item: `Toggle("Ruler", isOn:
-$showsRuler)` stands as the bar's two-state button, `.placement` and
-`.hidesWithSidebar` place it, and what it wears of a page's look that a
-bar's item does not - a form, a tint - is left out, said by name.
-`.icon(_:)` gives it one picture both ways, `.icon(on:off:)` one for each
-state, and `.keyboardShortcut` its keys.
+`.placement` and `.hidesWithSidebar` place it, `.keyboardShortcut` gives it
+its keys and `.shows` what it shows, as a button's; what it wears of a page's
+look that a bar's item does not - a form, a tint - is left out, said by name.
 
 A `Button` on the bar holds a menu as it does on a page
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): it splits, its

@@ -9,7 +9,7 @@ One entry in a menu standing checked or not - a setting choosing it turns on and
 
 Text("Draft")
     .contextMenu {
-        MenuToggle("Show Ruler", isOn: $showsRuler)
+        Toggle("Show Ruler", isOn: $showsRuler)
             .keyboardShortcut("r")
     }
 ```

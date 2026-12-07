@@ -279,7 +279,7 @@ extension ControlDictionary {
 
             Text("Draft")
                 .toolbar {
-                    ToolbarToggle("Inspector", isOn: $showsInspector)
+                    Toggle("Inspector", isOn: $showsInspector)
                         .icon(on: "sidebar_filled.png", off: "sidebar.png")
                 }
             """#),
@@ -298,7 +298,7 @@ extension ControlDictionary {
 
             Text("Draft")
                 .contextMenu {
-                    MenuToggle("Show Ruler", isOn: $showsRuler)
+                    Toggle("Show Ruler", isOn: $showsRuler)
                         .keyboardShortcut("r")
                 }
             """#),

@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A setting on its page's bar, standing on or off - or, declared on a split
-/// view, on the part of its bar it names.
+/// view, on the part of its bar it names: what a `Toggle` written on a bar is.
 ///
-///     ToolbarToggle("Inspector", isOn: $showsInspector)
-///         .icon(on: "sidebar_filled.png", off: "sidebar.png")
+///     .toolbar {
+///         Toggle("Inspector", isOn: $showsInspector)
+///             .icon(on: "sidebar_filled.png", off: "sidebar.png")
+///     }
 ///
 /// Choosing it turns its state over; the bar shows it on or off as the
 /// platform shows a two-state button, and its `off:` picture while it is off.
 /// Its words are always its name - to assistive technology, in its tip and
 /// in the overflow, where it stands checked or not. An item that acts is a
-/// `ToolbarButton`.
+/// `Button` written there.
 public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, TextAndIconElement, BarButtonElement, BorderElement,
     TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
@@ -32,7 +34,7 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
 
     /// An item captioned `text`, standing on as `isOn` says. One-way: the
     /// turn goes nowhere without `.onToggled`.
-    public init(_ text: String, isOn: Bool) {
+    @_spi(Host) public init(_ text: String, isOn: Bool) {
         node = Node(contract: ToolbarToggleContract.self)
         node.write(TextElementContract.text, text)
         node.write(ToggleElementContract.isOn, isOn)
@@ -40,7 +42,7 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
 
     /// An item captioned `text`, standing on as the state holds; choosing it
     /// turns the state over.
-    public init(_ text: String, isOn: Binding<Bool>) {
+    @_spi(Host) public init(_ text: String, isOn: Binding<Bool>) {
         self.init(text, isOn: false)
         node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
         node.addHandler(ToggleElementContract.toggled.token) {

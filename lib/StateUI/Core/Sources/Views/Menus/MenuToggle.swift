@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// One entry in a menu standing checked or not - a mark beside it - for a
-/// setting choosing it turns on and off.
+/// setting choosing it turns on and off: what a `Toggle` written in a menu is.
 ///
-///     MenuToggle("Show Ruler", isOn: $showsRuler)
-///         .keyboardShortcut("r")
+///     Menu("View") {
+///         Toggle("Show Ruler", isOn: $showsRuler)
+///             .keyboardShortcut("r")
+///     }
 ///
 /// A menu shows its toggles' marks as the states hold them, and each choice
 /// turns its state over; an entry that acts is a `Button` written there.
-public struct MenuToggle: Element, ItemElement, ToggleElement {
+@_spi(Host) public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// The node this entry describes.
     public var node: Node
 
@@ -25,7 +27,7 @@ public struct MenuToggle: Element, ItemElement, ToggleElement {
 
     /// An entry captioned `text`, standing checked as `isOn` says. One-way:
     /// the turn goes nowhere without `.onToggled`.
-    public init(_ text: String, isOn: Bool) {
+    @_spi(Host) public init(_ text: String, isOn: Bool) {
         node = Node(contract: MenuToggleContract.self)
         node.write(TextElementContract.text, text)
         node.write(ToggleElementContract.isOn, isOn)
@@ -37,7 +39,7 @@ public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// The state is read as the entry is described, so a change describes the
     /// entry alone again: a menu is walked from the tree, never a channel of its own.
     /// Design: docs/design/host/pages.md#a-checked-entry
-    public init(_ text: String, isOn: Binding<Bool>) {
+    @_spi(Host) public init(_ text: String, isOn: Binding<Bool>) {
         self.init(text, isOn: false)
         node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
         node.addHandler(ToggleElementContract.toggled.token) {

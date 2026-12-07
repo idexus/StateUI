@@ -84,7 +84,8 @@ value - a switch's state, a slider's value, a field's words, a picker's
 selection - given as a value or as a state, a button's action, and its words,
 the face its user and a screen reader know it by. A picture stands there only
 where the element is a picture with words, a `Label`; a button's and a menu's
-picture is a modifier, `.icon(x)`. Everything
+picture is a modifier, `.icon(x)`, and a switch's `.icon(x)` for both of its
+states or `.icon(on:off:)` for each. Everything
 else - its look, which of its parts show (`.shows`), its options, what it
 observes and where it stands - is a modifier. A `kind` is a control's form: a
 switch or a check box, a different native control made anew.
