@@ -118,7 +118,11 @@ final class ServeCommandTests: XCTestCase {
         XCTAssertTrue(leased(), "the client holds the package while it lives")
         let descendant = try Stateui.identifier(writtenTo: started)
         XCTAssertTrue(Stateui.runs(descendant), "the request waits on the program it started")
-        while !said.text.contains("is lost"), Date() < lost { try await Task.sleep(for: .milliseconds(250)) }
+        // The service says it after its thirty seconds of a full backlog, which it reaches only once it has answered
+        // enough - counted from when it holds the client's package, never from the start, which a loaded machine
+        // outruns.
+        let saysLost = Date().addingTimeInterval(120)
+        while !said.text.contains("is lost"), Date() < saysLost { try await Task.sleep(for: .milliseconds(250)) }
         XCTAssertTrue(said.text.contains("is lost"), "the client was never lost: \(said.text)")
 
         let ended = Date().addingTimeInterval(15)
