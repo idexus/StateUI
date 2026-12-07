@@ -215,17 +215,39 @@ read against the change, which the tool does not do for the reader.
 ## A plan
 
 `stateui repo test --plan portable` runs the owner packages' suites every
-machine runs, in their order - the library, the host layer, the conformance
-runner, application testing, the Gallery, HelloWorld, the tool
-(`RepositoryPlan`); `--plan native` this machine's host suites - AppKit,
-UIKit, Android and the Web on a Mac, GTK and the Web on Linux, WinUI on
-Windows - the `--device` named going to the suite whose host it is a device
-of, by its UDID, serial or name: an iPhone to UIKit's, an Android serial to
-Android's, the other taking its own; a device neither has is refused before
-any suite runs. Each suite is a
-phase of its own, a host suite's phases under its id; one failing never stops
-those after it, and a suite this machine cannot run - an Android one with no
-device running - stands as not run, never as passed. `--suite <id>` runs one
+machine runs - the library, the host layer, the conformance runner,
+application testing, the Gallery, HelloWorld, the tool (`RepositoryPlan`);
+`--plan native` this machine's host suites - AppKit, UIKit, Android and the
+Web on a Mac, GTK and the Web on Linux, WinUI on Windows - the `--device`
+named going to the suite whose host it is a device of, by its UDID, serial or
+name: an iPhone to UIKit's, an Android serial to Android's, the other taking
+its own; a device neither has is refused before any suite runs.
+
+A plan's suites run at once (`SuitesAtOnce`): each builds in a scratch folder
+of its own and holds it, so they share nothing but the machine
+([Builds side by side](builds.md#builds-side-by-side)). The machine says how
+many run at a time - one for every two of its processors and for every two
+gigabytes of its memory, whichever are fewer, never none: a build takes every
+processor while it compiles and a test run one, so more suites than that only
+wait for each other, and a machine short of memory would swap. The others
+start in the plan's order as places free.
+
+What the suites say is told in the plan's order (`OrderedReport`), so a
+plan's log reads as one suite after another: the earliest suite still running
+speaks as it goes, and each after it is kept until those before it have
+ended, then told whole. Only a suite's end is said at once, with how it went
+and how long it took - `stateui: gallery passed in 91 s` - so whoever watches
+knows which suites still run.
+
+The library's tests run in processes side by side (`swift test --parallel`),
+which takes its two thousand tests a third of the time. No other package's
+do: a process a test costs more than it gives where the tests are small -
+the host layer's take twice as long so.
+
+Each suite is a phase of its own, a host suite's phases under its id; one
+failing never stops another - one that throws stands as failed, what it threw
+said - and a suite this machine cannot run - an Android one with no device
+running - stands as not run, never as passed. `--suite <id>` runs one
 of the plan's. A suite's own options - `--filter`, `--build-only`,
 `--architecture`, `--artifact` - are refused with a plan, as it runs its
 suites whole; they go with `--suite` alone. Full WinUI conformance is never

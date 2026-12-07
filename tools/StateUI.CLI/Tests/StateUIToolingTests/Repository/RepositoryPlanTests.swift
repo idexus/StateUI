@@ -17,6 +17,16 @@ final class RepositoryPlanTests: XCTestCase {
         XCTAssertEqual(RepositoryPlan.native(on: "windows"), ["host:winui"])
     }
 
+    /// THE LIBRARY'S TESTS RUN IN PROCESSES SIDE BY SIDE, the other packages' in one: a process a test pays where
+    /// the tests are many and long, and costs the host layer's small ones more than it gives.
+    func testOnlyTheLibrarysTestsRunInProcesses() {
+        let checkout = URL(fileURLWithPath: "/checkout")
+        XCTAssertEqual(RepositoryPlan.testing("core", of: checkout), ["test", "--parallel", "--package-path", "/checkout/."])
+        XCTAssertEqual(RepositoryPlan.testing("host-layer", of: checkout), ["test", "--package-path", "/checkout/lib/StateUI/StateUI.Host"])
+        XCTAssertEqual(RepositoryPlan.portable.filter(\.inProcesses).map(\.id), ["core"])
+        XCTAssertNil(RepositoryPlan.testing("host:appkit", of: checkout))
+    }
+
     /// A device a native plan is given goes to the host it is a device of - an iPhone's name to UIKit's suite, an
     /// Android serial to Android's - the other host taking its own; a name of neither's is refused.
     func testADeviceGoesToItsHostAlone() throws {

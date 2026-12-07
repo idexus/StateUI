@@ -29,7 +29,8 @@ a host suite's own, the package's `.build` of a plain `swift test` - from
 before it compiles until nothing reads what it made: two builds in one folder
 would rewrite the same objects, and the second could run or package the
 first's stale output. An application's builds for two hosts, two hosts'
-suites, a suite beside an application - their folders differ, so neither waits.
+suites, a suite beside an application - their folders differ, so neither
+waits; a plan runs its suites so itself ([A plan](repository.md#a-plan)).
 What still waits its turn, by design: two runs of one host's suite (one
 scratch folder, whatever device each names), everything on one device, and
 every step on the checkout's root package - an API record, the documents

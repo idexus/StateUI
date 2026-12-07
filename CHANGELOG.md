@@ -653,6 +653,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   for two hosts, two hosts' suites, a suite beside an application - where one build held the machine before. A build
   holds its SwiftPM scratch folder, a suite and an application's launch the device they work on, and a build waiting
   says for whom; two runs of one host's suite, and everything on one device, still take turns.
+- **A plan runs its suites at once.** `stateui repo test --plan portable` and `--plan native` run as many of their
+  suites at a time as the machine carries - one for every two processors and every two gigabytes of memory - where
+  they ran one after another; what the suites say is still told in the plan's order, each suite whole, and a
+  suite's end is said the moment it comes. The library's tests run in processes side by side.
 - **Reading a project never waits for a build.** `stateui` asks SwiftPM for an application's description in a
   scratch folder of its own (`.build/describe`), so a project is read at once beside a build or a test run of that
   application, where it waited until they ended.
