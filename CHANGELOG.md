@@ -654,7 +654,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   holds its SwiftPM scratch folder, a suite and an application's launch the device they work on, and a build waiting
   says for whom; two runs of one host's suite, and everything on one device, still take turns.
 - **A plan runs its suites at once.** `stateui repo test --plan portable` and `--plan native` run as many of their
-  suites at a time as the machine carries - one for every two processors and every two gigabytes of memory - where
+  suites at a time as the machine carries - one for every two processors and every four gigabytes of memory - where
   they ran one after another; what the suites say is still told in the plan's order, each suite whole, and a
   suite's end is said the moment it comes. The library's tests run in processes side by side.
 - **A conformance round takes several hosts.** `stateui repo conformance run --host appkit --host uikit --host

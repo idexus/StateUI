@@ -259,11 +259,13 @@ its own; a device neither has is refused before any suite runs.
 A plan's suites run at once (`SuitesAtOnce`): each builds in a scratch folder
 of its own and holds it, so they share nothing but the machine
 ([Builds side by side](builds.md#builds-side-by-side)). The machine says how
-many run at a time - one for every two of its processors and for every two
+many run at a time - one for every two of its processors and for every four
 gigabytes of its memory, whichever are fewer, never none: a build takes every
 processor while it compiles and a test run one, so more suites than that only
-wait for each other, and a machine short of memory would swap. The others
-start in the plan's order as places free.
+wait for each other; and a suite's build and tests take some 3.5 GB where
+three run at once on six processors, so a machine of 8 GB runs its suites in
+turn - at once it works from its swap, and a test that waits a time for an
+answer fails. The others start in the plan's order as places free.
 
 What the suites say is told in the plan's order (`OrderedReport`), so a
 plan's log reads as one suite after another: the earliest suite still running

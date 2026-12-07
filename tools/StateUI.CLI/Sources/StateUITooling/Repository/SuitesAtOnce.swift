@@ -12,9 +12,9 @@ enum SuitesAtOnce {
     typealias Suite = (id: String, run: @Sendable (BuildReporter) async throws -> [SuiteResult.Phase])
 
     /// How many suites a machine of `processors` and `memory` bytes runs at once: one for every two processors and
-    /// for every two gigabytes, whichever are fewer, and never none.
+    /// for every four gigabytes, whichever are fewer, and never none.
     static func count(processors: Int, memory: UInt64) -> Int {
-        max(1, min(processors / 2, Int(memory >> 31)))
+        max(1, min(processors / 2, Int(memory >> 32)))
     }
 
     /// How many suites this machine runs at once.

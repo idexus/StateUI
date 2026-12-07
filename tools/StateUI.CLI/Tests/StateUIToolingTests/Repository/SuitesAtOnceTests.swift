@@ -12,16 +12,18 @@ import XCTest
 final class SuitesAtOnceTests: XCTestCase {
     private typealias Phase = SuiteResult.Phase
 
-    /// ONE RULE READ FROM THE MACHINE: a suite at once for every two processors and for every two gigabytes of
-    /// memory, whichever are fewer, and never none.
+    /// ONE RULE READ FROM THE MACHINE: a suite at once for every two processors and for every four gigabytes of
+    /// memory, whichever are fewer, and never none - a suite's build and tests took some 3.5 GB where three ran at
+    /// once on six processors.
     func testTheMachineSaysHowManySuitesRunAtOnce() {
         let gigabyte: UInt64 = 1 << 30
         XCTAssertEqual(SuitesAtOnce.count(processors: 10, memory: 64 * gigabyte), 5)
         XCTAssertEqual(SuitesAtOnce.count(processors: 6, memory: 16 * gigabyte), 3)
-        XCTAssertEqual(SuitesAtOnce.count(processors: 6, memory: 7397 << 20), 3, "a guest of 8 GB says a little less")
+        XCTAssertEqual(SuitesAtOnce.count(processors: 6, memory: 7397 << 20), 1, "a guest of 8 GB runs them in turn, not into its swap")
+        XCTAssertEqual(SuitesAtOnce.count(processors: 6, memory: 11800 << 20), 2, "and of 12 GB two")
         XCTAssertEqual(SuitesAtOnce.count(processors: 4, memory: 16 * gigabyte), 2)
         XCTAssertEqual(SuitesAtOnce.count(processors: 2, memory: 4 * gigabyte), 1)
-        XCTAssertEqual(SuitesAtOnce.count(processors: 16, memory: 4 * gigabyte), 2, "memory bounds it")
+        XCTAssertEqual(SuitesAtOnce.count(processors: 16, memory: 8 * gigabyte), 2, "memory bounds it")
         XCTAssertEqual(SuitesAtOnce.count(processors: 1, memory: gigabyte), 1, "never none")
     }
 
