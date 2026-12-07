@@ -53,7 +53,7 @@ final class ApplicationBuilderTests: XCTestCase {
         let script = """
             #!/bin/sh
             case "$1 $2" in
-              "package describe") echo '\(describe)' ;;
+              "package --scratch-path") echo '\(describe)' ;;
               "--version ") echo 'Swift version 6.4.2 (swift-6.4.2-RELEASE)' ;;
               "sdk list") echo 'swift-6.4.2-RELEASE_wasm' ;;
               "build --show-bin-path") echo '\(bin.path)' ;;
