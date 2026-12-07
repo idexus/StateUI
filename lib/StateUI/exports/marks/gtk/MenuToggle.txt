@@ -1,2 +1,3 @@
-# revision 2.1
+# revision 3.1
 MenuToggle: ✅
+MenuToggle.icon: – GNOME's menus show words alone, no picture beside them.

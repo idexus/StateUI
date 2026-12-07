@@ -1,2 +1,3 @@
-# revision 2.1
+# revision 3.1
 MenuToggle: ✅
+MenuToggle.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.

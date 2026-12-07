@@ -120,7 +120,7 @@ appkit MotionLayout 2
 gtk MotionLayout 2
 web MotionLayout 2
 MapMarker 2
-MenuToggle 2
+MenuToggle 3
 Sheet 2
 ActionElement 2
 Menu 4
