@@ -316,6 +316,19 @@ final class CompositionTests: XCTestCase {
         XCTAssertEqual(bodies[1], bodies[0])
     }
 
+    /// A declaration is read after any run of blank lines, and the run costs the scan its length, not its square:
+    /// the Gallery's listings are one of twenty thousand blank lines once their literals are taken out.
+    func testARunOfBlankLinesIsReadOnce() {
+        let source = String(repeating: "\n", count: 20_000) + "let card = 1\n\n  \n    struct Card: View {\n}\n"
+
+        let started = ContinuousClock.now
+        let found = declarations(in: source, kinds: ["struct"]).map(\.name)
+        let read = ContinuousClock.now - started
+
+        XCTAssertEqual(found, ["Card"])
+        XCTAssertLessThan(read, .seconds(2), "read in \(read)")
+    }
+
     /// One declaration read out of a source file.
     private struct Declaration {
         let name: String
@@ -331,8 +344,10 @@ final class CompositionTests: XCTestCase {
         // The conformance list is OPTIONAL: a type may be made a view by an
         // extension elsewhere, and one that names nothing here still has to be
         // read. The caller decides what to do with an empty list.
+        // Before the head stands the space of its own line alone: space taken across lines is tried again from
+        // every line of a blank run.
         let pattern =
-            #"(?m)^\s*(?:public |internal |private |fileprivate )?(?:final )?"#
+            #"(?m)^[ \t]*(?:public |internal |private |fileprivate )?(?:final )?"#
             + #"(struct|class|protocol|extension)\s+([A-Za-z_][A-Za-z0-9_]*)\s*"#
             + #"(?:<[^>]*>)?\s*(?::\s*([^{]+))?\{"#
 
