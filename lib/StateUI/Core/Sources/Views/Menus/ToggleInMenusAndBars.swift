@@ -64,13 +64,13 @@ extension Toggle {
     /// overflow, and its order among the others, lower earlier.
     public func placement(
         _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> ToolbarToggle {
-        ToolbarToggle(projecting: self).placement(pane, at: position, order: order)
+    ) -> PlacedToggle {
+        PlacedToggle(self).placement(pane, at: position, order: order)
     }
 
     /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
     /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> ToolbarToggle {
-        ToolbarToggle(projecting: self).hidesWithSidebar(value)
+    public func hidesWithSidebar(_ value: Bool) -> PlacedToggle {
+        PlacedToggle(self).hidesWithSidebar(value)
     }
 }

@@ -714,6 +714,18 @@ swift.conformance PlacedMenu: StateUI.TextColorElement
 swift.conformance PlacedMenu: StateUI.TextualElement
 swift.conformance PlacedMenu: StateUI.VisualElement
 swift.conformance PlacedMenu: StateUI.VisualElementProperties
+swift.conformance PlacedToggle: StateUI.AutomationElement
+swift.conformance PlacedToggle: StateUI.Element
+swift.conformance PlacedToggle: StateUI.ModifiableElement
+swift.conformance PlacedToggle: StateUI.PropertyContainer
+swift.conformance PlacedToggle: StateUI.ShortcutElement
+swift.conformance PlacedToggle: StateUI.TextAndIconElement
+swift.conformance PlacedToggle: StateUI.TextColorElement
+swift.conformance PlacedToggle: StateUI.TextualElement
+swift.conformance PlacedToggle: StateUI.TintElement
+swift.conformance PlacedToggle: StateUI.ToggleElement
+swift.conformance PlacedToggle: StateUI.VisualElement
+swift.conformance PlacedToggle: StateUI.VisualElementProperties
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
 swift.conformance PlatformIcon: StateUI.HostRepresentable
@@ -2096,6 +2108,16 @@ swift.method PlacedMenu.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Ow
 swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method PlacedToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method PlacedToggle.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedToggle.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedToggle.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedToggle.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedToggle.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedToggle.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Polygon.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Polygon.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Polygon.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2599,6 +2621,7 @@ swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
 swift.property PickerKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property PlacedButton.node: @MainActor var node: Node
 swift.property PlacedMenu.node: @MainActor var node: Node
+swift.property PlacedToggle.node: @MainActor var node: Node
 swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }

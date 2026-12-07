@@ -321,8 +321,9 @@ page's buttons, are left out by name; a handle and a window's role keep it
 off. Its words or its picture are what
 it shows: with neither it stands on no bar, which is said.
 
-`placement` and `hidesWithSidebar` give a `PlacedButton`: the button with its
-place, which no stack, view or menu takes. It takes what the button takes, in
+`placement` and `hidesWithSidebar` give a `PlacedButton` - a menu's a
+`PlacedMenu`, a toggle's a `PlacedToggle`, which carries the toggle's state
+too: the button with its place, which no stack, view or menu takes. It takes what the button takes, in
 any order - each modifier is written on the button, which the bar's builder
 makes its button of once, its place and a style key of `ToolbarButton` beside
 it - so a member reads the same said before the place or after

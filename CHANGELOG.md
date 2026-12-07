@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A placed toggle is a `PlacedToggle`.** `Toggle(…).placement(…)` and `.hidesWithSidebar(…)` give a `PlacedToggle`,
+  which takes what the toggle takes in any order - its picture, keys, look and handlers read the same said before
+  the place or after - where they gave the bar's own `ToolbarToggle`.
 - **A setting's icon is its picture while on.** `.icon(on:off:)` gives a bar's or a menu's toggle a picture for each
   state - `ToolbarToggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
   was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes

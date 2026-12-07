@@ -5,7 +5,7 @@ import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// What a `Button` and a `Menu` placed on a bar take after `.placement` - who it is, its role, its menu, its look
+/// What a `Button`, a `Menu` and a `Toggle` placed on a bar take after `.placement` - who it is, its role, its menu, its look
 /// there, its place and its hiding with the sidebar - hands the hosts the patch recorded below, and one written with
 /// what a bar cannot honor is said once and stands on no bar.
 @MainActor
@@ -41,10 +41,22 @@ final class PlacedShapesTests: XCTestCase {
                 ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }.placement(at: .overflow, order: 1)
                     .id("sort").style(key).hidesWithSidebar(true))
             }),
+            ("a toggle, every kept member after its place", bar {
+                ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: true).placement(.sidebar, at: .end, order: 2)
+                    .id("ruler").icon(on: "ruler_on.png", off: "ruler.png").keyboardShortcut("r")
+                    .style(StyleKey<ToolbarToggle>("barSetting")).hidesWithSidebar(true).onToggled { _ in })
+            }),
+            ("a toggle hiding with its sidebar first", bar {
+                ToolbarBuilder.buildExpression(Toggle("Grid", isOn: false).hidesWithSidebar(false).placement(at: .start))
+            }),
+            ("a toggle of a state, placed", bar {
+                ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: Self.ruler.projectedValue).placement(at: .end))
+            }),
         ]
     }
 
-    /// The shapes each spelling handed the hosts, recorded from the tree while a placed item was a `ToolbarButton`.
+    /// The shapes each spelling handed the hosts, recorded from the tree while a placed item was a `ToolbarButton` - a
+    /// placed setting a `ToolbarToggle`.
     private let recorded: [String: String] = [
         "a button, every kept member after its place":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton "save" ["ActionElement.role=enumeration(1)", "TextElement.text=string(\"Save\")"] ["ClickElement.clicked"] [ButtonMenu 4 [] [] [MenuItem 5 ["TextElement.text=string(\"Save as\")"] ["ClickElement.clicked"] []]]]]]"#,
@@ -52,7 +64,16 @@ final class PlacedShapesTests: XCTestCase {
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(false)", "ToolbarGroup.position=enumeration(1)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton 4 ["TextElement.text=string(\"Add\")"] ["ClickElement.clicked"] []]]]"#,
         "a menu, every kept member after its place":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(1.0)", "ToolbarGroup.position=enumeration(2)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton "sort" ["ButtonMenuElement.menuOpening=enumeration(3)", "TextElement.text=string(\"Sort\")"] [] [ButtonMenu 4 [] [] [MenuItem 5 ["TextElement.text=string(\"By name\")"] ["ClickElement.clicked"] []]]]]]"#,
+        "a toggle, every kept member after its place":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle "ruler" ["IconElement.icon=string(\"ruler_on.png\")", "ShortcutElement.keyboardShortcut=values([StateUI.MemberValue.string(\"r\"), StateUI.MemberValue.enumeration(1)])", "TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)", "ToggleElement.offIcon=string(\"ruler.png\")"] ["ToggleElement.toggled"] []]]]"#,
+        "a toggle hiding with its sidebar first":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(false)", "ToolbarGroup.position=enumeration(1)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle 4 ["TextElement.text=string(\"Grid\")", "ToggleElement.isOn=bool(false)"] [] []]]]"#,
+        "a toggle of a state, placed":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle 4 ["TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)"] ["ToggleElement.toggled"] []]]]"#,
     ]
+
+    /// The state a placed toggle's spelling turns.
+    private static let ruler = State(wrappedValue: true)
 
     func testEveryPlacedSpellingHandsTheHostsWhatItDid() {
         XCTAssertEqual(Set(recorded.keys), Set(spellings.map(\.0)), "every spelling recorded")

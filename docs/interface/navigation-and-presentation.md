@@ -560,7 +560,7 @@ A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
 `Toggle`, a setting, or a `Text` or a `Label`, words standing where an action would -
 stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
-a menu a `PlacedMenu`, a setting a `ToolbarToggle` and words a `ToolbarLabel`;
+a menu a `PlacedMenu`, a setting a `PlacedToggle` and words a `ToolbarLabel`;
 the bar's own elements are each a `ToolbarItem`, which an extension's own item
 is too. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
@@ -591,7 +591,8 @@ is the bar's Save, its words and being enabled from a state too
 (`Button($title) { save() }.isEnabled($canSave)`), its picture, its own menu -
 a split Save keeps its click and its menu - its look and the states it is in.
 `.placement` and `.hidesWithSidebar` give the button with its place - a
-`PlacedButton`, a `Menu`'s a `PlacedMenu` - which takes what the button takes,
+`PlacedButton`, a `Menu`'s a `PlacedMenu`, a `Toggle`'s a `PlacedToggle` -
+which takes what the button takes,
 so being enabled, a role or an `.id` reads the same said before them or after.
 What a page
 gives a button and a bar does not show - a width, a style key of `Button`,
