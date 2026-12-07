@@ -10,7 +10,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A setting's icon is its picture while on.** `.icon(on:off:)` gives a bar's or a menu's toggle a picture for each
   state - `ToolbarToggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
   was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes
-  the same pair and shows its `off:` picture while unchecked, where the platform's menus draw pictures. The member is
+  the same pair and shows its `off:` picture while unchecked, where the platform's menus draw pictures, and so does a
+  `Toggle` written in a menu or on a bar: `Toggle("Favorite", isOn: $favorite).icon(on: "star_on.png", off:
+  "star.png")`; among views a toggle shows its words alone. The member is
   `ToggleElementContract.offIcon`, worn by every toggle, where it was `ToolbarToggleContract.onIcon`: a host reads
   `icon` as the picture shown while on, and `MountedElement.itemPicture` answers the one to show.
 - **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces

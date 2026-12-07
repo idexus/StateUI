@@ -12737,7 +12737,7 @@ enum Listings {
                                 .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         }
 
-                        ToolbarToggle("Pin", isOn: $pinned)
+                        Toggle("Pin", isOn: $pinned)
                             .id("sheet.pin")
                             .icon(
                                 on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
@@ -14645,7 +14645,7 @@ enum Listings {
                     }
 
                     // A setting: on and off, its filled star while on.
-                    ToolbarToggle("Favorite", isOn: $favorite)
+                    Toggle("Favorite", isOn: $favorite)
                         .id("favorite")
                         .icon(
                             on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
@@ -14718,6 +14718,9 @@ enum Listings {
                         // The bar's setting again, checked as the state is.
                         Toggle("Favorite", isOn: $favorite)
                             .id("favorite")
+                            .icon(
+                                on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
+                                off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
                         Menu("Recent") {
                             recent.map { file in

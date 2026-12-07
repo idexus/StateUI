@@ -66,6 +66,44 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
             "placed alike")
     }
 
+    /// A toggle's pictures - one both ways, or its icon while on and another while off - reach its menu's entry and
+    /// its bar's item as they reach a `MenuToggle` and a `ToolbarToggle`, nothing left out.
+    func testAToggleCarriesItsPicturesIntoAMenuAndOntoABar() throws {
+        let one = Toggle("Ruler", isOn: true).setValue(IconElementContract.icon, "ruler.png")
+        let two = Toggle("Ruler", isOn: true).setValue(IconElementContract.icon, "ruler_on.png")
+            .setValue(ToggleElementContract.offIcon, "ruler.png")
+        XCTAssertEqual(shape(try menu { MenuBuilder.buildExpression(one) }),
+                       shape(try menu { MenuBuilder.buildExpression(MenuToggle("Ruler", isOn: true).icon("ruler.png")) }))
+        XCTAssertEqual(
+            shape(try menu { MenuBuilder.buildExpression(two) }),
+            shape(try menu {
+                MenuBuilder.buildExpression(MenuToggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"))
+            }))
+        XCTAssertEqual(bar { ToolbarBuilder.buildExpression(one) }.map(shape),
+                       bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon("ruler.png")) }.map(shape))
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(two) }.map(shape),
+            bar {
+                ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"))
+            }.map(shape))
+        for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
+            let made = two.entry(on: Node(contract: target))
+            XCTAssertEqual(made.leftOut, [], target.name)
+            XCTAssertEqual(made.refusing, [], target.name)
+        }
+
+        let spelled = [
+            (Toggle("Ruler", isOn: true).icon("ruler.png"), one),
+            (Toggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"), two),
+        ]
+        for (toggle, written) in spelled {
+            XCTAssertEqual(shape(try menu { MenuBuilder.buildExpression(toggle) }),
+                           shape(try menu { MenuBuilder.buildExpression(written) }), "its modifiers write the members")
+            XCTAssertEqual(bar { ToolbarBuilder.buildExpression(toggle) }.map(shape),
+                           bar { ToolbarBuilder.buildExpression(written) }.map(shape))
+        }
+    }
+
     /// A choice writes the state once, before `.onToggled` runs; the application's write is shown and heard by
     /// nobody, and describes the entry alone again.
     func testAChoiceWritesTheStateOnceBeforeOnToggled() throws {
@@ -179,6 +217,8 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
             Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.id("ruler"),
             Toggle("Ruler", isOn: true).isEnabled(false).accessibilityIdentifier("ruler"),
             Toggle("Ruler", isOn: true).isEnabled(ruler.projectedValue),
+            Toggle("Ruler", isOn: true).icon("ruler.png"),
+            Toggle("Ruler", isOn: ruler.projectedValue).icon(on: "ruler_on.png", off: "ruler.png"),
         ]
         for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
             for toggle in spellings {

@@ -230,7 +230,7 @@ final class CompleteContractTests: XCTestCase {
         "VisualElement.swift": ["View"],
         "ItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
         // A setting's two pictures: its icon, the one while on, beside its `offIcon`.
-        "ToggleElement.swift": ["MenuToggle", "ToolbarToggle"],
+        "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
         // A panel's tool asking for no look of its own is named the library's plain one.
         "SplitWorkspacePlaces.swift": ["Button"],

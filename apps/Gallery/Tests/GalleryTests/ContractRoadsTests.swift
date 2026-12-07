@@ -613,6 +613,14 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = SearchField("Name").isPassword(true)"#,
             open: #"_ = TextField("Name").isPassword(true)"#),
         Road(
+            name: "a toggle's picture from a style",
+            closed: #"_ = Style<Toggle>().icon("ruler.png")"#,
+            open: #"_ = Toggle("Ruler", isOn: true).icon("ruler.png")"#),
+        Road(
+            name: "a toggle's picture while on from a control state",
+            closed: #"_ = Style<Toggle>().controlState(.on) { $0.icon("ruler_on.png") }"#,
+            open: #"_ = Toggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png")"#),
+        Road(
             name: "an outline around a check box",
             closed: #"_ = Toggle("Small", isOn: true).stroke(.gray)"#,
             open: #"_ = Button("Small") {}.stroke(.gray)"#),

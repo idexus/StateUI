@@ -226,6 +226,7 @@ final class ControlTests: XCTestCase {
                     .text("Agree")
                     .textCase(.uppercase)
                     .tint(.firebrick)
+                    .icon("ruler.png")
                     .onToggled { _ in }),
 
 

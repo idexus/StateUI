@@ -86,7 +86,7 @@ private struct DraftSheet: View {
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                 }
 
-                ToolbarToggle("Pin", isOn: $pinned)
+                Toggle("Pin", isOn: $pinned)
                     .id("sheet.pin")
                     .icon(
                         on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),

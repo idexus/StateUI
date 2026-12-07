@@ -6214,7 +6214,7 @@ swift.method Menu.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> S
 swift.method MenuToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method MenuToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MenuToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method MenuToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
+swift.method MenuToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method MenuToggle.id(_:): @MainActor func id(_ value: some Hashable) -> MenuToggle
 swift.method MenuToggle.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method MenuToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
@@ -12365,6 +12365,8 @@ swift.method Toggle.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Toggle.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarToggle
 swift.method Toggle.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Toggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Toggle.Modified
+swift.method Toggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method Toggle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Toggle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -12532,7 +12534,7 @@ swift.method Toggle.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Toggle.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toggle.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
+swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
@@ -12636,7 +12638,7 @@ swift.method ToolbarToggle.fontSize(_:): @MainActor func fontSize(_ value: Doubl
 swift.method ToolbarToggle.fontWeight(_:): @MainActor func fontWeight(_ value: FontWeight) -> Self.Modified
 swift.method ToolbarToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarToggle.Modified
 swift.method ToolbarToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method ToolbarToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self : ItemElement, Self == Self.Modified
+swift.method ToolbarToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarToggle.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarToggle
 swift.method ToolbarToggle.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified

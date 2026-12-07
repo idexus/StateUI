@@ -142,7 +142,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 }
 
                 // A setting: on and off, its filled star while on.
-                ToolbarToggle("Favorite", isOn: $favorite)
+                Toggle("Favorite", isOn: $favorite)
                     .id("favorite")
                     .icon(
                         on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
@@ -215,6 +215,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     // The bar's setting again, checked as the state is.
                     Toggle("Favorite", isOn: $favorite)
                         .id("favorite")
+                        .icon(
+                            on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
+                            off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
                     Menu("Recent") {
                         recent.map { file in
@@ -337,8 +340,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The star is a `ToolbarToggle`: the platform's two-state button, its filled "
-                + "picture while on. The File menu's `MenuToggle` holds the same state.")
+            Text("The star is a `Toggle`: on the bar the platform's two-state button, its filled "
+                + "picture while on; in the File menu an entry checked as the same state is, its pictures "
+                + "beside it where the menu draws them.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
