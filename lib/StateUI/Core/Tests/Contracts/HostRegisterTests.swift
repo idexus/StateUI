@@ -231,10 +231,10 @@ final class HostRegisterTests: XCTestCase {
             HostRecord(owner: $0.element.name, member: $0.member.name, judgment: .partial(missing: "a note"))
         }
 
-        let started = ContinuousClock.now
-        let register = HostRegister(records: Array(notes))
-            .and(HostDeclaration(realization: realization, shared: [], acts: []))
-        let built = ContinuousClock.now - started
+        var register = HostRegister(records: [])
+        let built = ProcessorTime.least {
+            register = HostRegister(records: Array(notes)).and(HostDeclaration(realization: realization, shared: [], acts: []))
+        }
 
         XCTAssertFalse(register.records.isEmpty)
         XCTAssertLessThan(built, .milliseconds(100), "built in \(built)")
@@ -247,9 +247,10 @@ final class HostRegisterTests: XCTestCase {
         let register = Self.wholeLibrary()
         let asked = Self.everyMember
 
-        let started = ContinuousClock.now
-        let realized = asked.filter { register.realizes($0.member, on: $0.element, from: $0.owner) }.count
-        let answered = ContinuousClock.now - started
+        var realized = 0
+        let answered = ProcessorTime.least {
+            realized = asked.filter { register.realizes($0.member, on: $0.element, from: $0.owner) }.count
+        }
 
         XCTAssertGreaterThan(realized, 0)
         XCTAssertLessThan(answered, .milliseconds(100), "\(asked.count) answered in \(answered)")

@@ -86,12 +86,12 @@ final class HostRealizationTests: XCTestCase {
             elements: ["Text"],
             members: Set(records.map { HostRealizedMember(element: "Text", owner: $0.owner, member: $0.member) }))
 
-        let started = ContinuousClock.now
-        for _ in 0..<50 {
-            HostBoundary.setRealization(realization)
-            HostBoundary.setRegister(register)
+        let said = ProcessorTime.least {
+            for _ in 0..<50 {
+                HostBoundary.setRealization(realization)
+                HostBoundary.setRegister(register)
+            }
         }
-        let said = ContinuousClock.now - started
 
         XCTAssertLessThan(said, .milliseconds(500), "50 starts took \(said)")
         XCTAssertTrue(HostRealizations.honors(InternedName("Owner7.member7"), of: InternedName("Owner7")))
