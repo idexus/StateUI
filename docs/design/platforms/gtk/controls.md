@@ -346,7 +346,9 @@ its accessible context is realized once met, and only leaving the window
 unrealizes it. A role said once the widget is shown - a presence, a heading -
 is written while the widget is out of its window: the StateUI panel holding it
 takes it out and puts it back after the same sibling, the same widget with its
-children, its keyboard focus kept. A view kept as it leaves is never taken out
+children - its keyboard focus given back, as GTK would move it to an ancestor
+after the next painted frame, a field's words and caret and a scroller's
+offset kept as they stood (a web view's page is not measured). A view kept as it leaves is never taken out
 mid-exit, and a widget a parent of GTK's own holds - one that keeps its child
 by its own call - keeps the role it stood in. A class saying no role of its own
 stands in GENERIC, as GTK shows it, never in the WIDGET GTK refuses. A picture's panel is an

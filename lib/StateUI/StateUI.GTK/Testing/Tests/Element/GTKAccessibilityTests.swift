@@ -118,6 +118,42 @@ final class GTKAccessibilityTests: XCTestCase {
         }
     }
 
+    /// A SUBTREE RE-SEATED KEEPS WHAT IT SHOWS: a panel left out with everything in it, once shown, keeps its
+    /// scroller where it was scrolled and its field's caret where it stood.
+    func testASubtreeReseatedKeepsWhatItShows() throws {
+        try onUIThread {
+            let (presence, words) = (State(wrappedValue: AccessibilityPresence.element), State(wrappedValue: "Ada Lovelace"))
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Before")
+                    VStack {
+                        TextField(words.projectedValue)
+                        ScrollView { VStack { ForEach(0..<60) { Text("Line \($0)") } } }.height(120)
+                    }
+                    .accessibilityPresence(presence.projectedValue)
+                }
+            }
+            for _ in 0..<5 { host.runtime.pump.turn() }
+            let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
+            let scroller = try XCTUnwrap(host.views(GTKScrollView.self).first?.scroller)
+            let editable = field.widget.opaque
+            gtk_editable_set_position(editable, 4)
+            let vertical = gtk_scrolled_window_get_vadjustment(scroller.widget.opaque)
+            gtk_adjustment_set_value(vertical, 300)
+            let (caret, offset) = (gtk_editable_get_position(editable), gtk_adjustment_get_value(vertical))
+            XCTAssertEqual(caret, 4)
+            XCTAssertGreaterThan(offset, 0, "scrolled")
+
+            presence.wrappedValue = .hiddenWithContents
+            for _ in 0..<5 { host.runtime.pump.turn() }
+            let panel = try XCTUnwrap(host.views(GTKStackView.self).first { $0.accessibility?.presence == .hiddenWithContents })
+            XCTAssertEqual(gtk_accessible_get_accessible_role(panel.presentedControl.opaque), GTK_ACCESSIBLE_ROLE_NONE, "re-seated")
+            XCTAssertEqual(gtk_editable_get_position(editable), caret, "the caret where it stood")
+            XCTAssertEqual(gtk_adjustment_get_value(vertical), offset, "the scroller where it was")
+            XCTAssertEqual(gtk_editable_get_text(editable).map { String(cString: $0) }, "Ada Lovelace")
+        }
+    }
+
     /// A VIEW KEPT AS IT LEAVES IS NOT RE-SEATED: it stays in its panel as it was, drawn out by its exit.
     func testAViewKeptAsItLeavesIsNotReseated() throws {
         try onUIThread {
