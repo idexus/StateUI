@@ -284,6 +284,16 @@ final class APISurfaceTests: XCTestCase {
                 }
             }
         }
+        // Each declaration's words, read once: a type is named where its name stands whole among them.
+        let isWordCharacter = { (character: Character) in
+            character == "_" || ("a"..."z").contains(character) || ("A"..."Z").contains(character) || ("0"..."9").contains(character)
+        }
+        var naming: [Substring: [Int]] = [:]
+        for (index, field) in fields.enumerated() where field.kind != "swift.conformance" && !isContract(field.path) {
+            for word in Set(field.text.split(whereSeparator: { !isWordCharacter($0) })) {
+                naming[word, default: []].append(index)
+            }
+        }
         var unmet: [String] = []
         for type in fields where ["swift.struct", "swift.enum", "swift.class"].contains(type.kind) {
             let own = { (path: String) in path == type.path || path.hasPrefix(type.path + ".") }
@@ -293,10 +303,7 @@ final class APISurfaceTests: XCTestCase {
             let isWritten = type.text.contains("class ") || isEditableValue || isContract(type.path)
                 || fields.contains { $0.kind == "swift.conformance" && $0.path == type.path && written.contains($0.text) }
                 || (type.kind == "swift.enum" && !fields.contains { $0.kind == "swift.enum.case" && own($0.path) })
-            let word = try Regex("(?:^|[^A-Za-z0-9_])\(type.path.split(separator: ".").last!)(?:$|[^A-Za-z0-9_])")
-            let isNamed = fields.contains {
-                $0.kind != "swift.conformance" && !own($0.path) && !isContract($0.path) && $0.text.contains(word)
-            }
+            let isNamed = (naming[type.path.split(separator: ".").last!] ?? []).contains { !own(fields[$0].path) }
             if !isWritten && !isNamed { unmet.append(type.path) }
         }
 
