@@ -1075,10 +1075,11 @@ bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Menu` and
 `Button` written in a menu is the menu's command: its words and being enabled,
 each from a state too - `Button($title) { save() }.isEnabled($canSave)` - its picture,
 its shortcut and its handlers go with it, and `.role(.destructive)` stays
-destructive; a window's role, a menu of its own or no words keep it out, said
-so - a command opening entries of its own is a `Menu`, and a list of
-submenus, `[Menu]`, stands as written. What a page gives a button and a menu
-does not show - a width, a font - is left out, said by name. A submenu takes
+destructive; with no words it stands in no menu, said so. What a page gives a
+button and a menu does not show - a width, a font, a window's role, a menu or a
+context menu of its own - is left out, said by name, and the command stays: a
+command opening entries of its own is a `Menu`, and a list of submenus,
+`[Menu]`, stands as written. A submenu takes
 its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone.

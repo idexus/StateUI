@@ -73,17 +73,22 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertEqual(made(Button("Delete").role(.destructive)).made.properties[ActionElementContract.role.token],
                        ActionRole.destructive.memberValue)
         XCTAssertNil(made(Button("Save")).made.properties[ActionElementContract.role.token], "unsaid, none")
-        XCTAssertEqual(made(Button("OK").role(.primary)).refusing, ["role"])
-        XCTAssertEqual(made(Button("Cancel").role(.cancel)).refusing, ["role"])
+        XCTAssertEqual(made(Button("OK").role(.primary)).leftOut, ["role"], "a window's role left out, the command kept")
+        XCTAssertEqual(made(Button("Cancel").role(.cancel)).leftOut, ["role"])
+        XCTAssertFalse(made(Button("Cancel").role(.cancel)).refused)
     }
 
-    /// A button with a menu of its own stands in no menu, and what is said names `Menu`; its look is left out by
-    /// name and the command stays.
-    func testAButtonsMenuKeepsItOutAndItsLookIsLeftOut() throws {
+    /// A button's own menu is left out of a menu by name, what is said naming `Menu`, and the command stays; its look
+    /// is left out by name too.
+    func testAButtonsMenuAndItsLookAreLeftOut() throws {
         let withMenu = Button("Share").menu { Button("Mail") }
-        XCTAssertEqual(Button.entry(of: withMenu.node, on: Node(contract: MenuItemContract.self)).refusing, ["menu"])
-        XCTAssertTrue(Button.refusedInAMenu(["menu"]).contains("`Menu`"))
-        XCTAssertEqual(try menu { MenuBuilder.buildExpression(withMenu) }.children.count, 0)
+        let made = Button.entry(of: withMenu.node, on: Node(contract: MenuItemContract.self))
+        XCTAssertEqual(made.leftOut, ["menu"])
+        XCTAssertFalse(made.refused)
+        XCTAssertTrue(Button.leftOutOfAMenu(["menu"]).contains("`Menu`"))
+        let entries = try menu { MenuBuilder.buildExpression(withMenu) }.children
+        XCTAssertEqual(entries.map(\.type), [MenuItemContract.nodeType], "the command stays")
+        XCTAssertEqual(entries.first?.children.count, 0, "opening no menu of its own")
 
         let wide = Button.entry(of: Button("Save").width(120).fontSize(20).node, on: Node(contract: MenuItemContract.self))
         XCTAssertEqual(wide.leftOut, ["fontSize", "width"])

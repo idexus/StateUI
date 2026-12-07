@@ -89,9 +89,14 @@ extension Node {
         for key in node.programs.keys {
             if key == ViewContract.interaction.key { made.refusing.append("interaction") } else { made.leftOut.append("\(key)") }
         }
-        // What stands in the view's slots: a sheet, a menu or a bar of its own refuses it.
+        // What stands in the view's slots: a context menu has no press to open it here and is left out; a sheet, a
+        // popover or a bar of its own would never show, and refuses it.
         for child in node.children where !rules.passedChildren.contains(child.type) {
-            made.refusing.append(child.type.name)
+            if child.type == ContextMenuContract.nodeType {
+                made.leftOut.append("contextMenu")
+            } else {
+                made.refusing.append(child.type.name)
+            }
         }
         for (field, written) in [
             ("control", node.control != nil), ("onChanged", !node.watches.isEmpty), ("onCreated", !node.created.isEmpty),

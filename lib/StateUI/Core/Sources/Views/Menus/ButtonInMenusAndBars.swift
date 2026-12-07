@@ -6,8 +6,8 @@ extension Button {
     /// `ToolbarButtonContract` node - from `button`, a button's node: its words and being enabled - written, or their
     /// states' read as the item is described - who it is, what the made node wears, its role where the context has
     /// one, and its click's handlers with their gates; on a bar its own menu and the states it is in too. The rest is
-    /// left out, and what the context cannot honor - a window's role, a handle, a menu of its own in a menu, another
-    /// event's handler, nothing to show - keeps it out; each by name, which its caller says.
+    /// left out - a window's role, a menu of its own in a menu, the command staying - and what would silently break -
+    /// a handle, another event's handler, nothing to show - keeps it out; each by name, which its caller says.
     /// Design: docs/design/views/builders.md#a-button-in-a-menu
     @MainActor
     static func entry(of button: Node, on fresh: Node) -> Projection {
@@ -25,12 +25,13 @@ extension Button {
         let spoken = made.carry(TextElementContract.text.token, of: button) == .carried
         made.wordless = !spoken && !(onABar && made.made.properties[IconElementContract.icon.token] != nil)
 
-        // A role by its case, never its number: an action is destructive or not; a window's role is no menu's or bar's.
+        // A role by its case, never its number: an action is destructive or not; a window's role is no menu's or bar's,
+        // and the command stays without it.
         switch button.properties[role].flatMap(ButtonRole.init(memberValue:)) {
         case nil: break
         case .normal?: made.made.write(ActionElementContract.role, .normal)
         case .destructive?: made.made.write(ActionElementContract.role, .destructive)
-        case .primary?, .cancel?: made.refusing.append("role")
+        case .primary?, .cancel?: made.leftOut.append("role")
         }
         // A button's own menu opens from a bar's action as from a page's; a menu's entry opens none. On a bar its
         // context menu is the menu a held press opens - one menu a bar's button, the one beside its action first.
@@ -45,7 +46,7 @@ extension Button {
                 made.leftOut.append("contextMenu")
             }
         } else if !menus.isEmpty {
-            made.refusing.append("menu")
+            made.leftOut.append("menu")
         }
 
         made.leftOut = Array(Set(made.leftOut)).sorted()
@@ -91,6 +92,7 @@ extension Button {
     static func leftOutOfAMenu(_ names: [String]) -> String {
         "A Button in a menu is its words, its picture and what it does: \(names.joined(separator: ", ")) written on "
             + "it \(names.count == 1 ? "was" : "were") left out"
+            + (names.contains("menu") ? " - a command opening entries of its own is a `Menu`" : "")
     }
 
     /// What is said of a button in a menu with no words a menu can show, which keeps it out.
@@ -99,8 +101,7 @@ extension Button {
 
     /// What is said of a button in a menu written with what no menu honors: `names`, which keep it out.
     static func refusedInAMenu(_ names: [String]) -> String {
-        "A Button in a menu is a command chosen there: written with \(names.joined(separator: ", ")), it stands in no "
-            + "menu" + (names.contains("menu") ? " - a command opening entries of its own is a `Menu`" : "")
+        "A Button in a menu is a command chosen there: written with \(names.joined(separator: ", ")), it stands in no menu"
     }
 
     /// What is said of a button on a bar written with what a bar does not show: `names`, left out.

@@ -118,7 +118,6 @@ final class TextOnABarTests: XCTestCase {
     func testABehaviorTheBarCannotHonorRefusesTheItemByName() throws {
         let cases: [(Text, [String])] = [
             (Text("Ready").onTapped {}, ["tapped"]),
-            (Text("Ready").isEnabled(false), ["isEnabled"]),
             (Text("Ready").accessibilityIdentifier("status"), ["accessibilityIdentifier"]),
             (Text("Ready").control(Control<Text>()), ["control"]),
             (Text("Ready").isVisible(State(wrappedValue: true).projectedValue), ["isVisible"]),
@@ -141,12 +140,14 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertTrue(bar(Text("Page").toolbar { ToolbarGroup { Text("Ready").onTapped {} } }).isEmpty, "alone in a group")
     }
 
-    /// What stands in a text's slots - a menu of its own, a sheet - refuses the item by its name; a layout member read
-    /// from a state is left out by name.
+    /// What stands in a text's slots: a context menu, with no press to open it there, is left out by name; a sheet,
+    /// never shown, refuses the item by its name; a layout member read from a state is left out by name.
     func testSlotsRefuseAndALayoutFromAStateIsLeftOut() throws {
         let shown = State(wrappedValue: false)
-        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").contextMenu { Button("Copy") } }).isEmpty)
-        XCTAssertTrue(hasComplained(Text.refusedOnABar(["ContextMenu"])))
+        XCTAssertFalse(bar(Text("Page").toolbar { Text("Ready").contextMenu { Button("Copy") } }).isEmpty)
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["contextMenu"])))
+        XCTAssertFalse(bar(Text("Page").toolbar { Text("Ready").isEnabled(false) }).isEmpty, "words nobody acts on")
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["isEnabled"])))
         XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").sheet(isPresented: shown.projectedValue) { Text("S") } })
             .isEmpty)
         XCTAssertTrue(hasComplained(Text.refusedOnABar(["Sheet"])))

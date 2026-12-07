@@ -106,7 +106,8 @@ final class ButtonOnABarTests: XCTestCase {
 
         let inAMenu = Button.entry(of: Button("Save") {}.contextMenu { Button("Save as") {} }.node,
                                    on: Node(contract: MenuItemContract.self))
-        XCTAssertEqual(inAMenu.refusing, ["ContextMenu"])
+        XCTAssertEqual(inAMenu.leftOut, ["contextMenu"], "no press to hold in a menu: left out, the command kept")
+        XCTAssertFalse(inAMenu.refused)
     }
 
     /// Every spelling in use leaves nothing out and nothing keeping it off.
@@ -233,13 +234,13 @@ final class ButtonOnABarTests: XCTestCase {
         XCTAssertEqual(written?.properties[isEnabled], .bool(false))
     }
 
-    /// A role is translated case by case on a bar too, and a window's role keeps the action off.
+    /// A role is translated case by case on a bar too, and a window's role is left out, the action kept.
     func testARoleIsTranslatedCaseByCase() {
         XCTAssertEqual(made(Button("Delete").role(.destructive)).made.properties[ActionElementContract.role.token],
                        ActionRole.destructive.memberValue)
         XCTAssertNil(made(Button("Save")).made.properties[ActionElementContract.role.token], "unsaid, none")
-        XCTAssertEqual(made(Button("OK").role(.primary)).refusing, ["role"])
-        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Button("Cancel").role(.cancel)) }.isEmpty)
+        XCTAssertEqual(made(Button("OK").role(.primary)).leftOut, ["role"])
+        XCTAssertFalse(bar { ToolbarBuilder.buildExpression(Button("Cancel").role(.cancel)) }.isEmpty)
     }
 
     /// An action stands on its words or its picture: with neither - or words from a state a bar cannot read - it

@@ -198,13 +198,18 @@ who the view is - its `.id()` - goes with it; a flag the context follows from
 a state is read as the made node is described (`Projection.carry`), so the
 host is handed a value and never a state an entry would have to follow
 itself; a member's being shown as a value is honored, so false places
-nothing. What the context cannot show is
-left out and said by name, and a behavior it cannot honor - a handle, a
-gesture, a handler of an event it does not raise, a sheet or a menu of the
-view's own - keeps the item off, said by name too. The caller carries what is
-its own - a bar's words, a setting's value - and says what the walk returned.
-One walk serves every such view, so a field a node gains has a fate in every
-context at once: `TextOnABarTests` holds the walk against the node's fields.
+nothing. The context decides in three degrees. It refuses only what would
+silently break - a handle that would point nowhere, a gesture or a handler of
+an event it does not raise, which would never run, a sheet or a popover that
+would never show: the item stands nowhere, said by name. It leaves out by
+name a facet it cannot draw - a look, a window's role, a menu of the view's
+own in a menu, a context menu where no press opens one, being enabled on
+words nobody acts on - and the command stays. It carries what the made node
+has. The caller carries what is its own - a bar's words, a setting's value -
+and says what the walk returned. One walk serves every such view, so a field
+a node gains has a fate in every context at once: `TextOnABarTests` holds the
+walk against the node's fields, and `ProjectionTableTests` holds each degree
+in every context against one table.
 
 ## A text on a bar
 
@@ -219,8 +224,10 @@ them `–`; one that draws its bar itself shows them
 ([a bar's items in the application's look](../host/pages.md#a-bars-items-in-the-applications-look)).
 What a bar's words cannot show - a line limit, letter spacing, a look from a
 state, a style asked for by a key of `Text`, which names a text's style - is
-left out, and said by name. A behavior no bar honors - a handler, a handle,
-being enabled, a name for automation, being shown as a state says - refuses
+left out, and said by name, and so are being enabled, which words nobody acts
+on do not show, and a context menu, which no press opens there. A behavior no
+bar honors - a handler, a handle, a name for automation, being shown as a
+state says - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
 said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
 refused). Being shown given as a value is honored: false places nothing.
@@ -291,8 +298,9 @@ the order written. A command with no words - none, or words from a state a
 menu cannot read - stands in no menu, which is said. A role goes by
 its case, never its number: destructive stays destructive, normal stays
 normal, an unsaid one writes nothing, and a window's role - primary, cancel -
-keeps the command out of the menu. A button opening a menu of its own keeps
-it out too, and what is said names `Menu`, which opens entries one level
+is left out by name, the command staying. A button's own menu, and its
+context menu, are left out of the menu by name too, the command running its
+action; what is said of the menu names `Menu`, which opens entries one level
 down. The look a page gives a button - a width, a font - is left out, said by
 name, and the command stays. The conversion reads a button's node alone, so
 anything holding a button's node can make its command; the builder says what
@@ -316,8 +324,8 @@ bar's item has beyond a menu's entry: the button's own menu - so a split
 states it is in - normal, disabled, hovered, pressed - each with the setters
 of what it wears. It is heard by its click alone: a handler of a press or of
 the pointer, which the platforms' own bars do not raise, keeps it off the bar. A state a bar's action is never in, a setter of what it does not
-wear, a page's size, and a style key of `Button`, which names a look of the
-page's buttons, are left out by name; a handle and a window's role keep it
+wear, a page's size, a window's role, and a style key of `Button`, which
+names a look of the page's buttons, are left out by name; a handle keeps it
 off. Its words or its picture are what
 it shows: with neither it stands on no bar, which is said.
 
@@ -350,8 +358,8 @@ enabled, and the entries its menu holds. Words and being enabled from a state
 are read as the submenu is described, so a write describes it alone again and
 the host is handed a plain value. A menu on the menu bar shows its words
 alone: its picture is left out by name there (`Menu.menuBarMenu`). What a
-submenu does not show - a look, a size - is left out by name, and a handler or
-a handle keeps it out. Every spelling of a menu in use hands the
+submenu does not show - a look, a size, a context menu - is left out by name,
+and a handler or a handle keeps it out. Every spelling of a menu in use hands the
 hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
 made by a button's own conversion (`Button.entry(of:on:)`) and said of the
@@ -369,8 +377,8 @@ hosts are handed the same patch a `MenuToggle` or a `ToolbarToggle` gives,
 which `ToggleInMenusAndBarsTests` holds spelling by spelling. The entry
 carries the toggle's words, its value, who it is, being enabled - from a
 state too, read as the entry is described, the road every menu's entry
-takes - its name for automation and, on a bar, the look a bar's item wears; a form and a tint, which a menu and a
-bar draw their own way, are left out by name, and a handle, a gesture or a
+takes - its name for automation and, on a bar, the look a bar's item wears; a form, a tint and a context menu,
+which a menu and a bar draw their own way or not at all, are left out by name, and a handle, a gesture or a
 handler of an event the entry does not raise keeps it out of the menu and
 off the bar, said by name; so do no words.
 

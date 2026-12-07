@@ -30,9 +30,7 @@ extension Text {
     static let barLook = ProjectionRules.worn(by: ToolbarLabelContract.self)
 
     /// What a bar's words cannot honor, which refuses the item.
-    static let barBehavior: Set<PropertyKey> = [
-        EnabledElementContract.isEnabled.token, AutomationElementContract.accessibilityIdentifier.token,
-    ]
+    static let barBehavior: Set<PropertyKey> = [AutomationElementContract.accessibilityIdentifier.token]
 
 
     /// What is said of a `view` on a bar written with what a bar does not show: `names`, left out.

@@ -56,11 +56,11 @@ final class LabelShapesTests: XCTestCase {
         "shown":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarLabel 4 ["IconElement.icon=string(\"saved.png\")", "TextElement.text=string(\"Saved\")"] [] []]]]"#,
         "disabled":
-            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] []]"#,
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarLabel 4 ["IconElement.icon=string(\"saved.png\")", "TextElement.text=string(\"Saved\")"] [] []]]]"#,
         "tapped":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] []]"#,
         "context menu":
-            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] []]"#,
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarLabel 4 ["IconElement.icon=string(\"saved.png\")", "TextElement.text=string(\"Saved\")"] [] []]]]"#,
     ]
 
     /// Each spelling written as a `Label`, by the name of the spelling it hands the hosts the patch of.
@@ -114,8 +114,9 @@ final class LabelShapesTests: XCTestCase {
         _ = page { saved.margin(Insets(horizontal: 4, vertical: 0)).width(120) }
         XCTAssertTrue(hasComplained(Text.leftOutOfABar(["margin", "width"], of: "Label")))
         _ = page { saved.isEnabled(false) }
-        XCTAssertTrue(hasComplained(Text.refusedOnABar(["isEnabled"], of: "Label")))
-        XCTAssertTrue(hasComplained(
-            "A Label on a bar is words nobody acts on: written with isEnabled, it stands on no bar"))
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["isEnabled"], of: "Label")))
+        _ = page { saved.onTapped {} }
+        XCTAssertTrue(hasComplained(Text.refusedOnABar(["tapped"], of: "Label")))
+        XCTAssertTrue(hasComplained("A Label on a bar is words nobody acts on: written with tapped, it stands on no bar"))
     }
 }
