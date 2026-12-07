@@ -13,8 +13,9 @@ extension GTKView {
     func setAccessibility(_ description: AccessibilityDescription) {
         accessibility = description
         let accessible = presentedControl.opaque
-        // GTK names a view by its own words only in its own role: a heading says them as its label.
-        let label = description.label ?? (description.headingLevel > 0 ? shownWords : nil)
+        // GTK names a view by its own words only in its own role: a heading - and a split, which names its main part -
+        // says them as its label.
+        let label = description.label ?? (description.headingLevel > 0 || namesByItsLabel ? shownWords : nil)
         for (property, text) in [(GTK_ACCESSIBLE_PROPERTY_LABEL, label),
                                  (GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, description.hint)] {
             guard let text else {
@@ -40,10 +41,13 @@ extension GTKView {
         g_value_unset(&level)
     }
 
-    /// Names a heading again by the words it shows, where the element gives it no label of its own.
+    /// Names a heading - or a split, whether its element said anything of it or not - again by the words it shows,
+    /// where the element gives it no label of its own.
     func shownWordsChanged() {
-        guard let accessibility, accessibility.label == nil, accessibility.headingLevel > 0 else { return }
-        setAccessibility(accessibility)
+        let nothingSaid = AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil)
+        guard let said = accessibility ?? (namesByItsLabel ? nothingSaid : nil), said.label == nil,
+              said.headingLevel > 0 || namesByItsLabel else { return }
+        setAccessibility(said)
     }
 
     /// Presents the widget assistive technology meets in the role the element asks - none where it is left out, a

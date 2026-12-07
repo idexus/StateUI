@@ -237,7 +237,15 @@ final class GTKButtonView: GTKView {
         }
         writeCaption(text)
         showCaption()
+        shownWordsChanged()
     }
+
+    /// The caption it shows; nil where it shows none.
+    override var shownWords: String? { wordsInSight ? caption : nil }
+
+    /// libadwaita names a split's main part by the split itself (`LABELLED_BY`), whose own words name nothing.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    override var namesByItsLabel: Bool { opening == .arrow }
 
     private func writeCaption(_ text: String) {
         let hadWords = wordsInSight

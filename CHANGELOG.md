@@ -929,6 +929,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
   presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
   as it stood, as whether it is a heading does.
+- **On Linux, a split button's action is named by its words.** libadwaita names a split's main part by the split
+  itself, which said nothing, so Orca met Save's or Export's action as "More Options" - the words of its arrow. The
+  split now says its words, and the words written anew, as its label; its arrow keeps the toolkit's own.
 - **On Windows, a spinner and a button are met as they say.** WinUI's progress ring writes whether Narrator meets
   it each time it turns, stops or enters the window - met turning, skipped still - over what the element said: a
   turning spinner left out was met, one said to be met was skipped while still, and one saying nothing was met

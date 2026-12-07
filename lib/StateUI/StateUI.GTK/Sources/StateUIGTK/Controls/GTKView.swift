@@ -38,6 +38,10 @@ class GTKView {
     /// The words the view shows of itself, which name it where it is a heading; nil where it shows none.
     var shownWords: String? { nil }
 
+    /// Whether GTK names the view by the label it is given alone, its shown words not reaching it: libadwaita's split
+    /// button, whose main part the split names.
+    var namesByItsLabel: Bool { false }
+
     /// The widget assistive technology meets as the view: its own, or the control a composed view shows.
     var presentedControl: GTKWidget { widget }
 

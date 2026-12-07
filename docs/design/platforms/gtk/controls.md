@@ -324,7 +324,11 @@ takes GTK's heading role with its level. GTK fixes a widget's role once
 assistive technology has met it, so a widget becomes a heading only while it
 stands in no window - as the element's first properties find it - and a GTK
 widget in a role other than its own is not named by the words it shows, so a
-heading's label is its words, written again as they change. A kind is a
+heading's label is its words, written again as they change. libadwaita names
+a split button's main part by the split itself, whose own words name nothing -
+its name, worked out of what it holds, would be its arrow's "More Options" - so
+a split's label is its words too, whether its element said anything of it or
+not; its arrow keeps the toolkit's own words. A kind is a
 role too, and the class a widget is made of fixes it, so the host says none;
 GTK says a value only of a range, a role of its own.
 

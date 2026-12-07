@@ -283,6 +283,35 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
+    /// A split button's action is named by its words: libadwaita names the split's main part by the split itself, so
+    /// the split says them - its words, its words written anew, or the element's label where it says one.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    func testASplitsActionIsNamedByItsWords() {
+        onUIThread {
+            let words = State(wrappedValue: "Export")
+            let host = GTKRuntime.running {
+                VStack {
+                    Button(words.projectedValue) {}.menu { Button("As PDF") {} }
+                    Button("Save") {}.menu { Button("Save as") {} }.accessibilityLabel("Save the file")
+                }
+            }
+            let splits = host.views(GTKButtonView.self).filter { $0.opening == .arrow }
+            XCTAssertEqual(splits.count, 2)
+            @MainActor func failure(_ split: GTKButtonView, _ expected: String) -> String? {
+                let said = stateui_test_accessible_property_is_words(
+                    UnsafeMutableRawPointer(split.widget.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), expected)
+                defer { g_free(said) }
+                return said.map { String(cString: $0) }
+            }
+            XCTAssertNil(failure(splits[0], "Export"), "named by its words")
+            XCTAssertNil(failure(splits[1], "Save the file"), "named by the element's label")
+
+            words.wrappedValue = "Export all"
+            host.settle { failure(splits[0], "Export all") == nil }
+            XCTAssertNil(failure(splits[0], "Export all"), "named by its words written anew")
+        }
+    }
+
     /// A button the tree says nothing of stands as the platform's own.
     func testAButtonWithNothingSaidIsThePlatformsOwn() throws {
         try onUIThread {
