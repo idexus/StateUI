@@ -344,7 +344,9 @@ A toggle among views shows no picture: its control stands where a picture
 would (`TextAndIconArithmetic.toggleShowsWords`), so `.iconOnly` leaves the
 control alone, its words out of sight naming it
 (`MountedElement.wordsOutOfSight`) - each host writes that name as it writes
-any, and its view only takes its words out of sight.
+any, and its view only takes its words out of sight. A picture written on a
+toggle among views is left out and said once (`LeftOutAmongViews`): a `.toggle`
+node is always one among views, as a menu's and a bar's are other elements.
 
 ## A bar's capsules
 

@@ -510,7 +510,7 @@ caption, a button's too, is said there and nowhere else. A check box's words
 stand after its box; a switch's stand at its start and the switch at its end,
 mirrored right to left. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
 is for a menu's entry and a bar's item: among views a toggle shows its words
-alone. `.keyboardShortcut("r")` turns it from the keyboard while its window is
+alone, and a picture written on it there is left out, which is said. `.keyboardShortcut("r")` turns it from the keyboard while its window is
 in front, as a click does, and `.shows(.iconOnly)` stands its control alone,
 its words out of sight still naming it to assistive technology.
 

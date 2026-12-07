@@ -437,6 +437,7 @@
             intake.drifted("a sparse message describes a root '\(patch.id)' the tree does not hold")
         }
         if let root { KeyboardShortcuts.complainOfRepeats(in: root, after: patch) }
+        LeftOutAmongViews.complain(after: patch)
     }
 
     /// Whether the root standing is the element `patch` describes, which a message can change; a message describing

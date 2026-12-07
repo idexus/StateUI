@@ -74,7 +74,8 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, Te
     }
 
     /// Its picture, both ways - resolved from the application's image resources - shown where it stands in a menu or
-    /// on a bar; among views a toggle shows its words alone. `.icon(on:off:)` gives it one for each state.
+    /// on a bar; among views a toggle shows its words alone, the picture left out, said. `.icon(on:off:)` gives it one
+    /// for each state.
     public func icon(_ value: ImageSource) -> Modified {
         setValue(IconElementContract.icon, value)
     }
