@@ -374,10 +374,14 @@ class WinUIView {
             PressedFillArithmetic.pressed)
     }
 
+    /// What assistive technology meets of the view, as last written; nil before the first.
+    private(set) var accessibility: AccessibilityDescription?
+
     /// What assistive technology meets of the view: nil words and presence for the control's own, a heading level
     /// of 0 for none.
     /// Design: docs/design/platforms/winui/controls.md#what-assistive-technology-meets
     func setAccessibility(_ description: AccessibilityDescription) {
+        accessibility = description
         let met: StateUIAccessibilityPresence = switch description.presence {
         case nil: .own
         case .element: .met

@@ -46,6 +46,23 @@ namespace {
         }
         return count;
     }
+
+    /// Writes on `ring` what its element says, kept in its Tag - met or left out - or, where it says nothing, the
+    /// ring's own rule: met turning, left out still.
+    /// Design: docs/design/platforms/winui/controls.md#what-assistive-technology-meets
+    void keepPresence(controls::ProgressRing const &ring) {
+        auto said = winrt::unbox_value_or<int32_t>(ring.Tag(), -1);
+        auto view = said >= 0 ? static_cast<peers::AccessibilityView>(said)
+            : ring.IsActive() ? peers::AccessibilityView::Content : peers::AccessibilityView::Raw;
+        if (Properties::GetAccessibilityView(ring) != view) Properties::SetAccessibilityView(ring, view);
+    }
+}
+
+void stateui::holdPresence(controls::ProgressRing const &ring) {
+    ring.RegisterPropertyChangedCallback(Properties::AccessibilityViewProperty(),
+        [](xaml::DependencyObject const &sender, xaml::DependencyProperty const &) {
+            keepPresence(sender.as<controls::ProgressRing>());
+        });
 }
 
 extern "C" void stateui_winui_set_accessibility(
@@ -60,7 +77,13 @@ extern "C" void stateui_winui_set_accessibility(
         words(element, Properties::HelpTextProperty(), hint);
         if (heading > 0) Properties::SetHeadingLevel(element, static_cast<peers::AutomationHeadingLevel>(std::min(heading, 9)));
         else element.ClearValue(Properties::HeadingLevelProperty());
-        switch (presence) {
+        if (auto ring = element.try_as<controls::ProgressRing>()) {
+            auto view = presence == StateUIAccessibilityPresenceMet ? peers::AccessibilityView::Content
+                : peers::AccessibilityView::Raw;
+            ring.Tag(presence == StateUIAccessibilityPresenceOwn ? IInspectable{nullptr}
+                : winrt::box_value(static_cast<int32_t>(view)));
+            keepPresence(ring);
+        } else switch (presence) {
         case StateUIAccessibilityPresenceOwn: element.ClearValue(Properties::AccessibilityViewProperty()); break;
         case StateUIAccessibilityPresenceMet: Properties::SetAccessibilityView(element, peers::AccessibilityView::Content); break;
         case StateUIAccessibilityPresenceSkipped:

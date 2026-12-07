@@ -299,6 +299,15 @@ template's part, they are `Raw` while the link is left out with them. The parts
 an activity ring, a stepper, a search box and a day's or a time's picker
 draw stay met, `☑️` in the matrix.
 
+A spinner's `ProgressRing` writes its own accessibility view each time it
+turns, stops or is loaded - `Content` turning, `Raw` still - over what the
+element said. The host keeps what the element says in the ring's `Tag`, and a
+callback on the attached property writes it again after the ring's own; an
+element saying nothing keeps the ring's rule, which the host restates rather
+than clears. A button's words are made anew whenever what it shows changes
+shape - a picture, a line break - and the new words take what the button says
+of assistive technology meeting them.
+
 Assistive technology meets an element only through its automation peer, and
 WinUI gives a shape and a canvas none. A shape stands in a figure of the
 relay's, and a canvas is a panel of the relay's;

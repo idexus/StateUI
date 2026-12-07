@@ -111,6 +111,10 @@ namespace stateui {
     /// What assistive technology meets of an element: a label's words, a picture's image or icon, or the element itself.
     xaml::UIElement metOf(IInspectable const &element);
 
+    /// Keeps on `ring` what its element says of assistive technology meeting it: WinUI's ring writes its own as it
+    /// turns, stops or is loaded, and the element's is written after it.
+    void holdPresence(controls::ProgressRing const &ring);
+
     /// The first of the files `names` - UTF-8, each ended by a line feed - that the application's pictures hold;
     /// empty for none.
     std::wstring pictureFile(char const *names);

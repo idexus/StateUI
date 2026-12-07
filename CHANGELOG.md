@@ -929,6 +929,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not
   presented, as it is made, and a picture is met as an image. A presence said once the element is shown leaves it
   as it stood, as whether it is a heading does.
+- **On Windows, a spinner and a button are met as they say.** WinUI's progress ring writes whether Narrator meets
+  it each time it turns, stops or enters the window - met turning, skipped still - over what the element said: a
+  turning spinner left out was met, one said to be met was skipped while still, and one saying nothing was met
+  still once anything about it was written again. What the element says now stands after the ring's own. A button
+  left out with its words met them again once its picture or its line break changed; its new words are left out
+  with it.
 - **In a browser, an element left out alone says nothing.** A picture given words, a heading or words with a hint,
   left out of what a screen reader meets, was still met by its words; such an element now carries none of its own.
   A control - a button, a field, a toggle, a slider, a progress bar - or a spinner left out was met all the same,

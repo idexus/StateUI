@@ -137,6 +137,8 @@ final class WinUIButtonView: WinUIView {
         stateui_winui_button_set_content(
             handle, inSight, WinUIStrings.lines(next.icon), next.side.rawValue, next.spacing ?? -1,
             next.aspect.rawValue, next.size ?? -1, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
+        // The words shown anew are WinUI's anew: they take what the button says of assistive technology meeting them.
+        if let accessibility { setAccessibility(accessibility) }
         if breaksAnew { measureAgain() }
     }
 
