@@ -266,7 +266,8 @@ extension WebDriver {
             })(\(target(part)))
             """
         var missed = try WebBrowser.evaluate(aim, on: e) ?? ""
-        for _ in 0..<30 where !missed.isEmpty {
+        for _ in 0..<30 {
+            guard !missed.isEmpty else { break }
             WebBrowser.pause()
             box = try self.box(of: e, part: part)
             missed = try WebBrowser.evaluate(aim, on: e) ?? ""

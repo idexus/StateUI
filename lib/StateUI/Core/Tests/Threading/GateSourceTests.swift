@@ -27,15 +27,22 @@ final class GateSourceTests: XCTestCase {
         let after = "func a() {\n    onChanged(x, policy: .runConcurrently) { try handler() }\n}\n"
         let awaiting = "func a() {\n    onTapped(policy: .runConcurrently) {\n        try await save()\n    }\n}\n"
         let made = "let uploads = Gate(.runConcurrently)\nfunc a() { try handler() }\n"
+        let named = "func a() {\n    Button(\"Go\", policy: .runConcurrently, action: go)\n    Button(\"Back\") {}\n}\n"
+            + "private func go() async throws {\n    try await save()\n}\n"
+        let namedStep = "func a() {\n    Button(\"Go\", policy: .runConcurrently, action: go)\n    Task { await later() }\n}\n"
+            + "private func go() throws {\n    try save()\n}\n"
 
         XCTAssertEqual(Self.gatesWithNoAwait(in: forwarded), [2])
         XCTAssertEqual(Self.gatesWithNoAwait(in: after), [2])
         XCTAssertEqual(Self.gatesWithNoAwait(in: awaiting), [])
         XCTAssertEqual(Self.gatesWithNoAwait(in: made), [])
+        XCTAssertEqual(Self.gatesWithNoAwait(in: named), [], "a function of its own that awaits")
+        XCTAssertEqual(Self.gatesWithNoAwait(in: namedStep), [2], "a function of its own that awaits nothing")
     }
 
     /// The lines of `text` whose policy `.runConcurrently` - `policy: .runConcurrently` - stands before a body with no
-    /// `await`: the body from the first brace after it to the brace that closes it.
+    /// `await`: the body from the first brace after it to the brace that closes it, or the function handed as
+    /// `action:`, declared with no `async`.
     static func gatesWithNoAwait(in text: String) -> [Int] {
         let bytes = Array(text.utf8)
         let labeled = Array("policy: .runConcurrently".utf8)
@@ -48,7 +55,12 @@ final class GateSourceTests: XCTestCase {
 
             let length = bytes[index...].starts(with: labeled) ? labeled.count : 0
             if length > 0 {
-                if let body = body(after: index + length, in: bytes),
+                // A function handed as `action:` is read where it is declared: an `async` one awaits.
+                let rest = String(decoding: bytes[(index + length)...].prefix(80), as: UTF8.self)
+                if let named = rest.firstMatch(of: /^\s*,\s*action:\s*(\w+)\s*\)/)?.1 {
+                    let signature = text.firstMatch(of: try! Regex("func " + named + #"\([^{]*\{"#))
+                    if !(signature.map { String(text[$0.range]).contains("async") } ?? false) { lines.append(line) }
+                } else if let body = body(after: index + length, in: bytes),
                    !String(decoding: body, as: UTF8.self).contains("await") {
                     lines.append(line)
                 }
