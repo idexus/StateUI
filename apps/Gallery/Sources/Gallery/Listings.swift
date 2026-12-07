@@ -7592,9 +7592,10 @@ enum Listings {
                     .isEnabled(enabled)
                     .onClicked { opened += 1 }
 
-                // The address is carried from the state: choosing another page
-                // changes where the link leads, with no render of this view.
-                Link("The page chosen below", address: $page)
+                // Its words and its address are carried from the state: choosing
+                // another page changes what the link says and where it leads,
+                // with no render of this view.
+                Link($page, address: $page)
                     .isEnabled(enabled)
                     .onClicked { opened += 1 }
 

@@ -748,7 +748,7 @@ application the system gives it, as `application.launch` does:
 VStack {
     Link("Terms of use", address: "https://www.swift.org/legal")
     Link("Write to us", address: "mailto:hello@example.com")
-    Link("Help", address: $help)
+    Link($help, address: $help)
         .onClicked { print("Help opened") }
 }
 ```
@@ -759,8 +759,8 @@ another, named to a screen reader by its words, and called a link where the
 platform's accessibility has the role - Android's has none. StateUI
 opens the address as the user chooses the link, before its `onClicked`
 handlers run, so a handler only does what else the click means; an address
-the platform will not open opens nothing. Given a binding, the link takes the
-address from the state as it changes, with no render. A link stands at its
+the platform will not open opens nothing. Given a binding, the link takes its
+words, its address, or both from their states as they change, with no render. A link stands at its
 words' size at the start of its slot - read and clicked on its words, as
 every platform's own link is - where another view fills it; it fills or
 centers as any view does when told, `.horizontalAlignment(.center)`.

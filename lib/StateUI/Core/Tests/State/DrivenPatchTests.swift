@@ -237,11 +237,18 @@ final class DrivenPatchTests: XCTestCase {
     func testDrivenTextRegistersTheTextChannel() throws {
         let caption = State(wrappedValue: "60%")
 
-        let page = try page(VStack { Text(caption.projectedValue); Button(caption.projectedValue) }.node)
+        let page = try page(VStack {
+            Text(caption.projectedValue)
+            Button(caption.projectedValue)
+            Link(caption.projectedValue, address: "https://www.swift.org")
+        }.node)
 
-        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
+        for view in [ElementID.numbered(4), .numbered(5), .numbered(6)] {
+            XCTAssertEqual(ties(page, .numbered(3), view), tied(["text"], to: 1, .out, .text, nil))
+        }
         XCTAssertNil(page.at(.numbered(3), .numbered(4))?.properties["text"], "and no value beside it")
+        XCTAssertEqual(page.at(.numbered(3), .numbered(6))?.properties["address"], .string("https://www.swift.org"),
+                       "a link's address written beside its words' state")
     }
 
     /// A field the user types into: the same text door, both ways.

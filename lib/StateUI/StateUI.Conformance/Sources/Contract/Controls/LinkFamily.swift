@@ -62,6 +62,38 @@
                 try s.settle { try s.launched() == ["https://www.swift.org/blog"] }
                 s.expect(try s.launched(), ["https://www.swift.org/blog"], "the address the state holds now")
             },
+            ConformanceCase("aLinksWordsAndAddressEachFollowTheirState", proves: [
+                VerdictSubject(TextElementContract.text, on: LinkContract.self), VerdictSubject(LinkContract.address),
+            ], needs: [
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+                VerdictSubject(ClickElementContract.clicked, on: LinkContract.self),
+            ]) { s in
+                let words = State(wrappedValue: "Swift")
+                let address = State(wrappedValue: "https://www.swift.org")
+                s.start {
+                    VStack {
+                        Link(words.projectedValue, address: address.projectedValue).id("link")
+                        Button("Words") { words.wrappedValue = "Swift's blog" }.id("words")
+                        Button("Address") { address.wrappedValue = "https://www.swift.org/blog" }.id("address")
+                    }
+                }
+                let link = try s.element("link")
+                s.expect(try s.held(TextElementContract.text, on: link), "Swift")
+
+                try s.perform(.activate, on: s.element("words"))
+                try s.settle { try s.held(TextElementContract.text, on: link) == "Swift's blog" }
+                s.expect(try s.held(TextElementContract.text, on: link), "Swift's blog", "the words the state holds now")
+                try s.perform(.activate, on: link)
+                try s.settle { try s.launched() == ["https://www.swift.org"] }
+                s.expect(try s.launched(), ["https://www.swift.org"], "the address kept as the words changed")
+
+                try s.perform(.activate, on: s.element("address"))
+                s.turn()
+                s.expect(try s.held(TextElementContract.text, on: link), "Swift's blog", "the words kept as the address changed")
+                try s.perform(.activate, on: link)
+                try s.settle { try s.launched() == ["https://www.swift.org", "https://www.swift.org/blog"] }
+                s.expect(try s.launched(), ["https://www.swift.org", "https://www.swift.org/blog"], "the address the state holds now")
+            },
         ]
     }
 }

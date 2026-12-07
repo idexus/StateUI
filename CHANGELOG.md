@@ -654,6 +654,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A link's words may be a state's.** `Link($caption, address: "https://…")` and `Link($caption, address: $page)` show
+  the words a state holds, written by the host as they change, with no render - as `Button($title)` does; each of
+  the words and the address follows its own state. [Links](docs/interface/controls-and-input.md#links)
 - **`stateui` builds side by side.** Two builds run at once where each writes a folder of its own - an application
   for two hosts, two hosts' suites, a suite beside an application - where one build held the machine before. A build
   holds its SwiftPM scratch folder, a suite and an application's launch the device they work on, and a build waiting

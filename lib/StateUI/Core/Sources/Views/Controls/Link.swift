@@ -35,4 +35,22 @@ public struct Link: ElementView, TextualElement, FocusElement, ClickElement {
         self = words(LinkContract.address, by: address)
     }
 
+    /// A link saying what a state holds, `$x`, and opening `address`: the host writes each new text, and no view is
+    /// built again.
+    public init(_ state: Binding<String>, address: String) {
+        node = Node(contract: LinkContract.self)
+        node.write(LinkContract.address, address)
+        self = setValue(TextElementContract.text, on: state, as: .oneWay)
+    }
+
+    /// A link saying what one state holds and opening the address another holds, each written by the host as it
+    /// changes, at no render.
+    ///
+    /// - Parameters:
+    ///   - state: the state its words are read from.
+    ///   - address: the state the address is read from.
+    public init(_ state: Binding<String>, address: Binding<String>) {
+        node = Node(contract: LinkContract.self)
+        self = words(LinkContract.address, by: address).setValue(TextElementContract.text, on: state, as: .oneWay)
+    }
 }
