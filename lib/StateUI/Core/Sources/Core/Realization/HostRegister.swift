@@ -40,7 +40,11 @@
         self.unrealized = unrealized
         self.notPlanned = notPlanned
         self.byApplication = byApplication
+        recordsOf = Dictionary(grouping: records) { Pair(owner: $0.owner, member: $0.member) }
     }
+
+    /// The records of each owner's member, in their order: what a question about a member reads.
+    private let recordsOf: [Pair: [HostRecord]]
 
     /// This register with what the host's runtime realizes behind it. What is written comes first: a runtime says
     /// presence alone, where a written record may say what is missing, so a member the written half speaks for -
@@ -70,10 +74,11 @@
     public func judgment(
         of member: String, on element: String, from tier: String?, form: String? = nil
     ) -> HostRecord.Judgment? {
-        if let form, let own = records.first(where: { $0.owner == element && $0.member == member && $0.form == form }) {
-            return own.judgment
+        let own = recordsOf[Pair(owner: element, member: member)] ?? []
+        if let form, let formed = own.first(where: { $0.form == form }) {
+            return formed.judgment
         }
-        let lacking = records.filter { $0.owner == element && $0.member == member && $0.form != nil }
+        let lacking = own.filter { $0.form != nil }
         let whole = recorded(member, on: element, from: tier)
         guard case let reasons = lacking.compactMap(\.reason), !reasons.isEmpty else { return whole }
         switch whole {
@@ -97,7 +102,7 @@
         let worn = (Self.wornBy[element] ?? []).map { $0.name }
         let owners = [element] + (Self.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
         for owner in owners {
-            if let record = records.first(where: { $0.owner == owner && $0.member == member && $0.form == nil }) {
+            if let record = recordsOf[Pair(owner: owner, member: member)]?.first(where: { $0.form == nil }) {
                 return record.judgment
             }
         }

@@ -240,6 +240,104 @@ final class HostRegisterTests: XCTestCase {
         XCTAssertLessThan(built, .milliseconds(100), "built in \(built)")
     }
 
+    /// The same register answers every member of every element in little time: a host's suite asks it of each case
+    /// it runs, and a walk of every closed vocabulary of each case's member.
+    func testARegisterOfTheWholeLibraryAnswersEveryMemberInLittleTime() throws {
+        try XCTSkipIf(Self.underThreadSanitizer, "the thread sanitizer pays for every access to memory")
+        let register = Self.wholeLibrary()
+        let asked = Self.everyMember
+
+        let started = ContinuousClock.now
+        let realized = asked.filter { register.realizes($0.member, on: $0.element, from: $0.owner) }.count
+        let answered = ContinuousClock.now - started
+
+        XCTAssertGreaterThan(realized, 0)
+        XCTAssertLessThan(answered, .milliseconds(100), "\(asked.count) answered in \(answered)")
+    }
+
+    /// The register answers as a walk of its records, in their order, answers: the first record of a member wins,
+    /// a form's own record before the element's, the element's before a tier's, a viewless element takes no tier's,
+    /// and an element never had, unrealized or the application's judges each of its members so.
+    func testEveryAnswerIsTheWalkOfTheRecordsInTheirOrder() {
+        let register = HostRegister(
+            records: [
+                .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+                .partial(BackgroundElementContract.background, missing: "A color alone."),
+                .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch, reason: "Track."),
+                .partial(TextElementContract.text, on: ButtonContract.self, missing: "Its own."),
+                .complete(TextElementContract.text),
+                .partial(VisualElementContract.opacity, on: ButtonContract.self, missing: "First."),
+                .complete(VisualElementContract.opacity, on: ButtonContract.self),
+                .complete(VisualElementContract.opacity),
+                .unrealized(AutomationElementContract.accessibilityIdentifier, on: ToolbarButtonContract.self,
+                    why: "None held."),
+            ],
+            unrealized: [SliderContract.self], notPlanned: [(MenuBarContract.self, "No bar.")],
+            byApplication: [MapContract.self]
+        ).and([.complete(TintElementContract.tint, on: ToggleContract.self),
+               .complete(TextElementContract.text, on: TextContract.self)])
+
+        for asked in Self.everyMember {
+            for form in [nil, "switch", "checkbox"] {
+                XCTAssertEqual(
+                    register.judgment(of: asked.member, on: asked.element, from: asked.owner, form: form),
+                    Self.walked(register, asked.member, on: asked.element, from: asked.owner, form: form),
+                    "\(asked.element).\(asked.member) \(form ?? "")")
+            }
+        }
+    }
+
+    /// Every member every element of the library wears, with the contract declaring it.
+    private static var everyMember: [(element: String, owner: String, member: String)] {
+        LibraryContracts.elements.flatMap { element in
+            element.worn.flatMap { contract in
+                contract.members.map { (element.nodeType.name, contract.name, $0.name) }
+            }
+        }
+    }
+
+    /// A register of what a runtime realizes of every member of every element of the library, after a note on 300.
+    private static func wholeLibrary() -> HostRegister {
+        let members = Set(everyMember.map {
+            HostRealizedMember(element: $0.element, owner: $0.owner, member: $0.member)
+        })
+        let realization = HostRealization(elements: Set(LibraryContracts.elements.map { $0.nodeType }), members: members)
+        let notes = members.sorted { "\($0.element.name).\($0.member.name)" < "\($1.element.name).\($1.member.name)" }
+            .prefix(300).map {
+                HostRecord(owner: $0.element.name, member: $0.member.name, judgment: .partial(missing: "a note"))
+            }
+        return HostRegister(records: Array(notes)).and(HostDeclaration(realization: realization, shared: [], acts: []))
+    }
+
+    /// What the records say of `member` on `element`, walked one after another in their order.
+    private static func walked(
+        _ register: HostRegister, _ member: String, on element: String, from tier: String?, form: String?
+    ) -> HostRecord.Judgment? {
+        let records = register.records
+        if let form, let own = records.first(where: { $0.owner == element && $0.member == member && $0.form == form }) {
+            return own.judgment
+        }
+        let lacking = records.filter { $0.owner == element && $0.member == member && $0.form != nil }
+        var whole: HostRecord.Judgment?
+        switch register.judgment(ofElement: element) {
+        case nil: whole = nil
+        case .notPlanned(let reason)?: whole = .notPlanned(reason: reason)
+        case .byApplication?: whole = .byApplication
+        default:
+            let worn = LibraryContracts.elements.first { $0.nodeType.name == element }?.worn.map { $0.name } ?? []
+            let owners = [element] + (HostRegister.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
+            whole = owners.lazy.compactMap { owner in
+                records.first { $0.owner == owner && $0.member == member && $0.form == nil }?.judgment
+            }.first
+        }
+        guard case let reasons = lacking.compactMap(\.reason), !reasons.isEmpty else { return whole }
+        switch whole {
+        case .complete?: return .partial(missing: reasons.joined(separator: " "))
+        case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))
+        default: return whole
+        }
+    }
+
     /// Whether the process runs under the thread sanitizer, whose runtime is linked into it.
     private static var underThreadSanitizer: Bool {
         #if canImport(Darwin)
