@@ -82,7 +82,7 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the porta
 
 | | |
 | --- | --- |
-| Machine | a Parallels virtual machine on Apple silicon: ARM64, 4 cores, 16 GB |
+| Machine | a Parallels virtual machine on Apple silicon: ARM64, 6 cores, 16 GB (4 cores until 2026-12-07) |
 | System | Windows 11 Pro 25H2 (build 26200.9457) |
 | Display scale | 200% (`AppliedDPI` 192), where the whole conformance suite and the host's own suite passed on 2026-11-12; at 125% (`AppliedDPI` 120) the whole conformance suite passed on 2026-11-11 |
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` (Asserts), ARM64, with its Embedded Python 3.10.1 for LLDB |
@@ -115,7 +115,7 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the porta
 
 | | |
 | --- | --- |
-| Machine | a Parallels virtual machine on Apple silicon: aarch64, 2 cores, 16 GB |
+| Machine | a Parallels virtual machine on Apple silicon: aarch64, 6 cores, 8 GB (2 cores, 4 GB until 2026-12-07) |
 | System | Ubuntu 26.04.1 LTS, Linux 7.0.0; GNOME Shell 50.1 on Wayland |
 | Display scale | 200% at Parallels' Retina resolution (3792x2288, GTK's scale factor 2) since 2026-12-03, where the GTK host's text, workspace and SplitWorkspace classes passed; the whole suite before ran at 100% |
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` for Ubuntu 26.04, installed by swiftly |
