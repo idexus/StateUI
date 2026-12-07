@@ -267,7 +267,18 @@ final class ActForTheViewSeenTests: XCTestCase {
         await frame(16)
         await frame(116)
         page.ask()
-        for time in [117.0, 118, 119] { await frame(time) }
+        // Frames go on, mid-movement, until the act is answered - never a count of them, which a loaded machine
+        // outruns.
+        var time = 117.0
+        for _ in 0..<20_000 {
+            guard page.samples.isEmpty, page.failures.isEmpty else { break }
+            if time < 200 {
+                await frame(time)
+                time += 1
+            } else {
+                try? await Task.sleep(nanoseconds: 200_000)
+            }
+        }
 
         let sample = try XCTUnwrap(page.samples.first, "\(page.failures)")
         XCTAssertGreaterThan(sample.translation.x, 0, "the movement is under way")
