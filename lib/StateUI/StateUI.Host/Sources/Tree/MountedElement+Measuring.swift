@@ -12,6 +12,7 @@ extension MountedElement {
         VisualElementContract.width.token, VisualElementContract.height.token,
         VisualElementContract.minimumWidth.token, VisualElementContract.minimumHeight.token,
         VisualElementContract.maximumWidth.token, VisualElementContract.maximumHeight.token,
+        SpacerContract.preferredWidth.token, SpacerContract.preferredHeight.token,
         .isVisible,
         .gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan,
         .area, ViewContract.splitLength.token,

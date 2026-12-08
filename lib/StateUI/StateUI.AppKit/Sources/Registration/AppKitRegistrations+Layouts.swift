@@ -54,7 +54,9 @@ extension AppKitRegistrations {
         // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // the toolkit's line.
         // Design: docs/design/host/layout.md#a-spacer
-        registry.add(SpacerContract.self, create: { _ in AppKitZStackView() })
+        registry.add(SpacerContract.self, create: { _ in AppKitZStackView() }) { space in
+            space.realizesPreferredLengthsThroughItsStack()
+        }
         registry.add(SeparatorContract.self, create: { _ in AppKitSeparatorView() })
 
         // The host makes the scroll view; its registration takes the members alone.

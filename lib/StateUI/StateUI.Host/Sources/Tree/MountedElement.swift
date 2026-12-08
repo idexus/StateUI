@@ -1206,6 +1206,8 @@
         values.minimumHeight = stated(VisualElementContract.minimumHeight.token)
         values.maximumWidth = stated(VisualElementContract.maximumWidth.token)
         values.maximumHeight = stated(VisualElementContract.maximumHeight.token)
+        values.preferredWidth = stated(SpacerContract.preferredWidth.token)
+        values.preferredHeight = stated(SpacerContract.preferredHeight.token)
         values.row = whole(.gridRow) ?? 0
         values.column = whole(.gridColumn) ?? 0
         values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)

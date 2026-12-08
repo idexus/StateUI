@@ -225,6 +225,8 @@ Slider
   valueChanged()
 Spacer
   lineWidth
+  preferredHeight
+  preferredWidth
   shape
   stroke
 Spinner

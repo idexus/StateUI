@@ -243,6 +243,8 @@ Slider
 Spacer
   background
   lineWidth
+  preferredHeight
+  preferredWidth
   shape
   stroke
 Spinner

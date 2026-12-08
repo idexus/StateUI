@@ -293,8 +293,11 @@ class WebLayoutView: WebDOMView {
             ? slot(boundAcross, values.margin.start + values.margin.end, area?.width) : nil
         let slotDown = values.vertical == 3 && values.height == nil && (area != nil || values.maximumHeight != nil)
             ? slot(boundDown, values.margin.top + values.margin.bottom, area?.height) : nil
-        view.style("width", WebCSS.pixels(values.width) ?? slotAcross)
-        view.style("height", WebCSS.pixels(values.height) ?? slotDown)
+        // A spacer's preferred length is what the browser measures its stack by and grows it from.
+        // Design: docs/design/platforms/web/layout.md#a-spacers-preferred-length
+        let asked = Self.askedLengths(values, in: arrangement)
+        view.style("width", WebCSS.pixels(values.width ?? asked.width) ?? slotAcross)
+        view.style("height", WebCSS.pixels(values.height ?? asked.height) ?? slotDown)
         let stopsAcross = values.width != nil || values.maximumWidth != nil
         let stopsDown = values.height != nil || values.maximumHeight != nil
         let across = WebCSS.alignment(values.horizontal, stops: stopsAcross)
@@ -306,8 +309,8 @@ class WebLayoutView: WebDOMView {
         let fillsDown = down == "stretch" && arrangement != .stack(.vertical)
         // A row short of room takes it from its words: the browser shrinks them alike, by their natural widths.
         let wordsInARow = arrangement == .stack(.horizontal) && values.yieldsInARow
-        let yieldsAcross = stopsAcross || fillsAcross || sized || wordsInARow
-        let yieldsDown = stopsDown || fillsDown || sized
+        let yieldsAcross = stopsAcross || fillsAcross || sized || wordsInARow || asked.width != nil
+        let yieldsDown = stopsDown || fillsDown || sized || asked.height != nil
         // In an area its least gives way to the area's length, as the host layer bounds it by the room it has.
         let least = { (least: Double?, yields: Bool, bound: String?) -> String? in
             guard let stated = WebCSS.pixels(least) else { return yields ? "0" : nil }
@@ -317,8 +320,9 @@ class WebLayoutView: WebDOMView {
         view.style("min-height", least(values.minimumHeight, yieldsDown, area?.height))
         switch arrangement {
         case .stack(let orientation):
-            // A spacer takes an equal share of the room its siblings leave.
-            view.style("flex", values.grows(along: orientation) ? "1 1 0" : wordsInARow ? "0 1 auto" : "none")
+            // A spacer takes an equal share of the room its siblings leave; one asking a length gives it back first.
+            let grows = (asked.width ?? asked.height) != nil ? "1 \(Self.givesWayFirst) auto" : "1 1 0"
+            view.style("flex", values.grows(along: orientation) ? grows : wordsInARow ? "0 1 auto" : "none")
             view.style("justify-self", nil)
             view.style("align-self", orientation == .vertical ? across : down)
         case .single, .grid, .layers:
@@ -338,6 +342,16 @@ class WebLayoutView: WebDOMView {
         default:
             break
         }
+    }
+
+    /// How far a spacer asking a length gives way ahead of its row's words: its shrink weighs this many times its
+    /// preferred length against their widths, so they keep theirs until it stands at its least.
+    static let givesWayFirst = 1_000_000_000
+
+    /// The length a growing child asks along the stack it stands in, on that axis alone; nothing anywhere else.
+    static func askedLengths(_ values: LayoutValues, in arrangement: Arrangement) -> (width: Double?, height: Double?) {
+        guard case .stack(let orientation) = arrangement, values.grows(along: orientation) else { return (nil, nil) }
+        return orientation == .horizontal ? (values.preferredWidth, nil) : (nil, values.preferredHeight)
     }
 
     /// The box a ZStack's child stands in: its area's edges as CSS insets from the room's - its start one from the

@@ -12795,6 +12795,7 @@ enum Listings {
         "StackLayoutSample": #"""
         // Sources/Samples/Layout/StackLayoutSample.swift
         @State private var spaced = true
+        @State private var asksAGap = true
         @State private var onBaseline = true
         @State private var wraps = true
         @State private var vertical = false
@@ -12868,6 +12869,17 @@ enum Listings {
                 }
 
                 Toggle("Spacer", isOn: $spaced).kind(.switch)
+
+                // A row only as long as its children: a spacer asking a width
+                // keeps that gap, and gives it back first where room runs short.
+                HStack {
+                    StackCell(text: "Draft")
+                    Spacer().preferredWidth(asksAGap ? 48 : 0)
+                    StackCell(text: "Send")
+                }
+                .horizontalAlignment(.start)
+
+                Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
 
                 SectionTitle("Short of room")
 

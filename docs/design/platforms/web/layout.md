@@ -77,6 +77,23 @@ length there, takes an equal share of the room its siblings leave
 is `hidden`, which takes it out of the layout: it takes no room and no
 spacing.
 
+## A spacer's preferred length
+
+A spacer asking a preferred length along its stack states it as its width in
+a row, its height in a column: an intrinsic size - a row measured by its
+children, `fit-content` or `inline-flex` - reads a stated size, never a flex
+basis. Its flex basis is that size (`flex: 1 … auto`), so in room it grows
+from it by the same increment as every other spacer, which the browser adds
+alike to every basis, and its least is written, `0` where it states none.
+Short of room the browser takes room from each child in proportion to its
+shrink factor times its basis: a spacer's factor is a billion
+(`WebLayoutView.givesWayFirst`), so spacers give their preferred lengths back
+in proportion to them, down to their least, while the row's words lose less
+than a millionth of a point - none the browser draws - and only then the
+words shrink. A row that wraps breaks its lines at the spacer's preferred
+length. WebKit and Chrome give the host layer's numbers to 1/64 of a point
+([a spacer](../../host/layout.md#a-spacer)).
+
 ## A child's area
 
 A ZStack is one cell its children share; a child naming an area stands out

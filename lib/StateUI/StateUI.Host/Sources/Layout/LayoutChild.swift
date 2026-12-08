@@ -44,6 +44,12 @@
     /// The most height the child takes.
     public var maximumHeight: Double?
 
+    /// The width a growing child asks along a row and keeps while there is room (`SpacerContract.preferredWidth`).
+    public var preferredWidth: Double?
+
+    /// The height a growing child asks along a column and keeps while there is room.
+    public var preferredHeight: Double?
+
     /// The grid row the child starts in.
     public var row = 0
 

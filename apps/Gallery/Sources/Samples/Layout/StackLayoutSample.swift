@@ -4,6 +4,7 @@ import StateUI
 struct StackLayoutSample: SampleContent, ExampleContent {
     // listing: StackLayoutSample
     @State private var spaced = true
+    @State private var asksAGap = true
     @State private var onBaseline = true
     @State private var wraps = true
     @State private var vertical = false
@@ -93,6 +94,19 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             Toggle("Spacer", isOn: $spaced).kind(.switch)
                 .accessibilityIdentifier("stackLayout.spaced")
 
+            // A row only as long as its children: a spacer asking a width
+            // keeps that gap, and gives it back first where room runs short.
+            HStack {
+                StackCell(text: "Draft")
+                Spacer().preferredWidth(asksAGap ? 48 : 0)
+                StackCell(text: "Send")
+            }
+            .spacing(8)
+            .horizontalAlignment(.start)
+
+            Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
+                .accessibilityIdentifier("stackLayout.asksAGap")
+
             SectionTitle("Short of room")
 
             // A row short of room takes it from its words: the button stays
@@ -180,8 +194,8 @@ struct StackLayoutSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("`.horizontalAlignment` places a child across the room its stack gives it; `.firstBaseline` rests "
-            + "words of other sizes on one line. A `Spacer` takes the room its siblings leave; a row short of room "
-            + "takes it from its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
+            + "words of other sizes on one line. A `Spacer` takes the room its siblings leave and keeps the length it "
+            + "asks while there is room; a row short of room takes it from its spacers, then its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
             + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack, "
             + "between Inbox and Archive, which both open.")
             .fontSize(12)

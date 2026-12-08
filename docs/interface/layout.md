@@ -232,9 +232,25 @@ VStack {
 ```
 
 A spacer asks for no room of its own, so a stack only as long as its children
-leaves it none; a spacer given a length along the axis - `.width(12)` in an
-`HStack` - is a gap of exactly that length, and `.minimumWidth` or
-`.maximumWidth` bound one that grows. Among a menu's entries a `Separator` is
+leaves it none. One that asks a length along the axis - `.preferredWidth` in
+an `HStack`, `.preferredHeight` in a `VStack` - is a gap of that length in a
+stack only as long as its children, and keeps it while there is room:
+
+```swift
+HStack {
+    Text("Draft")
+    Spacer().preferredWidth(24)
+    Button("Send") {}
+}
+.horizontalAlignment(.start)
+```
+
+In more room every spacer grows from the length it asks by the same amount;
+in less the spacers give it back in proportion to it, each down to its
+`.minimumWidth`, before the row's words yield any of theirs. A row that wraps
+breaks its lines at the length a spacer asks. A spacer given a length along
+the axis - `.width(12)` in an `HStack` - is a gap of exactly that length, and
+`.minimumWidth` or `.maximumWidth` bound one that grows. Among a menu's entries a `Separator` is
 the menu's own line
 ([menus](navigation-and-presentation.md#menu-bars-and-context-menus)).
 

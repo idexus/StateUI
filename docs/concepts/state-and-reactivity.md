@@ -802,7 +802,7 @@ offers after `\.` exactly what the view can be read by:
 | a `MotionLayout` | `\.parameters`, in the layout's own parameters type |
 | a shape | `\.stroke`, `\.lineWidth`; filled, `\.fill`; a `Rectangle`, `\.cornerRadius` |
 | text | `\.fontSize`, `\.lineHeight`, `\.letterSpacing`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
-| a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing` and `\.lineSpacing`; a grid, `\.rowSpacing` and `\.columnSpacing` |
+| a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing` and `\.lineSpacing`; a grid, `\.rowSpacing` and `\.columnSpacing`; a `Spacer`, `\.preferredWidth` and `\.preferredHeight` |
 
 A stack's `\.lineSpacing` reads its current `spacing` while the stack
 inherits that gap. An explicit line spacing supplies its own reading,

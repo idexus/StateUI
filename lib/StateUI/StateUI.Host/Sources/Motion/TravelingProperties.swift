@@ -35,7 +35,10 @@
         case .zStack:
             return property == .padding || layoutBoxProperties.contains(property)
 
-        case .motionLayout, .surface, .spacer:
+        case .spacer:
+            return spacerProperties.contains(property) || layoutBoxProperties.contains(property)
+
+        case .motionLayout, .surface:
             return layoutBoxProperties.contains(property)
 
         case .scrollView:
@@ -115,6 +118,11 @@
 
     private static let stackProperties: Set<PropertyKey> = [
         .padding, StackElementContract.spacing.token, StackElementContract.lineSpacing.token,
+    ]
+
+    /// The lengths a spacer asks along its stack.
+    private static let spacerProperties: Set<PropertyKey> = [
+        SpacerContract.preferredWidth.token, SpacerContract.preferredHeight.token,
     ]
 
     /// What a layout, a spacer or a surface draws of its own box.

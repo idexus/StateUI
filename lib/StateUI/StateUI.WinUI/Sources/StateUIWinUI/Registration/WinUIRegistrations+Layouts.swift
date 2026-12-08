@@ -49,6 +49,7 @@ extension WinUIRegistrations {
         // Design: docs/design/host/layout.md#a-spacer
         registry.add(SpacerContract.self, create: { _ in WinUIZStackView() }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
+            space.realizesPreferredLengthsThroughItsStack()
         }
         registry.add(SeparatorContract.self, create: { _ in WinUISeparatorView.separator() })
 

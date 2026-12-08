@@ -41,6 +41,16 @@ final class TravelingPropertiesTests: XCTestCase {
         }
     }
 
+    /// A spacer's preferred lengths travel, and a change to one stands its stack's children again; no other element
+    /// has them to move.
+    func testASpacersPreferredLengthsTravelAndArrangeItsStack() {
+        for property in [SpacerContract.preferredWidth.token, SpacerContract.preferredHeight.token] {
+            XCTAssertTrue(TravelingProperties.presents(property, on: .spacer), property.name)
+            XCTAssertFalse(TravelingProperties.presents(property, on: .surface), property.name)
+            XCTAssertTrue(MountedElement.arrangedProperties.contains(property), property.name)
+        }
+    }
+
     /// Every turn, scale and shift of a view's drawing travels - a tip about a flat view's axis as a turn in its
     /// plane does - and where it turns about arrives at once.
     func testEveryTurnScaleAndShiftOfADrawingTravels() {

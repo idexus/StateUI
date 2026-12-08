@@ -30,15 +30,15 @@ struct WrappedColumns {
             let values = item.values
             let margin = values.margin
             let size = item.size(offered: width.map { max(0, $0 - margin.start - margin.end) })
-            let grows = values.grows(along: .vertical)
-            let needed = margin.top + (grows ? values.boundedHeight(0) : size.height) + margin.bottom
+            let asked = values.askedLength(along: .vertical)
+            let needed = margin.top + (asked ?? size.height) + margin.bottom
             if !column.cells.isEmpty, column.height + spacing + needed > height {
                 columns.append(column)
                 column = Column()
             }
             column.height += (column.cells.isEmpty ? 0 : spacing) + needed
             column.width = max(column.width, margin.start + size.width + margin.end)
-            if grows { column.growth.add(minimum: values.minimumHeight, maximum: values.maximumHeight) }
+            if asked != nil { column.growth.add(values, along: .vertical) }
             column.cells.append(Cell(index: index, values: values, natural: size))
         }
         if !column.cells.isEmpty { columns.append(column) }
@@ -53,7 +53,7 @@ struct WrappedColumns {
         var places = [Rect?](repeating: nil, count: count)
         var x = room.x
         for column in columns {
-            let share = column.growth.share(in: room.height - column.height + column.growth.minimum)
+            var grown = column.growth.lengths(in: room.height - column.height + column.growth.asked).makeIterator()
             var y = room.y
             for cell in column.cells {
                 let values = cell.values
@@ -64,7 +64,7 @@ struct WrappedColumns {
                     minimum: values.minimumWidth, maximum: values.maximumWidth)
                 let start = ExtentArithmetic.start(
                     option: values.horizontal, extent: width, start: x + margin.start, available: available)
-                let height = values.grows(along: .vertical) ? values.boundedHeight(share) : cell.natural.height
+                let height = (values.grows(along: .vertical) ? grown.next() : nil) ?? cell.natural.height
                 places[cell.index] = Rect(x: start, y: y + margin.top, width: width, height: height)
                 y += margin.top + height + margin.bottom + spacing
             }

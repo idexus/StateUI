@@ -157,8 +157,8 @@ A row with less room than its shown children, their margins and the spacing
 need takes it from its words: a label (`LaidOutWords.bare`) that states no
 width of its own (`LayoutValues.yieldsInARow`) shares what the others leave
 with the other labels, in proportion to their natural widths and within
-their bounds; every other child keeps its natural width, and a spacer has
-none left (`StackArithmetic.rowWidths`). A label narrowed is measured again
+their bounds - once every spacer stands at its least; every other child keeps
+its natural width (`StackArithmetic.rowWidths`). A label narrowed is measured again
 at its width, so its words wrap to it, and a row measured for a width works
 its labels out at the widths it would place them at: it is as tall as they
 stand there, and its natural width is still its words on one line, as a
@@ -174,8 +174,8 @@ A row that `wraps` goes on onto a further line where its room ends
 (`StackArithmetic.Lines.wrapped`). Its shown children are taken in order,
 each line as many as its content's width takes at their natural widths with
 their margins and the spacing between them, and at least one, so a child wider
-than the room stands alone on its line; a growing child counts as none of it
-(`StackArithmetic.broken`). Each line is then one row in a room of its own
+than the room stands alone on its line; a growing child counts the length it
+asks ([a spacer](#a-spacer), `StackArithmetic.broken`). Each line is then one row in a room of its own
 across the content, as tall as its children stand there: everything a row
 does - words giving up width where a lone child is wider than its line, a
 space taking what its line leaves, children resting on a first baseline -
@@ -201,8 +201,8 @@ Each child is measured at its physical width before packing. Its measured
 height, margins and the spacing determine when the next column begins.
 Each column takes the width of its widest child including margins. The
 columns follow reading order, so the second stands to the left in a
-right-to-left interface. A growing child shares the space left in its own
-column. A line's alignment places its children along the vertical axis.
+right-to-left interface. A growing child is packed at the length it asks and
+shares the space left in its own column. A line's alignment places its children along the vertical axis.
 
 The sum of the column widths may exceed the offered width. Dividing that
 width among the columns after packing would change where text wraps and
@@ -230,19 +230,36 @@ row out as the browser's flexbox, `align-self: first baseline`.
 ## A spacer
 
 A child that grows - a `Spacer` - takes the room the stack's shown children
-leave along its axis: the stack's length less their natural lengths, their
-margins and the spacing, shared alike among the spacers, none where nothing is
-left. A spacer asks for its minimum along the stack, zero by default.
-Packing a line reserves that minimum. When sharing the remaining length,
-each spacer receives the same share within its own limits. A spacer at
-its maximum leaves the excess to the others. A spacer that
-states its length along the axis grows no more: it is a child of that length
-like any other (`LayoutValues.grows(along:)`). The arithmetic is the host
-layer's, so the room a spacer takes is the same on every host. The Web hands
-its stacks to the browser, so there the same rule is written as CSS: a spacer
-is a flex item growing from nothing (`flex: 1 1 0`), which the browser shares
-alike. Each host stands a spacer in the view its `ZStack` stands in, so what it
-is made of, its outline and its shape are drawn as a surface's are.
+leave along its axis. It asks its preferred length there
+(`preferredWidth` in a row, `preferredHeight` in a column), held within its
+least and most, none where it states none: a stack measured by its children
+counts it, and a row that wraps breaks its lines at it
+(`LayoutValues.askedLength(along:)`). Within a line the stack's length less
+the other children's natural lengths, their margins and the spacing is the
+spacers' room (`StackGrowth`):
+
+- where it is at least what they ask, every spacer grows from its preferred
+  length by one increment alike, each held within its least and most - a
+  spacer at its most leaves the rest to the others, one below its least waits
+  there until the increment reaches it, so spacers asking nothing share the
+  room alike;
+- where it is less, the spacers give back in proportion to their preferred
+  lengths, each down to its least - before a row's words yield any of theirs
+  ([a row short of room](#a-row-short-of-room)), which then stand the spacers
+  at their least.
+
+A spacer that states its length along the axis grows no more: it is a child of
+that length like any other (`LayoutValues.grows(along:)`), and across its
+stack, or outside any stack, its preferred length means nothing. The
+arithmetic is the host layer's, so the room a spacer takes is the same on
+every host. The Web hands its stacks to the browser, so there the same rule is
+written as CSS: a spacer asking nothing is a flex item growing from nothing
+(`flex: 1 1 0`), which the browser shares alike; one asking a length states it
+as its size and gives way first
+([a spacer's preferred length](../platforms/web/layout.md#a-spacers-preferred-length)),
+the browser's numbers the arithmetic's. Each host stands a spacer in the view
+its `ZStack` stands in, so what it is made of, its outline and its shape are
+drawn as a surface's are.
 
 ## A surface
 

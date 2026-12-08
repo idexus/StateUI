@@ -25,6 +25,15 @@ extension SampleKeys where Target: StackElement {
     public var lineSpacing: SampleKey<Double> { SampleKey(StackElementContract.lineSpacing) }
 }
 
+/// The keys of a spacer.
+extension SampleKeys where Target: SpacerProperties & VisualElement {
+    /// The width it asks along a row.
+    public var preferredWidth: SampleKey<Double> { SampleKey(SpacerContract.preferredWidth) }
+
+    /// The height it asks along a column.
+    public var preferredHeight: SampleKey<Double> { SampleKey(SpacerContract.preferredHeight) }
+}
+
 /// The keys of a grid.
 extension SampleKeys where Target: GridProperties & VisualElement {
     /// The room between its rows.

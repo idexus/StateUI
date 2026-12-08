@@ -957,12 +957,14 @@ swift.conformance Spacer: StateUI.Element
 swift.conformance Spacer: StateUI.ElementView
 swift.conformance Spacer: StateUI.ModifiableElement
 swift.conformance Spacer: StateUI.PropertyContainer
+swift.conformance Spacer: StateUI.SpacerProperties
 swift.conformance Spacer: StateUI.StyleTarget
 swift.conformance Spacer: StateUI.ViewProperties
 swift.conformance Spacer: StateUI.VisualElement
 swift.conformance Spacer: StateUI.VisualElementProperties
 swift.conformance SpacerContract: StateUI.Contract
 swift.conformance SpacerContract: StateUI.ElementContract
+swift.conformance SpacerProperties: StateUI.PropertyContainer
 swift.conformance Spinner: StateUI.AutomationElement
 swift.conformance Spinner: StateUI.Element
 swift.conformance Spinner: StateUI.ElementView
@@ -1135,6 +1137,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == Image
 swift.conformance Styling: StateUI.PropertyContainer where Target == Map
 swift.conformance Styling: StateUI.PropertyContainer where Target == Rectangle
 swift.conformance Styling: StateUI.PropertyContainer where Target == ScrollView
+swift.conformance Styling: StateUI.PropertyContainer where Target == Spacer
 swift.conformance Styling: StateUI.PropertyContainer where Target == Stepper
 swift.conformance Styling: StateUI.PropertyContainer where Target == Text
 swift.conformance Styling: StateUI.PropertyContainer where Target == TextEditor
@@ -1148,6 +1151,7 @@ swift.conformance Styling: StateUI.ScrollViewProperties where Target == ScrollVi
 swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
+swift.conformance Styling: StateUI.SpacerProperties where Target == Spacer
 swift.conformance Styling: StateUI.SplitWorkspaceProperties where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
@@ -2784,6 +2788,7 @@ swift.protocol RefreshElement: @MainActor protocol RefreshElement : View
 swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : PropertyContainer
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
+swift.protocol SpacerProperties: @MainActor protocol SpacerProperties : PropertyContainer
 swift.protocol SplitWorkspaceProperties: @MainActor protocol SplitWorkspaceProperties : PropertyContainer
 swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties

@@ -56,6 +56,7 @@ extension AndroidRegistrations {
         registry.add(SpacerContract.self, create: { _ in AndroidZStackView() }) { space in
             space.applies(outlineMembers) { view, values in applyBox(view, values) }
             space.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
+            space.realizesPreferredLengthsThroughItsStack()
         }
         registry.add(SeparatorContract.self, create: { _ in AndroidSeparatorView() })
 

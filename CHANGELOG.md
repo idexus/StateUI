@@ -671,6 +671,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A spacer asks a length and keeps it while there is room.** `Spacer().preferredWidth(24)` in a row,
+  `.preferredHeight` in a column - or either from a state, `$gap`, which travels: a stack only as long as its
+  children counts the gap, in more room every spacer grows from the length it asks by the same amount, and short of
+  room the spacers give it back in proportion, down to their least, before any words in the row yield. A row that
+  wraps breaks its lines at it. Every platform, the browser's own flexbox on the Web, gives the same numbers.
+  [Spacer, Surface and Separator](docs/interface/layout.md#spacer-surface-and-separator)
 - **Words in a menu head its section.** A `Text` written in a menu - a context menu, a menu bar's, a button's - is
   the heading of the section it starts: a line parts it from the entries before, the entries after it to the next
   line are its own, and a heading over nothing stands as nothing. A Mac shows a section header, an iPhone's and an

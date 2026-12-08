@@ -507,7 +507,7 @@ Every control, and every part an application, its windows and its pages are made
 | [SearchField](controls/SearchField.md) | 114 | 63 ✅ · 5 ☑️ · 37 ✓ · 6 – | 70 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 3 – | 70 ✅ · 7 ☑️ · 28 ✓ · 9 – | 73 ✅ · 5 ☑️ · 28 ✓ · 8 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Separator](controls/Separator.md) | 83 | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 65 ✅ · 5 ☑️ · 10 ✓ · 2 – | 44 ✅ · 3 ☑️ · 29 ✓ · 6 – | 51 ✅ · 3 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Slider](controls/Slider.md) | 95 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 41 ✓ · 5 – | 71 ✅ · 5 ☑️ · 12 ✓ · 6 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 58 ✅ · 3 ☑️ · 25 ✓ · 9 – | 69 ✅ · 1 ☑️ · 21 ✓ · 4 – |
-| [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 55 ✅ · 2 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Spacer](controls/Spacer.md) | 88 | 48 ✅ · 2 ☑️ · 37 ✓ · 1 – | 47 ✅ · 3 ☑️ · 37 ✓ · 1 – | 71 ✅ · 5 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 4 – | 57 ✅ · 2 ☑️ · 22 ✓ · 7 – | 62 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 3 ☑️ · 29 ✓ · 7 – | 53 ✅ · 3 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitView](controls/SplitView.md) | 98 | 53 ✅ · 2 ☑️ · 37 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 76 ✅ · 5 ☑️ · 12 ✓ · 2 – | 58 ✅ · 3 ☑️ · 29 ✓ · 7 – | 60 ✅ · 2 ☑️ · 24 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitWorkspace](controls/SplitWorkspace.md) | 103 | 54 ✅ · 2 ☑️ · 41 ✓ · 1 – | 53 ✅ · 3 ☑️ · 43 ✓ · 1 – | 76 ✅ · 5 ☑️ · 15 ✓ · 2 – | 58 ✅ · 3 ☑️ · 33 ✓ · 7 – | 61 ✅ · 2 ☑️ · 27 ✓ · 8 – | 74 ✅ · 2 ☑️ · 24 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toggle](controls/Toggle.md) | 99 | 54 ✅ · 4 ☑️ · 37 ✓ · 4 – | 49 ✅ · 3 ☑️ · 40 ✓ · 7 – | 72 ✅ · 7 ☑️ · 13 ✓ · 6 – | 60 ✅ · 3 ☑️ · 28 ✓ · 8 – | 61 ✅ · 3 ☑️ · 26 ✓ · 9 – | 71 ✅ · 2 ☑️ · 21 ✓ · 5 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 2 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1945 | 1892 | 2629 | 2063 | 2212 | 2477 |
+| ✅ |  | 1947 | 1894 | 2631 | 2065 | 2214 | 2479 |
 | ✓ |  | 1384 | 1428 | 401 | 1025 | 856 | 758 |
 | – |  | 93 | 104 | 196 | 251 | 276 | 146 |
-| **Met** | 3565 | **3422** | **3424** | **3226** | **3339** | **3344** | **3381** |
+| **Met** | 3567 | **3424** | **3426** | **3228** | **3341** | **3346** | **3383** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -665,6 +665,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |
 | [ScrollView](controls/ScrollView.md) | `orientations`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
 | [SidebarView](controls/SidebarView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
+| [Spacer](controls/Spacer.md) | `preferredWidth`, `preferredHeight` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `orientation`, `resized` | 3 | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
@@ -740,21 +741,22 @@ realizes the element and each of its members.
 `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`,
 `options`, `optionsVersion`, `order`, `orientation`, `orientations`, `padding`,
 `pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
-`placeholderColor`, `points`, `position`, `presentationFrame`, `preview`,
-`progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
-`rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
-`selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
-`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
-`showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
-`showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
-`sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
-`spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
-`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`,
-`text`, `textCase`, `textColor`, `textDecorations`, `textRole`, `time`, `tint`,
-`title`, `to`, `tooltip`, `transition`, `transitionID`, `transitionScope`,
-`translationX`, `translationY`, `userAgent`, `value`, `verticalAlignment`,
-`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
-`windowValue`, `wraps`, `x`, `y`, `zIndex`.
+`placeholderColor`, `points`, `position`, `preferredHeight`, `preferredWidth`,
+`presentationFrame`, `preview`, `progress`, `region`, `role`, `rotation`,
+`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
+`scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
+`selectionLength`, `selectionMode`, `shape`, `shows`, `showsBackButton`,
+`showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
+`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
+`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
+`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
+`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
+`swipeThreshold`, `tapCount`, `text`, `textCase`, `textColor`,
+`textDecorations`, `textRole`, `time`, `tint`, `title`, `to`, `tooltip`,
+`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
+`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
+`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
+`y`, `zIndex`.
 
 ### Events
 

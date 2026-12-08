@@ -9825,6 +9825,8 @@ swift.method Spacer.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>)
 swift.method Spacer.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Spacer.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Spacer.preferredHeight(_:): @MainActor func preferredHeight(_ state: Binding<Double>) -> Spacer.Modified
+swift.method Spacer.preferredWidth(_:): @MainActor func preferredWidth(_ state: Binding<Double>) -> Spacer.Modified
 swift.method Spacer.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
@@ -9859,6 +9861,8 @@ swift.method Spacer.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Spacer.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spacer.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SpacerProperties.preferredHeight(_:): @MainActor func preferredHeight(_ value: Double) -> Self.Modified
+swift.method SpacerProperties.preferredWidth(_:): @MainActor func preferredWidth(_ value: Double) -> Self.Modified
 swift.method Spinner.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Spinner.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Spinner.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -11019,6 +11023,8 @@ swift.method Styling.pivotX(_:): @MainActor func pivotX(_ value: Double) -> Self
 swift.method Styling.pivotY(_:): @MainActor func pivotY(_ value: Double) -> Self.Modified
 swift.method Styling.placeholder(_:): @MainActor func placeholder(_ value: String) -> Self.Modified
 swift.method Styling.placeholderColor(_:): @MainActor func placeholderColor(_ value: Color) -> Self.Modified
+swift.method Styling.preferredHeight(_:): @MainActor func preferredHeight(_ value: Double) -> Self.Modified
+swift.method Styling.preferredWidth(_:): @MainActor func preferredWidth(_ value: Double) -> Self.Modified
 swift.method Styling.rotation(_:): @MainActor func rotation(_ value: Double) -> Self.Modified
 swift.method Styling.rotationX(_:): @MainActor func rotationX(_ value: Double) -> Self.Modified
 swift.method Styling.rotationY(_:): @MainActor func rotationY(_ value: Double) -> Self.Modified
@@ -13837,6 +13843,8 @@ swift.property SampleKeys.parameters: var parameters: SampleKey<Target.Parameter
 swift.property SampleKeys.pivotX: var pivotX: SampleKey<Double> { get } in extension where Target : VisualElement
 swift.property SampleKeys.pivotY: var pivotY: SampleKey<Double> { get } in extension where Target : VisualElement
 swift.property SampleKeys.placeholderColor: var placeholderColor: SampleKey<Color> { get } in extension where Target : TextInput
+swift.property SampleKeys.preferredHeight: var preferredHeight: SampleKey<Double> { get } in extension where Target : SpacerProperties, Target : VisualElement
+swift.property SampleKeys.preferredWidth: var preferredWidth: SampleKey<Double> { get } in extension where Target : SpacerProperties, Target : VisualElement
 swift.property SampleKeys.presentationFrame: var presentationFrame: SampleKey<Rect> { get } in extension where Target : VisualElement
 swift.property SampleKeys.rotation: var rotation: SampleKey<Double> { get } in extension where Target : VisualElement
 swift.property SampleKeys.rotationX: var rotationX: SampleKey<Double> { get } in extension where Target : VisualElement
@@ -14750,6 +14758,8 @@ swift.type.property SidebarViewContract.sidebarOverlays: static let sidebarOverl
 swift.type.property Size.zero: static let zero: Size
 swift.type.property SliderContract.name: static var name: String { get }
 swift.type.property SpacerContract.name: static var name: String { get }
+swift.type.property SpacerContract.preferredHeight: static let preferredHeight: ElementProperty<SpacerContract, Double>
+swift.type.property SpacerContract.preferredWidth: static let preferredWidth: ElementProperty<SpacerContract, Double>
 swift.type.property SpinnerContract.isAnimating: static let isAnimating: ElementProperty<SpinnerContract, Bool>
 swift.type.property SpinnerContract.name: static var name: String { get }
 swift.type.property SplitDividerContract.contextChanged: static let contextChanged: ElementEvent<SplitDividerContract, SplitDividerContext>
