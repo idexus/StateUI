@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.accessibilityPresence: ✅
 Canvas.height: ✅
 Canvas.rotationY: ✓ read rotationY of Canvas: the host's own transform, checked against the layer it composed itself
@@ -41,31 +41,32 @@ Slider.minimumWidth: ✅
 Slider.scale: ✓ read scale of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityPresence: ✅
 Spinner.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-SplitView.maximumHeight: ✅
-SplitView.maximumWidth: ✅
-SplitView.minimumHeight: ✅
-SplitView.minimumWidth: ✅
-SplitView.scale: ✓ read scale of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.accessibilityLabel: ✅
-Stack.accessibilityPresence: ✅
+SplitView.accessibilityPresence: ✅
+SplitWorkspace.maximumHeight: ✅
+SplitWorkspace.maximumWidth: ✅
+SplitWorkspace.minimumHeight: ✅
+SplitWorkspace.minimumWidth: ✅
+SplitWorkspace.scale: ✓ read scale of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityLabel: ✅
 Stepper.accessibilityLabel: ✅
 Surface.accessibilityPresence: ✅
 Text.opacity: ✅
 Text.rotationX: ✓ read rotationX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityLabel: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.minimumHeight: ✅
-TextField.minimumWidth: ✅
-TextField.scale: ✓ read scale of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityPresence: ✅
+TextEditor.maximumHeight: ✅
+TextEditor.maximumWidth: ✅
+TextEditor.minimumHeight: ✅
+TextEditor.minimumWidth: ✅
+TextEditor.scale: ✓ read scale of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityPresence: ✅
+TimePicker.accessibilityLabel: ✅
+Toggle.accessibilityLabel: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
 Toggle.minimumHeight: ✅
 Toggle.minimumWidth: ✅
 Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityPresence: ✅
-ZStack.height: ✅
-ZStack.rotationY: ✓ read rotationY of ZStack: the host's own transform, checked against the layer it composed itself
-ZStack.width: ✅
+WebView.height: ✅
+WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
+WebView.width: ✅
+ZStack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level

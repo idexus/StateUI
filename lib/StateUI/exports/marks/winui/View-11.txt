@@ -1,4 +1,4 @@
-# revision 61.3
+# revision 62.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Canvas.presentationSample: ✅
 Canvas.rotationUpdated: ✓ rotate on Canvas: the relay's report of the manipulation handed to the host, no touch sent
@@ -17,6 +17,7 @@ Ellipse.gridColumnSpan: ✅
 Ellipse.gridRowSpan: ✅
 Ellipse.layoutFrameChanged: ✅
 Grid.tapped: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
+Grid.transitionID: ✅
 Image.area: ✅
 Image.dragEnded: ✓ dragAndDrop on Image: the relay's drag reports told by the driver, no drag WinUI began
 Image.dragStarting: ✓ dragAndDrop on Image: the relay's drag reports told by the driver, no drag WinUI began
@@ -73,16 +74,17 @@ Spacer.gridRowSpan: ✅
 Spacer.layoutFrameChanged: ✅
 Spinner.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Spinner.transition: ✅
-SplitView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-SplitWorkspace.tapCount: ✓ tap on SplitWorkspace: the relay's report of the tap handed to the host, no pointer sent
-SplitWorkspace.tapped: ✓ tap on SplitWorkspace: the relay's report of the tap handed to the host, no pointer sent
-SplitWorkspace.transition: ✅
+SplitView.layoutFrameChanged: ✅
+SplitView.margin: ✅
+SplitView.swipeDirections: ✓ pan on SplitView: the relay's report of the press dragged handed to the host, no pointer sent
+SplitView.swipeThreshold: ✓ pan on SplitView: the relay's report of the press dragged handed to the host, no pointer sent
+SplitView.swiped: ✓ pan on SplitView: the relay's report of the press dragged handed to the host, no pointer sent
+SplitWorkspace.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the relay's drop report told the driver's files, no drag WinUI began
+Stack.filesDropped: ✓ dropFiles on Stack: the relay's drop report told the driver's files, no drag WinUI began
+Stack.gridColumnSpan: ✅
+Stack.gridRowSpan: ✅
 Stack.layoutFrameChanged: ✅
-Stack.margin: ✅
-Stack.swipeDirections: ✓ pan on Stack: the relay's report of the press dragged handed to the host, no pointer sent
-Stack.swipeThreshold: ✓ pan on Stack: the relay's report of the press dragged handed to the host, no pointer sent
-Stack.swiped: ✓ pan on Stack: the relay's report of the press dragged handed to the host, no pointer sent
-Stack.transitionID: ✅
 Stepper.panTouchCount: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
 Stepper.panUpdated: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
 Stepper.transitionID: ✅
@@ -90,23 +92,23 @@ Surface.panTouchCount: ✓ pan on Surface: the relay's report of the press dragg
 Surface.panUpdated: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
 Surface.transitionID: ✅
 Text.heldChanged: ✓ pressDown on Text: the relay's report of the press handed to the host, no pointer sent
-TextEditor.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
-TextEditor.transition: ✅
-TextField.heldChanged: ✓ pressDown on TextField: the relay's report of the press handed to the host, no pointer sent
-TimePicker.presentationSample: ✅
-TimePicker.rotationUpdated: ✓ rotate on TimePicker: the relay's report of the manipulation handed to the host, no touch sent
+TextEditor.heldChanged: ✓ pressDown on TextEditor: the relay's report of the press handed to the host, no pointer sent
+TextField.presentationSample: ✅
+TextField.rotationUpdated: ✓ rotate on TextField: the relay's report of the manipulation handed to the host, no touch sent
+TimePicker.tapCount: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
+TimePicker.tapped: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
+TimePicker.transition: ✅
 Toggle.area: ✅
 Toggle.dragEnded: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragStarting: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragText: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.layoutFrameChanged: ✅
+Toggle.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Toggle.tapped: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
-WebView.droppedFileTypes: ✓ dropFiles on WebView: the relay's drop report told the driver's files, no drag WinUI began
-WebView.filesDropped: ✓ dropFiles on WebView: the relay's drop report told the driver's files, no drag WinUI began
-WebView.gridColumnSpan: ✅
-WebView.gridRowSpan: ✅
-WebView.layoutFrameChanged: ✅
-ZStack.panTouchCount: ✓ pan on ZStack: the relay's report of the press dragged handed to the host, no pointer sent
-ZStack.panUpdated: ✓ pan on ZStack: the relay's report of the press dragged handed to the host, no pointer sent
+Toggle.transition: ✅
+WebView.panTouchCount: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+WebView.panUpdated: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+WebView.transitionID: ✅
+ZStack.tapped: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent
 ZStack.transitionID: ✅

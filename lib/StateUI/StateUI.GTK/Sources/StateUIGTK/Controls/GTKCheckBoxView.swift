@@ -14,7 +14,7 @@ final class GTKCheckBoxView: GTKToggleView {
 
     init() {
         let button = gtk_check_button_new()!
-        super.init(button, control: button, turning: "active")
+        super.init(button, form: .checkbox, control: button, turning: "active")
     }
 
     override var isOn: Bool { gtk_check_button_get_active(widget.of(GtkCheckButton.self)) != 0 }

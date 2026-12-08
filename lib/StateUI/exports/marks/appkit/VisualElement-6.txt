@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.layoutDirection: ✅
 Canvas.accessibilityRole: ✅
 Capsule.ignoresInput: ✅
@@ -41,19 +41,21 @@ Spacer.layoutFrame: ✅
 Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.ignoresInput: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityValue: ✅
-SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.layoutFrame: ✅
-Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.layoutFrame: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityValue: ✅
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.layoutDirection: ✅
 Text.accessibilityHint: ✅
-TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityValue: ✅
-TimePicker.layoutFrame: ✅
-TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityValue: ✅
+TextField.layoutFrame: ✅
+TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.pivotX: ✓ read pivotX of TimePicker: the host's own transform, checked against the layer it composed itself
 Toggle.accessibilityValue: ✅
 Toggle.layoutFrame: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.layoutDirection: ✅
-ZStack.accessibilityRole: ✅
+WebView.accessibilityRole: ✅
+ZStack.ignoresInput: ✅
+ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself

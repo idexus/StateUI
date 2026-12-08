@@ -161,9 +161,11 @@ any host - it is a run of its text's words - so no tier's record reaches it
 
 ### A form never having a member
 
-An element whose `kind` makes another control - a toggle, a switch or a
-check box - stands in each tier's cases once a form: `Toggle(switch)` and
-`Toggle(checkbox)`, so every host runs every case on both controls. Where
+An element whose `kind` makes another control - a toggle, a switch, a check
+box or a button that stays pressed - stands in each tier's cases once a form,
+every form its host layer's `ToggleForm` names: `Toggle(switch)`,
+`Toggle(checkbox)` and `Toggle(button)`, so every host runs every case on
+each control. Where
 one form never has a member its other forms have - AppKit's switch takes
 the user's accent color, its check box a tint - the host records it on that
 form alone, typed by the element's kind:

@@ -59,6 +59,30 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertTrue(native.control.isEnabled)
     }
 
+    /// A toggle's button wears its tint on its face while it is on and its own face while it is off; a click turning
+    /// it changes its face at once.
+    @MainActor
+    func testAToggleButtonWearsItsTintWhileItIsOn() throws {
+        let on = State(wrappedValue: false)
+        let host = AppKitRuntime.running {
+            VStack { Toggle("Lock", isOn: on.projectedValue).kind(.button).tint(Color(hex: 0xFF0000)) }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
+        let red = { button.bezelColor?.usingColorSpace(.sRGB).map { [$0.redComponent, $0.greenComponent] } }
+        XCTAssertNil(button.bezelColor, "off: its own face")
+
+        button.performClick(nil)
+        XCTAssertEqual(red(), [1, 0], "on at the click")
+        host.runtime.pump.turn()
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertEqual(red(), [1, 0], "on as its state holds")
+
+        on.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertNil(button.bezelColor, "off again as its state says")
+    }
+
     /// A switch and a check box say the words the tree gives them, in their case: the check box as its own title;
     /// the switch's beside it at its start, the switch at its end, naming it for assistive technology and flipping
     /// it at a click.

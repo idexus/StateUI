@@ -1,4 +1,4 @@
-# revision 13.1
+# revision 14.1
 Button.keyPressed: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 Button.keysTaken: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the shortcut controller's action run, no key event

@@ -356,7 +356,8 @@ sends no action.
 ## A switch's words
 
 A check box's words are its button's title, beside its box, as AppKit draws
-one. `NSSwitch` has no title, so a switch with words is a view of two: the
+one; a toggle's button is an `NSButton` that pushes on and off, its words its
+title, its tint its bezel's color while it is on. `NSSwitch` has no title, so a switch with words is a view of two: the
 words from its start and the switch at its end, mirrored right to left, the
 way System Settings sets a switch in a row. The words belong to the switch: a
 click on them turns it, and assistive technology meets the switch alone,

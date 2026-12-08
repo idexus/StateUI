@@ -81,7 +81,7 @@
     /// wears runs on each. The automatic form is one of the others on every host.
     /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
     static let forms: [String: [String]] = [
-        ToggleContract.name: [ToggleKind.switch, .checkbox].map { name(ToggleContract.kind, $0) },
+        ToggleContract.name: ToggleForm.allCases.map { name(ToggleContract.kind, $0.kind) },
     ]
 
     /// The name of a specimen of the element `kind` belongs to, made in `form`: `Toggle(switch)`.

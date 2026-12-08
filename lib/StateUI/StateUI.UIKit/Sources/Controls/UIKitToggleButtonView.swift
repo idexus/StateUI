@@ -42,6 +42,8 @@ final class UIKitToggleButtonView: UIButton {
 }
 
 extension UIKitToggleButtonView: UIKitToggling {
+    var form: ToggleForm { .button }
+
     func setOn(_ on: Bool) {
         isSelected = on
     }
@@ -61,6 +63,7 @@ extension UIKitToggleButtonView: UIKitToggling {
 
     func setWords(_ text: String, look: TextLook) {
         words = text
+        configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
         showWords()
     }
 

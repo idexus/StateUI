@@ -34,7 +34,7 @@ final class GTKSwitchView: GTKToggleView {
         gtk_box_append(row.of(GtkBox.self), control)
         // The words name the switch, which assistive technology meets alone.
         GTKView.present(caption, as: GTK_ACCESSIBLE_ROLE_NONE)
-        super.init(row, control: control, turning: "active")
+        super.init(row, form: .switch, control: control, turning: "active")
         let click = gtk_gesture_click_new()!
         connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSwitchView)?.clickWords() }

@@ -6,8 +6,8 @@ public enum ToggleContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Toggle"
 
-    /// Every base host presents each form by its platform's conventions - a native switch or check box, or one
-    /// StateUI composes where the platform has none - keeping StateUI's state contract.
+    /// Every base host presents each form by its platform's conventions - a native switch, check box or button that
+    /// stays pressed, or one StateUI composes where the platform has none - keeping StateUI's state contract.
     public static let layer: ElementLayer = .adaptive
 
     /// A toggle is a view, tinted, with the words it says beside it - in sight or not - and the keys that turn it -
@@ -18,8 +18,8 @@ public enum ToggleContract: ElementContract {
         ToggleElementContract.self,
     ]
 
-    /// Its form: the platform's own, a switch or a box that is ticked. Another value makes the toggle anew - each is
-    /// another control - keeping what it holds.
+    /// Its form: the platform's own, a switch, a box that is ticked or a button that stays pressed while it is on.
+    /// Another value makes the toggle anew - each is another control - keeping what it holds.
     public static let kind = ElementProperty<Self, ToggleKind>("kind", layer: .adaptive, remakes: true)
 
     /// The element's own members.

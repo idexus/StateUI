@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 
 /// A toggle's control on the Web, whichever form it is made as - the checkbox as a switch or a box, or a button that
 /// stays pressed: the turn it reports, and what the tree writes on it.
@@ -24,6 +25,9 @@ protocol WebToggling: WebDOMView {
 
     /// The color it shows when on; nil for the page's accent.
     func setTint(_ tint: MemberValue?)
+
+    /// The form it is made as.
+    var form: ToggleForm { get }
 }
 
 extension WebToggleView: WebToggling {}

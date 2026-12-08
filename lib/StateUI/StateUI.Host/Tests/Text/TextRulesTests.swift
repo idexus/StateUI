@@ -28,11 +28,21 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(shown(nil, text: false, onABar: false), "icon")
     }
 
-    /// A toggle among views shows its words unless it says its picture alone: its control stands where a picture
-    /// would, so its words go out of sight and keep naming it, and an unsaid or any other choice shows them.
+    /// A switch or a box among views shows its words unless it says its picture alone: its control stands where a
+    /// picture would, so its words go out of sight and keep naming it, and an unsaid or any other choice shows them.
     func testAToggleAmongViewsShowsItsWordsUnlessItStandsAlone() {
-        XCTAssertTrue(TextAndIconArithmetic.toggleShowsWords(nil), "unsaid")
-        XCTAssertEqual(TextAndIconShown.allCases.map(TextAndIconArithmetic.toggleShowsWords), [true, true, true, false])
+        for form in [ToggleForm.switch, .checkbox] {
+            XCTAssertTrue(TextAndIconArithmetic.toggleShowsWords(nil, form: form), "unsaid")
+            let shown = TextAndIconShown.allCases.map { TextAndIconArithmetic.toggleShowsWords($0, form: form) }
+            XCTAssertEqual(shown, [true, true, true, false], "\(form)")
+        }
+    }
+
+    /// A toggle's button among views has no control standing where a picture would, and its picture is left out
+    /// there: it keeps its words whatever it says, as a button with no picture does.
+    func testAToggleButtonWithNoPictureKeepsItsWords() {
+        let shown = TextAndIconShown.allCases.map { TextAndIconArithmetic.toggleShowsWords($0, form: .button) }
+        XCTAssertEqual(shown, [true, true, true, true])
     }
 
     /// The words are given in their case where the words or the case changed, and the look where the font or the

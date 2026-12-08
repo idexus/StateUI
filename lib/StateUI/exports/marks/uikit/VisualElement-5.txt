@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.accessibilityPresence: ✅
 Canvas.accessibilityHint: ✅
 Capsule.maximumHeight: ✅
@@ -41,19 +41,22 @@ Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform, checked agai
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.scaleX: ✓ read scaleX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityRole: ✅
-SplitWorkspace.layoutDirection: ✅
-Stack.ignoresInput: ✅
-Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.ignoresInput: ✅
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityRole: ✅
+Stack.layoutDirection: ✅
 Stepper.layoutDirection: ✅
 Surface.accessibilityPresence: ✅
 Text.accessibilityLabel: ✅
-TextEditor.layoutDirection: ✅
-TextField.accessibilityRole: ✅
-TimePicker.ignoresInput: ✅
-TimePicker.scaleY: ✓ read scaleY of TimePicker: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityRole: ✅
+TextField.ignoresInput: ✅
+TextField.scaleY: ✓ read scaleY of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.layoutDirection: ✅
 Toggle.accessibilityRole: ✅
 Toggle.ignoresInput: ✅
+Toggle.layoutDirection: ✅
 Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityPresence: ✅
-ZStack.accessibilityHint: ✅
+WebView.accessibilityHint: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.scaleX: ✓ read scaleX of ZStack: the host's own transform, checked against the layer it composed itself

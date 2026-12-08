@@ -14,9 +14,13 @@ class GTKToggleView: GTKView {
     /// The widget that turns: the view's own, or the switch in a switch's row.
     let control: GTKWidget
 
-    /// Makes the view of `widget`, whose `control` notifies `property` as it turns.
-    init(_ widget: GTKWidget, control: GTKWidget, turning property: String) {
+    /// The form it is made as.
+    let form: ToggleForm
+
+    /// Makes the view of `widget` in `form`, whose `control` notifies `property` as it turns.
+    init(_ widget: GTKWidget, form: ToggleForm, control: GTKWidget, turning property: String) {
         self.control = control
+        self.form = form
         super.init { _ in widget }
         connectNotify(UnsafeMutableRawPointer(control), property, number: number) { _, _, data in
             MainActor.assumeIsolated {

@@ -25,13 +25,15 @@ extension AppKitRegistrations {
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
                 TextAndIconElementContract.shows, TextMembers.captionMembers) { view, values in
-                (view as! any AppKitToggling).apply(
+                let control = view as! any AppKitToggling
+                control.apply(
                     on: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     text: TextMembers.caption(values),
                     textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) },
-                    wordsShown: TextAndIconArithmetic.toggleShowsWords(values[TextAndIconElementContract.shows]))
+                    wordsShown: TextAndIconArithmetic.toggleShowsWords(
+                        values[TextAndIconElementContract.shows], form: control.form))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

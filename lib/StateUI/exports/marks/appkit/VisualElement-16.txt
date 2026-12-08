@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.presentationFrame: ✅
 Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.pivotY: ✓ read pivotY of Canvas: the host's own transform, checked against the layer it composed itself
@@ -39,21 +39,23 @@ Slider.rotation: ✓ read rotation of Slider: the host's own transform, checked 
 Spacer.accessibilityAdjusted: ✅
 Spinner.accessibilityActionPerformed: ✅
 Spinner.accessibilityActions: ✅
-SplitView.isVisible: ✅
-SplitView.rotation: ✓ read rotation of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.zIndex: ✅
-Stack.accessibilityAdjusted: ✅
+SplitView.accessibilityAdjusted: ✅
+SplitWorkspace.isVisible: ✅
+SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.layoutDirection: ✅
+Stack.zIndex: ✅
 Stepper.zIndex: ✅
 Surface.presentationFrame: ✅
 Surface.translationY: ✓ read translationY of Surface: the host's own transform, checked against the layer it composed itself
 Text.pivotX: ✓ read pivotX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.zIndex: ✅
-TextField.isVisible: ✅
-TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+TextEditor.isVisible: ✅
+TextEditor.rotation: ✓ read rotation of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+TimePicker.zIndex: ✅
 Toggle.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Toggle.isVisible: ✅
 Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.presentationFrame: ✅
-WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+Toggle.zIndex: ✅
+WebView.pivotY: ✓ read pivotY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityActionPerformed: ✅
+ZStack.accessibilityActions: ✅

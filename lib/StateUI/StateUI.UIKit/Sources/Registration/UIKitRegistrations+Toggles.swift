@@ -31,7 +31,8 @@ extension UIKitRegistrations {
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.property(TextAndIconElementContract.shows) { view, shows in
-                (view as! any UIKitToggling).setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+                let control = view as! any UIKitToggling
+                control.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: control.form))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

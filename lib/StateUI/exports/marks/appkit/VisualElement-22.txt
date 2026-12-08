@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.accessibilityRole: ✅
 Canvas.ignoresInput: ✅
 Canvas.scaleY: ✓ read scaleY of Canvas: the host's own transform, checked against the layer it composed itself
@@ -35,22 +35,23 @@ Slider.layoutFrame: ✅
 Slider.translationX: ✓ read translationX of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutDirection: ✅
-SplitView.layoutFrame: ✅
-SplitView.translationX: ✓ read translationX of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.accessibilityValue: ✅
-Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.layoutFrame: ✅
+SplitWorkspace.translationX: ✓ read translationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityValue: ✅
 Stepper.accessibilityValue: ✅
 Surface.accessibilityRole: ✅
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅
 Text.scaleX: ✓ read scaleX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityValue: ✅
-TextField.layoutFrame: ✅
-TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.pivotX: ✓ read pivotX of TimePicker: the host's own transform, checked against the layer it composed itself
+TextEditor.layoutFrame: ✅
+TextEditor.translationX: ✓ read translationX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.pivotX: ✓ read pivotX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityValue: – AppKit's date picker says its own time to assistive technology, over any value given.
+Toggle.accessibilityValue: ✅
 Toggle.layoutFrame: ✅
 Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityRole: ✅
-ZStack.ignoresInput: ✅
-ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.ignoresInput: ✅
+WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.layoutDirection: ✅

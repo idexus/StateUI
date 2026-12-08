@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

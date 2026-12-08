@@ -7,10 +7,11 @@ import CStateUIAndroid
 
 /// A toggle as a button that stays pressed while it is on - its form on a toolbar: an `android.widget.ToggleButton`,
 /// its words its own both ways, where Android's would say its own "on" and "off".
+/// Design: docs/design/platforms/android/controls.md#a-toggle-buttons-words
 @MainActor
 final class AndroidToggleButtonView: AndroidToggleView {
     init() {
-        super.init { _ in Java.new(JavaAPI.toggleButton, JavaAPI.newToggleButton, .object(AndroidRuntime.context)) }
+        super.init(form: .button) { _ in Java.new(JavaAPI.toggleButton, JavaAPI.newToggleButton, .object(AndroidRuntime.context)) }
     }
 
     /// Its words as they show, the button's on and off alike - a toggle button shows its own otherwise.

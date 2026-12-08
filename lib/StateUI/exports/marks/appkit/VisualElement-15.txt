@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.layoutFrame: ✅
 Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.pivotX: ✓ read pivotX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -45,24 +45,25 @@ Slider.pivotY: ✓ read pivotY of Slider: the host's own transform, checked agai
 Spacer.accessibilityActionPerformed: ✅
 Spacer.accessibilityActions: ✅
 Spinner.accessibilityValue: ✅
-SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.translationY: ✓ read translationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityActionPerformed: ✅
-Stack.accessibilityActions: ✅
+SplitView.accessibilityActionPerformed: ✅
+SplitView.accessibilityActions: ✅
+SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.presentationFrame: ✅
+Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.presentationFrame: ✅
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.layoutFrame: ✅
 Surface.translationX: ✓ read translationX of Surface: the host's own transform, checked against the layer it composed itself
 Text.layoutDirection: ✅
-TextEditor.presentationFrame: ✅
-TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityActionPerformed: ✅
-TimePicker.accessibilityActions: ✅
+TextEditor.pivotY: ✓ read pivotY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityActionPerformed: ✅
+TextField.accessibilityActions: ✅
+TimePicker.presentationFrame: ✅
+TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform, checked against the layer it composed itself
 Toggle.accessibilityActionPerformed: ✅
 Toggle.accessibilityActions: ✅
 Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.layoutFrame: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself
+Toggle.presentationFrame: ✅
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityValue: ✅

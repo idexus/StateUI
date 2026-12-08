@@ -138,6 +138,8 @@ namespace {
             return color(ownBrush(control.Resources(), L"ToggleSwitchHeaderForeground"));
         if (what == "foreground" && object.try_as<controls::CheckBox>())
             return color(ownBrush(control.Resources(), L"CheckBoxForegroundUnchecked"));
+        if (what == "foreground" && winrt::get_class_name(object) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton")
+            return color(ownBrush(control.Resources(), L"ToggleButtonForeground"));
         if (what == "foreground") return color(text ? text.Foreground() : control.Foreground());
         if (what == "padding") return sides(text ? text.Padding() : control.Padding());
         return std::nullopt;
@@ -553,7 +555,9 @@ namespace {
     std::optional<std::string> tint(IInspectable const &object) {
         if (auto bar = object.try_as<controls::ProgressBar>()) return color(bar.Foreground());
         if (auto ring = object.try_as<controls::ProgressRing>()) return color(ring.Foreground());
+        auto toggleButton = winrt::get_class_name(object) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton";
         wchar_t const *key = object.try_as<controls::CheckBox>()      ? L"CheckBoxCheckBackgroundFillChecked"
+                             : toggleButton                            ? L"ToggleButtonBackgroundChecked"
                              : object.try_as<controls::ToggleSwitch>() ? L"ToggleSwitchFillOn"
                              : object.try_as<controls::Slider>()       ? L"SliderThumbBackground"
                              : object.try_as<controls::ComboBox>()     ? L"ComboBoxItemPillFillBrush"

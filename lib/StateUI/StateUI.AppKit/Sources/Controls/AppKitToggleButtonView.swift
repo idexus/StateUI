@@ -13,6 +13,9 @@ import AppKit
 final class AppKitToggleButtonView: NSButton {
     var onToggled: ((Bool) -> Void)?
 
+    /// The color of its face while it is on; nil for the platform's.
+    private(set) var tint: NSColor?
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setButtonType(.pushOnPushOff)
@@ -31,25 +34,36 @@ final class AppKitToggleButtonView: NSButton {
         fatalError("AppKitToggleButtonView is created in code")
     }
 
-    /// Whether it stands pressed, whether it can be turned, its tint and its words - its title where `wordsShown`,
-    /// naming it either way.
+    /// Whether it stands pressed, whether it can be turned, its tint - its face while it is on - and its words, in
+    /// their color where the tree gives one: its title where `wordsShown`, naming it either way.
     func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
+        let words = wordsShown ? text : ""
         ProgramWrite.perform {
             state = on ? .on : .off
             isEnabled = enabled
-            bezelColor = tint
-            title = wordsShown ? text : ""
+            self.tint = tint
+            bezelColor = on ? tint : nil
+            if let textColor {
+                attributedTitle = NSAttributedString(string: words, attributes: [
+                    .font: NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: textColor,
+                ])
+            } else {
+                title = words
+            }
             setAccessibilityLabel(text.isEmpty ? nil : text)
         }
     }
 
     @objc private func changed(_ sender: NSButton) {
         guard !ProgramWrite.isWriting else { return }
+        bezelColor = state == .on ? tint : nil
         onToggled?(state == .on)
     }
 }
 
 extension AppKitToggleButtonView: AppKitToggling {
+    var form: ToggleForm { .button }
+
     func turnAsTheUser() {
         performClick(nil)
     }

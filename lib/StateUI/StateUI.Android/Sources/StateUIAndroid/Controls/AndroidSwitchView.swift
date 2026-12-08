@@ -9,6 +9,6 @@ import CStateUIAndroid
 @MainActor
 final class AndroidSwitchView: AndroidToggleView {
     init() {
-        super.init { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRuntime.context)) }
+        super.init(form: .switch) { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRuntime.context)) }
     }
 }

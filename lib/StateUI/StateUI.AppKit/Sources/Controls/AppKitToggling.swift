@@ -3,9 +3,10 @@
 
 #if os(macOS)
 import AppKit
+@_spi(Host) import StateUIHost
 
-/// A toggle's control on the Mac, whichever form it is made as - a switch or a check box: the flip it reports, and
-/// what the tree writes on it.
+/// A toggle's control on the Mac, whichever form it is made as - a switch, a check box or a button: the flip it
+/// reports, and what the tree writes on it.
 protocol AppKitToggling: NSView {
     /// What the toggle does as the user flips it, handed whether it is on.
     var onToggled: ((Bool) -> Void)? { get set }
@@ -16,9 +17,14 @@ protocol AppKitToggling: NSView {
 
     /// Turns it as the user's click does: its control flips and reports the turn.
     func turnAsTheUser()
+
+    /// The form it is made as.
+    var form: ToggleForm { get }
 }
 
 extension AppKitSwitchView: AppKitToggling {
+    var form: ToggleForm { .switch }
+
     /// The switch takes the user's accent color, not a tint.
     func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
         apply(toggled: on, enabled: enabled, text: text, textColor: textColor, wordsShown: wordsShown)
@@ -26,6 +32,8 @@ extension AppKitSwitchView: AppKitToggling {
 }
 
 extension AppKitCheckBoxView: AppKitToggling {
+    var form: ToggleForm { .checkbox }
+
     func turnAsTheUser() {
         performClick(nil)
     }

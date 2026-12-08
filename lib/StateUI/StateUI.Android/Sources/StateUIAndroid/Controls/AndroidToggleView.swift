@@ -15,7 +15,11 @@ class AndroidToggleView: AndroidTextualView {
     /// What the control does when the user turns it.
     var onToggled: ((Bool) -> Void)?
 
-    override init(_ make: (_ number: Int64) -> JavaObject) {
+    /// The form it is made as.
+    let form: ToggleForm
+
+    init(form: ToggleForm, _ make: (_ number: Int64) -> JavaObject) {
+        self.form = form
         super.init(make)
         listen(JavaAPI.setOnCheckedChangeListener)
     }

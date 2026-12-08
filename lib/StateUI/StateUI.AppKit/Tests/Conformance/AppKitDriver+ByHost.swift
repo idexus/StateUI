@@ -53,6 +53,7 @@ extension AppKitDriver {
         switch ability {
         case "read selectedTab of TabView": return "the host's tab selection, not the tab view's"
         case "read isAnimating of Spinner": return "the host's own flag; the indicator holds none to read"
+        case "read tint of Toggle(button)": return "the color the host keeps for the button's face, its bezel's only while on"
         case "read inputPurpose of TextField", "read inputPurpose of SearchField", "read inputPurpose of TextEditor":
             return "the traits the host keeps; a Mac shows no keys a purpose picks"
         case "read keyboardShortcut of ToolbarButton": return "the host's own record; AppKit holds no shortcut on a toolbar's item"

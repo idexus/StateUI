@@ -1,4 +1,4 @@
-# revision 61.1
+# revision 62.1
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerMoved: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -56,13 +56,14 @@ Map.swipeThreshold: ✓ pan on Map: handed to the host's recognizer or handler, 
 Map.swiped: ✓ pan on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.tapped: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 MotionLayout.panUpdated: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pointerMoved: ✓ hover on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pointerPressed: ✓ hover on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pointerReleased: ✓ hover on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.presentationFrameChanged: ✅
+MotionLayout.transitionID: ✅
 Path.layoutFrameChanged: ✅
 Path.splitLength: ✅
 Path.tapped: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
@@ -125,25 +126,20 @@ Spinner.dragText: ✓ dragAndDrop on Spinner: the drag source and the window's d
 Spinner.interaction: ✓ sweep on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the drag source and the window's drop routing told by the driver, no dragging session
 Spinner.presentationSample: ✅
-SplitView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SplitView.panUpdated: ✓ pan on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.pointerMoved: ✓ hover on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.pointerPressed: ✓ hover on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.pointerReleased: ✓ hover on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.presentationFrameChanged: ✅
-SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the drag source and the window's drop routing told by the driver, no dragging session
-SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the drag source and the window's drop routing told by the driver, no dragging session
-SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the drag source and the window's drop routing told by the driver, no dragging session
-SplitWorkspace.interaction: ✓ sweep on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the drag source and the window's drop routing told by the driver, no dragging session
-SplitWorkspace.presentationSample: ✅
-SplitWorkspace.transitionID: ✅
-Stack.layoutFrameChanged: ✅
-Stack.longPressDuration: ✅
-Stack.margin: ✅
-Stack.rotationUpdated: ✓ rotate on Stack: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.layoutFrameChanged: ✅
+SplitView.longPressDuration: ✅
+SplitView.margin: ✅
+SplitView.rotationUpdated: ✓ rotate on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.transitionScope: ✅
+SplitWorkspace.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SplitWorkspace.panUpdated: ✓ pan on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.presentationFrameChanged: ✅
+Stack.longPressed: ✓ longPress on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.pinchUpdated: ✓ pinch on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.transitionID: ✅
-Stack.transitionScope: ✅
 Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapCount: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapped: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
@@ -159,36 +155,42 @@ Text.dragText: ✓ dragAndDrop on Text: the drag source and the window's drop ro
 Text.interaction: ✓ sweep on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.isDraggable: ✓ dragAndDrop on Text: the drag source and the window's drop routing told by the driver, no dragging session
 Text.presentationSample: ✅
-TextEditor.gridColumn: ✅
-TextEditor.gridRow: ✅
-TextEditor.heldChanged: ✓ pressDown on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
-TextEditor.layoutBody: ✅
+TextEditor.area: ✅
+TextEditor.droppedFileTypes: ✓ dropFiles on TextEditor: the window's drop routing told the driver's files, no dragging session
+TextEditor.filesDropped: ✓ dropFiles on TextEditor: the window's drop routing told the driver's files, no dragging session
+TextEditor.interaction: ✓ pressDown on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.layoutFrameChanged: ✅
-TextField.area: ✅
-TextField.droppedFileTypes: ✓ dropFiles on TextField: the window's drop routing told the driver's files, no dragging session
-TextField.filesDropped: ✓ dropFiles on TextField: the window's drop routing told the driver's files, no dragging session
+TextField.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+TextField.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+TextField.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+TextField.horizontalAlignment: ✅
 TextField.interaction: ✓ pressDown on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TextField.layoutFrameChanged: ✅
-TimePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-TimePicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-TimePicker.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-TimePicker.horizontalAlignment: ✅
-TimePicker.interaction: ✓ pressDown on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
-TimePicker.layoutFrameChanged: ✅
-TimePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-TimePicker.verticalAlignment: ✅
+TextField.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+TextField.verticalAlignment: ✅
+TimePicker.dragEnded: ✓ dragAndDrop on TimePicker: the drag source and the window's drop routing told by the driver, no dragging session
+TimePicker.dragStarting: ✓ dragAndDrop on TimePicker: the drag source and the window's drop routing told by the driver, no dragging session
+TimePicker.dragText: ✓ dragAndDrop on TimePicker: the drag source and the window's drop routing told by the driver, no dragging session
+TimePicker.interaction: ✓ sweep on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
+TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the drag source and the window's drop routing told by the driver, no dragging session
+TimePicker.presentationSample: ✅
 Toggle.dismissed: ✓ pressDown on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.gridColumn: ✅
 Toggle.gridColumnSpan: ✅
+Toggle.gridRow: ✅
 Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✓ pressDown on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
 Toggle.splitLength: ✅
 Toggle.tapped: ✓ pressDown on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.transition: ✅
-WebView.longPressed: ✓ longPress on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.pinchUpdated: ✓ pinch on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.transitionID: ✅
-ZStack.swipeDirections: ✓ pan on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.swipeThreshold: ✓ pan on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.swiped: ✓ pan on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+WebView.swipeDirections: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.swipeThreshold: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.swiped: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.tapped: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.transition: ✅
+ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.tapCount: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.tapped: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.transition: ✅

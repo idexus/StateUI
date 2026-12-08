@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.isVisible: ✅
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityAdjusted: ✅
@@ -32,22 +32,24 @@ Separator.layoutDirection: ✅
 Slider.tooltip: ✅
 Spacer.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Spinner.zIndex: ✅
-SplitView.tooltip: ✅
-SplitWorkspace.opacity: ✅
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitWorkspace.tooltip: ✅
+Stack.opacity: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.opacity: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.isVisible: ✅
 Surface.rotation: ✓ read rotation of Surface: the host's own transform, checked against the layer it composed itself
 Text.accessibilityActionPerformed: ✅
 Text.accessibilityActions: ✅
-TextEditor.opacity: ✅
-TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.tooltip: ✅
-TimePicker.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+TextEditor.tooltip: ✅
+TextField.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+TimePicker.opacity: ✅
+TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own transform, checked against the layer it composed itself
 Toggle.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Toggle.opacity: ✅
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.tooltip: ✅
-WebView.isVisible: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+WebView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ZStack.layoutDirection: ✅
+ZStack.zIndex: ✅

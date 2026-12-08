@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Button.translationY: ✅
 Canvas.tooltip: ✅
@@ -51,28 +51,31 @@ Slider.translationX: ✅
 Spacer.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Spinner.accessibilityHeading: ✅
 Spinner.scale: ✅
-SplitView.accessibilityHint: ✅
-SplitView.translationX: ✅
-SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
-SplitWorkspace.zIndex: ✅
-Stack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitWorkspace.accessibilityHint: ✅
+SplitWorkspace.translationX: ✅
+Stack.accessibilityPresence: ✅
+Stack.height: ✅
+Stack.width: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.height: ✅
 Stepper.width: ✅
 Surface.accessibilityPresence: ✅
 Surface.opacity: ✅
 Text.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-TextEditor.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-TextField.accessibilityHeading: ✅
-TextField.isVisible: ✅
-TimePicker.maximumHeight: ✅
-TimePicker.maximumWidth: ✅
-TimePicker.pivotX: ✅
+TextEditor.accessibilityHeading: ✅
+TextEditor.isVisible: ✅
+TextField.maximumHeight: ✅
+TextField.maximumWidth: ✅
+TextField.pivotX: ✅
+TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own tip, checked against the projection it laid on the element
+TimePicker.zIndex: ✅
 Toggle.accessibilityPresence: ✅
+Toggle.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Toggle.layoutFrame: ✅
 Toggle.rotation: ✅
 Toggle.scaleX: ✅
-WebView.accessibilityPresence: ✅
-WebView.opacity: ✅
-ZStack.ignoresInput: ✅
-ZStack.pivotY: ✅
+WebView.ignoresInput: ✅
+WebView.pivotY: ✅
+ZStack.accessibilityHeading: ✅
+ZStack.scale: ✅

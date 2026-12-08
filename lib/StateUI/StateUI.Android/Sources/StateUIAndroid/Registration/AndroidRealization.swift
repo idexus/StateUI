@@ -157,6 +157,10 @@ enum AndroidRealization {
             reason: "Android's switch and check box in a view show their words alone: a toggle's picture stands on a bar."),
         .unrealized(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
                     why: "The switch takes no tint yet; the check box takes one."),
+        .notPlanned(VisualElementContract.zIndex, where: ToggleContract.kind, is: .button,
+            reason: "Android draws a raised toggle button over the flat views beside it whatever their depth: its elevation is the native button's own."),
+        .unrealized(TintElementContract.tint, where: ToggleContract.kind, is: .button,
+                    why: "The toggle button takes no tint yet; the check box takes one."),
         .partial(PickerContract.kind,
             missing: "Android has no segmented control: `.segmented` is a radio group "
             + "in a row."),

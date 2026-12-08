@@ -143,7 +143,7 @@ final class ConformanceRunnerTests: XCTestCase {
             """)
         XCTAssertTrue(lines.contains { $0.contains("Toggle(switch).tinted: not planned - Toggle.tint: \(accent)") }, "\(lines)")
         XCTAssertEqual(Specimens.wearing(TintElementContract.self).filter { $0.hasPrefix("Toggle") },
-                       ["Toggle(switch)", "Toggle(checkbox)"])
+                       ["Toggle(switch)", "Toggle(checkbox)", "Toggle(button)"], "every form the host layer makes")
     }
 
     /// A note names a toggle's form only where the driver answers that form with a road of its own: the same road for

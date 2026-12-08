@@ -26,7 +26,8 @@ extension WebRegistrations {
                     TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
             toggle.property(TextAndIconElementContract.shows) { view, shows in
-                (view as! any WebToggling).setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+                let control = view as! any WebToggling
+                control.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: control.form))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

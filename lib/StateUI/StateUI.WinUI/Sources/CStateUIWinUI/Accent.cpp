@@ -31,7 +31,9 @@ namespace {
         if (control.try_as<controls::CheckBox>())
             return {{L"CheckBoxCheckBackgroundFillChecked"}, {L"CheckBoxCheckBackgroundStrokeChecked"}};
         if (control.try_as<controls::ToggleSwitch>()) return {{L"ToggleSwitchFillOn"}, {L"ToggleSwitchStrokeOn"}};
-        if (control.try_as<controls::Primitives::ToggleButton>()) return {{L"ToggleButtonBackgroundChecked"}};
+        // A toggle's button alone: a radio button and a bar's toggle are toggle buttons too, of templates of their own.
+        if (winrt::get_class_name(control) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton")
+            return {{L"ToggleButtonBackgroundChecked"}};
         if (control.try_as<controls::Slider>()) return {{L"SliderThumbBackground"}, {L"SliderTrackValueFill"}};
         if (control.try_as<controls::ComboBox>()) return {{L"ComboBoxItemPillFillBrush", false}};
         return {};

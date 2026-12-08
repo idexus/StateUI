@@ -58,6 +58,14 @@ and a field's listener while the value is being set, so the listener's call
 during that write is the write's echo, and the element reports nothing. A
 control does not keep a flag of its own.
 
+## A toggle button's words
+
+A toggle's button is Android's `ToggleButton`, which shows its own "on" and
+"off" in place of its text each time it turns (`textOn`, `textOff`); the host
+writes the toggle's words to both as well as to its text, so they stand as it
+turns. It is a raised button: its elevation draws it over the flat views
+beside it whatever their depth.
+
 ## A long press
 
 A long press is decided in one place, the host's (`AndroidView.longClicked`),

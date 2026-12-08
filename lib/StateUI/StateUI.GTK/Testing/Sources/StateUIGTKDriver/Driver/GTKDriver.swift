@@ -133,6 +133,7 @@ final class GTKDriver: HostDriver {
         "read tint of ProgressBar": "the tint the host gave the done part's node: GTK's style sheet tells no one",
         "read tint of Toggle(switch)": "the tint the host gave the track's node: GTK's style sheet tells no one",
         "read tint of Toggle(checkbox)": "the tint the host gave the box's node: GTK's style sheet tells no one",
+        "read tint of Toggle(button)": "the tint the host gave the button's node: GTK's style sheet tells no one",
         "read tint of Slider": "the tint the host gave the track's node: GTK's style sheet tells no one",
         "read what the screen reader said": "the host's own list of what it asked GTK to announce",
         "read a file dialog": "the dialog the host holds, which a test never shows",

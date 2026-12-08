@@ -14,9 +14,11 @@
     public static var cases: [ConformanceCase] {
         // A bar's item is named by its title on every platform; a button standing for its picture by its words.
         let toggles = Specimens.forms[ToggleContract.name, default: []]
+        let button = Specimens.name(ToggleContract.kind, ToggleKind.button)
         return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) }
             .flatMap { [besidePicture($0), wordsAlone($0)] }
-            + [outOfSightNaming("Button")] + toggles.flatMap { [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
+            + [outOfSightNaming("Button")]
+            + toggles.flatMap { $0 == button ? [toggleButtonKeepsItsWords($0)] : [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
     }
 
     /// A toggle standing as `specimen`: its words beside it, then its control alone as it says, then its words again.
@@ -45,6 +47,19 @@
             try s.perform(.activate, on: s.element("words"))
             try s.settle { try held() == .textOnly }
             s.expect(try held(), .textOnly, "its words beside it again")
+        }
+    }
+
+    /// A toggle's button among views, where its picture is left out: its words stand whatever it says.
+    @MainActor
+    static func toggleButtonKeepsItsWords(_ specimen: String) -> ConformanceCase {
+        ConformanceCase("\(specimen).itsWordsStandWithNoPictureInTheirPlace", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: specimen),
+        ]) { s in
+            s.start { VStack { Toggle("Ruler", isOn: true).kind(.button).shows(.iconOnly).id("ruler") } }
+            let held = { try s.held(TextAndIconElementContract.shows, on: s.element("ruler")) }
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "its words, no picture standing in their place")
         }
     }
 

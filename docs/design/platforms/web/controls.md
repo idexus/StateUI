@@ -188,6 +188,10 @@ they name it and a click on them turns it: a switch's from its start and the
 switch at its end, a box's after the box, and the label's direction mirrors
 them right to left.
 
+A toggle as a button is a `<button>` that says whether it is pressed
+(`aria-pressed`), its words a `<span>` inside it; while it is pressed it is
+filled with the accent color, or the application's tint where it gives one.
+
 ## Values in a range
 
 A Slider is the browser's range, which says each move of its thumb as it goes

@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -1153,7 +1153,7 @@ Toggle.tooltip: ✅
 Toggle.translationX: ✅
 Toggle.translationY: ✅
 Toggle.width: ✅
-Toggle.zIndex: ✅
+Toggle.zIndex: ☑️ Android draws a raised toggle button over the flat views beside it whatever their depth: its elevation is the native button's own.
 WebView.accessibilityActionPerformed: ✅
 WebView.accessibilityActions: ✅
 WebView.accessibilityAdjusted: ✅

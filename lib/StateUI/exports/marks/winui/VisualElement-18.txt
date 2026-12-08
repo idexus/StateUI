@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.layoutDirection: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -51,29 +51,30 @@ Slider.width: ✅
 Spacer.layoutFrame: ✅
 Spacer.rotation: ✅
 Spinner.tooltip: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.height: ✅
-SplitView.width: ✅
-SplitWorkspace.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Stack.layoutFrame: ✅
-Stack.rotation: ✅
+SplitView.layoutFrame: ✅
+SplitView.rotation: ✅
+SplitWorkspace.accessibilityPresence: ✅
+SplitWorkspace.height: ✅
+SplitWorkspace.width: ✅
+Stack.accessibilityPresence: ✅
+Stack.scaleX: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.scaleX: ✅
 Surface.accessibilityHeading: ✅
 Surface.scale: ✅
 Text.layoutFrame: ✅
 Text.rotation: ✅
-TextEditor.maximumHeight: ✅
-TextEditor.maximumWidth: ✅
-TextEditor.pivotX: ✅
-TextField.rotationY: ✓ read rotationY of TextField: the host's own tip, checked against the projection it laid on the element
-TextField.zIndex: ✅
-TimePicker.accessibilityHint: ✅
-TimePicker.translationX: ✅
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own tip, checked against the projection it laid on the element
+TextEditor.zIndex: ✅
+TextField.accessibilityHint: ✅
+TextField.translationX: ✅
+TimePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Toggle.accessibilityHeading: ✅
 Toggle.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Toggle.isVisible: ✅
-WebView.accessibilityHeading: ✅
-WebView.scale: ✅
-ZStack.accessibilityRole: ✅
-ZStack.translationY: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.pivotX: ✅
+WebView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+WebView.translationY: ✅
+ZStack.tooltip: ✅

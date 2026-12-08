@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.accessibilityPresence: ✅
 Button.height: ✅
 Button.width: ✅
@@ -51,31 +51,32 @@ Slider.opacity: ✅
 Spacer.ignoresInput: ✅
 Spacer.pivotY: ✅
 Spinner.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-SplitView.accessibilityPresence: ✅
-SplitView.opacity: ✅
-SplitWorkspace.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitWorkspace.accessibilityActions: – UI Automation offers no action of an application's own words.
-Stack.ignoresInput: ✅
-Stack.pivotY: ✅
+SplitView.ignoresInput: ✅
+SplitView.pivotY: ✅
+SplitWorkspace.accessibilityPresence: ✅
+SplitWorkspace.opacity: ✅
+Stack.accessibilityHeading: ✅
+Stack.scale: ✅
 Stepper.accessibilityHeading: ✅
 Stepper.scale: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own tip, checked against the projection it laid on the element
 Surface.zIndex: ✅
 Text.ignoresInput: ✅
 Text.pivotY: ✅
-TextEditor.layoutDirection: ✅
-TextEditor.maximumHeight: ✅
-TextEditor.maximumWidth: ✅
-TextEditor.minimumHeight: ✅
-TextEditor.minimumWidth: ✅
-TextField.presentationFrame: ✅
-TextField.rotationX: ✓ read rotationX of TextField: the host's own tip, checked against the projection it laid on the element
-TimePicker.accessibilityLabel: ✅
-TimePicker.scaleY: ✅
+TextEditor.presentationFrame: ✅
+TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own tip, checked against the projection it laid on the element
+TextField.accessibilityLabel: ✅
+TextField.scaleY: ✅
+TimePicker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+TimePicker.accessibilityActions: – UI Automation offers no action of an application's own words.
 Toggle.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Toggle.layoutDirection: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
 Toggle.tooltip: ✅
 Toggle.translationY: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own tip, checked against the projection it laid on the element
-WebView.zIndex: ✅
-ZStack.accessibilityHint: ✅
-ZStack.translationX: ✅
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
+ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

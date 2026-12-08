@@ -119,12 +119,14 @@ label apply again, so the runs are laid down whole each time.
 
 ## On or off
 
-A toggle is GTK's `GtkSwitch` as a switch - its own form, unsaid - and its
-`GtkCheckButton` as a check box, one view kind in the host: it writes whether the control is on and whether it can be
+A toggle is GTK's `GtkSwitch` as a switch - its own form, unsaid - its
+`GtkCheckButton` as a check box and its `GtkToggleButton` as a button that
+stays pressed, one view kind in the host: it writes whether the control is on and whether it can be
 turned, and hears the turn the user makes through the property GTK notifies,
 `active`, on the control that turns. A check box's words are its button's
 label, beside its box, in the look the tree gives them; with none, it is the
-box alone.
+box alone. A toggle button's words are its label, in their look; its tint
+colors it while it is checked.
 
 ## A switch's words
 

@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -40,11 +40,11 @@ Separator.rotation: ✓ read rotation of Separator: the host's own transform, ch
 Slider.accessibilityPresence: ✅
 Spacer.accessibilityHint: ✅
 Spinner.accessibilityLabel: ✅
-SplitView.accessibilityPresence: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHint: ✅
+SplitView.accessibilityHint: ✅
+SplitWorkspace.accessibilityPresence: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.scaleX: ✓ read scaleX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.scaleX: ✓ read scaleX of Stepper: the host's own transform, checked against the layer it composed itself
@@ -54,16 +54,15 @@ Surface.minimumHeight: ✅
 Surface.minimumWidth: ✅
 Surface.scale: ✓ read scale of Surface: the host's own transform, checked against the layer it composed itself
 Text.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-TextEditor.maximumHeight: ✅
-TextEditor.maximumWidth: ✅
-TextEditor.scaleX: ✓ read scaleX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityPresence: ✅
-TimePicker.accessibilityHint: ✅
+TextEditor.accessibilityPresence: ✅
+TextField.accessibilityHint: ✅
+TimePicker.maximumHeight: ✅
+TimePicker.maximumWidth: ✅
+TimePicker.scaleX: ✓ read scaleX of TimePicker: the host's own transform, checked against the layer it composed itself
 Toggle.accessibilityHint: ✅
 Toggle.accessibilityPresence: ✅
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.minimumHeight: ✅
-WebView.minimumWidth: ✅
-WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityPresence: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityPresence: ✅
+ZStack.accessibilityLabel: ✅

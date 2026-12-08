@@ -5,8 +5,8 @@
 import UIKit
 @_spi(Host) import StateUIHost
 
-/// A toggle's control on iOS, whichever form it is made as - a switch or a check box: the flip it reports, and what
-/// the tree writes on it.
+/// A toggle's control on iOS, whichever form it is made as - a switch, a check box or a button: the flip it reports,
+/// and what the tree writes on it.
 protocol UIKitToggling: UIView {
     /// What the toggle does as the user flips it, handed whether it is on.
     var onToggled: ((Bool) -> Void)? { get set }
@@ -28,9 +28,14 @@ protocol UIKitToggling: UIView {
 
     /// Whether its words stand in sight; out of sight they name it still (`MountedElement.accessibilityDescription`).
     func setWordsShown(_ shown: Bool)
+
+    /// The form it is made as.
+    var form: ToggleForm { get }
 }
 
 extension UIKitSwitchView: UIKitToggling {
+    var form: ToggleForm { .switch }
+
     func setTint(_ color: UIColor?) {
         control.onTintColor = color
     }
@@ -41,6 +46,8 @@ extension UIKitSwitchView: UIKitToggling {
 }
 
 extension UIKitCheckBoxView: UIKitToggling {
+    var form: ToggleForm { .checkbox }
+
     func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
     }

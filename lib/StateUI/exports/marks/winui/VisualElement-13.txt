@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Canvas.accessibilityPresence: ✅
 Canvas.height: ✅
@@ -51,12 +51,12 @@ Spacer.accessibilityPresence: ✅
 Spacer.opacity: ✅
 Spinner.accessibilityHint: ✅
 Spinner.translationX: ✅
-SplitView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitView.accessibilityActions: – UI Automation offers no action of an application's own words.
-SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.scaleY: ✅
-Stack.accessibilityPresence: ✅
-Stack.opacity: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.opacity: ✅
+SplitWorkspace.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+SplitWorkspace.accessibilityActions: – UI Automation offers no action of an application's own words.
+Stack.ignoresInput: ✅
+Stack.pivotY: ✅
 Stepper.ignoresInput: ✅
 Stepper.pivotY: ✅
 Surface.maximumHeight: ✅
@@ -64,20 +64,21 @@ Surface.maximumWidth: ✅
 Surface.pivotX: ✅
 Text.accessibilityPresence: ✅
 Text.opacity: ✅
-TextEditor.tooltip: ✅
-TextField.layoutDirection: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.minimumHeight: ✅
-TextField.minimumWidth: ✅
-TimePicker.presentationFrame: ✅
-TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own tip, checked against the projection it laid on the element
+TextEditor.layoutDirection: ✅
+TextEditor.maximumHeight: ✅
+TextEditor.maximumWidth: ✅
+TextEditor.minimumHeight: ✅
+TextEditor.minimumWidth: ✅
+TextField.presentationFrame: ✅
+TextField.rotationX: ✓ read rotationX of TextField: the host's own tip, checked against the projection it laid on the element
+TimePicker.accessibilityLabel: ✅
+TimePicker.scaleY: ✅
 Toggle.accessibilityHeading: ✅
 Toggle.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Toggle.scale: ✅
+Toggle.tooltip: ✅
 Toggle.translationY: ✅
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.pivotX: ✅
-ZStack.rotationY: ✓ read rotationY of ZStack: the host's own tip, checked against the projection it laid on the element
-ZStack.zIndex: ✅
+WebView.rotationY: ✓ read rotationY of WebView: the host's own tip, checked against the projection it laid on the element
+WebView.zIndex: ✅
+ZStack.accessibilityHint: ✅
+ZStack.translationX: ✅

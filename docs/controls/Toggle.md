@@ -37,7 +37,7 @@ See [the dictionary](README.md) for how a mark is given.
 <thead><tr><th>Host</th><th>Created</th><th>Members (99)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 4 ☑️ · 37 ✓ · 4 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code>; <code>.button</code>, <code>NSButton</code> push on push off</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>49 ✅ · 3 ☑️ · 40 ✓ · 7 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>72 ✅ · 7 ☑️ · 13 ✓ · 6 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>71 ✅ · 8 ☑️ · 13 ✓ · 6 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 3 ☑️ · 28 ✓ · 8 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 3 ☑️ · 26 ✓ · 9 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 2 ☑️ · 21 ✓ · 5 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
@@ -119,7 +119,8 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 <tbody><tr></tr><tr><td rowspan="2"><code>translationY</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit, UIKit: only through the host's own: read translationY of Toggle: the host's own transform, checked against the layer it composed itself<br>GTK 4: only through the host's own: read translationY of Toggle: the host's own transform: GTK reads back no part of one<br>Web: only through the host's own: read translationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>width</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>zIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>zIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">Android Views: Android draws a raised toggle button over the flat views beside it whatever their depth: its elevation is the native button's own.</td></tr></tbody>
 </table>
 
 ## From [View](tiers/View.md)
@@ -306,7 +307,7 @@ A control's one accent color.
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>tint</code></td><td>property</td><td><code>Color</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: AppKit draws the switch in the accent color the user chooses; the check box takes a tint.<br>Android Views: The switch takes no tint yet; the check box takes one.<br>GTK 4: only through the host's own: read tint of Toggle(checkbox): the tint the host gave the box's node: GTK's style sheet tells no one</td></tr></tbody>
+<tr><td colspan="9">AppKit: AppKit draws the switch in the accent color the user chooses; the check box takes a tint.<br>Android Views: The switch takes no tint yet; the check box takes one. The toggle button takes no tint yet; the check box takes one.<br>GTK 4: only through the host's own: read tint of Toggle(button): the tint the host gave the button's node: GTK's style sheet tells no one</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

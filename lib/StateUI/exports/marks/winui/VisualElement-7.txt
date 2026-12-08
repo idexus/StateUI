@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.accessibilityPresence: ✅
 Button.scaleX: ✅
 Canvas.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
@@ -52,22 +52,22 @@ Spacer.accessibilityRole: ✅
 Spacer.translationY: ✅
 Spinner.layoutFrame: ✅
 Spinner.rotation: ✅
-SplitView.accessibilityHeading: ✅
-SplitView.scale: ✅
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.pivotY: ✅
-Stack.accessibilityRole: ✅
-Stack.translationY: ✅
+SplitView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+SplitView.translationY: ✅
+SplitWorkspace.accessibilityHeading: ✅
+SplitWorkspace.scale: ✅
+Stack.tooltip: ✅
 Stepper.tooltip: ✅
 Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Text.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Text.translationY: ✅
-TextEditor.accessibilityLabel: ✅
-TextEditor.scaleY: ✅
-TextField.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-TextField.accessibilityActions: – UI Automation offers no action of an application's own words.
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
-TimePicker.opacity: ✅
+TextEditor.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+TextEditor.accessibilityActions: – UI Automation offers no action of an application's own words.
+TextField.accessibilityPresence: ✅
+TextField.opacity: ✅
+TimePicker.ignoresInput: ✅
+TimePicker.pivotY: ✅
+Toggle.accessibilityLabel: ✅
 Toggle.layoutDirection: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
@@ -75,7 +75,9 @@ Toggle.minimumHeight: ✅
 Toggle.minimumWidth: ✅
 Toggle.presentationFrame: ✅
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own tip, checked against the projection it laid on the element
-WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-ZStack.accessibilityPresence: ✅
-ZStack.height: ✅
-ZStack.width: ✅
+Toggle.scaleY: ✅
+WebView.accessibilityPresence: ✅
+WebView.height: ✅
+WebView.width: ✅
+ZStack.layoutFrame: ✅
+ZStack.rotation: ✅

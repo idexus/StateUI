@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Canvas.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Capsule.language: – Android gives a view no language of its own: TalkBack reads it in the system's.

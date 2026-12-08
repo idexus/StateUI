@@ -27,7 +27,7 @@ extension AndroidRegistrations {
                 view.setLook(TextMembers.captionLook(values))
             }
             toggle.property(TextAndIconElementContract.shows) { view, shows in
-                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: view.form))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

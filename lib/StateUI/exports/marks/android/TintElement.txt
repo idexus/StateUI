@@ -1,7 +1,7 @@
-# revision 6.1
+# revision 7.1
 Image.tint: ✅
 Picker.tint: ✅
 ProgressBar.tint: ✅
 Slider.tint: ✅
 Spinner.tint: ✅
-Toggle.tint: ☑️ The switch takes no tint yet; the check box takes one.
+Toggle.tint: ☑️ The switch takes no tint yet; the check box takes one. The toggle button takes no tint yet; the check box takes one.

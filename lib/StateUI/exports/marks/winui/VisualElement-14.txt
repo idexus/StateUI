@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.tooltip: ✅
 Canvas.layoutDirection: ✓ read layoutDirection of Canvas: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Canvas.maximumHeight: ✅
@@ -50,12 +50,12 @@ Spacer.height: ✅
 Spacer.width: ✅
 Spinner.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Spinner.translationY: ✅
-SplitView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-SplitWorkspace.accessibilityHint: ✅
-SplitWorkspace.translationX: ✅
-Stack.accessibilityPresence: ✅
-Stack.height: ✅
-Stack.width: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.height: ✅
+SplitView.width: ✅
+SplitWorkspace.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Stack.layoutFrame: ✅
+Stack.rotation: ✅
 Stepper.layoutFrame: ✅
 Stepper.rotation: ✅
 Surface.ignoresInput: ✅
@@ -63,17 +63,19 @@ Surface.pivotY: ✅
 Text.accessibilityPresence: ✅
 Text.height: ✅
 Text.width: ✅
-TextEditor.accessibilityHeading: ✅
-TextEditor.isVisible: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.pivotX: ✅
-TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own tip, checked against the projection it laid on the element
-TimePicker.zIndex: ✅
+TextEditor.maximumHeight: ✅
+TextEditor.maximumWidth: ✅
+TextEditor.pivotX: ✅
+TextField.rotationY: ✓ read rotationY of TextField: the host's own tip, checked against the projection it laid on the element
+TextField.zIndex: ✅
+TimePicker.accessibilityHint: ✅
+TimePicker.translationX: ✅
+Toggle.accessibilityHeading: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Toggle.isVisible: ✅
 Toggle.scaleX: ✅
-WebView.ignoresInput: ✅
-WebView.pivotY: ✅
-ZStack.accessibilityHeading: ✅
-ZStack.scale: ✅
+WebView.accessibilityHeading: ✅
+WebView.scale: ✅
+ZStack.accessibilityRole: ✅
+ZStack.translationY: ✅

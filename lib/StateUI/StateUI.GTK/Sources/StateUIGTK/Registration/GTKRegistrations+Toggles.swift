@@ -25,7 +25,7 @@ extension GTKRegistrations {
                 view.setCaption(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.property(TextAndIconElementContract.shows) { view, shows in
-                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: view.form))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

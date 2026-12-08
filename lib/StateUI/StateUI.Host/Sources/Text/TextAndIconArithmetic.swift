@@ -24,10 +24,11 @@
         }
     }
 
-    /// Whether a toggle among views shows its words: its control stands where a picture would, so said its picture
-    /// alone it stands alone, its words naming it out of sight; anything else shows them.
-    public static func toggleShowsWords(_ said: TextAndIconShown?) -> Bool {
-        shown(said, hasText: true, hasPicture: true, onABar: false).text
+    /// Whether a toggle among views made as `form` shows its words: a switch's or a box's control stands where a
+    /// picture would, so said its picture alone it stands alone, its words naming it out of sight; a button has no
+    /// picture among views and keeps its words.
+    public static func toggleShowsWords(_ said: TextAndIconShown?, form: ToggleForm) -> Bool {
+        shown(said, hasText: true, hasPicture: form != .button, onABar: false).text
     }
 }
 

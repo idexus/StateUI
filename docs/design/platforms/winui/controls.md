@@ -175,16 +175,19 @@ own.
 
 ## On or off
 
-A toggle is WinUI's `ToggleSwitch` as a switch - its own form, unsaid - and
-its `CheckBox` as a check box, one view kind in the host: whether it is on, whether it can be turned, and the turn the
+A toggle is WinUI's `ToggleSwitch` as a switch - its own form, unsaid - its
+`CheckBox` as a check box and its `ToggleButton` as a button that stays
+pressed, one view kind in the host: whether it is on, whether it can be turned, and the turn the
 user makes, each telling it through the same callback. A switch's words are
 its header, over its track, which WinUI names it by; WinUI's "On" and "Off"
 beside the track are left empty, and the room its style keeps for them with
 them. A check box's words are its content, beside its box, which names it;
 with none it takes no room for them: the box alone, where WinUI's style would
 reserve the width of words. The words' color goes where the control's style
-reads it - `ToggleSwitchHeaderForeground`, and a check box's
-`CheckBoxForeground` in each state - as lightweight styling.
+reads it - `ToggleSwitchHeaderForeground`, a check box's
+`CheckBoxForeground` in each state, a toggle button's `ToggleButtonForeground`
+off and checked - as lightweight styling. A toggle button's words are its
+content.
 
 A background given to one of them is what it is drawn over in every state:
 its templates paint their own backgrounds under the pointer, pressed and
@@ -195,12 +198,13 @@ again so its template takes them.
 ## A control's accent
 
 A control's tint is its one accent color, where WinUI draws the system's
-accent: a ticked box, a switch's track while it is on, a slider's thumb and
+accent: a ticked box, a switch's track while it is on, a toggle button's face
+while it is checked, a slider's thumb and
 the track up to it, a progress bar and a spinner. A progress bar and a spinner
 draw with their foreground, which the tint is. The other templates take their
 brushes from resources named
 for the control - `CheckBoxCheckBackgroundFillChecked`, `ToggleSwitchFillOn`,
-`SliderTrackValueFill` and their kin - so the tint is written into the
+`ToggleButtonBackgroundChecked`, `SliderTrackValueFill` and their kin - so the tint is written into the
 control's own resources under those names, the color itself and fainter
 under the pointer and pressed, by the host layer's shares ([a
 box](../../host/layout.md#a-box)), as WinUI's accent brushes are - WinUI's

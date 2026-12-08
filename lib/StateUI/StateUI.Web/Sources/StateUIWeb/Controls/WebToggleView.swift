@@ -19,7 +19,11 @@ final class WebToggleView: WebDOMView {
     /// The user turned it, to on or off.
     var onToggled: (Bool) -> Void = { _ in }
 
+    /// The form it is made as: a switch, or a box that is ticked.
+    let form: ToggleForm
+
     init(switch isSwitch: Bool) {
+        form = isSwitch ? .switch : .checkbox
         super.init(tag: "label")
         attribute("class", "stateui-toggle")
         box.attribute("type", "checkbox")

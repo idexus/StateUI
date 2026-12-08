@@ -1,4 +1,4 @@
-# revision 41.1
+# revision 42.1
 Button.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Canvas.opacity: ✅
 Canvas.rotationX: ✓ read rotationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -34,24 +34,25 @@ Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checke
 Slider.width: ✅
 Spacer.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Spinner.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-SplitView.height: ✅
-SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform, checked against the layer it composed itself
-SplitView.width: ✅
-SplitWorkspace.accessibilityPresence: ✅
-Stack.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+SplitView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+SplitWorkspace.height: ✅
+SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.width: ✅
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityPresence: ✅
 Surface.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Text.isVisible: ✅
 Text.rotation: ✓ read rotation of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityPresence: ✅
-TextField.height: ✅
-TextField.rotationY: ✓ read rotationY of TextField: the host's own transform, checked against the layer it composed itself
-TextField.width: ✅
-TimePicker.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+TextEditor.height: ✅
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextEditor.width: ✅
+TextField.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+TimePicker.accessibilityPresence: ✅
 Toggle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Toggle.accessibilityPresence: ✅
 Toggle.height: ✅
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.width: ✅
-WebView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-ZStack.opacity: ✅
-ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.opacity: ✅
+WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.

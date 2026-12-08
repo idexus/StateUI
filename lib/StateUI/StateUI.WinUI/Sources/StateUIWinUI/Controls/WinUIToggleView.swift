@@ -14,6 +14,14 @@ class WinUIToggleView: WinUIView {
     /// What the control does when the user turns it.
     var onToggled: ((Bool) -> Void)?
 
+    /// The form it is made as.
+    let form: ToggleForm
+
+    init(form: ToggleForm, _ make: (_ number: Int64) -> StateUIObjectRef?) {
+        self.form = form
+        super.init(make)
+    }
+
     /// Whether the control stands on.
     var isOn: Bool { stateui_winui_toggle_is_on(handle) }
 

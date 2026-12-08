@@ -11,7 +11,7 @@ final class AndroidCheckBoxView: AndroidToggleView {
     private var madeTint: JavaObject??
 
     init() {
-        super.init { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRuntime.context)) }
+        super.init(form: .checkbox) { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRuntime.context)) }
     }
 
     /// The box's color; nil puts back the platform's.

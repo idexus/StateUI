@@ -323,7 +323,7 @@ final class AppKitDriver: HostDriver {
         case (.placeholder, let picker as AppKitPickerView): return picker.title.memberValue
         case (.tint, let picker as AppKitPickerView): return picker.contentTintForTesting.map { Self.color($0).memberValue }
         case (.tint, let check as AppKitCheckBoxView): return check.contentTintColor.map { Self.color($0).memberValue }
-        case (.tint, let button as AppKitToggleButtonView): return button.bezelColor.map { Self.color($0).memberValue }
+        case (.tint, let button as AppKitToggleButtonView): return button.tint.map { Self.color($0).memberValue }
         case (.tint, let slider as AppKitSliderView): return slider.trackFillColor.map { Self.color($0).memberValue }
         case (.date, let picker as AppKitDatePickerView): return picker.date.memberValue
         case (DatePickerContract.minimum.token, let picker as AppKitDatePickerView): return picker.earliestForTesting?.memberValue

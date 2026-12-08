@@ -1,4 +1,4 @@
-# revision 41.5
+# revision 42.5
 Button.accessibilityLabel: ✅
 Button.scaleY: ✅
 Canvas.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
@@ -54,31 +54,33 @@ Slider.scaleX: ✅
 Spacer.accessibilityValue: ✅
 Spinner.presentationFrame: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own tip, checked against the projection it laid on the element
-SplitView.accessibilityPresence: ✅
-SplitView.scaleX: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.rotation: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
+SplitView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+SplitWorkspace.accessibilityPresence: ✅
+SplitWorkspace.scaleX: ✅
+Stack.accessibilityHeading: ✅
+Stack.isVisible: ✅
 Stepper.accessibilityHeading: ✅
 Stepper.isVisible: ✅
 Surface.tooltip: ✅
 Text.accessibilityHeading: ✅
 Text.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-TextEditor.accessibilityHint: ✅
-TextEditor.translationX: ✅
-TextField.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
-TimePicker.height: ✅
-TimePicker.width: ✅
+TextEditor.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+TextField.accessibilityPresence: ✅
+TextField.height: ✅
+TextField.width: ✅
+TimePicker.layoutFrame: ✅
+TimePicker.rotation: ✅
+Toggle.accessibilityHint: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
 Toggle.pivotX: ✅
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own tip, checked against the projection it laid on the element
+Toggle.translationX: ✅
 Toggle.zIndex: ✅
-WebView.tooltip: ✅
-ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.minimumHeight: ✅
-ZStack.minimumWidth: ✅
+WebView.layoutDirection: ✓ read layoutDirection of WebView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+ZStack.presentationFrame: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element

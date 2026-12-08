@@ -47,6 +47,8 @@ final class WebToggleButtonView: WebDOMView {
 }
 
 extension WebToggleButtonView: WebToggling {
+    var form: ToggleForm { .button }
+
     func setOn(_ on: Bool) {
         isOn = on
         attribute("aria-pressed", on ? "true" : "false")
