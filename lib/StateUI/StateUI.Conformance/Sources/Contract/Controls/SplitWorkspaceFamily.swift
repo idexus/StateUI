@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu]
+         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu, standsTheTools]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -345,6 +345,58 @@ extension SplitWorkspaceFamily {
             s.settle { widths().first == 314 }
             s.expect(widths().first, 314, "the tab's content stands in the other panel, the one left")
             s.expect(layout.wrappedValue, expected, "the layout a drop on that panel's middle leaves")
+        }
+    }
+
+    /// A panel's tools stand in its header, a press on one runs its action, and its `…` holds the button as a
+    /// command running the same action; words stand in the header alone.
+    @MainActor
+    private static var standsTheTools: ConformanceCase {
+        ConformanceCase("aPanelsToolsStandInItsHeaderAndItsMenu", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            let pressed = Received<WorkspaceSpecimen?>()
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) { Rectangle() }
+                    }
+                    .panelToolbar { group in
+                        Text("Tools")
+                        Button("Reload") { pressed.values.append(group.selected?.item) }
+                    }
+                    .width(316).height(200)
+                }
+            }
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            @MainActor func group() -> SplitWorkspaceGroup? {
+                guard case .group(let group)? = holder.value(SplitWorkspaceContract.arrangement.token)
+                    .flatMap(SplitWorkspaceArrangement.init(memberValue:))?.root else { return nil }
+                return group
+            }
+            s.settle { group()?.tools != nil }
+            let tools = holder.children.first { $0.id == group()?.tools }
+            let menu = holder.children.first { $0.id == group()?.menu }
+            guard let tool = entry(ButtonContract.nodeType, "Reload", under: tools) else {
+                throw CaseHarness.Missing(id: "the panel's tool Reload in its header")
+            }
+            s.expect(entry(TextContract.nodeType, "Tools", under: tools) != nil, true, "the words stand in the header")
+            try s.perform(.activate, on: tool)
+            s.settle { pressed.values.count == 1 }
+            s.expect(pressed.values, [.one], "a press on the tool runs its action once")
+
+            guard let command = entry(MenuItemContract.nodeType, "Reload", under: menu) else {
+                throw CaseHarness.Missing(id: "the tool's command in the panel's …")
+            }
+            s.expect(entry(MenuItemContract.nodeType, "Tools", under: menu) == nil, true, "the words have no command in the …")
+            try s.perform(.activate, on: command)
+            s.settle { pressed.values.count == 2 }
+            s.expect(pressed.values, [.one, .one], "its command in the … runs the same action once")
+            s.expect(layout.wrappedValue.revision, 0, "a tool edits no layout")
         }
     }
 }
