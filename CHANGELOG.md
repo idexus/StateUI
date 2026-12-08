@@ -970,6 +970,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A disabled view's context menu opens nothing on the Web.** Asking for it opened its menu with entries that looked
+  ready and did nothing; now the Web answers as iOS, Android, Windows and GNOME do, and a Mac opens it with every
+  entry dimmed.
 - **An empty page title names no window.** A page whose title is empty left its window unnamed on macOS, Windows
   and Android while the other hosts named it after the window's own `title`; now every host names the window after
   the page on show while its title says something, else after the window's `title`, else the platform's own name.
