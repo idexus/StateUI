@@ -673,8 +673,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **Words in a menu head its section.** A `Text` written in a menu - a context menu, a menu bar's, a button's - is
   the heading of the section it starts: a line parts it from the entries before, the entries after it to the next
-  line are its own, and a heading over nothing stands as nothing. A Mac shows a section header, an iPad its section's
-  title, GNOME its section's label, the Web a group labelled with the words; Android and Windows show the line alone.
+  line are its own, and a heading over nothing stands as nothing. A Mac shows a section header, an iPhone's and an
+  iPad's context menu its section's title, GNOME its section's label, the Web a group labelled with the words; the
+  iPad's menu bar, Android and Windows show the line alone.
   [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 - **A choice in a menu is a `Picker`.** `Picker(sizes, selection: $size)` written in a menu - a menu bar's, a context
   menu, a button's - stands there as its options, a group of their own, the selected one checked as each platform

@@ -1191,10 +1191,11 @@ said by name.
 
 Words written in a menu are a `Text`, the heading of the section it starts:
 a line parts it from the entries before, the entries after it to the next
-line are its own, and a heading over nothing stands as nothing. A Mac, an
-iPad, GNOME and the Web show the words over their section; Android and
-Windows, whose menus head no section, show the line alone and say once that
-the words were left out. A `Text` in a menu keeps its words, from a state too,
+line are its own, and a heading over nothing stands as nothing. A Mac, GNOME,
+the Web and an iPhone's or an iPad's context and button menus show the words
+over their section; the iPad's menu bar, Android and Windows, which head no
+section there, show the line alone, and Android and Windows say once that the
+words were left out. A `Text` in a menu keeps its words, from a state too,
 and leaves its look out by name.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared

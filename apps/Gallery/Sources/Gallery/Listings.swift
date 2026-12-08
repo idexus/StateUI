@@ -2940,8 +2940,10 @@ enum Listings {
                                 }
                                 .icon(.platform(.up))
 
-                                // A setting: its check follows the state, and
-                                // choosing it turns the state over.
+                                // Words heading the section they start, and a
+                                // setting under them: its check follows the
+                                // state, and choosing it turns the state over.
+                                Text("View")
                                 Toggle("Large text", isOn: $large)
 
                                 // Shown, with its line, as the second switch says.

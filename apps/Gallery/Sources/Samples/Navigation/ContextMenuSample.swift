@@ -38,8 +38,10 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                             }
                             .icon(.platform(.up))
 
-                            // A setting: its check follows the state, and
-                            // choosing it turns the state over.
+                            // Words heading the section they start, and a
+                            // setting under them: its check follows the
+                            // state, and choosing it turns the state over.
+                            Text("View")
                             Toggle("Large text", isOn: $large)
 
                             // Shown, with its line, as the second switch says.
@@ -100,9 +102,9 @@ struct ContextMenuSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Right-click or long-press a row. The entries are the same a menu bar takes - "
-                + "an item, a setting's toggle, a submenu and a separator - attached to a view "
-                + "instead of to a page. A `Toggle` shows a check and turns its state when chosen, "
-                + "and Remove is enabled by a state: turn the switch off and it dims.")
+                + "an item, a heading's words, a setting's toggle, a submenu and a separator - attached "
+                + "to a view instead of to a page. A `Toggle` shows a check and turns its state when "
+                + "chosen, and Remove is enabled by a state: turn the switch off and it dims.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

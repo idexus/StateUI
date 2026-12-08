@@ -324,4 +324,7 @@ says them (`MenuEntry.Said`): every action carries its element's identifier
 Save standing in the window's place with the same words still rebuilds it.
 
 A picker's group is an inline `UIMenu` of single selection, an action for each
-row, its state on for the selected one.
+row, its state on for the selected one. A heading titles its section's inline
+`UIMenu`, which a context or a button's menu shows over the section; the
+iPad's menu bar draws no inline menu's title, so there the section stands
+parted by its line alone.
