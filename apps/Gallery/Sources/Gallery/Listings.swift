@@ -1764,7 +1764,7 @@ enum Listings {
             let look: StyleKey<Button>? = platformLook ? .platform : nil
 
             return VStack {
-                Text("Try each menu: Share on a click or held, Save on its arrow, Open held, Export both.")
+                Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
 
                 HStack {
                     Menu("Share") {
@@ -1774,7 +1774,7 @@ enum Listings {
                         Button("Copy link") { last = "Link copied" }
                     }
                     .style(look)
-                    // A menu's click opens its entries; a press held, its context menu.
+                    // A menu's click opens its entries; the user's other way of asking, its context menu.
                     .contextMenu { Button("Pin to the bar") { last = "Share pinned" } }
 
                     Button("Save") { last = "Saved" }

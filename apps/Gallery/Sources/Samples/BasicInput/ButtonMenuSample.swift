@@ -19,7 +19,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
         let look: StyleKey<Button>? = platformLook ? .platform : nil
 
         return VStack {
-            Text("Try each menu: Share on a click or held, Save on its arrow, Open held, Export both.")
+            Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
                 .fontSize(14)
 
             HStack {
@@ -30,7 +30,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     Button("Copy link") { last = "Link copied" }
                 }
                 .style(look)
-                // A menu's click opens its entries; a press held, its context menu.
+                // A menu's click opens its entries; the user's other way of asking, its context menu.
                 .contextMenu { Button("Pin to the bar") { last = "Share pinned" } }
 
                 Button("Save") { last = "Saved" }
@@ -92,7 +92,8 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Share's click opens its menu and a finger held its context menu. "
+        Text("Share's click opens its menu; its context menu opens the way the platform asks for one where its "
+            + "menu button leaves that way free. "
             + "Open's menu is its context menu: a finger held opens it, and the other mouse button; "
             + "on a Mac and GNOME a held mouse too. Export holds both: its arrow opens its menu, a press held its "
             + "context menu, and a screen reader meets its arrow on its own.")
