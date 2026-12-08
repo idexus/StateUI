@@ -970,6 +970,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **On Windows an icon is met as an image.** Narrator met an `Image` of a platform's icon as a group, where it met a
+  picture from a file as an image; both are images now, as on every other host.
 - **On GNOME the keyboard opens a view's context menu.** A focused button or control with a context menu opens it
   with Shift+F10 and the Menu key, as GNOME's own widgets do; it opened only from the pointer.
 - **A disabled view's context menu opens nothing on the Web.** Asking for it opened its menu with entries that looked

@@ -13,6 +13,20 @@ import CStateUIGTK
 /// own reading of it.
 /// Design: docs/design/host/conformance.md#the-driver
 extension GTKDriver {
+    /// The kind Orca meets `element` as: the accessible role GTK gives the widget it presents, in StateUI's names.
+    func metRole(_ element: MountedElement) throws -> AccessibilityRole? {
+        guard let view = (element.native as? GTKElement)?.view else { throw DriverCannot("read the kind \(element.type.name) is met as") }
+        return switch gtk_accessible_get_accessible_role(view.presentedControl.opaque) {
+        case GTK_ACCESSIBLE_ROLE_IMG: .image
+        case GTK_ACCESSIBLE_ROLE_BUTTON: .button
+        case GTK_ACCESSIBLE_ROLE_LINK: .link
+        case GTK_ACCESSIBLE_ROLE_CHECKBOX, GTK_ACCESSIBLE_ROLE_SWITCH, GTK_ACCESSIBLE_ROLE_TOGGLE_BUTTON: .toggle
+        case GTK_ACCESSIBLE_ROLE_SLIDER, GTK_ACCESSIBLE_ROLE_SPIN_BUTTON: .adjustable
+        case GTK_ACCESSIBLE_ROLE_LABEL: .text
+        default: nil
+        }
+    }
+
     /// What `element` holds of `property`, read from its widget; nil for a member this does not read.
     func reads(_ property: PropertyKey, on element: MountedElement, view: GTKView?) -> MemberValue?? {
         if property == .isFontAutoScalingEnabled { return scalesHolds(element, view) }

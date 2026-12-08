@@ -244,6 +244,12 @@
         return try driven { try driver.isHeading(element) }
     }
 
+    /// The kind assistive technology meets `element` as - an image, a button - read from the platform's own tree.
+    public func metRole(_ element: MountedElement) throws -> AccessibilityRole? {
+        note("read the kind a screen reader meets \(element.type.name) as", element: element.type.name)
+        return try driven { try driver.metRole(element) }
+    }
+
     /// The ids of the views `layout` presents - its children and those kept as they leave - in the order its toolkit
     /// draws them, back to front.
     public func drawingOrder(of layout: MountedElement) throws -> [ElementID] {

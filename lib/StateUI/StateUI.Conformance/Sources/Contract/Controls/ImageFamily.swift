@@ -70,6 +70,28 @@
                 try s.settle { try s.colors(of: image, at: grid).contains { $0 != nil } }
                 s.expect(try s.colors(of: image, at: grid).contains { $0 != nil }, true, "the platform's plus drawn")
             },
+            ConformanceCase("anImageIsMetAsAnImage", proves: [
+                VerdictSubject(ImageContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // A platform's icon and a file's picture alike, and a picture the tree turns from one to the other.
+                let platform = State(wrappedValue: true)
+                s.start {
+                    VStack {
+                        Image(.platform(.share)).accessibilityLabel("Share").id("icon")
+                        Image("test_dot.png").accessibilityLabel("Dot").id("file")
+                        Image(platform.wrappedValue ? .platform(.home) : "test_dot.png").accessibilityLabel("Home").id("turned")
+                        Button("Change") { platform.wrappedValue.toggle() }.id("change")
+                    }
+                }
+                try s.settle { try s.metRole(s.element("icon")) == .image }
+                s.expect(try s.metRole(s.element("icon")), .image, "a platform's icon")
+                s.expect(try s.metRole(s.element("file")), .image, "a file's picture")
+                s.expect(try s.metRole(s.element("turned")), .image, "an icon the tree turns")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.metRole(s.element("turned")) == .image }
+                s.expect(try s.metRole(s.element("turned")), .image, "turned to a file's picture")
+            },
             ConformanceCase("aPictureStandsAtItsOwnSize", proves: [
                 VerdictSubject(ImageContract.source),
             ]) { s in

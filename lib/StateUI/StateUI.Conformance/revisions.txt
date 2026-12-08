@@ -43,7 +43,7 @@ winui PageElement 2
 DatePicker 6
 TimePicker 6
 Picker 8
-Image 5
+Image 6
 Page 10
 PageElement 8
 IconElement 5

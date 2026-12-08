@@ -95,6 +95,10 @@
     /// Whether assistive technology meets `element`'s view as a heading, whatever level it says.
     func isHeading(_ element: MountedElement) throws -> Bool
 
+    /// The kind assistive technology meets `element`'s view as, read from the platform's own tree - an image, a
+    /// button - whatever the tree says of it; nil for a kind none of StateUI's names.
+    func metRole(_ element: MountedElement) throws -> AccessibilityRole?
+
     /// The question the window of `element` shows now; nil where it shows none.
     func question(over element: MountedElement) throws -> ShownQuestion?
 
@@ -239,6 +243,11 @@ extension HostDriver {
     /// A heading is a view whose level the toolkit holds above none.
     public func isHeading(_ element: MountedElement) throws -> Bool {
         (try held(.accessibilityHeading, on: element)?.enumeration ?? 0) > 0
+    }
+
+    /// The kind the driver reads a role as, where its read of a role asks the platform's tree.
+    public func metRole(_ element: MountedElement) throws -> AccessibilityRole? {
+        try held(.accessibilityRole, on: element).flatMap(AccessibilityRole.init(memberValue:))
     }
 
     /// None read: the driver has no path for it yet.

@@ -306,6 +306,26 @@ extension WebDriver {
         }
     }
 
+    /// The kind a screen reader meets `element` as: the role the browser's accessibility tree gives its node, in
+    /// StateUI's names.
+    func metRole(_ element: MountedElement) throws -> AccessibilityRole? {
+        guard let node = (element.native as? WebElement)?.view?.node else {
+            throw DriverCannot("read the kind \(element.type.name) is met as")
+        }
+        try WebBrowser.run("e.dataset.stateuiAsked = ''", on: node)
+        defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: node) }
+        let role = (WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? "").split(separator: " ").first
+        return switch role {
+        case "image", "img": .image
+        case "button": .button
+        case "link": .link
+        case "checkbox", "switch", "ToggleButton": .toggle
+        case "slider", "spinbutton": .adjustable
+        case "StaticText", "paragraph": .text
+        default: nil
+        }
+    }
+
     /// Whether a screen reader meets the element `e`: the browser's accessibility tree holds it with a role or words
     /// of its own (the controller's `accessible`, run-in-browser.mjs) - a container with neither, `generic`, is one a
     /// screen reader passes through, saying nothing of it.

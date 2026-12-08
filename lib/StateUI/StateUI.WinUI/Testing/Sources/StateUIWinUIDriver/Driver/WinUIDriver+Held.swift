@@ -200,6 +200,14 @@ extension WinUIDriver {
         return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
     }
 
+    /// The kind Narrator meets `element` as: the control type UI Automation gives its peer, in StateUI's names; nil
+    /// for a type none of them names - a group.
+    func metRole(_ element: MountedElement) throws -> AccessibilityRole? {
+        guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the kind \(element.type.name) is met as") }
+        let type = stateui_winui_automation_control_type(view.handle)
+        return AccessibilityRole.allCases.first { WinUILayoutView.controlType($0) == type }
+    }
+
     /// Every element: shown, how opaque, taking input, what assistive technology meets, how it is moved.
     private func viewHolds(_ name: String, _ view: WinUIView) throws -> MemberValue? {
         switch name {

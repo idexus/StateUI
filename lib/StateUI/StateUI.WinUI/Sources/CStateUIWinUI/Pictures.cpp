@@ -24,12 +24,14 @@
 #include <shlwapi.h>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.Streams.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
 using namespace stateui;
 namespace imaging = winrt::Microsoft::UI::Xaml::Media::Imaging;
+namespace peers = winrt::Microsoft::UI::Xaml::Automation::Peers;
 
 namespace {
     /// The folder pictures are read from; empty for `Images` beside the executable.
@@ -195,6 +197,33 @@ namespace {
     /// The icon the relay draws a glyph in: the theme's font for symbols, as WinUI's own icons are.
     controls::FontIcon fontIcon(wchar_t glyph) {
         controls::FontIcon icon;
+        icon.Glyph(glyphText(glyph));
+        return icon;
+    }
+
+    /// An Image element's icon, to assistive technology: an image, as a picture from a file is - not the group
+    /// WinUI's own icon says it is - its glyph no part of what is met.
+    /// Design: docs/design/platforms/winui/controls.md#icons
+    struct StateUIIconPeer : peers::FrameworkElementAutomationPeerT<StateUIIconPeer> {
+        using Base = peers::FrameworkElementAutomationPeerT<StateUIIconPeer>;
+        explicit StateUIIconPeer(xaml::FrameworkElement const &owner) : Base(owner) {}
+        peers::AutomationControlType GetAutomationControlTypeCore() { return peers::AutomationControlType::Image; }
+        winrt::hstring GetClassNameCore() { return L"Image"; }
+        winrt::Windows::Foundation::Collections::IVector<peers::AutomationPeer> GetChildrenCore() {
+            return winrt::single_threaded_vector<peers::AutomationPeer>();
+        }
+    };
+
+    struct StateUIIcon : controls::FontIconT<StateUIIcon> {
+        peers::AutomationPeer OnCreateAutomationPeer() {
+            IInspectable self = *this;
+            return winrt::make<StateUIIconPeer>(self.as<xaml::FrameworkElement>());
+        }
+    };
+
+    /// The icon an Image element draws a glyph in: WinUI's own, met as the image it is.
+    controls::FontIcon imageIcon(wchar_t glyph) {
+        controls::FontIcon icon = winrt::make<StateUIIcon>();
         icon.Glyph(glyphText(glyph));
         return icon;
     }
@@ -537,7 +566,7 @@ extern "C" bool stateui_winui_image_set(
         auto stage = frame.Child().as<controls::Grid>();
         auto shown = shownIn(stage);
         if (picture.glyph) {
-            auto icon = fontIcon(picture.glyph);
+            auto icon = imageIcon(picture.glyph);
             controls::Viewbox box;
             box.Stretch(stretch);
             box.Child(icon);
