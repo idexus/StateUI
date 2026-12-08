@@ -69,6 +69,12 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
             read: { read().flatMap { items.firstIndex(of: $0) } ?? -1 },
             write: { place in if items.indices.contains(place) { write(items[place]) } },
             on: .selectedIndexChanged)
+        // A choice selecting nothing new - the value it holds, at its place or another, or a place no value stands at -
+        // writes nothing and wakes no handler: the event says another value was selected.
+        node.addAdmission(.selectedIndexChanged) { payload in
+            guard let place = payload?.first?.int else { return true }
+            return items.indices.contains(place) && read() != items[place]
+        }
     }
 
     // MARK: Events

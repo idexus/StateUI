@@ -83,6 +83,21 @@ final class PickerInAMenuTests: XCTestCase {
         XCTAssertEqual(heard, ["L"])
     }
 
+    /// A row of the value already selected - the same row, or an equal value's at another place - says nothing.
+    func testARowOfTheSelectedValueSaysNothing() throws {
+        let letter = State(wrappedValue: "A")
+        var heard: [String] = []
+        let renders = Renders()
+        let picker = try group(renders.render(Text("Row").contextMenu {
+            Picker(["A", "B", "A"], selection: letter.projectedValue)
+                .onSelectionChanged { heard.append(letter.wrappedValue) }
+                .id("letters")
+        }.node))
+        let event = try XCTUnwrap(picker.events?[ChoiceElementContract.selectedIndexChanged.token])
+        renders.fire(event, with: [2.memberValue])
+        XCTAssertEqual(heard, [], "an equal value at another row selects nothing new")
+    }
+
     /// No value selected, or none to choose from, selects no row and writes nothing.
     func testNoneSelectedMarksNoRow() throws {
         let chosen = State<String?>(wrappedValue: nil)

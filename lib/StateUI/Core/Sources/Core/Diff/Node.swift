@@ -418,6 +418,13 @@ public struct Node {
         events[event, default: []].append(GatedHandler(run: handler, gate: gate))
     }
 
+    /// Says, beside the event's handlers, whether an event carrying a payload runs them: none runs for one `admits`
+    /// refuses, and no gate is taken.
+    /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
+    mutating func addAdmission(_ event: EventKey, _ admits: @escaping @MainActor ([MemberValue]?) -> Bool) {
+        events[event, default: []].append(GatedHandler(admitting: admits))
+    }
+
     /// The same, for a step - a handler that does not await, which passes no gate.
     mutating func addHandler(_ event: EventKey, _ handler: @escaping @MainActor () throws -> Void) {
         events[event, default: []].append(GatedHandler(step: handler))

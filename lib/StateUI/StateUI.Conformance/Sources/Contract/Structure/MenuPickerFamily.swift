@@ -124,6 +124,28 @@
                 try s.settle { try marks() == [2, 0, 0] }
                 s.expect(try marks(), [2, 0, 0], "and one in another menu moves that one's alone")
             },
+            ConformanceCase("aRowOfAnEqualValueSaysNothing", proves: [
+                VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
+            ]) { s in
+                let letter = State(wrappedValue: "A")
+                let heard = Received<String>()
+                s.start {
+                    Text("Draft").contextMenu {
+                        Picker(["A", "B", "A"], selection: letter.projectedValue)
+                            .onSelectionChanged { heard.values.append(letter.wrappedValue) }
+                            .id("letters")
+                    }.id("draft")
+                }
+                let picker = try s.element("letters")
+
+                try s.perform(.choose(2), on: picker)
+                s.turn()
+                s.expect(heard.values, [], "the value it holds, at another row, says nothing")
+
+                try s.perform(.choose(1), on: picker)
+                s.settle { heard.values == ["B"] }
+                s.expect(heard.values, ["B"], "another value heard once")
+            },
             ConformanceCase("aRowChosenSelectsItsOptionOnce", proves: [
                 VerdictSubject(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
                 VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),

@@ -613,8 +613,10 @@ the picker's values move ([a number raised as a value
 moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)), so
 two options of the same words swapped build the rows again. Choosing a row is
 one rule on every host (`MountedElement.chosen(_:in:)`): its option is
-selected - onto the state, then `selectedIndexChanged` - and nothing happens
-where the row was shown from options that have since moved, no option stands
-at it, the picker cannot be chosen from, or the option is the one selected
-already. A host whose toolkit checks the chosen row itself shows the mark the
+told - onto the state, then `selectedIndexChanged` - and nothing happens
+where the row was shown from options that have since moved or the picker
+cannot be chosen from. What selects nothing new - the value it holds, at its
+row or an equal one's, or a place no option stands at - the picker refuses
+itself, in the core, as it does on a page ([an event that changes
+nothing](../core/runs.md#an-event-that-changes-nothing)). A host whose toolkit checks the chosen row itself shows the mark the
 tree says once the choice is taken, or refused.

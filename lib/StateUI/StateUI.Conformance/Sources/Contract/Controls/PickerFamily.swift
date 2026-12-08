@@ -77,7 +77,36 @@
             takesTheUsersChoice(as: .segmented),
             offersItsValues(as: .radio),
             takesTheUsersChoice(as: .radio),
-        ] + PickerKind.allCases.map(keepsItsValue(as:))
+        ] + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
+    }
+
+    /// A picker of `kind` whose user chooses the value it holds - at another place, an equal value - selects nothing
+    /// new and nobody hears it; another value is heard once.
+    @MainActor static func saysNothingOfNothingNew(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)SaysNothingOfAChoiceThatSelectsNothingNew", proves: [
+            VerdictSubject(PickerContract.kind),
+            VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: PickerContract.self),
+        ]) { s in
+            let letter = State(wrappedValue: "A")
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    Picker(["A", "B", "A"], selection: letter.projectedValue)
+                        .onSelectionChanged { heard.values.append(letter.wrappedValue) }
+                        .kind(kind)
+                        .id("picker")
+                }
+            }
+            let picker = try s.element("picker")
+
+            try s.perform(.choose(2), on: picker)
+            s.turn()
+            s.expect(heard.values, [], "the value it holds, chosen at another place, says nothing")
+
+            try s.perform(.choose(1), on: picker)
+            s.settle { heard.values == ["B"] }
+            s.expect(heard.values, ["B"], "another value heard once")
+        }
     }
 
     /// A picker of `kind` whose values change their order keeps the value it holds, at its new

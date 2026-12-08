@@ -66,6 +66,52 @@ final class PickerTests: XCTestCase {
         XCTAssertEqual(span.wrappedValue, .month, "no value there")
     }
 
+    /// A CHOICE THAT SELECTS NOTHING NEW SAYS NOTHING: the value already selected chosen again - at its place, or an equal
+    /// value at another - and a place no value stands at write nothing and wake no handler; another value is heard once.
+    func testAChoiceThatSelectsNothingNewSaysNothing() {
+        let letter = State("A")
+        var heard: [String] = []
+        let renders = Renders()
+        let patch = renders.render(
+            Picker(["A", "B", "A"], selection: letter.projectedValue).onSelectionChanged {
+                heard.append(letter.wrappedValue)
+            }.node)
+        let changed = patch.events?["selectedIndexChanged"] ?? -1
+
+        renders.fire(changed, with: [.number(0)])
+        renders.fire(changed, with: [.number(2)])
+        renders.fire(changed, with: [.number(7)])
+        XCTAssertEqual(heard, [], "nothing new selected, nothing heard")
+
+        renders.fire(changed, with: [.number(1)])
+        XCTAssertEqual(heard, ["B"], "another value heard once")
+    }
+
+    /// A choice that selects nothing new takes no gate: a handler that ignores what comes while it runs is free, and
+    /// the next real choice runs it.
+    func testAChoiceThatSelectsNothingNewTakesNoGate() {
+        let letter = State("A")
+        let gate = Gate(.ignoreWhileRunning)
+        let renders = Renders()
+        let patch = renders.render(
+            Picker(["A", "B"], selection: letter.projectedValue).onSelectionChanged(gate: gate) {
+                try await Task.sleep(for: .seconds(60))
+            }.node)
+        let changed = patch.events?["selectedIndexChanged"] ?? -1
+        defer {
+            renders.render(Text("gone").node)
+            stateUIRunJobs()
+        }
+
+        renders.fire(changed, with: [.number(0)])
+        stateUIRunJobs()
+        XCTAssertFalse(gate.isBusy, "the value it holds chosen again takes no gate")
+
+        renders.fire(changed, with: [.number(1)])
+        stateUIRunJobs()
+        XCTAssertTrue(gate.isBusy, "another value runs the handler through it")
+    }
+
     /// A picker of a state reports the selection too, after writing its value.
     func testAPickerOfAStateReportsTheSelectionAfterWritingIt() {
         let span = State(Span.day)

@@ -7,9 +7,22 @@ struct GatedHandler {
     let run: EventHandler
     let gate: HandlerGate
 
+    /// What the event must carry for the handlers beside this one to run, where this one says only that: the element's
+    /// own say of an event that changes nothing; nil for a handler that runs.
+    /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
+    let admits: (@MainActor ([MemberValue]?) -> Bool)?
+
     init(run: @escaping EventHandler, gate: HandlerGate) {
         self.run = run
         self.gate = gate
+        admits = nil
+    }
+
+    /// Says only whether an event carrying a payload runs its handlers: it runs nothing itself, takes no gate.
+    init(admitting admits: @escaping @MainActor ([MemberValue]?) -> Bool) {
+        run = {}
+        gate = .own(.runConcurrently)
+        self.admits = admits
     }
 
     /// A step: a handler that does not await, which passes no gate.

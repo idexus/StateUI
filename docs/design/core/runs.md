@@ -103,6 +103,17 @@ one - started, or waiting its turn - to its end: what a test waits on for the
 handlers' work to end, rather than a length of time, and the tally's `runs`
 (diagnostics.md).
 
+## An event that changes nothing
+
+An element may say, beside its handlers, which events change nothing it shows: a
+picker's choice of the value it holds - at its own place, or an equal value at
+another - or of a place no value stands at. The say is written with the
+handlers (`Node.addAdmission`, a `GatedHandler` that runs nothing), so it goes
+wherever they go - onto a composed view's body, into a menu's group - and the
+event's handlers start only where every say of the element admits the payload
+(`EventHandlers.start`). Refused, no handler runs and no gate is taken: a
+handler that ignores while running stays free for the next event.
+
 ## A step
 
 A policy or a gate is written only where a body awaits, in the library as in

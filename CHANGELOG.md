@@ -980,6 +980,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A choice that selects nothing new is heard by nobody.** A `Picker` - on a page or in a menu - whose user chooses
+  the value it holds, at its place or an equal value at another, or a place no value stands at, writes nothing and
+  runs no handler: `.onSelectionChanged` hears another value selected, as it says, and a handler that ignores what
+  comes while it runs stays free. A Mac's pop-up chosen again on its own item ran it before.
 - **An entry the menu bar no longer shows does nothing.** A menu bar's entry another of its id declared further in
   stands in place of stays mounted; a click queued or held from before, or its shortcut, chose it still. Now a choice
   of an entry no page of its window composes - the arrangement's, its sidebar's, a sheet's - does nothing.

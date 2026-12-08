@@ -31,10 +31,13 @@ final class EventHandlers {
 
     /// Starts every handler for an event carrying `payload`, each through its gate: the runs' tasks, each ended
     /// once its run has - at once where its gate let the event go.
+    /// An event its element says changes nothing (`GatedHandler.admits`) starts none, and takes no gate.
     @discardableResult
     func start(payload: [MemberValue]?) -> [Task<Void, Never>] {
-        zip(handlers, owners).map { handler, owner in
-            handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
+        guard handlers.allSatisfy({ $0.admits?(payload) ?? true }) else { return [] }
+        return zip(handlers, owners).compactMap { handler, owner in
+            guard handler.admits == nil else { return nil }
+            return handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
         }
     }
 
