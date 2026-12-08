@@ -42,6 +42,18 @@ public enum MenuBuilder {
         MenuEntries(expression.map(Button.menuEntry).filter { !$0.refused }.map(\.made))
     }
 
+    /// A link written as a view: the menu's command opening its address. What a menu cannot honor keeps it out,
+    /// said by name.
+    public static func buildExpression(_ expression: Link) -> MenuEntries {
+        let entry = Link.menuEntry(expression)
+        return MenuEntries(entry.refused ? [] : [entry.made])
+    }
+
+    /// Several links written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Link]) -> MenuEntries {
+        MenuEntries(expression.map(Link.menuEntry).filter { !$0.refused }.map(\.made))
+    }
+
     /// Menus opening one level down, from something that already produced a list.
     public static func buildExpression(_ expression: [Menu]) -> MenuEntries {
         MenuEntries(expression.map(Menu.submenu).filter { !$0.refused }.map(\.made))

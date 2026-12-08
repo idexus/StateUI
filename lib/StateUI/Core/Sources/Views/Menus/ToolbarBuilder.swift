@@ -86,6 +86,17 @@ public enum ToolbarBuilder {
         ToolbarContent(expression.map { written in .init(bar: { ToolbarButton(projecting: written).standingAlone }, header: { written.nodes }) })
     }
 
+    /// A link written as a view: the bar's action opening its address. What a bar cannot honor keeps it off, said
+    /// by name.
+    public static func buildExpression(_ expression: Link) -> ToolbarContent {
+        ToolbarContent(bar: { ToolbarButton(projecting: expression).standingAlone }, header: { expression.nodes })
+    }
+
+    /// Several links written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Link]) -> ToolbarContent {
+        ToolbarContent(expression.map { written in .init(bar: { ToolbarButton(projecting: written).standingAlone }, header: { written.nodes }) })
+    }
+
     /// An action given its place: the bar's own for it, standing where it says.
     public static func buildExpression(_ expression: PlacedButton) -> ToolbarContent {
         ToolbarContent(bar: { expression.item.standingAlone }, header: { complain(ToolbarContent.placeLeftOutOfAHeader); return [expression.node] })
@@ -228,6 +239,17 @@ public enum ToolbarGroupBuilder {
 
     /// Several actions written as views, from something that already produced a list.
     public static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held }, tools: expression.flatMap(\.nodes))
+    }
+
+    /// A link written as a view: the bar's action opening its address. What a bar cannot honor keeps it out, said
+    /// by name.
+    public static func buildExpression(_ expression: Link) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held, tools: expression.nodes)
+    }
+
+    /// Several links written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held }, tools: expression.flatMap(\.nodes))
     }
 

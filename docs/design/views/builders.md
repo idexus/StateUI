@@ -477,6 +477,23 @@ writes the state before the toggle's own handlers hear it - once, and the
 application's write is heard by nobody. `placement` and `hidesWithSidebar`
 make the bar's item at once and give a `ToolbarToggle`, which no stack takes.
 
+## A link in a menu or on a bar
+
+A `Link` written in a menu's builder is the menu's command, a node of
+`MenuItemContract`; on a bar, in a bar's group or among a panel's tools, the
+bar's action, a node of `ToolbarButtonContract` (`Link.entry(of:on:)`, on the
+walk of a view written in another context; a panel's `…` mirrors it with
+`MenuItem(mirroring:)`). Opening an address is the command's own, so no menu's
+entry or bar's item carries an address: the made node's click asks the system
+to open it - the application's act `launchAddress`, told without waiting
+(`tellAct`), the road a link's own click takes on every host
+(`HostActPerformer.open(link:)`) - and then the link's own handlers hear it,
+the order a link keeps among views. The address is the one written, or the
+one its state holds when the command is chosen, read through the tie's
+`current`: the host is handed no state an entry cannot follow. The rest - its
+words and being enabled from a state, read as it is described; what is left
+out or keeps it out - is a button's, each said by name.
+
 ## Scenes and styles
 
 `SceneBuilder` collects a scene's windows - a `WindowGroup` or a `Window`, in

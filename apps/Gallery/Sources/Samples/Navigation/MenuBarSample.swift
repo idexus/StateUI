@@ -83,6 +83,13 @@ struct MenuBarSample: SampleContent, ExampleContent {
             }
             .joins(.edit)
 
+            // A link: the command opening its address in the browser.
+            Menu("Help") {
+                Link("StateUI on the Web", address: "https://stateui.dev")
+                    .id("web")
+            }
+            .joins(.help)
+
             if ownMenu {
                 Menu("Sample") {
                     Button("Save twice") { saved += 2 }
@@ -120,6 +127,11 @@ struct MenuBarSample: SampleContent, ExampleContent {
                 + "Copy, Paste, Delete and Select All before this page's Clear - on the Mac and the iPad "
                 + "the system's own, on Windows, GNOME and the Web the same entries StateUI keeps. They "
                 + "act on the field you typed into, though opening the menu took the focus.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("Help, joined by `.joins(.help)`, holds a `Link`: choosing it opens its address in the "
+                + "browser, as a link on a page does.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

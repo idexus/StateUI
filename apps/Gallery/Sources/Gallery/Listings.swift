@@ -8544,6 +8544,13 @@ enum Listings {
                 }
                 .joins(.edit)
 
+                // A link: the command opening its address in the browser.
+                Menu("Help") {
+                    Link("StateUI on the Web", address: "https://stateui.dev")
+                        .id("web")
+                }
+                .joins(.help)
+
                 if ownMenu {
                     Menu("Sample") {
                         Button("Save twice") { saved += 2 }
@@ -14707,7 +14714,7 @@ enum Listings {
                             on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
                             off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
-                    // Behind More, each group a section of its menu: these two
+                    // Behind More, each group a section of its menu: these three
                     // together, Clear apart.
                     ToolbarGroup {
                         Button("Duplicate", action: duplicate)
@@ -14717,6 +14724,10 @@ enum Listings {
                         Button("Forget last") { recent.removeLast() }
                             .id("forgetLast")
                             .isEnabled(!recent.isEmpty)
+
+                        // A link: the command opening its address in the browser.
+                        Link("StateUI on the Web", address: "https://stateui.dev")
+                            .id("web")
                     }
                     .placement(at: .overflow)
 

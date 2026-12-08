@@ -558,8 +558,8 @@ there that declares none of its own; the innermost declaration wins.
 
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
-`Toggle`, a setting, or a `Text` or a `Label`, words standing where an action would -
-stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
+`Link`, an action opening its address, a `Toggle`, a setting, or a `Text` or a
+`Label`, words standing where an action would - stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
 a menu a `PlacedMenu`, a setting a `PlacedToggle` and words a `ToolbarLabel`;
 the bar's own elements are each a `ToolbarItem`, which an extension's own item
 is too. A `ToolbarBuilder`
@@ -1095,7 +1095,7 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Picker`, `Text`,
+bar. `Menu` holds only `Button`, `Link`, `Toggle`, `MenuToggle`, `Picker`, `Text`,
 `Menu` and `Separator`, and a menu bar only `Menu`: anything else does not
 compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,
@@ -1113,7 +1113,11 @@ it comes and goes so - each time the state hides it and shows it again -
 where a view among views, hidden, stays and hears neither. A submenu takes
 its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
 shown where the platform's menus draw pictures - and being enabled from a
-state; a menu on the menu bar shows its words alone.
+state; a menu on the menu bar shows its words alone. A `Link` written in a
+menu, on a bar or among a panel's tools is the command opening its address -
+`Link("Documentation", address: "https://www.swift.org/documentation")` - in
+the application the system gives it, as a link on a page does; an address from
+a state is the one the state holds when it is chosen.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

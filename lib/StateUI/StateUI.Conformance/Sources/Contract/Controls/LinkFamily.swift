@@ -24,6 +24,26 @@
                 try s.settle { try s.launched() == ["https://www.swift.org/about"] }
                 s.expect(try s.launched(), ["https://www.swift.org/about"], "its address opened")
             },
+            // In a menu a link is the menu's command: chosen, it opens its address, then its handler hears it.
+            ConformanceCase("aLinkInAMenuOpensItsAddress", proves: [
+                VerdictSubject(LinkContract.address),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: "MenuItem")]) { s in
+                let heard = Received<Bool>()
+                s.start {
+                    VStack {
+                        Menu("Help") {
+                            Link("Swift", address: "https://www.swift.org/about")
+                                .onClicked { heard.values.append(true) }
+                                .id("link")
+                        }
+                    }
+                }
+
+                try s.perform(.activate, on: s.element("link"))
+                try s.settle { try s.launched() == ["https://www.swift.org/about"] && !heard.values.isEmpty }
+                s.expect(try s.launched(), ["https://www.swift.org/about"], "its address opened from the menu")
+                s.expect(heard.values, [true], "and its handler ran once")
+            },
             ConformanceCase("aDisabledLinkOpensNothing", proves: [
                 VerdictSubject(ClickElementContract.clicked, on: LinkContract.self), VerdictSubject(LinkContract.address),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: LinkContract.self)]) { s in

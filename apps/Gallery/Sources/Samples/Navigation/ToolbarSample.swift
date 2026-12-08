@@ -154,7 +154,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
                         off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
-                // Behind More, each group a section of its menu: these two
+                // Behind More, each group a section of its menu: these three
                 // together, Clear apart.
                 ToolbarGroup {
                     Button("Duplicate", action: duplicate)
@@ -164,6 +164,10 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     Button("Forget last") { recent.removeLast() }
                         .id("forgetLast")
                         .isEnabled(!recent.isEmpty)
+
+                    // A link: the command opening its address in the browser.
+                    Link("StateUI on the Web", address: "https://stateui.dev")
+                        .id("web")
                 }
                 .placement(at: .overflow)
 
@@ -327,7 +331,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
         VStack {
             Text("Save and Add are on the page's bar. Clear is a destructive item in the "
                 + "native overflow, enabled once something is saved; the count of saves stands there too, "
-                + "a `Text` nobody chooses.")
+                + "a `Text` nobody chooses, and a `Link` beside Duplicate opens its address in the browser.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

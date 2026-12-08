@@ -45,6 +45,10 @@ final class ProjectionTableTests: XCTestCase {
 
     private static func onABar(_ text: Text) -> Projection { text.barWords(on: Node(contract: ToolbarLabelContract.self)) }
 
+    private static func inAMenu(_ link: Link) -> Projection { Link.entry(of: link.node, on: Node(contract: MenuItemContract.self)) }
+
+    private static func onABar(_ link: Link) -> Projection { Link.entry(of: link.node, on: Node(contract: ToolbarButtonContract.self)) }
+
     private var rows: [Row] {
         let on = State(wrappedValue: false)
         let shown = State(wrappedValue: false)
@@ -118,6 +122,17 @@ final class ProjectionTableTests: XCTestCase {
                 verdict: .refused("control")),
             Row(written: "panUpdated", context: "Menu in a menu",
                 made: Self.inAMenu(Menu("Tab") { Button("Close") {} }.onPanUpdated { _ in }), verdict: .refused("panUpdated")),
+            // A link is the context's command opening its address: what a button's command is, it is.
+            Row(written: "isEnabled", context: "Link in a menu", made: Self.inAMenu(Link("Swift", address: "a:").isEnabled(false)),
+                verdict: .carried),
+            Row(written: "isVisible", context: "Link on a bar",
+                made: Self.onABar(Link("Swift", address: "a:").isVisible(shown.projectedValue)), verdict: .carried),
+            Row(written: "accessibilityIdentifier", context: "Link on a bar",
+                made: Self.onABar(Link("Swift", address: "a:").accessibilityIdentifier("swift")), verdict: .carried),
+            Row(written: "contextMenu", context: "Link in a menu",
+                made: Self.inAMenu(Link("Swift", address: "a:").contextMenu { Button("Copy") {} }), verdict: .leftOut("contextMenu")),
+            Row(written: "control", context: "Link on a bar",
+                made: Self.onABar(Link("Swift", address: "a:").control(Control<Link>())), verdict: .refused("control")),
         ]
     }
 

@@ -137,6 +137,21 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// A link is a command wherever a command stands: in a menu, on a bar, in a bar's group, among a panel's tools.
+    func testALinkStandsWhereACommandDoes() throws {
+        try clients { check in
+            let link = "Link(\"Swift\", address: \"https://www.swift.org\")"
+            XCTAssertNil(try check(Self.onActor("_ = Text(\"Row\").contextMenu { \(link) }")), "in a menu")
+            XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { \(link) }")), "on a bar")
+            XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { ToolbarGroup { \(link) } }")), "in a bar's group")
+            XCTAssertNil(try check(
+                "struct Doc: SplitItem { let name: String; var splitDomain: SplitDefaultDomain { .content } }\n"
+                    + "@MainActor func panel(_ layout: Binding<SplitLayout<Doc>>) -> some View {\n"
+                    + "SplitWorkspace(layout) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }\n"
+                    + ".panelToolbar { _ in \(link) }\n}"), "among a panel's tools")
+        }
+    }
+
     private static func onActor(_ source: String) -> String {
         "@MainActor func client() {\n\(source)\n}"
     }

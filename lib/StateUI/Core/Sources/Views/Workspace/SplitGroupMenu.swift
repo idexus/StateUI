@@ -52,12 +52,14 @@ struct SplitGroupMenu: View {
 extension SplitGroupMenu {
     /// The entries standing for a panel's tool in its group's `…`, the panel's tools' overflow: a button its command; a
     /// button holding a menu a submenu under its words - its own action first where its click is its own, a line, its
-    /// menu's entries - or its command alone where the menu holds nothing; nothing for anything else. What names the
-    /// tool and its entries stays theirs, where they stand.
+    /// menu's entries - or its command alone where the menu holds nothing; a toggle its checked entry; a link its
+    /// command opening its address; nothing for anything else. What names the tool and its entries stays theirs,
+    /// where they stand.
     /// Design: docs/design/host/workspace.md#a-headers-tabs
     @MainActor
     static func overflowEntries(of tool: Node) -> [Node] {
         if let setting = MenuToggle(mirroring: tool) { return [setting.node] }
+        if tool.type == LinkContract.nodeType { return MenuItem(mirroring: tool).map { [$0.node] } ?? [] }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
         let opensMenu = tool.menuOpening == .click
@@ -110,16 +112,20 @@ extension MenuToggle {
 }
 
 extension MenuItem {
-    /// The entry standing for a button elsewhere - a panel's tool in its group's `…`: the button as a menu's
-    /// command, what a menu cannot honor dropped with nothing said; nil for a button not shown or with no words, and
-    /// for any other view.
+    /// The entry standing for a button or a link elsewhere - a panel's tool in its group's `…`: the menu's command
+    /// for it, what a menu cannot honor dropped with nothing said; nil for one not shown, with no words or a link with
+    /// no address it can read, and for any other view.
     /// Design: docs/design/views/builders.md#a-button-in-a-menu
     @MainActor
-    init?(mirroring button: Node) {
-        guard button.type == ButtonContract.nodeType else { return nil }
+    init?(mirroring tool: Node) {
         let fresh = Node(contract: MenuItemContract.self)
-        let made = Button.entry(of: button, on: fresh)
-        guard !made.hidden, !made.wordless else { return nil }
+        let made: Projection
+        switch tool.type {
+        case ButtonContract.nodeType: made = Button.entry(of: tool, on: fresh)
+        case LinkContract.nodeType: made = Link.entry(of: tool, on: fresh)
+        default: return nil
+        }
+        guard !made.hidden, !made.wordless, tool.type != LinkContract.nodeType || Link.opens(tool) else { return nil }
         node = made.made
         // What names the tool - its id, its shortcut, its name for automation - stays the tool's, where it stands;
         // the entry is who it is by its place in the menu.

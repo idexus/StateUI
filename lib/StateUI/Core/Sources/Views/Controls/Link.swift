@@ -11,7 +11,8 @@
 /// drawn as one elsewhere; a screen reader names it by its words, and calls
 /// it a link where the platform's accessibility has the role. An address the
 /// platform will not open opens nothing. It stands at its words' size at the
-/// start of its slot unless an alignment says otherwise.
+/// start of its slot unless an alignment says otherwise. In a menu, on a bar
+/// or among a panel's tools it is the command opening its address.
 public struct Link: ElementView, TextualElement, FocusElement, ClickElement {
     /// The node this control describes.
     public var node: Node
