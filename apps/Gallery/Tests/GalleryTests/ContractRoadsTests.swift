@@ -454,7 +454,7 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("Notes").menuBar { Menu("File") { Button("New") {} } }"#),
         Road(
             name: "a view standing in a menu",
-            closed: #"_ = Menu("File") { Text("New") }"#,
+            closed: #"_ = Menu("File") { Rectangle() }"#,
             open: #"_ = Menu("File") { Button("New") {} }"#),
         Road(
             name: "keys taken by a view that never holds the keyboard",
