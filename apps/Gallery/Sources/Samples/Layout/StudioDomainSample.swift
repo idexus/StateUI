@@ -337,6 +337,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             }
             if group.domain == .tool {
                 Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).shows(.iconOnly).id("addTasks")
+                // A link: in the header as written, and the command opening its address in the panel's `…`.
+                Link("Help", address: "https://stateui.dev").id("help")
             }
             if let tab = group.selected {
                 let maximized = layout.wrappedValue.isMaximized(tab.id)
