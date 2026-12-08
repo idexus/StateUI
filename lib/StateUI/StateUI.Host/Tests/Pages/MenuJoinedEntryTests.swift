@@ -64,6 +64,23 @@ final class MenuJoinedEntryTests: XCTestCase {
         XCTAssertEqual(model.heard, ["inner saved"])
     }
 
+    /// A SHORTCUT REACHES THE ENTRY THE MENU SHOWS: an inner entry of an outer one's id stating its shortcut takes the
+    /// key - it runs once, and the outer one left behind not at all.
+    func testAShortcutReachesTheEntryTheMenuShows() throws {
+        let model = Scope()
+        scope = model
+        let runtime = Self.session()
+        model.joined = true
+        runtime.pump.turn()
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertTrue(KeyboardShortcuts.press(KeyboardShortcut("s", modifiers: [.primary]), under: root, in: runtime))
+        runtime.pump.turn()
+        XCTAssertEqual(model.heard, ["inner saved"], "the entry standing in the bar takes the key, once")
+        XCTAssertEqual(
+            KeyboardShortcuts.repeated(under: root), [], "one entry stating it stands in sight - no shortcut stated twice")
+    }
+
     /// AN ENTRY A SHOWN MENU HOLDS IS CHOSEN: one of a menu nothing joins, one of no id in a joined menu, one of a
     /// sidebar page's menu and one of a sheet's page's - each acts.
     func testAnEntryAShownMenuHoldsIsChosen() throws {
@@ -150,6 +167,7 @@ private struct ScopeStack: View {
         .menuBar {
             Menu("File") {
                 Button("Save") { model.heard.append("outer saved") }.id("save")
+                    .keyboardShortcut("s", modifiers: [.primary])
                 Picker(["S", "M"], selection: model.$outer)
                     .onSelectionChanged { model.heard.append("outer \(model.outer ?? "")") }
                     .id("scope")
@@ -191,6 +209,7 @@ private struct ScopePage: View {
                 if model.joined {
                     Menu("File") {
                         Button("Save") { model.heard.append("inner saved") }.id("save")
+                            .keyboardShortcut("s", modifiers: [.primary])
                         Button("Print") { model.heard.append("print") }
                         Picker(["S", "M"], selection: model.$inner)
                             .onSelectionChanged { model.heard.append("inner \(model.inner ?? "")") }

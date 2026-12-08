@@ -125,7 +125,10 @@
     private static func actors(under root: MountedElement) -> [MountedElement] {
         var found: [MountedElement] = []
         func walk(_ element: MountedElement) {
-            if acts(element), element.keyboardShortcut != nil, element.standsInSight { found.append(element) }
+            // A menu bar's entry another of its id stands in place of states no shortcut: only one of them shows.
+            if acts(element), element.keyboardShortcut != nil, element.standsInSight, element.standsInAShownMenu {
+                found.append(element)
+            }
             // An arrangement's slots too - its bars and menus, which its chrome shows.
             element.held.forEach(walk)
         }
