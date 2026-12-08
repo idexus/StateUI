@@ -124,7 +124,7 @@ extension Node {
             ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),
             ("environment", !node.environments.isEmpty),
             ("composed", node.composed != nil), ("page", node.pageValues != nil), ("producer", node.producer != nil),
-            ("split", node.split != nil), ("items", node.itemIdentities != nil),
+            ("split", node.split != nil), ("items", node.itemIdentities != nil), ("raised", !node.raises.isEmpty),
         ] where written { made.leftOut.append(field) }
         return made
     }

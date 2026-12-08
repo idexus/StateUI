@@ -46,24 +46,23 @@ final class PickerInAMenuTests: XCTestCase {
         let b = Document(number: 2, title: "Document")
         let order = State(wrappedValue: [a, b])
         let chosen = State<Document?>(wrappedValue: nil)
-        let version = MenuPickerContract.optionsVersion.token
         let renders = Renders()
         func tree() -> Node {
             Text("Row").contextMenu {
                 Picker(order.wrappedValue, selection: chosen.projectedValue) { $0.title }.id("docs")
             }.node
         }
-        let first = try group(renders.render(tree())).properties[version]
+        let first = try group(renders.render(tree())).properties[.optionsVersion]
         XCTAssertNotNil(first)
 
         let same = renders.render(tree())
-        XCTAssertNil(same.subtree.first { $0.type == MenuPickerContract.nodeType }?.properties[version],
+        XCTAssertNil(same.subtree.first { $0.type == MenuPickerContract.nodeType }?.properties[.optionsVersion],
                      "values that stand say nothing again")
 
         order.wrappedValue = [b, a]
         let moved = try group(renders.render(tree()))
-        XCTAssertNotNil(moved.properties[version], "the values moved")
-        XCTAssertNotEqual(moved.properties[version], first)
+        XCTAssertNotNil(moved.properties[.optionsVersion], "the values moved")
+        XCTAssertNotEqual(moved.properties[.optionsVersion], first)
         XCTAssertNil(moved.properties[ChoiceElementContract.options.token], "the captions stand")
     }
 

@@ -278,6 +278,8 @@ final class ControlTests: XCTestCase {
             // A spacer: room that pushes, at least 8 long, here drawn as a blur in a capsule.
             ControlCase("Spacer", source: "Spacer.swift",
                 Spacer()
+                    .preferredWidth(24)
+                    .preferredHeight(12)
                     .minimumWidth(8)
                     .background(.blur(.thin))
                     .shape(.capsule)),

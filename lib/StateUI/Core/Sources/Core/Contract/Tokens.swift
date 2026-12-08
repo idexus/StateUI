@@ -207,6 +207,8 @@ extension NodeType {
     static let isZoomEnabled = MapContract.isZoomEnabled.token
     static let options = ChoiceElementContract.options.token
     static let optionsVersion = MenuPickerContract.optionsVersion.token
+    static let preferredWidth = SpacerContract.preferredWidth.token
+    static let preferredHeight = SpacerContract.preferredHeight.token
     static let inputPurpose = TextInputContract.inputPurpose.token
     static let lineAlignment = StackElementContract.lineAlignment.token
     static let lineSpacing = StackElementContract.lineSpacing.token
