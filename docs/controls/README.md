@@ -151,6 +151,7 @@ Members many elements share, declared once.
 - [PresentedElement](tiers/PresentedElement.md) - What a page shown over the one beneath it holds and reports: a sheet, a popover.
 - [PopupElement](tiers/PopupElement.md) - What a control whose choices open over the page holds and reports - a picker, a date's and a time's: whether they show, and their opening and closing.
 - [ToggleElement](tiers/ToggleElement.md) - What a control turned on and off holds and reports: a check box, a switch, a menu's and a toolbar's toggle.
+- [ChoiceElement](tiers/ChoiceElement.md) - What one value chosen out of a list holds and reports: a picker's, and a picker's options in a menu.
 - [TextColorElement](tiers/TextColorElement.md) - The color of text, wherever it is drawn.
 - [FontElement](tiers/FontElement.md) - The font text is drawn in: its step of the platform's type ramp, its family, its size, its weight and slant, and whether it follows the user's text-size setting.
 - [TextAlignmentElement](tiers/TextAlignmentElement.md) - Where text sits across the space its own element was given.

@@ -202,7 +202,7 @@ extension NodeType {
     static let imagery = MapContract.imagery.token
     static let isVisible = VisualElementContract.isVisible.token
     static let isZoomEnabled = MapContract.isZoomEnabled.token
-    static let options = PickerContract.options.token
+    static let options = ChoiceElementContract.options.token
     static let inputPurpose = TextInputContract.inputPurpose.token
     static let lineAlignment = StackElementContract.lineAlignment.token
     static let lineSpacing = StackElementContract.lineSpacing.token
@@ -250,7 +250,7 @@ extension NodeType {
     static let scaleX = VisualElementContract.scaleX.token
     static let scaleY = VisualElementContract.scaleY.token
     static let scrollOffset = ScrollViewContract.scrollOffset.token
-    static let selectedIndex = PickerContract.selectedIndex.token
+    static let selectedIndex = ChoiceElementContract.selectedIndex.token
     static let selectionLength = TextInputContract.selectionLength.token
     static let hidesWithSidebar = ToolbarGroupContract.hidesWithSidebar.token
     static let standsAlone = ToolbarGroupContract.standsAlone.token
@@ -356,7 +356,7 @@ extension NodeType {
     static let released = PressElementContract.released.token
     static let rotationUpdated = ViewContract.rotationUpdated.token
     static let scrollStopped = ScrollViewContract.scrollStopped.token
-    static let selectedIndexChanged = PickerContract.selectedIndexChanged.token
+    static let selectedIndexChanged = ChoiceElementContract.selectedIndexChanged.token
     static let stopped = SessionElementContract.stopped.token
     static let swiped = ViewContract.swiped.token
     static let tapped = ViewContract.tapped.token

@@ -23,7 +23,7 @@ enum Words {
     /// nothing where it shows no words of its own - a layout, a date.
     static func on(_ element: String) -> [any Worn] {
         if element == "Picker" {
-            return [Write(PickerContract.options, ["Some words"]), Write(PickerContract.selectedIndex, 0)]
+            return [Write(ChoiceElementContract.options, ["Some words"]), Write(ChoiceElementContract.selectedIndex, 0)]
         }
         guard Specimens.wearing(TextualElementContract.self).contains(element) else { return [] }
         return [Write(TextElementContract.text, "Some words")]

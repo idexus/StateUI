@@ -113,6 +113,7 @@
         PresentedElementFamily.self,
         PopupElementFamily.self,
         ToggleElementFamily.self,
+        ChoiceElementFamily.self,
         KeyboardElementFamily.self,
         FocusElementFamily.self,
         RefreshElementFamily.self,

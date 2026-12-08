@@ -148,6 +148,7 @@ swift.conformance ChannelValue: StateUI.CarriedValue
 swift.conformance ChannelValue: StateUI.LaneValue
 swift.conformance ChannelValue: Swift.Equatable
 swift.conformance ChannelValue: Swift.Sendable
+swift.conformance ChoiceElementContract: StateUI.Contract
 swift.conformance ChosenFile: StateUI.HostRepresentable
 swift.conformance ClickElement: StateUI.PropertyContainer
 swift.conformance ClickElementContract: StateUI.Contract
@@ -3124,6 +3125,8 @@ swift.type.property CapsuleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property CapsuleContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property CarriedValue.lanes: static var lanes: Int { get }
 swift.type.property CarriedValue.moving: static var moving: MotionValues { get }
+swift.type.property ChoiceElementContract.members: static let members: [any ContractMember]
+swift.type.property ChoiceElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ClickElementContract.members: static let members: [any ContractMember]
 swift.type.property ClickElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ClockTime.laneKind: static var laneKind: LaneKind { get }

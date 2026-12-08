@@ -134,7 +134,7 @@ final class HostRegisterTests: XCTestCase {
             .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
             .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
             .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .checkbox, reason: "Accent."),
-            .notPlanned(PickerContract.options, where: ToggleContract.kind, is: .checkbox, reason: ""),
+            .notPlanned(ChoiceElementContract.options, where: ToggleContract.kind, is: .checkbox, reason: ""),
         ])
 
         XCTAssertEqual(register.problems, [

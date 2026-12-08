@@ -118,6 +118,7 @@ final class WebConformanceTests: XCTestCase {
     func testPresentedElement() { conform(PresentedElementFamily.self) }
     func testPopupElement() { conform(PopupElementFamily.self) }
     func testToggleElement() { conform(ToggleElementFamily.self) }
+    func testChoiceElement() { conform(ChoiceElementFamily.self) }
     func testKeyboardElement() { conform(KeyboardElementFamily.self) }
     func testFocusElement() { conform(FocusElementFamily.self) }
     func testRefreshElement() { conform(RefreshElementFamily.self) }

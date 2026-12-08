@@ -213,7 +213,7 @@ final class ElementReadsTests: XCTestCase {
         assertTheElementReads("setValue(_:whenDescribed:)", type: "Picker", prop: "selectedIndex", becomes: .number(1),
                               root: { Handing(builds: $0) {
                                   AnyView(node: Node(contract: PickerContract.self)).setValue(
-                                      PickerContract.selectedIndex, whenDescribed: { place.wrappedValue })
+                                      ChoiceElementContract.selectedIndex, whenDescribed: { place.wrappedValue })
                               } },
                               write: { place.wrappedValue = 1 })
     }

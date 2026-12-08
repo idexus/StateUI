@@ -37,6 +37,7 @@
         PresentedElementContract.self,
         PopupElementContract.self,
         ToggleElementContract.self,
+        ChoiceElementContract.self,
         TextColorElementContract.self,
         FontElementContract.self,
         TextAlignmentElementContract.self,

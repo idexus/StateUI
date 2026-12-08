@@ -18,17 +18,17 @@ extension UIKitRegistrations {
             case .radio: UIKitRadioPickerView()
             }
             picker.onSelectionChanged = { place in
-                reports.report(PickerContract.selectedIndex, place, as: PickerContract.selectedIndexChanged)
+                reports.report(ChoiceElementContract.selectedIndex, place, as: ChoiceElementContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { (picker: Registration<PickerContract, UIView>) in
             picker.applies(
-                PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
+                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
                 (view as! any UIKitChoosing).setOptions(
-                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
-                    writeSelection: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
+                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
             }
             picker.applies(
                 TextMembers.lookMembers, TextAlignmentElementContract.horizontalTextAlignment) { view, values in
@@ -42,7 +42,7 @@ extension UIKitRegistrations {
             picker.property(EnabledElementContract.isEnabled) { view, enabled in
                 (view as! any UIKitChoosing).isEnabled = enabled ?? true
             }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)
             picker.declares(PopupElementContract.closed)
         })

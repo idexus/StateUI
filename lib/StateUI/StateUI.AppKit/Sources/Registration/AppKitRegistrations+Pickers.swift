@@ -17,22 +17,22 @@ extension AppKitRegistrations {
             case .radio: AppKitRadioPickerView()
             }
             picker.onSelectionChanged = { index in
-                reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
+                reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { (picker: Registration<PickerContract, NSView>) in
             picker.applies(
-                PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder, PopupElementContract.isOpen,
+                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder, PopupElementContract.isOpen,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
                 FontElementContract.fontWeight, FontElementContract.textRole, TextColorElementContract.textColor,
                 TintElementContract.tint, TextAlignmentElementContract.horizontalTextAlignment,
                 EnabledElementContract.isEnabled) { view, values in
                 (view as! any AppKitChoosing).apply(
-                    items: values[PickerContract.options] ?? [],
-                    selectedIndex: values[PickerContract.selectedIndex] ?? -1,
-                    writeSelection: values.changed(PickerContract.selectedIndex),
+                    items: values[ChoiceElementContract.options] ?? [],
+                    selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex),
                     title: values[PlaceholderElementContract.placeholder],
                     font: Self.font(values),
                     textColor: values[TextColorElementContract.textColor]
@@ -43,7 +43,7 @@ extension AppKitRegistrations {
                     open: values[PopupElementContract.isOpen] ?? false,
                     writeOpen: values.changed(PopupElementContract.isOpen))
             }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)
             picker.declares(PopupElementContract.closed)
         })

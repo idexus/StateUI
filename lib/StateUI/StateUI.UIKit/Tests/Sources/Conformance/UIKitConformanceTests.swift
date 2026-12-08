@@ -152,6 +152,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testPresentedElement() { conform(PresentedElementFamily.self) }
     @MainActor func testPopupElement() { conform(PopupElementFamily.self) }
     @MainActor func testToggleElement() { conform(ToggleElementFamily.self) }
+    @MainActor func testChoiceElement() { conform(ChoiceElementFamily.self) }
     @MainActor func testKeyboardElement() { conform(KeyboardElementFamily.self) }
     @MainActor func testFocusElement() { conform(FocusElementFamily.self) }
     @MainActor func testRefreshElement() { conform(RefreshElementFamily.self) }

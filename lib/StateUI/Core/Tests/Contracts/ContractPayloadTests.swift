@@ -83,7 +83,7 @@ final class ContractPayloadTests: XCTestCase {
         check(PageContract.navigatingFrom)
         check(PopupElementContract.closed)
         check(PopupElementContract.opened)
-        check(PickerContract.selectedIndexChanged, [.number(-1)])
+        check(ChoiceElementContract.selectedIndexChanged, [.number(-1)])
         check(MapMarkerContract.selected)
         check(ToggleElementContract.toggled, [.bool(true)])
         check(ToggleElementContract.toggled, [.bool(true)])

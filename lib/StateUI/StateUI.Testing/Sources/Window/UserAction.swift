@@ -84,7 +84,7 @@ public enum UserAction: Equatable, Sendable, CustomStringConvertible {
         case .slide(let value): return .slide(to: value)
         case .step(let up): return .step(up: up)
         case .choose(let words):
-            let offered = element.value(PickerContract.options.token)?.strings ?? []
+            let offered = element.value(ChoiceElementContract.options.token)?.strings ?? []
             let places = offered.indices.filter { offered[$0] == words }
             guard places.count == 1 else {
                 throw DriverCannot(

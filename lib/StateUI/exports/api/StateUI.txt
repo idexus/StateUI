@@ -154,6 +154,9 @@ swift.conformance Capsule: StateUI.Views
 swift.conformance Capsule: Swift.Sendable
 swift.conformance CapsuleContract: StateUI.WornContract
 swift.conformance CapsuleContract: Swift.Sendable
+swift.conformance ChoiceElementContract: StateUI.Tier
+swift.conformance ChoiceElementContract: StateUI.WornContract
+swift.conformance ChoiceElementContract: Swift.Sendable
 swift.conformance ChosenFile: Swift.Equatable
 swift.conformance ChosenFile: Swift.Hashable
 swift.conformance ChosenFile: Swift.Sendable
@@ -1188,6 +1191,7 @@ swift.enum ButtonRole: enum ButtonRole
 swift.enum Cadence: enum Cadence
 swift.enum CanvasContract: enum CanvasContract
 swift.enum CapsuleContract: enum CapsuleContract
+swift.enum ChoiceElementContract: enum ChoiceElementContract
 swift.enum ClickElementContract: enum ClickElementContract
 swift.enum ColorPickerContract: enum ColorPickerContract
 swift.enum Complaints: enum Complaints
@@ -14384,6 +14388,10 @@ swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMe
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>
 swift.type.property CanvasContract.name: static var name: String { get }
 swift.type.property CapsuleContract.name: static var name: String { get }
+swift.type.property ChoiceElementContract.name: static let name: String
+swift.type.property ChoiceElementContract.options: static let options: ElementProperty<ChoiceElementContract, [String]>
+swift.type.property ChoiceElementContract.selectedIndex: static let selectedIndex: ElementProperty<ChoiceElementContract, Int>
+swift.type.property ChoiceElementContract.selectedIndexChanged: static let selectedIndexChanged: ElementEvent<ChoiceElementContract, Int>
 swift.type.property ClickElementContract.clicked: static let clicked: ElementEvent<ClickElementContract, Void>
 swift.type.property ClickElementContract.name: static let name: String
 swift.type.property Color.accent: static let accent: Color
@@ -14642,9 +14650,6 @@ swift.type.property PathContract.data: static let data: ElementProperty<PathCont
 swift.type.property PathContract.name: static var name: String { get }
 swift.type.property PickerContract.kind: static let kind: ElementProperty<PickerContract, PickerKind>
 swift.type.property PickerContract.name: static var name: String { get }
-swift.type.property PickerContract.options: static let options: ElementProperty<PickerContract, [String]>
-swift.type.property PickerContract.selectedIndex: static let selectedIndex: ElementProperty<PickerContract, Int>
-swift.type.property PickerContract.selectedIndexChanged: static let selectedIndexChanged: ElementEvent<PickerContract, Int>
 swift.type.property PlaceholderElementContract.name: static let name: String
 swift.type.property PlaceholderElementContract.placeholder: static let placeholder: ElementProperty<PlaceholderElementContract, String>
 swift.type.property Point.zero: static let zero: Point

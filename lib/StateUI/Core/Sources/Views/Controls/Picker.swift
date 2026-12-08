@@ -58,7 +58,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         caption: (Item) -> String
     ) {
         node = Node(contract: PickerContract.self)
-        node.write(PickerContract.options, items.map(caption))
+        node.write(ChoiceElementContract.options, items.map(caption))
         self = described(
             .selectedIndex,
             read: { read().flatMap { items.firstIndex(of: $0) } ?? -1 },
@@ -71,18 +71,18 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// The user has selected another value, after the selection's write: the
     /// handler reads it there. A selection the application makes raises nothing.
     public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
-        onEvent(PickerContract.selectedIndexChanged) { (_: Int) in try handler() }
+        onEvent(ChoiceElementContract.selectedIndexChanged) { (_: Int) in try handler() }
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PickerContract.selectedIndexChanged, policy: policy) { (_: Int) in try await handler() }
+        onEvent(ChoiceElementContract.selectedIndexChanged, policy: policy) { (_: Int) in try await handler() }
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
     public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PickerContract.selectedIndexChanged, gate: gate) { (_: Int) in try await handler() }
+        onEvent(ChoiceElementContract.selectedIndexChanged, gate: gate) { (_: Int) in try await handler() }
     }
 }
 

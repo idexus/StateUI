@@ -870,6 +870,13 @@ extension ControlDictionary {
                 .onToggled { on in print("Wi-Fi \(on)") }
             """#),
 
+        (ChoiceElementContract.self, #"""
+            @State var size = "M"
+
+            Picker(["S", "M", "L"], selection: $size)
+                .onSelectionChanged { print("Size \(size)") }
+            """#),
+
         (PopupElementContract.self, #"""
             @State var due = CalendarDate(year: 2026, month: 11, day: 7)
             @State var choosing = false

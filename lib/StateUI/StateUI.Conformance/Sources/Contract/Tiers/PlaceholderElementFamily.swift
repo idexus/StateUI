@@ -26,13 +26,13 @@
                 let picker = try s.element("picker")
 
                 try s.perform(.choose(2), on: picker)
-                try s.settle { try s.held(PickerContract.selectedIndex, on: picker) == 2 }
+                try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 2 }
                 try s.perform(.activate, on: s.element("change"))
                 try s.settle { try s.held(PlaceholderElementContract.placeholder, on: picker) == "Size" }
-                s.expect(try s.held(PickerContract.selectedIndex, on: picker), 2, "the user's choice, not argued with")
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 2, "the user's choice, not argued with")
             },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: "Picker", "Size", then: "Color",
-                          with: [Write(PickerContract.options, ["S", "M"])]),
+                          with: [Write(ChoiceElementContract.options, ["S", "M"])]),
         ] + TextInputFamily.written.proving(PlaceholderElementContract.self)
     }
 }

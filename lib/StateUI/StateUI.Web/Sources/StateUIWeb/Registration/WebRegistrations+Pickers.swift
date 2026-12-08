@@ -15,21 +15,21 @@ extension WebRegistrations {
             case .radio: WebChoiceGroupView(segmented: false)
             }
             picker.onSelectionChanged = { index in
-                reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
+                reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             return picker
         }, members: { (picker: Registration<PickerContract, WebDOMView>) in
             picker.applies(
-                PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
+                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
                 (view as! any WebChoosing).setOptions(
-                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
-                    writeSelection: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
+                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
             }
             picker.applies(TextMembers.lookMembers) { view, values in
                 (view as! any WebChoosing).setLook(TextMembers.look(of: values))
             }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
         })
     }
 }

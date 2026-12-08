@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A choice's list and selection are a tier's.** `options`, `selectedIndex` and `selectedIndexChanged` belong to
+  `ChoiceElementContract`, which `PickerContract` wears, where they were `PickerContract`'s own: an extension reading
+  them writes `ChoiceElementContract.options`. A host's verdicts for them stand in the `ChoiceElement` family.
 - **A context leaves out what it cannot draw, and the command stays.** A `Button` written in a menu with a window's
   role (`.primary`, `.cancel`), a menu of its own or a context menu is the menu's command, those left out by name,
   where it stood in no menu; on a bar a window's role is left out the same way. A context menu on a toggle, a

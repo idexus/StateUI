@@ -16,14 +16,14 @@ extension GTKRegistrations {
             case .radio: GTKChoiceGroupView(segmented: false)
             }
             picker.onSelectionChanged = { index in
-                reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
+                reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             return picker
         }, members: { (picker: Registration<PickerContract, GTKView>) in
-            picker.applies(PickerContract.options, PickerContract.selectedIndex) { view, values in
+            picker.applies(ChoiceElementContract.options, ChoiceElementContract.selectedIndex) { view, values in
                 (view as! any GTKChoosing).setOptions(
-                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
-                    writeSelection: values.changed(PickerContract.selectedIndex))
+                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex))
             }
             picker.applies(TextMembers.lookMembers) { view, values in
                 // A drop-down's words are its button's; a group's buttons take the box's, which GTK's CSS hands on.
@@ -32,7 +32,7 @@ extension GTKRegistrations {
                     GTKStyleSheet.words(TextMembers.look(of: values), placeholder: nil, in: part))
             }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
         })
     }
 }

@@ -14,24 +14,14 @@ public enum PickerContract: ElementContract {
         ViewContract.self, TextColorElementContract.self, FontElementContract.self,
         TextAlignmentElementContract.self, TintElementContract.self, FocusElementContract.self,
         PopupElementContract.self,
-        PlaceholderElementContract.self,
+        PlaceholderElementContract.self, ChoiceElementContract.self,
     ]
-
-    /// The list to choose from, in the order it is offered.
-    public static let options = ElementProperty<Self, [String]>("options", layer: .structure, cleared: false)
 
     /// How the values are offered: a menu, segments or radio buttons. Another
     /// value makes the picker anew - each is another control.
     public static let kind = ElementProperty<Self, PickerKind>(
         "kind", layer: .native, remakes: true)
 
-    /// Which item is selected, counted from zero; -1 for none.
-    public static let selectedIndex = ElementProperty<Self, Int>(
-        "selectedIndex", layer: .native, travels: false, cleared: false)
-
-    /// The user changed the selection, to the index it carries.
-    public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
-
     /// The element's own members.
-    public static let members: [any ContractMember] = [options, kind, selectedIndex, selectedIndexChanged]
+    public static let members: [any ContractMember] = [kind]
 }

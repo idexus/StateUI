@@ -1,6 +1,3 @@
-# revision 8.1
+# revision 9.1
 Picker: ✅
 Picker.kind: ☑️ Android has no segmented control: `.segmented` is a radio group in a row.
-Picker.options: ✅
-Picker.selectedIndex: ✅
-Picker.selectedIndexChanged: ✅

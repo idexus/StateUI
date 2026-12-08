@@ -118,6 +118,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testPresentedElement", testPresentedElement),
             ("testPopupElement", testPopupElement),
             ("testToggleElement", testToggleElement),
+            ("testChoiceElement", testChoiceElement),
             ("testKeyboardElement", testKeyboardElement),
             ("testFocusElement", testFocusElement),
             ("testRefreshElement", testRefreshElement),
@@ -237,6 +238,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testPresentedElement() throws { try conform(PresentedElementFamily.self) }
     func testPopupElement() throws { try conform(PopupElementFamily.self) }
     func testToggleElement() throws { try conform(ToggleElementFamily.self) }
+    func testChoiceElement() throws { try conform(ChoiceElementFamily.self) }
     func testKeyboardElement() throws { try conform(KeyboardElementFamily.self) }
     func testFocusElement() throws { try conform(FocusElementFamily.self) }
     func testRefreshElement() throws { try conform(RefreshElementFamily.self) }

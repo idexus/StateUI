@@ -10,22 +10,25 @@
 @_spi(Host) public enum PickerFamily: ConformanceFamily {
     public static let name = "Picker"
 
-    public static var cases: [ConformanceCase] {
+    public static var cases: [ConformanceCase] { written.proving(PickerContract.self) }
+
+    /// Every case written for a picker: its own members, and its choice's, which `ChoiceElementFamily` takes up.
+    @MainActor static var written: [ConformanceCase] {
         [
             MemberCases.standsAlone("Picker"),
             ConformanceCase("aPickerOffersItsChoicesAndShowsTheOneMade", proves: [
-                VerdictSubject(PickerContract.options), VerdictSubject(PickerContract.selectedIndex),
+                VerdictSubject(ChoiceElementContract.options, on: PickerContract.self), VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
             ]) { s in
                 let size = State(wrappedValue: "M")
                 s.start { VStack { Picker(["S", "M", "L"], selection: size.projectedValue).id("picker") } }
                 let picker = try s.element("picker")
 
-                s.expect(try s.held(PickerContract.options, on: picker), ["S", "M", "L"])
-                s.expect(try s.held(PickerContract.selectedIndex, on: picker), 1)
+                s.expect(try s.held(ChoiceElementContract.options, on: picker), ["S", "M", "L"])
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1)
             },
             ConformanceCase("aUsersChoiceLandsOnceAndTheProgramsComesBackFromNobody", proves: [
-                VerdictSubject(PickerContract.selectedIndex),
-                VerdictSubject(PickerContract.selectedIndexChanged),
+                VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
+                VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: PickerContract.self),
             ], needs: [VerdictSubject(TextElementContract.text, on: TextContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let size = State(wrappedValue: "M")
                 let written = Received<String>()
@@ -48,12 +51,12 @@
                 s.expect(try s.held(TextElementContract.text, on: label), "size L", "the state took the user's choice")
 
                 try s.perform(.activate, on: s.element("small"))
-                try s.settle { try s.held(PickerContract.selectedIndex, on: picker) == 0 }
-                s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's selection shown")
+                try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 0 }
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "the program's selection shown")
                 s.expect(written.values, ["L"], "and come back from nobody")
             },
             ConformanceCase("choicesTheTreeChangesAreOffered", proves: [
-                VerdictSubject(PickerContract.options),
+                VerdictSubject(ChoiceElementContract.options, on: PickerContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let more = State(wrappedValue: false)
                 let size = State<String?>(wrappedValue: nil)
@@ -67,8 +70,8 @@
                 let picker = try s.element("picker")
 
                 try s.perform(.activate, on: s.element("change"))
-                try s.settle { try s.held(PickerContract.options, on: picker) == ["S", "M", "L", "XL"] }
-                s.expect(try s.held(PickerContract.options, on: picker), ["S", "M", "L", "XL"])
+                try s.settle { try s.held(ChoiceElementContract.options, on: picker) == ["S", "M", "L", "XL"] }
+                s.expect(try s.held(ChoiceElementContract.options, on: picker), ["S", "M", "L", "XL"])
             },
             offersItsValues(as: .segmented),
             takesTheUsersChoice(as: .segmented),
@@ -81,8 +84,8 @@
     /// place, and tells nobody.
     @MainActor static func keepsItsValue(as kind: PickerKind) -> ConformanceCase {
         ConformanceCase("\(kind)KeepsItsValueAsItsValuesChangeTheirOrder", proves: [
-            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
-            VerdictSubject(PickerContract.selectedIndex),
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.options, on: PickerContract.self),
+            VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let reversed = State(wrappedValue: false)
             let size = State(wrappedValue: "S")
@@ -97,15 +100,15 @@
                 }
             }
             let picker = try s.element("picker")
-            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0)
+            s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0)
 
             try s.perform(.activate, on: s.element("reverse"))
             try s.settle {
-                try s.held(PickerContract.options, on: picker) == ["L", "M", "S"]
-                    && s.held(PickerContract.selectedIndex, on: picker) == 2
+                try s.held(ChoiceElementContract.options, on: picker) == ["L", "M", "S"]
+                    && s.held(ChoiceElementContract.selectedIndex, on: picker) == 2
             }
-            s.expect(try s.held(PickerContract.options, on: picker), ["L", "M", "S"])
-            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 2, "the same value at its new place")
+            s.expect(try s.held(ChoiceElementContract.options, on: picker), ["L", "M", "S"])
+            s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 2, "the same value at its new place")
             s.expect(size.wrappedValue, "S", "the state holds it still")
             s.turn()
             s.expect(heard.values, [], "and nobody heard a choice")
@@ -115,8 +118,8 @@
     /// A picker of `kind` offers its values and shows the one selected, and the one the program selects.
     @MainActor static func offersItsValues(as kind: PickerKind) -> ConformanceCase {
         ConformanceCase("\(kind)OffersItsValuesAndShowsTheOneSelected", proves: [
-            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
-            VerdictSubject(PickerContract.selectedIndex),
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.options, on: PickerContract.self),
+            VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let size = State(wrappedValue: "M")
             s.start {
@@ -126,19 +129,19 @@
                 }
             }
             let picker = try s.element("picker")
-            s.expect(try s.held(PickerContract.options, on: picker), ["S", "M", "L"])
-            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 1, "the value the state holds")
+            s.expect(try s.held(ChoiceElementContract.options, on: picker), ["S", "M", "L"])
+            s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1, "the value the state holds")
 
             try s.perform(.activate, on: s.element("small"))
-            try s.settle { try s.held(PickerContract.selectedIndex, on: picker) == 0 }
-            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's selection shown")
+            try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 0 }
+            s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "the program's selection shown")
         }
     }
 
     /// A picker of `kind` takes the user's choice, which lands on the state as its value once.
     @MainActor static func takesTheUsersChoice(as kind: PickerKind) -> ConformanceCase {
         ConformanceCase("\(kind)TakesTheUsersChoice", proves: [
-            VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.selectedIndexChanged),
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: PickerContract.self),
         ], needs: [VerdictSubject(TextElementContract.text, on: TextContract.self)]) { s in
             let size = State(wrappedValue: "M")
             let written = Received<String>()

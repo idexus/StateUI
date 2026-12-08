@@ -12,17 +12,17 @@ extension WinUIRegistrations {
         registry.add(PickerContract.self, create: { reports in
             let picker = WinUIPickerView(kind: PickerOptions.kind(made: reports.made))
             picker.onSelectionChanged = { index in
-                reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
+                reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { picker in
-            picker.applies(PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) {
+            picker.applies(ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) {
                 view, values in
                 view.setOptions(
-                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
-                    writeSelection: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
+                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
             }
             picker.property(PopupElementContract.isOpen) { view, open in view.setOpen(open ?? false) }
             picker.applies(TextMembers.lookMembers) { view, values in view.setLook(TextMembers.look(of: values)) }
@@ -31,7 +31,7 @@ extension WinUIRegistrations {
             }
             picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)
             picker.declares(PopupElementContract.closed)
         })

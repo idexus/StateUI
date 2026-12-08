@@ -1,0 +1,4 @@
+# revision 1.1
+Picker.options: ✅
+Picker.selectedIndex: ✅
+Picker.selectedIndexChanged: ✓ choose on Picker: the host's action called, not the pop-up's
