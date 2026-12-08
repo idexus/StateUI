@@ -1,13 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The `…` at the end of a group's header: the panel's tools - their overflow - then the group's own commands - and,
-/// in its twin that stands where neither the tabs nor their button fit, every tab first.
+/// The `…` at the end of a group's header, in sections a line apart: the panel's tools - their overflow - then the
+/// group's own commands - the split, opening apart and moving, closing - each with its picture; and, in its twin that
+/// stands where neither the tabs nor their button fit, every tab first.
 /// Design: docs/design/host/workspace.md#a-headers-tabs
 struct SplitGroupMenu: View {
-    let tabs: [(title: String, selected: Bool, id: SplitTabID)]
-    let commands: [(title: String, action: SplitWorkspaceAction)]
+    /// One of the group's own commands: its words, its picture and what it does.
+    struct Command {
+        let title: String
+        let icon: PlatformIcon
+        let action: SplitWorkspaceAction
+    }
+
+    let tabs: [SplitTabPicker.Entry]
     let tools: [Node]
+    /// The split, opening apart, and closing: each a section of the group's commands.
+    let layout: [Command]
+    let apart: [Command]
+    let closing: [Command]
     /// The other panels its shown tab can move to, and those all its tabs can, each by name.
     let tabMoves: [(title: String, action: SplitWorkspaceAction)]
     let panelMoves: [(title: String, action: SplitWorkspaceAction)]
@@ -15,37 +26,40 @@ struct SplitGroupMenu: View {
 
     var body: some View {
         let perform = perform
-        let shown = tabs.map { tab in
-            let id = tab.id
-            return MenuItem(tab.selected ? "✓ " + tab.title : tab.title).onClicked { perform(.select(id)) }
-        }
-        let acts = commands.map { command in
-            let action = command.action
-            return MenuItem(command.title).onClicked { perform(action) }
-        }
-        let mirrored = MenuEntries(tools.flatMap(Self.overflowEntries(of:)))
         let words = LibraryWords.inSystemLanguage.workspace
-        func items(_ moves: [(title: String, action: SplitWorkspaceAction)]) -> [MenuItem]? {
-            moves.isEmpty ? nil : moves.map { move in
+        func entry(_ command: Command) -> Node {
+            let action = command.action
+            return MenuItem(command.title).icon(.platform(command.icon)).onClicked { perform(action) }.node
+        }
+        func moving(_ title: String, _ moves: [(title: String, action: SplitWorkspaceAction)]) -> Node? {
+            guard !moves.isEmpty else { return nil }
+            let targets = moves.map { move in
                 let action = move.action
                 return MenuItem(move.title).onClicked { perform(action) }
             }
+            let submenu = Menu.submenu(Menu(title) { targets }.icon(.platform(.move)))
+            return submenu.refused ? nil : submenu.made
         }
-        let tabTargets = items(tabMoves), panelTargets = items(panelMoves)
-        return Menu(words.panelMenu) {
-            if !shown.isEmpty {
-                shown
-                Separator()
-            }
-            mirrored
-            acts
-            if let tabTargets { Menu(words.moveTabTo) { tabTargets } }
-            if let panelTargets { Menu(words.movePanelTo) { panelTargets } }
+        let sections: [[Node]] = [
+            SplitTabPicker.entries(tabs, perform: perform).map(\.node),
+            tools.flatMap(Self.overflowEntries(of:)),
+            layout.map(entry),
+            apart.map(entry) + [moving(words.moveTabTo, tabMoves), moving(words.movePanelTo, panelMoves)].compactMap { $0 },
+            closing.map(entry),
+        ]
+        return Menu(words.panelMenu) { MenuEntries(Self.lined(sections)) }
+            .icon(.platform(.more))
+            .shows(.iconOnly)
+            .style(.panelMenu)
+            .showsMenuArrow(false)
+    }
+
+    /// `sections` one after another, a line between two holding entries and nowhere else: never first, never last,
+    /// never beside another.
+    static func lined(_ sections: [[Node]]) -> [Node] {
+        sections.filter { !$0.isEmpty }.enumerated().flatMap { place, section in
+            (place == 0 ? [] : [Node(contract: MenuSeparatorContract.self)]) + section
         }
-        .icon(.platform(.more))
-        .shows(.iconOnly)
-        .style(.panelMenu)
-        .showsMenuArrow(false)
     }
 }
 

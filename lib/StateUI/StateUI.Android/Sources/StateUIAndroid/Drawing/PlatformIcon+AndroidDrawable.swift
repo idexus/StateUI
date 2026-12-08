@@ -3,7 +3,10 @@
 
 import StateUI
 
-/// Each icon's Material Symbols drawable, by its name among the application's resources.
+/// Each icon's Material Symbols drawable, by its name among the application's resources: lowercase words joined by
+/// `_`, as Android names a resource - `stateui_icon_split_right`.
 extension PlatformIcon {
-    var androidDrawable: String { "stateui_icon_\(self)" }
+    var androidDrawable: String {
+        "stateui_icon_" + "\(self)".map { $0.isUppercase ? "_" + $0.lowercased() : String($0) }.joined()
+    }
 }

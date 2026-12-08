@@ -88,7 +88,12 @@ lines; else neither stands, and the menu stands as its twin that lists the
 tabs first. The plain menu lists none:
 what the header shows is never named twice. The tools stand only beside
 every tab, where they fit too, and the menu is their overflow
-(`SplitGroupMenu.overflowEntries`): a button its command; one holding a menu a
+(`SplitGroupMenu.overflowEntries`), a section of the menu's own - the menu
+stands its sections in order, the tabs, the tools, the split, opening apart
+and moving, closing, a line between two holding entries and nowhere else
+(`SplitGroupMenu.lined`), so a tool given up to the menu reads apart from the
+group's commands; each command shows its picture, and a tab's entry is the one
+the button of the tabs offers (`SplitTabPicker.entries`): a button its command; one holding a menu a
 submenu under its words - its own action first where its click is its own, a
 line, then its menu's entries - or its command alone where the menu holds
 nothing, as a bar's button behind its overflow (`ButtonMenu.inOverflow`); a

@@ -1112,7 +1112,7 @@ again alone; beside an entry with no id the others are matched by their
 place, as beside an `if`. An entry's `.onCreated` and `.onDestroying` run as
 it comes and goes so - each time the state hides it and shows it again -
 where a view among views, hidden, stays and hears neither. A submenu takes
-its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.up))`,
+its words, from a state too, a picture - `Menu("Move") { … }.icon(.platform(.move))`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone. A `Link` written in a
 menu, on a bar or among a panel's tools is the command opening its address -

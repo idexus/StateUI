@@ -53,13 +53,22 @@ extension PlatformIcon {
         case .play: "media-playback-start"
         case .pause: "media-playback-pause"
         case .link: "insert-link"
+        case .maximize: "view-fullscreen"
+        case .restore: "view-restore"
+        case .splitRight: "panel-right"
+        case .splitDown: "panel-bottom"
+        case .newWindow: "window-new"
+        case .move: "go-jump"
+        case .preview: "view-reveal"
+        case .save: "document-save"
         }
         return name + "-symbolic"
     }
 }
 
-/// The icons the host brings where a theme holds none of its own - a heart, which Adwaita no longer draws - as GNOME's
-/// applications bring theirs: each a symbolic SVG, filled in the color GTK draws it in.
+/// The icons the host brings where a theme holds none of its own - a heart, which Adwaita no longer draws, a split's
+/// panes, which it never drew - as GNOME's applications bring theirs: each a symbolic SVG, filled in the color GTK
+/// draws it in.
 /// Design: docs/design/platforms/gtk/drawing.md#icons
 @MainActor
 enum GTKIcons {
@@ -68,6 +77,16 @@ enum GTKIcons {
         .heart: ("stateui-heart-symbolic", """
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">\
             <path fill="#2e3436" d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>
+            """),
+        .splitRight: ("stateui-split-right-symbolic", """
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">\
+            <path fill="#2e3436" fill-rule="evenodd" d="M3 2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 \
+            2-2zm0 1.5a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5h5v-9z"/></svg>
+            """),
+        .splitDown: ("stateui-split-down-symbolic", """
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">\
+            <path fill="#2e3436" fill-rule="evenodd" d="M3 2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 \
+            2-2zm-.5 2v4h11V4a.5.5 0 0 0-.5-.5H3a.5.5 0 0 0-.5.5z"/></svg>
             """),
     ]
 

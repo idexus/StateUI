@@ -97,23 +97,28 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         }
         for group in groups {
             let entries = model.tabIDs(in: group).compactMap { id in
-                descriptor(id).map { (title: $0.title, selected: model.selected(in: group) == id, id: id) }
+                descriptor(id).map {
+                    SplitTabPicker.Entry(title: $0.title, icon: $0.icon, selected: model.selected(in: group) == id, id: id)
+                }
             }
-            var commands: [(title: String, action: SplitWorkspaceAction)] = [
-                (words.splitRight, .split(group, toward: .end)), (words.splitDown, .split(group, toward: .bottom)),
+            typealias Command = SplitGroupMenu.Command
+            let layout = [
+                Command(title: words.splitRight, icon: .splitRight, action: .split(group, toward: .end)),
+                Command(title: words.splitDown, icon: .splitDown, action: .split(group, toward: .bottom)),
             ]
+            var apart: [Command] = [], closing: [Command] = []
             // An address is made as the menu is: where none is, the tab only stays.
             if let address, let selected = model.selected(in: group) {
                 if let made = model.selection(of: .tab(selected)).flatMap(address) {
-                    commands.append((words.openSeparately, .openSeparately(made)))
+                    apart.append(Command(title: words.openSeparately, icon: .newWindow, action: .openSeparately(made)))
                 }
                 if model.tabIDs(in: group).count > 1, let made = model.selection(of: .node(group)).flatMap(address) {
-                    commands.append((words.openPanelSeparately, .openSeparately(made)))
+                    apart.append(Command(title: words.openPanelSeparately, icon: .newWindow, action: .openSeparately(made)))
                 }
             }
             if let selected = model.selected(in: group) {
-                commands.append((words.closeTab, .close(.tab(selected))))
-                commands.append((words.closePanel, .close(.node(group))))
+                closing.append(Command(title: words.closeTab, icon: .close, action: .close(.tab(selected))))
+                closing.append(Command(title: words.closePanel, icon: .close, action: .close(.node(group))))
             }
             // The other panels of its domain: the moves a drop on their middle makes.
             let others = groups.filter { $0 != group && domain($0) == domain(group) }
@@ -123,14 +128,14 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             let panelMoves = model.tabIDs(in: group).isEmpty ? [] : others.map {
                 (title: names[$0] ?? "", action: SplitWorkspaceAction.move(.node(group), to: .group($0)))
             }
-            let menu = SplitGroupMenu(tabs: [], commands: commands, tools: toolNodes[group] ?? [], tabMoves: tabMoves,
-                                      panelMoves: panelMoves, perform: perform)
+            let menu = SplitGroupMenu(tabs: [], tools: toolNodes[group] ?? [], layout: layout, apart: apart,
+                                      closing: closing, tabMoves: tabMoves, panelMoves: panelMoves, perform: perform)
             places.append(menu.node.identified(.menu(group)))
             // Where the tabs do not fit, their button stands; where it does not either, the `…` listing them.
             // Design: docs/design/host/workspace.md#a-headers-tabs
             guard !entries.isEmpty else { continue }
-            let listing = SplitGroupMenu(tabs: entries, commands: commands, tools: toolNodes[group] ?? [],
-                                         tabMoves: tabMoves, panelMoves: panelMoves, perform: perform)
+            let listing = SplitGroupMenu(tabs: entries, tools: toolNodes[group] ?? [], layout: layout, apart: apart,
+                                         closing: closing, tabMoves: tabMoves, panelMoves: panelMoves, perform: perform)
             places.append(listing.node.identified(.menuWithTabs(group)))
             let icon = model.selected(in: group).flatMap { descriptor($0)?.icon }
             places.append(SplitTabPicker(tabs: entries, icon: icon, perform: perform).node.identified(.tabPicker(group)))

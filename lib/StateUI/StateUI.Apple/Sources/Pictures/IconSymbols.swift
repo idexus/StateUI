@@ -40,6 +40,14 @@ extension PlatformIcon {
         case .play: "play.fill"
         case .pause: "pause.fill"
         case .link: "link"
+        case .maximize: "arrow.down.left.and.arrow.up.right"
+        case .restore: "arrow.up.right.and.arrow.down.left"
+        case .splitRight: "rectangle.righthalf.inset.filled"
+        case .splitDown: "rectangle.bottomhalf.inset.filled"
+        case .newWindow: "macwindow.badge.plus"
+        case .move: "arrow.right.square"
+        case .preview: "eye"
+        case .save: "square.and.arrow.down"
         }
     }
 }

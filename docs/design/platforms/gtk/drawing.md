@@ -58,7 +58,8 @@ changes.
 
 An icon is the theme's symbolic icon, by its freedesktop or Adwaita name
 (`PlatformIcon.themeName`). Where the theme holds none - Adwaita draws no heart, no
-`emblem-favorite` - the host brings
+`emblem-favorite`, and no split's panes, no `panel-right` or `panel-bottom`, which Ubuntu's Yaru draws - the host
+brings
 its own, as GNOME's applications bring theirs: a symbolic SVG of StateUI's
 own drawing, written once to a folder of the user's runtime directory that
 the theme then searches (`GTKIcons`), so an image and a bar find it by

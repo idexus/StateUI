@@ -171,6 +171,24 @@ final class GTKImageViewTests: XCTestCase {
         }
     }
 
+    /// An icon no theme is bound to hold - a heart, a split's panes - stands where the theme holds none of it: the
+    /// host brings its own, found by the name it gives it.
+    func testAnIconNoThemeIsBoundToHoldIsTheHostsWhereTheThemeHasNone() {
+        onUIThread {
+            _ = GTKRuntime.running { VStack { Text("Icons") } }
+            let theme = gtk_icon_theme_new()!
+            defer { g_object_unref(UnsafeMutableRawPointer(theme)) }
+            gtk_icon_theme_set_theme_name(theme, "StateUI-none")
+            var nowhere: [UnsafePointer<CChar>?] = [nil]
+            gtk_icon_theme_set_search_path(theme, &nowhere)
+            for icon in [PlatformIcon.heart, .splitRight, .splitDown] {
+                let name = icon.name(in: theme)
+                XCTAssertTrue(name.hasPrefix("stateui-"), "\(icon): the host's own, not \(name)")
+                XCTAssertNotEqual(gtk_icon_theme_has_icon(theme, name), 0, "\(icon) found by \(name)")
+            }
+        }
+    }
+
     /// Every icon is one the theme holds, by its symbolic name.
     func testEveryIconIsTheThemes() throws {
         try onUIThread {

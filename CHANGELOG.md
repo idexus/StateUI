@@ -675,6 +675,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A panel's menu reads in sections.** A workspace panel's `…` stands its tabs (where it lists them), its tools,
+  then its own commands - Split right and Split down; Open separately, Open panel separately, Move tab to and Move
+  panel to; Close tab and Close panel - a line between two sections and nowhere else, each command with the picture
+  of what it does and each tab with its own. [Workspace layout](docs/interface/workspace-layout.md)
+- **Eight platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
+  corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview` and `.save`, each drawn by its
+  platform: an SF Symbol, a Segoe Fluent glyph, the GNOME theme's symbolic icon (the host's own where Adwaita has
+  none), a Material Symbol on Android, and StateUI's own on the Web. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
   on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
   pressed button. Among a workspace panel's tools a toggle saying no form takes it, as a toolbar draws a setting.

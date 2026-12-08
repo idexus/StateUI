@@ -133,7 +133,12 @@ a submenu under its words - its own action first, a line, then its menu - and
 a toggle a checked entry, checked as its state stands: choosing it turns the
 state, and the toggle in the header follows - and a link its command opening
 its address. The `…`
-offers splitting the panel and closing its tab. The `…` button, the picker of a narrow room, the
+reads in sections, a line between two: the tabs where it lists them, the
+panel's tools, then its own commands - splitting the panel to the right or
+down; opening the tab or the panel apart and moving them to another panel;
+closing the tab or the panel - each command with the picture of what it does
+(`.splitRight`, `.splitDown`, `.newWindow`, `.move`, `.close`) where the
+platform's menus draw pictures, and each tab with its own. The `…` button, the picker of a narrow room, the
 button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no
 frame, no background at rest, a faint one under the pointer, their words and

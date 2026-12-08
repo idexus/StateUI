@@ -107,6 +107,30 @@ public enum PlatformIcon: Int32, Sendable, CaseIterable {
 
     /// A link: two links of a chain.
     case link = 31
+
+    /// Fills the room: two arrows pointing apart, corner to corner.
+    case maximize = 32
+
+    /// Back to where it stood: two arrows pointing together, corner to corner.
+    case restore = 33
+
+    /// Splits to the right: a box with a part standing at its right.
+    case splitRight = 34
+
+    /// Splits downward: a box with a part standing at its foot.
+    case splitDown = 35
+
+    /// Opens in a window of its own.
+    case newWindow = 36
+
+    /// Moves to another place: an arrow going into a box.
+    case move = 37
+
+    /// Shows how it looks: an eye.
+    case preview = 38
+
+    /// Saves: the platform's sign for keeping.
+    case save = 39
 }
 
 extension PlatformIcon: HostRepresentable {}

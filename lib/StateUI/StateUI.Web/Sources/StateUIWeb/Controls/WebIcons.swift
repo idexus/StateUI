@@ -69,6 +69,16 @@ enum WebIcons {
         case .link:
             "<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3"
                 + "a4 4 0 0 0 5.7 5.7l1-1'/>"
+        case .maximize: "<path d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/>"
+        case .restore: "<path d='M14 4v6h6M14 10l6-6M10 20v-6H4M10 14l-6 6'/>"
+        case .splitRight:
+            "<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M13 5h6v14h-6z' fill='black' stroke='none'/>"
+        case .splitDown:
+            "<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M4 12h16v7H4z' fill='black' stroke='none'/>"
+        case .newWindow: "<path d='M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5M15 3h6v6M21 3l-9 9'/>"
+        case .move: "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M8 12h8M13 8.5l3.5 3.5-3.5 3.5'/>"
+        case .preview: "<path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>"
+        case .save: "<path d='M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6'/>"
         }
     }
 }

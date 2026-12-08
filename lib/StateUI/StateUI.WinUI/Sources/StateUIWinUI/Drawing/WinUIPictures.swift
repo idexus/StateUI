@@ -55,6 +55,14 @@ extension PlatformIcon {
         case .play: 0xE768
         case .pause: 0xE769
         case .link: 0xE71B
+        case .maximize: 0xE740
+        case .restore: 0xE73F
+        case .splitRight: 0xE90D
+        case .splitDown: 0xE90E
+        case .newWindow: 0xE8A7
+        case .move: 0xE89F
+        case .preview: 0xE890
+        case .save: 0xE74E
         }
     }
 }

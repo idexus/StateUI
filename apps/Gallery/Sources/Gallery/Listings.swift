@@ -13431,13 +13431,13 @@ enum Listings {
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
                     // A split tool: the arrow beside it holds what else saving does.
-                    Button("Save") { documents[file]?.save() }.icon(.platform(.download)).shows(.iconOnly).id("save")
+                    Button("Save") { documents[file]?.save() }.icon(.platform(.save)).shows(.iconOnly).id("save")
                         .menu {
                             Button("Save all") { documents.saveAll() }
                             Button("Revert to saved") { documents[file]?.revert() }
                         }
-                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
-                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
+                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.splitRight)).shows(.iconOnly).id("beside")
+                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.preview)).shows(.iconOnly).id("preview")
                     // A setting: in the header a button that stays pressed while it
                     // is on - a toolbar's form, its own unsaid - and in the panel's
                     // `…` a checked entry.
@@ -13449,14 +13449,14 @@ enum Listings {
                     Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")
                 }
                 if group.domain == .tool {
-                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).shows(.iconOnly).id("addTasks")
+                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.add)).shows(.iconOnly).id("addTasks")
                     // A link: in the header as written, and the command opening its address in the panel's `…`.
                     Link("Help", address: "https://stateui.dev").id("help")
                 }
                 if let tab = group.selected {
                     let maximized = layout.wrappedValue.isMaximized(tab.id)
                     Button(maximized ? "Restore" : "Maximize") { try turnMaximized(tab.id, in: layout) }
-                        .icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
+                        .icon(.platform(maximized ? .restore : .maximize)).shows(.iconOnly)
                         .id("maximize")
                 }
             }
