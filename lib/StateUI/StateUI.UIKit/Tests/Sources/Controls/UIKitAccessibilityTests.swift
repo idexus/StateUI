@@ -130,4 +130,26 @@ final class UIKitAccessibilityTests: XCTestCase {
             holdingNoChildren: false, standing: own)
         XCTAssertEqual(view.isAccessibilityElement, own)
     }
+
+    /// A TEXT A STATE MAKES A HEADING IS MET AS ONE: VoiceOver meets it as a heading once the state says so, and as
+    /// words again once it says none - the same view, its traits written again.
+    @MainActor
+    func testATextAStateMakesAHeadingIsMetAsOne() throws {
+        let heading = State(wrappedValue: false)
+        let host = UIKitRuntime.running {
+            VStack { Text("Drawn large").accessibilityHeading(heading.wrappedValue ? .h1 : .none).id("words") }
+        }
+        defer { host.finish() }
+        let text = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        XCTAssertFalse(text.accessibilityTraits.contains(.header), "made plain")
+
+        heading.wrappedValue = true
+        host.settle { text.accessibilityTraits.contains(.header) }
+        XCTAssertTrue(text.accessibilityTraits.contains(.header), "a heading once the state says so")
+        XCTAssertTrue(host.views(UIKitTextView.self).first === text, "the same view")
+
+        heading.wrappedValue = false
+        host.settle { !text.accessibilityTraits.contains(.header) }
+        XCTAssertFalse(text.accessibilityTraits.contains(.header), "words again")
+    }
 }
