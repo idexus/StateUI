@@ -17,7 +17,7 @@ BottomViewSample.swift b760c2a0a3e33894
 BoundPropertiesSample.swift 5f798e00d67602c1
 BrushSample.swift 4e29a0bfc1e47055
 BuilderSample.swift d8bb6c467b3688e9
-ButtonMenuSample.swift 4ba0f4cdb3ad9fc3
+ButtonMenuSample.swift 2815fb1a9b4d6269
 ButtonRoleSample.swift 003ed8b6c5145c5e
 ButtonSample.swift e39b4e32e669a4a6
 CanvasSample.swift 834746e280fa8476
