@@ -116,6 +116,26 @@ final class UIKitButtonLookTests: XCTestCase {
         XCTAssertEqual(toggles[0].configuration?.image.map { max($0.size.width, $0.size.height) }, 24, "its picture's square")
     }
 
+    /// A toggle's button draws its picture in its words' color, as a button does - on its own face and on UIKit's.
+    func testAToggleButtonsPictureStandsInItsWordsColor() throws {
+        let green = Color(hex: 0x00FF00)
+        let host = UIKitRuntime.running {
+            VStack {
+                Toggle("Info", isOn: false).kind(.button).icon(.platform(.info)).shows(.iconOnly).textColor(green)
+                    .background(.transparent)
+                Toggle("Info", isOn: false).kind(.button).icon(.platform(.info)).shows(.iconOnly).textColor(green)
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let toggles = host.views(UIKitToggleButtonView.self)
+        XCTAssertEqual(toggles.count, 2)
+
+        XCTAssertEqual(toggles.map { Self.ink(of: $0) }, [[0, 255, 0], [0, 255, 0]], "the picture in the words' green")
+    }
+
     /// A picture in the square `.iconSize` writes is drawn as it is unsized: a symbol tinted as the button's words
     /// are, a picture of the application's in its own colors.
     func testASizedPictureIsDrawnAsItIsUnsized() throws {

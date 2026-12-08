@@ -105,10 +105,13 @@ extension UIKitToggleButtonView: UIKitToggling {
         tintColor = color
     }
 
+    /// Its words and their look; its picture stands in their color where one is written, as a button's does.
     func setWords(_ text: String, look: TextLook) {
         words = text
         face.hasText = !text.isEmpty
         configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
+        let color = look.color.flatMap(UIColor.init(stateUI:))
+        configuration?.imageColorTransformer = color.map { color in UIConfigurationColorTransformer { _ in color } }
         showFace()
     }
 
