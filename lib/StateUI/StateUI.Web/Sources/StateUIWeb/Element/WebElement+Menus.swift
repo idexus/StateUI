@@ -17,11 +17,10 @@ extension WebElement {
         view.listenForMenu { [weak self] in self?.showContextMenu() }
     }
 
-    /// Shows the view's context menu, its entries as they stand now, at the pointer - none for a disabled view, whose
-    /// menu nothing in could act.
+    /// Shows the view's context menu, its entries as they stand now, at the pointer - every one disabled where the
+    /// view is.
     private func showContextMenu() {
-        guard element.isEffectivelyEnabled,
-              let declared = element.children.first(where: { $0.type == .contextMenu }) else { return }
+        guard let declared = element.children.first(where: { $0.type == .contextMenu }) else { return }
         let menu = WebMenu(MenuEntry.entries(of: declared))
         menuShown = menu
         menu.show(at: WebRelay.eventPointer.at)

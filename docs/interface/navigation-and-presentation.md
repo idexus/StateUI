@@ -1121,9 +1121,9 @@ Text(document.title)
 ```
 
 A disabled view's context menu holds nothing that can act. How it answers the
-user's asking for it is the platform's: on a Mac it opens with every entry
-dimmed, as macOS opens the menu of any disabled control; on iOS, Android,
-Windows, GNOME and the Web asking for it opens nothing.
+user's asking for it is the platform's: on a Mac and on the Web it opens with
+every entry dimmed, as macOS opens the menu of any disabled control; on iOS,
+Android, Windows and GNOME asking for it opens nothing.
 
 A `Separator` between entries is the menu's own line - in a menu, a submenu,
 a context menu and a button's menu alike - parting the entries before it from

@@ -974,9 +974,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   picture from a file as an image; both are images now, as on every other host.
 - **On GNOME the keyboard opens a view's context menu.** A focused button or control with a context menu opens it
   with Shift+F10 and the Menu key, as GNOME's own widgets do; it opened only from the pointer.
-- **A disabled view's context menu opens nothing on the Web.** Asking for it opened its menu with every entry dimmed;
-  now the Web answers as a browser answers for a disabled control, and as iOS, Android, Windows and GNOME do - a Mac
-  still opens it with every entry dimmed.
 - **An empty page title names no window.** A page whose title is empty left its window unnamed on macOS, Windows
   and Android while the other hosts named it after the window's own `title`; now every host names the window after
   the page on show while its title says something, else after the window's `title`, else the platform's own name.
