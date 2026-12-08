@@ -67,6 +67,9 @@ extension AppKitDriver {
                 return BarTranscript.said(leading: [], trailing: [], overflow: [])
             }
             let word = { (identifier: String, enabled: Bool) -> String? in
+                if identifier.hasPrefix(AppKitBottomToolbar.roomIdentifier.rawValue) {
+                    return BarTranscript.room(width: identifier.split(separator: ":").dropFirst().first.flatMap { Double($0) })[0]
+                }
                 guard let mount = UInt64(identifier.dropFirst("StateUI.action.".count)),
                       let element = Self.element(mounted: mount, in: root)
                 else { return nil }

@@ -55,6 +55,7 @@
         MenuToggleFamily.self,
         MenuPickerFamily.self,
         MenuHeadingFamily.self,
+        ToolbarSpacerFamily.self,
         SeparatorFamily.self,
         MenuSeparatorFamily.self,
         SheetFamily.self,

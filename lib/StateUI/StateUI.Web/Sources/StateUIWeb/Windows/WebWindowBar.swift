@@ -196,28 +196,28 @@ final class WebWindowBar: WebDOMView {
         var kept: [ObjectIdentifier: WebBarButton] = [:]
         var pool = sideGroups + groups
         let sidebar = chrome.sidebarActions
-        sideGroups = place(sidebar.start, on: sideLeading, from: &pool, keeping: &kept)
-            + place(sidebar.end, on: sideTrailing, from: &pool, keeping: &kept)
-        let ending = chrome.actions.end
-        groups = place(chrome.actions.start, on: leading, from: &pool, keeping: &kept)
+        sideGroups = place(BarPart.groups(of: sidebar.start), on: sideLeading, from: &pool, keeping: &kept)
+            + place(BarPart.groups(of: sidebar.end), on: sideTrailing, from: &pool, keeping: &kept)
+        let ending = BarPart.groups(of: chrome.actions.end)
+        groups = place(BarPart.groups(of: chrome.actions.start), on: leading, from: &pool, keeping: &kept)
             + place(ending, on: trailing, from: &pool, keeping: &kept)
         for (key, button) in buttons where kept[key] == nil { button.release() }
         for gone in pool { gone.release() }
         buttons = kept
-        let overSidebar = Set((sidebar.start + sidebar.end).joined().map(ObjectIdentifier.init))
+        let overSidebar = Set((BarPart.groups(of: sidebar.start) + BarPart.groups(of: sidebar.end)).joined().map(ObjectIdentifier.init))
         for (key, button) in kept where sideItems.contains(key) != overSidebar.contains(key) {
             let box = WebRelay.box(of: button.node)
             guard let was = stood[key], was.width > 0, box.width > 0 else { continue }
             WebRelay.slide(button.node, from: was.x - box.x, was.y - box.y)
         }
         sideItems = overSidebar
-        sideRuns = sidebar.start + sidebar.end
+        sideRuns = BarPart.groups(of: sidebar.start) + BarPart.groups(of: sidebar.end)
         sidePlaced = sidebar.overflowSections
         // With actions of its own, the part over the sidebar stands its name beside them rather than over them.
         attribute("data-side-acts", sideRuns.isEmpty && sidePlaced.isEmpty ? nil : "")
-        WebRelay.insert(sideMore.node, into: sideTrailing.node, at: sidebar.end.count)
+        WebRelay.insert(sideMore.node, into: sideTrailing.node, at: BarPart.groups(of: sidebar.end).count)
         // The bar ends with the actions behind it, then - a sheet's - the button closing it.
-        runs = chrome.actions.start + ending
+        runs = BarPart.groups(of: chrome.actions.start) + ending
         placed = chrome.actions.overflowSections
         // A page keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         menus = chrome.menus

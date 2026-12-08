@@ -80,7 +80,7 @@
         TextSpansContract.self, SidebarViewContract.self, StepperContract.self, ToggleContract.self,
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
         TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,
-        ToolbarToggleContract.self,
+        ToolbarSpacerContract.self, ToolbarToggleContract.self,
         SplitDividerContract.self, SplitWorkspaceContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,
         WindowContract.self, ZStackContract.self,
     ]

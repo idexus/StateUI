@@ -1092,6 +1092,8 @@ swift.conformance ToolbarPosition: Swift.Equatable
 swift.conformance ToolbarPosition: Swift.Hashable
 swift.conformance ToolbarPosition: Swift.RawRepresentable
 swift.conformance ToolbarPosition: Swift.Sendable
+swift.conformance ToolbarSpacerContract: StateUI.WornContract
+swift.conformance ToolbarSpacerContract: Swift.Sendable
 swift.conformance ToolbarToggle: StateUI.ToolbarItem
 swift.conformance ToolbarToggle: Swift.Sendable
 swift.conformance ToolbarToggleContract: StateUI.WornContract
@@ -1379,6 +1381,7 @@ swift.enum ToolbarGroupBuilder: @MainActor @resultBuilder enum ToolbarGroupBuild
 swift.enum ToolbarGroupContract: enum ToolbarGroupContract
 swift.enum ToolbarLabelContract: enum ToolbarLabelContract
 swift.enum ToolbarPosition: enum ToolbarPosition
+swift.enum ToolbarSpacerContract: enum ToolbarSpacerContract
 swift.enum ToolbarToggleContract: enum ToolbarToggleContract
 swift.enum ViewBuilder: @MainActor @resultBuilder enum ViewBuilder
 swift.enum ViewContract: enum ViewContract
@@ -14314,6 +14317,7 @@ swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func bui
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedButton) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedMenu) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Spacer) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
@@ -14323,6 +14327,7 @@ swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func bui
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedButton]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Spacer]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent
@@ -14856,6 +14861,8 @@ swift.type.property ToolbarGroupContract.position: static let position: ElementP
 swift.type.property ToolbarGroupContract.spacing: static let spacing: ElementProperty<ToolbarGroupContract, Double>
 swift.type.property ToolbarGroupContract.standsAlone: static let standsAlone: ElementProperty<ToolbarGroupContract, Bool>
 swift.type.property ToolbarLabelContract.name: static var name: String { get }
+swift.type.property ToolbarSpacerContract.name: static var name: String { get }
+swift.type.property ToolbarSpacerContract.width: static let width: ElementProperty<ToolbarSpacerContract, Double>
 swift.type.property ToolbarToggleContract.name: static var name: String { get }
 swift.type.property TransitionEffect.identity: static let identity: TransitionEffect
 swift.type.property TransitionEffect.opacity: static let opacity: TransitionEffect

@@ -35,7 +35,9 @@ enum GTKRealization {
     }
 
     /// The entries GTK will not have; none.
-    static let notPlanned: [(any ElementContract.Type, reason: String)] = []
+    static let notPlanned: [(any ElementContract.Type, reason: String)] = [
+        (ToolbarSpacerContract.self, reason: "GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them."),
+    ]
 
     /// Why no element is pulled to refresh here.
     private static let noPull = "GTK and libadwaita offer no pull to refresh: a GNOME application refreshes by a "

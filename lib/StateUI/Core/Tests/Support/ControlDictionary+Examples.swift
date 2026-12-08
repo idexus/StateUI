@@ -331,6 +331,15 @@ extension ControlDictionary {
             }
             """#),
 
+        (ToolbarSpacerContract.self, #"""
+            Text("Draft")
+                .toolbar(.bottom) {
+                    Button("Undo") {}
+                    Spacer()
+                    Button("Send") {}
+                }
+            """#),
+
         (MenuSeparatorContract.self, #"""
             @State var chosen = ""
 

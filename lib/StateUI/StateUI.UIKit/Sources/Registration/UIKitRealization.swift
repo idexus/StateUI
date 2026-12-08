@@ -64,6 +64,8 @@ enum UIKitRealization {
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
         .complete(MenuPickerContract.optionsVersion),
+        .partial(ToolbarSpacerContract.width, missing:
+            "A navigation bar keeps its own room between its items: room stands on the bar at a page's foot."),
         .partial(TextElementContract.text, on: MenuHeadingContract.self,
             missing: "The iPad's menu bar shows no section's words - iPadOS draws no inline menu's title there - so a heading stands as its section's line; a context menu and a button's show them."),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,

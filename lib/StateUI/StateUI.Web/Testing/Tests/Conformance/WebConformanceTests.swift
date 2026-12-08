@@ -59,6 +59,7 @@ final class WebConformanceTests: XCTestCase {
     func testMenuToggle() { conform(MenuToggleFamily.self) }
     func testMenuPicker() { conform(MenuPickerFamily.self) }
     func testMenuHeading() { conform(MenuHeadingFamily.self) }
+    func testToolbarSpacer() { conform(ToolbarSpacerFamily.self) }
     func testSeparator() { conform(SeparatorFamily.self) }
     func testMenuSeparator() { conform(MenuSeparatorFamily.self) }
     func testAnchor() { conform(AnchorFamily.self) }

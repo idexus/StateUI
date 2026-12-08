@@ -14618,6 +14618,7 @@ enum Listings {
 
         /// The words typed for the foot's bar, which shows them as they change.
         @State private var footWords = "Ready"
+        @State private var roomAtFoot = false
 
         var body: some View {
             VStack {
@@ -14658,6 +14659,7 @@ enum Listings {
                     SectionTitle("At the page's foot")
 
                     switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                    switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
 
                     TextField($footWords)
                         .placeholder("Words on the foot's bar")
@@ -14744,6 +14746,16 @@ enum Listings {
                             .fontWeight(.semibold)
                             .id("foot.words")
                             .placement(at: .start)
+
+                        // Clear, then the bar's room, which stands Save at the
+                        // far end - where the platform's bar keeps room among
+                        // its items.
+                        if roomAtFoot {
+                            Button("Clear") { saved = 0 }
+                                .id("foot.clear")
+
+                            Spacer()
+                        }
 
                         footSave
 

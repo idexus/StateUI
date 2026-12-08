@@ -1,0 +1,3 @@
+# revision 1.1
+ToolbarSpacer: ✅
+ToolbarSpacer.width: ☑️ A navigation bar keeps its own room between its items: room stands on the bar at a page's foot.

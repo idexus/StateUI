@@ -264,7 +264,8 @@ enum WebRealization {
         let registry = WebRegistrations.registry
         return HostRegister(
             records: records,
-            unrealized: unmade.filter { element in !byApplication.contains { $0.nodeType == element.nodeType } },
+            unrealized: unmade.filter { element in !byApplication.contains { $0.nodeType == element.nodeType } }
+                + [ToolbarSpacerContract.self],
             byApplication: byApplication
         ).and(HostDeclaration(realization: registry.realization, shared: registry.sharedNames, acts: acts.map(\.name)))
     }

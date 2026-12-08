@@ -35,7 +35,9 @@ enum WinUIRealization {
     }
 
     /// The entries Windows will not have; none.
-    static let notPlanned: [(any ElementContract.Type, reason: String)] = []
+    static let notPlanned: [(any ElementContract.Type, reason: String)] = [
+        (ToolbarSpacerContract.self, reason: "WinUI's command bar stands its commands one after another: it keeps no room among them."),
+    ]
 
     /// Why a list is not pulled to refresh here.
     private static let noListPull = "WinUI's RefreshContainer pulls a ScrollViewer, and an ItemsView scrolls in a "

@@ -188,6 +188,18 @@ which is another node type. A line takes no menu key either: the key by which
 the entries of joined menus replace one another names a command, and a line is
 none (`Differ.prepare`).
 
+## A spacer on a bar
+
+A `Spacer` written on a bar is the bar's own room. `ToolbarBuilder` makes a
+node of `ToolbarSpacerContract` for it, standing in a group of its own as a
+lone item does, and carries over who it is - its `.id()` - and the width it
+states, the bar's fixed space (`Spacer.barSpace`). A bar draws no view for
+it, so what else was written on it is left out and said once, as of a menu's
+line. One hidden for good stands nowhere; one shown by a state takes its
+group with it, which the bar reads as it is described. A bar takes no
+`Separator` - its groups already stand apart - and a `ToolbarGroup` takes no
+`Spacer`: its items share one background.
+
 ## A view written in another context
 
 A view an author writes where a menu or a bar takes it - a separator among a

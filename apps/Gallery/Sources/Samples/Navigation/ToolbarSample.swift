@@ -52,6 +52,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
     /// The words typed for the foot's bar, which shows them as they change.
     @State private var footWords = "Ready"
+    @State private var roomAtFoot = false
     // listing: end
 
     static let id = "toolbar"
@@ -105,6 +106,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 SectionTitle("At the page's foot")
 
                 switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
 
                 TextField($footWords)
                     .accessibilityIdentifier("toolbar.footWords")
@@ -194,6 +196,16 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         .fontWeight(.semibold)
                         .id("foot.words")
                         .placement(at: .start)
+
+                    // Clear, then the bar's room, which stands Save at the
+                    // far end - where the platform's bar keeps room among
+                    // its items.
+                    if roomAtFoot {
+                        Button("Clear") { saved = 0 }
+                            .id("foot.clear")
+
+                        Spacer()
+                    }
 
                     footSave
 
@@ -322,6 +334,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
             Text("The gallery's own actions stand at the edge on every page; the sample's "
                 + "group comes in from the title's side. `order: 1` moves it after them, "
                 + "`.start` takes it to the other edge.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("At the foot, a `Spacer` is the bar's room between Clear and Save, where the platform's bar keeps "
+                + "room among its items.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

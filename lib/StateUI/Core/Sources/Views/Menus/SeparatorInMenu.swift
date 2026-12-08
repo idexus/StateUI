@@ -19,10 +19,7 @@ extension Separator {
 
     /// Whether the separator is hidden for good, `.isVisible(false)` with no state written after it: no line of a
     /// menu, nothing of it shown to leave out.
-    var hiddenForGood: Bool {
-        node.driven[VisualElementContract.isVisible.token] == nil
-            && node.properties[VisualElementContract.isVisible.token] == .bool(false)
-    }
+    var hiddenForGood: Bool { node.isHiddenForGood }
 
     /// What is said, once, of a separator written in a menu with more than its id.
     static let leftOutOfAMenu =
@@ -30,6 +27,12 @@ extension Separator {
 }
 
 extension Node {
+    /// Whether the node is hidden for good, `.isVisible(false)` with no state written after it.
+    var isHiddenForGood: Bool {
+        driven[VisualElementContract.isVisible.token] == nil
+            && properties[VisualElementContract.isVisible.token] == .bool(false)
+    }
+
     /// Whether the node says its type and who it is, and nothing else an author writes on a view.
     var saysOnlyWhoItIs: Bool {
         properties.isEmpty && children.isEmpty && producer == nil && split == nil && events.isEmpty

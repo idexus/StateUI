@@ -296,6 +296,24 @@ keeps its foot's. Words on a bar (`ToolbarLabel`) stand among its actions as
 an item does; behind the overflow they are an entry nobody can choose
 (`MenuEntry.isEnabled`).
 
+## Room on a bar
+
+A bar's run at each position - its start, its end - is a list of parts
+(`BarPart`): its groups, and the room written among them, each in a group of
+its own ([a spacer on a bar](../views/builders.md#a-spacer-on-a-bar)), in the
+order its declarers compose. Where a bar keeps only its first groups, the room
+among them goes with them (`BarPart.standing(_:groups:)`); behind the
+overflow each group is a section, and room there stands as nothing.
+
+Room is the bar's own flexible space, sharing the bar's free room as the bar
+shares it, and with a width its fixed space: AppKit's toolbar `.flexibleSpace`
+and `.space` (at its own width), UIKit's toolbar at a page's foot
+`flexibleSpace()` and `fixedSpace(_:)`, AppKit's strip at a page's foot a view
+as wide as it leaves or says. A navigation bar keeps its own room, as do the
+bars that pack their buttons at their edges - Android's toolbar, WinUI's
+command bar, GNOME's header and action bars - where room is said never to
+stand; on the Web it is not yet drawn.
+
 ## A bar button's menu
 
 A `ToolbarButton` holds a menu as a `Button` does (`ButtonMenuElement`), and

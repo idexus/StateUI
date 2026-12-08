@@ -1437,6 +1437,8 @@ swift.conformance ToolbarLabel: StateUI.TextColorElement
 swift.conformance ToolbarLabelContract: StateUI.Contract
 swift.conformance ToolbarLabelContract: StateUI.ElementContract
 swift.conformance ToolbarPosition: StateUI.HostRepresentable
+swift.conformance ToolbarSpacerContract: StateUI.Contract
+swift.conformance ToolbarSpacerContract: StateUI.ElementContract
 swift.conformance ToolbarToggle: StateUI.AutomationElement
 swift.conformance ToolbarToggle: StateUI.BarButtonElement
 swift.conformance ToolbarToggle: StateUI.BarItemElement
@@ -3708,6 +3710,11 @@ swift.type.property ToolbarLabelContract.members: static let members: [any Contr
 swift.type.property ToolbarLabelContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarLabelContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarLabelContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ToolbarSpacerContract.layer: static let layer: ElementLayer
+swift.type.property ToolbarSpacerContract.layer: static var layer: ElementLayer { get }
+swift.type.property ToolbarSpacerContract.members: static let members: [any ContractMember]
+swift.type.property ToolbarSpacerContract.nodeType: static let nodeType: NodeType
+swift.type.property ToolbarSpacerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToolbarToggle.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarToggleContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarToggleContract.layer: static var layer: ElementLayer { get }

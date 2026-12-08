@@ -586,6 +586,29 @@ VStack { … }
 A bar's item and a menu's entry are each an `ItemElement`: its words, its
 `.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
 
+A `Spacer` on a bar is the bar's room, standing in a group of its own:
+
+```swift
+func save() {}
+func clear() {}
+
+VStack { … }
+    .toolbar(.bottom) {
+        Spacer()
+        Button("Save") { save() }
+        Spacer().width(12)
+        Button("Clear") { clear() }
+    }
+```
+
+Room is the bar's own flexible space, sharing the free room as the bar shares
+it - with `.width(12)` its fixed space - where the bar keeps room among its
+items: on a Mac's window bar and its bar at a page's foot, and on the bar at a
+page's foot on iPhone and iPad. Bars that stand their buttons at their edges
+keep none, and say so in the platform contract. A bar takes no `Separator`:
+its groups already stand apart; a `ToolbarGroup` takes no `Spacer`: its items
+share one background.
+
 A `Button` written on the bar is the same action: `Button("Save") { save() }`
 is the bar's Save, its words and being enabled from a state too
 (`Button($title) { save() }.isEnabled($canSave)`), its picture, its own menu -

@@ -26,6 +26,7 @@ enum AndroidRealization {
 
     /// The entries a phone will not have: what Android has no control of its own for.
     static let notPlanned: [(any ElementContract.Type, reason: String)] = [
+        (ToolbarSpacerContract.self, reason: "Android's toolbar packs its actions at its end: it keeps no room among them."),
         (ColorPickerContract.self,
          reason: "Android has no color picker of its own: neither the platform nor its own libraries offer one."),
     ]

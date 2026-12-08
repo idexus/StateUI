@@ -583,12 +583,20 @@ final class PagesTests: XCTestCase {
         return said(actions)
     }
 
-    /// The ids of `actions`: each group at the start, "|", at the end, "|", the overflow's sections.
+    /// The ids of `actions`: each group at the start, "|", at the end, "|", the overflow's sections - room among them
+    /// "~".
     private func said(_ actions: ChromeActions) -> String {
-        let groups = { (groups: [[MountedElement]]) in
-            groups.map { "[" + $0.map { Self.said($0.id) }.joined(separator: " ") + "]" }.joined(separator: " ")
+        let group = { (items: [MountedElement]) in "[" + items.map { Self.said($0.id) }.joined(separator: " ") + "]" }
+        let parts = { (parts: [BarPart]) in
+            parts.map { part -> String in
+                switch part {
+                case .group(let items): return group(items)
+                case .space: return "~"
+                }
+            }.joined(separator: " ")
         }
-        return groups(actions.start) + "|" + groups(actions.end) + "|" + groups(actions.overflowSections)
+        return parts(actions.start) + "|" + parts(actions.end) + "|"
+            + actions.overflowSections.map(group).joined(separator: " ")
     }
 
     /// An id as a test wrote it.
@@ -647,6 +655,33 @@ final class PagesTests: XCTestCase {
         let entry = MenuEntry.entry(of: try XCTUnwrap(page.chromeActions.overflowSections.first?.first))
         XCTAssertEqual(entry.title, "Saved")
         XCTAssertFalse(entry.isEnabled, "words are chosen by nobody")
+    }
+
+    /// Room written on a bar stands where it was written among the groups of its run, however many declarations the
+    /// run is composed of, a group of its own.
+    func testABarsRoomStandsWhereItWasWrittenInItsRun() throws {
+        let room = { (id: String) in self.toolbarGroup(id, [self.node(id + ".room", .toolbarSpacer)]) }
+        let composed = runtime(pageWindow(
+            outer: [toolbarGroup("shared", [toolbarAction("home")])],
+            inner: [toolbarGroup("page", [toolbarAction("save")]), room("room"), toolbarGroup("tail", [toolbarAction("share")])]
+        )) { _ in }
+
+        XCTAssertEqual(bar("detail", in: composed), "|[save] ~ [share] [home]|")
+    }
+
+    /// Where the bar keeps only its first groups, the room among them stands with them.
+    func testRoomBetweenTheKeptGroupsStandsWithThem() throws {
+        let runtime = runtime(pageWindow(inner: [
+            toolbarGroup("first", [toolbarAction("save")]),
+            toolbarGroup("room", [node("room.part", .toolbarSpacer)]),
+            toolbarGroup("second", [toolbarAction("share")]),
+        ])) { _ in }
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+        let parts = page.chromeActions.end
+
+        XCTAssertEqual(BarPart.standing(parts, groups: 1).count, 2, "the first group, the room after it")
+        XCTAssertEqual(BarPart.standing(parts, groups: 2).count, 3, "both, the room between")
+        XCTAssertEqual(BarPart.left(parts, groups: 1).map { $0.map(\.id) }, [[.named("share")]])
     }
 
     /// The groups behind the overflow are its sections, in reading order, the outer first.

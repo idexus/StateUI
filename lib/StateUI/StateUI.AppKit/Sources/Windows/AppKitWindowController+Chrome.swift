@@ -53,8 +53,8 @@ extension AppKitWindowController {
         toolbar.apply(AppKitWindowChrome(
             sidebar: split?.splitController,
             showsSidebarToggle: chrome.showsSidebarToggle,
-            sidebarLeadingActions: chrome.sidebarActions.start.map { $0.map(Self.action) },
-            sidebarActions: chrome.sidebarActions.end.map { $0.map(Self.action) },
+            sidebarLeadingActions: Self.groups(chrome.sidebarActions.start),
+            sidebarActions: Self.groups(chrome.sidebarActions.end),
             sidebarOverflow: chrome.sidebarActions.overflowSections.map { $0.map(Self.action) },
             back: chrome.back.map { back in
                 AppKitToolbarAction(
@@ -66,9 +66,9 @@ extension AppKitWindowController {
                     })
             },
             title: paintedTitle,
-            leadingActions: chrome.actions.start.map { $0.map(Self.action) },
+            leadingActions: Self.groups(chrome.actions.start),
             center: chrome.center?.appKit.view,
-            actions: chrome.actions.end.map { $0.map(Self.action) },
+            actions: Self.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
             words: words))
         split?.onSidebarResized = { [weak self] in self?.toolbar.fitAgain() }
@@ -88,6 +88,17 @@ extension AppKitWindowController {
     }
 
     /// A page's action as a toolbar item.
+    /// A run of the bar as AppKit's toolbar holds it: each group its actions, room the toolbar's own space.
+    /// Design: docs/design/host/pages.md#room-on-a-bar
+    static func groups(_ parts: [BarPart]) -> [[AppKitToolbarAction]] {
+        parts.map { part in
+            switch part {
+            case .group(let items): items.map(action)
+            case .space: [.room(width: part.fixedWidth)]
+            }
+        }
+    }
+
     static func action(_ item: MountedElement) -> AppKitToolbarAction {
         let isOn = item.type == .toolbarToggle ? item.value(.isOn)?.bool == true : nil
         return AppKitToolbarAction(

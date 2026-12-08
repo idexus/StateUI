@@ -38,7 +38,7 @@ final class CapsulePlaceTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         let page = try XCTUnwrap(runtime.tree.root?.first(type: .page))
-        let groups = page.chromeActions.end
+        let groups = BarPart.groups(of: page.chromeActions.end)
 
         XCTAssertEqual(groups.map { CapsulePlace.places(of: $0, on: .top) }, [[.whole], [.none]])
     }

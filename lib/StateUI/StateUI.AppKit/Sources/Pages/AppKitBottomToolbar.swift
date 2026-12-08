@@ -52,8 +52,9 @@ final class AppKitBottomToolbar: NSView {
 
     /// Shows `actions`, its controls made again only where they draw otherwise.
     func show(_ actions: ChromeActions) {
-        let make = { (groups: [[MountedElement]]) in groups.map { $0.map(AppKitWindowController.action) } }
-        let next = (leading: make(actions.start), trailing: make(actions.end), overflow: make(actions.overflowSections))
+        let make = { (parts: [BarPart]) in AppKitWindowController.groups(parts) }
+        let overflow = actions.overflowSections.map { $0.map(AppKitWindowController.action) }
+        let next = (leading: make(actions.start), trailing: make(actions.end), overflow: overflow)
         self.actions = Dictionary(
             (next.leading + next.trailing + next.overflow).joined().map { (Self.identifier($0), $0) },
             uniquingKeysWith: { first, _ in first })
@@ -79,7 +80,28 @@ final class AppKitBottomToolbar: NSView {
     }
 
     /// One group's controls, close together.
+    /// What the strip's room is identified by.
+    static let roomIdentifier = NSUserInterfaceItemIdentifier("StateUI.room")
+
+    /// The strip's room: as wide as it says, else as wide as the strip leaves it.
+    private static func room(width: Double?) -> NSView {
+        let room = NSView()
+        room.identifier = roomIdentifier
+        room.translatesAutoresizingMaskIntoConstraints = false
+        if let width {
+            room.widthAnchor.constraint(equalToConstant: CGFloat(width)).isActive = true
+        } else {
+            room.setContentHuggingPriority(.init(1), for: .horizontal)
+            room.widthAnchor.constraint(greaterThanOrEqualToConstant: 0).isActive = true
+        }
+        return room
+    }
+
     private func group(_ actions: [AppKitToolbarAction]) -> NSView {
+        // Room stands bare, taking what the strip leaves.
+        if actions.count == 1, actions[0].isRoom {
+            return control(actions[0])
+        }
         let stack = NSStackView(views: actions.map(control))
         stack.orientation = .horizontal
         stack.spacing = 2
@@ -91,6 +113,7 @@ final class AppKitBottomToolbar: NSView {
     /// where its click is its own, or by a long press with no arrow - each an accessory bar control bare at rest, its
     /// ground under the pointer, as a desktop's thin bar stands its buttons.
     private func control(_ action: AppKitToolbarAction) -> NSView {
+        if action.isRoom { return Self.room(width: action.roomWidth) }
         if action.isLabel {
             let label = AppKitBarLabel(action.title, image: action.image)
             label.identifier = Self.identifier(action)
@@ -206,12 +229,28 @@ final class AppKitBottomToolbar: NSView {
         let inset = 8.0
         let size = { (stack: NSStackView) in stack.fittingSize }
         let start = size(leading), end = size(trailing)
-        // The leading groups take the room the trailing leave, an inset between.
+        // The leading groups take the room the trailing leave, an inset between; a run holding flexible room takes
+        // the strip's free room, shared alike with the other run where it holds some too.
         let room = max(0, bounds.width - 3 * inset - end.width)
+        let free = max(0, room - start.width)
+        let flexes = (Self.flexes(leading), Self.flexes(trailing))
+        let extra = free / Double(max(1, (flexes.0 ? 1 : 0) + (flexes.1 ? 1 : 0)))
+        let ends = end.width + (flexes.1 ? extra : 0)
         leading.frame = NSRect(
-            x: inset, y: (bounds.height - start.height) / 2, width: min(start.width, room), height: start.height)
+            x: inset, y: (bounds.height - start.height) / 2,
+            width: min(start.width, room) + (flexes.0 ? extra : 0), height: start.height)
         trailing.frame = NSRect(
-            x: bounds.width - inset - end.width, y: (bounds.height - end.height) / 2, width: end.width, height: end.height)
+            x: bounds.width - inset - ends, y: (bounds.height - end.height) / 2, width: ends, height: end.height)
+    }
+
+    /// Whether `run` holds flexible room, which stretches it: its views then fill it, the room taking what is left.
+    private static func flexes(_ run: NSStackView) -> Bool {
+        let flexes = run.arrangedSubviews.contains { view in
+            view.identifier == roomIdentifier
+                && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }
+        }
+        run.distribution = flexes ? .fill : .gravityAreas
+        return flexes
     }
 
     /// The identifier of `action`'s control, its toolbar item's.
@@ -227,9 +266,15 @@ final class AppKitBottomToolbar: NSView {
     /// What the strip shows, each control by its identifier and whether it can be chosen: the leading groups, the
     /// trailing groups, and the overflow's items.
     var shownForTesting: (leading: [[(String, Bool)]], trailing: [[(String, Bool)]], overflow: [(String, Bool)]) {
-        let said = { (stack: NSStackView) in
-            stack.arrangedSubviews.compactMap { $0 as? NSStackView }.map { group in
-                group.arrangedSubviews.map { control in
+        // Room says its identifier, and ":12" after it where it is 12 wide.
+        let said = { (stack: NSStackView) -> [[(String, Bool)]] in
+            stack.arrangedSubviews.compactMap { view -> [(String, Bool)]? in
+                if view.identifier == Self.roomIdentifier {
+                    let fixed = view.constraints.first { $0.firstAttribute == .width && $0.relation == .equal }
+                    return [(Self.roomIdentifier.rawValue + (fixed.map { ":\(Int($0.constant))" } ?? ""), true)]
+                }
+                guard let group = view as? NSStackView else { return nil }
+                return group.arrangedSubviews.map { control in
                     (control.identifier?.rawValue ?? "", (control as? NSControl)?.isEnabled ?? true)
                 }
             }

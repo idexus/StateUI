@@ -55,8 +55,8 @@ extension UIKitElement {
         (chrome.barBackground, chrome.barForeground) = element.barColors
         chrome.barMaterial = element.barMaterial
         let actions = element.chromeActions
-        chrome.leadingActions = actions.start.map { $0.map(Self.action) }
-        chrome.actions = actions.end.map { $0.map(Self.action) }
+        chrome.leadingActions = Self.groups(actions.start, rooms: false)
+        chrome.actions = Self.groups(actions.end, rooms: false)
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
         if element.offersItsSheetsClose { chrome.closes = { [weak self] in self?.closeItsSheet() } }
         return chrome
@@ -69,8 +69,20 @@ extension UIKitElement {
         if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
         let actions = element.chromeBottomActions
         return UIKitBottomToolbar(
-            leadingActions: actions.start.map { $0.map(Self.action) }, actions: actions.end.map { $0.map(Self.action) },
+            leadingActions: Self.groups(actions.start, rooms: true), actions: Self.groups(actions.end, rooms: true),
             overflow: actions.overflowSections.map { $0.map(Self.action) })
+    }
+
+    /// A run of a bar as UIKit holds it: each group its actions; room the toolbar's own flexible or fixed space where
+    /// the bar keeps it (`rooms`), the navigation bar keeping its own.
+    /// Design: docs/design/host/pages.md#room-on-a-bar
+    static func groups(_ parts: [BarPart], rooms: Bool) -> [[UIKitToolbarAction]] {
+        parts.compactMap { part in
+            switch part {
+            case .group(let items): items.map(action)
+            case .space: rooms ? [.room(width: part.fixedWidth)] : nil
+            }
+        }
     }
 
     /// The user pressed the bar's close button: the sheet the page's stack stands in goes, false onto its state.

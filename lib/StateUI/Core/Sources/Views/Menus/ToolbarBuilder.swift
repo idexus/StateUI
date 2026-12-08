@@ -112,6 +112,17 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap(\.barLabel.standingAlone))
     }
 
+    /// Room on the bar, in a group of its own: the bar's flexible space, or given a `.width`, its fixed space of
+    /// that width; it keeps the spacer's `.id()` and nothing else written on it.
+    public static func buildExpression(_ expression: Spacer) -> ToolbarContent {
+        ToolbarContent(groups: expression.barSpace)
+    }
+
+    /// Rooms, each in a group of its own.
+    public static func buildExpression(_ expression: [Spacer]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap(\.barSpace))
+    }
+
     /// A group.
     public static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent {
         ToolbarContent(groups: expression.node.children.isEmpty ? [] : [expression.node])

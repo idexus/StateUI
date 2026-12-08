@@ -117,6 +117,8 @@ extension UIKitDriver {
                 sides.append([[]])
             } else if item.identifier == UIKitBottomToolbar.moreIdentifier {
                 overflow = Self.entries(of: item, on: page)
+            } else if item.identifier == UIKitToolbarAction.roomIdentifier {
+                sides[sides.count - 1] += [BarTranscript.room(width: item.width > 0 ? Double(item.width) : nil), []]
             } else if let said = word(item) {
                 sides[sides.count - 1][sides[sides.count - 1].count - 1].append(said)
             } else {

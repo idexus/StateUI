@@ -132,8 +132,8 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
                         if let stack { stateUIOwner?.goBack(.pop(stack)) }
                     })
             },
-            leadingActions: chrome.actions.start.map { $0.map(AppKitWindowController.action) },
-            actions: chrome.actions.end.map { $0.map(AppKitWindowController.action) },
+            leadingActions: AppKitWindowController.groups(chrome.actions.start),
+            actions: AppKitWindowController.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(AppKitWindowController.action) },
             close: element.offersClose
                 ? AppKitToolbarAction(

@@ -20,8 +20,8 @@
     /// The entries that have no view of their own: structure, and the parts of another's view.
     public static let viewlessTypes: Set<NodeType> = [
         .application, .scene, .window, .anchor, .sheet, .titleView, .bottomView, .toolbarGroup, .toolbarButton,
-        .toolbarToggle, .toolbarLabel, .menuBar, .contextMenu, .menu, .menuItem, .menuToggle, .menuPicker, .menuHeading,
-        .menuSeparator, .buttonMenu, .textSpans, .textSpan,
+        .toolbarToggle, .toolbarLabel, .toolbarSpacer, .menuBar, .contextMenu, .menu, .menuItem,
+        .menuToggle, .menuPicker, .menuHeading, .menuSeparator, .buttonMenu, .textSpans, .textSpan,
     ]
 
     /// What stands on a bar among its groups: an action, a setting, words.

@@ -33,6 +33,22 @@ struct UIKitToolbarAction {
     /// its menu, it shows its picture as every entry there.
     var showsPicture = true
 
+    /// Whether it is the bar's room, as wide as `roomWidth` says or, saying none, flexible.
+    var isRoom = false
+    var roomWidth: Double?
+
+    /// What the bar's room is identified by.
+    static let roomIdentifier = "stateui.toolbar.room"
+
+    /// The bar's room: UIKit's own flexible space, or its fixed space `width` wide.
+    static func room(width: Double?) -> UIKitToolbarAction {
+        var room = UIKitToolbarAction(
+            title: "", icon: nil, isEnabled: true, isDestructive: false, identifier: nil, perform: {}, element: nil)
+        room.isRoom = true
+        room.roomWidth = width
+        return room
+    }
+
     /// How tall a picture stands on a bar - the size a glass circle holds its symbol at, room around it - and on a
     /// bar made low by a phone on its side.
     static let glyphHeight = 20.0
@@ -57,6 +73,8 @@ struct UIKitToolbarAction {
         var menu: [MenuEntry.Said] = []
         var inOverflow: [MenuEntry.Said]?
         var showsPicture = true
+        var isRoom = false
+        var roomWidth: Double?
     }
 
     var said: Said {
@@ -64,12 +82,17 @@ struct UIKitToolbarAction {
             title: title, icon: icon, isEnabled: isEnabled, isDestructive: isDestructive, identifier: identifier,
             mount: element?.element.mount, isOn: isOn, isLabel: isLabel, opening: menu?.opening ?? .none,
             menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow?.map(\.said),
-            showsPicture: showsPicture)
+            showsPicture: showsPicture, isRoom: isRoom, roomWidth: roomWidth)
     }
 
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
     /// something.
     func barItem(tint: UIColor?) -> UIBarButtonItem {
+        if isRoom {
+            let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .flexibleSpace()
+            room.identifier = Self.roomIdentifier
+            return room
+        }
         if isLabel { return labelItem(tint: tint) }
         let item: UIBarButtonItem
         if let menu {

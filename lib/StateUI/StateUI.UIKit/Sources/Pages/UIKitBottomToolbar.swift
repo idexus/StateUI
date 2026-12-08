@@ -30,16 +30,24 @@ struct UIKitBottomToolbar {
     func show(on controller: UIViewController, items standing: inout [[UIKitToolbarAction.Said]]?) {
         guard itemsSaid != standing else { return }
         standing = itemsSaid
-        let groups = { (groups: [[UIKitToolbarAction]]) in groups.map { $0.map { $0.barItem(tint: nil) } } }
         let more = UIBarButtonItem(
             title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
             menu: UIKitToolbarAction.overflowMenu(overflow))
         more.identifier = Self.moreIdentifier
         // Each group its own background - apart by a fixed space - the leading ones before the space between the
         // edges, the rest after it; the space and the More button stand as the same items from page to page.
-        let separate = { (groups: [[UIBarButtonItem]]) in Array(groups.joined(separator: [UIBarButtonItem.fixedSpace()])) }
-        let leading = separate(groups(leadingActions))
-        let trailing = separate(groups(actions) + (overflow.isEmpty ? [] : [[more]]))
+        let separate = { (groups: [[UIKitToolbarAction]], more: [UIBarButtonItem]) -> [UIBarButtonItem] in
+            var items: [UIBarButtonItem] = []
+            for (index, group) in groups.enumerated() {
+                let room = group.allSatisfy(\.isRoom)
+                if index > 0, !room, !groups[index - 1].allSatisfy(\.isRoom) { items.append(.fixedSpace()) }
+                items += group.map { $0.barItem(tint: nil) }
+            }
+            if !more.isEmpty, !items.isEmpty, groups.last?.allSatisfy(\.isRoom) != true { items.append(.fixedSpace()) }
+            return items + more
+        }
+        let leading = separate(leadingActions, [])
+        let trailing = separate(actions, overflow.isEmpty ? [] : [more])
         let between = UIBarButtonItem.flexibleSpace()
         between.identifier = Self.betweenIdentifier
         let items = leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing

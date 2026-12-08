@@ -29,6 +29,20 @@ struct AppKitToolbarAction {
     /// The picture its button on the bar shows: none where it shows its words alone.
     var barImage: NSImage? { showsPicture ? image : nil }
 
+    /// The bar's room, `width` long where fixed: AppKit's toolbar's own flexible or fixed space.
+    static func room(width: Double?) -> AppKitToolbarAction {
+        var room = AppKitToolbarAction(
+            identifier: width == nil ? .flexibleSpace : .space, title: "", image: nil, isEnabled: true, perform: {})
+        room.roomWidth = width
+        return room
+    }
+
+    /// The width of fixed room; nil for flexible room or another action.
+    var roomWidth: Double?
+
+    /// Whether it is the bar's room, which AppKit's toolbar keeps itself.
+    var isRoom: Bool { identifier == .flexibleSpace || identifier == .space }
+
     /// Whether two actions draw the same toolbar item. What an action
     /// performs is taken again on every composition.
     func draws(like other: AppKitToolbarAction) -> Bool {
@@ -276,12 +290,14 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         var nextViews: [NSToolbarItem.Identifier: NSView] = [:]
         var nextActions: [NSToolbarItem.Identifier: AppKitToolbarAction] = [:]
 
+        // Two groups stand a space apart; room written between them is the bar's own, and needs none beside it.
         let place = { (groups: [[AppKitToolbarAction]]) in
             for (index, group) in groups.enumerated() {
-                if index > 0 { nextIdentifiers.append(.space) }
+                let isRoom = group.allSatisfy(\.isRoom)
+                if index > 0, !isRoom, !groups[index - 1].allSatisfy(\.isRoom) { nextIdentifiers.append(.space) }
                 for action in group {
                     nextIdentifiers.append(action.identifier)
-                    nextActions[action.identifier] = action
+                    if !action.isRoom { nextActions[action.identifier] = action }
                 }
             }
         }

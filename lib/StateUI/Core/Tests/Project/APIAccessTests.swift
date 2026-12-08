@@ -110,6 +110,17 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// A bar takes room and no line - its groups stand apart already - and a group of a bar takes neither: neither
+    /// compiles there.
+    func testABarTakesRoomAndNoLine() throws {
+        try clients { check in
+            let page = { (bar: String) in "@MainActor func page() -> some View {\nText(\"Page\").toolbar {\n\(bar)\n}\n}" }
+            XCTAssertNil(try check(page("Button(\"Save\") {}\nSpacer()")), "room on a bar")
+            XCTAssertNotNil(try check(page("Button(\"Save\") {}\nSeparator()")), "a line on a bar compiles")
+            XCTAssertNotNil(try check(page("ToolbarGroup {\nButton(\"Save\") {}\nSpacer()\n}")), "room in a group compiles")
+        }
+    }
+
     private static func onActor(_ source: String) -> String {
         "@MainActor func client() {\n\(source)\n}"
     }

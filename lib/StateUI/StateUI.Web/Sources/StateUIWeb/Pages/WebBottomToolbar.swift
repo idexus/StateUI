@@ -69,14 +69,14 @@ final class WebBottomToolbar: WebDOMView {
     func show(_ actions: ChromeActions) {
         var pool = groups
         var kept: [ObjectIdentifier: WebBarButton] = [:]
-        groups = place(actions.start, on: leading, from: &pool, keeping: &kept)
-            + place(actions.end, on: trailing, from: &pool, keeping: &kept)
+        groups = place(BarPart.groups(of: actions.start), on: leading, from: &pool, keeping: &kept)
+            + place(BarPart.groups(of: actions.end), on: trailing, from: &pool, keeping: &kept)
         for (key, button) in buttons where kept[key] == nil { button.release() }
         for gone in pool { gone.release() }
         buttons = kept
-        runs = actions.start + actions.end
+        runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         placed = actions.overflowSections
-        WebRelay.insert(more.node, into: trailing.node, at: actions.end.count)
+        WebRelay.insert(more.node, into: trailing.node, at: BarPart.groups(of: actions.end).count)
         setShown(holdsItems)
         fit()
     }

@@ -171,8 +171,10 @@ extension AndroidElement {
     private static func fill(
         _ content: inout AndroidBarView.Content, with actions: ChromeActions, menus: [MenuEntry]
     ) -> [AndroidMenus.Choice] {
-        let onBar = (actions.start + actions.end).flatMap { $0 }
-        let groups = actions.start + actions.end + actions.overflowSections
+        // A line parts two groups of the bar's menu, which stand apart anyway; the bar keeps no room among them.
+        let standing = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
+        let onBar = standing.flatMap { $0 }
+        let groups = standing + actions.overflowSections
         let shown = groups.flatMap { $0 }
         // Each item's place - its menu item's id less one - in the order the bar's menu is written: an action, the
         // entries of a menu it opens there, and then the menus behind the overflow.

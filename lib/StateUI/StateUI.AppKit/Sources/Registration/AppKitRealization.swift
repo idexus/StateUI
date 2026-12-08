@@ -160,6 +160,8 @@ enum AppKitRealization {
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
         .complete(MenuPickerContract.optionsVersion),
         .complete(TextElementContract.text, on: MenuHeadingContract.self),
+        .partial(ToolbarSpacerContract.width, missing:
+            "A window's toolbar keeps its fixed space at its own width; the strip at a page's foot stands it as wide as it says."),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,
             reason: "A menu holds no group of its items here: each row of the picker is an item of its own, found by its words."),
         .complete(TextElementContract.text, on: MenuContract.self),

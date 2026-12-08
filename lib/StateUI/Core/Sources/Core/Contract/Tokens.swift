@@ -50,6 +50,7 @@ extension NodeType {
     static let menuToggle = MenuToggleContract.nodeType
     static let menuPicker = MenuPickerContract.nodeType
     static let menuHeading = MenuHeadingContract.nodeType
+    static let toolbarSpacer = ToolbarSpacerContract.nodeType
     static let separator = SeparatorContract.nodeType
     static let menuSeparator = MenuSeparatorContract.nodeType
     static let buttonMenu = ButtonMenuContract.nodeType

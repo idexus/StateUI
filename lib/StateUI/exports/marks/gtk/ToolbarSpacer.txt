@@ -1,0 +1,3 @@
+# revision 1.1
+ToolbarSpacer: – GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.
+ToolbarSpacer.width: – GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.

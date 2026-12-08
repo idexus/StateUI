@@ -8,20 +8,22 @@
 /// background, and the overflow's sections.
 /// Design: docs/design/host/pages.md#a-pages-actions
 @_spi(Host) @MainActor public struct ChromeActions {
-    /// The groups at the bar's start, in reading order.
-    public private(set) var start: [[MountedElement]] = []
+    /// The parts at the bar's start, in reading order: its groups, and the room among them.
+    public private(set) var start: [BarPart] = []
 
-    /// The groups at the bar's end, in reading order.
-    public private(set) var end: [[MountedElement]] = []
+    /// The parts at the bar's end, in reading order: its groups, and the room among them.
+    public private(set) var end: [BarPart] = []
 
     /// The groups behind the overflow, each a section of it, in reading order.
     public private(set) var overflowSections: [[MountedElement]] = []
 
-    /// Whether the bar holds no action, on it or behind its overflow.
-    public var isEmpty: Bool { start.isEmpty && end.isEmpty && overflowSections.isEmpty }
+    /// Whether the bar holds no action, on it or behind its overflow - its room alone holds none.
+    public var isEmpty: Bool {
+        BarPart.groups(of: start).isEmpty && BarPart.groups(of: end).isEmpty && overflowSections.isEmpty
+    }
 
     /// The actions at the end in reading order, for a bar that draws no groups.
-    public var primary: [MountedElement] { end.flatMap { $0 } }
+    public var primary: [MountedElement] { end.flatMap(\.items) }
 
     /// None.
     public init() {}
@@ -52,15 +54,22 @@
             }
             let standing = placed.filter { $0.position == position }.sorted { key($0) < key($1) }
             for each in standing {
-                let items = each.group.element.children.filter { NodeType.toolbarItemTypes.contains($0.type) }
-                guard !items.isEmpty else { continue }
+                guard let part = Self.part(of: each.group.element) else { continue }
                 switch position {
-                case .start: start.append(items)
-                case .end: end.append(items)
-                case .overflow: overflowSections.append(items)
+                case .start: start.append(part)
+                case .end: end.append(part)
+                case .overflow: if case .group(let items) = part { overflowSections.append(items) }
                 }
             }
         }
+    }
+
+    /// What a declared group stands as on its bar: its room where it holds one, else its items; nothing where it
+    /// holds none.
+    private static func part(of group: MountedElement) -> BarPart? {
+        if let room = group.children.first(where: { $0.type == .toolbarSpacer }) { return .space(room) }
+        let items = group.children.filter { NodeType.toolbarItemTypes.contains($0.type) }
+        return items.isEmpty ? nil : .group(items)
     }
 
     /// A toolbar group as its declarer declares it.
