@@ -125,6 +125,14 @@ final class HostRegisterTests: XCTestCase {
                        .unrealized(reason: "Not yet."), "a form the host does not realize it in yet")
         XCTAssertEqual(unrealized.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "checkbox"),
                        .partial(missing: "Not yet."))
+
+        let pictures = "A switch and a box show their words alone."
+        let alike = HostRegister(records: [
+            .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: pictures),
+            .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: pictures),
+        ]).and([.complete(IconElementContract.icon, on: ToggleContract.self)])
+        XCTAssertEqual(alike.judgment(of: "icon", on: "Toggle", from: "IconElement", form: "button"),
+                       .partial(missing: pictures), "two forms missing it alike say so once")
     }
 
     /// A form's record is named by its element and its form: written twice, naming what the element does not wear,
@@ -331,7 +339,8 @@ final class HostRegisterTests: XCTestCase {
                 records.first { $0.owner == owner && $0.member == member && $0.form == nil }?.judgment
             }.first
         }
-        guard case let reasons = lacking.compactMap(\.reason), !reasons.isEmpty else { return whole }
+        let reasons = lacking.compactMap(\.reason).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        guard !reasons.isEmpty else { return whole }
         switch whole {
         case .complete?: return .partial(missing: reasons.joined(separator: " "))
         case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))

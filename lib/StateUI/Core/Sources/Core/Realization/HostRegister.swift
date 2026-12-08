@@ -80,7 +80,9 @@
         }
         let lacking = own.filter { $0.form != nil }
         let whole = recorded(member, on: element, from: tier)
-        guard case let reasons = lacking.compactMap(\.reason), !reasons.isEmpty else { return whole }
+        // Two forms missing it alike say so once.
+        let reasons = lacking.compactMap(\.reason).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        guard !reasons.isEmpty else { return whole }
         switch whole {
         case .complete?: return .partial(missing: reasons.joined(separator: " "))
         case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))
