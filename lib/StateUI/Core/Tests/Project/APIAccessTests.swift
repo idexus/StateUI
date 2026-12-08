@@ -97,9 +97,16 @@ final class APIAccessTests: XCTestCase {
             let head = "@_spi(Host) import StateUI\n@MainActor func shared(_ registry: Registry<AnyObject>) {\n"
             XCTAssertNil(try check(head + "registry.everyElementRealizes(VisualElementContract.minimumWidth)\n}"),
                 "a tier's member")
-            let refused = try check(head + "registry.everyElementRealizes(SpacerContract.preferredWidth)\n}")
-            XCTAssertNotNil(refused, "an element's own member is handed to the shared machinery")
-            XCTAssertTrue(refused?.contains("Tier") == true, refused ?? "no diagnostic")
+            for own in [
+                "everyElementRealizes(SpacerContract.preferredWidth)", "everyElementRaises(TabViewContract.selectedTabChanged)",
+                "everyElementRuns(MotionLayoutContract.layout)",
+            ] {
+                let refused = try check(head + "registry.\(own)\n}")
+                XCTAssertNotNil(refused, "an element's own member is handed to the shared machinery: \(own)")
+                XCTAssertTrue(refused?.contains("Tier") == true, refused ?? "no diagnostic")
+            }
+            XCTAssertNil(try check(head + "registry.everyElementRaises(ViewContract.layoutFrameChanged)\n"
+                + "registry.everyElementRuns(ViewContract.interaction)\n}"), "a tier's event and program")
         }
     }
 
