@@ -470,7 +470,12 @@ off the bar, said by name; so do no words.
 
 A toggle's value comes from the tie its node holds to its state
 (`Toggle.entry(of:on:)`, from the node alone, which a panel's `…` makes its
-entry with too): in content the host carries the value both ways; in a
+entry with too). The entry reads the state through the tie's `current` and
+writes a choice through its `write`, which only a tie carried both ways has
+(`StateAttachment.write`, set where the state is registered `.inOut`): a state
+carried one way is the host's to show, never the user's to turn, so an entry
+whose tie can neither read nor write is refused by name (`isOn`) and a panel's
+`…` leaves it out. In content the host carries the value both ways; in a
 menu or on a bar the entry reads it as it is described - words from a state
 too, as a text on a bar reads its own - so a write describes the entry alone again, and a choice
 writes the state before the toggle's own handlers hear it - once, and the

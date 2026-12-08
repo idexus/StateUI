@@ -52,6 +52,13 @@ final class PlacedShapesTests: XCTestCase {
             ("a toggle of a state, placed", bar {
                 ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: Self.ruler.projectedValue).placement(at: .end))
             }),
+            ("a link, every kept member after its place", bar {
+                ToolbarBuilder.buildExpression(Link("Swift", address: "https://www.swift.org").placement(.sidebar, at: .end, order: 2)
+                    .id("swift").style(key).hidesWithSidebar(true))
+            }),
+            ("a link hiding with its sidebar first", bar {
+                ToolbarBuilder.buildExpression(Link("Blog", address: "https://www.swift.org/blog").hidesWithSidebar(false).placement(at: .start))
+            }),
         ]
     }
 
@@ -68,6 +75,10 @@ final class PlacedShapesTests: XCTestCase {
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle "ruler" ["IconElement.icon=string(\"ruler_on.png\")", "ShortcutElement.keyboardShortcut=values([StateUI.MemberValue.string(\"r\"), StateUI.MemberValue.enumeration(1)])", "TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)", "ToggleElement.offIcon=string(\"ruler.png\")"] ["ToggleElement.toggled"] []]]]"#,
         "a toggle hiding with its sidebar first":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(false)", "ToolbarGroup.position=enumeration(1)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle 4 ["TextElement.text=string(\"Grid\")", "ToggleElement.isOn=bool(false)"] [] []]]]"#,
+        "a link, every kept member after its place":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(true)", "ToolbarGroup.order=number(2.0)", "ToolbarGroup.pane=enumeration(0)", "ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton "swift" ["TextElement.text=string(\"Swift\")"] ["ClickElement.clicked"] []]]]"#,
+        "a link hiding with its sidebar first":
+            #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.hidesWithSidebar=bool(false)", "ToolbarGroup.position=enumeration(1)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarButton 4 ["TextElement.text=string(\"Blog\")"] ["ClickElement.clicked"] []]]]"#,
         "a toggle of a state, placed":
             #"Stack 1 ["Stack.orientation=enumeration(1)"] [] [Text 2 ["TextElement.text=string(\"Page\")"] [] [ToolbarGroup 3 ["ToolbarGroup.position=enumeration(0)", "ToolbarGroup.standsAlone=bool(true)"] [] [ToolbarToggle 4 ["TextElement.text=string(\"Ruler\")", "ToggleElement.isOn=bool(true)"] ["ToggleElement.toggled"] []]]]"#,
     ]
@@ -111,6 +122,21 @@ final class PlacedShapesTests: XCTestCase {
             ("id", { $0.id("sort") }, { $0.id("sort") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Sort the list") }, { $0.accessibilityLabel("Sort the list") }),
         ]
+        let links: [(String, (Link) -> Link, (PlacedLink) -> PlacedLink)] = [
+            ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
+            ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
+            ("accessibilityLabel", { $0.accessibilityLabel("The Swift site") }, { $0.accessibilityLabel("The Swift site") }),
+            ("id", { $0.id("swift") }, { $0.id("swift") }),
+            ("contextMenu", { $0.contextMenu { Button("Copy") {} } }, { $0.contextMenu { Button("Copy") {} } }),
+            ("controlState", { $0.controlState(.hovered) { $0.opacity(0.5) } },
+             { $0.controlState(.hovered) { $0.opacity(0.5) } }),
+        ]
+        for (name, before, after) in links {
+            XCTAssertEqual(
+                bar { ToolbarBuilder.buildExpression(before(Link("Swift", address: "a:")).placement(at: .overflow)) },
+                bar { ToolbarBuilder.buildExpression(after(Link("Swift", address: "a:").placement(at: .overflow))) },
+                "link: " + name)
+        }
         for (name, before, after) in menus {
             XCTAssertEqual(
                 bar { ToolbarBuilder.buildExpression(before(Menu("Sort") { Button("By name") {} }).placement(at: .end)) },
@@ -144,6 +170,11 @@ final class PlacedShapesTests: XCTestCase {
         let key = StyleKey<ToolbarButton>("barAction")
         for written in [Button("Save") {}.placement(at: .end).style(nil), Button("Save") {}.placement(at: .end).style(.platform),
                         Button("Save") {}.placement(at: .end).style(key)] {
+            XCTAssertFalse(bar { ToolbarBuilder.buildExpression(written) }.isEmpty)
+        }
+        for written in [Link("Swift", address: "a:").placement(at: .end).style(nil),
+                        Link("Swift", address: "a:").placement(at: .end).style(.platform),
+                        Link("Swift", address: "a:").placement(at: .end).style(key)] {
             XCTAssertFalse(bar { ToolbarBuilder.buildExpression(written) }.isEmpty)
         }
         for written in [Menu("Sort") { Button("A") {} }.placement(at: .end).style(nil),
