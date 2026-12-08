@@ -11,9 +11,9 @@ protocol AppKitToggling: NSView {
     /// What the toggle does as the user flips it, handed whether it is on.
     var onToggled: ((Bool) -> Void)? { get set }
 
-    /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, and its words - in sight
-    /// where `wordsShown`, naming it either way.
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool)
+    /// Writes whether it is on, whether it can be flipped, its tint where its form takes one, its words - naming it
+    /// whether they show or not - and what `face` shows of them and its pictures.
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, face: ToggleFace<NSImage>)
 
     /// Turns it as the user's click does: its control flips and reports the turn.
     func turnAsTheUser()
@@ -26,8 +26,8 @@ extension AppKitSwitchView: AppKitToggling {
     var form: ToggleForm { .switch }
 
     /// The switch takes the user's accent color, not a tint.
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
-        apply(toggled: on, enabled: enabled, text: text, textColor: textColor, wordsShown: wordsShown)
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, face: ToggleFace<NSImage>) {
+        apply(toggled: on, enabled: enabled, text: text, textColor: textColor, wordsShown: face.shown(isOn: on).text)
     }
 }
 
@@ -38,9 +38,8 @@ extension AppKitCheckBoxView: AppKitToggling {
         performClick(nil)
     }
 
-
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool) {
-        apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor, wordsShown: wordsShown)
+    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, face: ToggleFace<NSImage>) {
+        apply(checked: on, enabled: enabled, tint: tint, text: text, textColor: textColor, wordsShown: face.shown(isOn: on).text)
     }
 }
 

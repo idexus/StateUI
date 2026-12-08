@@ -31,18 +31,63 @@ final class TextRulesTests: XCTestCase {
     /// A switch or a box among views shows its words unless it says its picture alone: its control stands where a
     /// picture would, so its words go out of sight and keep naming it, and an unsaid or any other choice shows them.
     func testAToggleAmongViewsShowsItsWordsUnlessItStandsAlone() {
+        func shown(_ said: TextAndIconShown?, _ form: ToggleForm, picture: Bool) -> String {
+            let shown = TextAndIconArithmetic.toggleShown(said, form: form, hasText: true, hasPicture: picture)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
         for form in [ToggleForm.switch, .checkbox] {
-            XCTAssertTrue(TextAndIconArithmetic.toggleShowsWords(nil, form: form), "unsaid")
-            let shown = TextAndIconShown.allCases.map { TextAndIconArithmetic.toggleShowsWords($0, form: form) }
-            XCTAssertEqual(shown, [true, true, true, false], "\(form)")
+            for picture in [false, true] {
+                XCTAssertEqual(shown(nil, form, picture: picture), "text", "unsaid")
+                XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, form, picture: picture) },
+                               ["text", "text", "text", ""], "\(form), its picture left out")
+            }
         }
     }
 
-    /// A toggle's button among views has no control standing where a picture would, and its picture is left out
-    /// there: it keeps its words whatever it says, as a button with no picture does.
-    func testAToggleButtonWithNoPictureKeepsItsWords() {
-        let shown = TextAndIconShown.allCases.map { TextAndIconArithmetic.toggleShowsWords($0, form: .button) }
-        XCTAssertEqual(shown, [true, true, true, true])
+    /// A toggle's button among views shows its words and its picture as a button does: with no picture it keeps its
+    /// words whatever it says.
+    func testAToggleButtonShowsItsWordsAndPictureAsAButtonDoes() {
+        func shown(_ said: TextAndIconShown?, text: Bool = true, picture: Bool) -> String {
+            let shown = TextAndIconArithmetic.toggleShown(said, form: .button, hasText: text, hasPicture: picture)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
+        XCTAssertEqual(shown(nil, picture: true), "texticon", "unsaid")
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, picture: true) }, ["texticon", "texticon", "text", "icon"])
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, picture: false) }, ["text", "text", "text", "text"],
+                       "no picture to stand in their place")
+        XCTAssertEqual(shown(.textOnly, text: false, picture: true), "icon", "no words to stand alone")
+    }
+
+    /// A toggle's face shows the picture of the state it stands in - each turn asked again - and its words where no
+    /// picture stands for that state; a switch's or a box's shows no picture.
+    func testAToggleFaceShowsThePictureOfItsState() {
+        func shown(_ face: ToggleFace<String>, isOn: Bool) -> String {
+            let shown = face.shown(isOn: isOn)
+            return (shown.text ? "text" : "") + (shown.picture.map { "+\($0)" } ?? "")
+        }
+        let alone = ToggleFace(said: .iconOnly, form: .button, hasText: true, icon: "on", offIcon: "off")
+        XCTAssertEqual(shown(alone, isOn: true), "+on")
+        XCTAssertEqual(shown(alone, isOn: false), "+off")
+        let both = ToggleFace(said: nil, form: .button, hasText: true, icon: "one")
+        XCTAssertEqual([shown(both, isOn: true), shown(both, isOn: false)], ["text+one", "text+one"])
+        let offOnly = ToggleFace(said: .iconOnly, form: .button, hasText: true, offIcon: "off")
+        XCTAssertEqual([shown(offOnly, isOn: true), shown(offOnly, isOn: false)], ["text", "+off"],
+                       "no picture on: its words stand, never nothing")
+        for form in [ToggleForm.switch, .checkbox] {
+            let face = ToggleFace(said: .iconOnly, form: form, hasText: true, icon: "on", offIcon: "off")
+            XCTAssertEqual([shown(face, isOn: true), shown(face, isOn: false)], ["", ""], "its control alone")
+            XCTAssertEqual(shown(ToggleFace(said: nil, form: form, hasText: true, icon: "on"), isOn: true), "text")
+        }
+    }
+
+    /// A setting shows its `off:` picture while it stands off, else its icon - one picture both ways where it has no
+    /// other.
+    func testASettingShowsItsOffPictureWhileOff() {
+        XCTAssertEqual(TextAndIconArithmetic.settingPicture(icon: "on", offIcon: "off", isOn: true), "on")
+        XCTAssertEqual(TextAndIconArithmetic.settingPicture(icon: "on", offIcon: "off", isOn: false), "off")
+        XCTAssertEqual(TextAndIconArithmetic.settingPicture(icon: "one", offIcon: nil, isOn: false), "one")
+        XCTAssertEqual(TextAndIconArithmetic.settingPicture(icon: nil, offIcon: "off", isOn: true), nil)
+        XCTAssertEqual(TextAndIconArithmetic.settingPicture(icon: nil, offIcon: "off", isOn: false), "off")
     }
 
     /// The words are given in their case where the words or the case changed, and the look where the font or the

@@ -140,6 +140,34 @@ final class GTKCheckBoxViewTests: XCTestCase {
             XCTAssertEqual(heard.values, [true], "the new control's flip, once")
         }
     }
+
+    /// A toggle's button with a picture is named by its words, shown or out of sight, and stays so as the user turns
+    /// it: no label GTK made for its words before the picture came still names it.
+    func testAToggleButtonWithAPictureIsNamedByItsWords() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Toggle("Play", isOn: false).kind(.button)
+                        .icon(on: ImageSource("test_wide.png"), off: ImageSource("test_dot.png")).shows(.iconOnly)
+                    Toggle("Lock", isOn: false).kind(.button).icon(ImageSource("test_dot.png"))
+                }
+            }
+            let buttons = host.views(GTKToggleButtonView.self)
+            XCTAssertEqual(buttons.count, 2)
+            for turn in 0..<2 {
+                for button in buttons {
+                    XCTAssertEqual(
+                        gtk_test_accessible_has_relation(button.widget.opaque, GTK_ACCESSIBLE_RELATION_LABELLED_BY), 0,
+                        "no label let go names \(button.words), turned \(turn) times")
+                }
+                let alone = stateui_test_accessible_property_is_words(
+                    UnsafeMutableRawPointer(buttons[0].widget.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), "Play")
+                XCTAssertNil(alone.map { String(cString: $0) }, "the picture alone named by its words out of sight")
+                g_free(alone)
+                buttons[0].turnAsTheUser()
+            }
+        }
+    }
 }
 
 private extension GTKCheckBoxView {

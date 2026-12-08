@@ -61,6 +61,14 @@ extension WinUIDriver {
         case .button where property.memberName == "icon":
             guard let view else { throw cannot }
             return Self.picture(try read(view, "icon"), named: element)
+        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
+        case .toggle where ["icon", "offIcon"].contains(property.memberName) && view is WinUIToggleButtonView:
+            let button = view as! WinUIToggleButtonView
+            if property.memberName == "offIcon", button.isOn { throw DriverCannot("read the off picture while it stands on") }
+            let shown = try read(button, "icon")
+            guard !shown.isEmpty else { return nil }
+            let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
+            return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
         default: break
         }
         guard let view else { throw cannot }
@@ -414,6 +422,8 @@ extension WinUIDriver {
         case ("selectedItems", let items as WinUIItemsView): return .strings(items.selectedForTesting)
         case ("selectionMode", let items as WinUIItemsView): return items.modeForTesting.memberValue
         case ("isOn", let toggle as WinUIToggleView): return toggle.isOn.memberValue
+        case ("shows", let button as WinUIToggleButtonView):
+            return TextAndIconReading.said(text: !button.text.isEmpty, icon: !(try read(button, "icon")).isEmpty)
         case ("shows", let toggle as WinUIToggleView): return TextAndIconReading.said(text: !toggle.text.isEmpty, icon: false)
         case ("kind", is WinUISwitchView): return ToggleForm.switch.kind.memberValue
         case ("kind", is WinUICheckBoxView): return ToggleForm.checkbox.kind.memberValue

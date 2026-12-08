@@ -99,15 +99,7 @@ extension GTKDriver {
             return (destructive ? ActionRole.destructive : .normal).memberValue
         case .icon:
             // The file its image shows, standing for the name the tree gave where it is one of that name's files.
-            guard let image = child.flatMap({ child in
-                      ([child] + GTKTestHost.descendants(of: child)).first { GTKTestHost.holds($0, gtk_image_get_type()) }
-                  }),
-                  let icon = gtk_image_get_gicon(image.opaque),
-                  g_type_check_instance_is_a(UnsafeMutablePointer<GTypeInstance>(icon), g_file_icon_get_type()) != 0,
-                  let file = g_file_icon_get_file(icon), let name = g_file_get_basename(file)
-            else { return nil }
-            defer { g_free(name) }
-            let shown = String(cString: name)
+            guard let shown = child.flatMap(Self.shownFile(under:)) else { return nil }
             // Its icon, or a setting's off picture.
             let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
             return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
@@ -118,6 +110,17 @@ extension GTKDriver {
             return TextAndIconReading.said(text: words, icon: picture)
         default: throw DriverCannot(reading: property, of: element)
         }
+    }
+
+    /// The name of the file the first image at or under `widget` shows; nil where it shows none from a file.
+    static func shownFile(under widget: GTKWidget) -> String? {
+        guard let image = ([widget] + GTKTestHost.descendants(of: widget)).first(where: { GTKTestHost.holds($0, gtk_image_get_type()) }),
+              let icon = gtk_image_get_gicon(image.opaque),
+              g_type_check_instance_is_a(UnsafeMutablePointer<GTypeInstance>(icon), g_file_icon_get_type()) != 0,
+              let file = g_file_icon_get_file(icon), let name = g_file_get_basename(file)
+        else { return nil }
+        defer { g_free(name) }
+        return String(cString: name)
     }
 
     /// What the header bar of the page `element` shows: its color, the color of what stands on it, and the line

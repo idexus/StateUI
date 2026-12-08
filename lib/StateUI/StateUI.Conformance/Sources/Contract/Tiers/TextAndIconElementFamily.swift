@@ -4,10 +4,10 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextAndIconElementContract` on a host: an element showing words and a picture - a button, a bar's item - shows
-/// them as the tree says - both, its picture alone, its words alone - each case made for every element wearing the
-/// tier; a button's words out of sight name it. A toggle among views shows no picture: its control stands alone, its
-/// words out of sight naming it, in each of its forms.
+/// `TextAndIconElementContract` on a host: an element showing words and a picture - a button, a toggle's button, a
+/// bar's item - shows them as the tree says - both, its picture alone, its words alone - each case made for every
+/// element wearing the tier; a button's words out of sight name it. A switch or a box among views shows no picture:
+/// its control stands alone, its words out of sight naming it.
 @_spi(Host) public enum TextAndIconElementFamily: ConformanceFamily {
     public static let name = "TextAndIconElement"
 
@@ -15,10 +15,10 @@
         // A bar's item is named by its title on every platform; a button standing for its picture by its words.
         let toggles = Specimens.forms[ToggleContract.name, default: []]
         let button = Specimens.name(ToggleContract.kind, ToggleKind.button)
-        return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) }
+        return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) || $0 == button }
             .flatMap { [besidePicture($0), wordsAlone($0)] }
-            + [outOfSightNaming("Button")]
-            + toggles.flatMap { $0 == button ? [toggleButtonKeepsItsWords($0)] : [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
+            + [outOfSightNaming("Button"), outOfSightNaming(button), toggleButtonKeepsItsWords(button)]
+            + toggles.filter { $0 != button }.flatMap { [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
     }
 
     /// A toggle standing as `specimen`: its words beside it, then its control alone as it says, then its words again.
@@ -50,7 +50,7 @@
         }
     }
 
-    /// A toggle's button among views, where its picture is left out: its words stand whatever it says.
+    /// A toggle's button with no picture: its words stand whatever it says.
     @MainActor
     static func toggleButtonKeepsItsWords(_ specimen: String) -> ConformanceCase {
         ConformanceCase("\(specimen).itsWordsStandWithNoPictureInTheirPlace", proves: [
@@ -126,8 +126,8 @@
         }
     }
 
-    /// "Save" of `element`'s kind with a picture, showing as `shows` says, `beside` views of its page: a button among
-    /// views, a bar's item on its page's bar over a stack.
+    /// "Save" of `element`'s kind with a picture, showing as `shows` says, `beside` views of its page: a button or a
+    /// toggle's button among views, a bar's item on its page's bar over a stack.
     @MainActor
     static func standing(_ element: String, shows: TextAndIconShown, beside: [any View]) -> AnyView {
         let page = { (items: @escaping @MainActor () -> [ToolbarButton], toggles: @escaping @MainActor () -> [ToolbarToggle]) in
@@ -140,6 +140,9 @@
             return page({ [ToolbarButton("Save").icon("test_dot.png").shows(shows).id("save")] }, { [] })
         case "ToolbarToggle":
             return page({ [] }, { [ToolbarToggle("Save", isOn: false).icon("test_dot.png").shows(shows).id("save")] })
+        case Specimens.name(ToggleContract.kind, ToggleKind.button):
+            let toggle = Toggle("Save", isOn: false).kind(.button).icon("test_dot.png").shows(shows).id("save")
+            return AnyView(VStack { Beside([toggle] + beside) })
         default:
             return AnyView(VStack { Beside([Button("Save").icon("test_dot.png").shows(shows).id("save")] + beside) })
         }

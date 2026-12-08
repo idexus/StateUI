@@ -17,16 +17,48 @@ final class LeftOutAmongViewsTests: XCTestCase {
         return root
     }
 
-    /// A toggle among views given a picture says it is left out, once; a menu's or a bar's setting given one shows it.
-    func testAToggleAmongViewsSaysItsPictureIsLeftOut() {
-        XCTAssertTrue(LeftOutAmongViews.givesAToggleAPicture(toggle(.toggle, [.icon: .string("ruler.png")])))
-        XCTAssertTrue(LeftOutAmongViews.givesAToggleAPicture(toggle(.toggle, [.offIcon: .string("ruler.png")])))
-        XCTAssertFalse(LeftOutAmongViews.givesAToggleAPicture(toggle(.toggle, [:])), "no picture, nothing said")
-        XCTAssertFalse(LeftOutAmongViews.givesAToggleAPicture(toggle(.menuToggle, [.icon: .string("ruler.png")])))
-        XCTAssertFalse(LeftOutAmongViews.givesAToggleAPicture(toggle(.toolbarToggle, [.icon: .string("ruler.png")])))
+    /// What the tree holds once `patches` are taken, the first whole: whether a toggle among views leaves a picture
+    /// out.
+    private func leavesOut(_ patches: HostPatch...) -> Bool {
+        let runtime = HostRuntime.still()
+        for (index, patch) in patches.enumerated() { runtime.tree.apply(patch, complete: index == 0) }
+        return runtime.tree.root.map(LeftOutAmongViews.leavesAPictureOut(under:)) ?? false
+    }
+
+    /// `properties` written on the toggle a later message, sparse.
+    private func later(_ properties: [PropertyKey: MemberValue]) -> HostPatch {
+        var toggle = HostPatch(id: .named("ruler"), type: .toggle)
+        toggle.properties = properties
+        var root = HostPatch(id: .named("root"), type: .stack)
+        root.children = .changed([toggle])
+        return root
+    }
+
+    /// A switch or a box among views given a picture says it is left out, once; a toggle's button shows it, and so do
+    /// a menu's and a bar's setting.
+    func testASwitchOrABoxAmongViewsSaysItsPictureIsLeftOut() {
+        let button = ToggleKind.button.memberValue
+        XCTAssertTrue(leavesOut(toggle(.toggle, [.icon: .string("ruler.png")])), "the automatic form, a switch or a box")
+        XCTAssertTrue(leavesOut(toggle(.toggle, [.offIcon: .string("ruler.png")])))
+        XCTAssertTrue(leavesOut(toggle(.toggle, [.icon: .string("ruler.png"), ToggleContract.kind.token: ToggleKind.switch.memberValue])))
+        XCTAssertFalse(leavesOut(toggle(.toggle, [:])), "no picture, nothing said")
+        XCTAssertFalse(leavesOut(toggle(.toggle, [.icon: .string("ruler.png"), ToggleContract.kind.token: button])), "a button shows it")
+        XCTAssertFalse(leavesOut(toggle(.menuToggle, [.icon: .string("ruler.png")])))
+        XCTAssertFalse(leavesOut(toggle(.toolbarToggle, [.icon: .string("ruler.png")])))
 
         let runtime = HostRuntime.still()
         runtime.tree.apply(toggle(.toggle, [.icon: .string("ruler.png")]), complete: true)
         XCTAssertTrue(hasComplained(LeftOutAmongViews.togglePicture), "said as the tree takes it")
+    }
+
+    /// A later message is judged by what the toggle then holds, not by what it carries: a picture written on a
+    /// button stands, a picture written on a box is left out, and a button made a box leaves its picture out.
+    func testALaterMessageIsJudgedByWhatTheToggleHolds() {
+        let button = ToggleKind.button.memberValue
+        XCTAssertFalse(leavesOut(toggle(.toggle, [ToggleContract.kind.token: button]), later([.icon: .string("ruler.png")])))
+        XCTAssertTrue(leavesOut(toggle(.toggle, [ToggleContract.kind.token: ToggleKind.checkbox.memberValue]),
+                                later([.icon: .string("ruler.png")])))
+        XCTAssertTrue(leavesOut(toggle(.toggle, [ToggleContract.kind.token: button, .icon: .string("ruler.png")]),
+                                later([ToggleContract.kind.token: ToggleKind.switch.memberValue])))
     }
 }

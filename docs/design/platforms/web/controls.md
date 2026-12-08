@@ -189,8 +189,10 @@ switch at its end, a box's after the box, and the label's direction mirrors
 them right to left.
 
 A toggle as a button is a `<button>` that says whether it is pressed
-(`aria-pressed`), its words a `<span>` inside it; while it is pressed it is
-filled with the accent color, or the application's tint where it gives one.
+(`aria-pressed`), its words a `<span>` inside it and its picture an `<img>`
+before them, alone where the words show not (`data-alone`) - the picture of the
+state it stands in, set again at the click; while it is pressed it is filled
+with the accent color, or the application's tint where it gives one.
 
 ## Values in a range
 

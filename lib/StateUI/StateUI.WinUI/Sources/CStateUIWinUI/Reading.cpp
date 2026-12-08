@@ -145,6 +145,24 @@ namespace {
         return std::nullopt;
     }
 
+    /// The box a button's picture stands in, alone or beside its words in its content; null where it shows none.
+    controls::Viewbox pictureBox(IInspectable const &content) {
+        auto box = content.try_as<controls::Viewbox>();
+        if (auto both = content.try_as<controls::StackPanel>())
+            for (auto const &child : both.Children())
+                if (auto found = child.try_as<controls::Viewbox>()) box = found;
+        return box;
+    }
+
+    /// The picture a toggle's button shows - as a button stands one - by its file; none for any other control, a
+    /// check box among them, which is a toggle button too.
+    std::optional<std::string> toggleButton(IInspectable const &object, std::string_view what) {
+        if (what != "icon" || winrt::get_class_name(object) != L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton")
+            return std::nullopt;
+        auto box = pictureBox(object.as<controls::ContentControl>().Content());
+        return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
+    }
+
     /// What a button shows: how its words break, its picture - the file, where it stands beside the words
     /// (StateUI's IconSide), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
     /// a DropDownButton, showing the arrow its menu opens by, and whether its click opens a flyout.
@@ -172,10 +190,7 @@ namespace {
         }
         auto content = shown.Content();
         auto both = content.try_as<controls::StackPanel>();
-        auto box = content.try_as<controls::Viewbox>();
-        if (both)
-            for (auto const &child : both.Children())
-                if (auto found = child.try_as<controls::Viewbox>()) box = found;
+        auto box = pictureBox(content);
         if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
         if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
         if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
@@ -672,6 +687,7 @@ namespace {
             }
         }
         if (auto found = button(object, what)) return found;
+        if (auto found = toggleButton(object, what)) return found;
         if (auto found = font(object, what)) return found;
         if (auto text = wordsOf(object)) {
             if (auto found = block(text, what)) return found;

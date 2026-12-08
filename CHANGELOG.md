@@ -45,7 +45,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes
   the same pair and shows its `off:` picture while unchecked, where the platform's menus draw pictures, and so does a
   `Toggle` written in a menu or on a bar: `Toggle("Favorite", isOn: $favorite).icon(on: "star_on.png", off:
-  "star.png")`; among views a toggle shows its words alone. The member is
+  "star.png")`; among views a switch or a check box shows its words alone. The member is
   `ToggleElementContract.offIcon`, worn by every toggle, where it was `ToolbarToggleContract.onIcon`: a host reads
   `icon` as the picture shown while on, and `MountedElement.itemPicture` answers the one to show.
 - **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces
@@ -678,7 +678,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
   on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
   pressed button. Among a workspace panel's tools a toggle saying no form takes it, as a toolbar draws a setting.
-  [Controls](docs/interface/controls-and-input.md)
+  The button shows its picture as a button does - `.icon(.platform(.lock))`, or `.icon(on:off:)` the picture of the
+  state it stands in - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
+  still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it

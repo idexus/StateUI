@@ -47,7 +47,7 @@ ChoiceElement 4
 Image 6
 Page 10
 PageElement 8
-IconElement 6
+IconElement 7
 BackgroundElement 11
 View 62
 RefreshElement 2
@@ -98,7 +98,7 @@ Slider 5
 Spinner 2
 Capsule 2
 Toggle 2
-ToggleElement 6
+ToggleElement 7
 TextElement 5
 web TextElement 2
 Ellipse 2
@@ -117,7 +117,7 @@ ZStack 3
 Popover 6
 TextualElement 7
 Link 5
-TextAndIconElement 6
+TextAndIconElement 7
 BottomView 8
 appkit MotionLayout 2
 gtk MotionLayout 2

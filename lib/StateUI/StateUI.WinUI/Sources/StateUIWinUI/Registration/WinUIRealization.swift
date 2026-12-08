@@ -12,6 +12,10 @@ enum WinUIRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.switch
 
+    /// Why a switch or a check box among views shows no picture.
+    static let formsPicture = "WinUI's toggle switch and check box in a view show their words alone: a toggle's "
+        + "picture stands on its button, in a menu and on a bar."
+
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
     static let unrealized: [any ElementContract.Type] = []
 
@@ -225,10 +229,10 @@ enum WinUIRealization {
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
-        .notPlanned(IconElementContract.icon, on: ToggleContract.self,
-            reason: "WinUI's toggle switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar."),
-        .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,
-            reason: "WinUI's toggle switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar."),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textRole, on: TextSpanContract.self),

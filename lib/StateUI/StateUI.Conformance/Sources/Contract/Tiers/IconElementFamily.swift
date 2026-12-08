@@ -12,8 +12,6 @@
         [
             MemberCases.holds(IconElementContract.icon, on: "Button", "test_dot.png", then: "test_wide.png",
                           with: [Write(TextElementContract.text, "Go")]),
-            MemberCases.holds(IconElementContract.icon, on: "Toggle", "test_dot.png", then: "test_wide.png",
-                          with: [Write(TextElementContract.text, "Ruler")]),
             ConformanceCase("MenuToggle.anEntryShowsItsOnePictureInBothStates", proves: [
                 VerdictSubject(IconElementContract.icon, on: "MenuToggle"),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
@@ -41,7 +39,10 @@
                 try s.settle { try s.held(IconElementContract.icon, on: s.element("saved")) == "test_dot.png" }
                 s.expect(try s.held(IconElementContract.icon, on: s.element("saved")), "test_dot.png")
             },
-        ] + (ButtonFamily.written + ItemElementCases.written + MenuFamily.written + PageElementFamily.written)
+        ] + Specimens.forms[ToggleContract.name, default: []].map {
+            MemberCases.holds(IconElementContract.icon, on: $0, "test_dot.png", then: "test_wide.png",
+                              with: [Write(TextElementContract.text, "Ruler")])
+        } + (ButtonFamily.written + ItemElementCases.written + MenuFamily.written + PageElementFamily.written)
             .proving(IconElementContract.self)
     }
 }

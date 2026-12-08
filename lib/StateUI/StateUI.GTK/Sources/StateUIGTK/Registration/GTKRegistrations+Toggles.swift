@@ -24,8 +24,13 @@ extension GTKRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setCaption(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
-            toggle.property(TextAndIconElementContract.shows) { view, shows in
-                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: view.form))
+            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
+                view, values in
+                // Only a button shows a picture: a switch's or a box's is never made.
+                let picture = { (source: ImageSource?) in view.form == .button ? HostPicture(source, dark: false) : nil }
+                view.setFace(ToggleFace(
+                    said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
+                    icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

@@ -155,11 +155,9 @@
     /// Design: docs/design/host/pages.md#a-checked-entry
     static func picture(of element: MountedElement?) -> MemberValue? {
         guard let element else { return nil }
-        if element.type == .toolbarToggle || element.type == .menuToggle, element.value(.isOn)?.bool != true,
-           let off = element.value(.offIcon) {
-            return off
-        }
-        return element.value(.icon)
+        guard element.type == .toolbarToggle || element.type == .menuToggle else { return element.value(.icon) }
+        return TextAndIconArithmetic.settingPicture(
+            icon: element.value(.icon), offIcon: element.value(.offIcon), isOn: element.value(.isOn)?.bool == true)
     }
 
     /// A line between two sections.

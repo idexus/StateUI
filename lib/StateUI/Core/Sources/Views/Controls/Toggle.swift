@@ -69,9 +69,14 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, Te
         setValue(ToggleContract.kind, value)
     }
 
-    /// Its picture, both ways - resolved from the application's image resources - shown where it stands in a menu or
-    /// on a bar; among views a toggle shows its words alone, the picture left out, said. `.icon(on:off:)` gives it one
-    /// for each state.
+    /// Its picture, both ways - resolved from the application's image resources - shown on a toggle's button, in a
+    /// menu and on a bar; a switch or a box among views shows its words alone, the picture left out, said.
+    /// `.icon(on:off:)` gives it one for each state.
+    ///
+    ///     Toggle("Lock", isOn: $locked)
+    ///         .kind(.button)
+    ///         .icon(.platform(.lock))
+    ///         .shows(.iconOnly)
     public func icon(_ value: ImageSource) -> Modified {
         setValue(IconElementContract.icon, value)
     }

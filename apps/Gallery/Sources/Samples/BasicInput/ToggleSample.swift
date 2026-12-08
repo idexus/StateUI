@@ -1,7 +1,7 @@
 import StateUI
 
-/// An on/off setting in each of its forms - the platform's own, a switch, a check box - reporting each flip as the
-/// value it now has; and several check boxes at once.
+/// An on/off setting in each of its forms - the platform's own, a switch, a check box, a button - reporting each flip
+/// as the value it now has; buttons showing their pictures; and several check boxes at once.
 struct ToggleSample: SampleContent, ExampleContent {
     // listing: ToggleSample
     @State private var soundOn = true
@@ -10,6 +10,8 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var alignment = Alignment.fill
     @State private var said = "not flipped yet"
     @State private var extras = [false, false, false]
+    @State private var locked = false
+    @State private var playing = false
 
     static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
     static let alignments: [Alignment] = [.fill, .start, .center, .end]
@@ -65,6 +67,24 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
+            SectionTitle("With a picture")
+
+            HStack {
+                // A button shows its picture; a switch or a box leaves it out.
+                Toggle("Lock", isOn: $locked)
+                    .kind(.button)
+                    .icon(.platform(.lock))
+                    .shows(showsWords ? .automatic : .iconOnly)
+                    .accessibilityIdentifier("toggle.lock")
+                // One picture while on, another while off: the words name it.
+                Toggle("Play", isOn: $playing)
+                    .kind(.button)
+                    .icon(on: .platform(.pause), off: .platform(.play))
+                    .shows(.iconOnly)
+                    .accessibilityIdentifier("toggle.play")
+            }
+            .spacing(8)
+
             SectionTitle("Several of them")
 
             ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
@@ -86,7 +106,7 @@ struct ToggleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Automatic is the form this platform gives a setting; Button stays pressed while it is on, the form a "
-            + "toolbar gives one. Tap the words: they belong to the toggle, so "
+            + "toolbar gives one, and shows its picture. Tap the words: they belong to the toggle, so "
             + "they flip it, and a screen reader calls it by them. Command-Shift-L - Ctrl+Shift+L off Apple's "
             + "platforms - turns Sound from the keyboard. One choice of several is a `Picker` offered as radio "
             + "buttons.")

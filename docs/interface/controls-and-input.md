@@ -514,10 +514,28 @@ turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words
 stand after its box; a switch's stand at its start and the switch at its end,
 mirrored right to left. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
-is for a menu's entry and a bar's item: among views a toggle shows its words
-alone, and a picture written on it there is left out, which is said. `.keyboardShortcut("r")` turns it from the keyboard while its window is
-in front, as a click does, and `.shows(.iconOnly)` stands its control alone,
-its words out of sight still naming it to assistive technology.
+stands on its button, in a menu's entry and on a bar's item: the button shows
+the picture of the state it stands in, beside its words or, said
+`.shows(.iconOnly)`, alone. A switch and a check box show their words alone,
+and a picture written on one is left out, which is said.
+`.keyboardShortcut("r")` turns it from the keyboard while its window is in
+front, as a click does, and `.shows(.iconOnly)` stands a switch's or a box's
+control alone, its words out of sight still naming it to assistive technology.
+
+```swift
+import StateUI
+
+struct Player: View {
+    @State private var playing = false
+
+    var body: some View {
+        Toggle("Play", isOn: $playing)
+            .kind(.button)
+            .icon(on: .platform(.pause), off: .platform(.play))
+            .shows(.iconOnly)
+    }
+}
+```
 
 A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its

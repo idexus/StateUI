@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 7.1
 Button.icon: cannot read icon of Button - Android's driver has no path for it yet
 Menu.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.
 MenuItem.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.
@@ -6,7 +6,7 @@ MenuToggle.icon: – Android's menus - a view's context menu, a bar's overflow a
 NavigationStack.icon: ✅
 Page.icon: ✅
 TabView.icon: ✅
-Toggle.icon: – Android's switch and check box in a view show their words alone: a toggle's picture stands on a bar.
+Toggle.icon: ☑️ Android's switch and check box in a view show their words alone: a toggle's picture stands on its button and on a bar.
 ToolbarButton.icon: ✅
 ToolbarLabel.icon: ✅
 ToolbarToggle.icon: ✅

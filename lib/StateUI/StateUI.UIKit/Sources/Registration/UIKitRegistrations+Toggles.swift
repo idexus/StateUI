@@ -30,9 +30,16 @@ extension UIKitRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
-            toggle.property(TextAndIconElementContract.shows) { view, shows in
+            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
+                view, values in
                 let control = view as! any UIKitToggling
-                control.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: control.form))
+                // Only a button shows a picture: a switch's or a box's is never resolved.
+                let resolve = { (source: ImageSource?) -> UIImage? in
+                    control.form == .button ? HostPicture(source, dark: false).flatMap(UIKitRuntime.image) : nil
+                }
+                control.setFace(ToggleFace(
+                    said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
+                    icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

@@ -332,7 +332,9 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 // A setting: in the header a button that stays pressed while it
                 // is on - a toolbar's form, its own unsaid - and in the panel's
                 // `…` a checked entry.
-                if let document = documents[file] { Toggle("Lock", isOn: document.$isLocked).id("lock") }
+                if let document = documents[file] {
+                    Toggle("Lock", isOn: document.$isLocked).icon(.platform(.lock)).shows(.iconOnly).id("lock")
+                }
             }
             if case .preview(let file)? = group.selected?.item {
                 Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")

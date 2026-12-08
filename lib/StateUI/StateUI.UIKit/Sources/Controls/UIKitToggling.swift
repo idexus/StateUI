@@ -26,8 +26,9 @@ protocol UIKitToggling: UIView {
     /// The words beside it, in their look.
     func setWords(_ text: String, look: TextLook)
 
-    /// Whether its words stand in sight; out of sight they name it still (`MountedElement.accessibilityDescription`).
-    func setWordsShown(_ shown: Bool)
+    /// What it shows of its words and pictures, on and off; words out of sight name it still
+    /// (`MountedElement.accessibilityDescription`).
+    func setFace(_ face: ToggleFace<UIImage>)
 
     /// The form it is made as.
     var form: ToggleForm { get }

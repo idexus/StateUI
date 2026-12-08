@@ -51,6 +51,13 @@ extension AndroidDriver {
             // The color the figure is drawn with - Android blurs nothing, so a blur's stand-in is that color.
             return shape.fillForTesting.flatMap(Color.init(memberValue:)).map { StandIns.material(painted: $0).memberValue }
         case (.isOn, let toggle as AndroidToggleView): return toggle.isOn.memberValue
+        case (.shows, let button as AndroidToggleButtonView):
+            return TextAndIconReading.said(text: !button.text.isEmpty, icon: button.showsPictureForTesting)
+        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
+        case (.icon, let button as AndroidToggleButtonView), (.offIcon, let button as AndroidToggleButtonView):
+            if property == .offIcon, button.isOn { throw DriverCannot("read the off picture while it stands on") }
+            guard case .file(let name)? = button.pictureForTesting else { return nil }
+            return .string(name)
         case (.shows, let toggle as AndroidToggleView): return TextAndIconReading.said(text: !toggle.text.isEmpty, icon: false)
         case (ToggleContract.kind.token, is AndroidSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AndroidCheckBoxView): return ToggleForm.checkbox.kind.memberValue

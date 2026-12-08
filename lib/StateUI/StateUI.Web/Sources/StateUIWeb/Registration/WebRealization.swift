@@ -12,6 +12,10 @@ enum WebRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.checkbox
 
+    /// Why a switch or a check box among views shows no picture.
+    static let formsPicture = "A check box and a switch in a page show their words alone: a toggle's picture stands "
+        + "on its button, in a menu and on a bar."
+
     /// The elements the host makes itself, outside the registry: the pages, the arrangements they stand in, what a
     /// window lays over them, and a view's popover.
     static let madeByHost: Set<NodeType> = [.page, .navigationStack, .sidebarView, .tabView, .overlay, .popover]
@@ -125,10 +129,10 @@ enum WebRealization {
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
-        .notPlanned(IconElementContract.icon, on: ToggleContract.self,
-            reason: "A check box and a switch in a page show their words alone: a toggle's picture stands in a menu and on a bar."),
-        .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,
-            reason: "A check box and a switch in a page show their words alone: a toggle's picture stands in a menu and on a bar."),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textRole, on: TextSpanContract.self),

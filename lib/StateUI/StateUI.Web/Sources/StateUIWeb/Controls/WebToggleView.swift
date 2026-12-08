@@ -62,9 +62,10 @@ final class WebToggleView: WebDOMView {
         showWords()
     }
 
-    /// Whether its words stand beside it; out of sight they name it still (`MountedElement.accessibilityDescription`).
-    func setWordsShown(_ shown: Bool) {
-        wordsShown = shown
+    /// Whether its words stand beside it, as `face` shows them; out of sight they name it still
+    /// (`MountedElement.accessibilityDescription`).
+    func setFace(_ face: ToggleFace<HostPicture>) {
+        wordsShown = face.shown(isOn: false).text
         showWords()
     }
 

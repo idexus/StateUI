@@ -83,6 +83,37 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertNil(button.bezelColor, "off again as its state says")
     }
 
+    /// A toggle's button shows the picture of the state it stands in - alone where it says so, its words naming it -
+    /// and a click turning it shows the other at once.
+    @MainActor
+    func testAToggleButtonShowsThePictureOfItsState() throws {
+        let on = State(wrappedValue: false)
+        let host = AppKitRuntime.running {
+            VStack {
+                Toggle("Play", isOn: on.projectedValue).kind(.button)
+                    .icon(on: .platform(.pause), off: .platform(.play)).shows(.iconOnly)
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
+        let off = try XCTUnwrap(button.image, "off: its off picture")
+        XCTAssertEqual(button.imagePosition, .imageOnly)
+        XCTAssertEqual(button.title, "", "its words out of sight")
+        XCTAssertEqual(button.accessibilityLabel(), "Play", "its words name it")
+
+        button.performClick(nil)
+        let turned = try XCTUnwrap(button.image, "on at the click: its on picture")
+        XCTAssertFalse(turned === off)
+        XCTAssertEqual(button.title, "")
+        host.runtime.pump.turn()
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertTrue(button.image === turned, "on as its state holds")
+
+        on.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertTrue(button.image === off, "off again as its state says")
+    }
+
     /// A switch and a check box say the words the tree gives them, in their case: the check box as its own title;
     /// the switch's beside it at its start, the switch at its end, naming it for assistive technology and flipping
     /// it at a click.

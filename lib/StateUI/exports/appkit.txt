@@ -324,7 +324,9 @@ TimePicker
   time
   timeChanged()
 Toggle
+  icon
   isOn
+  offIcon
   shows
   text
   textCase

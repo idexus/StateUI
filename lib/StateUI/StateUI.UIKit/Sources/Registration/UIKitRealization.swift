@@ -24,6 +24,10 @@ enum UIKitRealization {
     private static let ovalGlass = "UIKit's glass is shaped by its corners alone: an oval of two lengths stands on "
         + "the blur as clear as the glass is."
 
+    /// Why a switch or a check box among views shows no picture.
+    static let formsPicture = "UIKit's switch and check box in a view show their words alone: a toggle's picture "
+        + "stands on its button, in a menu and on a bar."
+
     /// The form a toggle takes where it says none: the switch, which iOS's settings slide.
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.switch
@@ -155,10 +159,10 @@ enum UIKitRealization {
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
-        .notPlanned(IconElementContract.icon, on: ToggleContract.self,
-            reason: "UIKit's switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar."),
-        .notPlanned(ToggleElementContract.offIcon, on: ToggleContract.self,
-            reason: "UIKit's switch and check box in a view show their words alone: a toggle's picture stands in a menu and on a bar."),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(ToggleElementContract.offIcon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
         .partial(PickerContract.kind,
             missing: "UIKit has no radio buttons: `.radio` is a column of its buttons, "
             + "each marked by a filled or an empty circle."),

@@ -125,8 +125,11 @@ stays pressed, one view kind in the host: it writes whether the control is on an
 turned, and hears the turn the user makes through the property GTK notifies,
 `active`, on the control that turns. A check box's words are its button's
 label, beside its box, in the look the tree gives them; with none, it is the
-box alone. A toggle button's words are its label, in their look; its tint
-colors it while it is checked.
+box alone. A toggle button's words are its label, in their look; with a
+picture, the picture and a label in a box of their own (`image-text-button`)
+or the picture alone (`image-button`, its words its tooltip) - the picture of
+the state it stands in, made again as `active` turns. Its tint colors it while
+it is checked.
 
 ## A switch's words
 

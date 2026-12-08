@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 7.1
 Button.icon: ✅
 Menu.icon: ✅
 MenuItem.icon: ✅
@@ -6,7 +6,7 @@ MenuToggle.icon: ✅
 NavigationStack.icon: ✅
 Page.icon: ✅
 TabView.icon: ✅
-Toggle.icon: – A check box and a switch in a page show their words alone: a toggle's picture stands in a menu and on a bar.
+Toggle.icon: ☑️ A check box and a switch in a page show their words alone: a toggle's picture stands on its button, in a menu and on a bar.
 ToolbarButton.icon: ✅
 ToolbarLabel.icon: ✅
 ToolbarToggle.icon: ✅

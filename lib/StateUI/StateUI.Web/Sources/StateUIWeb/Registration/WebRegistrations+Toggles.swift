@@ -25,9 +25,14 @@ extension WebRegistrations {
                 (view as! any WebToggling).setWords(
                     TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
-            toggle.property(TextAndIconElementContract.shows) { view, shows in
+            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
+                view, values in
                 let control = view as! any WebToggling
-                control.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: control.form))
+                // Only a button shows a picture: a switch's or a box's is never made.
+                let picture = { (source: ImageSource?) in control.form == .button ? HostPicture(source, dark: false) : nil }
+                control.setFace(ToggleFace(
+                    said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
+                    icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

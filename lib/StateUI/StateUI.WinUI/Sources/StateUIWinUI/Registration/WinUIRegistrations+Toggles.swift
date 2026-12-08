@@ -26,8 +26,13 @@ extension WinUIRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
-            toggle.property(TextAndIconElementContract.shows) { view, shows in
-                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows, form: view.form))
+            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
+                view, values in
+                // Only a button shows a picture: a switch's or a box's is never made.
+                let picture = { (source: ImageSource?) in view.form == .button ? HostPicture(source, dark: false) : nil }
+                view.setFace(ToggleFace(
+                    said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
+                    icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

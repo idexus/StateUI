@@ -24,11 +24,20 @@
         }
     }
 
-    /// Whether a toggle among views made as `form` shows its words: a switch's or a box's control stands where a
-    /// picture would, so said its picture alone it stands alone, its words naming it out of sight; a button has no
-    /// picture among views and keeps its words.
-    public static func toggleShowsWords(_ said: TextAndIconShown?, form: ToggleForm) -> Bool {
-        shown(said, hasText: true, hasPicture: form != .button, onABar: false).text
+    /// Whether a toggle among views made as `form` shows its words and its picture: a switch's or a box's control
+    /// stands where a picture would, so said its picture alone it stands alone, its words naming it out of sight, and
+    /// its own picture is left out; a button shows them as a button does. `hasPicture` is a picture the host resolved.
+    static func toggleShown(
+        _ said: TextAndIconShown?, form: ToggleForm, hasText: Bool, hasPicture: Bool
+    ) -> (text: Bool, icon: Bool) {
+        guard form == .button else { return (shown(said, hasText: true, hasPicture: true, onABar: false).text, false) }
+        return shown(said, hasText: hasText, hasPicture: hasPicture, onABar: false)
+    }
+
+    /// The picture a setting shows: its `off:` picture while it stands off, else its icon.
+    /// Design: docs/design/host/pages.md#a-checked-entry
+    static func settingPicture<Picture>(icon: Picture?, offIcon: Picture?, isOn: Bool) -> Picture? {
+        isOn ? icon : offIcon ?? icon
     }
 }
 

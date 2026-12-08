@@ -365,8 +365,10 @@ TimePicker
   time
   timeChanged()
 Toggle
+  icon
   isOn
   keyboardShortcut
+  offIcon
   shows
   text
   textCase

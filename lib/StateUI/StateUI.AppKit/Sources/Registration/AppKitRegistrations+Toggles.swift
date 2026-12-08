@@ -24,16 +24,24 @@ extension AppKitRegistrations {
         }, members: { (toggle: Registration<ToggleContract, NSView>) in
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
-                TextAndIconElementContract.shows, TextMembers.captionMembers) { view, values in
+                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                TextMembers.captionMembers) { view, values in
                 let control = view as! any AppKitToggling
+                // Only a button shows a picture: a switch's or a box's is never resolved.
+                let resolve = { (source: ImageSource?) -> NSImage? in
+                    guard control.form == .button else { return nil }
+                    return source.flatMap { HostPicture($0.memberValue) }.flatMap { (view as? any AppKitPictureResolving)?.picture?($0) }
+                }
+                let text = TextMembers.caption(values)
                 control.apply(
                     on: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
-                    text: TextMembers.caption(values),
+                    text: text,
                     textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) },
-                    wordsShown: TextAndIconArithmetic.toggleShowsWords(
-                        values[TextAndIconElementContract.shows], form: control.form))
+                    face: ToggleFace(
+                        said: values[TextAndIconElementContract.shows], form: control.form, hasText: !text.isEmpty,
+                        icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

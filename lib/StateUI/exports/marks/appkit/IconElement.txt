@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 7.1
 Button.icon: ✅
 Menu.icon: ✅
 MenuItem.icon: ✅
@@ -6,7 +6,7 @@ MenuToggle.icon: ✅
 NavigationStack.icon: cannot read icon of NavigationStack - AppKit's driver has no path for it yet
 Page.icon: cannot read icon of Page - AppKit's driver has no path for it yet
 TabView.icon: cannot read icon of TabView - AppKit's driver has no path for it yet
-Toggle.icon: – A Mac's check box and switch in a view show their words alone: a toggle's picture stands in a menu and on a bar.
+Toggle.icon: ☑️ A Mac's switch and check box in a view show their words alone: a toggle's picture stands on its button, in a menu and on a bar.
 ToolbarButton.icon: ✅
 ToolbarLabel.icon: ✅
 ToolbarToggle.icon: ✅

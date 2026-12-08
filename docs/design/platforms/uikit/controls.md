@@ -17,7 +17,8 @@ user does is reported.
 ## A switch's words
 
 A toggle's button is a `UIButton` whose primary action changes its
-selection, its words its title. `UISwitch` has no words, so a switch with words is a view of two: the words
+selection, its words its title, its picture its configuration's image - the
+one of the state it stands in, set again as the tap turns it (`ToggleFace`). `UISwitch` has no words, so a switch with words is a view of two: the words
 from its start and the switch at its end, mirrored right to left, the way
 Settings sets a switch in a row. The switch is measured at its own size, the
 words take the rest. The words belong to the switch: a tap on them turns it,

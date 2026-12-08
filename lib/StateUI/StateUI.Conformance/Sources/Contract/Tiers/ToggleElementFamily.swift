@@ -10,9 +10,13 @@
     public static let name = "ToggleElement"
 
     public static var cases: [ConformanceCase] {
-        Specimens.forms[ToggleContract.name, default: []].flatMap(flips) + [
-            MemberCases.holds(ToggleElementContract.offIcon, on: "Toggle", "test_dot.png", then: "test_wide.png",
-                              with: [Write(TextElementContract.text, "Ruler")]),
+        Specimens.forms[ToggleContract.name, default: []].flatMap { specimen in
+            flips(specimen) + [
+                MemberCases.holds(ToggleElementContract.offIcon, on: specimen, "test_dot.png", then: "test_wide.png",
+                                  with: [Write(TextElementContract.text, "Ruler")]),
+            ]
+        } + [
+            aButtonsTurnShowsItsOtherPicture,
             ConformanceCase("MenuToggle.anEntryShowsItsOffPictureWhileOff", proves: [
                 VerdictSubject(ToggleElementContract.offIcon, on: MenuToggleContract.self),
             ], needs: [
@@ -110,6 +114,43 @@
                 s.expect(grid.wrappedValue, true, "one in the overflow turns alike")
             },
         ]
+    }
+
+    /// A toggle's button showing its pictures alone: the user's turn shows the picture of the state it turned to,
+    /// keeps its words out of sight and its name, and turned back shows the other again.
+    @MainActor static var aButtonsTurnShowsItsOtherPicture: ConformanceCase {
+        let specimen = Specimens.name(ToggleContract.kind, ToggleKind.button)
+        return ConformanceCase("\(specimen).aUsersTurnShowsItsOtherPicture", proves: [
+            VerdictSubject(ToggleElementContract.offIcon, on: specimen),
+        ], needs: [
+            VerdictSubject(ToggleElementContract.toggled, on: specimen),
+            VerdictSubject(TextAndIconElementContract.shows, on: specimen),
+            VerdictSubject(VisualElementContract.accessibilityLabel, on: specimen),
+        ]) { s in
+            let on = State(wrappedValue: false)
+            s.start {
+                VStack {
+                    Toggle("Ruler", isOn: on.projectedValue).kind(.button).icon(on: "test_wide.png", off: "test_dot.png")
+                        .shows(.iconOnly).id("ruler")
+                }
+            }
+            let ruler = try s.element("ruler")
+            try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_dot.png" }
+            s.expect(try s.held(IconElementContract.icon, on: ruler), "test_dot.png", "off, its off picture")
+
+            try s.perform(.toggle, on: ruler)
+            try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == true }
+            try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_wide.png" }
+            s.expect(try s.held(IconElementContract.icon, on: ruler), "test_wide.png", "turned on, its on picture")
+            s.expect(try s.held(TextAndIconElementContract.shows, on: ruler), .iconOnly, "its words still out of sight")
+            s.expect(try s.held(VisualElementContract.accessibilityLabel, on: ruler), "Ruler", "its words still name it")
+
+            try s.perform(.toggle, on: ruler)
+            try s.settle { try s.held(ToggleElementContract.isOn, on: ruler) == false }
+            try s.settle { try s.held(IconElementContract.icon, on: ruler) == "test_dot.png" }
+            s.expect(try s.held(IconElementContract.icon, on: ruler), "test_dot.png", "turned back, its off picture")
+            s.expect(try s.held(TextAndIconElementContract.shows, on: ruler), .iconOnly, "its words out of sight")
+        }
     }
 
     /// A toggle standing as `specimen` - one of its forms: the user's flip is heard once and lands on the state,

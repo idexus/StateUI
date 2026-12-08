@@ -28,6 +28,7 @@ class WinUIToggleView: WinUIView {
     /// Turns the control on or off.
     func setOn(_ on: Bool) {
         stateui_winui_toggle_set_on(handle, on)
+        showFace()
     }
 
     /// Turns it as the user does: the control flips through its own toggle and reports the turn.
@@ -35,23 +36,44 @@ class WinUIToggleView: WinUIView {
         stateui_winui_toggle_press(handle)
     }
 
+    /// The user turned it: its face follows the state it now stands in, then the turn is reported.
+    func turned(_ on: Bool) {
+        showFace()
+        onToggled?(on)
+    }
+
     /// The words the control says - a switch's header over its track, a check box's words beside its box - and
     /// their color; nil for the platform's. Out of sight they name it still (`MountedElement.accessibilityDescription`).
     func setWords(_ words: String, color: MemberValue?) {
         self.words = (words, color)
-        let argb = color?.argb
-        stateui_winui_toggle_set_words(handle, wordsShown ? words : "", argb != nil, argb ?? 0)
+        showFace()
     }
 
-    /// Whether its words stand in sight.
-    func setWordsShown(_ shown: Bool) {
-        guard shown != wordsShown else { return }
-        wordsShown = shown
-        setWords(words.text, color: words.color)
+    /// What it shows of its words - and, a button, of its pictures - on and off.
+    func setFace(_ face: ToggleFace<HostPicture>) {
+        self.face = face
+        showFace()
     }
+
+    /// Shows `picture` - the one of the state it stands in, nil for none - beside `words` or in their place: a switch
+    /// and a box show none.
+    func show(picture: HostPicture?, words: String) {}
 
     private var words: (text: String, color: MemberValue?) = ("", nil)
-    private var wordsShown = true
+    private var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: false)
+    private var shown: (words: String, argb: UInt32?, picture: HostPicture?)?
+
+    /// Its words and picture as its face shows them standing as it stands, written where any of them changed.
+    private func showFace() {
+        var face = self.face
+        face.hasText = !words.text.isEmpty
+        let now = face.shown(isOn: isOn)
+        let next = (words: now.text ? words.text : "", argb: words.color?.argb, picture: now.picture)
+        if let shown, shown.words == next.words, shown.argb == next.argb, shown.picture == next.picture { return }
+        shown = next
+        stateui_winui_toggle_set_words(handle, next.words, next.argb != nil, next.argb ?? 0)
+        if next.picture != nil || form == .button { show(picture: next.picture, words: next.words) }
+    }
 
     /// The words the control says now, read back from WinUI.
     var text: String {

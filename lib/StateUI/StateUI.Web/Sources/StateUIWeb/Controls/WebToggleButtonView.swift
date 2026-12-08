@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A button that stays pressed while it is on - a toggle's form on a toolbar: the page's own button, its state said to
-/// assistive technology (`aria-pressed`), its words in it; a click turns it and says so.
+/// assistive technology (`aria-pressed`), its words and the picture of its state in it; a click turns it and says so.
 /// Design: docs/design/platforms/web/controls.md#toggles
 @MainActor
 final class WebToggleButtonView: WebDOMView {
@@ -18,18 +18,26 @@ final class WebToggleButtonView: WebDOMView {
     private(set) var isOn = false
 
     private var words = ""
-    private var wordsShown = true
+
+    /// What it shows of its words and pictures, on and off.
+    private var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: false)
+
+    /// The picture of the state it stands in, before its words; nil where none shows.
+    private var picture: WebImageView?
 
     init() {
         super.init(tag: "button")
         attribute("type", "button")
         attribute("class", "stateui-button stateui-toggle-button")
         attribute("aria-pressed", "false")
+        // A picture stands before the words as a button's does, 8 apart.
+        style("gap", WebCSS.pixels(8))
         WebRelay.insert(caption.node, into: node, at: 0)
         listen("click") { [weak self] in
             guard let self else { return }
             isOn.toggle()
             attribute("aria-pressed", isOn ? "true" : "false")
+            showFace()
             onToggled(isOn)
         }
     }
@@ -40,7 +48,28 @@ final class WebToggleButtonView: WebDOMView {
         attribute("disabled", enabled ? nil : "")
     }
 
+    /// Its words where they show, naming it either way, and the picture of the state it stands in - alone where
+    /// the words show not.
+    private func showFace() {
+        var face = self.face
+        face.hasText = !words.isEmpty
+        let shown = face.shown(isOn: isOn)
+        caption.attribute("hidden", shown.text ? nil : "")
+        attribute("aria-label", shown.text || words.isEmpty ? nil : words)
+        if let source = shown.picture {
+            let image = picture ?? WebImageView()
+            if picture == nil { WebRelay.insert(image.node, into: node, at: 0) }
+            picture = image
+            image.apply(picture: source, aspect: .fit)
+        } else {
+            picture?.release()
+            picture = nil
+        }
+        attribute("data-alone", picture != nil && !shown.text ? "" : nil)
+    }
+
     override func release() {
+        picture?.release()
         caption.release()
         super.release()
     }
@@ -52,6 +81,7 @@ extension WebToggleButtonView: WebToggling {
     func setOn(_ on: Bool) {
         isOn = on
         attribute("aria-pressed", on ? "true" : "false")
+        showFace()
     }
 
     func turnAsTheUser() {
@@ -62,13 +92,12 @@ extension WebToggleButtonView: WebToggling {
         self.words = words
         WebRelay.setText(caption.node, words)
         caption.style("color", WebCSS.color(color))
-        setWordsShown(wordsShown)
+        showFace()
     }
 
-    func setWordsShown(_ shown: Bool) {
-        wordsShown = shown
-        caption.attribute("hidden", shown ? nil : "")
-        attribute("aria-label", shown || words.isEmpty ? nil : words)
+    func setFace(_ face: ToggleFace<HostPicture>) {
+        self.face = face
+        showFace()
     }
 
     func setTint(_ tint: MemberValue?) {

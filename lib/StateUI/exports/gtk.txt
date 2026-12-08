@@ -366,7 +366,9 @@ TimePicker
   opened()
   timeChanged()
 Toggle
+  icon
   isOn
+  offIcon
   shows
   text
   textCase

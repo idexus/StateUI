@@ -37,9 +37,11 @@ controls::TextBlock stateui::labelWords(StateUIObjectRef handle) {
 }
 
 controls::TextBlock stateui::captionOf(IInspectable const &element) {
-    // A button's, a split button's or a link's, each showing its words as a button does.
+    // A button's, a split button's, a link's or a toggle's button's - not a check box's, a toggle button too - each
+    // showing its words as a button does.
     auto button = element.try_as<controls::Button>() || element.try_as<controls::SplitButton>()
             || element.try_as<controls::HyperlinkButton>()
+            || winrt::get_class_name(element) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton"
         ? element.try_as<controls::ContentControl>() : nullptr;
     if (!button) return nullptr;
     auto content = button.Content();

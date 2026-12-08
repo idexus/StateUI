@@ -5,7 +5,7 @@
 import CStateUIGTK
 
 /// A button that stays pressed while it is on - a toggle's form on a toolbar: GNOME's own toggle button, its words
-/// its label.
+/// its label, the picture of its state beside them or in their place.
 /// Design: docs/design/platforms/gtk/controls.md#on-or-off
 @MainActor
 final class GTKToggleButtonView: GTKToggleView {
@@ -19,29 +19,67 @@ final class GTKToggleButtonView: GTKToggleView {
     /// The button while it stands pressed.
     override var accent: String? { ":checked" }
 
-    override func setOn(_ on: Bool) {
-        gtk_toggle_button_set_active(widget.of(GtkToggleButton.self), on ? 1 : 0)
-    }
-
     /// The words the button shows now, read back from GTK.
     var text: String {
-        gtk_button_get_label(widget.of(GtkButton.self)).map { String(cString: $0) } ?? ""
+        Self.label(under: widget).flatMap { gtk_label_get_text($0.opaque) }.map { String(cString: $0) } ?? ""
     }
 
     /// How its words look.
     private(set) var look = TextLook()
 
+    /// The picture it shows now, as the tree named it.
+    private(set) var picture: HostPicture?
+
+    override func setOn(_ on: Bool) {
+        gtk_toggle_button_set_active(widget.of(GtkToggleButton.self), on ? 1 : 0)
+        showWords()
+    }
+
+    /// Its words and the picture of the state it stands in, as its face says: a picture beside the words in a box of
+    /// their own, or alone in their place - its words then its tooltip - libadwaita's image buttons both.
     override func showWords() {
-        gtk_button_set_label(widget.of(GtkButton.self), wordsShown ? words : "")
-        var child = gtk_widget_get_first_child(widget)
-        while let each = child, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_label_get_type()) == 0 {
-            child = gtk_widget_get_next_sibling(each)
+        var face = face
+        face.hasText = !words.isEmpty
+        let shown = face.shown(isOn: isOn)
+        let button = widget.of(GtkButton.self)
+        let image = shown.picture.flatMap { GTKPictures.icon($0, size: 16) }
+        picture = image == nil ? nil : shown.picture
+        gtk_widget_remove_css_class(widget, "image-button")
+        gtk_widget_remove_css_class(widget, "image-text-button")
+        if let image, shown.text {
+            let content = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
+            gtk_widget_set_halign(content, GTK_ALIGN_CENTER)
+            gtk_box_append(content.of(GtkBox.self), image)
+            gtk_box_append(content.of(GtkBox.self), gtk_label_new(words))
+            gtk_button_set_child(button, content)
+            gtk_widget_add_css_class(widget, "image-text-button")
+        } else if let image {
+            gtk_button_set_child(button, image)
+            gtk_widget_add_css_class(widget, "image-button")
+        } else {
+            gtk_button_set_label(button, shown.text ? words : "")
         }
-        guard let label = child else { return }
+        // GTK names a button by the label it makes for words alone, and keeps naming it by that label once it goes: a
+        // child of the host's names it by its words, or by the element's.
+        // Design: docs/design/platforms/gtk/controls.md#a-buttons-picture
+        if image != nil { gtk_accessible_reset_relation(widget.opaque, GTK_ACCESSIBLE_RELATION_LABELLED_BY) }
+        gtk_widget_set_tooltip_text(widget, shown.text || words.isEmpty ? nil : words)
+        guard let label = Self.label(under: widget) else { return }
         let list = pango_attr_list_new()!
         look.insert(into: list)
         gtk_label_set_attributes(label.opaque, list)
         pango_attr_list_unref(list)
+    }
+
+    /// The first label under `widget`, depth first.
+    private static func label(under widget: GTKWidget) -> GTKWidget? {
+        var child = gtk_widget_get_first_child(widget)
+        while let each = child {
+            if g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_label_get_type()) != 0 { return each }
+            if let found = label(under: each) { return found }
+            child = gtk_widget_get_next_sibling(each)
+        }
+        return nil
     }
 
     /// Its words, its label where they stand in sight, and how they look.

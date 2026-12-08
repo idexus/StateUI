@@ -76,9 +76,10 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
         showWords()
     }
 
-    /// Whether its words stand in sight; out of sight they name it still.
-    func setWordsShown(_ shown: Bool) {
-        wordsShown = shown
+    /// Whether its words stand in sight, as `face` shows them: its control alone or beside them. Out of sight they
+    /// name it still.
+    func setFace(_ face: ToggleFace<UIImage>) {
+        wordsShown = face.shown(isOn: isOn).text
         showWords()
     }
 

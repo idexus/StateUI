@@ -25,6 +25,7 @@ class GTKToggleView: GTKView {
         connectNotify(UnsafeMutableRawPointer(control), property, number: number) { _, _, data in
             MainActor.assumeIsolated {
                 guard let view = GTKView.find(viewNumber(data)) as? GTKToggleView else { return }
+                view.showWords()
                 view.onToggled?(view.isOn)
             }
         }
@@ -50,17 +51,24 @@ class GTKToggleView: GTKView {
     /// The words last given.
     var words = ""
 
-    /// Whether its words stand in sight; out of sight they name it still (`MountedElement.accessibilityDescription`).
-    private(set) var wordsShown = true
+    /// What it shows of its words - and, a button, of its pictures - on and off; words out of sight name it still
+    /// (`MountedElement.accessibilityDescription`).
+    private(set) var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: true)
 
-    /// Stands its words in sight or out of it.
-    func setWordsShown(_ shown: Bool) {
-        guard shown != wordsShown else { return }
-        wordsShown = shown
+    /// Whether its words stand in sight, standing as it stands.
+    var wordsShown: Bool {
+        var face = face
+        face.hasText = !words.isEmpty
+        return face.shown(isOn: isOn).text
+    }
+
+    /// Shows its words - and pictures - as `face` says.
+    func setFace(_ face: ToggleFace<HostPicture>) {
+        self.face = face
         showWords()
     }
 
-    /// Shows its words again as `wordsShown` says: each form its own way.
+    /// Shows its words again as its face says, standing as it stands: each form its own way.
     func showWords() {}
 
     override func detach() {

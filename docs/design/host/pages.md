@@ -365,15 +365,21 @@ asking it of everything that changed: the words, the picture and `shows` are
 its registration's to show, and asked of what is left over they never name the
 button.
 
-A toggle among views shows no picture: a switch's or a box's control stands
-where a picture would (`TextAndIconArithmetic.toggleShowsWords`), so
-`.iconOnly` leaves the control alone, its words out of sight naming it
-(`MountedElement.wordsOutOfSight`) - each host writes that name as it writes
-any, and its view only takes its words out of sight. A toggle's button has
-nothing standing in a picture's place, so it keeps its words whatever it
-says, as a button with no picture does. A picture written on a
-toggle among views is left out and said once (`LeftOutAmongViews`): a `.toggle`
-node is always one among views, as a menu's and a bar's are other elements.
+A switch or a box among views shows no picture: its control stands where a
+picture would, so `.iconOnly` leaves the control alone, its words out of sight
+naming it (`MountedElement.wordsOutOfSight`) - each host writes that name as it
+writes any, and its view only takes its words out of sight. A toggle's button
+shows its words and its picture as a button does, the picture of the state it
+stands in - its `off:` picture while off, else its icon
+(`TextAndIconArithmetic.settingPicture`, the rule a menu's checked entry
+reads) - and with no picture for that state it keeps its words whatever it
+says. One value says all of it, `ToggleFace`: a host keeps the face it was
+given and asks it again as the user turns the toggle, so a turn never waits for
+the tree to change the picture. A picture written on a switch or a box is left
+out and said once (`LeftOutAmongViews`), judged by what the tree holds once a
+message is taken - a later message writing a picture carries no form - and a
+`.toggle` node is always one among views, as a menu's and a bar's are other
+elements.
 
 ## A bar's capsules
 

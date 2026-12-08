@@ -63,8 +63,11 @@ control does not keep a flag of its own.
 A toggle's button is Android's `ToggleButton`, which shows its own "on" and
 "off" in place of its text each time it turns (`textOn`, `textOff`); the host
 writes the toggle's words to both as well as to its text, so they stand as it
-turns. It is a raised button: its elevation draws it over the flat views
-beside it whatever their depth.
+turns. Its picture stands as a button's does (`StateUIViews.setIcon`): a
+compound drawable before the words, or alone a layer in its middle - the
+picture of the state it stands in, set again as the turn is heard. It is a
+raised button: its elevation draws it over the flat views beside it whatever
+their depth.
 
 ## A long press
 

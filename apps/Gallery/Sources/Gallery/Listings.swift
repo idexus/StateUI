@@ -13441,7 +13441,9 @@ enum Listings {
                     // A setting: in the header a button that stays pressed while it
                     // is on - a toolbar's form, its own unsaid - and in the panel's
                     // `…` a checked entry.
-                    if let document = documents[file] { Toggle("Lock", isOn: document.$isLocked).id("lock") }
+                    if let document = documents[file] {
+                        Toggle("Lock", isOn: document.$isLocked).icon(.platform(.lock)).shows(.iconOnly).id("lock")
+                    }
                 }
                 if case .preview(let file)? = group.selected?.item {
                     Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")
@@ -14463,6 +14465,8 @@ enum Listings {
         @State private var alignment = Alignment.fill
         @State private var said = "not flipped yet"
         @State private var extras = [false, false, false]
+        @State private var locked = false
+        @State private var playing = false
 
         static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
         static let alignments: [Alignment] = [.fill, .start, .center, .end]
@@ -14498,6 +14502,21 @@ enum Listings {
                 Text(soundOn ? "on" : "off")
 
                 Text(said)
+
+                SectionTitle("With a picture")
+
+                HStack {
+                    // A button shows its picture; a switch or a box leaves it out.
+                    Toggle("Lock", isOn: $locked)
+                        .kind(.button)
+                        .icon(.platform(.lock))
+                        .shows(showsWords ? .automatic : .iconOnly)
+                    // One picture while on, another while off: the words name it.
+                    Toggle("Play", isOn: $playing)
+                        .kind(.button)
+                        .icon(on: .platform(.pause), off: .platform(.play))
+                        .shows(.iconOnly)
+                }
 
                 SectionTitle("Several of them")
 

@@ -6,7 +6,8 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// A native button that stays pressed while it is on - a toggle's form on a toolbar: the system's own button that
-/// changes its selection as its action, its words its title; the program's writes report nothing.
+/// changes its selection as its action, its words its title, its picture its state's; the program's writes report
+/// nothing.
 /// Design: docs/design/views/controls.md#a-toggles-form
 @MainActor
 final class UIKitToggleButtonView: UIButton {
@@ -17,7 +18,9 @@ final class UIKitToggleButtonView: UIButton {
     var isOn: Bool { isSelected }
 
     private var words = ""
-    private var wordsShown = true
+
+    /// What it shows of its words and pictures, on and off.
+    private var face = ToggleFace<UIImage>(said: nil, form: .button, hasText: false)
 
     init() {
         super.init(frame: .zero)
@@ -25,6 +28,7 @@ final class UIKitToggleButtonView: UIButton {
         changesSelectionAsPrimaryAction = true
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
+            self.showFace()
             self.onToggled?(self.isSelected)
         }, for: .primaryActionTriggered)
     }
@@ -34,9 +38,13 @@ final class UIKitToggleButtonView: UIButton {
         fatalError("UIKitToggleButtonView is made in code")
     }
 
-    /// Its words, its title where they stand in sight, naming it either way.
-    private func showWords() {
-        configuration?.title = words.isEmpty || !wordsShown ? nil : words
+    /// Its words, its title where they stand in sight, naming it either way; the picture of the state it stands in.
+    private func showFace() {
+        let shown = face.shown(isOn: isSelected)
+        configuration?.title = words.isEmpty || !shown.text ? nil : words
+        configuration?.image = shown.picture
+        configuration?.imagePlacement = .leading
+        configuration?.imagePadding = 8
         accessibilityLabel = words.isEmpty ? nil : words
     }
 }
@@ -46,10 +54,12 @@ extension UIKitToggleButtonView: UIKitToggling {
 
     func setOn(_ on: Bool) {
         isSelected = on
+        showFace()
     }
 
     func turnAsTheUser() {
         isSelected.toggle()
+        showFace()
         onToggled?(isSelected)
     }
 
@@ -63,13 +73,15 @@ extension UIKitToggleButtonView: UIKitToggling {
 
     func setWords(_ text: String, look: TextLook) {
         words = text
+        face.hasText = !text.isEmpty
         configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
-        showWords()
+        showFace()
     }
 
-    func setWordsShown(_ shown: Bool) {
-        wordsShown = shown
-        showWords()
+    func setFace(_ face: ToggleFace<UIImage>) {
+        self.face = face
+        self.face.hasText = !words.isEmpty
+        showFace()
     }
 }
 

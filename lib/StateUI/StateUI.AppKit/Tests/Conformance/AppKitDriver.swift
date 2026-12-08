@@ -276,6 +276,12 @@ final class AppKitDriver: HostDriver {
         if property == .icon, let button = (element.native as? AppKitElement)?.view as? AppKitButtonView {
             return pictureName(button.image)
         }
+        // A toggle's button shows the picture of the state it stands in: its off picture only while off.
+        if property == .icon || property == .offIcon,
+           let button = (element.native as? AppKitElement)?.view as? AppKitToggleButtonView {
+            if property == .offIcon, button.state == .on { throw DriverCannot("read the off picture while it stands on") }
+            return pictureName(button.image)
+        }
         // Whether a page shows its title: the window draws its name, which it keeps for the system either way.
         if property == .showsTitle, element.type == .page {
             return (try controller(of: element).window?.titleVisibility == .visible).memberValue
