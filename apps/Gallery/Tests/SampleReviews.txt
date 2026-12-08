@@ -147,7 +147,7 @@ TextSample.swift 84780d2ad296c2c5
 TextSpanSample.swift a60e3fb796cba3e1
 TickerSample.swift 6b61e3b9506bb056
 TimePickerSample.swift a00faec539857ad0
-ToggleSample.swift c0c205dcc4efd995
+ToggleSample.swift d2ff59e71b33c58d
 ToolbarLayersSample.swift eab6bddc50b2872e
 ToolbarSample.swift 42ab65c44443b328
 TooltipSample.swift 844339b29db1b01d

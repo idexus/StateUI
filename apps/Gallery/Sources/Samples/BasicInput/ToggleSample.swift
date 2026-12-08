@@ -89,17 +89,20 @@ struct ToggleSample: SampleContent, ExampleContent {
 
             SectionTitle("In a box of its own")
 
-            // The box it is given is its face on and off: the padlock shows
-            // its state, and a fill only where its look says so while on.
-            Toggle("Pin", isOn: $pinned)
-                .kind(.button)
-                .icon(on: .platform(.lock), off: .platform(.unlock))
-                .shows(.iconOnly)
-                .iconSize(18)
-                .background(.transparent)
-                .shape(.roundedRectangle(6))
-                .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
-                .accessibilityIdentifier("toggle.pin")
+            HStack {
+                // The box it is given is its face on and off: the padlock
+                // shows its state, and a fill only where its look says so
+                // while on.
+                Toggle("Pin", isOn: $pinned)
+                    .kind(.button)
+                    .icon(on: .platform(.lock), off: .platform(.unlock))
+                    .shows(.iconOnly)
+                    .iconSize(18)
+                    .background(.transparent)
+                    .shape(.roundedRectangle(6))
+                    .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
+                    .accessibilityIdentifier("toggle.pin")
+            }
 
             Toggle("Filled while on", isOn: $fillsWhileOn)
                 .accessibilityIdentifier("toggle.fills")
