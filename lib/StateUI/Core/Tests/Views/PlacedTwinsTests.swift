@@ -7,7 +7,7 @@ import XCTest
 
 /// A button, a menu or a toggle given its place takes what it took before its place: every method the public API
 /// records for `Button` has its twin on `PlacedButton`, every one of `Menu`'s on `PlacedMenu` and of `Toggle`'s on
-/// `PlacedToggle`, but for what a view alone takes - named below, so a method gained by one and not the other says so.
+/// `PlacedToggle` and of `Link`'s on `PlacedLink`, but for what a view alone takes - named below, so a method gained by one and not the other says so.
 @MainActor
 final class PlacedTwinsTests: XCTestCase {
     /// The methods the record names for `type`, each as its name and labels and its signature, the type's own name
@@ -178,6 +178,13 @@ final class PlacedTwinsTests: XCTestCase {
         XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
                        "a toggle's method a placed toggle lacks")
         XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed toggle's method no toggle takes")
+    }
+
+    func testAPlacedLinkTakesWhatTheLinkTook() throws {
+        let (missing, extra) = try unmatched("Link", "PlacedLink")
+        XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
+                       "a link's method a placed link lacks")
+        XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed link's method no link takes")
     }
 
     func testAPlacedMenuTakesWhatTheMenuTook() throws {

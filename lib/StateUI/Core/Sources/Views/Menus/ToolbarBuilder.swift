@@ -97,6 +97,16 @@ public enum ToolbarBuilder {
         ToolbarContent(expression.map { written in .init(bar: { ToolbarButton(projecting: written).standingAlone }, header: { written.nodes }) })
     }
 
+    /// A link given its place: the bar's action opening its address, standing where it says.
+    public static func buildExpression(_ expression: PlacedLink) -> ToolbarContent {
+        ToolbarContent(bar: { expression.item.standingAlone }, header: { complain(ToolbarContent.placeLeftOutOfAHeader); return [expression.node] })
+    }
+
+    /// Several links given their places, from something that already produced a list.
+    public static func buildExpression(_ expression: [PlacedLink]) -> ToolbarContent {
+        ToolbarContent(expression.map { placed in .init(bar: { placed.item.standingAlone }, header: { complain(ToolbarContent.placeLeftOutOfAHeader); return [placed.node] }) })
+    }
+
     /// An action given its place: the bar's own for it, standing where it says.
     public static func buildExpression(_ expression: PlacedButton) -> ToolbarContent {
         ToolbarContent(bar: { expression.item.standingAlone }, header: { complain(ToolbarContent.placeLeftOutOfAHeader); return [expression.node] })
@@ -251,6 +261,16 @@ public enum ToolbarGroupBuilder {
     /// Several links written as views, from something that already produced a list.
     public static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held }, tools: expression.flatMap(\.nodes))
+    }
+
+    /// A link given its place, in the group, which stands where the group does: its own place left out, said.
+    public static func buildExpression(_ expression: PlacedLink) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.item.held, tools: [expression.node])
+    }
+
+    /// Several links given their places, in the group: their own places left out, said.
+    public static func buildExpression(_ expression: [PlacedLink]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { $0.item.held }, tools: expression.map(\.node))
     }
 
     /// An action given its place, in the group, which stands where the group does: its own place left out, said.

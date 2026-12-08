@@ -49,6 +49,23 @@
                 s.settle { heard.values == ["paste"] }
                 s.expect(heard.values, ["paste"], "room before it, kept by the bar or left out, moves no press")
             },
+            // A link given its place: behind the overflow, chosen, it opens its address.
+            ConformanceCase("aPlacedLinkOpensItsAddressFromTheOverflow", proves: [
+                VerdictSubject(ToolbarButtonContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: "ToolbarButton")]) { s in
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar {
+                            Button("Save") {}.id("save")
+                            Link("Swift", address: "https://www.swift.org/about").id("link").placement(at: .overflow)
+                        }
+                    } destination: { _ in Text("Pushed") }
+                }
+
+                try s.perform(.activate, on: s.element("link"))
+                try s.settle { try s.launched() == ["https://www.swift.org/about"] }
+                s.expect(try s.launched(), ["https://www.swift.org/about"], "its address opened from the overflow")
+            },
         ]
     }
 

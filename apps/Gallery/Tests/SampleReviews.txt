@@ -149,7 +149,7 @@ TickerSample.swift 6b61e3b9506bb056
 TimePickerSample.swift a00faec539857ad0
 ToggleSample.swift 16a42d6d0e6088b9
 ToolbarLayersSample.swift eab6bddc50b2872e
-ToolbarSample.swift 72ad8070dd9d4aff
+ToolbarSample.swift 42ab65c44443b328
 TooltipSample.swift 844339b29db1b01d
 TouchThroughSample.swift 3adbc78563d37bc9
 TransformSample.swift 42f89ce8b8c4c513

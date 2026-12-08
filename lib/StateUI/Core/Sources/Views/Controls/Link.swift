@@ -17,6 +17,11 @@ public struct Link: ElementView, TextualElement, FocusElement, ClickElement {
     /// The node this control describes.
     public var node: Node
 
+    /// Empty, for an initializer to fill.
+    init() {
+        node = Node(contract: LinkContract.self)
+    }
+
     /// A link saying `text` and opening `address`.
     public init(_ text: String, address: String) {
         node = Node(contract: LinkContract.self)

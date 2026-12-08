@@ -495,6 +495,9 @@ button's, made by the same projection (`Button.entry(of:on:)` of the link's
 node without its address): its words and being enabled from a state, read as
 it is described; on a bar the states a bar's action is in and its context menu,
 which a held press opens; what is left out or keeps it out, each said by name.
+`.placement` and `.hidesWithSidebar` make a `PlacedLink`, the link's place
+beside its node as a placed button's is: on a bar it stands where it says, in
+a group or a panel's header its place is left out, said once.
 
 ## Scenes and styles
 

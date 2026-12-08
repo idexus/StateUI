@@ -631,6 +631,7 @@ swift.conformance PickerKind: Swift.Sendable
 swift.conformance PinchUpdate: Swift.Equatable
 swift.conformance PinchUpdate: Swift.Sendable
 swift.conformance PlacedButton: Swift.Sendable
+swift.conformance PlacedLink: Swift.Sendable
 swift.conformance PlacedMenu: Swift.Sendable
 swift.conformance PlacedToggle: Swift.Sendable
 swift.conformance PlaceholderElementContract: StateUI.Tier
@@ -5611,6 +5612,7 @@ swift.method Link.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method Link.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Link.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
 swift.method Link.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Link.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Link.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -5740,6 +5742,7 @@ swift.method Link.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<Stri
 swift.method Link.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
 swift.method Link.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Link.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
 swift.method Link.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Link.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Link.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
@@ -7373,6 +7376,79 @@ swift.method PlacedButton.translationX(_:): @MainActor func translationX(_ state
 swift.method PlacedButton.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method PlacedLink.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method PlacedLink.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method PlacedLink.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method PlacedLink.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method PlacedLink.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method PlacedLink.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method PlacedLink.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method PlacedLink.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method PlacedLink.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method PlacedLink.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method PlacedLink.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method PlacedLink.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method PlacedLink.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method PlacedLink.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedLink
+swift.method PlacedLink.controlState(_:): @MainActor func controlState(_ state: ControlState<Link>) -> PlacedLink
+swift.method PlacedLink.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Link>, _ setters: (Styling<Link, StyleScope.InControlState>) -> Styling<Link, StyleScope.InControlState>) -> PlacedLink
+swift.method PlacedLink.debugInfo(): @MainActor func debugInfo() -> String
+swift.method PlacedLink.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method PlacedLink.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method PlacedLink.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method PlacedLink.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method PlacedLink.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedLink.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
+swift.method PlacedLink.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method PlacedLink.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedLink.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedLink.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedLink.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method PlacedLink.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method PlacedLink.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method PlacedLink.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method PlacedLink.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method PlacedLink.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method PlacedLink.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method PlacedLink.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method PlacedLink.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
+swift.method PlacedLink.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
+swift.method PlacedLink.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
+swift.method PlacedLink.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
+swift.method PlacedLink.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method PlacedLink.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method PlacedLink.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedLink
+swift.method PlacedLink.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method PlacedLink.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method PlacedLink.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PlacedMenu.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method PlacedMenu.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method PlacedMenu.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -14094,6 +14170,7 @@ swift.struct PersistentKey: struct PersistentKey<Value> where Value : Persistent
 swift.struct Picker: @MainActor struct Picker
 swift.struct PinchUpdate: struct PinchUpdate
 swift.struct PlacedButton: @MainActor struct PlacedButton
+swift.struct PlacedLink: @MainActor struct PlacedLink
 swift.struct PlacedMenu: @MainActor struct PlacedMenu
 swift.struct PlacedToggle: @MainActor struct PlacedToggle
 swift.struct Placement: struct Placement
@@ -14318,6 +14395,7 @@ swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func bui
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Link) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedButton) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedLink) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedMenu) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Spacer) -> ToolbarContent
@@ -14329,6 +14407,7 @@ swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func bui
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Link]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedButton]) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedLink]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Spacer]) -> ToolbarContent
@@ -14346,6 +14425,7 @@ swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static fun
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Link) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedButton) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedLink) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedMenu) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarGroupContent
@@ -14355,6 +14435,7 @@ swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static fun
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedButton]) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedLink]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent

@@ -560,7 +560,8 @@ A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
 `Link`, an action opening its address, a `Toggle`, a setting, or a `Text` or a
 `Label`, words standing where an action would - stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
-a menu a `PlacedMenu`, a setting a `PlacedToggle` and words a `ToolbarLabel`;
+a link a `PlacedLink`, a menu a `PlacedMenu`, a setting a `PlacedToggle` and
+words a `ToolbarLabel`;
 the bar's own elements are each a `ToolbarItem`, which an extension's own item
 is too. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's

@@ -14716,8 +14716,8 @@ enum Listings {
                             on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
                             off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
 
-                    // Behind More, each group a section of its menu: these three
-                    // together, Clear apart.
+                    // Behind More, each group a section of its menu: these two
+                    // together, the link and Clear apart.
                     ToolbarGroup {
                         Button("Duplicate", action: duplicate)
                             .id("duplicate")
@@ -14726,12 +14726,14 @@ enum Listings {
                         Button("Forget last") { recent.removeLast() }
                             .id("forgetLast")
                             .isEnabled(!recent.isEmpty)
-
-                        // A link: the command opening its address in the browser.
-                        Link("StateUI on the Web", address: "https://stateui.dev")
-                            .id("web")
                     }
                     .placement(at: .overflow)
+
+                    // A link given its place: the command opening its address in
+                    // the browser.
+                    Link("StateUI on the Web", address: "https://stateui.dev")
+                        .id("web")
+                        .placement(at: .overflow)
 
                     Button("Clear") { saved = 0 }
                         .id("clear")

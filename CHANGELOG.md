@@ -677,7 +677,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
-  address a state holds is the one it holds when chosen. [Menus](docs/interface/navigation-and-presentation.md)
+  address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it
+  on a bar as a `PlacedLink`, as a button's place does. [Menus](docs/interface/navigation-and-presentation.md)
 - **A panel's toggle in its menu.** A `Toggle` among a workspace panel's tools stands in its group's `…` as a checked
   entry: checked as its state stands, and choosing it turns the state once before the toggle's handlers hear it -
   the toggle in the header following. [Workspace layout](docs/interface/workspace-layout.md)

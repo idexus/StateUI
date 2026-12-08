@@ -66,6 +66,20 @@ extension Link {
         return made
     }
 
+    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
+    /// overflow, and its order among the others, lower earlier.
+    public func placement(
+        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+    ) -> PlacedLink {
+        PlacedLink(self).placement(pane, at: position, order: order)
+    }
+
+    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
+    /// while the sidebar is not shown.
+    public func hidesWithSidebar(_ value: Bool) -> PlacedLink {
+        PlacedLink(self).hidesWithSidebar(value)
+    }
+
     /// What is said of a link in a menu or on a bar written with what it does not show: `names`, left out.
     static func leftOutOfAMenuOrABar(_ names: [String]) -> String {
         "A Link in a menu or on a bar is its words and the address it opens: \(names.joined(separator: ", ")) "

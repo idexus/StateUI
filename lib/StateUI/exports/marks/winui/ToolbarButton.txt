@@ -1,2 +1,2 @@
-# revision 7.2
+# revision 8.2
 ToolbarButton: ✓ activate on ToolbarButton: the bar's action chosen as the relay reports it, no button pressed

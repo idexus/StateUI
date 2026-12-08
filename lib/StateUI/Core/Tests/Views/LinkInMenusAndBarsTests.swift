@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Synchronization
 @_spi(Host) @testable import StateUI
 import XCTest
 
@@ -122,5 +123,63 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         link.driven[LinkContract.address.token]?.current = nil
         XCTAssertNil(MenuItem(mirroring: link))
         XCTAssertEqual(Link.entry(of: link, on: Node(contract: MenuItemContract.self)).refusing, ["address"])
+    }
+
+    /// A placed link stands where its place says, in a group of its own placed so, and what is written after its
+    /// place reaches the bar's action: being enabled from a state, read as it is described, its handler heard after
+    /// the opening.
+    func testAPlacedLinkStandsWhereItSaysAndTakesWhatFollowsItsPlace() throws {
+        let enabled = State(wrappedValue: false)
+        var heard: [[String]] = []
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Text("Page").toolbar(.top) {
+                Link("Swift", address: "https://www.swift.org").id("swift")
+                    .placement(at: .overflow)
+                    .isEnabled(enabled.projectedValue)
+                    .onClicked { heard.append(self.launched()) }
+            }
+        }.node)
+        let item = try XCTUnwrap(patch.subtree.first { $0.id == .named("swift") })
+        XCTAssertEqual(item.type, ToolbarButtonContract.nodeType)
+        XCTAssertEqual(item.properties[.isEnabled], .bool(false), "being enabled from a state, read as described")
+        XCTAssertNil(item.driven?.attachments[.isEnabled], "no state handed on")
+        let group = try XCTUnwrap(patch.subtree.first { $0.children.contains { $0.id == .named("swift") } })
+        XCTAssertEqual(group.properties[ToolbarGroupContract.position.token], ToolbarPosition.overflow.memberValue)
+
+        _ = launched()
+        XCTAssertTrue(renders.fire(item.events?[clicked] ?? -1))
+        XCTAssertEqual(heard, [["https://www.swift.org"]], "opened once, then its handler")
+    }
+
+    /// In a bar's group, or among a panel's tools, a placed link stands where its group or its header does: its place
+    /// left out, said once; in the header the link stands as written, and the panel's `…` holds it.
+    func testAPlacedLinksPlaceIsLeftOutOfAGroupAndAHeader() throws {
+        let heard = Mutex<[String]>([])
+        Complaints.route { words in heard.withLock { $0.append(words) } }
+        defer { Complaints.route(to: nil) }
+
+        let renders = Renders()
+        let bar = renders.render(VStack {
+            Text("Page").toolbar(.top) {
+                ToolbarGroup { Link("Swift", address: "https://www.swift.org").id("grouped").placement(at: .start) }
+            }
+        }.node)
+        XCTAssertEqual(bar.subtree.first { $0.id == .named("grouped") }?.type, ToolbarButtonContract.nodeType)
+        XCTAssertEqual(heard.withLock { $0 }.filter { $0.contains("placement was left out") }.count, 1,
+                       "\(heard.withLock { $0 })")
+
+        heard.withLock { $0 = [] }
+        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
+        let panel = renders.render(ZStack {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
+                .panelToolbar { _ in Link("Help", address: "https://stateui.dev").placement(at: .start) }
+        }.node)
+        XCTAssertEqual(heard.withLock { $0 }.filter { $0 == ToolbarContent.placeLeftOutOfAHeader }.count, 1,
+                       "\(heard.withLock { $0 })")
+        let holder = try XCTUnwrap(panel.children.first { $0.type == SplitWorkspaceContract.nodeType })
+        XCTAssertTrue(holder.subtree.contains { $0.type == LinkContract.nodeType }, "the header holds the link")
+        XCTAssertTrue(holder.subtree.contains { $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Help") },
+                      "and its `…` the command opening it")
     }
 }
