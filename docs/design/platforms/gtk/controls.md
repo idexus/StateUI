@@ -85,7 +85,10 @@ GTK names a button by the label it makes for words alone through a
 named by a label no longer there, the button says nothing. A child of the
 host's - the picture, or the box - drops the relation, and the button is
 named by its words in sight, or by the words the host layer gives it
-([words out of sight](../../host/pages.md#words-beside-a-picture)).
+([words out of sight](../../host/pages.md#words-beside-a-picture)). A
+toggle's button drops it alike; GTK reads a push button's name from the words
+in its box but no toggle button's, so beside a picture a toggle's words are
+written as its label (`namesByItsLabel`).
 
 A press is heard as it goes down and as it ends, wherever the pointer ends
 up: a drag gesture of the button's own, which claims nothing, so the button

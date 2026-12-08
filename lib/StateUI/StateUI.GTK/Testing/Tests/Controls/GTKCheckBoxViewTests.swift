@@ -142,7 +142,8 @@ final class GTKCheckBoxViewTests: XCTestCase {
     }
 
     /// A toggle's button with a picture is named by its words, shown or out of sight, and stays so as the user turns
-    /// it: no label GTK made for its words before the picture came still names it.
+    /// it: no label GTK made for its words before the picture came still names it, and words beside the picture name
+    /// it, which GTK reads from no box of a toggle button's.
     func testAToggleButtonWithAPictureIsNamedByItsWords() {
         onUIThread {
             let host = GTKRuntime.running {
@@ -164,6 +165,11 @@ final class GTKCheckBoxViewTests: XCTestCase {
                     UnsafeMutableRawPointer(buttons[0].widget.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), "Play")
                 XCTAssertNil(alone.map { String(cString: $0) }, "the picture alone named by its words out of sight")
                 g_free(alone)
+                // GTK names a toggle button by no words in a box of its content: the words beside the picture do.
+                let beside = stateui_test_accessible_property_is_words(
+                    UnsafeMutableRawPointer(buttons[1].widget.opaque), Int32(GTK_ACCESSIBLE_PROPERTY_LABEL.rawValue), "Lock")
+                XCTAssertNil(beside.map { String(cString: $0) }, "the picture beside its words named by them")
+                g_free(beside)
                 buttons[0].turnAsTheUser()
             }
         }

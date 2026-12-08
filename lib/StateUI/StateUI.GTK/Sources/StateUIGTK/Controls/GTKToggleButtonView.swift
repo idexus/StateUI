@@ -30,6 +30,16 @@ final class GTKToggleButtonView: GTKToggleView {
     /// The picture it shows now, as the tree named it.
     private(set) var picture: HostPicture?
 
+    /// Whether its words show now.
+    private var wordsInSight = true
+
+    /// The words it shows; nil where they are out of sight.
+    override var shownWords: String? { wordsInSight && !words.isEmpty ? words : nil }
+
+    /// GTK names a toggle button by no words in a box of its content: beside a picture, its words name it.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-picture
+    override var namesByItsLabel: Bool { picture != nil }
+
     override func setOn(_ on: Bool) {
         gtk_toggle_button_set_active(widget.of(GtkToggleButton.self), on ? 1 : 0)
         showWords()
@@ -64,6 +74,8 @@ final class GTKToggleButtonView: GTKToggleView {
         // Design: docs/design/platforms/gtk/controls.md#a-buttons-picture
         if image != nil { gtk_accessible_reset_relation(widget.opaque, GTK_ACCESSIBLE_RELATION_LABELLED_BY) }
         gtk_widget_set_tooltip_text(widget, shown.text || words.isEmpty ? nil : words)
+        wordsInSight = shown.text
+        shownWordsChanged()
         guard let label = Self.label(under: widget) else { return }
         let list = pango_attr_list_new()!
         look.insert(into: list)
