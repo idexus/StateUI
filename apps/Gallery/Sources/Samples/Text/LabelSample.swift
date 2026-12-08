@@ -35,11 +35,14 @@ struct LabelSample: SampleContent, ExampleContent {
             Toggle("Larger pictures", isOn: $large).kind(.switch)
         }
         .spacing(12)
+        // On the page's bar: words nobody chooses, in their color where the bar draws one.
+        .toolbar { Label("Favorites", icon: .platform(.star)).textColor(.orange) }
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Press Sync to change the status line's words; turn on Larger pictures to resize the rows' pictures.")
+        Text("Press Sync to change the status line's words; turn on Larger pictures to resize the rows' pictures. "
+            + "The bar's Favorites wears its color where the platform's bar draws words in one.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

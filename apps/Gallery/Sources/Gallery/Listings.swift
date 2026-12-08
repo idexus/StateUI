@@ -6689,6 +6689,8 @@ enum Listings {
 
                 Toggle("Larger pictures", isOn: $large).kind(.switch)
             }
+            // On the page's bar: words nobody chooses, in their color where the bar draws one.
+            .toolbar { Label("Favorites", icon: .platform(.star)).textColor(.orange) }
         }
         """#,
         "LayerCost": #"""

@@ -67,7 +67,7 @@ ItemActionsSample.swift df769b3de25238ca
 ItemsViewSample.swift a6fd5a8042cad1de
 KeyPressSample.swift ad88b26f05db34d4
 KeyboardSample.swift 81f538dac2c66704
-LabelSample.swift 55403e5c0c63757b
+LabelSample.swift 4bb43bc6f45a4f64
 LayoutAxesSample.swift 1a2c85b4927d5b73
 LayoutDirectionSample.swift 39109bcddac88519
 LayoutKeyframesSample.swift bb9b70350eba673a
