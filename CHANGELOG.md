@@ -54,8 +54,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   to do: a picture alone is its words with `.shows(.iconOnly)`, which still name it to assistive technology, and a
   button that only opens a menu is a `Menu`. A button's `.menu { … }` stands beside its action, an arrow of its
   own, and a menu the user asks for away from its click - a held press, the other mouse button - is its
-  `.contextMenu { … }`, beside a split's menu too and on a bar its held menu; `.menu(.longPress)`, `.menu(.split)`
-  and `ButtonMenuOpening` are gone. Only a `Menu`'s click opens a menu: how a menu opens is what the patch says,
+  `.contextMenu { … }`, beside a split's menu too and on a bar its held menu; `.menu(.held)`, `.menu(.split)`
+  and `ButtonMenuKind` are gone. Only a `Menu`'s click opens a menu: how a menu opens is what the patch says,
   never whether a click is heard, so a host reads `ButtonMenuElementContract.menuOpening` as the hosts'
   `MenuOpening`. A `ToolbarGroup` is made of its items,
   `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone. A map's marker is given its words
@@ -419,8 +419,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
   `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `GalleryLayout`,
   `ContainerShape` `BoxShape`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile` `NetworkTransport`,
-  `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; how a button's menu opens is
-  `ButtonMenuOpening` (was `ButtonMenuKind`), and the host's resolved one `ResolvedButtonMenuOpening`.
+  `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; a host reads how a button's menu opens as
+  `MenuOpening`, where it was `ButtonMenuOpening`.
   `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and `.threeQuarters`, where they were `.rotation0` to
   `.rotation270`. The names alone change.
 - **A tier, an element and two members say what they are.** The space between letters is `letterSpacing`:
@@ -472,7 +472,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and with them the dictionary's pages and every host's marks. For a host,
   `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a text's
   role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment` and a
-  menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
+  menu's opening `MenuOpening(holdsMenu:written:)`.
 - **Events and fields say what they carry.** A text dropped on a view is heard by `ViewContract.textDropped`, where it
   was `dropped` - `.onDropped` stays, beside `filesDropped`; the items an `ItemsView` holds standing are told by
   `ItemsViewContract.itemsReachChanged`, where it was `realizedChanged`; a dragged item's bounds are
