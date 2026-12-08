@@ -407,6 +407,14 @@ others of that id leave; a section left with nothing is none. A menu that
 `.joins(_:)` a `StandardMenu` names the platform's menu of that kind
 (`standard`), which the host joins by it, never by its caption.
 
+An entry left out that way stays mounted, and an item of it may still reach
+its element - a click queued as the bar was written again, a held item, a
+shortcut - so choosing an entry of a menu bar is refused while no page its
+window shows composes it: the arrangement's visible page, its sidebar's page,
+or a sheet's (`MountedElement.standsInAShownMenu`, read by both of
+`chosen(in:)` and `chosen(_:in:)`). Any other entry - a context menu's, a
+button's - stands as long as it is mounted.
+
 ## The bar a path declares
 
 What an arrangement declares of the bar - its look: its material, its words'

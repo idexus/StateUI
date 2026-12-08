@@ -980,6 +980,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **An entry the menu bar no longer shows does nothing.** A menu bar's entry another of its id declared further in
+  stands in place of stays mounted; a click queued or held from before, or its shortcut, chose it still. Now a choice
+  of an entry no page of its window composes - the arrangement's, its sidebar's, a sheet's - does nothing.
 - **On Windows an icon is met as an image.** Narrator met an `Image` of a platform's icon as a group, where it met a
   picture from a file as an image; both are images now, as on every other host.
 - **On GNOME the keyboard opens a view's context menu.** A focused button or control with a context menu opens it

@@ -86,6 +86,11 @@
             entries: entries.map(\.said), edit: edit)
     }
 
+    /// Whether this entry or one inside it answers `element`.
+    func shows(_ element: MountedElement) -> Bool {
+        self.element === element || entries.contains { $0.shows(element) }
+    }
+
     /// The platform's menu this one joins, where its `.id` is a `StandardMenu`.
     public var standard: StandardMenu? {
         guard case .standard(let standard) = element?.menuKey else { return nil }
