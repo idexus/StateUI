@@ -138,10 +138,11 @@ final class WebBottomToolbar: WebDOMView {
     private func stand(_ count: Int) {
         let kept = BarPart.fitting(parts, groups: count) { $0.view is WebBarGroup }.kept
         for part in parts { part.view.setShown(kept.contains { $0.view === part.view }) }
-        for edge in [leading, trailing] {
-            let flexes = kept.contains { $0.edge === edge && ($0.view as? WebBarRoom)?.flexes == true }
-            edge.attribute("data-flexes", flexes ? "" : nil)
+        let free = BarFreeRoom(start: kept.filter { $0.edge === leading }, end: kept.filter { $0.edge === trailing }) {
+            ($0.view as? WebBarRoom)?.flexes == true
         }
+        leading.attribute("data-flexes", free.start ? "" : nil)
+        trailing.attribute("data-flexes", free.end ? "" : nil)
         behind = BarFit.behind(left: Array(runs.dropFirst(count)), placed: placed)
         more.setShown(!behind.isEmpty)
     }

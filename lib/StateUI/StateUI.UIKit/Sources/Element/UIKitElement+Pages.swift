@@ -70,7 +70,8 @@ extension UIKitElement {
         let actions = element.chromeBottomActions
         return UIKitBottomToolbar(
             leadingActions: Self.groups(actions.start, rooms: true), actions: Self.groups(actions.end, rooms: true),
-            overflow: actions.overflowSections.map { $0.map(Self.action) })
+            overflow: actions.overflowSections.map { $0.map(Self.action) },
+            freeRoom: BarFreeRoom(start: actions.start, end: actions.end))
     }
 
     /// A run of a bar as UIKit holds it: each group its actions; room the toolbar's own flexible or fixed space where

@@ -15,6 +15,8 @@ struct UIKitBottomToolbar {
     var actions: [[UIKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
     var overflow: [[UIKitToolbarAction]] = []
+    /// Where the bar's free room goes (`BarFreeRoom`): between the edges unless an edge's room takes it.
+    var freeRoom = BarFreeRoom(start: false, end: false)
 
     /// What the space between the bar's edges, and its More button, are identified by.
     static let betweenIdentifier = "stateui.toolbar.between"
@@ -48,7 +50,8 @@ struct UIKitBottomToolbar {
         }
         let leading = separate(leadingActions, [])
         let trailing = separate(actions, overflow.isEmpty ? [] : [more])
-        let between = UIBarButtonItem.flexibleSpace()
+        // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
+        let between = freeRoom.betweenEdges ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         let items = leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
         controller.setToolbarItems(items, animated: false)

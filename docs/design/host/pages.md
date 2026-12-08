@@ -305,14 +305,21 @@ order its declarers compose. Where a bar keeps only its first groups, the room
 among them goes with them (`BarPart.standing(_:groups:)`); behind the
 overflow each group is a section, and room there stands as nothing.
 
-Room is the bar's own flexible space, sharing the bar's free room as the bar
-shares it, and with a width its fixed space: AppKit's toolbar `.flexibleSpace`
-and `.space` (at its own width), UIKit's toolbar at a page's foot
-`flexibleSpace()` and `fixedSpace(_:)`, AppKit's strip at a page's foot a view
-as wide as it leaves or says. A navigation bar keeps its own room, as do the
-bars that pack their buttons at their edges - Android's toolbar, WinUI's
-command bar, GNOME's header and action bars - where room is said never to
-stand; on the Web it is not yet drawn.
+Room is the bar's own flexible space, and with a width its fixed space:
+AppKit's toolbar `.flexibleSpace` and `.space` (at its own width), UIKit's
+toolbar at a page's foot `flexibleSpace()` and `fixedSpace(_:)`, AppKit's strip
+and the Web's bar at a page's foot a view as wide as it leaves or says. Where
+the bar's free room goes is one rule (`BarFreeRoom`): to each edge holding
+flexible room - its room takes it - alike where both do, and between the edges
+where neither does; so the same declaration stands alike on every bar keeping
+room - `Text("Ready")` at the start, `Button("Clear")`, `Spacer()`,
+`Button("Save")` at the end stand Clear by the words and Save at the far end.
+AppKit's strip fills a run by it, the Web grows an edge, and UIKit's foot
+stands its space between the edges flexible or of no width, so its edges stay
+told apart. A navigation bar keeps its own room, as do the bars that pack their
+buttons at their edges - Android's toolbar, WinUI's command bar, GNOME's
+header and action bars - and the Web's window bar: room is said never to stand
+there.
 
 ## A bar button's menu
 

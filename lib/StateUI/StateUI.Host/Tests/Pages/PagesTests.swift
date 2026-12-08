@@ -697,6 +697,17 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(fit(0).kept, [])
     }
 
+    /// A bar's free room goes to each edge holding flexible room - alike where both do - and stands between the
+    /// edges where neither does: fixed room takes none.
+    func testTheFreeRoomGoesToAnEdgeHoldingFlexibleRoom() {
+        let room = { (part: String) in part == "~" }
+        XCTAssertEqual(BarFreeRoom(start: ["words"], end: ["clear", "~", "save"], isFlexibleRoom: room),
+                       BarFreeRoom(start: false, end: true), "the end's room takes it: Clear stands by the words")
+        XCTAssertEqual(BarFreeRoom(start: ["~", "a"], end: ["b", "~"], isFlexibleRoom: room), BarFreeRoom(start: true, end: true))
+        XCTAssertTrue(BarFreeRoom(start: ["a"], end: ["~12", "b"], isFlexibleRoom: room).betweenEdges, "fixed room takes none")
+        XCTAssertTrue(BarFreeRoom(start: [String](), end: ["b"], isFlexibleRoom: room).betweenEdges)
+    }
+
     /// A bar holding room alone holds nothing: no action stands on it, so neither does its room.
     func testABarOfRoomAloneHoldsNothing() throws {
         let runtime = runtime(pageWindow(inner: [toolbarGroup("room", [node("room.part", .toolbarSpacer)])])) { _ in }

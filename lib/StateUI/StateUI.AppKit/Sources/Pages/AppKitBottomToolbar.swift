@@ -229,28 +229,24 @@ final class AppKitBottomToolbar: NSView {
         let inset = 8.0
         let size = { (stack: NSStackView) in stack.fittingSize }
         let start = size(leading), end = size(trailing)
-        // The leading groups take the room the trailing leave, an inset between; a run holding flexible room takes
-        // the strip's free room, shared alike with the other run where it holds some too.
+        // The leading groups take the room the trailing leave, an inset between; the strip's free room goes where the
+        // host layer's rule says (`BarFreeRoom`): to a run holding flexible room, alike where both do.
         let room = max(0, bounds.width - 3 * inset - end.width)
         let free = max(0, room - start.width)
-        let flexes = (Self.stretchForRoom(leading), Self.stretchForRoom(trailing))
-        let extra = free / Double(max(1, (flexes.0 ? 1 : 0) + (flexes.1 ? 1 : 0)))
-        let ends = end.width + (flexes.1 ? extra : 0)
+        let freeRoom = BarFreeRoom(start: leading.arrangedSubviews, end: trailing.arrangedSubviews, isFlexibleRoom: Self.isFlexibleRoom)
+        for (run, flexes) in [(leading, freeRoom.start), (trailing, freeRoom.end)] { run.distribution = flexes ? .fill : .gravityAreas }
+        let extra = free / Double(max(1, (freeRoom.start ? 1 : 0) + (freeRoom.end ? 1 : 0)))
+        let ends = end.width + (freeRoom.end ? extra : 0)
         leading.frame = NSRect(
             x: inset, y: (bounds.height - start.height) / 2,
-            width: min(start.width, room) + (flexes.0 ? extra : 0), height: start.height)
+            width: min(start.width, room) + (freeRoom.start ? extra : 0), height: start.height)
         trailing.frame = NSRect(
             x: bounds.width - inset - ends, y: (bounds.height - end.height) / 2, width: ends, height: end.height)
     }
 
-    /// Lets `run` fill its width where it holds flexible room, the room taking what is left; answers whether it does.
-    private static func stretchForRoom(_ run: NSStackView) -> Bool {
-        let flexes = run.arrangedSubviews.contains { view in
-            view.identifier == roomIdentifier
-                && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }
-        }
-        run.distribution = flexes ? .fill : .gravityAreas
-        return flexes
+    /// Whether `view` is the strip's flexible room: room held to no width.
+    private static func isFlexibleRoom(_ view: NSView) -> Bool {
+        view.identifier == roomIdentifier && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }
     }
 
     /// The identifier of `action`'s control, its toolbar item's.
