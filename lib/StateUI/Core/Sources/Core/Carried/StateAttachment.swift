@@ -75,7 +75,7 @@ struct StateAttachment {
 extension StateAttachment {
     /// Whether this tie is `other` as a carry weighs it: the same state, on the same lane, through the same door
     /// and way, for the same values - and no conversion between, whose arithmetic nothing compares. What it reads
-    /// now and which field drives it follow from the state and the lane.
+    /// now, how it writes and which field drives it follow from the state, the lane and the way.
     /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
     func ties(alike other: StateAttachment) -> Bool {
         state === other.state && lane == other.lane && direction == other.direction && door == other.door

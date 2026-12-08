@@ -175,7 +175,7 @@ extension StateAxisTests {
         let tie = try XCTUnwrap(built.driven[VisualElementContract.width.token])
 
         let weighed: Set = ["state", "lane", "direction", "door", "laneKind", "values", "conversion"]
-        let follows: Set = ["current", "driving"]
+        let follows: Set = ["current", "write", "driving"]
         XCTAssertEqual(Set(Mirror(reflecting: tie).children.compactMap(\.label)), weighed.union(follows))
     }
 
