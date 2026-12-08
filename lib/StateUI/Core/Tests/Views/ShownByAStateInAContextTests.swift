@@ -221,7 +221,6 @@ final class ShownByAStateInAContextTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let key = VisualElementContract.isVisible.token
         let tools = [
-            Separator().isVisible(shown.projectedValue).node,
             Button("Cut") {}.isVisible(shown.projectedValue).node,
             Button("Share") {}.menu { Button("Mail") {} }.isVisible(shown.projectedValue).node,
         ]

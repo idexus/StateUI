@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A panel's tools are what a page's bar takes.** `SplitWorkspace.panelToolbar` collects with `ToolbarBuilder`: a
+  button, a menu, a toggle, words and room stand in the panel's header as written; a `Separator` or any other view
+  no longer compiles there, as on a page's bar. A placement written for a page's bar is left out of a header and said
+  once. [Workspace layout](docs/interface/workspace-layout.md)
 - **A choice's list and selection are a tier's.** `options`, `selectedIndex` and `selectedIndexChanged` belong to
   `ChoiceElementContract`, which `PickerContract` wears, where they were `PickerContract`'s own: an extension reading
   them writes `ChoiceElementContract.options`. A host's verdicts for them stand in the `ChoiceElement` family.

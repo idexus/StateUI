@@ -52,19 +52,11 @@ struct SplitGroupMenu: View {
 extension SplitGroupMenu {
     /// The entries standing for a panel's tool in its group's `…`, the panel's tools' overflow: a button its command; a
     /// button holding a menu a submenu under its words - its own action first where its click is its own, a line, its
-    /// menu's entries - or its command alone where the menu holds nothing; a separator a line, none hidden for good;
-    /// nothing for anything else. What names the tool and its entries stays theirs, where they stand.
+    /// menu's entries - or its command alone where the menu holds nothing; nothing for anything else. What names the
+    /// tool and its entries stays theirs, where they stand.
     /// Design: docs/design/host/workspace.md#a-headers-tabs
     @MainActor
     static func overflowEntries(of tool: Node) -> [Node] {
-        if tool.type == SeparatorContract.nodeType {
-            var separator = Separator()
-            separator.node = tool
-            // A line shown from a state holds it, read by the menu holding the line.
-            var line = Node(contract: MenuSeparatorContract.self)
-            line.driven[VisualElementContract.isVisible.token] = tool.driven[VisualElementContract.isVisible.token]
-            return separator.hiddenForGood ? [] : [line]
-        }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
         let opensMenu = tool.menuOpening == .click

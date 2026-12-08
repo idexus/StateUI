@@ -133,7 +133,7 @@ StackLayoutSample.swift 12f4da856755ae97
 StateClassSample.swift 453b37109a38896d
 StateSample.swift 847c7333d241c5ea
 StepperSample.swift 4f0349bf609efb4c
-StudioDomainSample.swift 38f58e103f03cf48
+StudioDomainSample.swift c11bf435f1309c5e
 StyleSample.swift 848c77ea501a3c37
 SurfaceSample.swift 8539cc2620abebae
 SwipeSample.swift a47e2a0994f2b8f9

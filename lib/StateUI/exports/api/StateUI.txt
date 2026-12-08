@@ -10462,7 +10462,7 @@ swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ state: Bi
 swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
 swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ shape: BoxShape) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ state: Binding<BoxShape>) -> SplitWorkspace<Item, Content>
-swift.method SplitWorkspace.panelToolbar(_:): @MainActor func panelToolbar<Tools>(@ViewBuilder _ content: @escaping @MainActor @Sendable (SplitGroupContext<Item>) -> Tools) -> SplitWorkspace<Item, Content> where Tools : Views
+swift.method SplitWorkspace.panelToolbar(_:): @MainActor func panelToolbar(@ToolbarBuilder _ content: @escaping @MainActor @Sendable (SplitGroupContext<Item>) -> ToolbarContent) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View

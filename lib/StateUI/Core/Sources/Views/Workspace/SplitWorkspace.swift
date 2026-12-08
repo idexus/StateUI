@@ -71,17 +71,18 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
-    /// The controls at the end of each group's header, acting on that group. The context names the group and its
-    /// selected tab, so the tools can follow the tab the panel shows.
+    /// The controls at the end of each group's header, acting on that group - what a page's bar takes, as written:
+    /// a button, a menu, a toggle, words, room. The context names the group and its selected tab, so the tools can
+    /// follow the tab the panel shows.
     ///
     ///     .panelToolbar { group in
     ///         if group.selected != nil { Button("Save") { save(group.selected) } }
     ///     }
     ///
     /// A control's `.id` is its own within its group, so two panels can each have a "save".
-    public func panelToolbar<Tools: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Tools) -> Self {
+    public func panelToolbar(@ToolbarBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> ToolbarContent) -> Self {
         var copy = self
-        copy.tools = { content($0).nodes }
+        copy.tools = { content($0).tools }
         return copy
     }
 

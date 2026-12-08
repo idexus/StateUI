@@ -325,7 +325,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                         Button("Save all") { documents.saveAll() }
                         Button("Revert to saved") { documents[file]?.revert() }
                     }
-                Separator()
                 Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
                 Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
             }

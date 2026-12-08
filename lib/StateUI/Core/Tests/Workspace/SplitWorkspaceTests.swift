@@ -284,8 +284,8 @@ final class SplitWorkspaceTests: XCTestCase {
 
     /// The panel's `…` is its tools' overflow: a tool holding a menu is a submenu under its words - its own action
     /// first where its click is its own, a line, its menu's entries; a `Menu` its entries alone; one whose menu holds
-    /// nothing its command alone - and a separator between tools a line, one hidden for good none. What names a tool
-    /// and its entries - an id, a shortcut - stays theirs where they stand.
+    /// nothing its command alone. What names a tool and its entries - an id, a shortcut - stays theirs where they
+    /// stand.
     func testThePanelsMenuIsItsToolsOverflow() throws {
         let state = State(F.studio())
         var saved = 0
@@ -295,10 +295,8 @@ final class SplitWorkspaceTests: XCTestCase {
                 .panelToolbar { _ in
                     Button("Save") { saved += 1 }.id("save")
                         .menu { Button("Save as") {}.id("saveAs").keyboardShortcut("s") }
-                    Separator()
                     Menu("Sort") { Button("By name") {} }
                     Button("Pin") {}.menu {}
-                    Separator().isVisible(false)
                 }
         }.node)
         let holder = try surface(in: patch)
@@ -314,7 +312,7 @@ final class SplitWorkspaceTests: XCTestCase {
             default: entry.properties[.text]?.string ?? "?"
             }
         }
-        XCTAssertEqual(Array(entries.map(said).prefix(4)), ["Save[Save;-;Save as]", "-", "Sort[By name]", "Pin"])
+        XCTAssertEqual(Array(entries.map(said).prefix(3)), ["Save[Save;-;Save as]", "Sort[By name]", "Pin"])
 
         let save = entries[0]
         XCTAssertNotEqual(save.id, .named("save"), "the tool's id stays the tool's")
