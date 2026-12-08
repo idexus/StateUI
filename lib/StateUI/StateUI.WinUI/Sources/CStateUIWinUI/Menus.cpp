@@ -36,8 +36,9 @@ namespace {
     /// bar's action's, a menu bar.
     enum class Slot : int32_t { context, button, action, bar };
 
-    /// A new writing of the menu at `slot` of `owner`, which ends the one before: an item of a writing standing no
-    /// more - its click queued as the menu was written again, or one held since - answers nothing.
+    /// A new writing of the menu at `slot` of `owner`, which ends the one before: a picker's row of a writing standing
+    /// no more - its click queued as the menu was written again, or one held since - answers nothing, as its place
+    /// may hold another option now.
     std::shared_ptr<bool> writing(void *owner, Slot slot) {
         static std::map<std::pair<void *, Slot>, std::shared_ptr<bool>> latest;
         auto &standing = latest[{owner, slot}];
@@ -60,7 +61,6 @@ namespace {
         /// the name the group's rows share; none outside a group.
         std::shared_ptr<std::vector<std::pair<winrt::weak_ref<controls::RadioMenuFlyoutItem>, bool>>> rows;
         std::wstring groupName;
-        int32_t groups = 0;
 
         void write(int32_t number, char const *title, bool enabled, char const *identifier, char const *icon,
                    bool destructive, int32_t key, int32_t modifiers, bool givesWay) {
@@ -80,10 +80,13 @@ namespace {
                 return;
             }
             switch (kind) {
-            case StateUIMenuEntryChoicesStart:
+            case StateUIMenuEntryChoicesStart: {
+                // WinUI checks one radio item of a group name in the whole process: each group's name is its own.
+                static int64_t groups = 0;
                 groupName = L"stateui.choices." + std::to_wstring(groups++);
                 rows = std::make_shared<std::vector<std::pair<winrt::weak_ref<controls::RadioMenuFlyoutItem>, bool>>>();
                 break;
+            }
             case StateUIMenuEntryChoicesEnd:
                 groupName.clear();
                 rows = nullptr;
@@ -95,13 +98,15 @@ namespace {
                 if (kind == StateUIMenuEntryItem) item = controls::MenuFlyoutItem();
                 else if (rows) item = controls::RadioMenuFlyoutItem();
                 else item = controls::ToggleMenuFlyoutItem();
-                if (kind != StateUIMenuEntryItem)
-                    item.as<controls::ToggleMenuFlyoutItem>().IsChecked(kind == StateUIMenuEntryItemOn);
+                // A row takes its group's name before its mark: WinUI unchecks every other checked item of the name it
+                // holds as it is checked - the empty name, before one is given.
                 if (rows) {
                     auto row = item.as<controls::RadioMenuFlyoutItem>();
                     row.GroupName(groupName);
                     rows->emplace_back(winrt::make_weak(row), kind == StateUIMenuEntryItemOn);
                 }
+                if (kind != StateUIMenuEntryItem)
+                    item.as<controls::ToggleMenuFlyoutItem>().IsChecked(kind == StateUIMenuEntryItemOn);
                 item.Text(text(title));
                 item.IsEnabled(enabled);
                 identify(item, identifier);
@@ -120,7 +125,7 @@ namespace {
                 item.Click(guarded("handling Click",
                     [view = view, place = chosen++, group = rows, standing = standing](
                         IInspectable const &, xaml::RoutedEventArgs const &) {
-                    if (!*standing) return;
+                    if (group && !*standing) return;
                     callbacks.menuChosen(view, place);
                     // A row checks itself as it is chosen: its group stands as written until the menu is written again,
                     // which a choice the tree took has done by now.

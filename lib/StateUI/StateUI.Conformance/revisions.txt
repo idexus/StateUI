@@ -43,7 +43,7 @@ winui PageElement 2
 DatePicker 6
 TimePicker 6
 Picker 9
-ChoiceElement 2
+ChoiceElement 3
 Image 6
 Page 10
 PageElement 8
@@ -99,6 +99,7 @@ Spinner 2
 Capsule 2
 ToggleElement 5
 TextElement 4
+web TextElement 2
 Ellipse 2
 Grid 2
 Stack 7

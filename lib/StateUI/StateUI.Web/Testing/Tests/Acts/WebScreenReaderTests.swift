@@ -153,6 +153,74 @@ final class WebScreenReaderTests: XCTestCase {
         }
     }
 
+    /// A menu's marks - a setting's check, a picker's selected row - are drawn and never said: the reader meets each
+    /// entry by its words alone, and hears its state from `aria-checked`.
+    func testACheckedEntrysMarkIsDrawnAndNotSaid() throws {
+        WebRuntime.shared?.finish()
+        let ruler = State(wrappedValue: true)
+        let size = State(wrappedValue: "M")
+        let host = WebRuntime.running {
+            VStack {
+                Text("Weekly notes").padding(20).contextMenu {
+                    Toggle("Ruler", isOn: ruler.projectedValue)
+                    Picker(["S", "M"], selection: size.projectedValue)
+                }
+            }
+        }
+        host.step()
+        askForMarkedMenu(host, on: "Weekly notes")
+
+        XCTAssertEqual(names(of: "[role=menuitemcheckbox]"), ["Ruler"], "a setting met by its words")
+        XCTAssertEqual(names(of: "[role=menuitemradio]"), ["S", "M"], "each row met by its words")
+        XCTAssertEqual(marks(of: "[aria-checked=true]"), [true, true], "and the checked ones drawn with their mark")
+        host.finish()
+    }
+
+    /// The name the browser's accessibility tree gives each entry of the open menu that `selector` selects.
+    private func names(of selector: String) -> [String] {
+        let count = Int((try? WebBrowser.evaluate(
+            "String(document.querySelectorAll('.stateui-menu:popover-open \(selector)').length)", on: 0)) ?? "0") ?? 0
+        return (0..<count).map { index in
+            try? WebBrowser.run(
+                "document.querySelectorAll('.stateui-menu:popover-open \(selector)')[\(index)].dataset.stateuiAsked = ''",
+                on: 0)
+            defer { try? WebBrowser.run("delete document.querySelector('[data-stateui-asked]').dataset.stateuiAsked", on: 0) }
+            let met = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? ""
+            return met.split(separator: " ", maxSplits: 1).dropFirst().first.map(String.init) ?? ""
+        }
+    }
+
+    /// Whether each entry of the open menu that `selector` selects draws a mark before its words.
+    private func marks(of selector: String) -> [Bool] {
+        let read = try? WebBrowser.evaluate("""
+            [...document.querySelectorAll('.stateui-menu:popover-open \(selector)')]
+              .map((e) => !['none', 'normal', '""'].includes(getComputedStyle(e, '::before').content)).join(',')
+            """, on: 0)
+        return (read ?? "").split(separator: ",").map { $0 == "true" }
+    }
+
+    /// Whether a menu stands open on the page.
+    private var markedMenuShows: Bool {
+        (try? WebBrowser.truth("document.querySelector('.stateui-menu:popover-open') !== null", on: 0)) ?? false
+    }
+
+    /// The browser's own asking for a menu on the innermost element worded `words` - the other mouse button - then
+    /// the page stepped until a menu stands, a few seconds at most.
+    private func askForMarkedMenu(_ host: WebRuntime, on words: String) {
+        try? WebBrowser.run("""
+            const target = [...document.querySelectorAll('*')].reverse()
+              .find((e) => e.textContent.trim() === '\(words)' && e.getBoundingClientRect().width > 0);
+            const r = target.getBoundingClientRect();
+            target.dispatchEvent(new MouseEvent('contextmenu', {
+              bubbles: true, cancelable: true, button: 2, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+            """, on: 0)
+        for _ in 0..<20 {
+            guard !markedMenuShows else { break }
+            host.step()
+            WebBrowser.pause()
+        }
+    }
+
     /// The role and name the browser's accessibility tree holds of `view`'s element; nothing where it leaves the
     /// element out.
     private func met(_ view: WebDOMView) throws -> String {

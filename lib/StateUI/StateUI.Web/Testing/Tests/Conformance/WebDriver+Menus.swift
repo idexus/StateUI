@@ -135,7 +135,8 @@ extension WebDriver {
         for (depth, caption) in path.dropLast().enumerated() { try click(try openItem(caption, depth: behind + depth)) }
         let item = try openItem(path.last!, depth: behind + path.count - 1)
         switch property {
-        case .text: return try WebBrowser.evaluate("[...e.querySelectorAll('span')].pop()?.textContent ?? null", on: item)?.memberValue
+        // An item's words as assistive technology meets them: the name the browser's accessibility tree gives it.
+        case .text: return .some(try metName(of: item).memberValue)
         case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: item)).memberValue
         case ActionElementContract.role.token:
             let destructive = try WebBrowser.truth("e.hasAttribute('data-destructive')", on: item)

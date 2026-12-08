@@ -482,11 +482,11 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 :is(.stateui-menu, .stateui-menu > [role="group"]) > button kbd { margin-inline-start: auto; padding-inline-start: 24px; font: inherit; opacity: 0.6; }
 :is(.stateui-menu, .stateui-menu > [role="group"]) > button img { width: 18px; height: 18px; }
 .stateui-menu > [role="menuitemcheckbox"]::before { content: ""; width: 1em; text-align: center; }
-/* A mark drawn, never said: the item's checked state says it. */
-.stateui-menu > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓" / ""; }
+/* A mark drawn, never said - the item's checked state says it; a browser taking no words after `/` keeps the first. */
+.stateui-menu > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; content: "✓" / ""; }
 .stateui-menu > [role="group"] { display: contents; }
 :is(.stateui-menu, .stateui-menu > [role="group"]) > [role="menuitemradio"]::before { content: ""; width: 1em; text-align: center; }
-:is(.stateui-menu, .stateui-menu > [role="group"]) > [role="menuitemradio"][aria-checked="true"]::before { content: "•" / ""; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > [role="menuitemradio"][aria-checked="true"]::before { content: "•"; content: "•" / ""; }
 .stateui-menu > [role="separator"] { height: 1px; margin: 5px 6px; background: var(--stateui-line); }
 
 /* A view whose menu a held finger opens: the long press is the menu's, not a choice of the view's words nor the browser's

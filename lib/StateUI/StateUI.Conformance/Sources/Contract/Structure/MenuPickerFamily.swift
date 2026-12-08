@@ -93,6 +93,37 @@
                 s.turn()
                 s.expect(heard.values, [], "and nobody heard a choice")
             },
+            ConformanceCase("pickersInMenusKeepTheirOwnMarks", proves: [
+                VerdictSubject(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
+            ]) { s in
+                let size = State(wrappedValue: "M")
+                let shade = State(wrappedValue: "Light")
+                let letter = State(wrappedValue: "B")
+                s.start {
+                    VStack {
+                        Text("Draft").contextMenu {
+                            Picker(["S", "M", "L"], selection: size.projectedValue).id("size")
+                            Separator()
+                            Picker(["Light", "Dark"], selection: shade.projectedValue).id("shade")
+                        }.id("draft")
+                        Text("Note").contextMenu {
+                            Picker(["A", "B"], selection: letter.projectedValue).id("letter")
+                        }.id("note")
+                    }
+                }
+                let marks = {
+                    try ["size", "shade", "letter"].map { try s.held(ChoiceElementContract.selectedIndex, on: s.element($0)) }
+                }
+                s.expect(try marks(), [1, 0, 1], "each picker's own value checked")
+
+                try s.perform(.choose(2), on: s.element("size"))
+                try s.settle { try marks() == [2, 0, 1] }
+                s.expect(try marks(), [2, 0, 1], "a choice in one moves its own mark alone")
+
+                try s.perform(.choose(0), on: s.element("letter"))
+                try s.settle { try marks() == [2, 0, 0] }
+                s.expect(try marks(), [2, 0, 0], "and one in another menu moves that one's alone")
+            },
             ConformanceCase("aRowChosenSelectsItsOptionOnce", proves: [
                 VerdictSubject(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
                 VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
