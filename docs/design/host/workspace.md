@@ -92,7 +92,8 @@ every tab, where they fit too, and the menu is their overflow
 submenu under its words - its own action first where its click is its own, a
 line, then its menu's entries - or its command alone where the menu holds
 nothing, as a bar's button behind its overflow (`ButtonMenu.inOverflow`); a
-toggle a checked entry (`MenuToggle(mirroring:)`). A tool reaches the menu as
+toggle a checked entry (`MenuToggle(mirroring:)`); a link its command opening its
+address (`MenuItem(mirroring:)`, `Link.entry(of:on:)`). A tool reaches the menu as
 its node, so the entry takes the toggle's state from the tie its node holds:
 it reads the state as it is described - a menu is walked from the tree, never
 a channel of its own - and a choice writes it through the tie

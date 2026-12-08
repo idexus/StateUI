@@ -131,6 +131,10 @@ final class ProjectionTableTests: XCTestCase {
                 made: Self.onABar(Link("Swift", address: "a:").accessibilityIdentifier("swift")), verdict: .carried),
             Row(written: "contextMenu", context: "Link in a menu",
                 made: Self.inAMenu(Link("Swift", address: "a:").contextMenu { Button("Copy") {} }), verdict: .leftOut("contextMenu")),
+            Row(written: "contextMenu", context: "Link on a bar",
+                made: Self.onABar(Link("Swift", address: "a:").contextMenu { Button("Copy") {} }), verdict: .carried),
+            Row(written: "onControlStateChanged", context: "Link on a bar",
+                made: Self.onABar(Link("Swift", address: "a:").onControlStateChanged([.hovered]) { _ in }), verdict: .carried),
             Row(written: "control", context: "Link on a bar",
                 made: Self.onABar(Link("Swift", address: "a:").control(Control<Link>())), verdict: .refused("control")),
         ]

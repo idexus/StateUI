@@ -72,7 +72,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     }
 
     /// The controls at the end of each group's header, acting on that group - what a page's bar takes, as written:
-    /// a button, a menu, a toggle, words, room. The context names the group and its selected tab, so the tools can
+    /// a button, a link, a menu, a toggle, words, room. The context names the group and its selected tab, so the tools can
     /// follow the tab the panel shows.
     ///
     ///     .panelToolbar { group in

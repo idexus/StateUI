@@ -3,20 +3,19 @@
 
 extension Link {
     /// What a link's node is as a menu's command or a bar's action, made on `fresh` - a `MenuItemContract` or a
-    /// `ToolbarButtonContract` node: its words and being enabled - written, or their states' read as the entry is
-    /// described - who it is, what the made node wears, and the opening of its address when chosen - the address
-    /// written, or its state's as it stands then - before its own handlers run; the rest left out by name, said by
-    /// its caller. An address from a state neither can read keeps it out.
+    /// `ToolbarButtonContract` node: what a button's node is there (`Button.entry(of:on:)`), its address the
+    /// command's own - opened when it is chosen, the address written or its state's as it stands then - before the
+    /// link's own handlers run; the rest left out by name, said by its caller. An address from a state neither can
+    /// read keeps it out.
     /// Design: docs/design/views/builders.md#a-link-in-a-menu-or-on-a-bar
     @MainActor
     static func entry(of link: Node, on fresh: Node) -> Projection {
-        let words = TextElementContract.text.token
         let address = LinkContract.address.token
         let clicked = ClickElementContract.clicked.token
-        var made = link.projected(onto: fresh, by: ProjectionRules(
-            own: [words, address], carried: ProjectionRules.worn(by: fresh.contract ?? MenuItemContract.self),
-            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [clicked]))
-        made.wordless = made.carry(words, of: link) != .carried
+        var command = link
+        command.properties[address] = nil
+        command.driven[address] = nil
+        var made = Button.entry(of: command, on: fresh)
         // The address as it stands when chosen: the host is handed no state an entry cannot follow.
         let opened: (() -> String)?
         if let tie = link.driven[address] {
@@ -31,10 +30,8 @@ extension Link {
             made.made.addHandler(clicked) { tellAct(ApplicationContract.launchAddress, opened()) }
             made.made.events[clicked, default: []] += handlers
         } else {
-            made.refusing.append(Node.memberName(address.name))
+            made.refusing = Array(Set(made.refusing + [Node.memberName(address.name)])).sorted()
         }
-        made.leftOut = Array(Set(made.leftOut)).sorted()
-        made.refusing = Array(Set(made.refusing)).sorted()
         return made
     }
 

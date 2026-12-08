@@ -283,7 +283,7 @@ do {
 | `SplitWorkspace(_:tab:)` | Shows a `SplitLayout` state: each group as a panel, its tabs over the selected tab's content; each opening is the `SplitTab` the closure makes of its `SplitTabContext`. A divider the user moves writes the sizes into the layout once, when the user lets go. |
 | `SplitTab(_:content:)` | A tab's title and its content, made the first time the tab is selected and kept while it stays open. |
 | `.icon(_:)` | The picture beside the tab's title, wherever the workspace names the tab; the title stays its name to assistive technology. |
-| `.panelToolbar(_:)` | The controls at the end of each panel's header, acting on its group, handed a `SplitGroupContext`: what a page's bar takes (`ToolbarBuilder`) - a button, a menu, a toggle, words, room - each standing as written. A control's `.id` is its own within its group. |
+| `.panelToolbar(_:)` | The controls at the end of each panel's header, acting on its group, handed a `SplitGroupContext`: what a page's bar takes (`ToolbarBuilder`) - a button, a link, a menu, a toggle, words, room - each standing as written. A control's `.id` is its own within its group. |
 | `.emptyPanel(_:)` | What the panel of an empty group shows below its header, handed its `SplitGroupContext`. |
 | `.panelShape(_:)` | The outline of every panel - its header, tools and content - a `BoxShape`, square corners unless set, or a state of one. |
 | `.headerSpacing(_:)` | The room between each panel's header and its content, nought unless set; or a state the host follows, describing no panel again. |

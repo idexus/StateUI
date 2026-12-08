@@ -118,7 +118,7 @@ and `…` menu at the end. Tapping a tab selects it. `icon` puts a picture
 beside a tab's title; the title stays its name to assistive technology.
 `panelToolbar` describes the controls a panel shows, given its
 `SplitGroupContext`: the group, its region and domain, and its selected tab.
-It takes what a page's bar takes - a button, a menu, a toggle, words, room
+It takes what a page's bar takes - a button, a link, a menu, a toggle, words, room
 (`ToolbarBuilder`) - each standing in the header as written; a separator or
 any other view does not compile there.
 A control acts on the panel where it stands, and its `.id` is its own within
@@ -129,7 +129,8 @@ room either, the `…` menu lists the tabs. The `…` menu lists the panel's
 tools too, as their overflow: a button its command, a button holding a menu
 a submenu under its words - its own action first, a line, then its menu - and
 a toggle a checked entry, checked as its state stands: choosing it turns the
-state, and the toggle in the header follows. The `…`
+state, and the toggle in the header follows - and a link its command opening
+its address. The `…`
 offers splitting the panel and closing its tab. The `…` button, the picker of a narrow room, the
 button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no

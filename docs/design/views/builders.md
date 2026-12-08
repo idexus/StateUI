@@ -191,7 +191,7 @@ none (`Differ.prepare`).
 ## One builder, two bars
 
 A page's bar and a workspace panel's header take the same statements -
-`ToolbarBuilder`: a button, a menu, a toggle, words, room, a group - and the
+`ToolbarBuilder`: a button, a link, a menu, a toggle, words, room, a group - and the
 compiler refuses the same: a `Separator`, any other view. Each statement keeps
 what it was written as, and the context it stands in makes it
 (`ToolbarContent.Statement`): a page's bar projects it onto the bar's own
@@ -490,9 +490,11 @@ to open it - the application's act `launchAddress`, told without waiting
 (`HostActPerformer.open(link:)`) - and then the link's own handlers hear it,
 the order a link keeps among views. The address is the one written, or the
 one its state holds when the command is chosen, read through the tie's
-`current`: the host is handed no state an entry cannot follow. The rest - its
-words and being enabled from a state, read as it is described; what is left
-out or keeps it out - is a button's, each said by name.
+`current`: the host is handed no state an entry cannot follow. The rest is a
+button's, made by the same projection (`Button.entry(of:on:)` of the link's
+node without its address): its words and being enabled from a state, read as
+it is described; on a bar the states a bar's action is in and its context menu,
+which a held press opens; what is left out or keeps it out, each said by name.
 
 ## Scenes and styles
 
