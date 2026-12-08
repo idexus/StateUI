@@ -22,4 +22,23 @@ final class WinUICheckBoxViewTests: XCTestCase {
             XCTAssertGreaterThan(box.frame.width, 0)
         }
     }
+
+    /// A toggle's button is named by its words as its picture comes and goes beside them: no text block the picture
+    /// stood beside, gone, still names it.
+    func testAToggleButtonIsNamedByItsWordsAsItsPictureComesAndGoes() throws {
+        try onUIThread {
+            let shows = State(wrappedValue: TextAndIconShown.automatic)
+            let host = WinUIRuntime.running {
+                VStack { Toggle("Lock", isOn: false).kind(.button).icon(.platform(.lock)).shows(shows.wrappedValue) }
+            }
+            let button = try XCTUnwrap(host.views(WinUIToggleButtonView.self).first)
+            host.settle { button.automationWords.name == "Lock" }
+            XCTAssertEqual(button.automationWords.name, "Lock", "beside its picture")
+            for shown in [TextAndIconShown.textOnly, .iconOnly, .textAndIcon, .textOnly] {
+                shows.wrappedValue = shown
+                host.settle { button.automationWords.name == "Lock" }
+                XCTAssertEqual(button.automationWords.name, "Lock", "\(shown)")
+            }
+        }
+    }
 }
