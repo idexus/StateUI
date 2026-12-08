@@ -26,6 +26,14 @@ extension UIKitDriver {
     /// What a page or an arrangement of pages holds: its tab's title and picture where it stands on a tab, its bar,
     /// a tabbed view's tab and a sidebar view's sidebar; nil for any other element.
     func pageHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
+        // A menu's heading: the title of the section it heads, as UIKit was handed it.
+        if element.type == .menuHeading {
+            builtMenusForTesting(around: element)
+            guard property == .text, let section = (element.native as? UIKitElement)?.menuSection else {
+                throw DriverCannot(reading: property, of: element)
+            }
+            return section.title.memberValue
+        }
         // A picker's group in a menu: its rows' words, the one standing on, whether they can be chosen.
         if element.type == .menuPicker {
             let rows = menuRows(of: element)

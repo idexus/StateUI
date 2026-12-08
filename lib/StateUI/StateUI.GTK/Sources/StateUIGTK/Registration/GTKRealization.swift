@@ -86,6 +86,7 @@ enum GTKRealization {
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
         .complete(MenuPickerContract.optionsVersion),
+        .complete(TextElementContract.text, on: MenuHeadingContract.self),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,
             reason: "A menu holds no group of its items here: each row of the picker is an item of its own, found by its words."),
         .complete(EnabledElementContract.isEnabled, on: ToolbarButtonContract.self),

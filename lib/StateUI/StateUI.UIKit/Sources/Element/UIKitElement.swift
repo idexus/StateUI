@@ -65,6 +65,9 @@ final class UIKitElement: NativeElement {
     /// A menu one level down, as UIKit was last handed it.
     var menuSubmenu: UIMenu?
 
+    /// The section a menu's heading titles, as UIKit was last handed it.
+    var menuSection: UIMenu?
+
     /// A picker's rows in a menu, an action each, as UIKit was last handed them.
     var menuOptionActions: [UIAction] = []
 

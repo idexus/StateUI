@@ -17,7 +17,9 @@ extension WebDriver {
           if (!menu) return '';
           const inner = [...menu.children].filter((c) => c.classList.contains('stateui-menu'));
           let k = 0;
-          const entries = [...menu.children].flatMap((c) => c.getAttribute('role') === 'group' ? [...c.children] : [c]);
+          const flat = (n) => [...n.children].flatMap((c) => c.getAttribute('role') === 'group' ? flat(c)
+            : c.classList.contains('stateui-menu-heading') ? [] : [c]);
+          const entries = flat(menu);
           return entries.filter((c) => !c.classList.contains('stateui-menu')).map((c) => {
             if (c.getAttribute('role') === 'separator') return '-';
             const caption = (c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '');
@@ -85,8 +87,8 @@ extension WebDriver {
         let path = captions(to: menu)
         for (depth, caption) in path.enumerated() { try click(try openItem(caption, depth: behind + depth)) }
         let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
-        let rows = "[...((m) => m ? [...m.querySelectorAll(':scope > [role=\"group\"]')][\(group)]?.children ?? [] : [])"
-            + "(\(menus)[\(behind + path.count)])]"
+        let rows = "[...((m) => m ? [...m.querySelectorAll('.stateui-menu-choices')].filter((g) => g.closest('[role=menu]') === m)"
+            + "[\(group)]?.children ?? [] : [])(\(menus)[\(behind + path.count)])]"
         let numbers = try WebBrowser.evaluate("\(rows).map((b) => stateui.numberOf(b)).join(',')", on: 0) ?? ""
         return numbers.split(separator: ",").compactMap { Int32($0) }
     }
@@ -116,6 +118,24 @@ extension WebDriver {
         defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: e) }
         let met = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? ""
         return met.split(separator: " ", maxSplits: 1).dropFirst().first.map(String.init) ?? ""
+    }
+
+    /// The words a menu's heading labels its section with, as the browser's accessibility tree names the section.
+    func headingHolds(_ property: PropertyKey, on heading: MountedElement) throws -> MemberValue? {
+        guard property == .text, let menu = heading.parent, let (anchor, button) = menuAnchor(of: heading),
+              let place = menu.children.filter({ $0.type == .menuHeading }).firstIndex(where: { $0 === heading })
+        else { throw DriverCannot(reading: property, of: heading) }
+        let behind = try open(menuOf: anchor, button: button)
+        let path = captions(to: menu)
+        defer { for _ in 0...path.count { press("Escape") } }
+        for (depth, caption) in path.enumerated() { try click(try openItem(caption, depth: behind + depth)) }
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        let section = "((m) => m ? [...m.querySelectorAll('.stateui-menu-section')].filter((g) => g.closest('[role=menu]') === m)"
+            + "[\(place)] : null)(\(menus)[\(behind + path.count)])"
+        guard let node = try WebBrowser.number("((g) => g ? stateui.numberOf(g) : null)(\(section))", on: 0) else {
+            throw DriverCannot(reading: property, of: heading)
+        }
+        return try metName(of: Int32(node)).memberValue
     }
 
     /// The row at `index` of `picker`'s group, held by its button in the menu opened now and left open: choosing it

@@ -201,7 +201,7 @@ extension AppKitDriver {
 
     /// What a menu's entry or a toolbar's item holds, as its NSMenuItem or NSToolbarItem holds it.
     func itemHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
-        if [.menuItem, .menuToggle, .menu].contains(element.type), let item = (element.native as? AppKitElement)?.platformMenuItem {
+        if [.menuItem, .menuToggle, .menu, .menuHeading].contains(element.type), let item = (element.native as? AppKitElement)?.platformMenuItem {
             switch property {
             case .text: return item.title.memberValue
             case .isEnabled: return item.isEnabled.memberValue

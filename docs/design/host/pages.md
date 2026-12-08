@@ -597,6 +597,19 @@ element reads what it was handed](../core/invalidation.md#an-element-reads-what-
 the state turning describes that entry alone again, and the walk shows the new
 mark on every host the same way a caption changing does.
 
+## A menu's heading
+
+A `Text` written in a menu heads the section it starts (`MenuHeadingContract`,
+the walk's `heading` entry). The section is the host layer's, one pass over the
+walk's last word (`MenuEntry.sectioned`) - a context menu's entries, and a menu
+bar's after the menus of a path compose, each section on its own before they
+join: a heading after entries is parted from them by a line - one, where a
+line is written there already - and a heading over nothing, at its list's end
+or over a line or another heading, stands as nothing. Each host shows the
+words where its toolkit heads a section: a section header item, an inline
+menu's title, a section's label, a labelled group; a toolkit heading none keeps
+the line and leaves the words out, said once.
+
 ## A picker in a menu
 
 A `Picker` written in a menu is one group of its options standing there - a

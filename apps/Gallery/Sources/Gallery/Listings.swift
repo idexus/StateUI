@@ -8521,8 +8521,9 @@ enum Listings {
                     Button("Export…") { exported += 1 }
                         .id("export")
 
-                    // A choice standing in the menu: its options checked as one.
-                    Separator()
+                    // A choice standing in the menu under the words heading its
+                    // section: its options checked as one.
+                    Text("Keep documents in")
                     Picker(["Home", "Work", "Travel"], selection: $place)
                         .id("place")
                 }

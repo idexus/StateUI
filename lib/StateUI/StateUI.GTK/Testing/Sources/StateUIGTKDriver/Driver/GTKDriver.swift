@@ -383,6 +383,7 @@ final class GTKDriver: HostDriver {
         }
         if [.menuItem, .menuToggle].contains(element.type) { return try menuItemHolds(property, element) }
         if element.type == .menuPicker { return try rowsHold(property, element) }
+        if element.type == .menuHeading { return try headingHolds(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {
             return try barHolds(property, element)
         }

@@ -88,25 +88,35 @@ final class GTKMenu {
         drawn == other?.drawn && runs == other?.runs && checks == other?.checks
     }
 
-    /// Adds `entries` to `menu`, a section between each two separators.
+    /// Adds `entries` to `menu`, a section between each two separators - one a heading starts labelled with its
+    /// words, which GTK shows over it.
     private func add(_ entries: [MenuEntry], to menu: OpaquePointer) {
         let sections = entries.split(omittingEmptySubsequences: true) { $0.kind == .separator }
         for (index, section) in sections.enumerated() {
             if index > 0 { drawn.append("-") }
-            let part = sections.count > 1 ? g_menu_new()! : menu
-            for entry in section { add(entry, to: part) }
-            guard sections.count > 1 else { continue }
-            g_menu_append_section(menu, nil, g_menu_model(part))
+            let heading = section.first.flatMap { $0.kind == .heading ? $0 : nil }
+            let parted = sections.count > 1 || heading != nil
+            let part = parted ? g_menu_new()! : menu
+            if let heading { drawn.append("#" + heading.title) }
+            for entry in section.dropFirst(heading == nil ? 0 : 1) { add(entry, to: part) }
+            guard parted else { continue }
+            if let element = heading?.element {
+                headings[ObjectIdentifier(element)] = (menu, g_menu_model_get_n_items(g_menu_model(menu)))
+            }
+            g_menu_append_section(menu, heading?.title, g_menu_model(part))
             g_object_unref(UnsafeMutableRawPointer(part))
         }
     }
+
+    /// Each heading's section, by its element: the model holding it and its place there.
+    private(set) var headings: [ObjectIdentifier: (model: OpaquePointer, index: Int32)] = [:]
 
     /// Adds an item, a submenu holding its own entries, or a picker's group.
     private func add(_ entry: MenuEntry, to menu: OpaquePointer) {
         switch entry.kind {
         case .choices: return addChoices(entry, to: menu)
-        // A line parts sections before an entry is added; a row stands only in its group.
-        case .separator, .option: return
+        // A line parts sections and a heading labels one before an entry is added; a row stands only in its group.
+        case .separator, .option, .heading: return
         case .item, .submenu: break
         }
         drawn.append((entry.isEnabled ? "" : "!") + entry.title + (entry.keyboardShortcut.map { " \($0)" } ?? "")

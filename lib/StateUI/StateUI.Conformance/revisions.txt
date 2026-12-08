@@ -98,7 +98,7 @@ Slider 5
 Spinner 2
 Capsule 2
 ToggleElement 5
-TextElement 4
+TextElement 5
 web TextElement 2
 Ellipse 2
 Grid 2

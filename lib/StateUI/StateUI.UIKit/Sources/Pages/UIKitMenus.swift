@@ -8,7 +8,8 @@ import UIKit
 
 /// UIKit's menus, built from the host layer's walk (`MenuEntry`): an action for each item, which tells its element when
 /// chosen and stands on the element, a submenu for each menu, the entries between two separators a group of their
-/// own, as UIKit parts a menu, and a picker's group an inline menu of single selection, an action for each row.
+/// own, as UIKit parts a menu - titled by the heading starting it - and a picker's group an inline menu of single
+/// selection, an action for each row.
 /// Design: docs/design/platforms/uikit/pages.md#menus
 @MainActor
 enum UIKitMenus {
@@ -19,9 +20,14 @@ enum UIKitMenus {
         inReach: Bool = true
     ) -> UIMenu {
         var groups: [[UIMenuElement]] = [[]]
+        // Each group's heading - the words a section's inline menu takes as its title - where one heads it.
+        var headings: [MenuEntry?] = [nil]
         for entry in entries {
             switch entry.kind {
-            case .separator: groups.append([])
+            case .separator:
+                groups.append([])
+                headings.append(nil)
+            case .heading: headings[headings.count - 1] = entry
             case .item: groups[groups.count - 1].append(action(entry, inReach: inReach))
             case .submenu:
                 let submenu = menu(entry.entries, title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
@@ -38,10 +44,14 @@ enum UIKitMenus {
             case .option(let option): groups[groups.count - 1].append(row(entry, option, inReach: inReach))
             }
         }
-        let parted = groups.filter { !$0.isEmpty }
-        let children: [UIMenuElement] = parted.count <= 1
-            ? parted.first ?? []
-            : parted.map { UIMenu(title: "", options: .displayInline, children: $0) }
+        let parted = zip(groups, headings).filter { !$0.0.isEmpty }
+        let children: [UIMenuElement] = parted.count <= 1 && parted.first?.1 == nil
+            ? parted.first?.0 ?? []
+            : parted.map { group, heading in
+                let section = UIMenu(title: heading?.title ?? "", options: .displayInline, children: group)
+                heading?.element?.uiKit.menuSection = section
+                return section
+            }
         let built = identifier.map { UIMenu(title: title, image: image, identifier: $0, children: children) }
             ?? UIMenu(title: title, image: image, children: children)
         if inReach { outOfReach.remove(built) } else { outOfReach.add(built) }

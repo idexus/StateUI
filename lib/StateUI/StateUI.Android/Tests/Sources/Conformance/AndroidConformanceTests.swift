@@ -58,6 +58,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testMenuItem", testMenuItem),
             ("testMenuToggle", testMenuToggle),
             ("testMenuPicker", testMenuPicker),
+            ("testMenuHeading", testMenuHeading),
             ("testSeparator", testSeparator),
             ("testMenuSeparator", testMenuSeparator),
             ("testAnchor", testAnchor),
@@ -179,6 +180,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testMenuItem() throws { try conform(MenuItemFamily.self) }
     func testMenuToggle() throws { try conform(MenuToggleFamily.self) }
     func testMenuPicker() throws { try conform(MenuPickerFamily.self) }
+    func testMenuHeading() throws { try conform(MenuHeadingFamily.self) }
     func testSeparator() throws { try conform(SeparatorFamily.self) }
     func testMenuSeparator() throws { try conform(MenuSeparatorFamily.self) }
     func testAnchor() throws { try conform(AnchorFamily.self) }

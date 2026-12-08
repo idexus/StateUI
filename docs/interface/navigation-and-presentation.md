@@ -1072,8 +1072,9 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Picker`, `Menu` and
-`Separator`, and a menu bar only `Menu`: anything else does not compile. A
+bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Picker`, `Text`,
+`Menu` and `Separator`, and a menu bar only `Menu`: anything else does not
+compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,
 each from a state too - `Button($title) { save() }.isEnabled($canSave)` - its picture,
 its shortcut and its handlers go with it, and `.role(.destructive)` stays
@@ -1158,8 +1159,9 @@ menus draw pictures, and its `.keyboardShortcut` beside them too.
 A `Button` acts: it shows no check, and choosing it runs its action.
 
 A choice written in a menu is a `Picker`, the same one a page shows: its
-options stand in the menu as a group of their own - no submenu, no heading -
-the selected one checked as the platform marks a choice of one, none while
+options stand in the menu as a group of their own - no submenu, and the words
+heading their section only where a `Text` is written before them - the
+selected one checked as the platform marks a choice of one, none while
 nothing is selected, and a picker of no options stands as nothing. Choosing
 another option writes it through the binding once, before
 `.onSelectionChanged` hears it; choosing the checked one again says nothing,
@@ -1186,6 +1188,14 @@ struct Files: View {
 
 Its form, its placeholder and its look are the page's, left out of a menu and
 said by name.
+
+Words written in a menu are a `Text`, the heading of the section it starts:
+a line parts it from the entries before, the entries after it to the next
+line are its own, and a heading over nothing stands as nothing. A Mac, an
+iPad, GNOME and the Web show the words over their section; Android and
+Windows, whose menus head no section, show the line alone and say once that
+the words were left out. A `Text` in a menu keeps its words, from a state too,
+and leaves its look out by name.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared
 once: a platform that swipes a list's items - UIKit - offers its items the

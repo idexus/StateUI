@@ -245,7 +245,7 @@ final class AppKitDriver: HostDriver {
         if element.type == .popover, property == .isPresented {
             return ((element.native as? AppKitElement)?.shownPopover?.isShown ?? false).memberValue
         }
-        if [.menuItem, .menuToggle, .menu, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) {
+        if [.menuItem, .menuToggle, .menu, .menuHeading, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) {
             return try itemHolds(property, element)
         }
         if element.type == .menuPicker { return try rowsHold(property, element) }

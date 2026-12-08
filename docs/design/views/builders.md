@@ -276,6 +276,16 @@ compile. A `Style<Text>` styles a page's texts and reaches no bar's words,
 which are another node type; `Style<ToolbarLabel>` styles them. A text has no
 picture: words with one are a `Label`.
 
+## Words in a menu
+
+A `Text` written in a menu is the heading of the section it starts - the
+words a bar shows of a `Text` there, nobody choosing them (`Text.menuHeading`,
+a `MenuHeadingContract` node). Its words come with it, read as the heading is
+described where they come from a state; what it says of its look - a font, a
+color, spans - is left out by name, and what no menu honors keeps it out. The
+host layer makes the section of it (`MenuEntry.sectioned`): a line parts it
+from the entries before, and a heading over nothing stands as nothing.
+
 ## A label on a bar
 
 A `Label` is a composition among views - its picture before its words in a

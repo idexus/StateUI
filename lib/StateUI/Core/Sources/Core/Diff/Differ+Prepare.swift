@@ -57,7 +57,7 @@ extension Differ {
     /// events and driven states - everything but its children.
     @inline(never)
     func prepare(_ work: ElementWork) {
-        if let identity = work.identity, [.menu, .menuItem, .menuToggle, .menuPicker].contains(work.node.type) {
+        if let identity = work.identity, [.menu, .menuItem, .menuToggle, .menuPicker, .menuHeading].contains(work.node.type) {
             work.menuKey = menuKeys.key(for: identity)
         }
         let (id, rendered) = (work.id, work.rendered)

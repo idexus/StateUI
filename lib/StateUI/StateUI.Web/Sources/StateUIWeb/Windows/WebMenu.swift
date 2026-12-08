@@ -6,7 +6,7 @@
 
 /// A menu as the page shows one: the host layer's walk of its entries (`MenuEntry`) as a popover over everything -
 /// an item a button, a separator a line, a submenu a button opening its own popover beside it, a picker's group a
-/// group of radio items - which a click beside
+/// group of radio items, a heading a group labelled with its words holding its section - which a click beside
 /// it or Escape takes down, as does choosing an item, which then hears it chosen, and any element an entry stands
 /// for leaving.
 /// Design: docs/design/platforms/web/pages.md#menus
@@ -18,6 +18,9 @@ final class WebMenu {
     private var placed = 0
     private var owned: [WebDOMView] = []
     private var submenus: [WebMenu] = []
+
+    /// The group a heading opened, which the entries after it stand in up to a line.
+    private var section: WebDOMView?
 
     /// The menu this one stands in, which choosing an item takes down whole.
     private weak var parent: WebMenu?
@@ -57,6 +60,7 @@ final class WebMenu {
         (entry.element?.native as? WebElement)?.menuShown = self
         switch entry.kind {
         case .separator:
+            section = nil
             guard placed > 0 else { return }
             let line = WebDOMView(tag: "div")
             line.attribute("role", "separator")
@@ -79,9 +83,23 @@ final class WebMenu {
                 guard let button, let inner, !inner.isEmpty else { return }
                 WebRelay.showPopover(inner.popover.node, under: button.node, beside: true)
             }
+        case .heading:
+            let group = WebDOMView(tag: "div")
+            group.attribute("role", "group")
+            group.attribute("class", "stateui-menu-section")
+            group.attribute("aria-label", entry.title)
+            let words = WebDOMView(tag: "div")
+            words.attribute("class", "stateui-menu-heading")
+            words.attribute("aria-hidden", "true")
+            WebRelay.setText(words.node, entry.title)
+            WebRelay.insert(words.node, into: group.node, at: 0)
+            owned.append(words)
+            place(group)
+            section = group
         case .choices:
             let group = WebDOMView(tag: "div")
             group.attribute("role", "group")
+            group.attribute("class", "stateui-menu-choices")
             group.attribute("data-identifier", entry.identifier)
             place(group)
             for each in entry.entries {
@@ -151,7 +169,11 @@ final class WebMenu {
     }
 
     private func place(_ part: WebDOMView) {
-        WebRelay.insert(part.node, into: popover.node, at: placed)
+        if let section {
+            WebRelay.insert(part.node, into: section.node, at: Int(Int32.max))
+        } else {
+            WebRelay.insert(part.node, into: popover.node, at: placed)
+        }
         placed += 1
         owned.append(part)
     }

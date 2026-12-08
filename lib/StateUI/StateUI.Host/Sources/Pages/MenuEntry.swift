@@ -24,6 +24,9 @@
 
         /// One row of a picker's group, which selects the option it shows.
         case option(MenuOption)
+
+        /// Words heading the section they start; nobody chooses them.
+        case heading
     }
 
     /// What the entry is.
@@ -99,16 +102,41 @@
 
     /// The entries `container` holds - a menu, a context menu, a submenu - in order; what is none of them is none.
     public static func entries(of container: MountedElement) -> [MenuEntry] {
-        container.children.compactMap { entry in
+        sectioned(container.children.compactMap { entry in
             switch entry.type {
             case .menuItem, .menuToggle: MenuEntry(entry, kind: .item, entries: [])
             case .menuSeparator: .separator
             case .menu: MenuEntry(entry, kind: .submenu, entries: entries(of: entry))
             // A picker of no options stands as nothing: no group, no line around it.
             case .menuPicker: rows(of: entry).isEmpty ? nil : MenuEntry(entry, kind: .choices, entries: rows(of: entry))
+            case .menuHeading: MenuEntry(entry, kind: .heading, entries: [])
             default: nil
             }
+        })
+    }
+
+    /// Says once a process that `toolkit`'s menus head no section: a heading's words are left out there, its section
+    /// still parted by a line.
+    public static func headingsLeftOut(on toolkit: String) {
+        Complaints.say("\(toolkit)'s menus head no section: a menu's heading stands as the line parting its section, "
+            + "its words left out")
+    }
+
+    /// `entries` as their sections stand: a heading after entries starts a section of its own, parted from them by a
+    /// line - one, where a line is written there already; a heading over nothing - its list's end, a line, another
+    /// heading after it - stands as nothing. The walk's last word: a menu bar's after the menus of a path compose.
+    /// Design: docs/design/host/pages.md#a-menus-heading
+    public static func sectioned(_ entries: [MenuEntry]) -> [MenuEntry] {
+        var made: [MenuEntry] = []
+        for (index, entry) in entries.enumerated() {
+            if entry.kind == .heading {
+                guard let next = entries.dropFirst(index + 1).first, next.kind != .separator, next.kind != .heading
+                else { continue }
+                if let last = made.last, last.kind != .separator { made.append(.separator) }
+            }
+            made.append(entry)
         }
+        return made
     }
 
     /// The rows of `picker`'s group: an option each, the selected one checked.

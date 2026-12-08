@@ -76,6 +76,9 @@ extension AndroidElement {
                 entry.element?.android.menuRowPlaces = []
                 written += menuEntries(entry.entries, items: &items)
                 afterGroup = true
+            // Android's menus head no section: the line before stands, the words are left out.
+            case .heading:
+                MenuEntry.headingsLeftOut(on: "Android")
             case .option(let option):
                 guard let element = entry.element else { continue }
                 element.android.menuRowPlaces.append(items.count)

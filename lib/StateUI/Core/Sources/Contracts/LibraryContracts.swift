@@ -70,7 +70,7 @@
         ItemsViewContract.self,
         TextContract.self,
         MotionLayoutContract.self, LineContract.self, LinkContract.self, MapContract.self, MenuBarContract.self,
-        MenuContract.self, MenuItemContract.self, MenuToggleContract.self, MenuPickerContract.self, MenuSeparatorContract.self, SeparatorContract.self,
+        MenuContract.self, MenuItemContract.self, MenuToggleContract.self, MenuPickerContract.self, MenuHeadingContract.self, MenuSeparatorContract.self, SeparatorContract.self,
         NavigationStackContract.self, OverlayContract.self, PageContract.self, PathContract.self,
         PickerContract.self, PopoverContract.self, SheetContract.self, MapMarkerContract.self, PolygonContract.self,
         PolylineContract.self,

@@ -328,7 +328,8 @@ extension AppKitDriver {
     /// Menu items as the suite writes them: each by its caption, "!" before one that cannot be chosen, "-" a
     /// separator, a submenu's entries in brackets after its caption, ";" between.
     static func said(_ items: [NSMenuItem]) -> String {
-        items.map { item in
+        // A section's heading is no entry: the line before it says the section.
+        items.filter { !$0.isSectionHeader }.map { item in
             if item.isSeparatorItem { return "-" }
             let caption = (item.isEnabled ? "" : "!") + item.title
             guard let submenu = item.submenu else { return caption }

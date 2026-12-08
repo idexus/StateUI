@@ -1,8 +1,9 @@
-# revision 4.2
+# revision 5.2
 Button.text: ✅
 Link.text: ✅
 MapMarker.text: 🧩
 Menu.text: ✅
+MenuHeading.text: ✅
 MenuItem.text: ✅
 MenuToggle.text: ✅
 SearchField.text: ✅

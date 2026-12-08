@@ -34,11 +34,11 @@
         }
 
         menus = joined.sorted { $0[0].key < $1[0].key }.map { members in
-            let sections = Self.standing(members.sorted { $0.key < $1.key })
+            let sections = Self.standing(members.sorted { $0.key < $1.key }).map(MenuEntry.sectioned)
             let entries = sections.filter { !$0.isEmpty }.enumerated().flatMap { index, section in
                 index == 0 ? section : [MenuEntry.separator] + section
             }
-            return MenuEntry(menu: members[0].menu, entries: entries)
+            return MenuEntry(menu: members[0].menu, entries: MenuEntry.sectioned(entries))
         }
     }
 

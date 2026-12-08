@@ -88,7 +88,7 @@ extension AppKitElement {
 
 /// AppKit's menus, built from the host layer's walk: a native item for each entry, kept on its element so the same
 /// item stands across walks, each item telling its element when chosen; a picker's group its rows, standing among
-/// the entries, the selected one's `state` on.
+/// the entries, the selected one's `state` on; a heading a section header.
 @MainActor
 enum AppKitMenus {
     /// The native items for `entries`, in order.
@@ -100,6 +100,7 @@ enum AppKitMenus {
             case .submenu: [item(entry, submenu: items(entry.entries))]
             case .choices: items(entry.entries)
             case .option(let option): [row(entry, option)]
+            case .heading: [heading(entry)]
             }
         }
     }
@@ -118,6 +119,13 @@ enum AppKitMenus {
         case .view: return index(.edit).map { $0 + 1 } ?? index(.window) ?? main.items.count
         default: return index(.window) ?? main.items.count
         }
+    }
+
+    /// A heading: the Mac's section header, in the heading's words, kept on its element.
+    private static func heading(_ entry: MenuEntry) -> NSMenuItem {
+        let item = NSMenuItem.sectionHeader(title: entry.title)
+        entry.element?.appKit.platformMenuItem = item
+        return item
     }
 
     /// A row of a picker's group: an item of its own for each option, while the options' version stands.

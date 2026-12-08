@@ -64,6 +64,7 @@ enum WebRealization {
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
         .complete(MenuPickerContract.optionsVersion),
+        .complete(TextElementContract.text, on: MenuHeadingContract.self),
         .complete(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: ToolbarButtonContract.self),
         .complete(EnabledElementContract.isEnabled, on: ToolbarToggleContract.self),

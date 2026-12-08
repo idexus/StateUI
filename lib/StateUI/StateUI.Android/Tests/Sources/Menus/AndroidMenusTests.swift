@@ -14,6 +14,7 @@ final class AndroidMenusTests: XCTestCase {
             ("testAViewWhoseMenuGoesOffersNone", testAViewWhoseMenuGoesOffersNone),
             ("testAViewWhoseLongPressAndMenuGoTakesNone", testAViewWhoseLongPressAndMenuGoTakesNone),
             ("testEveryRowOfAShownMenuShowsItsWords", testEveryRowOfAShownMenuShowsItsWords),
+            ("testAHeadingStandsAsTheLinePartingItsSection", testAHeadingStandsAsTheLinePartingItsSection),
         ]
     }
 
@@ -44,6 +45,24 @@ final class AndroidMenusTests: XCTestCase {
             for words in ["Duplicate", "To the top", "Remove", "Erase"] { TestMenus.choose(menu, words) }
             host.runtime.pump.turn()
             XCTAssertEqual(heard.values, ["duplicate", "remove"])
+        }
+    }
+
+    /// A menu's heading stands on Android as the line parting its section - Android's menus head none - its words
+    /// left out.
+    func testAHeadingStandsAsTheLinePartingItsSection() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                Text("Row").contextMenu {
+                    Button("Copy") {}
+                    Text("Size")
+                    Button("Fit") {}
+                }
+            }
+            let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
+            let menu = TestMenus.empty()
+            label.opensMenu(menu.reference)
+            XCTAssertEqual(TestMenus.describe(menu), "Copy | Fit")
         }
     }
 

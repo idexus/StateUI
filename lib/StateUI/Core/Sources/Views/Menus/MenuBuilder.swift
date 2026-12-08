@@ -71,6 +71,18 @@ public enum MenuBuilder {
         MenuEntries(expression.map { $0.menuGroup() }.filter { !$0.refused }.map(\.made))
     }
 
+    /// Words: the heading of the section they start - a line parts it from the entries before, and the entries after
+    /// it, to the next line, are its own; nobody chooses them.
+    public static func buildExpression(_ expression: Text) -> MenuEntries {
+        let heading = expression.menuHeading()
+        return MenuEntries(heading.refused ? [] : [heading.made])
+    }
+
+    /// Several headings written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Text]) -> MenuEntries {
+        MenuEntries(expression.map { $0.menuHeading() }.filter { !$0.refused }.map(\.made))
+    }
+
     /// A menu opening one level down.
     public static func buildExpression(_ expression: Menu) -> MenuEntries {
         let submenu = Menu.submenu(expression)

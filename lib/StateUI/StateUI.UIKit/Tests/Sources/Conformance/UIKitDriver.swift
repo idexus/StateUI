@@ -114,6 +114,11 @@ final class UIKitDriver: HostDriver {
         }
     }
 
+    /// The menus around `element` built, as UIKit is handed them now.
+    func builtMenusForTesting(around element: MountedElement) {
+        builtMenus(around: element)
+    }
+
     /// The rows of a picker's group, as the menu UIKit is handed now holds them: an action each.
     func menuRows(of picker: MountedElement) -> [UIAction] {
         builtMenus(around: picker)

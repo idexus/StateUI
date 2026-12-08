@@ -49,4 +49,22 @@ final class WinUIContextMenuTests: XCTestCase {
             XCTAssertTrue(stacks[1].hits(190, 20), "still hearing taps")
         }
     }
+
+    /// A menu's heading stands on Windows as the line parting its section - WinUI's menus head none - its words left
+    /// out.
+    func testAHeadingStandsAsTheLinePartingItsSection() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Text("Row").contextMenu {
+                        Button("Copy") {}
+                        Text("Size")
+                        Button("Fit") {}
+                    }
+                }
+            }
+            let offering = try XCTUnwrap(host.views(WinUIView.self).first { !$0.menus.isEmpty })
+            XCTAssertEqual(offering.menus, "Copy;-;Fit")
+        }
+    }
 }

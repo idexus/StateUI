@@ -54,6 +54,7 @@
         MenuItemFamily.self,
         MenuToggleFamily.self,
         MenuPickerFamily.self,
+        MenuHeadingFamily.self,
         SeparatorFamily.self,
         MenuSeparatorFamily.self,
         SheetFamily.self,

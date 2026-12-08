@@ -143,5 +143,29 @@ final class AppKitMenuBarTests: XCTestCase {
         format.performActionForItem(at: 1)
         XCTAssertEqual(size.wrappedValue, "M", "the row on the bar selects its option")
     }
+
+    /// A menu's heading stands on the bar as the Mac heads a section - a section header, which nobody chooses - after
+    /// a line parting it from the entries before.
+    @MainActor
+    func testAHeadingStandsOnTheBarAsASectionHeader() throws {
+        let host = AppKitRuntime.running {
+            Text("Page").menuBar {
+                Menu("Format") {
+                    Button("Clear") {}
+                    Text("Size")
+                    Button("Large") {}
+                }
+            }
+        }
+        defer { host.finish() }
+        let main = AppKitHost.mainMenu(newWindow: nil)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
+        let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
+        XCTAssertEqual(format.items.map { $0.isSeparatorItem ? "-" : $0.title }, ["Clear", "-", "Size", "Large"])
+        XCTAssertEqual(format.items.map(\.isSectionHeader), [false, false, true, false], "a section header")
+    }
 }
 #endif

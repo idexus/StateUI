@@ -61,6 +61,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testMenuItem() { conform(MenuItemFamily.self) }
     func testMenuToggle() { conform(MenuToggleFamily.self) }
     func testMenuPicker() { conform(MenuPickerFamily.self) }
+    func testMenuHeading() { conform(MenuHeadingFamily.self) }
     func testSeparator() { conform(SeparatorFamily.self) }
     func testMenuSeparator() { conform(MenuSeparatorFamily.self) }
     func testAnchor() { conform(AnchorFamily.self) }

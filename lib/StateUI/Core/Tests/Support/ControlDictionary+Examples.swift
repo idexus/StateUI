@@ -293,6 +293,17 @@ extension ControlDictionary {
                 }
             """#),
 
+        (MenuHeadingContract.self, #"""
+            @State var size = "M"
+
+            Text("Draft")
+                .contextMenu {
+                    Button("Copy") {}
+                    Text("Size")
+                    Picker(["S", "M", "L"], selection: $size)
+                }
+            """#),
+
         (MenuPickerContract.self, #"""
             @State var size = "M"
 

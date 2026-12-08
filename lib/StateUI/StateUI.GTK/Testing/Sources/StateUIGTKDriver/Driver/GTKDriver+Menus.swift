@@ -109,6 +109,16 @@ extension GTKDriver {
         return (rows, checked, enabled, widget, action)
     }
 
+    /// The words a menu's heading labels its section with, as the model holding the section holds them.
+    func headingHolds(_ property: PropertyKey, _ heading: MountedElement) throws -> MemberValue? {
+        guard property == .text else { throw DriverCannot(reading: property, of: heading) }
+        let menus = shownMenus().map(\.1)
+        guard let (model, index) = menus.lazy.compactMap({ $0.headings[ObjectIdentifier(heading)] }).first else {
+            throw DriverCannot(reading: property, of: heading)
+        }
+        return Self.attribute(g_menu_model(model), index, "label").map { $0.memberValue }
+    }
+
     /// What a picker's group holds, as its menu's model and action hold it: its rows' words, the row the action's state
     /// checks, whether they can be chosen.
     func rowsHold(_ property: PropertyKey, _ picker: MountedElement) throws -> MemberValue? {
@@ -130,6 +140,17 @@ extension GTKDriver {
         return HeldRow { _ = gtk_widget_activate_action_variant(widget, action, g_variant_new_string(target)) }
     }
 
+    /// Every menu standing now, with the widget it stands on: the main menus, the views' context menus, the buttons'
+    /// menus on the bars and among the views.
+    private func shownMenus() -> [(GTKWidget, GTKMenu)] {
+        let bars = pageBars().flatMap { each in
+            each.buttons + each.overflowButtons + (each.bottomToolbar.map { $0.buttons + $0.overflowButtons } ?? [])
+        }
+        return pageBars().compactMap { each in each.mainMenu.map { ($0.button, $0.menu) } }
+            + (runtime?.views(GTKView.self) ?? []).compactMap { view in view.contextMenu.map { (view.widget, $0.menu) } }
+            + ((runtime?.views(GTKButtonView.self) ?? []) + bars).compactMap { button in button.menu.map { (button.widget, $0) } }
+    }
+
     /// The model holding the item whose action is `name`, and its place there; nil where none is.
     private static func item(
         of name: String, in model: UnsafeMutablePointer<GMenuModel>
@@ -149,13 +170,7 @@ extension GTKDriver {
     /// own menu, a bar's button on the bar at the top or the foot, or behind either's overflow - the menu, and the name
     /// of its action.
     private func menuItem(_ element: MountedElement) -> (GTKWidget, GTKMenu, String)? {
-        let bars = pageBars().flatMap { each in
-            each.buttons + each.overflowButtons + (each.bottomToolbar.map { $0.buttons + $0.overflowButtons } ?? [])
-        }
-        let shown: [(GTKWidget, GTKMenu)] = pageBars().compactMap { each in each.mainMenu.map { ($0.button, $0.menu) } }
-            + (runtime?.views(GTKView.self) ?? []).compactMap { view in view.contextMenu.map { (view.widget, $0.menu) } }
-            + ((runtime?.views(GTKButtonView.self) ?? []) + bars).compactMap { button in button.menu.map { (button.widget, $0) } }
-        for (widget, menu) in shown {
+        for (widget, menu) in shownMenus() {
             if let name = menu.items.first(where: { $0.value() === element })?.key { return (widget, menu, name) }
         }
         return nil

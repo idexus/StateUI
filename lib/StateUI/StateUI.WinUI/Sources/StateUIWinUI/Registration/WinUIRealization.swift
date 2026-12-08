@@ -94,6 +94,8 @@ enum WinUIRealization {
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
         .complete(MenuPickerContract.optionsVersion),
+        .notPlanned(TextElementContract.text, on: MenuHeadingContract.self,
+            reason: "Its toolkit's menus head no section: a heading stands as the line parting its section, its words left out."),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,
             reason: "A menu holds no group of its items here: each row of the picker is an item of its own, found by its words."),
         .complete(EnabledElementContract.isEnabled, on: ToolbarButtonContract.self),

@@ -148,6 +148,7 @@ final class WebDriver: HostDriver {
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if [.menuItem, .menuToggle, .menu].contains(element.type), let value = try menuItemHolds(property, on: element) { return value }
         if element.type == .menuPicker { return try rowsHold(property, on: element) }
+        if element.type == .menuHeading { return try headingHolds(property, on: element) }
         if NodeType.toolbarItemTypes.contains(element.type), let value = try toolbarItemHolds(property, on: element) {
             return value
         }

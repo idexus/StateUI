@@ -62,8 +62,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
                 Button("Export…") { exported += 1 }
                     .id("export")
 
-                // A choice standing in the menu: its options checked as one.
-                Separator()
+                // A choice standing in the menu under the words heading its
+                // section: its options checked as one.
+                Text("Keep documents in")
                 Picker(["Home", "Work", "Travel"], selection: $place)
                     .id("place")
             }
@@ -96,9 +97,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("This page declares File: Save while it saves, Export…, and where documents are kept - "
-                + "a Picker, its options standing in the menu, the chosen one checked. On the Mac it joins "
-                + "the system's own File menu, its entries a section after a line. Going to another page "
-                + "takes them away.")
+                + "a Picker, its options standing in the menu under a Text heading their section, the chosen "
+                + "one checked. On the Mac it joins the system's own File menu, its entries a section after a "
+                + "line. Going to another page takes them away.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

@@ -199,6 +199,8 @@ extension AppKitRuntime {
 
     func cloneMenuItem(_ source: NSMenuItem) -> NSMenuItem {
         guard !source.isSeparatorItem else { return .separator() }
+        // A section's heading is a header on the bar too, which nobody chooses.
+        if source.isSectionHeader { return .sectionHeader(title: source.title) }
 
         let item = NSMenuItem(
             title: source.title,

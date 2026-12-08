@@ -58,6 +58,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testMenuItem() { conform(MenuItemFamily.self) }
     @MainActor func testMenuToggle() { conform(MenuToggleFamily.self) }
     @MainActor func testMenuPicker() { conform(MenuPickerFamily.self) }
+    @MainActor func testMenuHeading() { conform(MenuHeadingFamily.self) }
     @MainActor func testSeparator() { conform(SeparatorFamily.self) }
     @MainActor func testMenuSeparator() { conform(MenuSeparatorFamily.self) }
     @MainActor func testAnchor() { conform(AnchorFamily.self) }

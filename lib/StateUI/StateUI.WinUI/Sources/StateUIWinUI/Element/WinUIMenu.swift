@@ -94,6 +94,9 @@ struct WinUIMenu {
                 append(.choicesStart, "", entry.isEnabled, nil)
                 add(entry.entries)
                 append(.choicesEnd, "", true, nil)
+            // WinUI's menus head no section: the line before stands, the words are left out.
+            case .heading:
+                MenuEntry.headingsLeftOut(on: "WinUI")
             case .option(let option):
                 append(entry.isOn == true ? .itemOn : .itemOff, entry.title, entry.isEnabled, nil)
                 rows.append(option)

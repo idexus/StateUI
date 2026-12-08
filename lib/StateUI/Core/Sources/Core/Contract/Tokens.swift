@@ -49,6 +49,7 @@ extension NodeType {
     static let menuItem = MenuItemContract.nodeType
     static let menuToggle = MenuToggleContract.nodeType
     static let menuPicker = MenuPickerContract.nodeType
+    static let menuHeading = MenuHeadingContract.nodeType
     static let separator = SeparatorContract.nodeType
     static let menuSeparator = MenuSeparatorContract.nodeType
     static let buttonMenu = ButtonMenuContract.nodeType

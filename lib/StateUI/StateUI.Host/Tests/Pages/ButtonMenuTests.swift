@@ -135,6 +135,7 @@ final class ButtonMenuTests: XCTestCase {
             case .separator: "-"
             case .submenu: "\(entry.title)[\(entry.entries.map(said).joined(separator: ";"))]"
             case .choices: "{\(entry.entries.map(said).joined(separator: ";"))}"
+            case .heading: "#\(entry.title)"
             case .item, .option: entry.title
             }
         }
@@ -143,6 +144,7 @@ final class ButtonMenuTests: XCTestCase {
             switch node.type {
             case MenuSeparatorContract.nodeType: return "-"
             case MenuContract.nodeType: return "\(words)[\(node.children.map(said).joined(separator: ";"))]"
+            case MenuHeadingContract.nodeType: return "#\(words)"
             case MenuPickerContract.nodeType:
                 return "{\((node.properties[ChoiceElementContract.options.token]?.strings ?? []).joined(separator: ";"))}"
             default: return words
