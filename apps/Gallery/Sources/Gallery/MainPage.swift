@@ -91,7 +91,7 @@ struct MainPage: View {
         .toolbar {
             ToolbarGroup {
                 Button("Inspector") { window.toggleDebugInspector() }
-                    .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
+                    .icon(.platform(.info))
                     .id("stateui.inspector")
                     .accessibilityIdentifier("stateui.inspector")
 

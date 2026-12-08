@@ -8,7 +8,7 @@ import StateUI
 
 /// The gallery's home button - the StateUI type, given one more way to make
 /// itself. It is declared here rather than in the library because there is
-/// nothing general about it: it knows this app's state and this app's icon.
+/// nothing general about it: it knows this app's state.
 extension Button {
     /// Back to the home page, in the gallery's group `MainPage`'s sidebar view
     /// declares over every page of its detail.
@@ -17,8 +17,8 @@ extension Button {
     /// at the edge, where it stays from page to page while a page's actions
     /// come in from the title's side.
     ///
-    /// The picture is a pair, one for each theme, as the bar it stands on is
-    /// the platform's own.
+    /// The picture is the platform's own house, drawn as its bar draws its
+    /// symbols, beside the platform's other pictures there.
     ///
     /// **One assignment.** `nav.home()` sets the section and empties the path,
     /// and there is no other stack anywhere to go stale - the page the user
@@ -32,7 +32,7 @@ extension Button {
             // differ's, and what an item declared further in takes this place
             // by; this is the platform's own.
             .accessibilityIdentifier("chrome.home")
-            .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+            .icon(.platform(.home))
     }
 
 }
