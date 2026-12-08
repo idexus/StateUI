@@ -522,6 +522,7 @@ Every control, and every part an application, its windows and its pages are made
 | – |  | 93 | 104 | 196 | 251 | 276 | 146 |
 | **Met** | 3565 | **3422** | **3424** | **3226** | **3339** | **3344** | **3381** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Application structure
 
@@ -560,6 +561,7 @@ Every control, and every part an application, its windows and its pages are made
 | – |  | 66 | 72 | 88 | 65 | 87 | 16 |
 | **Met** | 234 | **209** | **220** | **208** | **222** | **212** | **220** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
 
 ## Contract members

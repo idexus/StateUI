@@ -130,6 +130,26 @@ final class ControlDictionaryTests: XCTestCase {
         XCTAssertTrue(members.last?.contains("✅") == true, "an element's row counts what its host proved")
     }
 
+    /// A failed mark is counted on its element's row and in the sums beside the others: no total hides a red cell.
+    func testAFailedMarkIsCountedOnItsRowAndInTheSums() throws {
+        var verdicts: [String: HostVerdict] = [:]
+        let button = ButtonContract.self as any ElementContract.Type
+        verdicts[button.name] = HostVerdict(element: button.name, member: nil, mark: .proven)
+        for contract in [button as any Contract.Type] + button.worn {
+            for member in contract.members {
+                verdicts["\(button.name).\(member.name)"] = HostVerdict(element: button.name, member: member.name, mark: .proven)
+            }
+        }
+        let failed = EnabledElementContract.isEnabled.name
+        verdicts["\(button.name).\(failed)"] = HostVerdict(element: button.name, member: failed, mark: .failed("a made-up failure"))
+        let controls = try XCTUnwrap(
+            try ControlDictionary(columns: [.init(host: "WinUI 3", verdicts: verdicts, stale: [])]).indexBlocks()["controls"])
+        let row = try XCTUnwrap(controls.components(separatedBy: "\n").first { $0.hasPrefix("| [Button](") })
+        XCTAssertTrue(row.contains("1 ❌"), "the element's row counts the failure: \(row)")
+        let sum = try XCTUnwrap(controls.components(separatedBy: "\n").first { $0.hasPrefix("| ❌ |") }, "a row of failures")
+        XCTAssertTrue(sum.contains("| 1 |"), "the sums count it: \(sum)")
+    }
+
     /// The native control mapping names every element exactly once - every
     /// page takes its native counterparts from it - and names nothing else.
     func testTheNativeMappingNamesEveryElementOnce() throws {

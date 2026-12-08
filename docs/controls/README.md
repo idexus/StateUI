@@ -71,6 +71,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | – |  | 93 | 104 | 196 | 251 | 276 | 146 |
 | **Met** | 3565 | **3422** | **3424** | **3226** | **3339** | **3344** | **3381** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- controls:end -->
 
 ## Application structure
@@ -113,6 +114,7 @@ The scene, the window and the page an application is made of, the arrangements a
 | – |  | 66 | 72 | 88 | 65 | 87 | 16 |
 | **Met** | 234 | **209** | **220** | **208** | **222** | **212** | **220** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- structure:end -->
 
 ## Tiers

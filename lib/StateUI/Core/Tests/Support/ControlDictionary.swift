@@ -144,13 +144,14 @@ struct ControlDictionary {
         var notPlanned = 0
         var byApplication = 0
         var byHost = 0
+        var failed = 0
 
         /// The members the host meets the contract on: realized in full, proven only through the host's own, or not
         /// planned for its family.
         var met: Int { done + notPlanned + byHost }
 
         /// Whether the host has any mark that is counted or shown in a total.
-        var any: Bool { met + partial + byApplication > 0 }
+        var any: Bool { met + partial + byApplication + failed > 0 }
     }
 
     /// Every element contract, by name.
@@ -252,6 +253,7 @@ struct ControlDictionary {
                     if mark == "–" { marks[platform, default: Marks()].notPlanned += 1 }
                     if mark == "🧩" { marks[platform, default: Marks()].byApplication += 1 }
                     if mark == "✓" { marks[platform, default: Marks()].byHost += 1 }
+                    if mark == "❌" { marks[platform, default: Marks()].failed += 1 }
                 }
 
                 let noted = Self.notes(notes)
@@ -552,6 +554,7 @@ struct ControlDictionary {
             if mark == "–" { counts.notPlanned += 1 }
             if mark == "🧩" { counts.byApplication += 1 }
             if mark == "✓" { counts.byHost += 1 }
+            if mark == "❌" { counts.failed += 1 }
         }
         return Self.counted(counts)
     }
@@ -635,6 +638,7 @@ struct ControlDictionary {
                 totals[platform, default: Marks()].notPlanned += marks.notPlanned
                 totals[platform, default: Marks()].byApplication += marks.byApplication
                 totals[platform, default: Marks()].byHost += marks.byHost
+                totals[platform, default: Marks()].failed += marks.failed
                 // An element with no members is said by its own mark: whether the host makes it.
                 guard page.members == 0 else { return Self.counted(marks) }
                 return column(of: platform)?.mark(of: nil, on: element.name).mark ?? ""
@@ -644,11 +648,11 @@ struct ControlDictionary {
                 + cells.joined(separator: " | ") + " |")
         }
 
-        // The sums: a row each mark that counts as met, met itself, then what is left to the application, shown and
-        // not counted. A host with no mark at all shows none.
+        // The sums: a row each mark that counts as met, met itself, then what is left to the application and what
+        // failed, shown and not counted. A host with no mark at all shows none.
         let counted: [(label: String, count: (Marks) -> Int, members: String)] = [
             ("✅", \.done, ""), ("✓", \.byHost, ""), ("–", \.notPlanned, ""), ("**Met**", \.met, "\(total)"),
-            ("🧩", \.byApplication, ""),
+            ("🧩", \.byApplication, ""), ("❌", \.failed, ""),
         ]
         for row in counted {
             let cells = Self.platforms.map { platform -> String in
@@ -664,7 +668,8 @@ struct ControlDictionary {
 
     /// One host's marks on one element, counted: each kind it has, in the legend's order.
     static func counted(_ marks: Marks) -> String {
-        [(marks.done, "✅"), (marks.partial, "☑️"), (marks.byHost, "✓"), (marks.notPlanned, "–"), (marks.byApplication, "🧩")]
+        [(marks.done, "✅"), (marks.partial, "☑️"), (marks.byHost, "✓"), (marks.notPlanned, "–"), (marks.byApplication, "🧩"),
+         (marks.failed, "❌")]
             .filter { $0.0 > 0 }
             .map { "\($0.0) \($0.1)" }
             .joined(separator: " · ")
