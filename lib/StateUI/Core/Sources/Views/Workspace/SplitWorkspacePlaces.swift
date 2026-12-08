@@ -80,13 +80,17 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
                 row.node.children = (toolNodes[group] ?? []).map { node in
                     var scoped = node
                     // A button asking for no look of its own wears the panel's tools' plain one; a toggle saying no
-                    // form takes a toolbar's, a button that stays pressed while it is on.
-                    if scoped.type == ButtonContract.nodeType, scoped.properties[StyledElementContract.style.token] == nil {
+                    // form takes a toolbar's, a button that stays pressed while it is on, as plain as the tools.
+                    let unstyled = scoped.properties[StyledElementContract.style.token] == nil
+                    if scoped.type == ButtonContract.nodeType, unstyled {
                         scoped.properties[StyledElementContract.style.token] = .name(StyleKey<Button>.panelTool.name)
                     }
                     let kind = scoped.properties[ToggleContract.kind.token].flatMap(ToggleKind.init(memberValue:))
                     if scoped.type == ToggleContract.nodeType, (kind ?? .automatic) == .automatic {
                         scoped.write(ToggleContract.kind, .button)
+                    }
+                    if scoped.type == ToggleContract.nodeType, [nil, .automatic, .button].contains(kind), unstyled {
+                        scoped.properties[StyledElementContract.style.token] = .name(StyleKey<Toggle>.panelTool.name)
                     }
                     guard let identity = node.identity else { return scoped }
                     scoped.identify(SplitToolIdentity(group: group, value: identity.value))

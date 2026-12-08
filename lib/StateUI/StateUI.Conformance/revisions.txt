@@ -48,13 +48,13 @@ Image 6
 Page 10
 PageElement 8
 IconElement 7
-BackgroundElement 11
+BackgroundElement 12
 View 62
 RefreshElement 2
 EnabledElement 16
-VisualElement 42
+VisualElement 43
 Shape 6
-BorderElement 18
+BorderElement 19
 TextInput 10
 Application 16
 TextSpan 6
@@ -172,3 +172,4 @@ uikit ContentModeElement 2
 ShortcutElement 3
 Spacer 3
 ToolbarSpacer 2
+IconPlacementElement 2

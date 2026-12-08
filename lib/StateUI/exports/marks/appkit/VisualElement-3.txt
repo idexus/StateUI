@@ -1,4 +1,4 @@
-# revision 42.1
+# revision 43.1
 Button.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Canvas.accessibilityPresence: ✅
 Capsule.height: ✅

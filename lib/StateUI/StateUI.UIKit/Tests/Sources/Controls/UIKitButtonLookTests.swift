@@ -86,6 +86,36 @@ final class UIKitButtonLookTests: XCTestCase {
         XCTAssertEqual(given.radii.filter { abs($0 - whole) > 0.01 }, [], "every look given with the capsule's radius")
     }
 
+    /// A toggle's button given a background stands in it alone, on as off - the box a button given it stands in, no
+    /// gray and no tint of UIKit's own over it - its picture in the square its size says; one given none shows its
+    /// state in UIKit's own look.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Lock").background(red).icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                Toggle("Lock", isOn: true).kind(.button).tint(blue).background(red)
+                    .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                Toggle("Lock", isOn: false).kind(.button).tint(blue).background(red)
+                    .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                Toggle("Lock", isOn: true).kind(.button).tint(blue).icon(.platform(.lock)).shows(.iconOnly)
+                Toggle("Lock", isOn: false).kind(.button).tint(blue).icon(.platform(.lock)).shows(.iconOnly)
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let toggles = host.views(UIKitToggleButtonView.self)
+        XCTAssertEqual(toggles.count, 4)
+
+        XCTAssertEqual(Self.edge(of: toggles[0]), Self.edge(of: button), "on, the box a button given it stands in")
+        XCTAssertEqual(Self.edge(of: toggles[1]), Self.edge(of: button), "off, the same box")
+        XCTAssertNotEqual(Self.edge(of: toggles[2]), Self.edge(of: toggles[3]), "UIKit's own face shows its state")
+        XCTAssertEqual(toggles[0].configuration?.image.map { max($0.size.width, $0.size.height) }, 24, "its picture's square")
+    }
+
     /// A picture in the square `.iconSize` writes is drawn as it is unsized: a symbol tinted as the button's words
     /// are, a picture of the application's in its own colors.
     func testASizedPictureIsDrawnAsItIsUnsized() throws {

@@ -72,6 +72,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     init(menu opening: MenuOpening = .none, showsArrow: Bool = false) {
         self.opening = opening
         super.init(frame: .zero)
+        box.button = self
         bezelStyle = .push
         // The icon keeps beside the words, the two in the middle together, however wide the button stands.
         imageHugsTitle = true
@@ -149,12 +150,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         self.imagePosition = image == nil ? .noImage : imagePosition
         self.imageScaling = imageScaling
 
-        outlineShape = shape
-        fill = backgroundColor
-        outline = strokeColor.map { ($0, CGFloat(lineWidth)) }
-        wantsLayer = backgroundColor != nil || strokeColor != nil || shape != .rectangle
-        isBordered = backgroundColor == nil && strokeColor == nil
-        paintBox()
+        box.set(fill: backgroundColor, outline: strokeColor.map { ($0, CGFloat(lineWidth)) }, shape: shape)
     }
 
     /// AppKit's own key equivalent - the shortcut given - and the role's look: the accent for the main action,
@@ -182,52 +178,14 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         if bezelStyle != style { bezelStyle = style }
     }
 
-    /// The shape the box follows: a layer's corners round a rectangle, the button draws an oval itself.
-    private var outlineShape = BoxShape.rectangle
-
-    /// The button's own fill, where it is given one, which the user's reach makes fainter.
-    private var fill: NSColor?
-
-    /// The button's own outline, its color and width, where it is given one.
-    private var outline: (color: NSColor, width: CGFloat)?
-
-    /// The share of its opacity the fill keeps: all of it, less under the pointer, less still pressed.
-    /// Design: docs/design/host/layout.md#a-box
-    private var reach = 1.0 {
-        didSet { if reach != oldValue { paintBox() } }
-    }
-
-    private var reachedFill: NSColor? {
-        fill.map { $0.withAlphaComponent($0.alphaComponent * reach) }
-    }
-
-    /// Paints the box on the layer - its fill, outline and corners - or, for an oval, which a layer's corners cannot
-    /// draw, asks for the button to draw it.
-    private func paintBox() {
-        guard let layer else { return }
-        let oval = outlineShape == .ellipse
-        layer.backgroundColor = oval ? nil : reachedFill?.cgColor
-        layer.borderColor = oval ? nil : outline?.color.cgColor
-        layer.borderWidth = oval ? 0 : outline?.width ?? 0
-        layer.cornerRadius = oval ? 0 : outlineShape.cornerRadius(in: bounds)
-        if oval { needsDisplay = true }
-    }
+    /// Its own box, painted as the tree writes it.
+    private let box = AppKitButtonBox()
 
     /// The whole of the view under a transform, which AppKit leaves out of what it takes for visible.
     override var visibleRect: NSRect { drawnRect(visible: super.visibleRect) }
 
     override func draw(_ dirtyRect: NSRect) {
-        if outlineShape == .ellipse {
-            let inset = (outline?.width ?? 0) / 2
-            let oval = NSBezierPath(ovalIn: bounds.insetBy(dx: inset, dy: inset))
-            reachedFill?.setFill()
-            if reachedFill != nil { oval.fill() }
-            if let outline {
-                outline.color.setStroke()
-                oval.lineWidth = outline.width
-                oval.stroke()
-            }
-        }
+        box.drawOval(in: bounds)
         super.draw(dirtyRect)
     }
 
@@ -246,7 +204,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     override func layout() {
         super.layout()
         standBezel()
-        paintBox()
+        box.paint()
         guard let arrow, let cell else { return }
         let words = cell.titleRect(forBounds: bounds)
         let wordsWidth = title.isEmpty ? 0 : attributedTitle.size().width
@@ -314,20 +272,19 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
-        guard isEnabled else { return }
-        reach = PressedFillArithmetic.underPointer
+        box.pointerEntered(enabled: isEnabled)
     }
 
     override func mouseExited(with event: NSEvent) {
         super.mouseExited(with: event)
-        reach = 1
+        box.pointerLeft()
     }
 
     override func mouseDown(with event: NSEvent) {
         // A disabled button hears nothing: AppKit's own check, which this override would otherwise step past.
         guard isEnabled else { return super.mouseDown(with: event) }
         onPressed?()
-        reach = PressedFillArithmetic.pressed
+        box.reach = PressedFillArithmetic.pressed
         switch opening {
         // The menu opens as the button is pressed, and stays pressed while it is open.
         case .click: pressed(showMenu)
@@ -338,7 +295,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
             if opensContextMenuHeld() { heldForContextMenu() } else { super.mouseDown(with: event) }
         }
         let inside = window.flatMap { drawnPoint(fromWindow: $0.mouseLocationOutsideOfEventStream) }.map(bounds.contains) ?? false
-        reach = inside ? PressedFillArithmetic.underPointer : 1
+        box.reach = inside ? PressedFillArithmetic.underPointer : 1
         onReleased?()
     }
 
@@ -383,7 +340,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// The share of its opacity the fill keeps now.
-    var reachForTesting: Double { reach }
+    var reachForTesting: Double { box.reach }
 
     func clickForTesting() {
         onPressed?()

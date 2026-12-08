@@ -629,8 +629,8 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Style<Toggle>().controlState(.on) { $0.icon("ruler_on.png") }"#,
             open: #"_ = Toggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png")"#),
         Road(
-            name: "an outline around a check box",
-            closed: #"_ = Toggle("Small", isOn: true).stroke(.gray)"#,
+            name: "an outline around a slider",
+            closed: #"_ = Slider(0.5).stroke(.gray)"#,
             open: #"_ = Button("Small") {}.stroke(.gray)"#),
         Road(
             name: "an event among the properties a view takes together",

@@ -42,6 +42,8 @@ extension GTKDriver {
             return .some(named("stateui-fill-").flatMap(Self.color).map { Material.color($0).memberValue })
         case (.background, is GTKButtonView), (BorderElementContract.stroke.token, is GTKButtonView),
              (BorderElementContract.lineWidth.token, is GTKButtonView), (.shape, is GTKButtonView),
+             (.background, is GTKToggleButtonView), (BorderElementContract.stroke.token, is GTKToggleButtonView),
+             (BorderElementContract.lineWidth.token, is GTKToggleButtonView), (.shape, is GTKToggleButtonView),
              (BorderElementContract.stroke.token, is any GTKTextInputView),
              (BorderElementContract.lineWidth.token, is any GTKTextInputView), (.shape, is any GTKTextInputView):
             return .some(named("stateui-box").flatMap { Self.box(property, of: $0) })

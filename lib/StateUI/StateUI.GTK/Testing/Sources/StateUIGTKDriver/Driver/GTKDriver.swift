@@ -457,6 +457,16 @@ final class GTKDriver: HostDriver {
             return button.picture.map {
                 Double(max(gtk_widget_get_width($0.widget), gtk_widget_get_height($0.widget))).memberValue
             }
+        // A toggle's button's picture as GTK holds it: beside its words in a box of their own, or alone.
+        case (.iconSide, let button as GTKToggleButtonView):
+            guard let box = button.pictureAndWords, let picture = button.pictureWidget else { return nil }
+            let first = gtk_widget_get_first_child(box) == picture
+            return (gtk_orientable_get_orientation(box.opaque) == GTK_ORIENTATION_HORIZONTAL
+                ? (first ? IconSide.start : .end) : (first ? .top : .bottom)).memberValue
+        case (.iconSpacing, let button as GTKToggleButtonView):
+            return button.pictureAndWords.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).memberValue }
+        case (.iconSize, let button as GTKToggleButtonView):
+            return button.pictureWidget.map { Double(max(gtk_widget_get_width($0), gtk_widget_get_height($0))).memberValue }
         case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).memberValue }
         case (.contentMode, let button as GTKButtonView): return button.picture?.aspect.memberValue
         case (.tint, let spinner as GTKSpinnerView): return Self.color(of: spinner.widget).memberValue

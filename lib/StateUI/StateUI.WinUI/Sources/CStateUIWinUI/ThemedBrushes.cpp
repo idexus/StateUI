@@ -29,6 +29,19 @@ void stateui::nameThemedBrushes(
     entry.Resources().MergedDictionaries().Append(themed);
 }
 
+void stateui::forgetThemedBrushes(xaml::FrameworkElement const &entry, wchar_t const *name) {
+    auto merged = entry.Resources().MergedDictionaries();
+    for (auto index = merged.Size(); index > 0; --index) {
+        for (auto const &theme : merged.GetAt(index - 1).ThemeDictionaries()) {
+            if (auto dictionary = theme.Value().try_as<xaml::ResourceDictionary>();
+                dictionary && ownBrush(dictionary, name)) {
+                merged.RemoveAt(index - 1);
+                break;
+            }
+        }
+    }
+}
+
 bool stateui::namesThemedBrush(xaml::FrameworkElement const &entry, wchar_t const *name) {
     for (auto const &merged : entry.Resources().MergedDictionaries())
         for (auto const &theme : merged.ThemeDictionaries())

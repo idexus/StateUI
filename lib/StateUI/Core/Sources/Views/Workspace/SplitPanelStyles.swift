@@ -26,6 +26,16 @@ extension StyleKey where Target == Button {
     public static var panelTabPicker: Self { Self("PanelTabPicker") }
 }
 
+extension StyleKey where Target == Toggle {
+    /// The look of a toggle `panelToolbar` puts in a panel's header as a button that stays pressed, asking for no
+    /// style of its own: plain as the panel's tools - no frame, no background at rest or while on, a faint one under
+    /// the pointer - its state its picture's, a padlock shut or open; a style filed under this key standing over it,
+    /// a background while on too.
+    ///
+    ///     Style<Toggle>(.panelTool).controlState(.on) { $0.background(.accent.opacity(0.2)) }
+    public static var panelTool: Self { Self("PanelTool") }
+}
+
 extension StyleKey where Target == Surface {
     /// The ground and outline of every workspace panel: a quiet gray with a hairline - a style filed under this key
     /// standing over it. The panel's shape is the workspace's `panelShape`.
@@ -67,10 +77,11 @@ extension StyleKey where Target == Image {
 @MainActor
 enum LibraryStyles {
     static let sheet = StyleSheet {
-        plainStyle(for: .panelMenu).iconSize(toolIconSize)
-        plainStyle(for: .panelPicker).iconSize(toolIconSize)
-        plainStyle(for: .panelTool).iconSize(toolIconSize)
-        plainStyle(for: .panelTabPicker)
+        pressedFainter(plainStyle(for: StyleKey<Button>.panelMenu)).iconSize(toolIconSize)
+        pressedFainter(plainStyle(for: StyleKey<Button>.panelPicker)).iconSize(toolIconSize)
+        pressedFainter(plainStyle(for: StyleKey<Button>.panelTool)).iconSize(toolIconSize)
+        pressedFainter(plainStyle(for: StyleKey<Button>.panelTabPicker))
+        plainStyle(for: StyleKey<Toggle>.panelTool).iconSize(toolIconSize)
         Style<Surface>(.panel)
             .background(Color(light: Color(hex: 0xF5F5F7), dark: Color(hex: 0x2A2A2D)))
             .stroke(Color(light: Color(hex: 0xD1D1D6), dark: Color(hex: 0x3A3A3C)))
@@ -92,13 +103,22 @@ enum LibraryStyles {
     /// at, so every platform's tools stand alike beside the panel's tabs.
     static let toolIconSize = 15.0
 
-    private static func plainStyle(for key: StyleKey<Button>) -> Style<Button> {
-        Style<Button>(key)
+    /// The plain look under `key`, a button's or a toggle's button's alike: its words in the platform's words color,
+    /// no frame, no background at rest, a faint one under the pointer.
+    private static func plainStyle<Target: TextualElement & BorderElement & VisualElement>(
+        for key: StyleKey<Target>
+    ) -> Style<Target> {
+        Style<Target>(key)
             .textColor(.text)
             .background(.transparent)
             .lineWidth(0)
             .shape(.roundedRectangle(5))
             .controlState(.hovered) { $0.background(Color(light: Color(hex: 0x000000, opacity: 0.06), dark: Color(hex: 0xFFFFFF, opacity: 0.08))) }
-            .controlState(.pressed) { $0.background(Color(light: Color(hex: 0x000000, opacity: 0.12), dark: Color(hex: 0xFFFFFF, opacity: 0.14))) }
+    }
+
+    /// `style` a little darker again while pressed - a button's, which hears its press; a toggle's turn shows in its
+    /// picture.
+    private static func pressedFainter(_ style: Style<Button>) -> Style<Button> {
+        style.controlState(.pressed) { $0.background(Color(light: Color(hex: 0x000000, opacity: 0.12), dark: Color(hex: 0xFFFFFF, opacity: 0.14))) }
     }
 }

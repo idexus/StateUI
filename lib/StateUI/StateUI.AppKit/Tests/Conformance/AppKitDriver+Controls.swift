@@ -17,6 +17,7 @@ extension AppKitDriver {
         if let held = fieldHolds(property, view) { return held }
         if let held = try boxHolds(property, view) { return held }
         if let button = view as? AppKitButtonView, let held = buttonHolds(property, button) { return held }
+        if let toggle = view as? AppKitToggleButtonView, let held = pictureHolds(property, toggle) { return held }
         switch (property, view) {
         case (.clipsContent, _) where !(view is NSControl): return view.clipsToBounds.memberValue
         case (.scrollEdge, _):
@@ -170,6 +171,13 @@ extension AppKitDriver {
             let title = button.attributedTitle
             let kern = title.length > 0 ? title.attribute(.kern, at: 0, effectiveRange: nil) as? NSNumber : nil
             return (kern?.doubleValue ?? 0).memberValue
+        default: return pictureHolds(property, button)
+        }
+    }
+
+    /// Where a button's picture stands - a button's, a toggle's button's - and how large, as the button draws it.
+    private static func pictureHolds(_ property: PropertyKey, _ button: NSButton) -> MemberValue? {
+        switch property {
         case .iconSide:
             let sides: [NSControl.ImagePosition: IconSide] = [
                 .imageAbove: .top, .imageTrailing: .end, .imageBelow: .bottom, .imageLeading: .start,
@@ -184,7 +192,7 @@ extension AppKitDriver {
 
     /// A button's and a scroller's outline, as its layer draws it.
     private static func boxHolds(_ property: PropertyKey, _ view: NSView) throws -> MemberValue? {
-        guard view is AppKitButtonView || view is NSScrollView else { return nil }
+        guard view is AppKitButtonView || view is AppKitToggleButtonView || view is NSScrollView else { return nil }
         let layer = view.layer
         switch property {
         case BorderElementContract.stroke.token:

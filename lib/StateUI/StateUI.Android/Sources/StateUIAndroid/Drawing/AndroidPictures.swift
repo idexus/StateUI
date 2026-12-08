@@ -105,6 +105,27 @@ enum AndroidPictures {
         }
     }
 
+    /// A picture `size` pixels big in the square `box` points across, placed as `aspect` says; nil where no square is
+    /// written.
+    static func inSquare(
+        _ box: Double?, size: (width: Int32, height: Int32)?, aspect: ContentMode, density: Double
+    ) -> (width: Int32, height: Int32)? {
+        guard let room = PictureArithmetic.iconRoom(box), let size else { return nil }
+        let square = Size(
+            width: Double(AndroidPixels.distance(room.width, density: density)),
+            height: Double(AndroidPixels.distance(room.height, density: density)))
+        let placed = PictureArithmetic.place(
+            Size(width: Double(size.width), height: Double(size.height)), in: square, aspect: aspect)
+        return (AndroidPixels.size(placed.width), AndroidPixels.size(placed.height))
+    }
+
+    /// How far `source`'s drawing stands past the square of `written` pixels it fills: an icon's margin past its live
+    /// area (`iconLiveArea`); none for an application's picture.
+    static func outset(of source: HostPicture?, in written: (width: Int32, height: Int32)) -> Int32 {
+        let square = Rect(x: 0, y: 0, width: Double(written.width), height: Double(written.height))
+        return AndroidPixels.size(-PictureArithmetic.iconCanvas(for: source, in: square, live: iconLiveArea).x)
+    }
+
     /// How thinly `picture`, `size` pixels big at the display's density, can be read for a view `shown` pixels big:
     /// one pixel in the answer across and down, while the picture's own pixels read still cover the view - a reading
     /// thins them before it scales them to the display's density.

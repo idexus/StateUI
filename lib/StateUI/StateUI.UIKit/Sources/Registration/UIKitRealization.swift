@@ -236,6 +236,8 @@ enum UIKitRealization {
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
     ] + pickerWords + HostRecord.motionLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A bar's items stand in the system's own look.")
+        + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "
+            + "stands in a box or beside a picture as a toggle's button does.")
 
     /// Why a window takes no size: the user's hand gives it, and a scene asks only for orientations.
     private static let sizedBySystem =

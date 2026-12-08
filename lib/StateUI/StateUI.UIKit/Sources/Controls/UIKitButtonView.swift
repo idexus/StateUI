@@ -107,51 +107,35 @@ final class UIKitButtonView: UIButton {
         configuration?.image = icon
         self.showsWords = showsWords
         showWords()
-        configuration?.imagePlacement = switch side {
+        configuration?.imagePlacement = Self.placement(of: side)
+        configuration?.imagePadding = spacing ?? 8
+    }
+
+    /// Where a button's picture stands of its words, on `side` of them.
+    static func placement(of side: IconSide) -> NSDirectionalRectEdge {
+        switch side {
         case .start: .leading
         case .top: .top
         case .end: .trailing
         case .bottom: .bottom
         }
-        configuration?.imagePadding = spacing ?? 8
     }
 
-    /// The outline the button's box follows, its corners rounded as the button is laid out; nil where the tree
-    /// says none, the platform's own corners standing.
-    private var boxShape: BoxShape?
+    /// The button's own box, on its configuration.
+    private var box = UIKitButtonBox()
 
     /// Whether the button wears UIKit's filled configuration - the main action's - rather than its plain one.
     private var filled = false
 
-    /// What fills the button's box, its outline and its shape (`BoxArithmetic`): the configuration's background,
-    /// but for an oval, which its corners cannot draw - a face of the button's own then. A capsule's corners are half
-    /// its shorter side, as everywhere: UIKit's own capsule makes a button showing a picture alone a circle, whatever
-    /// its padding. What the tree leaves unsaid is the platform's own button's - filled in the tint where `accent`,
-    /// plain else: an empty fill there is the tint's.
+    /// What fills the button's box, its outline and its shape (`UIKitButtonBox`): UIKit's own capsule makes a button
+    /// showing a picture alone a circle, whatever its padding, so a capsule is the box's. What the tree leaves unsaid
+    /// is the platform's own button's - filled in the tint where `accent`, plain else: an empty fill there is the tint's.
     func setBox(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, accent: Bool = false) {
         wear(filled: accent)
-        let fill = background.flatMap(UIColor.init(stateUI:))
-        let outline = BoxArithmetic.outlineWidth(stroke: stroke, width: width)
-        let line = outline > 0 ? UIKitBrush(stroke).lineColor : nil
-        let outlined = BoxArithmetic.outline(shape)
-        let oval = outlined == .ellipse
-        let own = accent ? UIButton.Configuration.filled() : .plain()
-        var box = own.background
-        if oval {
-            box.customView = UIKitOvalFace(fill: fill, stroke: line, width: outline)
-            box.backgroundColor = .clear
-        } else {
-            if let fill { box.backgroundColor = fill }
-            if let line {
-                box.strokeWidth = outline
-                box.strokeColor = line
-            }
-        }
-        boxShape = shape == nil ? nil : outlined
         guard var next = configuration else { return }
-        next.background = box
-        next.cornerStyle = boxShape == nil ? own.cornerStyle : .fixed
-        if let radius = cornerRadius() { next.background.cornerRadius = radius }
+        box.dress(
+            &next, own: accent ? .filled() : .plain(), fill: background, stroke: stroke, width: width, shape: shape,
+            in: bounds)
         if next != configuration { configuration = next }
     }
 
@@ -159,17 +143,7 @@ final class UIKitButtonView: UIButton {
     private func wear(filled: Bool) {
         guard filled != self.filled, let standing = configuration else { return }
         self.filled = filled
-        var next = filled ? UIButton.Configuration.filled() : .plain()
-        next.title = standing.title
-        next.image = standing.image
-        next.imagePlacement = standing.imagePlacement
-        next.imagePadding = standing.imagePadding
-        next.titleLineBreakMode = standing.titleLineBreakMode
-        next.titleTextAttributesTransformer = standing.titleTextAttributesTransformer
-        next.imageColorTransformer = standing.imageColorTransformer
-        next.contentInsets = standing.contentInsets
-        next.baseForegroundColor = standing.baseForegroundColor
-        configuration = next
+        configuration = UIKitButtonBox.rebased(standing, on: filled ? .filled() : .plain())
     }
 
     /// Stands the words in the system's red, as UIKit marks an action that destroys something, or in the
@@ -181,13 +155,8 @@ final class UIKitButtonView: UIButton {
 
     /// Rounds the box's corners as its outline says in the button's bounds.
     private func roundCorners() {
-        guard let radius = cornerRadius(), configuration?.background.cornerRadius != radius else { return }
+        guard let radius = box.cornerRadius(in: bounds), configuration?.background.cornerRadius != radius else { return }
         configuration?.background.cornerRadius = radius
-    }
-
-    /// The box's corners as its outline says in the button's bounds; nil where the tree gives it no outline.
-    private func cornerRadius() -> CGFloat? {
-        boxShape.map { CGFloat(BoxArithmetic.cornerRadius(of: $0, width: bounds.width, height: bounds.height)) }
     }
 
     /// The room between the button's edge and what it shows.

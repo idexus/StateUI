@@ -366,10 +366,16 @@ TimePicker
   timeChanged()
 Toggle
   icon
+  iconSide
+  iconSize
+  iconSpacing
   isOn
   keyboardShortcut
+  lineWidth
   offIcon
+  shape
   shows
+  stroke
   text
   textCase
   textColor

@@ -1,4 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.iconSide: ✅
 Button.iconSize: ✅
 Button.iconSpacing: ✅
+Toggle.iconSide: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSize: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSpacing: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.

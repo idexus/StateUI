@@ -22,6 +22,23 @@ namespace {
     xaml::Media::SolidColorBrush clearGround() {
         return xaml::Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0});
     }
+
+    /// A toggle's button standing on its own look, `plain`: its words while on the theme's words, as off - not those
+    /// drawn on the accent; on the theme's look, the accent's again. Named for the light theme and the dark, and
+    /// read by the template as its theme is read again.
+    void wordsPlainWhileOn(controls::Control const &button, bool plain) {
+        if (namesThemedBrush(button, L"ToggleButtonForegroundChecked") == plain) return;
+        if (plain) {
+            nameThemedBrushes(button, {
+                {L"ToggleButtonForegroundChecked", L"{ThemeResource TextFillColorPrimary}"},
+                {L"ToggleButtonForegroundCheckedPointerOver", L"{ThemeResource TextFillColorPrimary}"},
+                {L"ToggleButtonForegroundCheckedPressed", L"{ThemeResource TextFillColorSecondary}"},
+            });
+        } else {
+            forgetThemedBrushes(button, L"ToggleButtonForegroundChecked");
+        }
+        readThemeAgain(button);
+    }
 }
 
 controls::TextBlock stateui::wordsOf(IInspectable const &element) {
@@ -153,14 +170,20 @@ extern "C" StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButto
 
 extern "C" void stateui_winui_button_set_look(
     StateUIObjectRef handle, StateUIBrush background, StateUIBrush stroke, double lineWidth, double cornerRadius,
-    bool drawsOval, double width, double height, double underPointer, double pressed
+    bool drawsOval, double width, double height, double underPointer, double pressed, bool whileOnToo
 ) {
     try {
-        // A Button or a SplitButton: one QueryInterface finds the control either way.
+        // A Button, a SplitButton or a toggle's ToggleButton: one QueryInterface finds the control either way.
         auto button = as<controls::Control>(handle);
-        // A split button's style reads keys of its own; what its template reads is written as one, so a brush that
-        // comes or goes has its template read it again.
-        std::wstring kind = button.try_as<controls::SplitButton>() ? L"SplitButton" : L"Button";
+        // A split button's style reads keys of its own, and so does a toggle's button, on and off; what its template
+        // reads is written as one, so a brush that comes or goes has its template read it again.
+        auto toggles = winrt::get_class_name(button) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton";
+        std::wstring kind = toggles ? L"ToggleButton" : button.try_as<controls::SplitButton>() ? L"SplitButton" : L"Button";
+        // The accent's style reads its own keys: a main action's button wears the look written for it too. A toggle's
+        // button wears its look while on where it says so; its on look is its tint's else.
+        std::vector<std::wstring> styles = toggles ? std::vector<std::wstring>{L""} : std::vector<std::wstring>{L"", L"Accent"};
+        std::vector<std::wstring> states = toggles && whileOnToo ? std::vector<std::wstring>{L"", L"Checked"}
+                                                                 : std::vector<std::wstring>{L""};
         std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
         auto keep = [&](std::wstring const &key, xaml::Media::Brush const &value) { brushes.emplace_back(key, value); };
         // Under the pointer and pressed, the fill is drawn a little fainter each time, as WinUI's own buttons draw it.
@@ -176,11 +199,12 @@ extern "C" void stateui_winui_button_set_look(
         // Design: docs/design/platforms/winui/controls.md#a-buttons-words
         auto fill = faded(1);
         button.ClearValue(controls::Control::BackgroundProperty());
-        // The accent's style reads its own keys: a main action's button wears the look written for it too.
-        for (std::wstring style : {L"", L"Accent"}) {
-            keep(style + kind + L"Background", fill);
-            keep(style + kind + L"BackgroundPointerOver", faded(underPointer));
-            keep(style + kind + L"BackgroundPressed", faded(pressed));
+        for (auto const &style : styles) {
+            for (auto const &state : states) {
+                keep(style + kind + L"Background" + state, fill);
+                keep(style + kind + L"Background" + state + L"PointerOver", faded(underPointer));
+                keep(style + kind + L"Background" + state + L"Pressed", faded(pressed));
+            }
         }
 
         auto outline = lineWidth > 0 && !drawsOval ? brush(stroke) : xaml::Media::Brush{nullptr};
@@ -193,12 +217,19 @@ extern "C" void stateui_winui_button_set_look(
         } else {
             button.ClearValue(controls::Control::BorderThicknessProperty());
         }
-        for (std::wstring style : {L"", L"Accent"}) {
-            keep(style + kind + L"BorderBrush", outline);
-            keep(style + kind + L"BorderBrushPointerOver", outline);
-            keep(style + kind + L"BorderBrushPressed", outline);
+        // A toggle's button's outline while on is its look's alone: none written where it wears the tint's.
+        if (toggles && !whileOnToo) states.push_back(L"Checked");
+        for (auto const &style : styles) {
+            for (auto const &state : states) {
+                auto drawn = state == L"Checked" && !whileOnToo ? xaml::Media::Brush{nullptr} : outline;
+                keep(style + kind + L"BorderBrush" + state, drawn);
+                keep(style + kind + L"BorderBrush" + state + L"PointerOver", drawn);
+                keep(style + kind + L"BorderBrush" + state + L"Pressed", drawn);
+            }
         }
         writeResources(button, brushes);
+        // On its own look its words stand as off while on, the theme's, not those drawn on the accent.
+        if (toggles) wordsPlainWhileOn(button, whileOnToo);
 
         if (cornerRadius >= 0) button.CornerRadius({cornerRadius, cornerRadius, cornerRadius, cornerRadius});
         else button.ClearValue(controls::Control::CornerRadiusProperty());

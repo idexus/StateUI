@@ -5,7 +5,8 @@
 @_spi(Host) import StateUIHost
 
 /// A button that stays pressed while it is on - a toggle's form on a toolbar: the page's own button, its state said to
-/// assistive technology (`aria-pressed`), its words and the picture of its state in it; a click turns it and says so.
+/// assistive technology (`aria-pressed`), its words and the picture of its state in it, standing in a button's box; a
+/// click turns it and says so.
 /// Design: docs/design/platforms/web/controls.md#toggles
 @MainActor
 final class WebToggleButtonView: WebDOMView {
@@ -28,13 +29,33 @@ final class WebToggleButtonView: WebDOMView {
     /// The pictures found under none of their names, which stand nowhere.
     private var notFound: [HostPicture] = []
 
+    /// The square its picture fills, in pixels - its own size for nil.
+    private var pictureSize: Double?
+
+    /// Where its picture stands of its words, the room between them and the square it fills.
+    func setPlacement(side: IconSide, spacing: Double?, size: Double?) {
+        WebButtonView.stand(in: self, side: side, spacing: spacing)
+        guard size != pictureSize else { return }
+        pictureSize = size
+        showFace()
+    }
+
+    /// Its box - a fill, an outline and the shape both follow (`WebButtonBox`) - and the face it stands in: the
+    /// page's own, filled with its tint while on, where the tree paints none; the tree's alone else, on and off.
+    func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
+        let face = ButtonFace(background: fill, stroke: stroke)
+        WebButtonBox.paint(
+            self, fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape, clearsGround: !face.isPlatforms)
+        attribute("data-boxed", face.wearsAccentWhileOn ? nil : "")
+    }
+
     init() {
         super.init(tag: "button")
         attribute("type", "button")
         attribute("class", "stateui-button stateui-toggle-button")
         attribute("aria-pressed", "false")
-        // A picture stands before the words as a button's does, 8 apart.
-        style("gap", WebCSS.pixels(8))
+        // A picture stands before the words as a button's does, 8 apart, till the tree says otherwise.
+        WebButtonView.stand(in: self, side: .start, spacing: nil)
         WebRelay.insert(caption.node, into: node, at: 0)
         listen("click") { [weak self] in
             guard let self else { return }
@@ -71,6 +92,7 @@ final class WebToggleButtonView: WebDOMView {
                 showFace()
             }
             image.apply(picture: source, aspect: .fit)
+            WebButtonView.place(image, source: source, size: pictureSize)
         } else {
             picture?.release()
             picture = nil

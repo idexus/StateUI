@@ -106,6 +106,9 @@ extension WebDriver {
              (.iconSize, is WebButtonView),
              (.contentMode, is WebButtonView), (.lineBreak, is WebButtonView):
             return try buttonHolds(property, e)
+        // A toggle's button stands its picture as a button does.
+        case (.iconSide, is WebToggleButtonView), (.iconSpacing, is WebToggleButtonView), (.iconSize, is WebToggleButtonView):
+            return try buttonHolds(property, e)
         case (.showsSidebar, is WebSidebarView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
         case (.showsSidebarToggle, is WebSidebarView):
             // The bar's sidebar button, standing in no hidden part of it.

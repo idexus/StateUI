@@ -384,10 +384,17 @@ TimePicker
   time
   timeChanged()
 Toggle
+  background
   icon
+  iconSide
+  iconSize
+  iconSpacing
   isOn
+  lineWidth
   offIcon
+  shape
   shows
+  stroke
   text
   textCase
   textColor

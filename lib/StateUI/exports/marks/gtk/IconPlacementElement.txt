@@ -1,4 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.iconSide: ✅
 Button.iconSize: ✅
 Button.iconSpacing: ✅
+Toggle.iconSide: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSize: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSpacing: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.

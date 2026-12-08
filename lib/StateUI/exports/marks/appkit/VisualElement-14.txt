@@ -1,4 +1,4 @@
-# revision 42.1
+# revision 43.1
 Button.ignoresInput: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.layoutDirection: ✅

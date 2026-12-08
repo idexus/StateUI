@@ -32,6 +32,37 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// A toggle's button given a background stands in it alone, on as off - no tint filling it while on, its words
+    /// the theme's as off: what the tree paints is its face; one given none wears its tint while on (WinUITintTests).
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() {
+        onUIThread {
+            let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toggle("On", isOn: true).kind(.button).tint(blue).background(red)
+                    Toggle("On", isOn: false).kind(.button).tint(blue).background(red)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let buttons = host.views(WinUIToggleButtonView.self)
+            XCTAssertEqual(buttons.count, 2)
+            host.settle { buttons.allSatisfy { $0.pixels(at: [(4, 16)]) == [0xFFFF_0000] } }
+
+            XCTAssertEqual(buttons[0].pixels(at: [(4, 16)]), [0xFFFF_0000], "on, its box alone - no tint over it")
+            XCTAssertEqual(Self.grid(of: buttons[0]), Self.grid(of: buttons[1]), "on as off: its words the theme's")
+        }
+    }
+
+    /// The colors of `view` at seven by seven points spread over it.
+    @MainActor
+    private static func grid(of view: WinUIView) -> [UInt32] {
+        let (_, _, width, height) = view.frame
+        return view.pixels(at: (1..<8).flatMap { across in
+            (1..<8).map { down in (width * Double(across) / 8, height * Double(down) / 8) }
+        })
+    }
+
     /// A fill and words' color the tree changes after the button is drawn stand under the pointer too, the fill a
     /// little fainter: the template takes those states' brushes from the button's own resources as they are now.
     func testAColorChangedLaterStandsUnderThePointer() throws {

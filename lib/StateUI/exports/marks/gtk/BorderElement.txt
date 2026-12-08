@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -35,6 +35,9 @@ TextEditor.stroke: ✓ read stroke of TextEditor: the class of the host's style 
 TextField.lineWidth: ✓ read lineWidth of TextField: the class of the host's style sheet the widget wears: GTK reads back no lineWidth
 TextField.shape: ✓ read shape of TextField: the class of the host's style sheet the widget wears: GTK reads back no shape
 TextField.stroke: ✓ read stroke of TextField: the class of the host's style sheet the widget wears: GTK reads back no stroke
+Toggle.lineWidth: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.shape: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.stroke: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 ToolbarButton.lineWidth: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.shape: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.stroke: – A header bar's buttons stand in libadwaita's own look.

@@ -673,6 +673,41 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(shown.tool.properties["background"], Color.blue.memberValue, "the tools' own style")
     }
 
+    /// A toggle among a panel's tools standing as a button is as plain as the tools - no frame, no background at rest
+    /// nor while on, its picture in their square - its state its picture's; a switch said stands as the platform draws
+    /// it, a toggle asking for a look of its own keeps it, and a style filed under `.panelTool` gives it a background
+    /// while on.
+    func testAToggleAmongAPanelsToolsIsAsPlainAsTheToolsUntilAStyleSaysMore() throws {
+        let state = State(F.documents(.group([.document(1)])))
+        func toggles(_ sheet: StyleSheet) throws -> [String: HostPatch] {
+            let patch = Renders().render(ZStack {
+                SplitWorkspace(state.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
+                    .panelToolbar { _ in
+                        Toggle("Lock", isOn: true).icon(on: .platform(.lock), off: .platform(.unlock)).id("lock")
+                        Toggle("Ruler", isOn: true).kind(.switch).id("ruler")
+                        Toggle("Wrap", isOn: true).style(.platform).id("wrap")
+                    }
+            }.node, styles: sheet)
+            let holder = try surface(in: patch)
+            return Dictionary(uniqueKeysWithValues: holder.subtree.filter { $0.type == ToggleContract.nodeType }
+                .compactMap { node in node.properties[.text]?.string.map { ($0, node) } })
+        }
+        var shown = try toggles(StyleSheet { Style<Toggle>().background(.purple) })
+        let lock = try XCTUnwrap(shown["Lock"])
+        XCTAssertEqual(lock.properties["background"], Color.transparent.memberValue, "plain while on")
+        XCTAssertEqual(lock.properties["BorderElement.lineWidth"], .number(0), "no frame")
+        XCTAssertEqual(lock.properties[.iconSize], .number(15), "its picture in the tools' square")
+        XCTAssertEqual(try XCTUnwrap(shown["Ruler"]).properties["background"], Color.purple.memberValue,
+                       "a switch wears the application's toggles' look")
+        XCTAssertNil(try XCTUnwrap(shown["Wrap"]).properties["background"], "a toggle asking for the platform's look")
+
+        shown = try toggles(StyleSheet {
+            Style<Toggle>(.panelTool).controlState(.on) { $0.background(.blue) }
+        })
+        XCTAssertEqual(try XCTUnwrap(shown["Lock"]).properties["background"], Color.blue.memberValue,
+                       "a background while on, as the style filed under the key says")
+    }
+
     func testATabTellsAScreenReaderItsPlaceAndAHeaderNamesItsPanel() throws {
         let state = State(F.studio())
         let renders = Renders()

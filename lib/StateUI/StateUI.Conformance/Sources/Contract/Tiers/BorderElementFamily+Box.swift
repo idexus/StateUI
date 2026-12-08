@@ -8,15 +8,18 @@
 /// and the shape the outline follows. A button's own face may stand inside an outline, a layout's nothing.
 /// Design: docs/design/host/conformance.md#a-drawing-read-by-its-colors
 extension BorderElementFamily {
-    /// The layouts, a spacer and a surface, whose box StateUI draws, and a button.
+    /// The layouts, a spacer and a surface, whose box StateUI draws, and a button - a toggle's too.
     static let drawnBoxes: Set<String> = [
-        "Button", "Surface", "Grid", "Stack", "MotionLayout", "ScrollView", "Spacer", "ZStack",
+        "Button", "Toggle(button)", "Surface", "Grid", "Stack", "MotionLayout", "ScrollView", "Spacer", "ZStack",
     ]
+
+    /// The buttons among them, whose own face may stand inside their outline.
+    static let buttons: Set<String> = ["Button", "Toggle(button)"]
 
     /// Whether `color`, inside `element`'s outline, is none of the outline: nothing at all in a layout, anything but
     /// the outline's red where a button's own face stands.
     static func bare(_ color: ShownColor?, inside element: String) -> Bool {
-        element == "Button" ? color?.shows(.red) != true : color == nil
+        buttons.contains(element) ? color?.shows(.red) != true : color == nil
     }
 
     /// The box cases of a layout.

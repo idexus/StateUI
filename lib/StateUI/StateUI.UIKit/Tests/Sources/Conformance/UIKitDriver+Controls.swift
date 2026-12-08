@@ -16,6 +16,9 @@ extension UIKitDriver {
         if let shape = view as? UIKitShapeView { return try shapeHolds(property, shape) }
         if let layout = view as? UIKitLayoutView, let held = boxHolds(property, layout) { return held }
         if let button = view as? UIKitButtonView { return buttonHolds(property, button) }
+        if let button = view as? UIKitToggleButtonView, let configuration = button.configuration {
+            return faceHolds(property, configuration)
+        }
         switch (property, view) {
         case (.maximumLines, let label as UILabel): return label.numberOfLines.memberValue
         case (.lineBreak, let label as UILabel):
@@ -110,6 +113,22 @@ extension UIKitDriver {
     /// A button's box, its icon's place and room, and how its caption breaks, as its configuration holds them.
     private static func buttonHolds(_ property: PropertyKey, _ button: UIKitButtonView) -> MemberValue? {
         guard let configuration = button.configuration else { return nil }
+        if let held = faceHolds(property, configuration) { return held }
+        switch property {
+        case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
+        case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
+        case .showsMenuArrow: return button.showsMenuMark.memberValue
+        case .shows: return TextAndIconReading.said(text: button.showsWordsForTesting, icon: configuration.image != nil)
+        case ButtonContract.role.token:
+            let roles: [UIButton.Role: ButtonRole] = [.primary: .primary, .cancel: .cancel, .destructive: .destructive]
+            return roles[button.role].map(\.memberValue) ?? MemberValue.nothing
+        default: return nil
+        }
+    }
+
+    /// A button's box and its picture's place, room and size, as its configuration holds them - a `Button`'s and a
+    /// toggle's button alike.
+    private static func faceHolds(_ property: PropertyKey, _ configuration: UIButton.Configuration) -> MemberValue? {
         let box = configuration.background
         switch property {
         case .background: return box.backgroundColor.map { Material.color(color($0)).memberValue }
@@ -127,13 +146,6 @@ extension UIKitDriver {
             return positions.first { $0.0 == configuration.imagePlacement }?.1.memberValue
         case .iconSpacing: return Double(configuration.imagePadding).memberValue
         case .iconSize: return configuration.image.map { Double(max($0.size.width, $0.size.height)).memberValue }
-        case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
-        case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
-        case .showsMenuArrow: return button.showsMenuMark.memberValue
-        case .shows: return TextAndIconReading.said(text: button.showsWordsForTesting, icon: configuration.image != nil)
-        case ButtonContract.role.token:
-            let roles: [UIButton.Role: ButtonRole] = [.primary: .primary, .cancel: .cancel, .destructive: .destructive]
-            return roles[button.role].map(\.memberValue) ?? MemberValue.nothing
         default: return nil
         }
     }

@@ -21,7 +21,7 @@ final class AndroidButtonView: AndroidTextualView {
     var onReleased: (() -> Void)?
 
     /// What the button draws itself with: a fill, an outline and its corners, in points.
-    private var look = Look()
+    private var look = AndroidButtonBox()
 
     /// The icon, where it stands, how it fills the room, and the picture held for it.
     private var icon = Icon()
@@ -177,10 +177,6 @@ final class AndroidButtonView: AndroidTextualView {
         drawLook()
     }
 
-    /// The shape its look is drawn in, and the one its pressed ripple is kept within; none while the theme's
-    /// look shows.
-    private var drawn: (shape: AndroidShapeDrawable, mask: AndroidShapeDrawable)?
-
     /// The platform's colored button - its background and words' colors - which the window's main action wears;
     /// nil for the theme's plain one.
     private var colored: (background: JavaObject, words: JavaObject)?
@@ -234,28 +230,11 @@ final class AndroidButtonView: AndroidTextualView {
     /// main action - where nothing is said.
     /// Design: docs/design/platforms/android/controls.md#a-buttons-look
     private func drawLook() {
-        guard look.fill != nil || look.stroke != nil || look.shape != .rectangle else {
-            drawn = nil
+        guard look.paints else {
+            look.forget()
             return showBackground(colored?.background)
         }
-
-        let corners = look.shape
-        let shape = AndroidShapeDrawable()
-        shape.setStroke(look.stroke, width: look.lineWidth, density: density)
-        shape.setShape(corners, density: density)
-        shape.setFill(look.fill)
-        let mask = AndroidShapeDrawable()
-        mask.setShape(corners, density: density)
-        mask.setFill(Color(hex: 0x000000).memberValue)
-        drawn = (shape, mask)
-        if let size = placedSize { sized(width: size.width, height: size.height) }
-
-        let pressable = withExtendedLifetime((shape, mask)) {
-            Java.callStaticObject(
-                JavaAPI.views, JavaAPI.pressable,
-                .object(AndroidRuntime.context), .object(shape.reference), .object(mask.reference))
-        }
-        showBackground(pressable.map(JavaObject.init))
+        showBackground(look.pressable(density: density, size: placedSize))
     }
 
     // MARK: - Its icon
@@ -388,8 +367,7 @@ final class AndroidButtonView: AndroidTextualView {
     }
 
     override func sized(width: Int32, height: Int32) {
-        drawn?.shape.fit(width: width, height: height)
-        drawn?.mask.fit(width: width, height: height)
+        look.fit(width: width, height: height)
     }
 
     /// The padding is the icon's room too.
@@ -425,23 +403,14 @@ final class AndroidButtonView: AndroidTextualView {
     private func showIcon(room: (width: Int32, height: Int32)?) {
         let written = iconSizeWritten()
         let alone = written ?? (hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room))
-        let outset: Int32 = written.map { written in
-            let square = Rect(x: 0, y: 0, width: Double(written.width), height: Double(written.height))
-            return AndroidPixels.size(
-                -PictureArithmetic.iconCanvas(for: icon.source, in: square, live: AndroidPictures.iconLiveArea).x)
-        } ?? 0
+        let outset = written.map { AndroidPictures.outset(of: icon.source, in: $0) } ?? 0
         let shown = Icon.Shown(
             source: icon.source, side: icon.side, spacing: icon.spacing, words: hasWords,
             width: alone.width, height: alone.height, outset: outset, arrow: showsArrow || opening == .arrow)
         guard shown != shownIcon else { return }
         shownIcon = shown
 
-        let position: Int32 = switch icon.side {
-        case .start: 0
-        case .end: 1
-        case .top: 2
-        case .bottom: 3
-        }
+        let position = Self.position(of: icon.side)
         let splits = opening == .arrow
         let arrowRight = splits ? pixels((Self.arrowWidth - Self.arrowSide) / 2)
             : Int32(exactly: Int64(paddingRight) - Int64(pixels(Self.arrowSide / 4))) ?? 0
@@ -457,13 +426,19 @@ final class AndroidButtonView: AndroidTextualView {
         }
     }
 
+    /// Where a button's picture stands of its words, as the host's Java places it.
+    static func position(of side: IconSide) -> Int32 {
+        switch side {
+        case .start: 0
+        case .end: 1
+        case .top: 2
+        case .bottom: 3
+        }
+    }
+
     /// The icon's size in the square its written size makes, placed as the aspect says; nil where none is written.
     private func iconSizeWritten() -> (width: Int32, height: Int32)? {
-        guard let room = PictureArithmetic.iconRoom(icon.box), let size = icon.size else { return nil }
-        let square = Size(width: Double(pixels(room.width)), height: Double(pixels(room.height)))
-        let placed = PictureArithmetic.place(
-            Size(width: Double(size.width), height: Double(size.height)), in: square, aspect: icon.aspect)
-        return (AndroidPixels.size(placed.width), AndroidPixels.size(placed.height))
+        AndroidPictures.inSquare(icon.box, size: icon.size, aspect: icon.aspect, density: density)
     }
 
     /// The icon's size shown alone: the room inside the padding, filled as the aspect says.
@@ -492,14 +467,6 @@ final class AndroidButtonView: AndroidTextualView {
     private func letGoOfIcon() {
         if let held = icon.held { AndroidPictures.letGo(held) }
         icon.held = nil
-    }
-
-    /// What a button draws itself with.
-    private struct Look {
-        var fill: MemberValue?
-        var stroke: MemberValue?
-        var lineWidth: Double?
-        var shape = AndroidShapeDrawable.Shape.rectangle
     }
 
     /// A button's icon.

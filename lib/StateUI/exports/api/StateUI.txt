@@ -7587,6 +7587,9 @@ swift.method PlacedToggle.height(_:): @MainActor func height(_ state: Binding<Do
 swift.method PlacedToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedToggle
 swift.method PlacedToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedToggle
 swift.method PlacedToggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
+swift.method PlacedToggle.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PlacedToggle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedToggle.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
@@ -7594,6 +7597,7 @@ swift.method PlacedToggle.isVisible(_:): @MainActor func isVisible(_ state: Bind
 swift.method PlacedToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method PlacedToggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> PlacedToggle
 swift.method PlacedToggle.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method PlacedToggle.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
@@ -7627,7 +7631,9 @@ swift.method PlacedToggle.samples(_:into:_:): @MainActor func samples<Value>(_ k
 swift.method PlacedToggle.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method PlacedToggle.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.style(_:): @MainActor func style(_ key: StyleKey<ToolbarToggle>?) -> PlacedToggle
 swift.method PlacedToggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -12546,6 +12552,9 @@ swift.method Toggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ val
 swift.method Toggle.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Toggle.Modified
 swift.method Toggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
+swift.method Toggle.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Toggle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -12558,6 +12567,7 @@ swift.method Toggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShor
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
 swift.method Toggle.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Toggle.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Toggle.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
 swift.method Toggle.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method Toggle.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
@@ -12687,6 +12697,7 @@ swift.method Toggle.samples(_:into:_:): @MainActor func samples<Value>(_ key: Ke
 swift.method Toggle.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method Toggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Toggle.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Toggle.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
@@ -12699,6 +12710,7 @@ swift.method Toggle.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Toggle.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Toggle.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Toggle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Toggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -14897,6 +14909,7 @@ swift.type.property StyleKey.panelTabIcon: static var panelTabIcon: StyleKey<Ima
 swift.type.property StyleKey.panelTabPicker: static var panelTabPicker: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelTabTitle: static var panelTabTitle: StyleKey<Text> { get } in extension where Target == Text
 swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Button> { get } in extension where Target == Button
+swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Toggle> { get } in extension where Target == Toggle
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
 swift.type.property StyledElementContract.name: static let name: String
 swift.type.property StyledElementContract.style: static let style: ElementProperty<StyledElementContract, Name>

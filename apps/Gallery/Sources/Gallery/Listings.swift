@@ -14468,6 +14468,8 @@ enum Listings {
         @State private var extras = [false, false, false]
         @State private var locked = false
         @State private var playing = false
+        @State private var pinned = false
+        @State private var fillsWhileOn = false
 
         static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
         static let alignments: [Alignment] = [.fill, .start, .center, .end]
@@ -14518,6 +14520,19 @@ enum Listings {
                         .icon(on: .platform(.pause), off: .platform(.play))
                         .shows(.iconOnly)
                 }
+
+                SectionTitle("In a box of its own")
+
+                // The box it is given is its face on and off: the padlock shows
+                // its state, and a fill only where its look says so while on.
+                Toggle("Pin", isOn: $pinned)
+                    .kind(.button)
+                    .icon(on: .platform(.lock), off: .platform(.unlock))
+                    .shows(.iconOnly)
+                    .iconSize(18)
+                    .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
+
+                Toggle("Filled while on", isOn: $fillsWhileOn)
 
                 SectionTitle("Several of them")
 

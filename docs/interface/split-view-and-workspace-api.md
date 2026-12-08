@@ -490,6 +490,7 @@ button, text or stack of the application wears does not reach them
 | `Button` `.panelMenu` | A panel's `…` menu: plain, no frame, a ground under the pointer only. |
 | `Button` `.panelPicker` | The button choosing the panel a narrow workspace shows: plain. |
 | `Button` `.panelTool` | A button `panelToolbar` puts in a header that asks for no style of its own: plain. |
+| `Toggle` `.panelTool` | A toggle's button `panelToolbar` puts in a header that asks for no style of its own: as plain as the buttons, the same on and off - its state shown by the picture of each, or by a fill its style gives `.controlState(.on)`. |
 | `Button` `.panelTabPicker` | The button standing for the tabs that do not fit a header: plain, in the shown tab's font, its picture as large as the tabs'. |
 
 ```swift
@@ -503,6 +504,7 @@ let workspaceLook = StyleSheet {
     Style<Button>(.panelMenu).textColor(.white)
     Style<Button>(.panelPicker).textColor(.white)
     Style<Button>(.panelTool).textColor(.white)
+    Style<Toggle>(.panelTool).textColor(.white).controlState(.on) { $0.background(.white.opacity(0.2)) }
     Style<Button>(.panelTabPicker).textColor(.white)
 }
 ```

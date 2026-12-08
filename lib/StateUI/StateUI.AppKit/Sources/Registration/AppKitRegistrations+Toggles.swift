@@ -25,12 +25,17 @@ extension AppKitRegistrations {
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
                 TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
-                TextMembers.captionMembers) { view, values in
+                IconPlacementElementContract.iconSize, TextMembers.captionMembers) { view, values in
                 let control = view as! any AppKitToggling
-                // Only a button shows a picture: a switch's or a box's is never resolved.
+                // Only a button shows a picture, in the square its size says: a switch's or a box's is never resolved.
                 let resolve = { (source: ImageSource?) -> NSImage? in
                     guard control.form == .button else { return nil }
-                    return source.flatMap { HostPicture($0.memberValue) }.flatMap { (view as? any AppKitPictureResolving)?.picture?($0) }
+                    let image = source.flatMap { HostPicture($0.memberValue) }
+                        .flatMap { (view as? any AppKitPictureResolving)?.picture?($0) }
+                    return image.map { image in
+                        PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize])
+                            .map { AppKitRegistrations.fitted(image, in: $0, .fit) } ?? image
+                    }
                 }
                 let text = TextMembers.caption(values)
                 control.apply(
@@ -42,6 +47,26 @@ extension AppKitRegistrations {
                     face: ToggleFace(
                         said: values[TextAndIconElementContract.shows], form: control.form, hasText: !text.isEmpty,
                         icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
+            }
+            // A toggle's button paints its own box and stands its picture as a button does; under a switch and a box
+            // a layer paints the fill, as under any view.
+            toggle.applies(
+                BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
+                BorderElementContract.lineWidth, IconPlacementElementContract.iconSide) { view, values in
+                let background = values[BackgroundElementContract.background]?.memberValue
+                guard let button = view as? AppKitToggleButtonView else {
+                    view.wantsLayer = true
+                    view.layer?.backgroundColor = paintedColor(background)?.cgColor
+                    return
+                }
+                let stroke = values[BorderElementContract.stroke]?.memberValue
+                let lineWidth = BoxArithmetic.outlineWidth(stroke: stroke, width: values[BorderElementContract.lineWidth])
+                button.setBox(
+                    fill: paintedColor(background),
+                    outline: (lineWidth > 0 ? AppKitBrush(stroke).lineColor : nil).map { ($0, CGFloat(lineWidth)) },
+                    shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.memberValue),
+                    face: ButtonFace(background: background, stroke: stroke),
+                    side: AppKitRegistrations.imagePosition(values[IconPlacementElementContract.iconSide] ?? .start))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

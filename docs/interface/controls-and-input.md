@@ -537,6 +537,34 @@ struct Player: View {
 }
 ```
 
+A toggle's button stands in a box as a button does - `.background`,
+`.stroke`, `.lineWidth` and `.shape` - and places its picture as one does,
+`.iconSide`, `.iconSpacing` and `.iconSize`. A box the tree paints is the
+button's face on and off: the platform's on look, filled in the toggle's tint,
+stands only where nothing is painted, so a painted toggle shows its state by
+the picture of each state, or by the look its style gives it while on. A
+switch and a check box draw their own control and leave these out, which is
+said.
+
+```swift
+import StateUI
+
+struct Lock: View {
+    @State private var locked = false
+
+    var body: some View {
+        Toggle("Lock", isOn: $locked)
+            .kind(.button)
+            .icon(on: .platform(.lock), off: .platform(.unlock))
+            .shows(.iconOnly)
+            .iconSize(15)
+            .background(.transparent)
+            .shape(.roundedRectangle(5))
+            .controlState(.on) { $0.background(.accent.opacity(0.2)) }
+    }
+}
+```
+
 A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its
 caption, its description unless the picker is given one. The list can change

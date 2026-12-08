@@ -12,7 +12,7 @@
 ///             .icon(on: "ruler_on.png", off: "ruler.png")
 ///     }
 public struct PlacedToggle: VisualElement, TextualElement, TintElement, TextAndIconElement, ShortcutElement,
-    ToggleElement {
+    ToggleElement, BorderElement, IconPlacementElement {
     /// The toggle's node, which every modifier writes on as it would before its place.
     public var node: Node
 

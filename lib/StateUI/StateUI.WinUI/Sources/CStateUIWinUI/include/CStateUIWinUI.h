@@ -793,9 +793,10 @@ void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, int32_
 /// A button's look: what fills it - the platform's for none, kept `underPointer` and `pressed` of its opacity under
 /// the pointer and pressed - its outline `lineWidth` DIPs wide, none at 0 and the platform's below it, and its
 /// corners' radius, less than 0 for the platform's; or, `drawsOval`, an oval `width` by `height` DIPs holding its fill and its outline.
+/// A toggle's button `whileOnToo` wears it while on too, its words the theme's own; else its on look is its tint's.
 void stateui_winui_button_set_look(StateUIObjectRef button, StateUIBrush background, StateUIBrush stroke,
                                    double lineWidth, double cornerRadius, bool drawsOval, double width,
-                                   double height, double underPointer, double pressed);
+                                   double height, double underPointer, double pressed, bool whileOnToo);
 
 /// What a button shows: its words - wrapped onto more lines or cut short with an ellipsis where they do not fit,
 /// else on one line - and the picture the first of the files `icons` names that the pictures hold (each ended by

@@ -314,6 +314,21 @@ final class DrawingRulesTests: XCTestCase {
         XCTAssertEqual(own.under(nil), own)
     }
 
+    /// A button stands in its platform's own face where the tree paints it neither a background nor an outline, and
+    /// in the box the tree paints else; a toggle's button wears the platform's accent while on - its tint - on the
+    /// platform's face alone, so a painted face keeps what the tree paints, on or off.
+    func testAButtonsFaceIsThePlatformsWhereTheTreePaintsNone() {
+        let red = Color(hex: 0xFF0000).memberValue
+        let plain = ButtonFace(background: nil, stroke: nil)
+        XCTAssertTrue(plain.isPlatforms)
+        XCTAssertTrue(plain.wearsAccentWhileOn)
+        for (background, stroke) in [(red, nil), (nil, red), (red, red), (Color.transparent.memberValue, nil)] {
+            let painted = ButtonFace(background: background, stroke: stroke)
+            XCTAssertFalse(painted.isPlatforms, "a face the tree paints")
+            XCTAssertFalse(painted.wearsAccentWhileOn, "no accent over what the tree paints")
+        }
+    }
+
     /// A role draws where the tree draws nothing of its own: the main action fills in the accent, a destructive
     /// one's words stand in the critical color, the way out, an ordinary action and no role stand plain - and what
     /// the tree states wins.

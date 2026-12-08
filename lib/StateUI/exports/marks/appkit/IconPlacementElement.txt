@@ -1,4 +1,7 @@
-# revision 1.1
+# revision 2.1
 Button.iconSide: ✅
 Button.iconSize: ✅
 Button.iconSpacing: – AppKit's button stands its picture at its own gap from the words: it takes no other.
+Toggle.iconSide: ☑️ A Mac's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSize: ☑️ A Mac's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSpacing: – AppKit's button stands its picture at its own gap from the words: it takes no other.

@@ -14,6 +14,39 @@ final class GTKButtonViewTests: XCTestCase {
     /// GTK's criticals said while a test ran - a call on a widget gone among them.
     nonisolated(unsafe) private static var criticals = 0
 
+    /// A toggle's button given a background stands in it alone, on as off - no tint filling it while on: what the tree
+    /// paints is its face; one given none shows its state in GNOME's own look.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() {
+        onUIThread {
+            let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
+            let host = GTKRuntime.running {
+                VStack {
+                    Toggle("On", isOn: true).kind(.button).tint(blue).background(red)
+                    Toggle("On", isOn: false).kind(.button).tint(blue).background(red)
+                    Toggle("On", isOn: true).kind(.button)
+                    Toggle("On", isOn: false).kind(.button)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let buttons = host.views(GTKToggleButtonView.self)
+            XCTAssertEqual(buttons.count, 4)
+
+            XCTAssertTrue(Self.grid(of: buttons[0]).contains { near($0, 0xFFFF_0000, within: 8) }, "its box red")
+            XCTAssertEqual(Self.grid(of: buttons[0]), Self.grid(of: buttons[1]), "on as off: no tint over it")
+            XCTAssertNotEqual(Self.grid(of: buttons[2]), Self.grid(of: buttons[3]), "GNOME's own face shows its state")
+        }
+    }
+
+    /// The colors of `view` at seven by seven points spread over it.
+    private static func grid(of view: GTKView) -> [UInt32] {
+        let size = view.frame
+        return view.pixels(at: (1..<8).flatMap { across in
+            (1..<8).map { down in (size.width * Double(across) / 8, size.height * Double(down) / 8) }
+        })
+    }
+
     /// A button's context menu leaves with the button: its popover, its actions and its place in the menus shown -
     /// once, GTK saying nothing of a popover let go twice.
     func testAButtonsContextMenuLeavesWithItsButton() {

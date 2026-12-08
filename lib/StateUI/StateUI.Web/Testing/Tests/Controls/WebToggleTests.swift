@@ -45,6 +45,32 @@ final class WebToggleTests: XCTestCase {
         XCTAssertTrue(on.wrappedValue, "a click on the words turns it")
     }
 
+    /// A toggle's button given a background stands in it alone, on as off - no tint filling it while on, its words in
+    /// their own color: what the tree paints is its face; one given none wears its tint while on.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
+        let host = WebRuntime.running {
+            VStack {
+                Toggle("On", isOn: true).kind(.button).tint(blue).background(red)
+                Toggle("On", isOn: false).kind(.button).tint(blue).background(red)
+                Toggle("On", isOn: true).kind(.button).tint(blue)
+            }
+            .horizontalAlignment(.start)
+        }
+        let buttons = host.views(WebToggleButtonView.self)
+        XCTAssertEqual(buttons.count, 3)
+        guard buttons.count == 3 else { return }
+        let look = "((s) => s.backgroundColor + ' ' + s.color)(getComputedStyle(e))"
+        let ground = "getComputedStyle(e).backgroundColor"
+        host.settle { (try? WebBrowser.evaluate(ground, on: buttons[0].node)) == "rgb(255, 0, 0)" }
+
+        XCTAssertEqual(try WebBrowser.evaluate(ground, on: buttons[0].node), "rgb(255, 0, 0)", "on, its box alone")
+        XCTAssertEqual(
+            try WebBrowser.evaluate(look, on: buttons[0].node), try WebBrowser.evaluate(look, on: buttons[1].node),
+            "on as off: its words in their own color")
+        XCTAssertEqual(try WebBrowser.evaluate(ground, on: buttons[2].node), "rgb(0, 0, 255)", "the tint while on")
+    }
+
     /// A toggle is the Web's own for a setting - a check box - where it says no form, and a switch where it says so;
     /// another form makes it anew on its state, its words kept.
     func testAToggleIsACheckBoxWhereUnsaidAndAnotherFormIsMadeAnew() throws {

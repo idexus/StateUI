@@ -246,6 +246,8 @@ enum AndroidRealization {
         .complete(MotionLayoutContract.settled),
     ] + windowRoom + wordsInTheirLanguage + HostRecord.motionLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A toolbar's actions stand in Android's own look.")
+        + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "
+            + "stands in a box or beside a picture as a toggle's button does.")
 
     /// What Android leaves out of a blur.
     private static let ownPress = "The control takes its own press - a drawing, a scroll, a thumb, its buttons: "

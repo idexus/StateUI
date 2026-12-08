@@ -290,6 +290,8 @@ enum GTKRealization {
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
     ] + HostRecord.motionLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A header bar's buttons stand in libadwaita's own look.")
+        + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "
+            + "stands in a box or beside a picture as a toggle's button does.")
 
     /// What GTK's registry says it realizes: the export's content.
     @MainActor static var declaration: HostDeclaration {

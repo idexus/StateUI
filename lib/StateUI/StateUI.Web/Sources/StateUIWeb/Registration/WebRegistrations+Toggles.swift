@@ -25,14 +25,31 @@ extension WebRegistrations {
                 (view as! any WebToggling).setWords(
                     TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
-            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
-                view, values in
+            toggle.applies(
+                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
+                IconPlacementElementContract.iconSpacing) { view, values in
                 let control = view as! any WebToggling
                 // Only a button shows a picture: a switch's or a box's is never made.
                 let picture = { (source: ImageSource?) in control.form == .button ? HostPicture(source, dark: false) : nil }
+                (view as? WebToggleButtonView)?.setPlacement(
+                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    spacing: values[IconPlacementElementContract.iconSpacing],
+                    size: values[IconPlacementElementContract.iconSize])
                 control.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
+            }
+            // A toggle's button stands in its own box as a button does; a switch and a box stand on the view's ground.
+            toggle.applies(
+                BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
+                BorderElementContract.lineWidth) { view, values in
+                let background = values[BackgroundElementContract.background]?.memberValue
+                guard let button = view as? WebToggleButtonView else { return view.setBackground(background) }
+                button.setBox(
+                    fill: background, stroke: values[BorderElementContract.stroke]?.memberValue,
+                    lineWidth: values[BorderElementContract.lineWidth],
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             toggle.declares(ToggleElementContract.toggled)
         })

@@ -157,10 +157,18 @@ final class WebButtonView: WebDOMView, WebWordsView {
         // A file found under none of its names stands nowhere: the words stand in its place.
         shown.onNotFound = { [weak self] in self?.pictureNotFound() }
         shown.apply(picture: source, aspect: aspect)
+        Self.place(shown, source: source, size: size)
+        Self.stand(in: control, side: side, spacing: spacing)
+        showAlone()
+    }
+
+    /// Stands `picture` in the square `size` across where one is written - a platform icon's drawing filling it and
+    /// its margin standing past it (`WebIcons.liveArea`) - at its own size else: a `Button`'s and a toggle's button's.
+    static func place(_ picture: WebImageView, source: HostPicture, size: Double?) {
         let room = PictureArithmetic.iconRoom(size)
-        shown.style("width", room.flatMap { WebCSS.pixels($0.width) })
-        shown.style("height", room.flatMap { WebCSS.pixels($0.height) })
-        shown.style("flex", room == nil ? nil : "none")
+        picture.style("width", room.flatMap { WebCSS.pixels($0.width) })
+        picture.style("height", room.flatMap { WebCSS.pixels($0.height) })
+        picture.style("flex", room == nil ? nil : "none")
         // The button lays out the square; the canvas is drawn larger about its middle.
         let canvas = room.map { room in
             PictureArithmetic.iconCanvas(
@@ -171,7 +179,11 @@ final class WebButtonView: WebDOMView, WebWordsView {
         } else {
             nil
         }
-        shown.style("scale", scale.map(WebCSS.number))
+        picture.style("scale", scale.map(WebCSS.number))
+    }
+
+    /// Stands a button's picture on `side` of its words in `control`, `spacing` apart - 8 where nil.
+    static func stand(in control: WebDOMView, side: IconSide, spacing: Double?) {
         let direction: String? = switch side {
         case .start: nil
         case .end: "row-reverse"
@@ -180,7 +192,6 @@ final class WebButtonView: WebDOMView, WebWordsView {
         }
         control.style("flex-direction", direction)
         control.style("gap", WebCSS.pixels(spacing ?? 8))
-        showAlone()
     }
 
     /// A button is a button of itself.
@@ -213,9 +224,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// The box the application draws in place of the browser's: its fill, its outline and its shape; with none of
     /// them, the browser's own button.
     func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
-        let box = WebBox(fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape, borderless: "none")
-        setBox(box)
-        if box.isDrawn, fill == nil { style("background", "transparent") }
+        let box = WebButtonBox.paint(self, fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape)
         // A split's two buttons bare while the application draws the box around them.
         if inner != nil { attribute("data-boxed", box.isDrawn ? "" : nil) }
     }

@@ -11,5 +11,19 @@
 
     public static var cases: [ConformanceCase] {
         ButtonFamily.written.proving(IconPlacementElementContract.self)
+            + Specimens.forms[ToggleContract.name, default: []].flatMap(toggles)
+    }
+
+    /// A toggle made as `specimen`, its picture beside its words: where it stands, how far, and - alone - how large.
+    @MainActor static func toggles(_ specimen: String) -> [ConformanceCase] {
+        let beside: [any Worn] = [Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, "test_dot.png")]
+        return [
+            MemberCases.holds(IconPlacementElementContract.iconSide, on: specimen, .start, then: .top, with: beside),
+            MemberCases.holds(IconPlacementElementContract.iconSpacing, on: specimen, 4, then: 12, with: beside),
+            MemberCases.holds(IconPlacementElementContract.iconSize, on: specimen, 14, then: 22, with: [
+                Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, ImageSource.platform(.info)),
+                Write(TextAndIconElementContract.shows, TextAndIconShown.iconOnly), Write(VisualElementContract.height, 60.0),
+            ]),
+        ]
     }
 }

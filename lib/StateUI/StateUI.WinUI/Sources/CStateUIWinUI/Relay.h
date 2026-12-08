@@ -161,6 +161,9 @@ namespace stateui {
     /// Whether the entry's own theme dictionaries name a brush `name`.
     bool namesThemedBrush(xaml::FrameworkElement const &entry, wchar_t const *name);
 
+    /// Lets go of the theme dictionaries the entry's resources merged that name a brush `name`.
+    void forgetThemedBrushes(xaml::FrameworkElement const &entry, wchar_t const *name);
+
     /// Marks an entry whose choice destroys something: its words' brushes `names` - at rest, under the pointer and
     /// pressed - take the theme's critical color, light or dark as the entry's own theme is. Written before the
     /// entry stands, as its template reads them then.

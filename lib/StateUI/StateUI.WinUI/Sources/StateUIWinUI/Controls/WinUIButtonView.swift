@@ -178,29 +178,9 @@ final class WinUIButtonView: WinUIView {
         WinUIView.words(of: handle)
     }
 
-    /// What fills the button, its outline and its shape; nil for the platform's own, an outline nought wide for none
-    /// at all (`BoxArithmetic.keepsPlatformOutline`). Its corners round as far as
-    /// its size holds them (`BoxArithmetic.cornerRadius`), a capsule's by half its shorter side; an oval, which a
-    /// button's corners cannot draw, is a brush holding the fill and the outline at its size.
+    /// What fills the button, its outline and its shape (`WinUIButtonBox`); nil for the platform's own.
     func setLook(background: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
-        let outlined = shape.map(BoxArithmetic.outline)
-        let (fill, outline) = (WinUIBrush(background), WinUIBrush(stroke))
-        let width = BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
-            ? -1 : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
-        let rounds = outlined.map { $0 != .rectangle } ?? false
-        paint(.look, followsSize: fill.followsSize || outline.followsSize || rounds) { [weak self] size in
-            guard let handle = self?.handle else { return }
-            let radius = outlined.map {
-                BoxArithmetic.cornerRadius(of: $0, width: size.width, height: size.height)
-            } ?? -1
-            fill.withRelayBrush(over: size) { fill in
-                outline.withRelayBrush(over: size) { outline in
-                    stateui_winui_button_set_look(
-                        handle, fill, outline, width, radius, outlined == .ellipse, size.width, size.height,
-                        PressedFillArithmetic.underPointer, PressedFillArithmetic.pressed)
-                }
-            }
-        }
+        WinUIButtonBox.paint(self, background: background, stroke: stroke, lineWidth: lineWidth, shape: shape)
     }
 
     override func clicked() {

@@ -221,6 +221,8 @@ enum WebRealization {
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
     ] + pickerOpening + dayFields + HostRecord.motionLayout + HostRecord.layoutBodies + HostRecord.barItemLook
+        + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
+            + "stands in a box or beside a picture as a toggle's button does.")
 
     /// A day's and a time's field: left to right, whatever the direction around them.
     private static let dayFields: [HostRecord] = ([DatePickerContract.self, TimePickerContract.self] as [any ElementContract.Type]).map {

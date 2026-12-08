@@ -26,15 +26,29 @@ extension AndroidRegistrations {
                 view.setText(TextMembers.caption(values))
                 view.setLook(TextMembers.captionLook(values))
             }
-            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
-                view, values in
+            toggle.applies(
+                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
+                IconPlacementElementContract.iconSpacing) { view, values in
                 // Only a button shows a picture, and one the host finds: a switch's or a box's is never taken.
                 let picture = { (source: ImageSource?) in
                     view.form == .button ? HostPicture(source, dark: false).flatMap(AndroidPictures.found) : nil
                 }
+                (view as? AndroidToggleButtonView)?.setPlacement(
+                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    spacing: values[IconPlacementElementContract.iconSpacing],
+                    size: values[IconPlacementElementContract.iconSize])
                 view.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
+            }
+            // A toggle's button draws its own box as a button does; a switch and a box draw their own control.
+            toggle.applies(BorderElementContract.shape, BorderElementContract.stroke, BorderElementContract.lineWidth) {
+                view, values in
+                (view as? AndroidToggleButtonView)?.setOutline(
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
+                    width: values[BorderElementContract.lineWidth],
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             toggle.declares(ToggleElementContract.toggled)
         })

@@ -3,11 +3,12 @@
 
 #if os(iOS)
 import UIKit
+@_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
 /// A native button that stays pressed while it is on - a toggle's form on a toolbar: the system's own button that
-/// changes its selection as its action, its words its title, its picture its state's; the program's writes report
-/// nothing.
+/// changes its selection as its action, its words its title, its picture its state's, standing in a button's box;
+/// the program's writes report nothing.
 /// Design: docs/design/views/controls.md#a-toggles-form
 @MainActor
 final class UIKitToggleButtonView: UIButton {
@@ -21,6 +22,15 @@ final class UIKitToggleButtonView: UIButton {
 
     /// What it shows of its words and pictures, on and off.
     private var face = ToggleFace<UIImage>(said: nil, form: .button, hasText: false)
+
+    /// Its own box, on its configuration as a button's, and the face it stands in: UIKit's gray one, selected in its
+    /// tint, where the tree paints none; the tree's alone else.
+    private var box = UIKitButtonBox()
+    private var buttonFace = ButtonFace(background: nil, stroke: nil)
+
+    /// The side of its words its picture stands on, and the room between them.
+    private var side = IconSide.start
+    private var spacing: Double?
 
     init() {
         super.init(frame: .zero)
@@ -38,14 +48,38 @@ final class UIKitToggleButtonView: UIButton {
         fatalError("UIKitToggleButtonView is made in code")
     }
 
+    /// Its box - a fill, an outline and the shape both follow - and the face it stands in.
+    func setBox(fill: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, face: ButtonFace) {
+        guard let standing = configuration else { return }
+        let own = face.isPlatforms ? UIButton.Configuration.gray() : .plain()
+        var next = face.isPlatforms == buttonFace.isPlatforms ? standing : UIKitButtonBox.rebased(standing, on: own)
+        buttonFace = face
+        box.dress(&next, own: own, fill: fill, stroke: stroke, width: width, shape: shape, in: bounds)
+        if next != configuration { configuration = next }
+    }
+
+    /// The side of its words its picture stands on, and the room between them; nil the platform's.
+    func setPlacement(side: IconSide, spacing: Double?) {
+        self.side = side
+        self.spacing = spacing
+        showFace()
+    }
+
     /// Its words, its title where they stand in sight, naming it either way; the picture of the state it stands in.
     private func showFace() {
         let shown = face.shown(isOn: isSelected)
         configuration?.title = words.isEmpty || !shown.text ? nil : words
         configuration?.image = shown.picture
-        configuration?.imagePlacement = .leading
-        configuration?.imagePadding = 8
+        configuration?.imagePlacement = UIKitButtonView.placement(of: side)
+        configuration?.imagePadding = spacing ?? 8
         accessibilityLabel = words.isEmpty ? nil : words
+    }
+
+    /// Rounds the box's corners as its outline says in the button's bounds.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let radius = box.cornerRadius(in: bounds), configuration?.background.cornerRadius != radius else { return }
+        configuration?.background.cornerRadius = radius
     }
 }
 

@@ -14,7 +14,7 @@ Button("Surprise me") { surprised = true }
     .iconSize(24)
 ```
 
-Worn by: [Button](../Button.md)
+Worn by: [Button](../Button.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/IconPlacementElementContract.swift`.
 

@@ -24,8 +24,16 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     /// Its words, and the color they stand in where the tree gives one.
     private var words = (text: "", color: NSColor?.none)
 
+    /// Its own box, painted as the tree writes it - a button's - and whose face it stands in.
+    private let box = AppKitButtonBox()
+    private var buttonFace = ButtonFace(background: nil, stroke: nil)
+
+    /// The side of its words its picture stands on.
+    private var side = NSControl.ImagePosition.imageLeading
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+        box.button = self
         setButtonType(.pushOnPushOff)
         bezelStyle = .push
         title = ""
@@ -56,10 +64,22 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         }
     }
 
-    /// Its face as it stands: its tint while on, its words where they show, the picture of its state.
+    /// Its box - a fill, an outline and the shape both follow, a button's - and the face it stands in: the tree's
+    /// where it paints one, else the bezel; and the side of its words its picture stands on.
+    func setBox(fill: NSColor?, outline: (color: NSColor, width: CGFloat)?, shape: BoxShape, face: ButtonFace,
+                side: NSControl.ImagePosition) {
+        buttonFace = face
+        self.side = side
+        box.set(fill: fill, outline: outline, shape: shape)
+        isBordered = face.isPlatforms
+        showFace()
+    }
+
+    /// Its face as it stands: its tint while on - on the bezel alone, a painted face keeping what the tree paints -
+    /// its words where they show, the picture of its state.
     private func showFace() {
         let on = state == .on
-        bezelColor = on ? tint : nil
+        bezelColor = on && buttonFace.wearsAccentWhileOn ? tint : nil
         let shown = face.shown(isOn: on)
         let title = shown.text ? words.text : ""
         if let color = words.color {
@@ -72,7 +92,34 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         image = shown.picture
         contentTintColor = words.color
         imageScaling = .scaleProportionallyDown
-        imagePosition = shown.picture == nil ? .noImage : title.isEmpty ? .imageOnly : .imageLeading
+        imagePosition = shown.picture == nil ? .noImage : title.isEmpty ? .imageOnly : side
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        box.drawOval(in: bounds)
+        super.draw(dirtyRect)
+    }
+
+    override func layout() {
+        super.layout()
+        box.paint()
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas where area.owner === self { removeTrackingArea(area) }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        box.pointerEntered(enabled: isEnabled)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        box.pointerLeft()
     }
 
     @objc private func changed(_ sender: NSButton) {

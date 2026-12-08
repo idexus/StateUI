@@ -22,6 +22,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testAnIconBesideWordsStandsWhereItsPositionSays", testAnIconBesideWordsStandsWhereItsPositionSays),
             ("testAWideButtonsIconStandsBesideItsWords", testAWideButtonsIconStandsBesideItsWords),
             ("testALookIsOneShapeUnderThePlatformsRipple", testALookIsOneShapeUnderThePlatformsRipple),
+            ("testAToggleButtonGivenABackgroundStandsInItAloneWhileOn", testAToggleButtonGivenABackgroundStandsInItAloneWhileOn),
             ("testALookThePageShowsThroughCastsNoShadow", testALookThePageShowsThroughCastsNoShadow),
             ("testADisabledLookDimsAsTheThemesControlsDo", testADisabledLookDimsAsTheThemesControlsDo),
             ("testAFingerDownAndUpArePressedAndReleased", testAFingerDownAndUpArePressedAndReleased),
@@ -131,6 +132,44 @@ final class AndroidButtonViewTests: XCTestCase {
             XCTAssertEqual(Self.underTheRipple(of: buttons[2]), "stateui.android.StateUIShapeDrawable")
             XCTAssertNotEqual(Self.underTheRipple(of: buttons[0]), "stateui.android.StateUIShapeDrawable")
         }
+    }
+
+    /// A toggle's button given a background stands in it alone, on as off - the box a button given it stands in, no
+    /// line of the theme's lit over it - its picture in the square its size says; one given none shows its state in
+    /// the theme's own look.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack {
+                    Button("Lock").background(.firebrick).icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                    Toggle("Lock", isOn: true).kind(.button).background(.firebrick)
+                        .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                    Toggle("Lock", isOn: false).kind(.button).background(.firebrick)
+                        .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                    Toggle("Lock", isOn: true).kind(.button).icon(.platform(.lock)).shows(.iconOnly)
+                    Toggle("Lock", isOn: false).kind(.button).icon(.platform(.lock)).shows(.iconOnly)
+                }
+                .horizontalAlignment(.start)
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let toggles = host.views(AndroidToggleButtonView.self)
+            XCTAssertEqual(toggles.count, 4)
+
+            XCTAssertEqual(toggles[0].pixels(at: [(2, 2)]), button.pixels(at: [(2, 2)]), "the box a button given it stands in")
+            XCTAssertEqual(Self.grid(of: toggles[0]), Self.grid(of: toggles[1]), "on as off: no line lit over it")
+            XCTAssertNotEqual(Self.grid(of: toggles[2]), Self.grid(of: toggles[3]), "the theme's face shows its state")
+        }
+    }
+
+    /// The pixels of `view` at seven by seven points spread over it.
+    @MainActor
+    private static func grid(of view: AndroidView) -> [UInt32] {
+        let (_, _, width, height) = view.frame
+        let points = (1..<8).flatMap { across in
+            (1..<8).map { down in (x: width * Int32(across) / 8, y: height * Int32(down) / 8) }
+        }
+        return view.pixels(at: points)
     }
 
     /// A look the page shows through casts no shadow: the theme lifts a button, and the shadow of a shape seen

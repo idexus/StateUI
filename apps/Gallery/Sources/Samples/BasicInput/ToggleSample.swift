@@ -12,6 +12,8 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var extras = [false, false, false]
     @State private var locked = false
     @State private var playing = false
+    @State private var pinned = false
+    @State private var fillsWhileOn = false
 
     static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
     static let alignments: [Alignment] = [.fill, .start, .center, .end]
@@ -85,6 +87,23 @@ struct ToggleSample: SampleContent, ExampleContent {
             }
             .spacing(8)
 
+            SectionTitle("In a box of its own")
+
+            // The box it is given is its face on and off: the padlock shows
+            // its state, and a fill only where its look says so while on.
+            Toggle("Pin", isOn: $pinned)
+                .kind(.button)
+                .icon(on: .platform(.lock), off: .platform(.unlock))
+                .shows(.iconOnly)
+                .iconSize(18)
+                .background(.transparent)
+                .shape(.roundedRectangle(6))
+                .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
+                .accessibilityIdentifier("toggle.pin")
+
+            Toggle("Filled while on", isOn: $fillsWhileOn)
+                .accessibilityIdentifier("toggle.fills")
+
             SectionTitle("Several of them")
 
             ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
@@ -106,10 +125,10 @@ struct ToggleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Automatic is the form this platform gives a setting; Button stays pressed while it is on, the form a "
-            + "toolbar gives one, and shows its picture. Tap the words: they belong to the toggle, so "
-            + "they flip it, and a screen reader calls it by them. Command-Shift-L - Ctrl+Shift+L off Apple's "
-            + "platforms - turns Sound from the keyboard. One choice of several is a `Picker` offered as radio "
-            + "buttons.")
+            + "toolbar gives one, and shows its picture; given a box, it stands in it on and off. Tap the words: "
+            + "they belong to the toggle, so they flip it, and a screen reader calls it by them. Command-Shift-L - "
+            + "Ctrl+Shift+L off Apple's platforms - turns Sound from the keyboard. One choice of several is a "
+            + "`Picker` offered as radio buttons.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

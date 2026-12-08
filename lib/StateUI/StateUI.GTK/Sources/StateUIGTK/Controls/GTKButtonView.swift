@@ -352,15 +352,9 @@ final class GTKButtonView: GTKView {
         g_type_check_instance_is_a(widget.of(GTypeInstance.self), gtk_label_get_type()) != 0
     }
 
-    /// The button's box - its fill, its outline's color and width, and its shape - as a class of the host's style
-    /// sheet; what is nil stays the platform's, and an outline nought wide is none, the theme's neither.
-    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-box
+    /// The button's box - its fill, its outline's color and width, and its shape (`GTKButtonBox`).
     func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
-        let drawn = GTKStyleSheet.box(
-            fill: fill.flatMap { GTKBrush($0).firstColor }, stroke: stroke.flatMap { GTKBrush($0).firstColor },
-            lineWidth: BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
-                ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
-            shape: shape.map(BoxArithmetic.outline))
+        let drawn = GTKButtonBox.style(fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape)
         guard drawn != boxClass else { return }
         if let boxClass { gtk_widget_remove_css_class(widget, boxClass) }
         if let drawn { gtk_widget_add_css_class(widget, drawn) }

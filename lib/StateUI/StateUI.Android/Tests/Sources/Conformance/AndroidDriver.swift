@@ -61,8 +61,10 @@ final class AndroidDriver: HostDriver {
                 "Android's view group places its children where StateUI's layout says; their frames prove it"
         }
         for member in ["stroke", "lineWidth", "shape"] {
-            none["read \(member) of Button"] =
-                "StateUI draws a button's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
+            for button in ["Button", "Toggle"] {
+                none["read \(member) of \(button)"] =
+                    "StateUI draws a button's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
+            }
         }
         none["read a background of no one color"] =
             "StateUI draws the box in a drawable of its own, which holds no one color; its drawing proves it"

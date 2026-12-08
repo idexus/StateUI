@@ -30,16 +30,42 @@ extension UIKitRegistrations {
             toggle.applies(TextMembers.captionMembers) { view, values in
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
-            toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
-                view, values in
+            toggle.applies(
+                TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
+                IconPlacementElementContract.iconSize, IconPlacementElementContract.iconSide,
+                IconPlacementElementContract.iconSpacing) { view, values in
                 let control = view as! any UIKitToggling
-                // Only a button shows a picture: a switch's or a box's is never resolved.
+                // Only a button shows a picture, in the square its size says: a switch's or a box's is never resolved.
                 let resolve = { (source: ImageSource?) -> UIImage? in
-                    control.form == .button ? HostPicture(source, dark: false).flatMap(UIKitRuntime.image) : nil
+                    guard control.form == .button else { return nil }
+                    return HostPicture(source, dark: false).flatMap(UIKitRuntime.image).map { image in
+                        PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize])
+                            .map { Self.fitted(image, in: $0, .fit) } ?? image
+                    }
                 }
                 control.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
                     icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
+                (view as? UIKitToggleButtonView)?.setPlacement(
+                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    spacing: values[IconPlacementElementContract.iconSpacing])
+            }
+            // A toggle's button paints its own box as a button does; behind a switch and a box the view's color
+            // stands, as behind any view.
+            toggle.applies(
+                BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
+                BorderElementContract.lineWidth) { view, values in
+                let background = values[BackgroundElementContract.background]?.memberValue
+                let painted = HostMaterial(background).painted
+                guard let button = view as? UIKitToggleButtonView else {
+                    view.backgroundColor = painted.flatMap(UIColor.init(stateUI:))
+                    return
+                }
+                let stroke = values[BorderElementContract.stroke]?.memberValue
+                button.setBox(
+                    fill: painted, stroke: stroke, width: values[BorderElementContract.lineWidth],
+                    shape: values[BorderElementContract.shape]?.memberValue,
+                    face: ButtonFace(background: background, stroke: stroke))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

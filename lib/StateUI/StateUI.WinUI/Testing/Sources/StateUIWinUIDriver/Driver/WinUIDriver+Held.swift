@@ -356,15 +356,20 @@ extension WinUIDriver {
             let ground = stateui_winui_canvas_ground(view.handle)
             return ground == 0 ? nil : Material.color(Self.color(ground)).memberValue
         case "background": return try Self.color(read(view, "background")).map { StandIns.material(painted: $0).memberValue }
-        case "stroke" where view is WinUIButtonView || view is WinUITextInputView:
+        case "stroke" where Self.framed(view):
             return try Self.color(read(view, "borderBrush")).map { Brush.solidColor($0).memberValue }
-        case "lineWidth" where view is WinUIButtonView || view is WinUITextInputView:
+        case "lineWidth" where Self.framed(view):
             return try Self.insets(read(view, "borderThickness"))?.start.memberValue
-        case "shape" where view is WinUIButtonView || view is WinUITextInputView:
+        case "shape" where Self.framed(view):
             let radius = try Self.insets(read(view, "cornerRadius"))?.start ?? 0
             return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
         default: return nil
         }
+    }
+
+    /// Whether `view` is a control whose own frame its box is: a button, a toggle's button or a field.
+    private static func framed(_ view: WinUIView) -> Bool {
+        view is WinUIButtonView || view is WinUIToggleButtonView || view is WinUITextInputView
     }
 
     /// A shape's paint: its fill, its outline and how the outline is drawn.
@@ -455,10 +460,13 @@ extension WinUIDriver {
             return (try read(picker, "longDate") == "1" ? DateFormat.long : .short).memberValue
         case ("time", let picker as WinUITimePickerView): return picker.time?.memberValue
         case ("source", let image as WinUIImageView): return ImageSource(try read(image, "source")).memberValue
-        case ("iconSide", let button as WinUIButtonView):
-            return IconSide(rawValue: Int32(try read(button, "iconSide")) ?? 0)?.memberValue
-        case ("iconSpacing", let button as WinUIButtonView): return Double(try read(button, "iconSpacing"))?.memberValue
-        case ("iconSize", let button as WinUIButtonView): return Double(try read(button, "iconSize"))?.memberValue
+        // A button's picture, a Button's and a toggle's button's alike.
+        case ("iconSide", _) where view is WinUIButtonView || view is WinUIToggleButtonView:
+            return IconSide(rawValue: Int32(try read(view, "iconSide")) ?? 0)?.memberValue
+        case ("iconSpacing", _) where view is WinUIButtonView || view is WinUIToggleButtonView:
+            return Double(try read(view, "iconSpacing"))?.memberValue
+        case ("iconSize", _) where view is WinUIButtonView || view is WinUIToggleButtonView:
+            return Double(try read(view, "iconSize"))?.memberValue
         case ("contentMode", _) where view is WinUIImageView || view is WinUIButtonView:
             let stretch = Int(try read(view, "stretch")) ?? 2
             let aspect: ContentMode = stretch == 3 ? .fill : stretch == 1 ? .stretch : stretch == 0 ? .center : .fit

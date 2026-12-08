@@ -1,4 +1,4 @@
-# revision 42.5
+# revision 43.5
 Button.accessibilityPresence: ✅
 Button.scaleX: ✅
 Canvas.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.

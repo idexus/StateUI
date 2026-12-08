@@ -1,4 +1,7 @@
-# revision 1.1
-Button.iconSide: cannot read iconSide of Button - Android's driver has no path for it yet
+# revision 2.1
+Button.iconSide: ✅
 Button.iconSize: ✅
-Button.iconSpacing: cannot read iconSpacing of Button - Android's driver has no path for it yet
+Button.iconSpacing: ✅
+Toggle.iconSide: ☑️ Android's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSize: ☑️ Android's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSpacing: ☑️ Android's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.

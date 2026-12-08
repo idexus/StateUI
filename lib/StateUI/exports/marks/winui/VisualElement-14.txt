@@ -1,4 +1,4 @@
-# revision 42.5
+# revision 43.5
 Button.tooltip: ✅
 Canvas.layoutDirection: ✓ read layoutDirection of Canvas: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Canvas.maximumHeight: ✅

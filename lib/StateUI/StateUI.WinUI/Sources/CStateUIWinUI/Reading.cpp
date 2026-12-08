@@ -154,13 +154,31 @@ namespace {
         return box;
     }
 
-    /// The picture a toggle's button shows - as a button stands one - by its file; none for any other control, a
-    /// check box among them, which is a toggle button too.
+    /// A button's picture, a Button's and a toggle's button's alike: the file it shows, where it stands beside the
+    /// words (StateUI's IconSide), how far from them, its square as WinUI lays it out - its side, the larger - and how
+    /// it fills the room alone (WinUI's Stretch).
+    std::optional<std::string> picture(controls::ContentControl const &shown, std::string_view what) {
+        auto content = shown.Content();
+        auto both = content.try_as<controls::StackPanel>();
+        auto box = pictureBox(content);
+        if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
+        if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
+        if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
+        if (what == "iconSize") return box ? number(std::max(box.ActualWidth(), box.ActualHeight())) : "";
+        if (what == "iconSide") {
+            if (!both) return std::string("0");
+            auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;
+            auto across = both.Orientation() == controls::Orientation::Horizontal;
+            return number(across ? (first ? 0 : 2) : (first ? 1 : 3));
+        }
+        return std::nullopt;
+    }
+
+    /// The picture a toggle's button shows - as a button stands one; none for any other control, a check box among
+    /// them, which is a toggle button too.
     std::optional<std::string> toggleButton(IInspectable const &object, std::string_view what) {
-        if (what != "icon" || winrt::get_class_name(object) != L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton")
-            return std::nullopt;
-        auto box = pictureBox(object.as<controls::ContentControl>().Content());
-        return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
+        if (winrt::get_class_name(object) != L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton") return std::nullopt;
+        return picture(object.as<controls::ContentControl>(), what);
     }
 
     /// What a button shows: how its words break, its picture - the file, where it stands beside the words
@@ -188,21 +206,7 @@ namespace {
             return number(what == "wrapping" ? static_cast<int32_t>(caption.TextWrapping())
                                              : static_cast<int32_t>(caption.TextTrimming()));
         }
-        auto content = shown.Content();
-        auto both = content.try_as<controls::StackPanel>();
-        auto box = pictureBox(content);
-        if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
-        if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
-        if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
-        // The picture's square as WinUI lays it out: its side, the larger.
-        if (what == "iconSize") return box ? number(std::max(box.ActualWidth(), box.ActualHeight())) : "";
-        if (what == "iconSide") {
-            if (!both) return std::string("0");
-            auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;
-            auto across = both.Orientation() == controls::Orientation::Horizontal;
-            return number(across ? (first ? 0 : 2) : (first ? 1 : 3));
-        }
-        return std::nullopt;
+        return picture(shown, what);
     }
 
     /// What a text block alone holds; its runs' words, each ended by the unit separator but the last.

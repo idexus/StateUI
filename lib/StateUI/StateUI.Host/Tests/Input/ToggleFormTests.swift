@@ -28,6 +28,20 @@ final class ToggleFormTests: XCTestCase {
         XCTAssertEqual(ToggleForm(made: patch, platform: .switch), .button, "a button said, a button made")
     }
 
+    /// A switch and a box never have a button's box or the place of its picture, each said once for each of the two
+    /// forms; the button's form is judged as its records say elsewhere.
+    func testASwitchAndABoxNeverHaveTheButtonsOwn() {
+        let records = HostRecord.toggleButtonsOwn(notPlanned: "words")
+        let names = BorderElementContract.members.map(\.name) + IconPlacementElementContract.members.map(\.name)
+        XCTAssertEqual(records.count, names.count * 2)
+        for form in ["switch", "checkbox"] {
+            let made = records.filter { $0.form == form }
+            XCTAssertEqual(made.map(\.member).sorted(), names.sorted(), form)
+            XCTAssertTrue(made.allSatisfy { $0.owner == ToggleContract.name && $0.judgment == .notPlanned(reason: "words") })
+        }
+        XCTAssertTrue(records.allSatisfy { $0.form != "button" }, "the button's form is none of them")
+    }
+
     func testAFormIsReadAsTheKindItIs() {
         XCTAssertEqual(ToggleForm.allCases.map(\.kind), [.switch, .checkbox, .button])
         XCTAssertFalse(ToggleForm.allCases.map(\.kind).contains(.automatic))

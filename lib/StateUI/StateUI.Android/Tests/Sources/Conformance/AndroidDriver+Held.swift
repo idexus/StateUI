@@ -67,14 +67,28 @@ extension AndroidDriver {
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing
         case (.shows, let button as AndroidButtonView):
             return TextAndIconReading.said(text: !button.text.isEmpty, icon: button.showsPictureForTesting)
-        case (IconPlacementElementContract.iconSize.token, let button as AndroidButtonView):
-            // The picture standing alone, as its layer is laid out: its side, the larger, in the driver's points.
+        // A button's picture, a Button's and a toggle's button's alike: alone, as its layer is laid out - its side,
+        // the larger, in the driver's points; beside its words, the side its compound picture stands on and the gap.
+        case (IconPlacementElementContract.iconSize.token, let button as AndroidTextualView) where Self.picturesAButton(button):
             return Java.frame { () -> MemberValue? in
                 guard let layer = Java.callObject(button.reference, TestJava.getForeground) else { return nil }
                 let side = max(Java.callInt(layer, TestJava.getLayerWidth, .int(0)),
                                Java.callInt(layer, TestJava.getLayerHeight, .int(0)))
                 return (Double(side) / 2).memberValue
             }
+        case (IconPlacementElementContract.iconSide.token, let button as AndroidTextualView) where Self.picturesAButton(button):
+            return Java.frame { () -> MemberValue? in
+                guard let drawables = Java.callObject(button.reference, TestJava.getCompoundDrawablesRelative) else { return nil }
+                let sides: [IconSide] = [.start, .top, .end, .bottom]
+                return sides.indices.first { index in
+                    let drawable = Java.jni.GetObjectArrayElement(Java.env, drawables, jsize(index))
+                    defer { Java.release(local: drawable) }
+                    return drawable != nil
+                }.map { sides[$0].memberValue }
+            }
+        case (IconPlacementElementContract.iconSpacing.token, let button as AndroidTextualView) where Self.picturesAButton(button):
+            let gap = Java.callInt(button.reference, TestJava.getCompoundDrawablePadding)
+            return (Double(gap) / AndroidRuntime.density).memberValue
         case (.showsMenuArrow, let button as AndroidButtonView):
             return Java.callStaticBool(Self.testMenus, Self.showsMenuArrow, .object(button.reference)).memberValue
         case (.value, let slider as AndroidSliderView): return slider.value.memberValue
@@ -374,5 +388,10 @@ extension AndroidDriver {
         let context = TestContext.window.reference
         if inScene { return AndroidKeptValues.readScenes(context: context).scenes.first?.values[key]?.string }
         return AndroidKeptValues.word(key, context: context)
+    }
+
+    /// Whether `view` is a button standing a picture as a button does: a `Button`'s or a toggle's button.
+    private static func picturesAButton(_ view: AndroidTextualView) -> Bool {
+        view is AndroidButtonView || view is AndroidToggleButtonView
     }
 }

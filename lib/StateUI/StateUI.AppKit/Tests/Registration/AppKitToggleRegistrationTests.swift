@@ -83,6 +83,25 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertNil(button.bezelColor, "off again as its state says")
     }
 
+    /// A toggle's button given a background stands in it - the box the tree paints, no bezel - and wears no accent
+    /// while on: what the tree paints is its face, on or off; its picture stands in the square its size says.
+    @MainActor
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Toggle("Lock", isOn: true).kind(.button).tint(Color(hex: 0x0000FF)).background(Color(hex: 0xFF0000))
+                    .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
+        XCTAssertFalse(button.isBordered, "no bezel: the box the tree paints")
+        XCTAssertNil(button.bezelColor, "no accent while on")
+        let fill = button.layer?.backgroundColor.flatMap { NSColor(cgColor: $0)?.usingColorSpace(.sRGB) }
+        XCTAssertEqual(fill.map { [$0.redComponent, $0.blueComponent] }, [1, 0], "its fill the tree's")
+        XCTAssertEqual(button.image.map { max($0.size.width, $0.size.height) }, 24, "its picture in the square written")
+    }
+
     /// A toggle's button shows the picture of the state it stands in - alone where it says so, its words naming it -
     /// and a click turning it shows the other at once.
     @MainActor

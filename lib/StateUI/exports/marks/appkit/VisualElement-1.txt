@@ -1,4 +1,4 @@
-# revision 42.1
+# revision 43.1
 Button.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Canvas.zIndex: ✅
 Capsule.isVisible: ✅

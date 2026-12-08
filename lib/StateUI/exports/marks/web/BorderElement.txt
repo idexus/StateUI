@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -35,6 +35,9 @@ TextEditor.stroke: ✅
 TextField.lineWidth: ✅
 TextField.shape: ✅
 TextField.stroke: ✅
+Toggle.lineWidth: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.shape: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.stroke: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 ToolbarButton.lineWidth: ✅
 ToolbarButton.shape: ✅
 ToolbarButton.stroke: ✅
