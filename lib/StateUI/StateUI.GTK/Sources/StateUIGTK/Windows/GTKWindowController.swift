@@ -129,8 +129,7 @@ final class GTKWindowController {
             sheet.setTitle(page.visiblePage?.value(PageElementContract.title.token)?.string ?? chrome.title)
             page.gtk.composeChrome()
         }
-        let title = WindowChrome(window: element, arrangement: shownWindow.arrangement).title
-        window.setTitle(title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string)
+        window.setTitle(WindowChrome(window: element, arrangement: shownWindow.arrangement).title)
         shortcuts.hold(KeyboardShortcuts.stated(under: element))
     }
 

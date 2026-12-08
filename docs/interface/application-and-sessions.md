@@ -534,11 +534,12 @@ Clearing a constraint or operation preference restores the native value the
 host found when it adopted the window. Full-screen hosts may retain geometry
 requests without presenting movable or resizable window chrome.
 
-`title` names the window where the page on show does not. A host whose window
-chrome carries the visible page - AppKit's toolbar shows the visible page's
-title, the way a Mac window is named after what it shows - names the window
-after that page while it has a title, and after `title` otherwise; native
-window menus, restoration surfaces, and accessibility follow the same name.
+`title` names the window where the page on show does not. On every host the
+window is named after the page on show while it has a title - an empty one is
+none - and after `title` otherwise; where neither says one, the platform's own
+name stands (on a Mac, the application's). The window's bar, native window
+menus, the system's window switcher, restoration surfaces and accessibility
+follow the same name.
 The name a window's bar declares for the application never names the window:
 it describes only what the chrome shows ([The window's bar](#the-windows-bar)).
 

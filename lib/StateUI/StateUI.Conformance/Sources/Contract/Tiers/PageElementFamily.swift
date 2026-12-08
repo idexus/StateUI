@@ -21,7 +21,7 @@
                 inTab(IconElementContract.icon, of: element, "test_dot.png", then: "test_wide.png"),
             ] + (element == PageContract.nodeType.name ? [] : [groundsItsPages(element)])
         } + [groundsItsPages(SidebarViewContract.nodeType.name)]
-            + [titled, titledByState, groundHolds, groundFollowsColor, followsAMaterial, groundDrawnWhole]
+            + [titled, titledByState, titledOverTheWindows, groundHolds, groundFollowsColor, followsAMaterial, groundDrawnWhole]
     }
 
     /// A link the application is asked to open, given to the window `element` stands in as its page, is heard by it:
@@ -238,6 +238,30 @@
             try s.perform(.activate, on: s.element("rename"))
             try s.settle { try s.held(WindowContract.title, on: window) == "Drafts" }
             s.expect(try s.held(WindowContract.title, on: window), "Drafts", "and the one written into it")
+        }
+    }
+
+    /// The visible page's title names its window over the window's own title, and an empty one names nothing: the
+    /// window's own names it again.
+    @MainActor
+    static var titledOverTheWindows: ConformanceCase {
+        ConformanceCase("Page.aTitleNamesTheWindowOverItsOwnAndAnEmptyOneNot", proves: [
+            VerdictSubject(PageElementContract.title, on: "Page"),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(WindowContract.title),
+        ]) { s in
+            let title = State(wrappedValue: "Drafts")
+            s.start {
+                WindowSessionPage(beside: [Button("Clear") { title.wrappedValue = "" }.id("clear")]) { $0.title = "Notes" }
+                    .pageTitle(title.projectedValue)
+            }
+            let window = try s.element(ofType: WindowContract.nodeType)
+            try s.settle { try s.held(WindowContract.title, on: window) == "Drafts" }
+            s.expect(try s.held(WindowContract.title, on: window), "Drafts", "the page's title over the window's")
+
+            try s.perform(.activate, on: s.element("clear"))
+            try s.settle { try s.held(WindowContract.title, on: window) == "Notes" }
+            s.expect(try s.held(WindowContract.title, on: window), "Notes", "an empty one names nothing: the window's own")
         }
     }
 }

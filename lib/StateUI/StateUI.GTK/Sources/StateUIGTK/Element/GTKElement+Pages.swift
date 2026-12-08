@@ -38,8 +38,7 @@ extension GTKElement {
                 return chrome
             }
             var chrome = element.selectedTab?.visiblePage?.gtk.chrome ?? GTKPageChrome()
-            chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string
-                ?? element.enclosing(type: .window)?.value(WindowContract.title.token)?.string ?? ""
+            chrome.title = WindowChrome.title(of: element.titledPage, in: element.enclosing(type: .window)) ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
             chrome.tabs = (view as? GTKTabView)?.switcher
             chrome.showsBar = value(.showsNavigationBar)?.bool != false

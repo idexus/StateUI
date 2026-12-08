@@ -147,8 +147,7 @@ final class UIKitWindowController {
         shownWindow.arrangement?.uiKit.composeChrome()
         shownWindow.sheets.forEach { $0.uiKit.composeChrome() }
         shownWindow.sheets.forEach(askSize)
-        let title = shownWindow.arrangement?.titledPage?.value(PageElementContract.title.token)?.string
-        window?.windowScene?.title = title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string
+        window?.windowScene?.title = WindowChrome.title(of: shownWindow.arrangement?.titledPage, in: element)
         // Every page shows the window's background where it paints none of its own, the arrangement in place.
         if changes.traits != nil { window?.rootViewController?.showPageBackgrounds() }
     }

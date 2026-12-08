@@ -496,7 +496,9 @@ of the page that names it (`titledPage`) - the visible page, but tabs on a
 stack are its last place and name the window by their own title, else by the
 page beneath, never by a page they show, their pages naming their tabs alone;
 a selected tab that is itself an arrangement names the window as that
-arrangement does - else the window's, else the host's own; the way back, in the
+arrangement does - else the window's, an empty title saying none
+(`WindowChrome.title(of:in:)`, which every host's window name and title bar
+read), else the host's own; the way back, in the
 words the page beneath gives, else "Back"; the actions the visible page's
 path declares (`chromeActions`) - none where the page hides its bar - each
 showing its words beside its picture where it says so and always where it

@@ -172,7 +172,7 @@ final class WebWindowController {
     func refreshChrome() {
         guard let element else { return }
         let chrome = WindowChrome(window: element, arrangement: shownWindow.arrangement)
-        var title = chrome.title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string ?? ""
+        var title = chrome.title ?? ""
         let split = chrome.sidebarView?.web.view as? WebSidebarView
         window.bar.show(chrome, title: title, sidebar: split?.isPresented, split: split)
         window.bar.follow(page: shownWindow.arrangement?.visiblePage, sidebar: shownWindow.arrangement?.sidebarPage)
@@ -182,7 +182,7 @@ final class WebWindowController {
         for (page, sheet) in sheets {
             for tabs in page.tabViewsShown { tabs.web.showBarColors() }
             let own = WindowChrome(window: element, arrangement: page)
-            let named = own.title.flatMap { $0.isEmpty ? nil : $0 } ?? ""
+            let named = own.title ?? ""
             sheet.bar.show(own, title: named, sidebar: nil)
             sheet.bar.follow(page: page.visiblePage, sidebar: nil)
             // A sheet has no bar of its own: a stack in it brings one, offering the close unless its page says not.

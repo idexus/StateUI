@@ -9,8 +9,8 @@
 /// the application with: elements and values a host turns into its toolkit's chrome.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 @_spi(Host) @MainActor public struct WindowChrome {
-    /// The title of the page that names the window (`titledPage`), else the window's; nil where neither names one,
-    /// which leaves the host's own.
+    /// The title of the page that names the window (`titledPage`), else the window's - an empty one says none; nil
+    /// where neither names one, which leaves the host's own.
     public var title: String?
 
     /// Whether the chrome shows the title: false where the page naming the window says it shows none, which
@@ -66,8 +66,7 @@
     /// The chrome of `window` showing `arrangement`.
     public init(window: MountedElement, arrangement: MountedElement?) {
         let page = arrangement?.visiblePage
-        title = arrangement?.titledPage?.value(PageElementContract.title.token)?.string
-            ?? window.value(WindowContract.title.token)?.string
+        title = Self.title(of: arrangement?.titledPage, in: window)
         showsTitle = arrangement?.titledPage?.value(.showsTitle)?.bool != false
         back = arrangement?.visibleBackStack.map { stack in
             (stack, stack.arrangedChildren.dropLast().last?.value(.backButtonTitle)?.string
@@ -86,6 +85,14 @@
         if let page { menus = page.chromeMenus }
         sidebarView = arrangement?.type == .sidebarView ? arrangement : nil
         showsSidebarToggle = sidebarView?.offersSidebarToggle ?? false
+    }
+
+    /// What names `window` while `page` names it (`titledPage`): the page's title, else the window's session's - an
+    /// empty title says none; nil where neither says one, which leaves the host's own.
+    /// Design: docs/design/host/pages.md#the-windows-chrome
+    public static func title(of page: MountedElement?, in window: MountedElement?) -> String? {
+        [page?.value(PageElementContract.title.token)?.string, window?.value(WindowContract.title.token)?.string]
+            .lazy.compactMap { $0 }.first { !$0.isEmpty }
     }
 
     /// What names the application in the chrome: a title and a picture by name.

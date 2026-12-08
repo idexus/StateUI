@@ -460,6 +460,28 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(WindowChrome.pageValues.contains(.showsTitle), "the chrome follows it")
     }
 
+    /// The window is named by the shown page's title, else by its session's; an empty title names nothing, and
+    /// where neither names it the host's own name stands.
+    func testTheWindowIsNamedByItsPageElseItsSession() throws {
+        func name(page: String?, session: String?) throws -> String? {
+            let runtime = runtime(node("window", .window, session.map { [WindowContract.title.token: .string($0)] } ?? [:],
+                children: [node("stack", .navigationStack, children: [
+                    node("home", .page, page.map { [PageElementContract.title.token: .string($0)] } ?? [:]),
+                ])])) { _ in }
+            let root = try XCTUnwrap(runtime.tree.root)
+            let stack = try XCTUnwrap(root.first(id: .named("stack")))
+            XCTAssertEqual(WindowChrome.title(of: stack.titledPage, in: root), WindowChrome(window: root, arrangement: stack).title,
+                           "one rule for every bar naming the window")
+            return WindowChrome(window: root, arrangement: stack).title
+        }
+        XCTAssertEqual(try name(page: "Home", session: nil), "Home", "a titled page")
+        XCTAssertEqual(try name(page: nil, session: "Notes"), "Notes", "a session alone")
+        XCTAssertEqual(try name(page: "Home", session: "Notes"), "Home", "both: the page")
+        XCTAssertEqual(try name(page: "", session: "Notes"), "Notes", "an empty page title is none")
+        XCTAssertNil(try name(page: "", session: ""), "neither: the host's own")
+        XCTAssertNil(try name(page: nil, session: nil))
+    }
+
     /// The chrome takes the visible path's actions, the overflow apart, the way back's words from the page beneath,
     /// the page's title view, and the stack's color.
     func testTheChromeIsComposedFromWhatTheWindowShows() throws {
