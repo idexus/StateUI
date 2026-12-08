@@ -1,4 +1,4 @@
-# revision 40.1
+# revision 41.1
 Button.accessibilityValue: ✅
 Canvas.layoutFrame: ✅
 Canvas.translationX: ✓ read translationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -11,46 +11,55 @@ Grid.layoutFrame: ✅
 Grid.translationX: ✓ read translationX of Grid: the host's own transform, checked against the layer it composed itself
 Image.layoutDirection: ✅
 ItemsView.accessibilityRole: ✅
-Line.accessibilityHint: ✅
+Line.accessibilityLabel: ✅
 Link.maximumHeight: ✅
 Link.maximumWidth: ✅
-Link.scaleX: ✓ read scaleX of Link: the host's own transform, checked against the layer it composed itself
+Link.minimumHeight: ✅
+Link.minimumWidth: ✅
+Link.scale: ✓ read scale of Link: the host's own transform, checked against the layer it composed itself
 Map.accessibilityPresence: ✅
-MotionLayout.layoutDirection: ✅
+MotionLayout.accessibilityPresence: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
-Path.scaleX: ✓ read scaleX of Path: the host's own transform, checked against the layer it composed itself
+Path.minimumHeight: ✅
+Path.minimumWidth: ✅
+Path.scale: ✓ read scale of Path: the host's own transform, checked against the layer it composed itself
 Picker.accessibilityPresence: ✅
-Polygon.accessibilityHint: ✅
+Polygon.accessibilityLabel: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅
-Polyline.scaleX: ✓ read scaleX of Polyline: the host's own transform, checked against the layer it composed itself
+Polyline.minimumHeight: ✅
+Polyline.minimumWidth: ✅
+Polyline.scale: ✓ read scale of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.accessibilityPresence: ✅
-Rectangle.accessibilityHint: ✅
-ScrollView.opacity: ✅
-ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Separator.accessibilityHint: ✅
-Slider.zIndex: ✅
-Spacer.isVisible: ✅
-Spacer.rotation: ✓ read rotation of Spacer: the host's own transform, checked against the layer it composed itself
+Rectangle.accessibilityLabel: ✅
+ScrollView.isVisible: ✅
+ScrollView.rotation: ✓ read rotation of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityActionPerformed: ✅
+SearchField.accessibilityActions: ✅
+Separator.accessibilityLabel: ✅
+Slider.presentationFrame: ✅
+Slider.translationY: ✓ read translationY of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.zIndex: ✅
-SplitWorkspace.accessibilityAdjusted: ✅
-Stack.isVisible: ✅
-Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+SplitView.presentationFrame: ✅
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityActionPerformed: ✅
+SplitWorkspace.accessibilityActions: ✅
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.accessibilityActionPerformed: ✅
+Stepper.accessibilityActions: ✅
 Surface.accessibilityValue: ✅
 Text.ignoresInput: ✅
 Text.scaleY: ✓ read scaleY of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-TextField.zIndex: ✅
-TimePicker.isVisible: ✅
-TimePicker.rotation: ✓ read rotation of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.isVisible: ✅
-Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.zIndex: ✅
-WebView.accessibilityActionPerformed: ✅
-WebView.accessibilityActions: ✅
-ZStack.presentationFrame: ✅
-ZStack.translationY: ✓ read translationY of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityActionPerformed: ✅
+TextEditor.accessibilityActions: ✅
+TextField.presentationFrame: ✅
+TextField.translationY: ✓ read translationY of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.pivotY: ✓ read pivotY of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.presentationFrame: ✅
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityValue: ✅
+ZStack.layoutFrame: ✅
+ZStack.translationX: ✓ read translationX of ZStack: the host's own transform, checked against the layer it composed itself

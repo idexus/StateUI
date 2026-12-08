@@ -1,4 +1,4 @@
-# revision 40.1
+# revision 41.1
 Button.layoutDirection: ✅
 Canvas.accessibilityRole: ✅
 Capsule.ignoresInput: ✅
@@ -12,56 +12,48 @@ Image.maximumHeight: ✅
 Image.maximumWidth: ✅
 Image.scaleX: ✓ read scaleX of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.accessibilityPresence: ✅
-Line.accessibilityPresence: ✅
-Link.accessibilityLabel: ✅
-Map.maximumHeight: ✅
-Map.maximumWidth: ✅
-Map.minimumHeight: ✅
-Map.minimumWidth: ✅
-Map.scale: ✓ read scale of Map: the host's own transform, checked against the layer it composed itself
+Line.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Link.accessibilityPresence: ✅
+Map.height: ✅
+Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
+Map.width: ✅
 MotionLayout.maximumHeight: ✅
 MotionLayout.maximumWidth: ✅
-MotionLayout.scaleX: ✓ read scaleX of MotionLayout: the host's own transform, checked against the layer it composed itself
-Path.accessibilityLabel: ✅
-Picker.maximumHeight: ✅
-Picker.maximumWidth: ✅
-Picker.minimumHeight: ✅
-Picker.minimumWidth: ✅
-Picker.scale: ✓ read scale of Picker: the host's own transform, checked against the layer it composed itself
-Polygon.accessibilityPresence: ✅
-Polyline.accessibilityLabel: ✅
-ProgressBar.maximumHeight: ✅
-ProgressBar.maximumWidth: ✅
-ProgressBar.minimumHeight: ✅
-ProgressBar.minimumWidth: ✅
-ProgressBar.scale: ✓ read scale of ProgressBar: the host's own transform, checked against the layer it composed itself
-Rectangle.accessibilityPresence: ✅
-ScrollView.layoutDirection: ✅
-ScrollView.zIndex: ✅
-SearchField.pivotY: ✓ read pivotY of SearchField: the host's own transform, checked against the layer it composed itself
-Separator.accessibilityPresence: ✅
-Slider.accessibilityActionPerformed: ✅
-Slider.accessibilityActions: ✅
-Spacer.presentationFrame: ✅
-Spacer.translationY: ✓ read translationY of Spacer: the host's own transform, checked against the layer it composed itself
+MotionLayout.minimumHeight: ✅
+MotionLayout.minimumWidth: ✅
+MotionLayout.scale: ✓ read scale of MotionLayout: the host's own transform, checked against the layer it composed itself
+Path.accessibilityPresence: ✅
+Picker.height: ✅
+Picker.rotationY: ✓ read rotationY of Picker: the host's own transform, checked against the layer it composed itself
+Picker.width: ✅
+Polygon.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Polyline.accessibilityPresence: ✅
+ProgressBar.height: ✅
+ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own transform, checked against the layer it composed itself
+ProgressBar.width: ✅
+Rectangle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+ScrollView.presentationFrame: ✅
+ScrollView.translationY: ✓ read translationY of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform, checked against the layer it composed itself
+Separator.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Slider.accessibilityValue: ✅
+Spacer.layoutFrame: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.ignoresInput: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityActionPerformed: ✅
-SplitView.accessibilityActions: ✅
-SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.presentationFrame: ✅
-Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.accessibilityValue: ✅
+SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.layoutFrame: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.layoutDirection: ✅
 Text.accessibilityHint: ✅
-TextEditor.pivotY: ✓ read pivotY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityActionPerformed: ✅
-TextField.accessibilityActions: ✅
-TimePicker.presentationFrame: ✅
-TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityActionPerformed: ✅
-Toggle.accessibilityActions: ✅
-Toggle.presentationFrame: ✅
-Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityValue: ✅
+TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityValue: ✅
+TimePicker.layoutFrame: ✅
+TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityValue: ✅
+Toggle.layoutFrame: ✅
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.layoutDirection: ✅
+ZStack.accessibilityRole: ✅

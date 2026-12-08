@@ -51,7 +51,7 @@ BackgroundElement 10
 View 61
 RefreshElement 2
 EnabledElement 14
-VisualElement 40
+VisualElement 41
 Shape 6
 BorderElement 18
 TextInput 10

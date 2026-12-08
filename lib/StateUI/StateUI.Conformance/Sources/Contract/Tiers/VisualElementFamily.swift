@@ -50,9 +50,10 @@
                 ? [directingItsChild(element)] : []
             let boxed: [ConformanceCase] = boxes.contains(element) ? [blurredOrGlass(element)] : []
             let material: [ConformanceCase] = element == "Stack" ? [followsAMaterial] : []
+            let headedLater: [ConformanceCase] = element == "Text" ? [headedByAState(element)] : []
             let transformed: [ConformanceCase] = element == "Rectangle"
                 ? [placedUnderATransform, reachedWhereDrawn, deafWhileFading] : []
-            return held + answered + laidOut + boxed + boxFilled(element) + material + transformed
+            return held + answered + laidOut + boxed + boxFilled(element) + material + headedLater + transformed
         }
     }
 
@@ -350,6 +351,31 @@
             }
             s.expect(try s.isHeading(s.element("heading")), true, "made a heading")
             s.expect(try s.isHeading(s.element("plain")), false, "made plain")
+        }
+    }
+
+    /// A view a state makes a heading is met as one by assistive technology, and as none again once the state says
+    /// none: the same element, what it is to a screen reader written again.
+    @MainActor
+    static func headedByAState(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).isAHeadingWhileAStateSays", proves: [
+            VerdictSubject(VisualElementContract.accessibilityHeading, on: element),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let heading = State(wrappedValue: false)
+            s.start {
+                Specimens.page(element, [Write(VisualElementContract.accessibilityHeading, heading.wrappedValue ? .h1 : .none)],
+                               beside: [Button("Change") { heading.wrappedValue.toggle() }.id("change")])
+            }
+            let specimen = try s.specimen(element)
+            s.expect(try s.isHeading(specimen), false, "made plain")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try s.isHeading(specimen) }
+            s.expect(try s.isHeading(specimen), true, "a heading once the state says so")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try !s.isHeading(specimen) }
+            s.expect(try s.isHeading(specimen), false, "none again once it says none")
         }
     }
 

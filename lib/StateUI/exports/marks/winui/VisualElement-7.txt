@@ -1,4 +1,4 @@
-# revision 40.5
+# revision 41.5
 Button.accessibilityPresence: ✅
 Button.scaleX: ✅
 Canvas.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
@@ -19,64 +19,63 @@ Image.pivotY: ✅
 ItemsView.accessibilityHeading: ✅
 ItemsView.scale: ✅
 Line.accessibilityPresence: ✅
-Line.height: ✅
-Line.width: ✅
-Link.layoutFrame: ✅
-Link.rotation: ✅
-Map.accessibilityPresence: 🧩
-Map.scaleX: 🧩
-MotionLayout.tooltip: ✅
-Path.accessibilityHeading: ✅
-Path.isVisible: ✅
+Line.opacity: ✅
+Link.ignoresInput: ✅
+Link.pivotY: ✅
+Map.accessibilityHeading: 🧩
+Map.scale: 🧩
+MotionLayout.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Path.tooltip: ✅
+Picker.layoutDirection: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
-Picker.pivotX: ✅
-Polygon.rotationY: ✓ read rotationY of Polygon: the host's own tip, checked against the projection it laid on the element
-Polygon.zIndex: ✅
-Polyline.accessibilityHint: ✅
-Polyline.translationX: ✅
-ProgressBar.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Picker.minimumHeight: ✅
+Picker.minimumWidth: ✅
+Polygon.presentationFrame: ✅
+Polygon.rotationX: ✓ read rotationX of Polygon: the host's own tip, checked against the projection it laid on the element
+Polyline.accessibilityLabel: ✅
+Polyline.scaleY: ✅
+ProgressBar.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+ProgressBar.accessibilityActions: – UI Automation offers no action of an application's own words.
 Rectangle.accessibilityPresence: ✅
-Rectangle.height: ✅
-Rectangle.width: ✅
-ScrollView.layoutDirection: ✓ read layoutDirection of ScrollView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ScrollView.maximumHeight: ✅
-ScrollView.maximumWidth: ✅
-ScrollView.minimumHeight: ✅
-ScrollView.minimumWidth: ✅
-SearchField.layoutFrame: ✅
-SearchField.rotation: ✅
-Separator.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Slider.accessibilityPresence: ✅
-Slider.scaleX: ✅
-Spacer.accessibilityValue: ✅
+Rectangle.opacity: ✅
+ScrollView.accessibilityPresence: ✅
+ScrollView.height: ✅
+ScrollView.width: ✅
+SearchField.ignoresInput: ✅
+SearchField.pivotY: ✅
+Separator.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Separator.translationY: ✅
+Slider.accessibilityHeading: ✅
+Slider.scale: ✅
+Spacer.accessibilityRole: ✅
+Spacer.translationY: ✅
 Spinner.layoutFrame: ✅
 Spinner.rotation: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.scaleX: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.rotation: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
-Stepper.accessibilityHeading: ✅
-Stepper.isVisible: ✅
+SplitView.accessibilityHeading: ✅
+SplitView.scale: ✅
+SplitWorkspace.ignoresInput: ✅
+SplitWorkspace.pivotY: ✅
+Stack.accessibilityRole: ✅
+Stack.translationY: ✅
+Stepper.tooltip: ✅
 Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Text.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Text.translationY: ✅
-TextEditor.accessibilityHint: ✅
-TextEditor.translationX: ✅
-TextField.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+TextEditor.accessibilityLabel: ✅
+TextEditor.scaleY: ✅
+TextField.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+TextField.accessibilityActions: – UI Automation offers no action of an application's own words.
 TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
-TimePicker.height: ✅
-TimePicker.width: ✅
+TimePicker.opacity: ✅
+Toggle.layoutDirection: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
-Toggle.pivotX: ✅
-Toggle.rotationY: ✓ read rotationY of Toggle: the host's own tip, checked against the projection it laid on the element
-Toggle.zIndex: ✅
-WebView.tooltip: ✅
-ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.minimumHeight: ✅
-ZStack.minimumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.presentationFrame: ✅
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own tip, checked against the projection it laid on the element
+WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+ZStack.accessibilityPresence: ✅
+ZStack.height: ✅
+ZStack.width: ✅
