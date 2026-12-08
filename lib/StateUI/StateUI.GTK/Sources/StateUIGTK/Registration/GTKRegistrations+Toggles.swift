@@ -26,8 +26,10 @@ extension GTKRegistrations {
             }
             toggle.applies(TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon) {
                 view, values in
-                // Only a button shows a picture: a switch's or a box's is never made.
-                let picture = { (source: ImageSource?) in view.form == .button ? HostPicture(source, dark: false) : nil }
+                // Only a button shows a picture, and one the host finds: a switch's or a box's is never made.
+                let picture = { (source: ImageSource?) in
+                    view.form == .button ? HostPicture(source, dark: false).flatMap(GTKPictures.found) : nil
+                }
                 view.setFace(ToggleFace(
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))

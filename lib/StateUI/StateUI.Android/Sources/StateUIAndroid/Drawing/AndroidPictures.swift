@@ -87,6 +87,11 @@ enum AndroidPictures {
     /// The host's density, in pixels per inch: what every picture is read, measured and drawn at.
     static var displayDensity: Int32 { AndroidPixels.distance(160, density: AndroidRuntime.density) }
 
+    /// `picture` where the host finds it - a file among the assets, an icon, bytes it reads - else nil.
+    static func found(_ picture: HostPicture) -> HostPicture? {
+        size(of: picture) == nil ? nil : picture
+    }
+
     /// `picture`'s size in pixels at the display's density; nil where there is no such picture.
     ///
     /// An SVG - asked for by its own name, or by its `.png` name where no such file stands - is drawn three times over

@@ -18,6 +18,7 @@
         return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) || $0 == button }
             .flatMap { [besidePicture($0), wordsAlone($0)] }
             + [outOfSightNaming("Button"), outOfSightNaming(button), toggleButtonKeepsItsWords(button)]
+            + ["Button", button].map(pictureNotFound)
             + toggles.filter { $0 != button }.flatMap { [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
     }
 
@@ -60,6 +61,28 @@
             let held = { try s.held(TextAndIconElementContract.shows, on: s.element("ruler")) }
             try s.settle { try held() == .textOnly }
             s.expect(try held(), .textOnly, "its words, no picture standing in their place")
+        }
+    }
+
+    /// A button or a toggle's button given a picture the host finds none of: no picture stands in its words' place,
+    /// so its words stand, whatever it says.
+    @MainActor
+    static func pictureNotFound(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).itsWordsStandWhereItsPictureIsNotFound", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: element),
+        ]) { s in
+            s.start {
+                VStack {
+                    if element == "Button" {
+                        Button("Save").icon("no_such_picture.png").shows(.iconOnly).id("save")
+                    } else {
+                        Toggle("Save", isOn: false).kind(.button).icon("no_such_picture.png").shows(.iconOnly).id("save")
+                    }
+                }
+            }
+            let held = { try s.held(TextAndIconElementContract.shows, on: s.element("save")) }
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "its words, no picture found to stand in their place")
         }
     }
 

@@ -13,6 +13,13 @@ enum GTKPictures {
     /// The folder pictures are read from.
     static var folder = besideExecutable()
 
+    /// `picture` where the host finds it - a file of the application's, an icon, bytes - else nil: a file found by
+    /// none of its names stands nowhere.
+    static func found(_ picture: HostPicture) -> HostPicture? {
+        if case .file(let name) = picture, path(of: name) == nil { return nil }
+        return picture
+    }
+
     /// The file `name` names (`PictureArithmetic.files`): a PNG the folder holds as an SVG is the SVG. Nil for none.
     static func path(of name: String) -> String? {
         PictureArithmetic.files(for: name).map { folder + "/" + $0 }.first { g_file_test($0, STATEUI_FILE_TEST_IS_REGULAR) != 0 }

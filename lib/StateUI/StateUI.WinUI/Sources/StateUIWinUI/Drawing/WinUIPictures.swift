@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIWinUI
 
 /// A picture as the relay reads it, one line each: the files a name stands for, the first found shown; an icon as
 /// `glyph:` and its Segoe Fluent Icons code point in hex; bytes as `bytes:` and their base64.
@@ -16,6 +17,12 @@ enum WinUIPictures {
         case .bytes(let bytes): ["bytes:" + Base64.encoded(bytes)]
         case nil: []
         }
+    }
+
+    /// `picture` where the pictures hold it - a glyph, bytes, a file under one of its names - else nil: a file found
+    /// by none of its names stands nowhere.
+    static func found(_ picture: HostPicture) -> HostPicture? {
+        stateui_winui_picture_found(WinUIStrings.lines(lines(picture))) ? picture : nil
     }
 }
 

@@ -1020,6 +1020,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A picture not found leaves a button its words.** A `Button` or a toggle's button showing its picture alone
+  (`.shows(.iconOnly)`) whose picture names a file the application holds under none of its names stood empty on
+  Android, Windows, Linux and the Web; its words stand in the picture's place now, as on Apple's platforms - the Web
+  as soon as the browser finds none of the files.
 - **A choice that selects nothing new is heard by nobody.** A `Picker` - on a page or in a menu - whose user chooses
   the value it holds, at its place or an equal value at another, or a place no value stands at, writes nothing and
   runs no handler: `.onSelectionChanged` hears another value selected, as it says, and a handler that ignores what

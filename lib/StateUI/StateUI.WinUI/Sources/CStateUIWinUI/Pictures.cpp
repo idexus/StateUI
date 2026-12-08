@@ -516,6 +516,15 @@ extern "C" void stateui_winui_set_pictures(char const *utf8) {
     }
 }
 
+extern "C" bool stateui_winui_picture_found(char const *names) {
+    try {
+        return !asked(names).none();
+    } catch (...) {
+        report("finding a picture");
+        return false;
+    }
+}
+
 extern "C" StateUIObjectRef stateui_winui_image_make(void) {
     try {
         // The picture stands in a border holding the panel it is shown in: an image, or a FontIcon in a box for an

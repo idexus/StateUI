@@ -25,6 +25,9 @@ final class WebToggleButtonView: WebDOMView {
     /// The picture of the state it stands in, before its words; nil where none shows.
     private var picture: WebImageView?
 
+    /// The pictures found under none of their names, which stand nowhere.
+    private var notFound: [HostPicture] = []
+
     init() {
         super.init(tag: "button")
         attribute("type", "button")
@@ -53,6 +56,8 @@ final class WebToggleButtonView: WebDOMView {
     private func showFace() {
         var face = self.face
         face.hasText = !words.isEmpty
+        if let icon = face.icon, notFound.contains(icon) { face.icon = nil }
+        if let off = face.offIcon, notFound.contains(off) { face.offIcon = nil }
         let shown = face.shown(isOn: isOn)
         caption.attribute("hidden", shown.text ? nil : "")
         attribute("aria-label", shown.text || words.isEmpty ? nil : words)
@@ -60,6 +65,11 @@ final class WebToggleButtonView: WebDOMView {
             let image = picture ?? WebImageView()
             if picture == nil { WebRelay.insert(image.node, into: node, at: 0) }
             picture = image
+            image.onNotFound = { [weak self] in
+                guard let self else { return }
+                notFound.append(source)
+                showFace()
+            }
             image.apply(picture: source, aspect: .fit)
         } else {
             picture?.release()

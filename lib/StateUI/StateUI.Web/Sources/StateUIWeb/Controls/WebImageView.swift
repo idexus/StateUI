@@ -105,10 +105,15 @@ final class WebImageView: WebDOMView {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     var onSized: (@MainActor () -> Void)?
 
+    /// Told the file the picture names was found under none of its names: what holds the view stands its words in
+    /// the picture's place.
+    var onNotFound: (@MainActor () -> Void)?
+
     /// Shows the next file the name may stand for: a PNG not found gives way to its SVG.
     private func tryNext() {
         shown = candidates.isEmpty ? nil : candidates.removeFirst()
         showFile()
+        if shown == nil { onNotFound?() }
     }
 
     /// Shows the file: a drawing stretched across its room is told to give up its own proportions, which it keeps

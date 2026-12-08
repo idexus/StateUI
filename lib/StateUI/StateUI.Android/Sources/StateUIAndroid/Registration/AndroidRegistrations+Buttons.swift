@@ -21,7 +21,8 @@ extension AndroidRegistrations {
             button.applies(
                 IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
-                let icon = HostPicture(values[IconElementContract.icon], dark: false)
+                // A picture the host finds none of stands nowhere: the words stand in its place.
+                let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(AndroidPictures.found)
                 // A button's words are its face, always written.
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)

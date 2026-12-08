@@ -117,6 +117,14 @@ final class WebButtonView: WebDOMView, WebWordsView {
         WebRelay.setText(words.node, shown)
     }
 
+    /// The picture was found under none of its names: it stands nowhere, and the words show.
+    private func pictureNotFound() {
+        picture?.release()
+        picture = nil
+        showsWords = true
+        showAlone()
+    }
+
     /// The picture alone where there is one and the words show not.
     private func showAlone() {
         control.attribute("data-alone", picture != nil && (text.isEmpty || !showsWords) ? "" : nil)
@@ -146,6 +154,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
         let shown = picture ?? WebImageView()
         if picture == nil { WebRelay.insert(shown.node, into: control.node, at: 0) }
         picture = shown
+        // A file found under none of its names stands nowhere: the words stand in its place.
+        shown.onNotFound = { [weak self] in self?.pictureNotFound() }
         shown.apply(picture: source, aspect: aspect)
         let room = PictureArithmetic.iconRoom(size)
         shown.style("width", room.flatMap { WebCSS.pixels($0.width) })

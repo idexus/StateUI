@@ -1609,6 +1609,10 @@ bool stateui_winui_store(char const *name, char const *utf8);
 /// The folder the application's pictures are read from, in UTF-8; empty for `Images` beside the executable.
 void stateui_winui_set_pictures(char const *folder);
 
+/// Whether a picture stands for `names` - a glyph, bytes, or one of the files listed, each ended by a line feed, that
+/// the pictures hold.
+bool stateui_winui_picture_found(char const *names);
+
 /// An Image showing the first of the `count` files `names` lists that the pictures hold, filling its room as
 /// StateUI's ContentMode says: fit, fill, stretch, center. Answers whether a picture was found, or none was named;
 /// `size` takes the size an SVG declares, in DIPs, and zero for a bitmap, whose size WinUI knows once it has read

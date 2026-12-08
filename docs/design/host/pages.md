@@ -359,7 +359,13 @@ the picture always where there are no words, else as the element says -
 unsaid or `.automatic`, a button both and a bar's item its picture alone, as
 each platform's bar shows its items' pictures alone; `.textAndIcon`,
 `.textOnly` or `.iconOnly` wherever it stands. Words left out still name the
-element to assistive technology, and a bar's item's stand in its tip. A host
+element to assistive technology, and a bar's item's stand in its tip. A
+picture is one the host found: a file the application holds under none of
+its names is no picture, so the words stand in its place - each host asks its
+own finder as it writes the element (`AndroidPictures.found`,
+`GTKPictures.found`, `WinUIPictures.found`; on Apple's platforms the image
+resolved), the Web once the browser has found none of the files
+(`WebImageView.onNotFound`). A host
 puts the words on again where `MountedElement.changesAccessibility` says,
 asking it of everything that changed: the words, the picture and `shows` are
 its registration's to show, and asked of what is left over they never name the
