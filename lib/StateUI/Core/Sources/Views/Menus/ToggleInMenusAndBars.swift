@@ -3,37 +3,12 @@
 
 extension Toggle {
     /// What the toggle is as a menu's entry or a bar's item, made on `fresh` - a `MenuToggleContract` or a
-    /// `ToolbarToggleContract` node: its words, value and being enabled - written, or their states' read as the entry
-    /// is described, a choice writing the value before the toggle's handlers run - who it is and what the made node
-    /// wears; the rest is left out, and a behavior the context cannot honor, or no words, keeps it off; each said by
-    /// name.
+    /// `ToolbarToggleContract` node - as `entry(of:on:)` makes it, said once by name where something written on it
+    /// was left out or keeps it off.
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
     @MainActor
     func entry(on fresh: Node) -> Projection {
-        let words = TextElementContract.text.token
-        let isOn = ToggleElementContract.isOn.token
-        let toggled = ToggleElementContract.toggled.token
-        var made = node.projected(onto: fresh, by: ProjectionRules(
-            own: [words, isOn], carried: ProjectionRules.worn(by: fresh.contract ?? MenuToggleContract.self),
-            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
-
-        made.wordless = made.carry(words, of: node) != .carried
-        if let isOnSource {
-            made.made.write(ToggleElementContract.isOn, false)
-            made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, isOnSource.wrappedValue) }
-            // The choice lands on the state first; the toggle's own handlers hear it after.
-            let handlers = made.made.events[toggled] ?? []
-            made.made.events[toggled] = nil
-            made.made.addHandler(toggled) {
-                if let turned = EventBuffer.current.value()?.bool { isOnSource.wrappedValue = turned }
-            }
-            made.made.events[toggled, default: []] += handlers
-        } else if let written = node.properties[isOn] {
-            made.made.properties[isOn] = written
-        }
-
-        made.leftOut = Array(Set(made.leftOut)).sorted()
-        made.refusing = Array(Set(made.refusing)).sorted()
+        let made = Self.entry(of: node, on: fresh)
         if made.wordless {
             complain(Self.wordlessInAMenuOrOnABar)
         } else if !made.refusing.isEmpty {
@@ -44,10 +19,10 @@ extension Toggle {
         return made
     }
 
-    /// What a toggle's node is as a menu's entry, made on `fresh`: its words, its value - written, or the state
-    /// driving it read as the entry is described, a choice writing it before the toggle's handlers run - being
-    /// enabled, who it is and what the made node wears; the rest left out by name, said by its caller. A state the
-    /// entry can neither read nor write keeps it off.
+    /// What a toggle's node is as a menu's entry or a bar's item, made on `fresh`: its words, its value - written, or
+    /// the state its tie carries read as the entry is described, a choice writing it through the tie before the
+    /// toggle's handlers run - being enabled, who it is and what the made node wears; the rest left out by name, said
+    /// by its caller. A state the entry can neither read nor write keeps it off.
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
     @MainActor
     static func entry(of toggle: Node, on fresh: Node) -> Projection {

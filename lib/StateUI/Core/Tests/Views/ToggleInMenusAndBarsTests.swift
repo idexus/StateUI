@@ -239,6 +239,24 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
     }
 
+    /// A toggle of one field of a state - `$view.ruler` - stands in a menu as the field stands, and a choice turns
+    /// that field once, through the owner's record.
+    func testAToggleOfAStatesFieldTurnsTheFieldInAMenu() throws {
+        let view = State(wrappedValue: ViewSettings())
+        var writes: [ViewSettings] = []
+        view.storage.keep = { writes.append($0) }
+        let renders = Renders()
+        let tree = {
+            Text("Row").contextMenu { Toggle("Ruler", isOn: view.projectedValue.ruler).id("ruler") }.node
+        }
+        let entry = try XCTUnwrap(renders.render(tree()).subtree.first { $0.id == .named("ruler") })
+        XCTAssertEqual(entry.properties[ToggleElementContract.isOn.token], .bool(false))
+
+        XCTAssertTrue(renders.fire(entry.events?[ToggleElementContract.toggled.token] ?? -1, with: [.bool(true)]))
+        XCTAssertEqual(view.wrappedValue, ViewSettings(ruler: true, grid: true), "the field turned, the other kept")
+        XCTAssertEqual(writes, [ViewSettings(ruler: true, grid: true)], "one write of the owner's record")
+    }
+
     /// A setting with no words stands in no menu and on no bar.
     func testASettingWithNoWordsStandsNowhere() throws {
         for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
@@ -271,4 +289,10 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
             }
         }
     }
+}
+
+/// Two settings of a view, held as one state.
+private struct ViewSettings: Equatable {
+    var ruler = false
+    var grid = true
 }

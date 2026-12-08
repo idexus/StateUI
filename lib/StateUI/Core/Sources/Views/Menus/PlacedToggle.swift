@@ -16,9 +16,6 @@ public struct PlacedToggle: VisualElement, TextualElement, TintElement, TextAndI
     /// The toggle's node, which every modifier writes on as it would before its place.
     public var node: Node
 
-    /// The state its value is carried from, as the toggle carried it.
-    var isOnSource: Binding<Bool>?
-
     /// Where it stands: its group of one, its placement written on it.
     var place = Node(contract: ToolbarGroupContract.self)
 
@@ -28,14 +25,12 @@ public struct PlacedToggle: VisualElement, TextualElement, TintElement, TextAndI
     /// `toggle`, placed.
     init(_ toggle: Toggle) {
         node = toggle.node
-        isOnSource = toggle.isOnSource
     }
 
     /// The toggle it stands for, as written.
     var toggle: Toggle {
         var toggle = Toggle()
         toggle.node = node
-        toggle.isOnSource = isOnSource
         return toggle
     }
 
@@ -107,7 +102,6 @@ public struct PlacedToggle: VisualElement, TextualElement, TintElement, TextAndI
     private func with(_ toggle: Toggle) -> PlacedToggle {
         var copy = self
         copy.node = toggle.node
-        copy.isOnSource = toggle.isOnSource
         return copy
     }
 }
