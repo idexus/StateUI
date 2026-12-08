@@ -31,6 +31,24 @@
                 s.settle { heard.values.count == 2 }
                 s.expect(heard.values, ["save", "delete"], "on the bar and in its overflow alike")
             },
+            ConformanceCase("anItemAfterRoomIsChosenAsItself", proves: [
+                VerdictSubject(ToolbarButtonContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: "ToolbarButton")]) { s in
+                let heard = Received<String>()
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar {
+                            Button("Cut") { heard.values.append("cut") }.id("cut")
+                            Spacer()
+                            Button("Paste") { heard.values.append("paste") }.id("paste")
+                        }
+                    } destination: { _ in Text("Pushed") }
+                }
+
+                try s.perform(.activate, on: s.element("paste"))
+                s.settle { heard.values == ["paste"] }
+                s.expect(heard.values, ["paste"], "room before it, kept by the bar or left out, moves no press")
+            },
         ]
     }
 

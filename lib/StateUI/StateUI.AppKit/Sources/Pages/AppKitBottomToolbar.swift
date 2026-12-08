@@ -233,7 +233,7 @@ final class AppKitBottomToolbar: NSView {
         // the strip's free room, shared alike with the other run where it holds some too.
         let room = max(0, bounds.width - 3 * inset - end.width)
         let free = max(0, room - start.width)
-        let flexes = (Self.flexes(leading), Self.flexes(trailing))
+        let flexes = (Self.stretchForRoom(leading), Self.stretchForRoom(trailing))
         let extra = free / Double(max(1, (flexes.0 ? 1 : 0) + (flexes.1 ? 1 : 0)))
         let ends = end.width + (flexes.1 ? extra : 0)
         leading.frame = NSRect(
@@ -243,8 +243,8 @@ final class AppKitBottomToolbar: NSView {
             x: bounds.width - inset - ends, y: (bounds.height - end.height) / 2, width: ends, height: end.height)
     }
 
-    /// Whether `run` holds flexible room, which stretches it: its views then fill it, the room taking what is left.
-    private static func flexes(_ run: NSStackView) -> Bool {
+    /// Lets `run` fill its width where it holds flexible room, the room taking what is left; answers whether it does.
+    private static func stretchForRoom(_ run: NSStackView) -> Bool {
         let flexes = run.arrangedSubviews.contains { view in
             view.identifier == roomIdentifier
                 && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }

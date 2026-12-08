@@ -679,9 +679,42 @@ final class PagesTests: XCTestCase {
         let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
         let parts = page.chromeActions.end
 
-        XCTAssertEqual(BarPart.standing(parts, groups: 1).count, 2, "the first group, the room after it")
+        XCTAssertEqual(BarPart.standing(parts, groups: 1).count, 1, "the first group: room after it stands nowhere")
         XCTAssertEqual(BarPart.standing(parts, groups: 2).count, 3, "both, the room between")
         XCTAssertEqual(BarPart.left(parts, groups: 1).map { $0.map(\.id) }, [[.named("share")]])
+    }
+
+    /// A bar keeping its first groups keeps the room among them; room never leaves for More, and room after the last
+    /// group kept stands nowhere.
+    func testRoomNeverLeavesForMore() {
+        let parts = ["room", "a", "room", "b", "room", "c", "room"]
+        let fit = { (count: Int) in BarPart.fitting(parts, groups: count) { $0 != "room" } }
+
+        XCTAssertEqual(fit(3).kept, ["room", "a", "room", "b", "room", "c"])
+        XCTAssertEqual(fit(3).left, [])
+        XCTAssertEqual(fit(1).kept, ["room", "a"])
+        XCTAssertEqual(fit(1).left, ["b", "c"], "the groups alone leave")
+        XCTAssertEqual(fit(0).kept, [])
+    }
+
+    /// A bar holding room alone holds nothing: no action stands on it, so neither does its room.
+    func testABarOfRoomAloneHoldsNothing() throws {
+        let runtime = runtime(pageWindow(inner: [toolbarGroup("room", [node("room.part", .toolbarSpacer)])])) { _ in }
+        XCTAssertEqual(bar("detail", in: runtime), "||")
+    }
+
+    /// A bar keeping no room among its items says once that room written on it was left out, and stands its groups.
+    func testABarKeepingNoRoomSaysItLeftRoomOut() throws {
+        let runtime = runtime(pageWindow(inner: [
+            toolbarGroup("first", [toolbarAction("save")]),
+            toolbarGroup("room", [node("room.part", .toolbarSpacer)]),
+            toolbarGroup("second", [toolbarAction("share")]),
+        ])) { _ in }
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+
+        let groups = BarPart.groups(of: page.chromeActions.end, leavingRoomOn: "A test's bar")
+        XCTAssertEqual(groups.map { $0.map(\.id) }, [[.named("save")], [.named("share")]])
+        XCTAssertTrue(hasComplained(BarPart.roomLeftOutWords(on: "A test's bar")))
     }
 
     /// The groups behind the overflow are its sections, in reading order, the outer first.

@@ -55,6 +55,7 @@ struct AppKitToolbarAction {
             && menu?.said == other.menu?.said
             && isLabel == other.isLabel
             && showsPicture == other.showsPicture
+            && roomWidth == other.roomWidth
     }
 }
 
@@ -113,8 +114,14 @@ struct AppKitWindowChrome {
     var sidebarActions: [[AppKitToolbarAction]] = []
     var sidebarOverflow: [[AppKitToolbarAction]] = []
 
-    /// How many groups stand in the sidebar's part.
-    var sidebarGroups: Int { sidebarLeadingActions.count + sidebarActions.count }
+    /// How many groups of actions stand in the sidebar's part, its room counting none.
+    var sidebarGroups: Int { Self.actionGroups(sidebarLeadingActions) + Self.actionGroups(sidebarActions) }
+
+    /// How many of `groups` hold actions, room counting none.
+    static func actionGroups(_ groups: [[AppKitToolbarAction]]) -> Int { groups.filter(holdsActions).count }
+
+    /// Whether `group` holds actions, not the bar's room.
+    static func holdsActions(_ group: [AppKitToolbarAction]) -> Bool { !group.allSatisfy(\.isRoom) }
     var back: AppKitToolbarAction?
     var title: NSView?
     var leadingActions: [[AppKitToolbarAction]] = []
@@ -197,7 +204,9 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     func apply(_ chrome: AppKitWindowChrome) {
         shown = chrome
         guard chrome.close != nil else { return layFittingTheSidebar(chrome) }
-        let standing = BarFit.standing(groups: chrome.leadingActions.count + chrome.actions.count) { trial in
+        let standing = BarFit.standing(
+            groups: AppKitWindowChrome.actionGroups(chrome.leadingActions) + AppKitWindowChrome.actionGroups(chrome.actions)
+        ) { trial in
             lay(chrome, keeping: trial.groups)
             return fitsItsWindow
         }
@@ -213,10 +222,12 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// `chrome` with its first `count` groups in reading order on the bar, the others behind More.
     private func lay(_ chrome: AppKitWindowChrome, keeping count: Int) {
         var kept = chrome
-        kept.leadingActions = Array(chrome.leadingActions.prefix(count))
-        kept.actions = Array(chrome.actions.prefix(max(0, count - chrome.leadingActions.count)))
-        let left = Array((chrome.leadingActions + chrome.actions).dropFirst(count))
-        lay(kept, behindMore: BarFit.groupsBehind(left: left, placed: chrome.overflow))
+        let leading = BarPart.fitting(chrome.leadingActions, groups: count, isGroup: AppKitWindowChrome.holdsActions)
+        let ending = BarPart.fitting(
+            chrome.actions, groups: max(0, count - AppKitWindowChrome.actionGroups(chrome.leadingActions)),
+            isGroup: AppKitWindowChrome.holdsActions)
+        (kept.leadingActions, kept.actions) = (leading.kept, ending.kept)
+        lay(kept, behindMore: BarFit.groupsBehind(left: leading.left + ending.left, placed: chrome.overflow))
     }
 
     /// `chrome` with as many of the sidebar's part's groups on the bar as fit before the separator tracking the
@@ -236,10 +247,13 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// `chrome` with the first `count` groups of the sidebar's part on the bar, the others behind its More.
     private func lay(_ chrome: AppKitWindowChrome, keepingInTheSidebar count: Int) {
         var kept = chrome
-        kept.sidebarLeadingActions = Array(chrome.sidebarLeadingActions.prefix(count))
-        kept.sidebarActions = Array(chrome.sidebarActions.prefix(max(0, count - chrome.sidebarLeadingActions.count)))
-        let left = Array((chrome.sidebarLeadingActions + chrome.sidebarActions).dropFirst(count))
-        lay(kept, behindMore: chrome.overflow, sidebarBehind: BarFit.groupsBehind(left: left, placed: chrome.sidebarOverflow))
+        let leading = BarPart.fitting(chrome.sidebarLeadingActions, groups: count, isGroup: AppKitWindowChrome.holdsActions)
+        let ending = BarPart.fitting(
+            chrome.sidebarActions, groups: max(0, count - AppKitWindowChrome.actionGroups(chrome.sidebarLeadingActions)),
+            isGroup: AppKitWindowChrome.holdsActions)
+        (kept.sidebarLeadingActions, kept.sidebarActions) = (leading.kept, ending.kept)
+        lay(kept, behindMore: chrome.overflow,
+            sidebarBehind: BarFit.groupsBehind(left: leading.left + ending.left, placed: chrome.sidebarOverflow))
     }
 
     /// Whether every item of the sidebar's part stands in sight; true where the bar stands in no window.

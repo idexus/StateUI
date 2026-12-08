@@ -15,6 +15,24 @@
                  proves: VerdictSubject(ToolbarSpacerContract.self)),
             room("fixedRoomIsAsWideAsItSays", Spacer().width(12), said: "|[a] ~12 [b]|",
                  proves: VerdictSubject(ToolbarSpacerContract.width)),
+            ConformanceCase("fixedRoomFollowsTheWidthItSays", proves: [VerdictSubject(ToolbarSpacerContract.width)]) { s in
+                let width = State(wrappedValue: 12.0)
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar(.bottom) {
+                            Button("A") {}.id("a")
+                            Spacer().width(width.wrappedValue)
+                            Button("B") {}.id("b")
+                        }
+                    } destination: { _ in Text("Pushed") }
+                }
+                let bar = { try s.bar(of: try shownPage(s), at: .bottom) }
+
+                try s.settle { try bar() == "|[a] ~12 [b]|" }
+                width.wrappedValue = 24
+                try s.settle { try bar() == "|[a] ~24 [b]|" }
+                s.expect(try bar(), "|[a] ~24 [b]|", "as wide as it says now")
+            },
         ]
     }
 

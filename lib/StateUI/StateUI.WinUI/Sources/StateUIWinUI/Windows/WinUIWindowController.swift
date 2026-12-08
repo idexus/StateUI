@@ -115,8 +115,8 @@ final class WinUIWindowController {
                     if let element, let stack { runtime.goBack(.pop(stack), in: element) }
                 }
             },
-            leading: BarPart.groups(of: chrome.actions.start).map { $0.map(Self.action) },
-            trailing: BarPart.groups(of: chrome.actions.end).map { $0.map(Self.action) },
+            leading: BarPart.groups(of: chrome.actions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
+            trailing: BarPart.groups(of: chrome.actions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
             close: page.offersClose
                 ? { [weak element, weak page] in
@@ -165,14 +165,14 @@ final class WinUIWindowController {
             }
         }
         chrome.center = composed.center?.winUI.view
-        chrome.leading = BarPart.groups(of: composed.actions.start).map { $0.map(Self.action) }
-        chrome.trailing = BarPart.groups(of: composed.actions.end).map { $0.map(Self.action) }
+        chrome.leading = BarPart.groups(of: composed.actions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
+        chrome.trailing = BarPart.groups(of: composed.actions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
         chrome.overflow = composed.actions.overflowSections.map { $0.map(Self.action) }
         // The sidebar's part stands on the head of its pane, as a Windows application's navigation pane holds its
         // commands.
         (composed.sidebarView?.winUI.view as? WinUISidebarView)?.sidebar.showActions(
-            leading: BarPart.groups(of: composed.sidebarActions.start).map { $0.map(Self.action) },
-            trailing: BarPart.groups(of: composed.sidebarActions.end).map { $0.map(Self.action) },
+            leading: BarPart.groups(of: composed.sidebarActions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
+            trailing: BarPart.groups(of: composed.sidebarActions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
             overflow: composed.sidebarActions.overflowSections.map { $0.map(Self.action) })
         chrome.background = composed.background
         chrome.material = composed.material

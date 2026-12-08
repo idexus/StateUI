@@ -79,8 +79,11 @@ extension UIKitElement {
     static func groups(_ parts: [BarPart], rooms: Bool) -> [[UIKitToolbarAction]] {
         parts.compactMap { part in
             switch part {
-            case .group(let items): items.map(action)
-            case .space: rooms ? [.room(width: part.fixedWidth)] : nil
+            case .group(let items): return items.map(action)
+            case .space:
+                if rooms { return [.room(width: part.fixedWidth)] }
+                BarPart.roomLeftOut(on: "UIKit's navigation bar")
+                return nil
             }
         }
     }

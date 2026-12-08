@@ -43,7 +43,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tr><td colspan="3">WinUI's command bar stands its commands one after another: it keeps no room among them.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2">GTK 4</td><td align="center">–</td><td>1 –</td><td>none</td></tr>
 <tr><td colspan="3">GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">Web</td><td align="center"></td><td></td><td>none yet</td></tr>
+<tbody><tr></tr><tr><td rowspan="2">Web</td><td align="center"></td><td></td><td>none: room is not drawn</td></tr>
 <tr><td colspan="3">not realized</td></tr></tbody>
 </table>
 

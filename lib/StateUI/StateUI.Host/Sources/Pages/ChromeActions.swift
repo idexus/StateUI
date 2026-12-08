@@ -62,6 +62,8 @@
                 }
             }
         }
+        // Room alone stands on no bar: with no action, neither does the room among them.
+        if BarPart.groups(of: start + end).isEmpty { (start, end) = ([], []) }
     }
 
     /// What a declared group stands as on its bar: its room where it holds one, else its items; nothing where it

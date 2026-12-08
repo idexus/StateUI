@@ -27,7 +27,7 @@ final class WinUIBottomToolbarView: WinUIView {
     func show(_ chosen: ChromeActions) {
         let action = WinUIWindowController.action
         menuActions = actions.show(
-            leading: BarPart.groups(of: chosen.start).map { $0.map(action) }, trailing: BarPart.groups(of: chosen.end).map { $0.map(action) },
+            leading: BarPart.groups(of: chosen.start, leavingRoomOn: "WinUI's command bar").map { $0.map(action) }, trailing: BarPart.groups(of: chosen.end, leavingRoomOn: "WinUI's command bar").map { $0.map(action) },
             overflow: chosen.overflowSections.map { $0.map(action) }, on: handle)
         invalidateMeasure()
     }

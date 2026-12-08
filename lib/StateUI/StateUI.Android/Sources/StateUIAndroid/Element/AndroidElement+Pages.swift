@@ -172,7 +172,7 @@ extension AndroidElement {
         _ content: inout AndroidBarView.Content, with actions: ChromeActions, menus: [MenuEntry]
     ) -> [AndroidMenus.Choice] {
         // A line parts two groups of the bar's menu, which stand apart anyway; the bar keeps no room among them.
-        let standing = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
+        let standing = BarPart.groups(of: actions.start + actions.end, leavingRoomOn: "Android's toolbar")
         let onBar = standing.flatMap { $0 }
         let groups = standing + actions.overflowSections
         let shown = groups.flatMap { $0 }

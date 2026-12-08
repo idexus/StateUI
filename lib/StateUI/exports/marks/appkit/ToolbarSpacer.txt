@@ -1,3 +1,3 @@
-# revision 1.1
+# revision 2.1
 ToolbarSpacer: ✅
 ToolbarSpacer.width: ☑️ A window's toolbar keeps its fixed space at its own width; the strip at a page's foot stands it as wide as it says.
