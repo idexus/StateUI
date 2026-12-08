@@ -89,9 +89,10 @@
             entries: entries.map(\.said), edit: edit)
     }
 
-    /// Whether this entry or one inside it answers `element`.
-    func shows(_ element: MountedElement) -> Bool {
-        self.element === element || entries.contains { $0.shows(element) }
+    /// The elements this entry and those inside it answer, gathered into `held`.
+    func collect(into held: inout Set<ObjectIdentifier>) {
+        if let element { held.insert(ObjectIdentifier(element)) }
+        for entry in entries { entry.collect(into: &held) }
     }
 
     /// The platform's menu this one joins, where its `.id` is a `StandardMenu`.

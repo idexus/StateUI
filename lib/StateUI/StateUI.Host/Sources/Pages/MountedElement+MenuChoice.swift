@@ -32,10 +32,18 @@
     /// Design: docs/design/host/pages.md#the-menus-of-a-path
     var standsInAShownMenu: Bool {
         guard enclosing(type: .menuBar) != nil, let window = enclosing(type: .window) else { return true }
-        let arrangements = [window.arrangedChildren.first { NodeType.pageTypes.contains($0.type) }]
-            + (window.tree?.presentedSheets(in: window) ?? []).map(Optional.some)
+        return window.inShownMenus.contains(ObjectIdentifier(self))
+    }
+
+    /// The elements the menus this window shows hold - those of its arrangement's visible page and sidebar page, and
+    /// of each sheet's - composed once.
+    var inShownMenus: Set<ObjectIdentifier> {
+        let arrangements = [arrangedChildren.first { NodeType.pageTypes.contains($0.type) }]
+            + (tree?.presentedSheets(in: self) ?? []).map(Optional.some)
         let pages = arrangements.compactMap { $0 }.flatMap { [$0.visiblePage, $0.sidebarPage] }.compactMap { $0 }
-        return pages.contains { page in page.chromeMenus.menus.contains { $0.shows(self) } }
+        var held: Set<ObjectIdentifier> = []
+        for page in pages { for menu in page.chromeMenus.menus { menu.collect(into: &held) } }
+        return held
     }
 
     /// The user chose a row of this picker's group in a menu: its option is told - onto its state, then its

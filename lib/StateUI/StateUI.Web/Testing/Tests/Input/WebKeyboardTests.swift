@@ -108,6 +108,33 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(try focused(), "Ruler")
     }
 
+    /// The arrows go through a section a heading starts and the picker's rows standing in it as through the menu's
+    /// own items - the heading's words passed, as nobody chooses them.
+    func testTheArrowsGoThroughAHeadedSectionAndAPickersRows() throws {
+        let size = State(wrappedValue: "M")
+        let host = WebRuntime.running {
+            VStack {
+                Text("Row").contextMenu {
+                    Button("Copy")
+                    Text("Size")
+                    Picker(["S", "M"], selection: size.projectedValue)
+                    Button("Fit")
+                }
+            }
+        }
+        host.step()
+        let row = try XCTUnwrap(host.views(WebTextView.self).first)
+        try WebBrowser.run("e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))", on: row.node)
+        host.step()
+
+        var reached: [String] = []
+        for _ in 0..<5 {
+            press("ArrowDown", host)
+            reached.append(try focused())
+        }
+        XCTAssertEqual(reached, ["Copy", "S", "M", "Fit", "Copy"], "the heading passed, the rows and the rest reached")
+    }
+
     /// An open menu holds the keyboard though the page takes the arrows, Enter and Escape itself: the page's keys are
     /// for the page, not for a menu standing over it.
     func testAMenuKeepsItsKeysFromAPageTakingThem() throws {

@@ -124,9 +124,16 @@
 
     private static func actors(under root: MountedElement) -> [MountedElement] {
         var found: [MountedElement] = []
+        // A menu bar's entry another of its id stands in place of states no shortcut: only one of them shows. Each
+        // window's menus compose once a walk.
+        var shown: [ObjectIdentifier: Set<ObjectIdentifier>] = [:]
+        func stands(_ element: MountedElement) -> Bool {
+            guard element.enclosing(type: .menuBar) != nil, let window = element.enclosing(type: .window) else { return true }
+            if shown[ObjectIdentifier(window)] == nil { shown[ObjectIdentifier(window)] = window.inShownMenus }
+            return shown[ObjectIdentifier(window)]?.contains(ObjectIdentifier(element)) == true
+        }
         func walk(_ element: MountedElement) {
-            // A menu bar's entry another of its id stands in place of states no shortcut: only one of them shows.
-            if acts(element), element.keyboardShortcut != nil, element.standsInSight, element.standsInAShownMenu {
+            if acts(element), element.keyboardShortcut != nil, element.standsInSight, stands(element) {
                 found.append(element)
             }
             // An arrangement's slots too - its bars and menus, which its chrome shows.
