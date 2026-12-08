@@ -89,6 +89,20 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// A host's shared machinery realizes a tier's member on every element wearing the tier; an element's own member
+    /// is its registration's, and handed to the machinery does not compile - where it did, the member was realized
+    /// on no element and every case of it was skipped.
+    func testTheSharedMachineryTakesATiersMemberAlone() throws {
+        try clients { check in
+            let head = "@_spi(Host) import StateUI\n@MainActor func shared(_ registry: Registry<AnyObject>) {\n"
+            XCTAssertNil(try check(head + "registry.everyElementRealizes(VisualElementContract.minimumWidth)\n}"),
+                "a tier's member")
+            let refused = try check(head + "registry.everyElementRealizes(SpacerContract.preferredWidth)\n}")
+            XCTAssertNotNil(refused, "an element's own member is handed to the shared machinery")
+            XCTAssertTrue(refused?.contains("Tier") == true, refused ?? "no diagnostic")
+        }
+    }
+
     private static func onActor(_ source: String) -> String {
         "@MainActor func client() {\n\(source)\n}"
     }

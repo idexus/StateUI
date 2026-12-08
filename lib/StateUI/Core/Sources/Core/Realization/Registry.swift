@@ -183,10 +183,10 @@
 
     /// A property the host's shared element machinery realizes on every
     /// element wearing its contract - a view's opacity, its margins, its
-    /// visibility - rather than one registration.
+    /// visibility - rather than one registration. A tier's alone: an element's own member is its registration's.
     ///
     /// - Parameter member: the property, written with its contract.
-    public func everyElementRealizes<Owner: WornContract, Value>(
+    public func everyElementRealizes<Owner: Tier, Value>(
         _ member: ElementProperty<Owner, Value>
     ) {
         everyElement.append((owner: Owner.self, member: member.name))
@@ -198,7 +198,7 @@
     /// registration.
     ///
     /// - Parameter event: the event, written with its contract.
-    public func everyElementRaises<Owner: WornContract, Payload>(_ event: ElementEvent<Owner, Payload>) {
+    public func everyElementRaises<Owner: Tier, Payload>(_ event: ElementEvent<Owner, Payload>) {
         everyElement.append((owner: Owner.self, member: event.name))
         realized = nil
     }
@@ -207,7 +207,7 @@
     /// moves on a view - rather than one registration.
     ///
     /// - Parameter program: the program, written with its contract.
-    public func everyElementRuns<Owner: WornContract, Definition>(_ program: ElementProgram<Owner, Definition>) {
+    public func everyElementRuns<Owner: Tier, Definition>(_ program: ElementProgram<Owner, Definition>) {
         everyElement.append((owner: Owner.self, member: program.name))
         realized = nil
     }
