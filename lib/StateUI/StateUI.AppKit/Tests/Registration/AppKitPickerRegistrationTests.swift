@@ -26,7 +26,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
 
         XCTAssertTrue(realization.elements.isSuperset(of: ["Picker", "DatePicker", "TimePicker"]))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "Picker", owner: "Picker", member: "selectedIndex")))
+            HostRealizedMember(element: "Picker", owner: "ChoiceElement", member: "selectedIndex")))
         XCTAssertTrue(realization.members.contains(
             HostRealizedMember(element: "Picker", owner: "PopupElement", member: "opened")))
         XCTAssertTrue(realization.members.contains(
