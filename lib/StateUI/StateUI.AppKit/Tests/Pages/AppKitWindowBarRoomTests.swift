@@ -24,13 +24,56 @@ final class AppKitWindowBarRoomTests: XCTestCase {
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
-        let toolbar = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
-        let said = toolbar.identifiersForTesting.map { id -> String in
+        let said = Self.said(try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting)
+
+        XCTAssertTrue(said.contains("A ~ B _ C"), said)
+    }
+
+    /// A sheet's bar is a window's toolbar too: its room the toolbar's own space, no group's space beside it.
+    func testASheetsBarKeepsItsRoomAsTheWindowsDoes() throws {
+        let host = AppKitRuntime.running {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Root").toolbar {
+                        Button("A") {}
+                        Spacer()
+                        Button("B") {}
+                    }
+                } destination: { _ in Text("Pushed") }
+            }
+        }
+        defer { host.finish() }
+        let sheet = try XCTUnwrap(host.windowsForTesting.first?.modalsForTesting.first)
+        let said = Self.said(sheet.toolbarForTesting)
+
+        XCTAssertTrue(said.contains("A ~ B"), said)
+    }
+
+    /// The sidebar's part of the bar places room as the detail's does: the toolbar's own space between A and B.
+    func testTheSidebarsPartKeepsItsRoomAsTheDetailsDoes() throws {
+        let host = AppKitRuntime.running {
+            SidebarView {
+                Text("Side").toolbar {
+                    Button("A") {}
+                    Spacer()
+                    Button("B") {}
+                }
+            } detail: {
+                Text("Detail")
+            }
+        }
+        defer { host.finish() }
+        let said = Self.said(try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting)
+
+        XCTAssertTrue(said.contains("A ~ B"), said)
+    }
+
+    /// The toolbar's items in order: `~` its flexible space, `_` its fixed space, else an item's label.
+    private static func said(_ toolbar: AppKitWindowToolbar) -> String {
+        toolbar.identifiersForTesting.map { id -> String in
             if id == .flexibleSpace { return "~" }
             if id == .space { return "_" }
             return toolbar.itemForTesting(id)?.label ?? ""
         }.joined(separator: " ")
-
-        XCTAssertTrue(said.contains("A ~ B _ C"), said)
     }
 }
