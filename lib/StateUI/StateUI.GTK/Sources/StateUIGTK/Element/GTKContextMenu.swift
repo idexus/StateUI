@@ -85,7 +85,7 @@ final class GTKContextMenu {
 
     /// The secondary button's click and a finger's long press - a mouse's too, where `longPressedByMouse` - open the
     /// menu where they are; a long press claims the press, so the button under it is not clicked. Shift+F10 and the
-    /// Menu key open it while the view holds the keyboard, as GNOME opens a focused widget's menu.
+    /// Menu key open it while the view holds the keyboard.
     private func listen(longPressedByMouse: Bool) {
         let click = gtk_gesture_click_new()!
         gtk_gesture_single_set_button(click, guint(GDK_BUTTON_SECONDARY))

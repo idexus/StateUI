@@ -60,8 +60,8 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
-    /// A context menu opens from the keyboard too, as GNOME opens a focused widget's menu: Shift+F10 and the Menu key,
-    /// on a button's widget and on a view's alike, the menu standing over the view's middle.
+    /// A context menu opens from the keyboard too: Shift+F10 and the Menu key, on a button's widget and on a view's
+    /// alike, the menu standing over the view's middle.
     func testAContextMenuOpensFromTheKeyboard() {
         onUIThread {
             let host = GTKRuntime.running {
@@ -74,7 +74,7 @@ final class GTKButtonViewTests: XCTestCase {
             host.settle { menus().count == 2 }
             XCTAssertEqual(menus().count, 2)
             for menu in menus() {
-                XCTAssertEqual(menu.keys, "<Shift>F10|Menu", "the keys GNOME opens a focused widget's menu by")
+                XCTAssertEqual(menu.keys, "<Shift>F10|Menu", "the keys opening it")
                 XCTAssertEqual(gtk_widget_get_visible(menu.popover), 0, "shut")
                 menu.openFromKeys()
                 XCTAssertNotEqual(gtk_widget_get_visible(menu.popover), 0, "open")
