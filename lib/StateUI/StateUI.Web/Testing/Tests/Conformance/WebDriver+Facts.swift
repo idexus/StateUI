@@ -327,13 +327,18 @@ extension WebDriver {
         return BarTranscript.said(leading: leading, trailing: trailing, overflow: overflow)
     }
 
-    /// The groups standing in `edge` under the bar `node`, each its shown items said by the elements of `buttons`.
+    /// The groups standing in `edge` under the bar `node`, each its shown items said by the elements of `buttons`,
+    /// and the room shown among them - `~`, or `~` and the width it stands.
     private static func groups(_ edge: String, on node: Int32, buttons: [WebBarButton]) throws -> [[String]] {
-            let script = "[...e.querySelectorAll('\(edge) > .stateui-bar-group')].map((g) => [...g.children]"
+            let script = "[...e.querySelectorAll('\(edge) > :is(.stateui-bar-group, .stateui-bar-room)')]"
+                + ".filter((g) => !(g.classList.contains('stateui-bar-room') && g.hidden)).map((g) => g.classList"
+                + ".contains('stateui-bar-room') ? '~' + (g.hasAttribute('data-width') ? Math.round(g.getBoundingClientRect()"
+                + ".width) : '') : [...g.children]"
                 + ".filter((b) => !b.hidden).map((b) => stateui.numberOf(b) + (b.disabled ? '!' : '')).join(',')).join(';')"
             let said = try WebBrowser.evaluate(script, on: node) ?? ""
             return said.split(separator: ";").map { group in
-                group.split(separator: ",").compactMap { word in
+                if group.hasPrefix("~") { return BarTranscript.room(width: Double(group.dropFirst())) }
+                return group.split(separator: ",").compactMap { word in
                     let enabled = !word.hasSuffix("!")
                     guard let node = Int32(word.filter(\.isNumber)),
                           let item = buttons.first(where: { $0.node == node })?.item else { return nil }

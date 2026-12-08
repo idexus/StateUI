@@ -21,8 +21,17 @@ final class WebBottomToolbar: WebDOMView {
     /// The button of each item shown, by the item it stands for.
     private(set) var buttons: [ObjectIdentifier: WebBarButton] = [:]
 
-    /// The groups shown, each a run of buttons standing together, and the items of each in reading order.
+    /// One part standing at an edge: a group of buttons, or the bar's room.
+    private struct Placed {
+        let view: WebDOMView
+        let edge: WebDOMView
+    }
+
+    /// The parts shown at either edge, the start's then the end's, in reading order; the groups and the room among
+    /// them; the items of each group in reading order.
+    private var parts: [Placed] = []
     private var groups: [WebBarGroup] = []
+    private var rooms: [WebBarRoom] = []
     private var runs: [[MountedElement]] = []
 
     /// The groups placed behind the bar.
@@ -68,36 +77,49 @@ final class WebBottomToolbar: WebDOMView {
     /// Shows `actions`, each item keeping its button.
     func show(_ actions: ChromeActions) {
         var pool = groups
+        var roomPool = rooms
         var kept: [ObjectIdentifier: WebBarButton] = [:]
-        groups = place(BarPart.groups(of: actions.start, leavingRoomOn: "The page's bar"), on: leading, from: &pool, keeping: &kept)
-            + place(BarPart.groups(of: actions.end, leavingRoomOn: "The page's bar"), on: trailing, from: &pool, keeping: &kept)
+        let ending = place(actions.end, on: trailing, from: &pool, rooms: &roomPool, keeping: &kept)
+        parts = place(actions.start, on: leading, from: &pool, rooms: &roomPool, keeping: &kept) + ending
+        groups = parts.compactMap { $0.view as? WebBarGroup }
+        rooms = parts.compactMap { $0.view as? WebBarRoom }
         for (key, button) in buttons where kept[key] == nil { button.release() }
         for gone in pool { gone.release() }
+        for gone in roomPool { gone.release() }
         buttons = kept
-        runs = BarPart.groups(of: actions.start, leavingRoomOn: "The page's bar") + BarPart.groups(of: actions.end, leavingRoomOn: "The page's bar")
+        runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         placed = actions.overflowSections
-        WebRelay.insert(more.node, into: trailing.node, at: BarPart.groups(of: actions.end, leavingRoomOn: "The page's bar").count)
+        WebRelay.insert(more.node, into: trailing.node, at: ending.count)
         setShown(holdsItems)
         fit()
     }
 
-    /// Stands `runs` on `edge`, each a group of buttons - a group of `pool` taken before one is made, an item's
-    /// button the one standing for it - each item's button joining `kept`; the groups standing.
+    /// Stands `parts` on `edge` - a group of buttons, a group of `pool` taken before one is made, an item's button
+    /// the one standing for it, each item's button joining `kept`; the bar's room, one of `rooms` before one is made;
+    /// the parts standing.
     private func place(
-        _ runs: [[MountedElement]], on edge: WebDOMView, from pool: inout [WebBarGroup],
+        _ parts: [BarPart], on edge: WebDOMView, from pool: inout [WebBarGroup], rooms: inout [WebBarRoom],
         keeping kept: inout [ObjectIdentifier: WebBarButton]
-    ) -> [WebBarGroup] {
-        runs.enumerated().map { place, items in
-            let group = pool.isEmpty ? WebBarGroup() : pool.removeFirst()
-            group.show(items.first?.parent)
-            WebRelay.insert(group.node, into: edge.node, at: place)
-            for (index, item) in items.enumerated() {
-                let button = WebBarButton.standing(for: item, from: &buttons)
-                button.show(item)
-                WebRelay.insert(button.node, into: group.node, at: index)
-                kept[ObjectIdentifier(item)] = button
+    ) -> [Placed] {
+        parts.enumerated().map { place, part in
+            switch part {
+            case .space(let room):
+                let view = rooms.isEmpty ? WebBarRoom() : rooms.removeFirst()
+                view.show(room)
+                WebRelay.insert(view.node, into: edge.node, at: place)
+                return Placed(view: view, edge: edge)
+            case .group(let items):
+                let group = pool.isEmpty ? WebBarGroup() : pool.removeFirst()
+                group.show(items.first?.parent)
+                WebRelay.insert(group.node, into: edge.node, at: place)
+                for (index, item) in items.enumerated() {
+                    let button = WebBarButton.standing(for: item, from: &buttons)
+                    button.show(item)
+                    WebRelay.insert(button.node, into: group.node, at: index)
+                    kept[ObjectIdentifier(item)] = button
+                }
+                return Placed(view: group, edge: edge)
             }
-            return group
         }
     }
 
@@ -110,9 +132,16 @@ final class WebBottomToolbar: WebDOMView {
         stand(standing.groups)
     }
 
-    /// The first `count` groups shown, the others' items behind More.
+    /// The first `count` groups shown with the room among them, the others' items behind More; an edge holding
+    /// flexible room shown takes the bar's free room, for its room to take.
+    /// Design: docs/design/host/pages.md#room-on-a-bar
     private func stand(_ count: Int) {
-        for (index, group) in groups.enumerated() { group.setShown(index < count) }
+        let kept = BarPart.fitting(parts, groups: count) { $0.view is WebBarGroup }.kept
+        for part in parts { part.view.setShown(kept.contains { $0.view === part.view }) }
+        for edge in [leading, trailing] {
+            let flexes = kept.contains { $0.edge === edge && ($0.view as? WebBarRoom)?.flexes == true }
+            edge.attribute("data-flexes", flexes ? "" : nil)
+        }
         behind = BarFit.behind(left: Array(runs.dropFirst(count)), placed: placed)
         more.setShown(!behind.isEmpty)
     }
@@ -125,6 +154,7 @@ final class WebBottomToolbar: WebDOMView {
     override func release() {
         for button in buttons.values { button.release() }
         for group in groups { group.release() }
+        for room in rooms { room.release() }
         for part in [glyph, more, leading, trailing] { part.release() }
         super.release()
     }

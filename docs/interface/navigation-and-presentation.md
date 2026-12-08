@@ -604,7 +604,7 @@ VStack { … }
 Room is the bar's own flexible space, sharing the free room as the bar shares
 it - with `.width(12)` its fixed space - where the bar keeps room among its
 items: on a Mac's window bar and its bar at a page's foot, and on the bar at a
-page's foot on iPhone and iPad. Bars that stand their buttons at their edges
+page's foot on iPhone, iPad and the Web. Bars that stand their buttons at their edges
 keep none, and say so in the platform contract. A bar takes no `Separator`:
 its groups already stand apart; a `ToolbarGroup` takes no `Spacer`: its items
 share one background.

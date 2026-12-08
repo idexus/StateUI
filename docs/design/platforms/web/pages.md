@@ -138,6 +138,15 @@ glass, wearing the look its words say - a style, a background, a box, the
 words' color and font - as a button does, and none where they say none; behind
 a More they are an entry nobody can choose.
 
+The bar's room - a `Spacer` written on it - stands among its groups at the
+foot as an element of its own (`WebBarRoom`): flexible room takes the free room
+of its edge, an edge holding it taking the bar's - both alike where each holds
+some - and fixed room stands as wide as it says. Room never leaves for More,
+and room after the last group standing stands nowhere (`BarPart.fitting`). The
+window's bar keeps no room between its parts, its title centered between them,
+and says once that a room written there was left out, as a bar keeping none
+does on every host.
+
 ## The safe area
 
 The page is drawn under a phone's status bar, notch and home indicator

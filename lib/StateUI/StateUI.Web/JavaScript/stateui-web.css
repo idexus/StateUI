@@ -162,6 +162,11 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bottom-toolbar .stateui-bar-label { min-width: 0; }
 .stateui-bottom-toolbar .stateui-bar-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stateui-bottom-toolbar .stateui-bar-label > :not(span) { flex: none; }
+/* The bar's room (a Spacer on the bar): flexible room takes the free room of its edge, an edge holding it taking the
+   bar's; fixed room stands as wide as it says. */
+.stateui-bar-room { flex: 1 1 0; min-width: 0; align-self: stretch; }
+.stateui-bar-room[data-width] { flex: none; }
+.stateui-bottom-toolbar > .stateui-bar-actions[data-flexes] { flex-grow: 1; }
 
 /* The window: its bar over the room its pages stand in. */
 .stateui-window {

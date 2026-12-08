@@ -43,8 +43,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tr><td colspan="3">WinUI's command bar stands its commands one after another: it keeps no room among them.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2">GTK 4</td><td align="center">–</td><td>1 –</td><td>none</td></tr>
 <tr><td colspan="3">GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">Web</td><td align="center"></td><td></td><td>none: room is not drawn</td></tr>
-<tr><td colspan="3">not realized</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>1 ☑️</td><td>a <code>div</code> among the groups at the page's foot, flexible or as wide as it says; none on the window's bar</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSpacerContract.swift`.
@@ -53,6 +52,6 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSpacerCont
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>width</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center"></td></tr>
-<tr><td colspan="9">AppKit: A window's toolbar keeps its fixed space at its own width; the strip at a page's foot stands it as wide as it says.<br>UIKit: A navigation bar keeps its own room between its items: room stands on the bar at a page's foot.<br>Android Views: Android's toolbar packs its actions at its end: it keeps no room among them.<br>WinUI 3: WinUI's command bar stands its commands one after another: it keeps no room among them.<br>GTK 4: GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.<br>Web: not realized</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>width</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit: A window's toolbar keeps its fixed space at its own width; the strip at a page's foot stands it as wide as it says.<br>UIKit: A navigation bar keeps its own room between its items: room stands on the bar at a page's foot.<br>Android Views: Android's toolbar packs its actions at its end: it keeps no room among them.<br>WinUI 3: WinUI's command bar stands its commands one after another: it keeps no room among them.<br>GTK 4: GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them.<br>Web: The window's bar keeps no room between its parts, its title centered between them: room stands on the bar at a page's foot.</td></tr></tbody>
 </table>

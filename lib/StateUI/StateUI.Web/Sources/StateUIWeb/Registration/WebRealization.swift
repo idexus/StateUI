@@ -149,6 +149,8 @@ enum WebRealization {
         .complete(ViewContract.transition),
         .complete(IconElementContract.icon, on: ToolbarLabelContract.self),
         .complete(TextElementContract.text, on: ToolbarLabelContract.self),
+        .partial(ToolbarSpacerContract.width, missing:
+            "The window's bar keeps no room between its parts, its title centered between them: room stands on the bar at a page's foot."),
         .complete(ToolbarGroupContract.barEdge),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),
@@ -264,8 +266,7 @@ enum WebRealization {
         let registry = WebRegistrations.registry
         return HostRegister(
             records: records,
-            unrealized: unmade.filter { element in !byApplication.contains { $0.nodeType == element.nodeType } }
-                + [ToolbarSpacerContract.self],
+            unrealized: unmade.filter { element in !byApplication.contains { $0.nodeType == element.nodeType } },
             byApplication: byApplication
         ).and(HostDeclaration(realization: registry.realization, shared: registry.sharedNames, acts: acts.map(\.name)))
     }

@@ -135,4 +135,34 @@ final class WebFootBarTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate("String(\(saveShown))", on: 0), "true", "Save on the bar")
         XCTAssertEqual(try WebBrowser.evaluate(said, on: 0), "2 recent files|" + long, "their whole words said")
     }
+
+    /// ROOM AT THE FOOT IS THE BAR'S OWN: flexible room takes the foot's free room, so B stands far from A, and fixed
+    /// room stands as wide as it says between the bar's gaps either side of it - C 12 and two gaps after B.
+    func testRoomAtTheFootTakesTheFreeRoomOrTheWidthItSays() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar(.bottom) {
+                        Button("A") {}
+                        Spacer()
+                        Button("B") {}
+                        Spacer().width(12)
+                        Button("C") {}
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        let apart = """
+            (() => {
+              const at = (w) => [...document.querySelectorAll('.stateui-bottom-toolbar button')]
+                .find((b) => b.innerText.trim() === w && b.getBoundingClientRect().width > 0)?.getBoundingClientRect();
+              const [a, b, c] = ['A', 'B', 'C'].map(at);
+              if (!a || !b || !c) return '';
+              const gap = parseFloat(getComputedStyle(document.querySelector('.stateui-bottom-toolbar > .stateui-bar-actions:not([data-edge])')).columnGap);
+              return (b.left - a.right > 200 ? 'far' : 'near') + ' ' + Math.round(c.left - b.right - 2 * gap);
+            })()
+            """
+        host.settle { (try? WebBrowser.evaluate(apart, on: 0)).map { !$0.isEmpty } == true }
+
+        XCTAssertEqual(try WebBrowser.evaluate(apart, on: 0), "far 12")
+    }
 }

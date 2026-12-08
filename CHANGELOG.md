@@ -683,7 +683,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the toggle in the header following. [Workspace layout](docs/interface/workspace-layout.md)
 - **Room on a bar.** `Spacer()` written in `.toolbar { }` is the bar's own room - its flexible space, or with
   `.width(12)` its fixed space - where the bar keeps room among its items (a Mac's bars, the bar at a page's foot on
-  iPhone and iPad). [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+  iPhone, iPad and the Web). [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **A spacer asks a length and keeps it while there is room.** `Spacer().preferredWidth(24)` in a row,
   `.preferredHeight` in a column - or either from a state, `$gap`, which travels: a stack only as long as its
   children counts the gap, in more room every spacer grows from the length it asks by the same amount, and short of
