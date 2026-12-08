@@ -42,6 +42,30 @@ final class AppKitContextMenuTests: XCTestCase {
         context.performActionForItem(at: 0)
     }
 
+    /// A disabled view's context menu opens on a Mac as macOS opens every menu of a disabled control: each entry
+    /// dimmed, nothing in it able to act.
+    @MainActor
+    func testADisabledViewsContextMenuHoldsOnlyDimmedEntries() throws {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+
+        var copy = HostPatch(id: .named("copy"), type: .menuItem)
+        copy.properties[.text] = .string("Copy")
+        copy.events = .replace([.clicked: 41])
+        var menu = HostPatch(id: .named("context"), type: .contextMenu)
+        menu.children = .arranged([copy])
+        var label = HostPatch(id: .named("row"), type: .text)
+        label.properties[.text] = .string("Alpha")
+        label.properties[.isEnabled] = .bool(false)
+        label.children = .arranged([menu])
+
+        host.applyForTesting(tree(label))
+
+        let context = try XCTUnwrap(try XCTUnwrap(host.viewForTesting(id: .named("row"))).menu)
+        XCTAssertEqual(context.items.map(\.title), ["Copy"])
+        XCTAssertEqual(context.items.map(\.isEnabled), [false], "dimmed")
+    }
+
     @MainActor
     func testSparseMenuChangesKeepItsNativeOwnerAndRemovalDetachesIt() throws {
         let host = testRuntime(
