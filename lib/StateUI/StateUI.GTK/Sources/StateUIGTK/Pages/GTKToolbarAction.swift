@@ -68,14 +68,14 @@ struct GTKToolbarAction {
 /// bar's overflow (`ButtonMenu`).
 @MainActor
 struct GTKToolbarMenu {
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
     let inOverflow: [MenuEntry]?
 
     /// Everything the menu shows: a bar keeps its button while it says the same.
     struct Said: Equatable {
-        let opening: ResolvedButtonMenuOpening
+        let opening: MenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
         let inOverflow: [MenuEntry.Said]?

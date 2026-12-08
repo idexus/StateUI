@@ -7,7 +7,7 @@
 /// How a button's menu opens, which a toolkit makes a control of its own of: no menu; the button's click; an arrow
 /// of its own beside the button's click; a long press, the click the button's own.
 /// Design: docs/design/views/controls.md#a-buttons-menu
-@_spi(Host) public enum ResolvedButtonMenuOpening: Int32, Sendable, Equatable, CaseIterable {
+@_spi(Host) public enum MenuOpening: Int32, Sendable, Equatable, CaseIterable {
     /// A button holding no menu.
     case none = 0
     /// A split button: its click its own, an arrow of its own opening the menu.
@@ -27,4 +27,4 @@
     }
 }
 
-extension ResolvedButtonMenuOpening: HostRepresentable {}
+extension MenuOpening: HostRepresentable {}

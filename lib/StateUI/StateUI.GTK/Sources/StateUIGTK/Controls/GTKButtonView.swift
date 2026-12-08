@@ -20,13 +20,13 @@ final class GTKButtonView: GTKView {
 
     /// How the button opens its menu, which makes its control: GTK's button - holding a menu opened on a long press -
     /// its menu button, or libadwaita's split button.
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
 
     /// A button, or one that stays pressed in while what it turns on is on - or, holding a menu, GTK's menu button
     /// opening it, libadwaita's split button, its click its own and its menu behind the arrow, or GTK's button
     /// opening it on a long press.
     /// Design: docs/design/views/controls.md#a-buttons-menu
-    init(toggles: Bool = false, menu opening: ResolvedButtonMenuOpening = .none) {
+    init(toggles: Bool = false, menu opening: MenuOpening = .none) {
         press = gtk_gesture_drag_new()!
         self.opening = opening
         super.init { _ in

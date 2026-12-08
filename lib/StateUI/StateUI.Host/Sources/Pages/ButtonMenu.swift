@@ -9,20 +9,20 @@
 /// Design: docs/design/views/controls.md#a-buttons-menu
 @_spi(Host) @MainActor public enum ButtonMenu {
     /// How a button made from `patch` opens its menu: its menu among its children, and the opening it says.
-    public static func opening(made patch: HostPatch?) -> ResolvedButtonMenuOpening {
+    public static func opening(made patch: HostPatch?) -> MenuOpening {
         guard let patch, patch.type == .button else { return .none }
         let holdsMenu = if case .arranged(let children) = patch.children {
             children.contains { $0.type == .buttonMenu }
         } else {
             false
         }
-        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, written: patch.properties[.menuOpening])
+        return MenuOpening(holdsMenu: holdsMenu, written: patch.properties[.menuOpening])
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
-    public static func opening(of button: MountedElement) -> ResolvedButtonMenuOpening {
+    public static func opening(of button: MountedElement) -> MenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        return ResolvedButtonMenuOpening(holdsMenu: menu(of: button) != nil, written: button.value(.menuOpening))
+        return MenuOpening(holdsMenu: menu(of: button) != nil, written: button.value(.menuOpening))
     }
 
     /// Whether a button made from `patch`, opening its menu by its click, shows the arrow saying so: unless the patch
@@ -40,7 +40,7 @@
     /// beside the button or an action of the button's, as a reader reaches no part of a press - the platform's word
     /// for more; nil for a button opening its menu any other way, or holding none.
     /// Design: docs/design/views/controls.md#a-buttons-menu
-    public static func arrowWords(for opening: ResolvedButtonMenuOpening) -> String? {
+    public static func arrowWords(for opening: MenuOpening) -> String? {
         opening == .arrow ? CoreLink().chromeWords.more : nil
     }
 

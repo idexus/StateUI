@@ -223,7 +223,7 @@ their `.id()` or their position.
 
 `Button.menu { … }` writes a slot, `ButtonMenu`, after the button's children,
 holding what a menu holds; written again it stands in for the last. How the
-menu opens (`ResolvedButtonMenuOpening`) follows from the menu and the opening
+menu opens (`MenuOpening`) follows from the menu and the opening
 the patch says (`ButtonMenuElement.menuOpening`) - never from whether a click
 is heard:
 

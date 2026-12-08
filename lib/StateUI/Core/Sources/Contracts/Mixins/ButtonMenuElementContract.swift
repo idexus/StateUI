@@ -9,7 +9,7 @@ public enum ButtonMenuElementContract: Tier {
 
     /// How the menu opens - an arrow of its own when unsaid, a held press for a bar's button's context menu, or the click,
     /// which a `Menu` says; a button is made anew when it changes.
-    @_spi(Host) public static let menuOpening = ElementProperty<Self, ResolvedButtonMenuOpening>(
+    @_spi(Host) public static let menuOpening = ElementProperty<Self, MenuOpening>(
         "menuOpening", layer: .adaptive, remakes: true)
 
     /// Whether a button whose click opens its menu shows the arrow saying so; a button is made anew when it changes.

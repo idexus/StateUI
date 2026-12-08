@@ -201,7 +201,7 @@ final class UIKitButtonView: UIButton {
     /// Offers `menu` as `opening` says: opened by a tap, an arrow pointing down after the words where `showsArrow`;
     /// by a split button's arrow, the tap the button's own; or held, as UIKit opens a button's menu, no arrow.
     /// Design: docs/design/platforms/uikit/controls.md#a-buttons-menu
-    func offer(_ menu: UIMenu?, opening: ResolvedButtonMenuOpening, showsArrow: Bool) {
+    func offer(_ menu: UIMenu?, opening: MenuOpening, showsArrow: Bool) {
         let opensOnTap = opening == .click
         self.menu = opening == .click || opening == .longPress ? menu : nil
         showsMenuAsPrimaryAction = opensOnTap && menu != nil

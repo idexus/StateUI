@@ -6,18 +6,18 @@
 
 extension Node {
     /// How a host makes this element open its menu where it is a button; none for anything else.
-    var buttonMenuOpening: ResolvedButtonMenuOpening {
+    var menuOpening: MenuOpening {
         guard type == .button else { return .none }
-        return ResolvedButtonMenuOpening(
+        return MenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, written: properties[.menuOpening])
     }
 }
 
 extension RenderedNode {
     /// How the host made this element open its menu where it is a button; none for anything else.
-    var buttonMenuOpening: ResolvedButtonMenuOpening {
+    var menuOpening: MenuOpening {
         guard type == .button else { return .none }
-        return ResolvedButtonMenuOpening(
+        return MenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, written: properties[.menuOpening])
     }
 }

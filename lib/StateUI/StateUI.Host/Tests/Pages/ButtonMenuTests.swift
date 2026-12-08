@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ButtonMenuTests: XCTestCase {
     private func button(
-        menu: Bool, clicks: Bool, opening: ResolvedButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
+        menu: Bool, clicks: Bool, opening: MenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
     ) -> HostPatch {
         var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
@@ -37,7 +37,7 @@ final class ButtonMenuTests: XCTestCase {
         let more = CoreLink().chromeWords.more
         XCTAssertFalse(more.isEmpty)
         XCTAssertEqual(ButtonMenu.arrowWords(for: .arrow), more)
-        for opening in ResolvedButtonMenuOpening.allCases where opening != .arrow {
+        for opening in MenuOpening.allCases where opening != .arrow {
             XCTAssertNil(ButtonMenu.arrowWords(for: opening), "\(opening)")
         }
     }
@@ -115,7 +115,7 @@ final class ButtonMenuTests: XCTestCase {
 
     /// A bar's button holding a menu opens it as a button does: as its patch says, its click heard or not.
     func testABarsButtonOpensItsMenuAsAButtonDoes() throws {
-        func opening(_ patch: HostPatch) throws -> ResolvedButtonMenuOpening {
+        func opening(_ patch: HostPatch) throws -> MenuOpening {
             let runtime = HostRuntime.still()
             runtime.tree.apply(patch, complete: true)
             return ButtonMenu.opening(of: try XCTUnwrap(runtime.tree.root))
@@ -175,7 +175,7 @@ final class ButtonMenuTests: XCTestCase {
     /// A bar's button whose menu holds nothing stands behind the overflow as its own item - a split one and one whose
     /// click opens its menu alike - never a submenu of nothing.
     func testABarsButtonWhoseMenuHoldsNothingIsItsOwnItemBehindTheOverflow() throws {
-        for opening in [nil, ResolvedButtonMenuOpening.click] {
+        for opening in [nil, MenuOpening.click] {
             var patch = button(menu: false, clicks: true, opening: opening, type: .toolbarButton)
             patch.children = .arranged([HostPatch(id: .named("menu"), type: .buttonMenu)])
             let runtime = HostRuntime.still()

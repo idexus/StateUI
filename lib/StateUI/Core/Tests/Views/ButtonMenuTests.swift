@@ -32,18 +32,18 @@ final class ButtonMenuTests: XCTestCase {
     /// A button holding a menu splits unless it asks otherwise; a `Menu` says its click opens it. Whether a click is
     /// heard decides nothing.
     func testAButtonOpensItsMenuAsItsOpeningSays() {
-        XCTAssertEqual(Button("Go").node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Go") {}.node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Save") {}.menu { Button("Save as") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.buttonMenuOpening, .arrow, "no click decides nothing")
-        XCTAssertEqual(Button("Share") {}.menu { Button("Mail") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Save") {}.contextMenu { Button("Save as") }.node.buttonMenuOpening, .none,
+        XCTAssertEqual(Button("Go").node.menuOpening, .none)
+        XCTAssertEqual(Button("Go") {}.node.menuOpening, .none)
+        XCTAssertEqual(Button("Save") {}.menu { Button("Save as") }.node.menuOpening, .arrow)
+        XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.menuOpening, .arrow, "no click decides nothing")
+        XCTAssertEqual(Button("Share") {}.menu { Button("Mail") }.node.menuOpening, .arrow)
+        XCTAssertEqual(Button("Save") {}.contextMenu { Button("Save as") }.node.menuOpening, .none,
                        "a held menu is the button's context menu, no menu of the button's")
-        XCTAssertEqual(Menu("Share") { Button("Mail") }.node.buttonMenuOpening, .click)
+        XCTAssertEqual(Menu("Share") { Button("Mail") }.node.menuOpening, .click)
         XCTAssertNil(Button("Save") {}.menu { Button("Save as") }.node.properties[.menuOpening],
                      "the opening written only as asked")
         XCTAssertEqual(Menu("Share") { Button("Mail") }.node.properties[.menuOpening],
-                       ResolvedButtonMenuOpening.click.memberValue, "a menu says its click opens it")
+                       MenuOpening.click.memberValue, "a menu says its click opens it")
     }
 
     /// A button made one kind and described another is made again - the toolkit makes each of its own control - and

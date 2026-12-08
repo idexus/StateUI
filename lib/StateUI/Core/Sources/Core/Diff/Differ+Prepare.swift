@@ -94,7 +94,7 @@ extension Differ {
         // views of other kinds, a button opening its menu otherwise; what else remakes it is known only once its
         // states are resolved.
         let sameKind = rendered.map {
-            $0.type == node.type && Self.sameKinds($0.views, work.views) && $0.buttonMenuOpening == node.buttonMenuOpening
+            $0.type == node.type && Self.sameKinds($0.views, work.views) && $0.menuOpening == node.menuOpening
         } ?? false
         let controlInput = node.declaredStates.isEmpty ? nil
             : ((sameKind ? rendered?.activity : nil) ?? ControlActivity())
@@ -156,7 +156,7 @@ extension Differ {
         // Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
         let replace = rendered != nil
             && (rendered!.type != node.type || !Self.sameKinds(rendered!.views, work.views)
-                || lost.contains { !$0.facts.cleared } || rendered!.buttonMenuOpening != node.buttonMenuOpening
+                || lost.contains { !$0.facts.cleared } || rendered!.menuOpening != node.menuOpening
                 || LibraryContracts.remaking.contains { rendered!.properties[$0] != node.properties[$0] })
 
         // Nothing to build on: the element is new, or cannot become what is described.

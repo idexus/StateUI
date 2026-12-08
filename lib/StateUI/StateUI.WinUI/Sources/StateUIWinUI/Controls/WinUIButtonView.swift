@@ -46,13 +46,13 @@ final class WinUIButtonView: WinUIView {
     private var written: String?
 
     /// How the button opens its menu, which WinUI makes a control of its own of.
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
 
     /// A button - or, holding a menu, WinUI's DropDownButton opening it where it shows its arrow, a Button opening its
     /// flyout where it shows none, its SplitButton, its click its own and its menu behind the arrow, or a Button
     /// holding it as its context menu: press and hold, or the mouse's other button.
     /// Design: docs/design/platforms/winui/controls.md#a-buttons-menu
-    init(menu opening: ResolvedButtonMenuOpening = .none, showsArrow: Bool = false) {
+    init(menu opening: MenuOpening = .none, showsArrow: Bool = false) {
         self.opening = opening
         let kind: StateUIButtonKind = switch opening {
         case .arrow: .split

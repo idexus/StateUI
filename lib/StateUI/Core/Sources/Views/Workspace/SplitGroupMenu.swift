@@ -67,7 +67,7 @@ extension SplitGroupMenu {
         }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
-        let opensMenu = tool.buttonMenuOpening == .click
+        let opensMenu = tool.menuOpening == .click
         var command = tool
         command.children.removeAll { $0.type == ButtonMenuContract.nodeType }
         let item = opensMenu ? nil : MenuItem(mirroring: command)?.node

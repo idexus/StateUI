@@ -26,7 +26,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     var picture: ((HostPicture) -> NSImage?)?
 
     /// How the button opens its menu, which it is made for; none for a button holding no menu.
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
 
     /// The menu the button offers, its entries as they stand.
     private let offered = NSMenu()
@@ -69,7 +69,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// A button opening its menu as `opening` says, showing the arrow after its words where its click opens it and
     /// `showsArrow`.
-    init(menu opening: ResolvedButtonMenuOpening = .none, showsArrow: Bool = false) {
+    init(menu opening: MenuOpening = .none, showsArrow: Bool = false) {
         self.opening = opening
         super.init(frame: .zero)
         bezelStyle = .push

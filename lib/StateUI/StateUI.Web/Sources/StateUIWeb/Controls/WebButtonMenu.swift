@@ -12,7 +12,7 @@
 @MainActor
 final class WebButtonMenu {
     /// How the button opens its menu, its own for good.
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
 
     /// A split button's arrow, the part opening its menu; nil for any other button.
     private var arrow: WebDOMView?
@@ -24,14 +24,14 @@ final class WebButtonMenu {
     private var opensMenu: (() -> Void)?
 
     /// Whether a button opening its menu as `opening` says hears the user's asking for a menu itself.
-    static func hearsAskingForMenu(_ opening: ResolvedButtonMenuOpening) -> Bool {
+    static func hearsAskingForMenu(_ opening: MenuOpening) -> Bool {
         opening == .arrow || opening == .longPress
     }
 
     /// Makes `button` open its menu - by `open` - as `opening` says; `asked` answers the user's asking for a menu
     /// where the button hears it.
     init(
-        on button: WebDOMView, _ opening: ResolvedButtonMenuOpening, open: @escaping () -> Void,
+        on button: WebDOMView, _ opening: MenuOpening, open: @escaping () -> Void,
         asked: @escaping () -> Void
     ) {
         self.opening = opening

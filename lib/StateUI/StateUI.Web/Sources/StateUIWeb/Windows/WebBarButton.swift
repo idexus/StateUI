@@ -18,7 +18,7 @@ final class WebBarButton: WebDOMView {
     private var menu: WebButtonMenu?
 
     /// How the button opens its item's menu, its own for good: an item opening it otherwise is another button.
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
 
     /// Whether it stands for words nobody chooses (`ToolbarLabel`): no button, words on the bar itself.
     let isLabel: Bool
@@ -35,7 +35,7 @@ final class WebBarButton: WebDOMView {
     }
 
     /// A button for an item opening a menu as `opening` says, or words where it is a label.
-    init(opening: ResolvedButtonMenuOpening = .none, isLabel: Bool = false) {
+    init(opening: MenuOpening = .none, isLabel: Bool = false) {
         self.opening = opening
         self.isLabel = isLabel
         super.init(tag: isLabel ? "span" : "button")

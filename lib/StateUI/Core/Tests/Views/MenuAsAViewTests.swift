@@ -90,7 +90,7 @@ final class MenuAsAViewTests: XCTestCase {
     /// On a bar a menu's click opens it, as in content: the bar's button carries the opening its menu says, beside a
     /// group's and behind the overflow too.
     func testOnABarAMenusClickOpensIt() throws {
-        let opening = ResolvedButtonMenuOpening.click.memberValue
+        let opening = MenuOpening.click.memberValue
         for items in [{ ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }) },
                       { ToolbarBuilder.buildExpression(Menu("Export") { Button("As text") {} }.placement(at: .overflow)) },
                       { ToolbarBuilder.buildExpression(ToolbarGroup { Menu("Sort") { Button("By name") {} } }) }] {

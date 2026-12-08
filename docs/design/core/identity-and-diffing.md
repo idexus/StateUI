@@ -119,7 +119,7 @@ one type too (`StateUI.Window`), told by its key, which carries its kind.
 Another value of a member that says it remakes its element
 ([remakes](../contracts/member-facts.md#remakes)) replaces the element too
 (`LibraryContracts.remaking`), as a button another kind of control makes does
-(`Node.buttonMenuOpening`): the host makes its control by the value, from the
+(`Node.menuOpening`): the host makes its control by the value, from the
 first patch it is made with.
 
 ## What a walk keeps

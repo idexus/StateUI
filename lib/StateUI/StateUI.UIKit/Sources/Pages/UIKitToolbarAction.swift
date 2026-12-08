@@ -53,7 +53,7 @@ struct UIKitToolbarAction {
         let mount: UInt64?
         let isOn: Bool?
         var isLabel = false
-        var opening: ResolvedButtonMenuOpening = .none
+        var opening: MenuOpening = .none
         var menu: [MenuEntry.Said] = []
         var inOverflow: [MenuEntry.Said]?
         var showsPicture = true
@@ -149,7 +149,7 @@ struct UIKitToolbarAction {
 
 /// The menu a bar's button opens: how it opens, its entries, and what it offers behind the overflow (`ButtonMenu`).
 struct UIKitToolbarMenu {
-    let opening: ResolvedButtonMenuOpening
+    let opening: MenuOpening
     let entries: [MenuEntry]
     let inOverflow: [MenuEntry]?
 }

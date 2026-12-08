@@ -74,7 +74,7 @@ final class AndroidButtonView: AndroidTextualView {
 
     /// How the button opens its menu, whether it shows the arrow saying its click does, and what its menu writes
     /// into a menu as it opens.
-    private(set) var opening = ResolvedButtonMenuOpening.none
+    private(set) var opening = MenuOpening.none
     private(set) var showsArrow = false
     private(set) var writeMenu: ((jobject) -> Void)?
 
@@ -90,7 +90,7 @@ final class AndroidButtonView: AndroidTextualView {
     /// by a split button's arrow, the click the button's own; or held. Android's Views draw no split button: its
     /// arrow is the button's, at its right edge, set off by a line, and a long press opens its menu too.
     /// Design: docs/design/platforms/android/controls.md#a-buttons-menu
-    func setMenu(_ opening: ResolvedButtonMenuOpening, showsArrow: Bool, _ write: ((jobject) -> Void)?) {
+    func setMenu(_ opening: MenuOpening, showsArrow: Bool, _ write: ((jobject) -> Void)?) {
         writeMenu = opening == .none ? nil : write
         let showsArrow = opening == .click && showsArrow
         guard opening != self.opening || showsArrow != self.showsArrow else { return }

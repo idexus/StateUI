@@ -57,7 +57,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.contextMenu { … }`, beside a split's menu too and on a bar its held menu; `.menu(.longPress)`, `.menu(.split)`
   and `ButtonMenuOpening` are gone. Only a `Menu`'s click opens a menu: how a menu opens is what the patch says,
   never whether a click is heard, so a host reads `ButtonMenuElementContract.menuOpening` as the hosts'
-  `ResolvedButtonMenuOpening`. A `ToolbarGroup` is made of its items,
+  `MenuOpening`. A `ToolbarGroup` is made of its items,
   `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone. A map's marker is given its words
   where it is made, `MapMarker("Royal Castle", at: location)`, where it was `MapMarker(at: location).title("Royal
   Castle")`; `MapMarker(at:)` is a pin with no words, and `.subtitle` stays. A row of dots is made of how many there

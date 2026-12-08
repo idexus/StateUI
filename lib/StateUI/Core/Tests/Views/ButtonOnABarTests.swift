@@ -93,7 +93,7 @@ final class ButtonOnABarTests: XCTestCase {
         let held = Button.entry(of: Button("Save") {}.contextMenu { Button("Save as") {} }.node, on: bar)
         XCTAssertEqual(held.leftOut, [])
         XCTAssertEqual(held.made.properties[ButtonMenuElementContract.menuOpening.token],
-                       ResolvedButtonMenuOpening.longPress.memberValue)
+                       MenuOpening.longPress.memberValue)
         XCTAssertEqual(held.made.children.map(\.type), [ButtonMenuContract.nodeType])
 
         let both = Button.entry(of: Button("Save") {}.menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }.node,
