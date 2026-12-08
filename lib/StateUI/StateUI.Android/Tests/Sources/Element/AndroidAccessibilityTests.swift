@@ -11,6 +11,7 @@ final class AndroidAccessibilityTests: XCTestCase {
         [
             ("testAViewSaysWhatAssistiveTechnologyMeets", testAViewSaysWhatAssistiveTechnologyMeets),
             ("testWordsTakenAwayLeaveTheViewsOwn", testWordsTakenAwayLeaveTheViewsOwn),
+            ("testATextAStateMakesAHeadingIsMetAsOne", testATextAStateMakesAHeadingIsMetAsOne),
         ]
     }
 
@@ -57,6 +58,28 @@ final class AndroidAccessibilityTests: XCTestCase {
             host.runtime.pump.turn()
 
             XCTAssertEqual(host.views(AndroidTextView.self).map(TestAccessibility.describe), ["met"])
+        }
+    }
+
+    /// A text a state makes a heading is met as one, and as words again once the state says none - the same view,
+    /// what it says written again.
+    func testATextAStateMakesAHeadingIsMetAsOne() {
+        onMainActor {
+            let heading = State(wrappedValue: false)
+            let host = AndroidRuntime.running {
+                Text("Drawn large").accessibilityHeading(heading.wrappedValue ? .h1 : .none)
+            }
+            let text = host.views(AndroidTextView.self).first
+            XCTAssertEqual(host.views(AndroidTextView.self).map(TestAccessibility.describe), ["met"], "made plain")
+
+            heading.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.views(AndroidTextView.self).map(TestAccessibility.describe), ["heading, met"])
+            XCTAssertTrue(host.views(AndroidTextView.self).first === text, "the same view")
+
+            heading.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.views(AndroidTextView.self).map(TestAccessibility.describe), ["met"], "words again")
         }
     }
 }
