@@ -58,6 +58,22 @@ final class GTKContextMenu {
         gtk_popover_present(popover.of(GtkPopover.self))
     }
 
+    /// The keys opening the menu while its view holds the keyboard, as GTK spells them; empty where none do.
+    var keys: String {
+        guard let keys = controllers.first(where: { g_type_check_instance_is_a(UnsafeMutablePointer<GTypeInstance>($0),
+                  gtk_shortcut_controller_get_type()) != 0 }),
+              let shortcut = g_list_model_get_item(keys, 0) else { return "" }
+        defer { g_object_unref(shortcut) }
+        guard let spelled = gtk_shortcut_trigger_to_string(gtk_shortcut_get_trigger(OpaquePointer(shortcut))) else { return "" }
+        defer { g_free(spelled) }
+        return String(cString: spelled)
+    }
+
+    /// Opens the menu as its keys do: over the middle of its view.
+    func openFromKeys() {
+        open(atX: Double(gtk_widget_get_width(widget)) / 2, y: Double(gtk_widget_get_height(widget)) / 2)
+    }
+
     /// Takes the menu off the widget: its popover, its actions and what opened it.
     func remove() {
         for controller in controllers { GTKControllers.takeOff(controller, from: widget) }
@@ -68,7 +84,8 @@ final class GTKContextMenu {
     }
 
     /// The secondary button's click and a finger's long press - a mouse's too, where `longPressedByMouse` - open the
-    /// menu where they are; a long press claims the press, so the button under it is not clicked.
+    /// menu where they are; a long press claims the press, so the button under it is not clicked. Shift+F10 and the
+    /// Menu key open it while the view holds the keyboard, as GNOME opens a focused widget's menu.
     private func listen(longPressedByMouse: Bool) {
         let click = gtk_gesture_click_new()!
         gtk_gesture_single_set_button(click, guint(GDK_BUTTON_SECONDARY))
@@ -81,7 +98,15 @@ final class GTKContextMenu {
             _ = gtk_gesture_set_state(OpaquePointer(gesture), GTK_EVENT_SEQUENCE_CLAIMED)
             MainActor.assumeIsolated { GTKContextMenu.shown.find(viewNumber(data))?.open(atX: x, y: y) }
         }
-        for controller in [click, longPress] {
+        let keys = gtk_shortcut_controller_new()!
+        let opens = gtk_callback_action_new({ _, _, data in
+            MainActor.assumeIsolated { GTKContextMenu.shown.find(viewNumber(data))?.openFromKeys() }
+            return 1
+        }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
+        let pressed = gtk_alternative_trigger_new(
+            gtk_keyval_trigger_new(guint(GDK_KEY_F10), GDK_SHIFT_MASK), gtk_keyval_trigger_new(guint(GDK_KEY_Menu), GdkModifierType(0)))
+        gtk_shortcut_controller_add_shortcut(keys, gtk_shortcut_new(pressed, opens))
+        for controller in [click, longPress, keys] {
             gtk_widget_add_controller(widget, controller)
             controllers.append(controller)
         }

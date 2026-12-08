@@ -60,6 +60,29 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
+    /// A context menu opens from the keyboard too, as GNOME opens a focused widget's menu: Shift+F10 and the Menu key,
+    /// on a button's widget and on a view's alike, the menu standing over the view's middle.
+    func testAContextMenuOpensFromTheKeyboard() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Open") {}.contextMenu { Button("Report.txt") }
+                    Text("Notes").contextMenu { Button("Archive") }
+                }
+            }
+            let menus = { host.views(GTKView.self).compactMap(\.contextMenu) }
+            host.settle { menus().count == 2 }
+            XCTAssertEqual(menus().count, 2)
+            for menu in menus() {
+                XCTAssertEqual(menu.keys, "<Shift>F10|Menu", "the keys GNOME opens a focused widget's menu by")
+                XCTAssertEqual(gtk_widget_get_visible(menu.popover), 0, "shut")
+                menu.openFromKeys()
+                XCTAssertNotEqual(gtk_widget_get_visible(menu.popover), 0, "open")
+                gtk_popover_popdown(menu.popover.of(GtkPopover.self))
+            }
+        }
+    }
+
     /// A bar's button holding a menu opened as it is held lets the menu go as the bar lets the button go: the bar's
     /// buttons are no element's, and leave with no element's farewell.
     func testABarsLongPressMenuLeavesWithItsButton() {

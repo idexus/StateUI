@@ -239,7 +239,10 @@ and its context menu, would run each other's items.
 
 A view's context menu is a `GtkPopoverMenu` on the view's widget, opened where
 the user clicks with the secondary button or holds a finger, at that point; a
-panel presents it as it lays out. A menu of no entries is none.
+panel presents it as it lays out. While the view holds the keyboard, Shift+F10
+and the Menu key open it over the view's middle - a shortcut controller on the
+widget, as GNOME's own widgets bind those keys. A view that takes no keyboard
+(a text) is reached by the pointer alone. A menu of no entries is none.
 
 A desktop of header bars has no menu bar: the menus a page's path declares
 stand in the main menu at the very end of its header bar, after the

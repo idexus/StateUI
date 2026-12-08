@@ -970,6 +970,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **On GNOME the keyboard opens a view's context menu.** A focused button or control with a context menu opens it
+  with Shift+F10 and the Menu key, as GNOME's own widgets do; it opened only from the pointer.
 - **A disabled view's context menu opens nothing on the Web.** Asking for it opened its menu with entries that looked
   ready and did nothing; now the Web answers as iOS, Android, Windows and GNOME do, and a Mac opens it with every
   entry dimmed.
