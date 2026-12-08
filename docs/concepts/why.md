@@ -88,7 +88,8 @@ picture is a modifier, `.icon(x)`, and a switch's `.icon(x)` for both of its
 states or `.icon(on:off:)` for each. Everything
 else - its look, which of its parts show (`.shows`), its options, what it
 observes and where it stands - is a modifier. A `kind` is a control's form: a
-switch or a check box, a different native control made anew.
+switch, a check box or a button that stays pressed, a different native control
+made anew.
 
 ```swift
 struct Settings: View {
