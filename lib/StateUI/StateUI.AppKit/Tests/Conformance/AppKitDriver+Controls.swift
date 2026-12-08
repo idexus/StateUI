@@ -175,7 +175,7 @@ extension AppKitDriver {
                 .imageAbove: .top, .imageTrailing: .end, .imageBelow: .bottom, .imageLeading: .start,
             ]
             return sides[button.imagePosition]?.memberValue
-        case ButtonContract.iconSize.token:
+        case IconPlacementElementContract.iconSize.token:
             // The picture the button draws, as it stands: its side, the larger.
             return button.image.map { Double(max($0.size.width, $0.size.height)).memberValue }
         default: return nil

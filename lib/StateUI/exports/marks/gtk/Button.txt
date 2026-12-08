@@ -1,6 +1,3 @@
-# revision 16.1
+# revision 17.1
 Button: ✅
-Button.iconSide: ✅
-Button.iconSize: ✅
-Button.iconSpacing: ✅
 Button.role: ✅

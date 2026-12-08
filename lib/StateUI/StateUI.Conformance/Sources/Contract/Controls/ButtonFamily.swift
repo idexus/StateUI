@@ -16,15 +16,15 @@
     @MainActor static var written: [ConformanceCase] {
         [
             MemberCases.standsAlone("Button"),
-            MemberCases.holds(ButtonContract.iconSide, on: "Button", .start, then: .top, with: [
+            MemberCases.holds(IconPlacementElementContract.iconSide, on: "Button", .start, then: .top, with: [
                 Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, "test_dot.png"),
             ]),
-            MemberCases.holds(ButtonContract.iconSpacing, on: "Button", 4, then: 12, with: [
+            MemberCases.holds(IconPlacementElementContract.iconSpacing, on: "Button", 4, then: 12, with: [
                 Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, "test_dot.png"),
             ]),
             // A platform's glyph alone, in a button taller than either size: the icon stands in the size written,
             // not in the button's room.
-            MemberCases.holds(ButtonContract.iconSize, on: "Button", 14, then: 22, with: [
+            MemberCases.holds(IconPlacementElementContract.iconSize, on: "Button", 14, then: 22, with: [
                 Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, ImageSource.platform(.info)),
                 Write(TextAndIconElementContract.shows, TextAndIconShown.iconOnly), Write(VisualElementContract.height, 60.0),
             ]),

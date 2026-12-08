@@ -1135,6 +1135,16 @@ extension ControlDictionary {
                 .shows($shown)
             """#),
 
+        (IconPlacementElementContract.self, #"""
+            @State var surprised = false
+
+            Button("Surprise me") { surprised = true }
+                .icon("nav_surprise.png")
+                .iconSide(.top)
+                .iconSpacing(6)
+                .iconSize(24)
+            """#),
+
         (PageElementContract.self, #"""
             @State var path: [String] = []
 

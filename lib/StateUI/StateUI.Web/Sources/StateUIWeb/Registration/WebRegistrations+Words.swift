@@ -41,15 +41,15 @@ extension WebRegistrations {
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyWords(view, values) }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
+                IconElementContract.icon, IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSpacing, IconPlacementElementContract.iconSize,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
                 // A button's words are its face, always written.
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true,
                     hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? values[IconElementContract.icon] : nil, side: values[ButtonContract.iconSide] ?? .start,
-                    spacing: values[ButtonContract.iconSpacing], size: values[ButtonContract.iconSize],
+                    shown.icon ? values[IconElementContract.icon] : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLines(lineBreak) }

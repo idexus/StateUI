@@ -57,6 +57,7 @@
         ActionElementContract.self,
         ButtonMenuElementContract.self,
         TextAndIconElementContract.self,
+        IconPlacementElementContract.self,
         PageElementContract.self,
         OpenedLinkElementContract.self,
     ]

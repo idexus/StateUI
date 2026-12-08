@@ -14,32 +14,6 @@ extension ButtonProperties {
     public func icon(_ value: ImageSource) -> Modified {
         setValue(IconElementContract.icon, value)
     }
-
-    /// Which side of the caption the icon stands on. `.start`, the default,
-    /// is the side a line of text starts from, so it follows the layout
-    /// direction.
-    ///
-    ///     Button("Surprise me") { surprise() }
-    ///         .icon("nav_surprise.png")
-    ///         .iconSide(.start)
-    ///         .iconSpacing(8)
-    public func iconSide(_ value: IconSide) -> Modified {
-        setValue(ButtonContract.iconSide, value)
-    }
-
-    /// The gap between the icon and the caption, in device units.
-    public func iconSpacing(_ value: Double) -> Modified {
-        setValue(ButtonContract.iconSpacing, value)
-    }
-
-    /// The side of the square the icon stands in, in points: a platform's glyph is drawn to fit it and a picture is
-    /// fitted in it as its content mode says; the platform's own size unless set.
-    ///
-    ///     Button("Save") { save() }.icon(.platform(.download)).shows(.iconOnly).iconSize(14)
-    public func iconSize(_ value: Double) -> Modified {
-        precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
-        return setValue(ButtonContract.iconSize, value)
-    }
 }
 
 /// A button: its words, and its action - what choosing it does, the one thing a button is for.
@@ -55,7 +29,7 @@ extension ButtonProperties {
 /// updating while it is suspended. A button that only opens a menu is a `Menu`; a picture standing for the words is
 /// `.icon(…)` with `.shows(.iconOnly)`, the words still naming it to assistive technology.
 public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
-    ContentModeElement, ButtonProperties, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
+    ContentModeElement, ButtonProperties, IconPlacementElement, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
     ShortcutElement, LineBreakElement {
     /// The node this control describes.
     public var node: Node
@@ -151,21 +125,3 @@ public enum IconSide: Int32, Sendable, HostRepresentable {
 
 extension IconSide: StateChoice {}
 
-extension Button {
-    /// `iconSide` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func iconSide(_ state: Binding<IconSide>) -> Modified {
-        twin(ButtonContract.iconSide, by: state)
-    }
-
-    /// `iconSpacing` from a state, `$x`: the host animates the property to each
-    /// new value, and no view is rebuilt for it.
-    public func iconSpacing(_ state: Binding<Double>) -> Modified {
-        twin(ButtonContract.iconSpacing, by: state)
-    }
-
-    /// `iconSize` from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt for it.
-    public func iconSize(_ state: Binding<Double>) -> Modified {
-        twin(ButtonContract.iconSize, by: state)
-    }
-}

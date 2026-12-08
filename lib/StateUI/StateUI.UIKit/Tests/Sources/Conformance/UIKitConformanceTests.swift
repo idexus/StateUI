@@ -164,6 +164,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
     @MainActor func testLink() { conform(LinkFamily.self) }
     @MainActor func testTextAndIconElement() { conform(TextAndIconElementFamily.self) }
+    @MainActor func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     @MainActor func testPageElement() { conform(PageElementFamily.self) }
     @MainActor func testOpenedLinkElement() { conform(OpenedLinkElementFamily.self) }
 

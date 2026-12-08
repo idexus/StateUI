@@ -358,6 +358,9 @@ swift.conformance HoverElementContract: Swift.Sendable
 swift.conformance IconElementContract: StateUI.Tier
 swift.conformance IconElementContract: StateUI.WornContract
 swift.conformance IconElementContract: Swift.Sendable
+swift.conformance IconPlacementElementContract: StateUI.Tier
+swift.conformance IconPlacementElementContract: StateUI.WornContract
+swift.conformance IconPlacementElementContract: Swift.Sendable
 swift.conformance IconSide: Swift.Equatable
 swift.conformance IconSide: Swift.Hashable
 swift.conformance IconSide: Swift.RawRepresentable
@@ -1237,6 +1240,7 @@ swift.enum GridContract: enum GridContract
 swift.enum GridLength: enum GridLength
 swift.enum HoverElementContract: enum HoverElementContract
 swift.enum IconElementContract: enum IconElementContract
+swift.enum IconPlacementElementContract: enum IconPlacementElementContract
 swift.enum IconSide: enum IconSide
 swift.enum ImageContract: enum ImageContract
 swift.enum InputPurpose: enum InputPurpose
@@ -2446,9 +2450,9 @@ swift.method Button.height(_:): @MainActor func height(_ state: Binding<Double>)
 swift.method Button.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedButton
 swift.method Button.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Button.Modified
-swift.method Button.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Button.Modified
-swift.method Button.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Button.Modified
+swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method Button.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Button.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Button.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -2635,9 +2639,6 @@ swift.method Button.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) ->
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method ButtonProperties.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
-swift.method ButtonProperties.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Self.Modified
-swift.method ButtonProperties.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -4727,6 +4728,12 @@ swift.method GridProperties.columns(_:): @MainActor func columns(_ runs: GridTra
 swift.method GridProperties.rowSpacing(_:): @MainActor func rowSpacing(_ value: Double) -> Self.Modified
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
 swift.method HTTPResponse.header(_:): func header(_ name: String) -> String?
+swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
+swift.method IconPlacementElement.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method IconPlacementElement.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Self.Modified
+swift.method IconPlacementElement.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method IconPlacementElement.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Image.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Image.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Image.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -7318,9 +7325,9 @@ swift.method PlacedButton.fontWeight(_:): @MainActor func fontWeight(_ state: Bi
 swift.method PlacedButton.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedButton
 swift.method PlacedButton.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method PlacedButton.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> PlacedButton
-swift.method PlacedButton.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> PlacedButton
-swift.method PlacedButton.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> PlacedButton
+swift.method PlacedButton.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PlacedButton.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedButton.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
@@ -14497,9 +14504,6 @@ swift.type.property BorderElementContract.shape: static let shape: ElementProper
 swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
 swift.type.property BottomViewContract.name: static var name: String { get }
 swift.type.property BottomViewContract.scrollEdge: static let scrollEdge: ElementProperty<BottomViewContract, ScrollEdgeTreatment>
-swift.type.property ButtonContract.iconSide: static let iconSide: ElementProperty<ButtonContract, IconSide>
-swift.type.property ButtonContract.iconSize: static let iconSize: ElementProperty<ButtonContract, Double>
-swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementProperty<ButtonContract, Double>
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
@@ -14627,6 +14631,10 @@ swift.type.property HoverElementContract.pointerEntered: static let pointerEnter
 swift.type.property HoverElementContract.pointerExited: static let pointerExited: ElementEvent<HoverElementContract, Void>
 swift.type.property IconElementContract.icon: static let icon: ElementProperty<IconElementContract, ImageSource>
 swift.type.property IconElementContract.name: static let name: String
+swift.type.property IconPlacementElementContract.iconSide: static let iconSide: ElementProperty<IconPlacementElementContract, IconSide>
+swift.type.property IconPlacementElementContract.iconSize: static let iconSize: ElementProperty<IconPlacementElementContract, Double>
+swift.type.property IconPlacementElementContract.iconSpacing: static let iconSpacing: ElementProperty<IconPlacementElementContract, Double>
+swift.type.property IconPlacementElementContract.name: static let name: String
 swift.type.property ImageContract.isAnimating: static let isAnimating: ElementProperty<ImageContract, Bool>
 swift.type.property ImageContract.name: static var name: String { get }
 swift.type.property ImageContract.source: static let source: ElementProperty<ImageContract, ImageSource>

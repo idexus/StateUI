@@ -89,6 +89,7 @@ swift.conformance Button: StateUI.Element
 swift.conformance Button: StateUI.ElementView
 swift.conformance Button: StateUI.FocusElement
 swift.conformance Button: StateUI.FontElement
+swift.conformance Button: StateUI.IconPlacementElement
 swift.conformance Button: StateUI.KeyboardElement
 swift.conformance Button: StateUI.LetterSpacingElement
 swift.conformance Button: StateUI.LineBreakElement
@@ -362,6 +363,8 @@ swift.conformance HostEventSubscription: Swift.Sendable
 swift.conformance HostEvents: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Contract
 swift.conformance IconElementContract: StateUI.Contract
+swift.conformance IconPlacementElement: StateUI.PropertyContainer
+swift.conformance IconPlacementElementContract: StateUI.Contract
 swift.conformance IconSide: StateUI.CarriedValue
 swift.conformance IconSide: StateUI.HostRepresentable
 swift.conformance IconSide: StateUI.LaneValue
@@ -686,6 +689,7 @@ swift.conformance PlacedButton: StateUI.ButtonProperties
 swift.conformance PlacedButton: StateUI.ContentModeElement
 swift.conformance PlacedButton: StateUI.Element
 swift.conformance PlacedButton: StateUI.FontElement
+swift.conformance PlacedButton: StateUI.IconPlacementElement
 swift.conformance PlacedButton: StateUI.LetterSpacingElement
 swift.conformance PlacedButton: StateUI.LineBreakElement
 swift.conformance PlacedButton: StateUI.ModifiableElement
@@ -1098,6 +1102,7 @@ swift.conformance Styling: StateUI.DividedElement where Target : DividedElement,
 swift.conformance Styling: StateUI.FilledShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.FontElement where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.GridProperties where Target == Grid
+swift.conformance Styling: StateUI.IconPlacementElement where Target : IconPlacementElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ImageProperties where Target == Image
 swift.conformance Styling: StateUI.LayoutProperties where Target : Layout, Target : StyleTarget
 swift.conformance Styling: StateUI.LayoutProperties where Target : StackElement, Target : StyleTarget
@@ -1115,6 +1120,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : CorneredShap
 swift.conformance Styling: StateUI.PropertyContainer where Target : DividedElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FontElement, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : IconPlacementElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Layout, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LetterSpacingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LineBreakElement, Target : StyleTarget
@@ -2789,6 +2795,7 @@ swift.protocol FocusElement: @MainActor protocol FocusElement : KeyboardElement
 swift.protocol FontElement: @MainActor protocol FontElement : PropertyContainer
 swift.protocol GridProperties: @MainActor protocol GridProperties : PropertyContainer
 swift.protocol HostRepresentable: protocol HostRepresentable
+swift.protocol IconPlacementElement: @MainActor protocol IconPlacementElement : PropertyContainer
 swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyContainer
 swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
@@ -3244,6 +3251,8 @@ swift.type.property HoverElementContract.members: static let members: [any Contr
 swift.type.property HoverElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property IconElementContract.members: static let members: [any ContractMember]
 swift.type.property IconElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property IconPlacementElementContract.members: static let members: [any ContractMember]
+swift.type.property IconPlacementElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property IconSide.laneKind: static var laneKind: LaneKind { get }
 swift.type.property IconSide.lanes: static var lanes: Int { get }
 swift.type.property IconSide.moving: static var moving: MotionValues { get }

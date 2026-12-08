@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **Where a picture stands beside words is a tier of its own.** `ButtonContract.iconSide`, `.iconSpacing` and
+  `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears; `.iconSide(_:)`,
+  `.iconSpacing(_:)` and `.iconSize(_:)` are written as before. Code reading the members by their contract names
+  them by the tier's.
 - **A panel's tools are what a page's bar takes.** `SplitWorkspace.panelToolbar` collects with `ToolbarBuilder`: a
   button, a menu, a toggle, words and room stand in the panel's header as written; a `Separator` or any other view
   no longer compiles there, as on a page's bar. A placement written for a page's bar is left out of a header and said

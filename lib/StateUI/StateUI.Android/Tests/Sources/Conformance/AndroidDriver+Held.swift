@@ -67,7 +67,7 @@ extension AndroidDriver {
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing
         case (.shows, let button as AndroidButtonView):
             return TextAndIconReading.said(text: !button.text.isEmpty, icon: button.showsPictureForTesting)
-        case (ButtonContract.iconSize.token, let button as AndroidButtonView):
+        case (IconPlacementElementContract.iconSize.token, let button as AndroidButtonView):
             // The picture standing alone, as its layer is laid out: its side, the larger, in the driver's points.
             return Java.frame { () -> MemberValue? in
                 guard let layer = Java.callObject(button.reference, TestJava.getForeground) else { return nil }

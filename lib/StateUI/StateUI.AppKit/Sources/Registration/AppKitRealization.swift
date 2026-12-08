@@ -328,7 +328,7 @@ enum AppKitRealization {
         .notPlanned(TintElementContract.tint, on: ProgressBarContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
                     reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
-        .notPlanned(ButtonContract.iconSpacing,
+        .notPlanned(IconPlacementElementContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
     ] + dayPickers + HostRecord.motionLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "The Mac's toolbar draws its items in the Mac's own look.")

@@ -1,0 +1,4 @@
+# revision 1.1
+Button.iconSide: cannot read iconSide of Button - Android's driver has no path for it yet
+Button.iconSize: ✅
+Button.iconSpacing: cannot read iconSpacing of Button - Android's driver has no path for it yet

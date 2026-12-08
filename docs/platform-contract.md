@@ -637,6 +637,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
 | [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
 | [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `shows` | 1 |
+| [IconPlacementElement](controls/tiers/IconPlacementElement.md) | `iconSide`, `iconSpacing`, `iconSize` | 3 |
 | [PageElement](controls/tiers/PageElement.md) | `title` | 1 |
 | [OpenedLinkElement](controls/tiers/OpenedLinkElement.md) | `onLinkOpened` (`linkOpened`) | 1 |
 
@@ -645,7 +646,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | Element | Members | Count | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [BottomView](controls/BottomView.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [Button](controls/Button.md) | `iconSide`, `iconSpacing`, `iconSize`, `role` | 4 | 3 ✅ · 1 – | 4 ✅ | 1 ✅ · 1 ☑️ | 4 ✅ | 4 ✅ | 4 ✅ |
+| [Button](controls/Button.md) | `role` | 1 | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |

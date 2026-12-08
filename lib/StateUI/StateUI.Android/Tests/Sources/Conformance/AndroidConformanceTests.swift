@@ -130,6 +130,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testButtonMenuElement", testButtonMenuElement),
             ("testLink", testLink),
             ("testTextAndIconElement", testTextAndIconElement),
+            ("testIconPlacementElement", testIconPlacementElement),
             ("testPageElement", testPageElement),
             ("testOpenedLinkElement", testOpenedLinkElement),
             ("testAWindowsPhaseIsTheHostsOwnOnAWindowAlone", testAWindowsPhaseIsTheHostsOwnOnAWindowAlone),
@@ -253,6 +254,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testButtonMenuElement() throws { try conform(ButtonMenuElementFamily.self) }
     func testLink() throws { try conform(LinkFamily.self) }
     func testTextAndIconElement() throws { try conform(TextAndIconElementFamily.self) }
+    func testIconPlacementElement() throws { try conform(IconPlacementElementFamily.self) }
     func testPageElement() throws { try conform(PageElementFamily.self) }
     func testOpenedLinkElement() throws { try conform(OpenedLinkElementFamily.self) }
 

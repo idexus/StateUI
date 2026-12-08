@@ -13,7 +13,7 @@
 ///             .role(.destructive)
 ///     }
 public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement, FontElement, PaddingElement,
-    BorderElement, ContentModeElement, ButtonProperties, ButtonMenuElement, TextAndIconElement,
+    BorderElement, ContentModeElement, ButtonProperties, IconPlacementElement, ButtonMenuElement, TextAndIconElement,
     PressElement, ShortcutElement, LineBreakElement {
     /// The button's node, which every modifier writes on as it would before its place.
     public var node: Node
@@ -76,21 +76,6 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
     /// held press opens.
     public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedButton {
         with(button.contextMenu(items))
-    }
-
-    /// `iconSide` from a state, as `Button.iconSide(_:)`.
-    public func iconSide(_ state: Binding<IconSide>) -> PlacedButton {
-        with(button.iconSide(state))
-    }
-
-    /// `iconSpacing` from a state, as `Button.iconSpacing(_:)`.
-    public func iconSpacing(_ state: Binding<Double>) -> PlacedButton {
-        with(button.iconSpacing(state))
-    }
-
-    /// `iconSize` from a state, as `Button.iconSize(_:)`.
-    public func iconSize(_ state: Binding<Double>) -> PlacedButton {
-        with(button.iconSize(state))
     }
 
     /// Where it stands, each part only where said: the pane of its sidebar view, the edge of the bar or its overflow,

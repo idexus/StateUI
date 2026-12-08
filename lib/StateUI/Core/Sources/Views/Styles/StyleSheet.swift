@@ -130,7 +130,7 @@ public struct StyleSheet {
         let sides = [VisualElementContract.width.token, VisualElementContract.height.token].compactMap { side -> Double? in
             if case .number(let length)? = icon[side] { length } else { nil }
         }
-        tab.properties[ButtonContract.iconSize.token] = sides.min().map { .number($0) }
+        tab.properties[IconPlacementElementContract.iconSize.token] = sides.min().map { .number($0) }
         tab.states = []
         return style.flatMap { Self.layered($0, over: tab) }
     }

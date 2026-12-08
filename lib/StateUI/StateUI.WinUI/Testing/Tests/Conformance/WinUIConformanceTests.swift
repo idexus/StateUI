@@ -170,6 +170,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
     func testLink() { conform(LinkFamily.self) }
     func testTextAndIconElement() { conform(TextAndIconElementFamily.self) }
+    func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     func testPageElement() { conform(PageElementFamily.self) }
     func testOpenedLinkElement() { conform(OpenedLinkElementFamily.self) }
 

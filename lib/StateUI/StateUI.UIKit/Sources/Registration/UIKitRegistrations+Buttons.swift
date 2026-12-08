@@ -31,19 +31,19 @@ extension UIKitRegistrations {
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
+                IconElementContract.icon, IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSpacing, IconPlacementElementContract.iconSize,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
                 let aspect = values[ContentModeElementContract.contentMode] ?? .fit
                 let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image).map {
-                    image in PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
+                    image in PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
                         ?? image
                 }
                 // A button's words are its face, always written.
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? icon : nil, side: values[ButtonContract.iconSide] ?? .start,
-                    spacing: values[ButtonContract.iconSpacing], showsWords: shown.text)
+                    shown.icon ? icon : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    spacing: values[IconPlacementElementContract.iconSpacing], showsWords: shown.text)
             }
             // The box, and the role's look where the tree draws nothing of its own: the main action filled in the
             // tint, a destructive one's words in the system's red.

@@ -27,7 +27,7 @@ extension AppKitRegistrations {
         }, members: { button in
             button.applies(
                 TextElementContract.text, TextualElementContract.textCase, IconElementContract.icon,
-                ButtonContract.iconSide, ButtonContract.iconSize, ContentModeElementContract.contentMode,
+                IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSize, ContentModeElementContract.contentMode,
                 LineBreakElementContract.lineBreak,
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
@@ -43,7 +43,7 @@ extension AppKitRegistrations {
                 let source = values[IconElementContract.icon].flatMap { HostPicture($0.memberValue) }
                 let aspect = values[ContentModeElementContract.contentMode] ?? .fit
                 let icon: NSImage? = source.flatMap { view.picture?($0) }.map { image in
-                    PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
+                    PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
                         ?? image
                 }
                 // Words left out of sight stay the title, which names the button to assistive technology; a picture
@@ -53,7 +53,7 @@ extension AppKitRegistrations {
                     onABar: false)
                 let alone = caption.isEmpty || !shown.text
                 let position: NSControl.ImagePosition = alone ? .imageOnly
-                    : shown.icon ? Self.imagePosition(values[ButtonContract.iconSide] ?? .start) : .noImage
+                    : shown.icon ? Self.imagePosition(values[IconPlacementElementContract.iconSide] ?? .start) : .noImage
                 // Beside words a picture stands at its own size, smaller where the button is; so does an icon alone.
                 let scaling: NSImageScaling = if alone, case .icon? = source {
                     .scaleProportionallyDown

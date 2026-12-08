@@ -36,7 +36,7 @@ import StateUIFoundation
         return Size(width: size.width * height / size.height, height: height)
     }
 
-    /// The square a button's icon stands in where its size is written (`ButtonContract.iconSize`) - the picture
+    /// The square a button's icon stands in where its size is written (`IconPlacementElementContract.iconSize`) - the picture
     /// placed in it as its content mode says (`place`) - alike on every host; nil leaves the platform's own size.
     /// Design: docs/design/host/layout.md#an-icon
     public static func iconRoom(_ written: Double?) -> Size? {

@@ -687,7 +687,10 @@ Image(ImageSource(bytes: downloaded))
 ```
 
 A button's picture is its `icon`, beside its words, placed by `iconSide` and
-set apart by `iconSpacing`. A button standing for its picture alone keeps its
+set apart by `iconSpacing` - with `iconSize` the members of
+`IconPlacementElement` (`IconPlacementElementContract`), where any element
+standing a picture beside its words says where it stands and how large. A
+button standing for its picture alone keeps its
 words and leaves them out of sight with `shows(.iconOnly)` - they still name it
 to a screen reader:
 

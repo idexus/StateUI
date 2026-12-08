@@ -124,6 +124,7 @@
         ActionElementFamily.self,
         ButtonMenuElementFamily.self,
         TextAndIconElementFamily.self,
+        IconPlacementElementFamily.self,
         PageElementFamily.self,
         OpenedLinkElementFamily.self,
     ]
