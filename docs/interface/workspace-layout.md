@@ -128,8 +128,8 @@ the selected tab and choosing among every tab; where that button finds no
 room either, the `…` menu lists the tabs. The `…` menu lists the panel's
 tools too, as their overflow: a button its command, a button holding a menu
 a submenu under its words - its own action first, a line, then its menu - and
-a separator a line. A toggle among the tools stands in the header alone, so
-where the header gives its tools up for room, it is out of reach. The `…`
+a toggle a checked entry, checked as its state stands: choosing it turns the
+state, and the toggle in the header follows. The `…`
 offers splitting the panel and closing its tab. The `…` button, the picker of a narrow room, the
 button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no

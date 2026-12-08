@@ -57,6 +57,7 @@ extension SplitGroupMenu {
     /// Design: docs/design/host/workspace.md#a-headers-tabs
     @MainActor
     static func overflowEntries(of tool: Node) -> [Node] {
+        if let setting = MenuToggle(mirroring: tool) { return [setting.node] }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
         let opensMenu = tool.menuOpening == .click
@@ -83,6 +84,28 @@ extension SplitGroupMenu {
         node.properties[AutomationElementContract.accessibilityIdentifier.token] = nil
         node.children = node.children.map(apart)
         return node
+    }
+}
+
+extension MenuToggle {
+    /// The entry standing for a toggle elsewhere - a panel's tool in its group's `…`: its words and its value, the
+    /// state driving it read as the entry is described and written by a choice; nil for a toggle not shown, with no
+    /// words or a state the entry cannot turn, and for any other view.
+    /// Design: docs/design/host/workspace.md#a-headers-tabs
+    @MainActor
+    init?(mirroring toggle: Node) {
+        guard toggle.type == ToggleContract.nodeType else { return nil }
+        let fresh = Node(contract: MenuToggleContract.self)
+        let made = Toggle.entry(of: toggle, on: fresh)
+        let turns = toggle.driven[ToggleElementContract.isOn.token].map { $0.current != nil && $0.write != nil } ?? true
+        guard !made.hidden, !made.wordless, turns else { return nil }
+        node = made.made
+        node.identity = fresh.identity
+        node.properties[ShortcutElementContract.keyboardShortcut.token] = nil
+        node.properties[AutomationElementContract.accessibilityIdentifier.token] = nil
+        node.created = []
+        node.destroying = []
+        node.watches = []
     }
 }
 

@@ -469,7 +469,10 @@ handler of an event the entry does not raise keeps it out of the menu and
 off the bar, said by name; so do no words.
 
 A toggle keeps the state its value comes from until the context it stands in
-is known (`isOnSource`): in content the host carries the value both ways; in a
+is known (`isOnSource`; from its node alone, the tie its node holds -
+`Toggle.entry(of:on:)`, which a panel's `…` makes its entry with, reading the
+state through the tie's `current` and writing it through its `write`, which
+only a tie carried both ways has): in content the host carries the value both ways; in a
 menu or on a bar the entry reads it as it is described - words from a state
 too, as a text on a bar reads its own - so a write describes the entry alone again, and a choice
 writes the state before the toggle's own handlers hear it - once, and the

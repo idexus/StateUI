@@ -44,6 +44,42 @@ extension Toggle {
         return made
     }
 
+    /// What a toggle's node is as a menu's entry, made on `fresh`: its words, its value - written, or the state
+    /// driving it read as the entry is described, a choice writing it before the toggle's handlers run - being
+    /// enabled, who it is and what the made node wears; the rest left out by name, said by its caller. A state the
+    /// entry can neither read nor write keeps it off.
+    /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
+    @MainActor
+    static func entry(of toggle: Node, on fresh: Node) -> Projection {
+        let words = TextElementContract.text.token
+        let isOn = ToggleElementContract.isOn.token
+        let toggled = ToggleElementContract.toggled.token
+        var made = toggle.projected(onto: fresh, by: ProjectionRules(
+            own: [words, isOn], carried: ProjectionRules.worn(by: fresh.contract ?? MenuToggleContract.self),
+            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
+        made.wordless = made.carry(words, of: toggle) != .carried
+        if let tie = toggle.driven[isOn] {
+            guard let current = tie.current, let write = tie.write else {
+                made.refusing.append(Node.memberName(isOn.name))
+                return made
+            }
+            made.made.write(ToggleElementContract.isOn, false)
+            made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, Bool(carried: current()) ?? false) }
+            // The choice lands on the state first; the toggle's own handlers hear it after.
+            let handlers = made.made.events[toggled] ?? []
+            made.made.events[toggled] = nil
+            made.made.addHandler(toggled) {
+                if let turned = EventBuffer.current.value()?.bool { write(turned.carried) }
+            }
+            made.made.events[toggled, default: []] += handlers
+        } else if let written = toggle.properties[isOn] {
+            made.made.properties[isOn] = written
+        }
+        made.leftOut = Array(Set(made.leftOut)).sorted()
+        made.refusing = Array(Set(made.refusing)).sorted()
+        return made
+    }
+
     /// What is said of a toggle in a menu or on a bar written with what it does not show: `names`, left out.
     static func leftOutOfAMenuOrABar(_ names: [String]) -> String {
         "A Toggle in a menu or on a bar is its words and its value there: \(names.joined(separator: ", ")) written "

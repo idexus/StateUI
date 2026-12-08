@@ -92,9 +92,12 @@ every tab, where they fit too, and the menu is their overflow
 submenu under its words - its own action first where its click is its own, a
 line, then its menu's entries - or its command alone where the menu holds
 nothing, as a bar's button behind its overflow (`ButtonMenu.inOverflow`); a
-separator a line. A toggle among the tools stands in the header alone: a
-menu's checked entry carries a toggle's state from the toggle itself, and a
-tool reaches the menu as its node. What names a tool and its entries - an id,
+toggle a checked entry (`MenuToggle(mirroring:)`). A tool reaches the menu as
+its node, so the entry takes the toggle's state from the tie its node holds:
+it reads the state as it is described - a menu is walked from the tree, never
+a channel of its own - and a choice writes it through the tie
+(`StateAttachment.write`) before the toggle's handlers hear it; a tie it could
+neither read nor write keeps it out. What names a tool and its entries - an id,
 a shortcut, a name for automation - stays theirs where they stand.
 As the room narrows the header gives up its tools, then its tabs for their
 button, then the button for the twin - in that order, never back; the

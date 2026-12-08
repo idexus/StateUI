@@ -108,6 +108,7 @@ extension PropertyContainer {
                 laneKind: laneKind,
                 values: property.facts.moves.union(Value.moving),
                 current: { state.wrappedValue.carried(in: .current) },
+                write: direction == .inOut ? { if let value = Value(carried: $0) { state.wrappedValue = value } } : nil,
                 driving: DrivingState(state))
         }
     }

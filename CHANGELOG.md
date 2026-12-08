@@ -675,6 +675,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A panel's toggle in its menu.** A `Toggle` among a workspace panel's tools stands in its group's `…` as a checked
+  entry: checked as its state stands, and choosing it turns the state once before the toggle's handlers hear it -
+  the toggle in the header following. [Workspace layout](docs/interface/workspace-layout.md)
 - **Room on a bar.** `Spacer()` written in `.toolbar { }` is the bar's own room - its flexible space, or with
   `.width(12)` its fixed space - where the bar keeps room among its items (a Mac's bars, the bar at a page's foot on
   iPhone and iPad). [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)

@@ -64,6 +64,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     final class StudioDocument {
         @State var text: String
         @State private var savedText: String
+        /// Whether its words are kept from editing.
+        @State var isLocked = false
 
         var isDirty: Bool { text != savedText }
 
@@ -152,7 +154,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             case .source(let id), .preview(let id):
                 if let document = documents[id] {
                     TextEditor(document.$text)
-                        .isReadOnly(item == .preview(id))
+                        .isReadOnly(item == .preview(id) || document.isLocked)
                         .background(Palette.field)
                         .accessibilityLabel(item.title)
                 } else {
@@ -327,6 +329,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                     }
                 Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
                 Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
+                // A setting: in the header, and a checked entry in the panel's `…`.
+                if let document = documents[file] { Toggle("Lock", isOn: document.$isLocked).id("lock") }
             }
             if case .preview(let file)? = group.selected?.item {
                 Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")

@@ -534,6 +534,20 @@ final class DrivenPatchTests: XCTestCase {
         }
     }
 
+    /// A STATE CARRIED BOTH WAYS IS WRITTEN THROUGH ITS TIE: a switch's tie writes the state as the program would -
+    /// what an entry standing for it in a menu does with a choice - and a tie carrying a state one way writes nothing.
+    func testOnlyAStateCarriedBothWaysIsWrittenThroughItsTie() throws {
+        let flag = State(wrappedValue: false)
+        let isOn = ToggleElementContract.isOn.token
+        let isEnabled = EnabledElementContract.isEnabled.token
+        let write = try XCTUnwrap(Toggle("Ruler", isOn: flag.projectedValue).node.driven[isOn]?.write)
+        write(true.carried)
+        XCTAssertTrue(flag.wrappedValue, "the state written through the switch's tie")
+        write(.string("on"))
+        XCTAssertTrue(flag.wrappedValue, "and nothing written by what stands for no value of its")
+        XCTAssertNil(Button("Save").isEnabled(flag.projectedValue).node.driven[isEnabled]?.write, "one way: no writer")
+    }
+
     /// A TOGGLE'S WORDS FROM A STATE CROSS AS A LABEL'S DO, through the text door one way, whichever way its value
     /// goes.
     func testAToggleCarriesItsWordsFromAState() throws {

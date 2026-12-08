@@ -11,7 +11,8 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu, standsTheTools]
+         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu, standsTheTools,
+         mirrorsAToggle]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -397,6 +398,57 @@ extension SplitWorkspaceFamily {
             s.settle { pressed.values.count == 2 }
             s.expect(pressed.values, [.one, .one], "its command in the … runs the same action once")
             s.expect(layout.wrappedValue.revision, 0, "a tool edits no layout")
+        }
+    }
+
+    /// A toggle among a panel's tools stands in its `…` as a setting checked as its state holds; choosing it there
+    /// turns the state once, its handler hearing the state turned, and the toggle in the header follows.
+    @MainActor
+    private static var mirrorsAToggle: ConformanceCase {
+        ConformanceCase("aPanelsToggleStandsInItsMenuCheckedAsItsState", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(ToggleElementContract.toggled, on: "MenuToggle"),
+            VerdictSubject(ToggleElementContract.isOn, on: "MenuToggle"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            let ruler = State(wrappedValue: false)
+            let heard = Received<Bool>()
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) { Rectangle() }
+                    }
+                    .panelToolbar { _ in
+                        Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in heard.values.append(ruler.wrappedValue) }
+                    }
+                    .width(316).height(200)
+                }
+            }
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            @MainActor func group() -> SplitWorkspaceGroup? {
+                guard case .group(let group)? = holder.value(SplitWorkspaceContract.arrangement.token)
+                    .flatMap(SplitWorkspaceArrangement.init(memberValue:))?.root else { return nil }
+                return group
+            }
+            s.settle { group()?.menu != nil }
+            let tools = holder.children.first { $0.id == group()?.tools }
+            let menu = holder.children.first { $0.id == group()?.menu }
+            guard let toggle = entry(ToggleContract.nodeType, "Ruler", under: tools),
+                  let setting = entry(MenuToggleContract.nodeType, "Ruler", under: menu) else {
+                throw CaseHarness.Missing(id: "the panel's toggle Ruler in its header and its …")
+            }
+            let isOn = ToggleElementContract.isOn
+            s.expect(try s.held(isOn, on: setting), false, "unchecked as its state holds")
+            ruler.wrappedValue = true
+            try s.settle { try s.held(isOn, on: setting) == true }
+            s.expect(try s.held(isOn, on: setting), true, "checked as its state turned")
+            try s.perform(.activate, on: setting)
+            s.settle { !heard.values.isEmpty }
+            s.expect(ruler.wrappedValue, false, "choosing it turns the state")
+            s.expect(heard.values, [false], "its handler heard once, the state already turned")
+            try s.settle { try s.held(isOn, on: toggle) == false }
+            s.expect(try s.held(isOn, on: toggle), false, "the toggle in the header follows")
         }
     }
 }
