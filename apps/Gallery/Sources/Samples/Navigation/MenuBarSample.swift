@@ -16,6 +16,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
     /// Where new documents are kept, chosen in File.
     @State private var place = "Home"
 
+    /// Whether documents stay at home: a choice of another place is taken back.
+    @State private var pinned = false
+
     /// Words to edit through the Edit menu's own entries.
     @State private var note = "Edit me"
     // listing: end
@@ -40,6 +43,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
             switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
             switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
+            switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
             Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
                 .fontSize(12)
@@ -66,6 +70,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
                 // section: its options checked as one.
                 Text("Keep documents in")
                 Picker(["Home", "Work", "Travel"], selection: $place)
+                    .onSelectionChanged { if pinned { place = "Home" } }
                     .id("place")
             }
             .joins(.file)
@@ -98,7 +103,8 @@ struct MenuBarSample: SampleContent, ExampleContent {
         VStack {
             Text("This page declares File: Save while it saves, Export…, and where documents are kept - "
                 + "a Picker, its options standing in the menu under a Text heading their section, the chosen "
-                + "one checked. On the Mac it joins the system's own File menu, its entries a section after a "
+                + "one checked - with Keep documents at home on, a choice of another is taken back and the check "
+                + "stays on Home. On the Mac it joins the system's own File menu, its entries a section after a "
                 + "line. Going to another page takes them away.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

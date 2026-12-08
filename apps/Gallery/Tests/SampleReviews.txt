@@ -84,7 +84,7 @@ LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift a95c17bc3ed1e6f8
 MapSample.swift 5a34e96870dbdafe
 MaterialsSample.swift 838337653a60a6cf
-MenuBarSample.swift f42be8f2e70954f0
+MenuBarSample.swift f1003dabe7cee5b3
 ModalSample.swift e549569e20796e79
 MotionLawSample.swift c9e1d6c3f30f6fab
 MotionLayoutSample.swift 7c61c9a9b2c8abba

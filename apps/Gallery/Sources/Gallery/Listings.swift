@@ -8491,6 +8491,9 @@ enum Listings {
         /// Where new documents are kept, chosen in File.
         @State private var place = "Home"
 
+        /// Whether documents stay at home: a choice of another place is taken back.
+        @State private var pinned = false
+
         /// Words to edit through the Edit menu's own entries.
         @State private var note = "Edit me"
 
@@ -8506,6 +8509,7 @@ enum Listings {
 
                 switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
                 switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
+                switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
                 Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
 
@@ -8527,6 +8531,7 @@ enum Listings {
                     // section: its options checked as one.
                     Text("Keep documents in")
                     Picker(["Home", "Work", "Travel"], selection: $place)
+                        .onSelectionChanged { if pinned { place = "Home" } }
                         .id("place")
                 }
                 .joins(.file)
