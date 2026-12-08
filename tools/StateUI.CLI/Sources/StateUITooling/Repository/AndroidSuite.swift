@@ -181,6 +181,13 @@ struct AndroidSuite {
 
     // MARK: Running
 
+    /// The settings a run puts on the device `serial` before its tests: an emulator shows no system error dialog -
+    /// an "isn't responding" one would take the tests' window's focus, and the clipboard with it - as CI's emulator
+    /// does; a phone's settings stay its owner's.
+    static func settings(beforeTestsOn serial: String) -> [[String]] {
+        serial.hasPrefix("emulator-") ? [["settings", "put", "global", "hide_error_dialogs", "1"]] : []
+    }
+
     /// The tests run on `device` by their instrumentation, each line saying where the run stands followed from the
     /// device's log; the screen kept on for the run and put back; whether the run's last word says no failure.
     private func runTests(_ apk: URL, package: String, on device: Destination, filter: String?, reporter: BuildReporter) async throws -> Bool {
@@ -198,6 +205,7 @@ struct AndroidSuite {
         await ToolStep.regardless(adb, shell(["svc", "power", "stayon", "usb"]))
         await ToolStep.regardless(adb, shell(["input", "keyevent", "KEYCODE_WAKEUP"]))
         await ToolStep.regardless(adb, shell(["wm", "dismiss-keyguard"]))
+        for setting in Self.settings(beforeTestsOn: device.id) { await ToolStep.regardless(adb, shell(setting)) }
 
         await ToolStep.regardless(adb, ["-s", device.id, "logcat", "-c"])
         let follower = Task {

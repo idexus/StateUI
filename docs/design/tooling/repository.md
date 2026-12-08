@@ -54,7 +54,11 @@ test APK for the device's ABI - an Android head (android-heads.md) - installs
 it on the device or emulator `--device` names (a virtual device not running
 booted first), clears the verdicts an earlier run left, keeps the screen on
 for the run - a phone whose screen goes off freezes the tests - and puts the
-setting back after, as it was. The device's log says each test as it ends;
+setting back after, as it was. On an emulator it turns the system's error
+dialogs off (`hide_error_dialogs`), as CI does: a loaded emulator's own
+"isn't responding" dialog takes the tests' window's focus, and Android reads
+the clipboard only to the window in focus; a phone's settings stay its
+owner's. The device's log says each test as it ends;
 `am instrument` says `Executed N tests, with M failures`, which decides the
 tests' phase, and a failure is followed by what the system did to the tests'
 window. `--filter` is handed to the runner and stops the run there: a part

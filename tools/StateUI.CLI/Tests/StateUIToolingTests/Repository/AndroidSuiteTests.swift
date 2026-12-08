@@ -26,4 +26,11 @@ final class AndroidSuiteTests: XCTestCase {
         XCTAssertEqual(AndroidSuite.verdicts("# revision 2.1\nButton.title ✅\n"), AndroidSuite.verdicts("# revision 3.1\nButton.title ✅\n"))
         XCTAssertNotEqual(AndroidSuite.verdicts("Button.title ✅"), AndroidSuite.verdicts("Button.title ❌"))
     }
+
+    /// An emulator shows no system error dialog while its tests run - an "isn't responding" one would take the tests'
+    /// window's focus, and the clipboard with it - and a phone's settings stay its owner's.
+    func testAnEmulatorShowsNoErrorDialogAndAPhoneKeepsItsSettings() {
+        XCTAssertEqual(AndroidSuite.settings(beforeTestsOn: "emulator-5554"), [["settings", "put", "global", "hide_error_dialogs", "1"]])
+        XCTAssertEqual(AndroidSuite.settings(beforeTestsOn: "190a991d"), [])
+    }
 }
