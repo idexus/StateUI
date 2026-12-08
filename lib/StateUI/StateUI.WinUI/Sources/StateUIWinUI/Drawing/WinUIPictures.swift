@@ -70,6 +70,7 @@ extension PlatformIcon {
         case .move: 0xE89F
         case .preview: 0xE890
         case .save: 0xE74E
+        case .unlock: 0xE785
         }
     }
 }

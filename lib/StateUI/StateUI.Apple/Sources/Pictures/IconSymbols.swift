@@ -48,6 +48,7 @@ extension PlatformIcon {
         case .move: "arrow.right.square"
         case .preview: "eye"
         case .save: "square.and.arrow.down"
+        case .unlock: "lock.open"
         }
     }
 }

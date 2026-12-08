@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- A house: the page the gallery opens on. -->
+<!-- A house: the page the gallery opens on, drawn 1.15 times - 41 of these 48 units - as large as the
+     sidebar's other pictures and the bar's glyphs beside it. -->
 <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-  <g fill="#000000">
+  <g fill="#000000" transform="translate(24 24) scale(1.15) translate(-24 -24)">
     <path fill-rule="evenodd" d="M24 6 6 22h5v18h26V22h5zm0 3.6L13.4 19.2v18.2h7.2v-8.8a1.4 1.4 0 0 1 1.4-1.4h4a1.4 1.4 0 0 1 1.4 1.4v8.8h7.2V19.2z"/>
   </g>
 </svg>

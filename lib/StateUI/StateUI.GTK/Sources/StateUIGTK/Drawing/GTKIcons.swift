@@ -61,6 +61,7 @@ extension PlatformIcon {
         case .move: "go-jump"
         case .preview: "view-reveal"
         case .save: "document-save"
+        case .unlock: "changes-allow"
         }
         return name + "-symbolic"
     }

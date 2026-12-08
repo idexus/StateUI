@@ -679,8 +679,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   then its own commands - Split right and Split down; Open separately, Open panel separately, Move tab to and Move
   panel to; Close tab and Close panel - a line between two sections and nowhere else, each command with the picture
   of what it does and each tab with its own. [Workspace layout](docs/interface/workspace-layout.md)
-- **Eight platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
-  corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview` and `.save`, each drawn by its
+- **Nine platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
+  corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview`, `.save` and `.unlock`, a
+  padlock standing open beside `.lock` - `.icon(on: .platform(.lock), off: .platform(.unlock))` - each drawn by its
   platform: an SF Symbol, a Segoe Fluent glyph, the GNOME theme's symbolic icon (the host's own where Adwaita has
   none), a Material Symbol on Android, and StateUI's own on the Web. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's

@@ -330,10 +330,11 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.splitRight)).shows(.iconOnly).id("beside")
                 Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.preview)).shows(.iconOnly).id("preview")
                 // A setting: in the header a button that stays pressed while it
-                // is on - a toolbar's form, its own unsaid - and in the panel's
-                // `…` a checked entry.
+                // is on - a toolbar's form, its own unsaid - its padlock shut or
+                // open as the note is, and in the panel's `…` a checked entry.
                 if let document = documents[file] {
-                    Toggle("Lock", isOn: document.$isLocked).icon(.platform(.lock)).shows(.iconOnly).id("lock")
+                    Toggle("Lock", isOn: document.$isLocked)
+                        .icon(on: .platform(.lock), off: .platform(.unlock)).shows(.iconOnly).id("lock")
                 }
             }
             if case .preview(let file)? = group.selected?.item {

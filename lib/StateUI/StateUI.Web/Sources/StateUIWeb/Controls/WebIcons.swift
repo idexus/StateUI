@@ -79,6 +79,7 @@ enum WebIcons {
         case .move: "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M8 12h8M13 8.5l3.5 3.5-3.5 3.5'/>"
         case .preview: "<path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>"
         case .save: "<path d='M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6'/>"
+        case .unlock: "<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 7.7-1.5'/>"
         }
     }
 }

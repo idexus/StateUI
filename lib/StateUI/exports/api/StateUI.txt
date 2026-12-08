@@ -1642,6 +1642,7 @@ swift.enum.case PlatformIcon.share: case share
 swift.enum.case PlatformIcon.splitDown: case splitDown
 swift.enum.case PlatformIcon.splitRight: case splitRight
 swift.enum.case PlatformIcon.star: case star
+swift.enum.case PlatformIcon.unlock: case unlock
 swift.enum.case PlatformIcon.up: case up
 swift.enum.case PlatformIcon.upload: case upload
 swift.enum.case PlatformIcon.warning: case warning

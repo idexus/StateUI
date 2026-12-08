@@ -131,6 +131,9 @@ public enum PlatformIcon: Int32, Sendable, CaseIterable {
 
     /// Saves: the platform's sign for keeping.
     case save = 39
+
+    /// Unlocked: a padlock standing open.
+    case unlock = 40
 }
 
 extension PlatformIcon: HostRepresentable {}
