@@ -54,6 +54,7 @@ extension AndroidDriver {
         case (.shows, let toggle as AndroidToggleView): return TextAndIconReading.said(text: !toggle.text.isEmpty, icon: false)
         case (ToggleContract.kind.token, is AndroidSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AndroidCheckBoxView): return ToggleForm.checkbox.kind.memberValue
+        case (ToggleContract.kind.token, is AndroidToggleButtonView): return ToggleForm.button.kind.memberValue
         case (LanguageElementContract.language.token, let words as AndroidTextualView): return Self.textLocale(of: words)
         case (.isPresented, let popover as AndroidPopoverView): return popover.windowShows.memberValue
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing

@@ -402,7 +402,8 @@ extension SplitWorkspaceFamily {
     }
 
     /// A toggle among a panel's tools stands in its `…` as a setting checked as its state holds; choosing it there
-    /// turns the state once, its handler hearing the state turned, and the toggle in the header follows.
+    /// turns the state once, its handler hearing the state turned, and the toggle in the header follows - a button,
+    /// its form unsaid, whose press turns the state and the entry with it.
     @MainActor
     private static var mirrorsAToggle: ConformanceCase {
         ConformanceCase("aPanelsToggleStandsInItsMenuCheckedAsItsState", proves: [
@@ -410,6 +411,7 @@ extension SplitWorkspaceFamily {
         ], needs: [
             VerdictSubject(ToggleElementContract.toggled, on: "MenuToggle"),
             VerdictSubject(ToggleElementContract.isOn, on: "MenuToggle"),
+            VerdictSubject(ToggleContract.kind),
         ]) { s in
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
             let ruler = State(wrappedValue: false)
@@ -449,6 +451,13 @@ extension SplitWorkspaceFamily {
             s.expect(heard.values, [false], "its handler heard once, the state already turned")
             try s.settle { try s.held(isOn, on: toggle) == false }
             s.expect(try s.held(isOn, on: toggle), false, "the toggle in the header follows")
+
+            s.expect(try s.held(ToggleContract.kind, on: toggle), .button, "a button among the panel's tools, its form unsaid")
+            try s.perform(.toggle, on: toggle)
+            s.settle { ruler.wrappedValue }
+            s.expect(ruler.wrappedValue, true, "pressing it in the header turns the state")
+            try s.settle { try s.held(isOn, on: setting) == true }
+            s.expect(try s.held(isOn, on: setting), true, "and its entry in the … follows")
         }
     }
 }

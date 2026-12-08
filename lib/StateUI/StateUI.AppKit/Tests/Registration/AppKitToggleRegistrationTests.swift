@@ -246,7 +246,8 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         defer { host.finish() }
 
         for (kind, made) in [(ToggleKind?.none, AppKitCheckBoxView.self as NSView.Type), (.automatic, AppKitCheckBoxView.self),
-                             (.switch, AppKitSwitchView.self), (.checkbox, AppKitCheckBoxView.self)] {
+                             (.switch, AppKitSwitchView.self), (.checkbox, AppKitCheckBoxView.self),
+                             (.button, AppKitToggleButtonView.self)] {
             let id = ElementID.named("toggle \(String(describing: kind))")
             var toggle = HostPatch(id: id, type: .toggle)
             toggle.properties[ToggleContract.kind.token] = kind?.memberValue

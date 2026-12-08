@@ -14,6 +14,7 @@ extension WinUIRegistrations {
             let toggle: WinUIToggleView = switch ToggleForm(made: reports.made, platform: WinUIRealization.platformToggle) {
             case .switch: WinUISwitchView()
             case .checkbox: WinUICheckBoxView()
+            case .button: WinUIToggleButtonView()
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

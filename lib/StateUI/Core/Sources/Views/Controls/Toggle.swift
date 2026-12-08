@@ -59,8 +59,9 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, Te
         self = Toggle(isOn).text(state)
     }
 
-    /// Its form: the platform's own for an on/off setting where unsaid, a switch, or a box that is ticked. Another form
-    /// makes the toggle anew, keeping what it holds.
+    /// Its form: the platform's own for an on/off setting where unsaid - among a toolbar's tools a button - a switch, a
+    /// box that is ticked, or a button that stays pressed while it is on. Another form makes the toggle anew, keeping
+    /// what it holds.
     ///
     ///     Toggle("Wi-Fi", isOn: $wifi)
     ///         .kind(.switch)

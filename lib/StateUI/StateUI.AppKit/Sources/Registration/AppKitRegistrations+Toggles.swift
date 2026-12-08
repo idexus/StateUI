@@ -15,6 +15,7 @@ extension AppKitRegistrations {
             let toggle: any AppKitToggling = switch ToggleForm(made: reports.made, platform: AppKitRealization.platformToggle) {
             case .switch: AppKitSwitchView()
             case .checkbox: AppKitCheckBoxView()
+            case .button: AppKitToggleButtonView()
             }
             toggle.onToggled = { on in
                 reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled)

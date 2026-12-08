@@ -24,10 +24,12 @@ final class ToggleFormTests: XCTestCase {
         XCTAssertEqual(ToggleForm(made: patch, platform: .checkbox), .switch)
         patch.properties = [ToggleContract.kind.token: ToggleKind.checkbox.memberValue]
         XCTAssertEqual(ToggleForm(made: patch, platform: .switch), .checkbox)
+        patch.properties = [ToggleContract.kind.token: ToggleKind.button.memberValue]
+        XCTAssertEqual(ToggleForm(made: patch, platform: .switch), .button, "a button said, a button made")
     }
 
     func testAFormIsReadAsTheKindItIs() {
-        XCTAssertEqual(ToggleForm.allCases.map(\.kind), [.switch, .checkbox])
+        XCTAssertEqual(ToggleForm.allCases.map(\.kind), [.switch, .checkbox, .button])
         XCTAssertFalse(ToggleForm.allCases.map(\.kind).contains(.automatic))
     }
 

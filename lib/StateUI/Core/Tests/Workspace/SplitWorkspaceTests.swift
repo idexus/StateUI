@@ -614,6 +614,25 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(try arrangement(of: surface(in: renders.render(workspace(state.projectedValue)))).active, side)
     }
 
+    /// A toggle among a panel's tools takes a toolbar's form for a setting - a button that stays pressed while it is
+    /// on - where its kind is unsaid or automatic; a kind said stands; its `…` entry is the same checked entry.
+    func testAToggleAmongAPanelsToolsIsAButtonWhereItsKindIsUnsaid() throws {
+        let state = State(F.documents(.group([.document(1)])))
+        let patch = Renders().render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
+                .panelToolbar { _ in
+                    Toggle("Lock", isOn: true).id("lock")
+                    Toggle("Wrap", isOn: false).kind(.automatic).id("wrap")
+                    Toggle("Ruler", isOn: true).kind(.switch).id("ruler")
+                }
+        }.node)
+        let holder = try surface(in: patch)
+        let toggles = holder.subtree.filter { $0.type == ToggleContract.nodeType }
+        let kinds = toggles.map { $0.properties[ToggleContract.kind.token].flatMap(ToggleKind.init(memberValue:)) }
+        XCTAssertEqual(kinds, [.button, .button, .switch], "unsaid and automatic a button; a switch said stands")
+        XCTAssertEqual(holder.subtree.filter { $0.type == MenuToggleContract.nodeType }.count, 6, "each a checked entry in both menus")
+    }
+
     /// A panel's `…`, the picker and a tool asking for no look of its own are plain - no background at rest, one
     /// under the pointer: the style every button of the application wears does not reach them, the one it files
     /// under `.panelMenu`, `.panelPicker` or `.panelTool` does, and a tool asking for the platform's look keeps it.

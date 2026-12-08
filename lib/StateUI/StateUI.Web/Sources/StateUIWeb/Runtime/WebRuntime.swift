@@ -272,6 +272,6 @@ extension WebRuntime: RuntimeToolkit {
     }
 
     func turn(_ toggle: MountedElement) {
-        ((toggle.native as? WebElement)?.view as? WebToggleView)?.turnAsTheUser()
+        ((toggle.native as? WebElement)?.view as? any WebToggling)?.turnAsTheUser()
     }
 }

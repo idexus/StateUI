@@ -1019,9 +1019,11 @@ StateUIObjectRef stateui_winui_progress_ring_make(void);
 void stateui_winui_progress_ring_set_running(StateUIObjectRef ring, bool running);
 bool stateui_winui_progress_ring_running(StateUIObjectRef ring);
 
-/// The controls that are on or off - a switch and a check box - each telling its turn through `toggled`.
+/// The controls that are on or off - a switch, a check box and a button that stays pressed - each telling its turn
+/// through `toggled`.
 StateUIObjectRef stateui_winui_switch_make(int64_t view);
 StateUIObjectRef stateui_winui_check_box_make(int64_t view);
+StateUIObjectRef stateui_winui_toggle_button_make(int64_t view);
 
 /// The words a switch says over its track or a check box beside its box - none where empty - and their color,
 /// `argb`, where `has`; the platform's where not.

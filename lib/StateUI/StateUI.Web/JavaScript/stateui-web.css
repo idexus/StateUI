@@ -772,6 +772,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-button[data-role="destructive"] { color: #d92d20; }
 /* A button's picture stands beside its words, the two in its middle; alone, it fills the button. */
 .stateui-button { display: inline-flex; align-items: center; justify-content: center; }
+/* A toggle as a button that stays pressed while it is on: a button's look, the accent's ground and white words while
+   on (aria-pressed). */
+.stateui-toggle-button[aria-pressed="true"] { background: var(--stateui-on, var(--stateui-accent)); color: white; }
 .stateui-button > span { min-width: 0; }
 .stateui-button > img { contain: none; }
 .stateui-button[data-alone] > span { display: none; }

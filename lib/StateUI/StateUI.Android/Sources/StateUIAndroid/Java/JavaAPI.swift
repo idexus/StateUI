@@ -310,6 +310,11 @@ enum JavaAPI {
     static let checkBox = Java.findClass("android/widget/CheckBox")
     static let newCheckBox = Java.method(checkBox, "<init>", "(Landroid/content/Context;)V")
 
+    static let toggleButton = Java.findClass("android/widget/ToggleButton")
+    static let newToggleButton = Java.method(toggleButton, "<init>", "(Landroid/content/Context;)V")
+    static let setTextOn = Java.method(toggleButton, "setTextOn", "(Ljava/lang/CharSequence;)V")
+    static let setTextOff = Java.method(toggleButton, "setTextOff", "(Ljava/lang/CharSequence;)V")
+
     static let switchView = Java.findClass("android/widget/Switch")
     static let newSwitch = Java.method(switchView, "<init>", "(Landroid/content/Context;)V")
 

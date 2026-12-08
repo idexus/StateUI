@@ -233,7 +233,7 @@ final class CompleteContractTests: XCTestCase {
         "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
         // A panel's tool asking for no look of its own is named the library's plain one.
-        "SplitWorkspacePlaces.swift": ["Button"],
+        "SplitWorkspacePlaces.swift": ["Button", "Toggle"],
         // A view's words, carried onto what a menu or a bar makes of it.
         "Projection.swift": ["TextElement"],
         // A menu on a page is the button opening it.

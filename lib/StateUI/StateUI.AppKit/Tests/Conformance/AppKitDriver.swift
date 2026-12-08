@@ -296,8 +296,10 @@ final class AppKitDriver: HostDriver {
         case (.selectionMode, let items as AppKitItemsView): return items.modeForTesting.memberValue
         case (.isOn, let toggle as AppKitSwitchView): return (toggle.state == .on).memberValue
         case (.isOn, let check as AppKitCheckBoxView): return (check.state == .on).memberValue
+        case (.isOn, let button as AppKitToggleButtonView): return (button.state == .on).memberValue
         case (ToggleContract.kind.token, is AppKitSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AppKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
+        case (ToggleContract.kind.token, is AppKitToggleButtonView): return ToggleForm.button.kind.memberValue
         case (.value, let slider as AppKitSliderView): return slider.doubleValue.memberValue
         case (RangeElementContract.minimum.token, let slider as AppKitSliderView): return slider.minValue.memberValue
         case (RangeElementContract.maximum.token, let slider as AppKitSliderView): return slider.maxValue.memberValue
@@ -314,12 +316,14 @@ final class AppKitDriver: HostDriver {
         case (.text, let button as AppKitButtonView): return button.title.memberValue
         case (.text, let check as AppKitCheckBoxView): return check.title.memberValue
         case (.text, let toggle as AppKitSwitchView): return toggle.caption.stringValue.memberValue
+        case (.text, let button as AppKitToggleButtonView): return button.title.memberValue
         case (.selectedIndex, let picker as any AppKitChoosing):
             return picker.indexOfSelectedItem >= 0 ? picker.indexOfSelectedItem.memberValue : nil
         case (.options, let picker as any AppKitChoosing): return picker.itemTitles.memberValue
         case (.placeholder, let picker as AppKitPickerView): return picker.title.memberValue
         case (.tint, let picker as AppKitPickerView): return picker.contentTintForTesting.map { Self.color($0).memberValue }
         case (.tint, let check as AppKitCheckBoxView): return check.contentTintColor.map { Self.color($0).memberValue }
+        case (.tint, let button as AppKitToggleButtonView): return button.bezelColor.map { Self.color($0).memberValue }
         case (.tint, let slider as AppKitSliderView): return slider.trackFillColor.map { Self.color($0).memberValue }
         case (.date, let picker as AppKitDatePickerView): return picker.date.memberValue
         case (DatePickerContract.minimum.token, let picker as AppKitDatePickerView): return picker.earliestForTesting?.memberValue

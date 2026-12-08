@@ -97,6 +97,7 @@ ScrollView 9
 Slider 5
 Spinner 2
 Capsule 2
+Toggle 2
 ToggleElement 5
 TextElement 5
 web TextElement 2
@@ -166,7 +167,7 @@ StyledElement 8
 SplitView 12
 DividedElement 2
 SplitDivider 4
-SplitWorkspace 14
+SplitWorkspace 15
 uikit ContentModeElement 2
 ShortcutElement 2
 Spacer 3

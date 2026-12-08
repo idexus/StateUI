@@ -120,7 +120,9 @@ beside a tab's title; the title stays its name to assistive technology.
 `SplitGroupContext`: the group, its region and domain, and its selected tab.
 It takes what a page's bar takes - a button, a link, a menu, a toggle, words, room
 (`ToolbarBuilder`) - each standing in the header as written; a separator or
-any other view does not compile there.
+any other view does not compile there. A toggle saying no form stands there as
+a toolbar's setting does, a button that stays pressed while it is on; one
+written `.kind(.switch)` or `.checkbox` stays so.
 A control acts on the panel where it stands, and its `.id` is its own within
 that panel. `emptyPanel` describes what a panel with no tabs shows. Where the
 tabs do not all fit their header, one button stands in their place, showing

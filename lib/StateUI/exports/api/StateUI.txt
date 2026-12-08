@@ -1735,6 +1735,7 @@ swift.enum.case Theme.light: case light
 swift.enum.case TimeFormat.medium: case medium
 swift.enum.case TimeFormat.short: case short
 swift.enum.case ToggleKind.automatic: case automatic
+swift.enum.case ToggleKind.button: case button
 swift.enum.case ToggleKind.checkbox: case checkbox
 swift.enum.case ToggleKind.switch: case `switch`
 swift.enum.case ToolbarEdge.bottom: case bottom

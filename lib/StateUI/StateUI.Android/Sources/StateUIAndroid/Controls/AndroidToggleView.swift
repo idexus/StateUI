@@ -32,7 +32,12 @@ class AndroidToggleView: AndroidTextualView {
     /// (`MountedElement.accessibilityDescription`).
     override func setText(_ text: String) {
         words = text
-        super.setText(wordsShown ? text : "")
+        show(wordsShown ? text : "")
+    }
+
+    /// Shows `text` as its words now - none where they stand out of sight: each form its own way.
+    func show(_ text: String) {
+        super.setText(text)
     }
 
     /// Whether its words stand in sight.

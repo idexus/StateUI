@@ -11,7 +11,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var said = "not flipped yet"
     @State private var extras = [false, false, false]
 
-    static let forms: [ToggleKind] = [.automatic, .switch, .checkbox]
+    static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
     static let alignments: [Alignment] = [.fill, .start, .center, .end]
     // listing: end
 
@@ -85,7 +85,8 @@ struct ToggleSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Automatic is the form this platform gives a setting. Tap the words: they belong to the toggle, so "
+        Text("Automatic is the form this platform gives a setting; Button stays pressed while it is on, the form a "
+            + "toolbar gives one. Tap the words: they belong to the toggle, so "
             + "they flip it, and a screen reader calls it by them. Command-Shift-L - Ctrl+Shift+L off Apple's "
             + "platforms - turns Sound from the keyboard. One choice of several is a `Picker` offered as radio "
             + "buttons.")

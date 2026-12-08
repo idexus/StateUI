@@ -9,19 +9,24 @@ extension WebRegistrations {
     /// the words it says beside it and their color.
     static func toggles(_ registry: Registry<WebDOMView>) {
         // Each form is another control: the toggle is made as the one it is made with, the Web's own where unsaid.
-        registry.add(ToggleContract.self, create: { reports in
-            let toggle = WebToggleView(switch: ToggleForm(made: reports.made, platform: WebRealization.platformToggle) == .switch)
+        registry.add(ToggleContract.self, create: { reports -> WebDOMView in
+            let toggle: any WebToggling = switch ToggleForm(made: reports.made, platform: WebRealization.platformToggle) {
+            case .switch: WebToggleView(switch: true)
+            case .checkbox: WebToggleView(switch: false)
+            case .button: WebToggleButtonView()
+            }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle
         }, members: { toggle in
-            toggle.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
+            toggle.property(ToggleElementContract.isOn) { view, on in (view as! any WebToggling).setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
+            toggle.property(TintElementContract.tint) { view, tint in (view as! any WebToggling).setTint(tint?.memberValue) }
             toggle.applies(TextMembers.captionMembers) { view, values in
-                view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
+                (view as! any WebToggling).setWords(
+                    TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
             }
             toggle.property(TextAndIconElementContract.shows) { view, shows in
-                view.setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
+                (view as! any WebToggling).setWordsShown(TextAndIconArithmetic.toggleShowsWords(shows))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

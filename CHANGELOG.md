@@ -675,6 +675,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
+  on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
+  pressed button. Among a workspace panel's tools a toggle saying no form takes it, as a toolbar draws a setting.
+  [Controls](docs/interface/controls-and-input.md)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it

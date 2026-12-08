@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The controls that are on or off: a switch and a check box, each turn told
-// through `toggled`, the words it says and what they are drawn over.
+// The controls that are on or off: a switch, a check box and a button that
+// stays pressed, each turn told through `toggled`, the words it says and what
+// they are drawn over.
 // Design: docs/design/platforms/winui/controls.md#on-or-off
 
 #include "Automation.h"
@@ -58,6 +59,18 @@ extern "C" StateUIObjectRef stateui_winui_check_box_make(int64_t view) {
     }
 }
 
+extern "C" StateUIObjectRef stateui_winui_toggle_button_make(int64_t view) {
+    try {
+        // WinUI's own button that stays pressed while it is on: a toggle's form on a toolbar.
+        primitives::ToggleButton button;
+        hear(button, view);
+        return detach(button);
+    } catch (...) {
+        report("making a toggle button");
+        return nullptr;
+    }
+}
+
 extern "C" void stateui_winui_toggle_set_words(StateUIObjectRef handle, char const *utf8, bool has, uint32_t argb) {
     try {
         auto words = text(utf8);
@@ -72,14 +85,19 @@ extern "C" void stateui_winui_toggle_set_words(StateUIObjectRef handle, char con
         if (auto toggle = control.try_as<controls::ToggleSwitch>()) {
             toggle.Header(shown);
             brushes.emplace_back(L"ToggleSwitchHeaderForeground", brush);
-        } else {
-            auto box = control.as<controls::CheckBox>();
+        } else if (auto box = control.try_as<controls::CheckBox>()) {
             box.Content(shown);
             if (words.empty()) box.Padding({0, 0, 0, 0});
             else box.ClearValue(controls::Control::PaddingProperty());
             for (std::wstring state : {L"Unchecked", L"Checked", L"Indeterminate"})
                 for (std::wstring under : {L"", L"PointerOver", L"Pressed"})
                     brushes.emplace_back(L"CheckBoxForeground" + state + under, brush);
+        } else {
+            // A button that stays pressed: its words its content, off and on.
+            control.as<primitives::ToggleButton>().Content(shown);
+            for (std::wstring state : {L"", L"Checked"})
+                for (std::wstring under : {L"", L"PointerOver", L"Pressed"})
+                    brushes.emplace_back(L"ToggleButtonForeground" + state + under, brush);
         }
         writeResources(control, brushes);
     } catch (...) {

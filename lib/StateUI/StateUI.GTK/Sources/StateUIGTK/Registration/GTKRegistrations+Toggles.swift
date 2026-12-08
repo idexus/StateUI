@@ -13,6 +13,7 @@ extension GTKRegistrations {
             let toggle: GTKToggleView = switch ToggleForm(made: reports.made, platform: GTKRealization.platformToggle) {
             case .switch: GTKSwitchView()
             case .checkbox: GTKCheckBoxView()
+            case .button: GTKToggleButtonView()
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

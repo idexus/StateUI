@@ -333,6 +333,7 @@ final class GTKDriver: HostDriver {
             gtk_color_dialog_button_set_rgba(picker.widget.opaque, &native)
         case (.toggle, let toggle as GTKSwitchView): toggle.toggle()
         case (.toggle, let check as GTKCheckBoxView): gtk_widget_activate(check.widget)
+        case (.toggle, let button as GTKToggleButtonView): gtk_widget_activate(button.widget)
         case (.slide(let value), let slider as GTKSliderView): gtk_range_set_value(slider.widget.of(GtkRange.self), value)
         case (.step(let up), let stepper as GTKStepperView):
             gtk_spin_button_spin(stepper.widget.opaque, up ? GTK_SPIN_STEP_FORWARD : GTK_SPIN_STEP_BACKWARD, 0)
@@ -409,6 +410,8 @@ final class GTKDriver: HostDriver {
         case (.shows, let check as GTKCheckBoxView): return TextAndIconReading.said(text: !check.text.isEmpty, icon: false)
         case (ToggleContract.kind.token, is GTKSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is GTKCheckBoxView): return ToggleForm.checkbox.kind.memberValue
+        case (ToggleContract.kind.token, is GTKToggleButtonView): return ToggleForm.button.kind.memberValue
+        case (.shows, let button as GTKToggleButtonView): return TextAndIconReading.said(text: !button.text.isEmpty, icon: false)
         case (.color, let picker as GTKColorPickerView):
             let held = picker.rgba
             return Color(fractions: (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha))).memberValue
@@ -450,6 +453,7 @@ final class GTKDriver: HostDriver {
         case (ImageContract.source.token, let image as GTKImageView): return image.found ? image.picture?.value : nil
         case (.contentMode, let image as GTKImageView): return image.aspect.memberValue
         case (.text, let check as GTKCheckBoxView): return check.text.memberValue
+        case (.text, let button as GTKToggleButtonView): return button.text.memberValue
         case (.text, let link as GTKLinkView): return link.text.memberValue
         case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
         case (.showsSidebar, let split as GTKSidebarView): return split.showsSidebar.memberValue

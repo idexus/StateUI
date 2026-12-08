@@ -23,7 +23,7 @@
                     }
                 }
                 let unsaid = try s.held(ToggleContract.kind, on: s.element("unsaid"))
-                s.expect(unsaid.map { ToggleForm.allCases.map(\.kind).contains($0) }, true, "a switch or a check box")
+                s.expect(unsaid.map { [ToggleKind.switch, .checkbox].contains($0) }, true, "a switch or a check box")
                 s.expect(try s.held(ToggleContract.kind, on: s.element("automatic")), unsaid, "the same said or unsaid")
             },
             ConformanceCase("anotherFormMakesItAnewOnItsState", proves: [
@@ -61,20 +61,35 @@
         ] + ToggleForm.allCases.map(isMade(as:))
     }
 
-    /// A toggle of `form` is made as that control, on with its words.
+    /// A toggle of `form` is made as that control, on with its words; a press turns it off once, its words kept.
     @MainActor static func isMade(as form: ToggleForm) -> ConformanceCase {
         ConformanceCase("\(form)IsMadeAsItsOwnControl", proves: [
             VerdictSubject(ToggleContract.kind),
         ], needs: [
             VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self),
+            VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self),
             VerdictSubject(TextElementContract.text, on: ToggleContract.self),
         ]) { s in
-            s.start { VStack { Toggle("Wi-Fi", isOn: true).kind(form.kind).id("toggle") } }
+            let on = State(wrappedValue: true)
+            let heard = Received<Bool>()
+            s.start {
+                VStack {
+                    Toggle("Wi-Fi", isOn: on.projectedValue).kind(form.kind)
+                        .onToggled { heard.values.append($0) }.id("toggle")
+                }
+            }
             let toggle = try s.element("toggle")
 
             s.expect(try s.held(ToggleContract.kind, on: toggle), form.kind)
             s.expect(try s.held(ToggleElementContract.isOn, on: toggle), true)
             s.expect(try s.held(TextElementContract.text, on: toggle), "Wi-Fi")
+
+            try s.perform(.toggle, on: toggle)
+            s.settle { !on.wrappedValue }
+            s.expect(heard.values, [false], "a press turns it off once")
+            try s.settle { try s.held(ToggleElementContract.isOn, on: toggle) == false }
+            s.expect(try s.held(ToggleElementContract.isOn, on: toggle), false, "off as its state")
+            s.expect(try s.held(TextElementContract.text, on: toggle), "Wi-Fi", "its words kept as it turns")
         }
     }
 }

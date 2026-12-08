@@ -332,6 +332,7 @@ final class UIKitDriver: HostDriver {
             toggle.control.setOn(!toggle.isOn, animated: false)
             toggle.control.sendActions(for: .valueChanged)
         case (.toggle, let check as UIKitCheckBoxView): check.sendActions(for: .primaryActionTriggered)
+        case (.toggle, let button as UIKitToggleButtonView): button.turnAsTheUser()
         case (.slide(let value), let slider as UIKitSliderView):
             slider.sendActions(for: .touchDown)
             slider.value = Float(value)
@@ -604,8 +605,13 @@ final class UIKitDriver: HostDriver {
             return TextAndIconReading.said(text: check.configuration?.title != nil, icon: false)
         case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.memberValue
         case (.isOn, let check as UIKitCheckBoxView): return check.isOn.memberValue
+        case (.isOn, let button as UIKitToggleButtonView): return button.isOn.memberValue
+        case (.shows, let button as UIKitToggleButtonView):
+            return TextAndIconReading.said(text: button.configuration?.title != nil, icon: false)
         case (ToggleContract.kind.token, is UIKitSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is UIKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
+        case (ToggleContract.kind.token, is UIKitToggleButtonView): return ToggleForm.button.kind.memberValue
+        case (.text, let button as UIKitToggleButtonView): return (button.configuration?.title ?? "").memberValue
         case (.text, let check as UIKitCheckBoxView): return (check.configuration?.title ?? "").memberValue
         case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").memberValue
         case (.value, let slider as UIKitSliderView): return Double(slider.value).memberValue
@@ -622,6 +628,7 @@ final class UIKitDriver: HostDriver {
         case (.tint, let slider as UIKitSliderView): return slider.minimumTrackTintColor.map { Self.color($0).memberValue }
         case (.tint, let toggle as UIKitSwitchView): return toggle.control.onTintColor.map { Self.color($0).memberValue }
         case (.tint, let box as UIKitCheckBoxView): return Self.color(box.tintColor).memberValue
+        case (.tint, let button as UIKitToggleButtonView): return Self.color(button.tintColor).memberValue
         case (.horizontalTextAlignment, let picker as UIKitPickerView):
             let alignments: [(UIControl.ContentHorizontalAlignment, TextAlignment)] = [
                 (.leading, .start), (.center, .center), (.trailing, .end),

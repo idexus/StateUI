@@ -35,12 +35,12 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (99)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 4 ☑️ · 37 ✓ · 4 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>49 ✅ · 3 ☑️ · 40 ✓ · 7 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>72 ✅ · 7 ☑️ · 13 ✓ · 6 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 3 ☑️ · 28 ✓ · 8 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 3 ☑️ · 26 ✓ · 9 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 2 ☑️ · 21 ✓ · 5 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 4 ☑️ · 37 ✓ · 4 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code>; <code>.button</code>, <code>NSButton</code> push on push off</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>49 ✅ · 3 ☑️ · 40 ✓ · 7 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>72 ✅ · 7 ☑️ · 13 ✓ · 6 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 3 ☑️ · 28 ✓ · 8 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 3 ☑️ · 26 ✓ · 9 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 2 ☑️ · 21 ✓ · 5 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ToggleContract.swift`.

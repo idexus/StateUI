@@ -31,6 +31,7 @@ namespace {
         if (control.try_as<controls::CheckBox>())
             return {{L"CheckBoxCheckBackgroundFillChecked"}, {L"CheckBoxCheckBackgroundStrokeChecked"}};
         if (control.try_as<controls::ToggleSwitch>()) return {{L"ToggleSwitchFillOn"}, {L"ToggleSwitchStrokeOn"}};
+        if (control.try_as<controls::Primitives::ToggleButton>()) return {{L"ToggleButtonBackgroundChecked"}};
         if (control.try_as<controls::Slider>()) return {{L"SliderThumbBackground"}, {L"SliderTrackValueFill"}};
         if (control.try_as<controls::ComboBox>()) return {{L"ComboBoxItemPillFillBrush", false}};
         return {};

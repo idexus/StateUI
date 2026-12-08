@@ -48,6 +48,11 @@ extension WebDriver {
         case (.shows, is WebToggleView):
             let shown = try WebBrowser.truth("getComputedStyle(e.querySelector('span')).display !== 'none'", on: e)
             return TextAndIconReading.said(text: shown, icon: false)
+        case (.isOn, is WebToggleButtonView): return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).memberValue
+        case (.shows, is WebToggleButtonView):
+            let shown = try WebBrowser.truth("!e.querySelector('span').hidden", on: e)
+            return TextAndIconReading.said(text: shown, icon: false)
+        case (ToggleContract.kind.token, is WebToggleButtonView): return ToggleForm.button.kind.memberValue
         case (ToggleContract.kind.token, is WebToggleView):
             let slides = try WebBrowser.truth("e.querySelector('input').getAttribute('role') === 'switch'", on: e)
             return (slides ? ToggleForm.switch : .checkbox).kind.memberValue
@@ -128,6 +133,7 @@ extension WebDriver {
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
         if let input = view as? WebTextInputView, let held = try fieldHolds(property, input) { return held }
         if let toggle = view as? WebToggleView, let held = try wordsHolds(property, toggle.caption.node) { return held }
+        if let button = view as? WebToggleButtonView, let held = try wordsHolds(property, button.caption.node) { return held }
         if let held = try wordsHolds(property, e) { return held }
         if let held = try boxHolds(property, view) { return held }
         return nil

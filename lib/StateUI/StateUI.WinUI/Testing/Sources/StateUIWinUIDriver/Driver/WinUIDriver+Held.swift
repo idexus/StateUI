@@ -417,6 +417,7 @@ extension WinUIDriver {
         case ("shows", let toggle as WinUIToggleView): return TextAndIconReading.said(text: !toggle.text.isEmpty, icon: false)
         case ("kind", is WinUISwitchView): return ToggleForm.switch.kind.memberValue
         case ("kind", is WinUICheckBoxView): return ToggleForm.checkbox.kind.memberValue
+        case ("kind", is WinUIToggleButtonView): return ToggleForm.button.kind.memberValue
         case ("showsMenuArrow", let button as WinUIButtonView): return (try read(button, "showsMenuArrow") == "1").memberValue
         case ("shows", let button as WinUIButtonView):
             return TextAndIconReading.said(text: !button.text.isEmpty, icon: !(try read(button, "icon")).isEmpty)

@@ -90,18 +90,25 @@ segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 
 ## A toggle's form
 
-`.kind(.automatic/.switch/.checkbox)` says which control an on/off setting
-is: the platform's own, a switch, or a box that is ticked. Each is another
-control, so another kind makes the toggle anew (`remakes`), keeping its
-state and its words. The automatic form is one of the other two on every
-host - the one its platform gives an on/off setting where nothing else is
-said: the check box on AppKit and the Web, whose forms tick boxes; the
-switch on UIKit, Android, WinUI and GTK, whose settings slide. A host names
-its own once (`<Host>Realization.platformToggle`), and makes the control a
-toggle is made as through `ToggleForm(made:platform:)`, which has only the
-two forms: a host's `switch` over it is whole, and the automatic form is
-never one of its cases. A driver reads the form a toggle stands in as its
-`kind`, never `.automatic`.
+`.kind(.automatic/.switch/.checkbox/.button)` says which control an on/off
+setting is: the platform's own, a switch, a box that is ticked, or a button
+that stays pressed while it is on. Each is another control, so another kind
+makes the toggle anew (`remakes`), keeping its state and its words. Among
+views the automatic form is the switch or the box - the one its platform
+gives an on/off setting where nothing else is said: the check box on AppKit
+and the Web, whose forms tick boxes; the switch on UIKit, Android, WinUI and
+GTK, whose settings slide. On a toolbar it is the button, as a toolbar draws
+a setting: a page's bar makes its own item of a toggle, and a workspace
+panel's header - a toolbar StateUI draws as views - has its toggle saying no
+form written `.button` where it stands (`SplitWorkspacePlaces`), a form said
+standing. A host names its own once (`<Host>Realization.platformToggle`),
+and makes the control a toggle is made as through
+`ToggleForm(made:platform:)`: a host's `switch` over its three forms is
+whole - AppKit's `NSButton` `.pushOnPushOff`, UIKit's `UIButton` changing its
+selection, Android's `ToggleButton`, WinUI's `ToggleButton`, GTK's
+`GtkToggleButton`, the Web's `<button aria-pressed>` the button - and the
+automatic form is never one of its cases. A driver reads the form a toggle
+stands in as its `kind`, never `.automatic`.
 
 A member one form never has - AppKit's switch takes the accent color, not
 a tint - is recorded on that form alone, and the toggle's cell is ☑️

@@ -13438,7 +13438,9 @@ enum Listings {
                         }
                     Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
                     Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
-                    // A setting: in the header, and a checked entry in the panel's `…`.
+                    // A setting: in the header a button that stays pressed while it
+                    // is on - a toolbar's form, its own unsaid - and in the panel's
+                    // `…` a checked entry.
                     if let document = documents[file] { Toggle("Lock", isOn: document.$isLocked).id("lock") }
                 }
                 if case .preview(let file)? = group.selected?.item {
@@ -14462,7 +14464,7 @@ enum Listings {
         @State private var said = "not flipped yet"
         @State private var extras = [false, false, false]
 
-        static let forms: [ToggleKind] = [.automatic, .switch, .checkbox]
+        static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
         static let alignments: [Alignment] = [.fill, .start, .center, .end]
 
         var body: some View {

@@ -34,6 +34,8 @@ extension AppKitDriver {
         case .shows where view is AppKitCheckBoxView:
             // A check box's image is its box: it stands where a picture would.
             return TextAndIconReading.said(text: !(view as! NSButton).title.isEmpty, icon: false)
+        case .shows where view is AppKitToggleButtonView:
+            return TextAndIconReading.said(text: !(view as! NSButton).title.isEmpty, icon: false)
         case .shows where view is NSButton:
             let button = view as! NSButton
             return TextAndIconReading.said(

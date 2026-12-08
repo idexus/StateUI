@@ -13,6 +13,7 @@ extension AndroidRegistrations {
             let toggle: AndroidToggleView = switch ToggleForm(made: reports.made, platform: AndroidRealization.platformToggle) {
             case .switch: AndroidSwitchView()
             case .checkbox: AndroidCheckBoxView()
+            case .button: AndroidToggleButtonView()
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle
