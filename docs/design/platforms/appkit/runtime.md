@@ -33,7 +33,9 @@ scroller let under keeps the toolbar's depth as its content inset, its offset
 counted from its first row clear. A sheet's window lays its page alike. A new window with no place asked
 stands centered, each after the first a step down and to the right.
 
-The window's title is the visible page's. A Mac window names no application
+The window's title is the visible page's, else the window's own - an empty
+title saying none ([the window's chrome](../../host/pages.md#the-windows-chrome)) -
+else the application's name. A Mac window names no application
 of itself: what a sidebar view's sidebar page says - its title and its picture
 ([a page's title area](../../host/pages.md#a-pages-title-area)), and nothing
 where it says none - stands as text at the trailing edge of the title bar, a

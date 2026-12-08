@@ -970,9 +970,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
-- **An empty page title names no window.** A page whose title is empty left its window unnamed on macOS and Windows
-  while the other hosts named it after the window's own `title`; now every host names the window after the page on
-  show while its title says something, else after the window's `title`, else the platform's own name.
+- **An empty page title names no window.** A page whose title is empty left its window unnamed on macOS, Windows
+  and Android while the other hosts named it after the window's own `title`; now every host names the window after
+  the page on show while its title says something, else after the window's `title`, else the platform's own name.
 - **On Windows a bar's long words leave its actions in the window.** Words at the start of a page's foot or of a
   sidebar's part of the bar longer than its room - or many buttons there - pushed Save and More past the window's
   edge; the start is now bounded by the room its end leaves, and what it holds past that room steps behind its own

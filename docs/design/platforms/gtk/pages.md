@@ -82,7 +82,7 @@ is realized:
 - the bar's look ([the bar's look](#the-bars-look)).
 
 The page the user sees names the window, for the desktop's switcher and dock;
-a page with no title leaves the window's own.
+a page with no title, or an empty one, leaves the window's own.
 
 A bar's button holding a menu is the button a button's menu makes - GTK's
 menu button, libadwaita's split button, or held - and behind the overflow a

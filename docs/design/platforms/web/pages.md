@@ -200,7 +200,8 @@ The tab names the page the user sees beside the site's name the page's head
 gives - its `application-name`, which an application writes in its
 `Page/head.html` - as "Home - StateUI": the site's name tells one of the
 user's tabs from another, the page's which place of the site it shows. A page
-with no title, or one named as the site, names the tab as the site alone.
+with no title, or an empty one, names the tab by the window's own title; with
+neither, or a page named as the site, the tab is the site alone.
 Where the head gives no name, the tab is the page's title alone, so a page
 the library lays out by itself reads as its window's title. The head's
 `<title>` is the page's name before the module runs and what a crawler that
