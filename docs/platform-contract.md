@@ -112,6 +112,7 @@ of its members each meets, and why a cell is empty.
 | [Menu](controls/Menu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuBar](controls/MenuBar.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuItem](controls/MenuItem.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [MenuPicker](controls/MenuPicker.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MotionLayout](controls/MotionLayout.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -221,6 +222,7 @@ contract.
 | `Popover` | `NSPopover` | `UIPopoverPresentationController`, a popover on a phone too | `PopupWindow` | `Flyout` | `GtkPopover` | `<div popover>` |
 | `ContextMenu`, `MenuBar`, `Menu`, `MenuItem` | `NSMenu` / `NSMenuItem` | `UIMenu` / `UIAction`; `UIContextMenuInteraction`; `UIMenuBuilder` menu bar | `ContextMenu` / `SubMenu` / `MenuItem`; a menu bar's menus in the `Toolbar` overflow | `MenuFlyout` / `MenuBar` | `GMenu` in a `GtkPopoverMenu`; a menu bar as a `GtkMenuButton` main menu | ARIA `menu` in a `popover`; a menu bar's menus under the bar's More button |
 | `MenuToggle` | an `NSMenuItem` whose `state` is on or off | a `UIAction` whose `state` is on or off | a checkable `MenuItem` | `ToggleMenuFlyoutItem` | a `GMenu` item of a stateful action | `role=menuitemcheckbox` with `aria-checked` in an ARIA `menu` |
+| `MenuPicker` | `NSMenuItem`s, the selected one's `state` on | an inline `UIMenu` of `.singleSelection`, its `UIAction`s' `state` | a `MenuItem` group checkable as one, exclusive | `RadioMenuFlyoutItem`s of one `GroupName` | `GMenu` items of one stateful action, each its target | `role=menuitemradio` with `aria-checked` in a `role=group` of an ARIA `menu` |
 | `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot `NSComboButton`, unified or split | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
 | `Separator` | an `NSBox` separator | a hairline `UIView` in the separator color | a `View` in the theme's list divider | a line in `DividerStrokeColorDefaultBrush` | a `GtkSeparator` | `<hr>` |
 | `MenuSeparator` | a separator `NSMenuItem` | a group break in a `UIMenu` | a group divider in a menu | `MenuFlyoutSeparator` | a section break in a `GMenu` | `role=separator` in an ARIA `menu` |
@@ -537,6 +539,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Menu](controls/Menu.md) | 3 | 3 ✅ | 2 ✅ · 1 ☑️ | 2 ✅ · 1 – | 3 ✅ | 2 ✅ · 1 – | 3 ✅ |
 | [MenuBar](controls/MenuBar.md) | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MenuItem](controls/MenuItem.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 4 ✅ · 3 – | 7 ✅ |
+| [MenuPicker](controls/MenuPicker.md) | 6 | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 6 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 8 | 7 ✅ · 1 ☑️ | 7 ✅ · 1 ☑️ | 5 ✅ · 3 – | 8 ✅ | 5 ✅ · 3 – | 8 ✅ |
 | [NavigationStack](controls/NavigationStack.md) | 11 | 3 ✅ · 3 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 3 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
@@ -556,10 +559,10 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 22 | 14 ✅ · 2 ☑️ · 5 ✓ | 3 ✅ · 1 ☑️ · 4 ✓ · 8 – | 2 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ | 8 ✅ · 3 ☑️ · 4 ✓ · 7 – | 3 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 116 | 120 | 95 | 136 | 107 | 190 |
+| ✅ |  | 121 | 125 | 100 | 141 | 112 | 196 |
 | ✓ |  | 27 | 28 | 25 | 21 | 18 | 14 |
-| – |  | 66 | 72 | 88 | 65 | 87 | 16 |
-| **Met** | 234 | **209** | **220** | **208** | **222** | **212** | **220** |
+| – |  | 67 | 73 | 89 | 66 | 88 | 16 |
+| **Met** | 240 | **215** | **226** | **214** | **228** | **218** | **226** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -648,6 +651,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
 | [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `meaning`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [MenuPicker](controls/MenuPicker.md) | `optionsVersion` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MotionLayout](controls/MotionLayout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
 | [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`), `onNavigatingFrom` (`navigatingFrom`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
@@ -693,14 +697,14 @@ realizes the element and each of its members.
 `Anchor`, `Application`, `BottomView`, `Button`, `ButtonMenu`, `Canvas`,
 `Capsule`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`, `Grid`,
 `Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`, `Menu`, `MenuBar`,
-`MenuItem`, `MenuSeparator`, `MenuToggle`, `MotionLayout`, `NavigationStack`,
-`Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`, `Popover`,
-`ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`, `Separator`,
-`Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`, `SplitDivider`,
-`SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`, `TabView`, `Text`,
-`TextEditor`, `TextField`, `TextSpan`, `TextSpans`, `TimePicker`, `TitleView`,
-`Toggle`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`, `ToolbarToggle`,
-`WebView`, `Window`, `ZStack`.
+`MenuItem`, `MenuPicker`, `MenuSeparator`, `MenuToggle`, `MotionLayout`,
+`NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
+`Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`,
+`Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`,
+`SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`,
+`TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
+`TimePicker`, `TitleView`, `Toggle`, `ToolbarButton`, `ToolbarGroup`,
+`ToolbarLabel`, `ToolbarToggle`, `WebView`, `Window`, `ZStack`.
 
 ### Properties
 
@@ -731,8 +735,8 @@ realizes the element and each of its members.
 `margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
 `maximumWidth`, `meaning`, `menuOpening`, `minimum`, `minimumHeight`,
 `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`,
-`options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
-`panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
+`options`, `optionsVersion`, `order`, `orientation`, `orientations`, `padding`,
+`pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
 `placeholderColor`, `points`, `position`, `presentationFrame`, `preview`,
 `progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
 `rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,

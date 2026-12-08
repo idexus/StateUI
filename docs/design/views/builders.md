@@ -398,6 +398,24 @@ menu written there (`Menu.barItem`); `placement` and `hidesWithSidebar` give a
 `PlacedMenu`, the menu with its place, which takes what the menu takes - no menu
 of its own, no role, no action, its click being its menu's.
 
+## A picker in a menu
+
+A `Picker` written in a menu's builder is one group of its options standing in
+that menu - no submenu and no heading - a node of `MenuPickerContract` built
+fresh for it (`Picker.menuGroup()`), which wears the picker's choice
+(`ChoiceElementContract`): its options, its selection read as the group is
+described, and a choice landing on the selection before the picker's own
+handlers hear it. The hosts make a row of each option and check the selected
+one; two pickers are two groups, a `Separator` between them where the author
+wants a line, and a submenu holding a choice is a `Menu` holding the picker.
+The group hands the hosts its options' version too (`optionsVersion`), the
+number its values raise as they move whatever their captions say ([a number
+raised as a value moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)):
+a row chosen from a menu made under another version stands for nothing. The
+picker's look, its placeholder and its form are left out by name; a handle,
+the list's being open or a handler of an event the group does not raise keeps
+it out of the menu, said by name.
+
 ## A toggle in a menu or on a bar
 
 A `Toggle` written in a menu's builder is the menu's entry for the setting, a

@@ -120,7 +120,9 @@ standard one the bar holds none of stands where the platform puts it - View
 after Edit, Help last - and any other before Window. Each entry is a copy of
 the page's item in a menu that enables its items by asking, so the element
 it tells answers whether it can be chosen (`validateMenuItem`), as the tree
-says.
+says. A copy carries all its item does: a picker's row - an item of its own
+for each option, its `state` on where selected - carries the option it shows
+(`representedObject`), which its choosing hands the picker.
 
 ## The bars' band
 

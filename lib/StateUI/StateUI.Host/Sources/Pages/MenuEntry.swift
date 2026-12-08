@@ -3,13 +3,13 @@
 
 @_spi(Host) import StateUI
 
-/// One entry of a menu as every host walks it - an item, a separator, or a submenu holding entries of its own - with
-/// its caption, its picture, whether it can be chosen, whether it destroys something and its identifier; the host
+/// One entry of a menu as every host walks it - an item, a separator, a submenu holding entries of its own, or a
+/// picker's group of options and one row of it - with its caption, its picture, whether it can be chosen, whether it destroys something and its identifier; the host
 /// turns the walk into its toolkit's menu.
 /// Design: docs/design/host/pages.md#menus
 @_spi(Host) @MainActor public struct MenuEntry {
     /// What an entry is.
-    public enum Kind: Sendable {
+    public enum Kind: Equatable, Sendable {
         /// An item the user chooses.
         case item
 
@@ -18,12 +18,19 @@
 
         /// A submenu, holding entries of its own.
         case submenu
+
+        /// A picker's options standing in the menu as one group, its rows its entries; the user chooses one.
+        case choices
+
+        /// One row of a picker's group, which selects the option it shows.
+        case option(MenuOption)
     }
 
     /// What the entry is.
     public let kind: Kind
 
-    /// The element: an item's, which hears it chosen, or a submenu's; nil for a separator.
+    /// The element: an item's, which hears it chosen, a submenu's, or a picker's - its group's and each row's; nil for a
+    /// separator.
     public let element: MountedElement?
 
     /// The caption; empty for a separator.
@@ -92,8 +99,21 @@
             case .menuItem, .menuToggle: MenuEntry(entry, kind: .item, entries: [])
             case .menuSeparator: .separator
             case .menu: MenuEntry(entry, kind: .submenu, entries: entries(of: entry))
+            // A picker of no options stands as nothing: no group, no line around it.
+            case .menuPicker: rows(of: entry).isEmpty ? nil : MenuEntry(entry, kind: .choices, entries: rows(of: entry))
             default: nil
             }
+        }
+    }
+
+    /// The rows of `picker`'s group: an option each, the selected one checked.
+    private static func rows(of picker: MountedElement) -> [MenuEntry] {
+        let version = picker.value(.optionsVersion)?.int ?? 0
+        let selected = picker.value(.selectedIndex)?.int ?? -1
+        let isEnabled = picker.isEffectivelyEnabled
+        return (picker.value(.options)?.strings ?? []).enumerated().map { index, caption in
+            MenuEntry(row: MenuOption(index: index, version: version), of: picker, caption: caption,
+                      isOn: index == selected, isEnabled: isEnabled)
         }
     }
 
@@ -111,11 +131,14 @@
     /// A line between two sections.
     public static var separator: MenuEntry { MenuEntry(nil, kind: .separator, entries: []) }
 
-    /// `element` as a menu's entry - a menu its submenu, anything else an item: a bar's action behind its overflow.
+    /// `element` as a menu's entry - a menu its submenu, a picker its group, anything else an item: a bar's action
+    /// behind its overflow.
     public static func entry(of element: MountedElement) -> MenuEntry {
-        element.type == .menu
-            ? MenuEntry(element, kind: .submenu, entries: entries(of: element))
-            : MenuEntry(element, kind: .item, entries: [])
+        switch element.type {
+        case .menu: MenuEntry(element, kind: .submenu, entries: entries(of: element))
+        case .menuPicker: MenuEntry(element, kind: .choices, entries: rows(of: element))
+        default: MenuEntry(element, kind: .item, entries: [])
+        }
     }
 
     /// The menu `head` holding `entries`, composed from it and the menus joining it.
@@ -136,6 +159,21 @@
         keyboardShortcut = command.shortcut(redo: redo)
         entries = []
         edit = command
+    }
+
+    /// The row of `picker`'s group showing the option `row` stands at, in `caption`.
+    private init(row: MenuOption, of picker: MountedElement, caption: String, isOn: Bool, isEnabled: Bool) {
+        kind = .option(row)
+        element = picker
+        title = caption
+        icon = nil
+        self.isEnabled = isEnabled
+        isDestructive = false
+        identifier = nil
+        self.isOn = isOn
+        keyboardShortcut = nil
+        entries = []
+        edit = nil
     }
 
     private init(_ element: MountedElement?, kind: Kind, entries: [MenuEntry]) {

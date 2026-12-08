@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <functional>
+#include <map>
+#include <memory>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -30,6 +32,20 @@ namespace {
         }
     }
 
+    /// Where a menu stands, a menu written there standing until another is: a view's context menu, a button's own, a
+    /// bar's action's, a menu bar.
+    enum class Slot : int32_t { context, button, action, bar };
+
+    /// A new writing of the menu at `slot` of `owner`, which ends the one before: an item of a writing standing no
+    /// more - its click queued as the menu was written again, or one held since - answers nothing.
+    std::shared_ptr<bool> writing(void *owner, Slot slot) {
+        static std::map<std::pair<void *, Slot>, std::shared_ptr<bool>> latest;
+        auto &standing = latest[{owner, slot}];
+        if (standing) *standing = false;
+        standing = std::make_shared<bool>(true);
+        return standing;
+    }
+
     /// Writes a menu's flat entries into the lists they belong to, each of its `StateUIMenuEntry` kind. On a bar, a menu
     /// at the top is one of the bar's own. An item's shortcut is WinUI's accelerator on a bar, whose words WinUI shows beside it; a context
     /// menu's item only shows its words, its accelerator held disabled.
@@ -38,6 +54,13 @@ namespace {
         controls::MenuBar bar{nullptr};
         std::vector<Entries> levels;
         int32_t chosen = 0;
+        /// Whether this writing still stands (`writing`).
+        std::shared_ptr<bool> standing = std::make_shared<bool>(true);
+        /// The rows of the picker's group being written - each held weakly with the mark it was written with - and
+        /// the name the group's rows share; none outside a group.
+        std::shared_ptr<std::vector<std::pair<winrt::weak_ref<controls::RadioMenuFlyoutItem>, bool>>> rows;
+        std::wstring groupName;
+        int32_t groups = 0;
 
         void write(int32_t number, char const *title, bool enabled, char const *identifier, char const *icon,
                    bool destructive, int32_t key, int32_t modifiers, bool givesWay) {
@@ -57,13 +80,28 @@ namespace {
                 return;
             }
             switch (kind) {
+            case StateUIMenuEntryChoicesStart:
+                groupName = L"stateui.choices." + std::to_wstring(groups++);
+                rows = std::make_shared<std::vector<std::pair<winrt::weak_ref<controls::RadioMenuFlyoutItem>, bool>>>();
+                break;
+            case StateUIMenuEntryChoicesEnd:
+                groupName.clear();
+                rows = nullptr;
+                break;
             case StateUIMenuEntryItem:
             case StateUIMenuEntryItemOff:
             case StateUIMenuEntryItemOn: {
-                controls::MenuFlyoutItem item =
-                    kind == StateUIMenuEntryItem ? controls::MenuFlyoutItem() : controls::ToggleMenuFlyoutItem();
+                controls::MenuFlyoutItem item{nullptr};
+                if (kind == StateUIMenuEntryItem) item = controls::MenuFlyoutItem();
+                else if (rows) item = controls::RadioMenuFlyoutItem();
+                else item = controls::ToggleMenuFlyoutItem();
                 if (kind != StateUIMenuEntryItem)
                     item.as<controls::ToggleMenuFlyoutItem>().IsChecked(kind == StateUIMenuEntryItemOn);
+                if (rows) {
+                    auto row = item.as<controls::RadioMenuFlyoutItem>();
+                    row.GroupName(groupName);
+                    rows->emplace_back(winrt::make_weak(row), kind == StateUIMenuEntryItemOn);
+                }
                 item.Text(text(title));
                 item.IsEnabled(enabled);
                 identify(item, identifier);
@@ -80,8 +118,17 @@ namespace {
                     item.KeyboardAccelerators().Append(held);
                 }
                 item.Click(guarded("handling Click",
-                    [view = view, place = chosen++](IInspectable const &, xaml::RoutedEventArgs const &) {
+                    [view = view, place = chosen++, group = rows, standing = standing](
+                        IInspectable const &, xaml::RoutedEventArgs const &) {
+                    if (!*standing) return;
                     callbacks.menuChosen(view, place);
+                    // A row checks itself as it is chosen: its group stands as written until the menu is written again,
+                    // which a choice the tree took has done by now.
+                    if (!group) return;
+                    for (auto const &[weak, checked] : *group)
+                        if (auto row = weak.get(); row && !checked) row.IsChecked(false);
+                    for (auto const &[weak, checked] : *group)
+                        if (auto row = weak.get(); row && checked) row.IsChecked(true);
                 }));
                 levels.back().Append(item);
                 break;
@@ -187,10 +234,12 @@ extern "C" void stateui_winui_set_context_menu(
     try {
         auto element = as<xaml::UIElement>(handle);
         if (count == 0) {
+            writing(winrt::get_abi(element), Slot::context);
             element.ContextFlyout(nullptr);
         } else {
             controls::MenuFlyout flyout;
             Writer writer{view, nullptr, {flyout.Items()}, first};
+            writer.standing = writing(winrt::get_abi(element), Slot::context);
             for (int32_t index = 0; index < count; ++index) {
                 writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                              destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -210,12 +259,13 @@ extern "C" void stateui_winui_button_set_menu(
 ) {
     try {
         controls::MenuFlyout flyout;
+        auto element = as<IInspectable>(handle);
         Writer writer{view, nullptr, {flyout.Items()}};
+        writer.standing = writing(winrt::get_abi(element), Slot::button);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                          destructive[index], keys[index], modifiers[index], givesWay[index]);
         }
-        auto element = as<IInspectable>(handle);
         if (auto split = element.try_as<controls::SplitButton>()) split.Flyout(flyout);
         else if (auto button = element.try_as<controls::Button>()) button.Flyout(flyout);
     } catch (...) {
@@ -246,6 +296,7 @@ void stateui::setActionMenu(
     if (!button) return;
     controls::MenuFlyout flyout;
     Writer writer{view, nullptr, {flyout.Items()}, first};
+    writer.standing = writing(winrt::get_abi(button), Slot::action);
     for (int32_t index = 0; index < count; ++index) {
         writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                      destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -335,6 +386,7 @@ extern "C" void stateui_winui_menu_bar_set(
         auto bar = borrow<controls::MenuBar>(handle);
         bar.Items().Clear();
         Writer writer{view, bar, {}};
+        writer.standing = writing(winrt::get_abi(bar), Slot::bar);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                          destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -433,6 +485,27 @@ extern "C" void stateui_winui_menus_choose(StateUIObjectRef handle, int32_t inde
         }
     } catch (...) {
         report("choosing in a view's menus");
+    }
+}
+
+extern "C" StateUIObjectRef stateui_winui_menus_item(StateUIObjectRef handle, int32_t index) {
+    try {
+        for (auto const &entries : menus(as<xaml::UIElement>(handle))) {
+            if (auto held = item(entries, index)) return detach(held);
+        }
+    } catch (...) {
+        report("holding an item of a view's menus");
+    }
+    return nullptr;
+}
+
+extern "C" void stateui_winui_menus_choose_item(StateUIObjectRef handle) {
+    try {
+        auto chosen = as<controls::MenuFlyoutItem>(handle);
+        if (auto invoke = pattern<provider::IInvokeProvider>(chosen, PatternInterface::Invoke)) invoke.Invoke();
+        else pattern<provider::IToggleProvider>(chosen, PatternInterface::Toggle).Toggle();
+    } catch (...) {
+        report("choosing a held item of a menu");
     }
 }
 

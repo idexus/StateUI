@@ -26,6 +26,16 @@ extension UIKitDriver {
     /// What a page or an arrangement of pages holds: its tab's title and picture where it stands on a tab, its bar,
     /// a tabbed view's tab and a sidebar view's sidebar; nil for any other element.
     func pageHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
+        // A picker's group in a menu: its rows' words, the one standing on, whether they can be chosen.
+        if element.type == .menuPicker {
+            let rows = menuRows(of: element)
+            switch property {
+            case .options: return .strings(rows.map(\.title))
+            case .selectedIndex: return (rows.firstIndex { $0.state == .on } ?? -1).memberValue
+            case .isEnabled: return rows.allSatisfy { !$0.attributes.contains(.disabled) }.memberValue
+            default: throw DriverCannot(reading: property, of: element)
+            }
+        }
         if [.menuItem, .menuToggle].contains(element.type), let command = menuCommand(of: element) {
             switch property {
             case .text: return command.title.memberValue

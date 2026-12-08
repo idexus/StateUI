@@ -38,11 +38,12 @@ final class StateUIMenus {
     /**
      * An entry's flags: not enabled, destructive, standing on the bar beside the title where room allows, showing
      * its words there beside its picture where room allows, standing checked or not, checked, - a submenu -
-     * standing for an item, counted among the items, and words nobody chooses, a label on the bar.
+     * standing for an item, counted among the items, words nobody chooses, a label on the bar, and - checkable - one
+     * row of a group of single choice, its group checked as one.
      */
     // Swift: AndroidMenuMark
     static final int DISABLED = 4, DESTRUCTIVE = 8, ON_BAR = 16, WITH_TEXT = 32, CHECKABLE = 64, CHECKED = 128,
-            COUNTED = 2048, LABEL = 4096;
+            COUNTED = 2048, LABEL = 4096, EXCLUSIVE = 8192;
 
     /** An item's shortcut: the modifiers held with its key, whose character stands in the entry's upper half. */
     // Swift: AndroidMenuModifier
@@ -84,7 +85,14 @@ final class StateUIMenus {
                     added.setEnabled((entry & DISABLED) == 0 && (entry & LABEL) == 0);
                     if ((entry & CHECKABLE) != 0) {
                         added.setCheckable(true);
-                        added.setChecked((entry & CHECKED) != 0);
+                        // A picker's row: its group, the picker's own, checked as one - a radio button each row. An
+                        // exclusive item checks itself whatever `setChecked` is told, so only the selected row is told.
+                        if ((entry & EXCLUSIVE) != 0) {
+                            current.setGroupCheckable(group, true, true);
+                            if ((entry & CHECKED) != 0) added.setChecked(true);
+                        } else {
+                            added.setChecked((entry & CHECKED) != 0);
+                        }
                     }
                     showShortcut(added, entry);
                     int withText = (entry & WITH_TEXT) != 0 ? MenuItem.SHOW_AS_ACTION_WITH_TEXT : 0;

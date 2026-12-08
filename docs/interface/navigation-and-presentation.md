@@ -1072,7 +1072,7 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Menu` and
+bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Picker`, `Menu` and
 `Separator`, and a menu bar only `Menu`: anything else does not compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,
 each from a state too - `Button($title) { save() }.isEnabled($canSave)` - its picture,
@@ -1156,6 +1156,36 @@ a handle or a gesture keeps it out of the menu, said so too. Its pictures,
 `.icon(_:)` or `.icon(on:off:)`, stand beside its words where the platform's
 menus draw pictures, and its `.keyboardShortcut` beside them too.
 A `Button` acts: it shows no check, and choosing it runs its action.
+
+A choice written in a menu is a `Picker`, the same one a page shows: its
+options stand in the menu as a group of their own - no submenu, no heading -
+the selected one checked as the platform marks a choice of one, none while
+nothing is selected, and a picker of no options stands as nothing. Choosing
+another option writes it through the binding once, before
+`.onSelectionChanged` hears it; choosing the checked one again says nothing,
+and a row the menu showed before its options moved chooses nothing. Two
+pickers written one after the other are parted by the `Separator` written
+between them, and a choice in a submenu is written in its `Menu`:
+
+```swift
+enum Sort: CaseIterable { case name, date }
+
+struct Files: View {
+    @State private var sort = Sort.name
+
+    var body: some View {
+        Text("Files")
+            .contextMenu {
+                Menu("Sort By") {
+                    Picker(Sort.allCases, selection: $sort)
+                }
+            }
+    }
+}
+```
+
+Its form, its placeholder and its look are the page's, left out of a menu and
+said by name.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared
 once: a platform that swipes a list's items - UIKit - offers its items the

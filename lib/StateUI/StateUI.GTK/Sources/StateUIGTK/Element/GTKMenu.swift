@@ -8,7 +8,8 @@ import CStateUIGTK
 /// A menu as GTK's menus hold one: the host layer's walk of its entries (`MenuEntry`) as a `GMenu` - the entries
 /// between two separators a section, a submenu a link - each item an action of the group the menu hands the widget
 /// it stands on, enabled where the item can be chosen; an item standing checked or not an action with a state,
-/// which GTK draws with its check. GNOME's menus show words alone: no picture, no warning.
+/// which GTK draws with its check; a picker's group one action whose state is the selected row, each row targeting
+/// its option, which GTK draws as a choice of one. GNOME's menus show words alone: no picture, no warning.
 /// Design: docs/design/platforms/gtk/pages.md#menus
 @MainActor
 final class GTKMenu {
@@ -41,6 +42,12 @@ final class GTKMenu {
     /// The numbers its own Edit entries' signals carry.
     private var editNumbers: [Int64] = []
 
+    /// The numbers its pickers' groups' signals carry.
+    private var rowNumbers: [Int64] = []
+
+    /// How many pickers' groups it holds.
+    private var groups = 0
+
     /// What the menu draws: its entries' kinds, captions and whether each can be chosen, in order.
     private(set) var drawn: [String] = []
 
@@ -70,6 +77,7 @@ final class GTKMenu {
     isolated deinit {
         for number in numbers { Self.chosen.release(number) }
         for number in editNumbers { Self.edited.release(number) }
+        for number in rowNumbers { Self.rowChosen.release(number) }
         g_object_unref(UnsafeMutableRawPointer(model))
         g_object_unref(UnsafeMutableRawPointer(actions))
     }
@@ -93,8 +101,14 @@ final class GTKMenu {
         }
     }
 
-    /// Adds an item, or a submenu holding its own entries.
+    /// Adds an item, a submenu holding its own entries, or a picker's group.
     private func add(_ entry: MenuEntry, to menu: OpaquePointer) {
+        switch entry.kind {
+        case .choices: return addChoices(entry, to: menu)
+        // A line parts sections before an entry is added; a row stands only in its group.
+        case .separator, .option: return
+        case .item, .submenu: break
+        }
         drawn.append((entry.isEnabled ? "" : "!") + entry.title + (entry.keyboardShortcut.map { " \($0)" } ?? "")
             + (entry.kind == .submenu ? "[" : ""))
         if entry.kind == .submenu {
@@ -159,6 +173,69 @@ final class GTKMenu {
         g_menu_append_item(menu, item)
         g_object_unref(UnsafeMutableRawPointer(item))
     }
+
+    /// Adds a picker's group: its rows items of one action whose state is the selected row's target, each row targeting
+    /// its option - the version of the options and its place - which GTK draws as a choice of one. GTK leaves the
+    /// state to the action's handler, so the check stands where the tree says.
+    private func addChoices(_ entry: MenuEntry, to menu: OpaquePointer) {
+        guard let picker = entry.element else { return }
+        let rows = entry.entries.compactMap { row -> (MenuEntry, MenuOption)? in
+            guard case .option(let option) = row.kind else { return nil }
+            return (row, option)
+        }
+        let version = rows.first?.1.version ?? 0
+        let selected = rows.first { $0.0.isOn == true }?.1.index ?? -1
+        let name = "c\(groups)"
+        groups += 1
+        let type = g_variant_type_new("s")
+        let action = g_simple_action_new_stateful(
+            name, type, g_variant_new_string(Self.target(MenuOption(index: selected, version: version))))!
+        g_variant_type_free(type)
+        g_simple_action_set_enabled(action, entry.isEnabled ? 1 : 0)
+        items[name] = { [weak picker] in picker }
+        drawn.append("{v\(version)")
+        for (row, option) in rows {
+            drawn.append((row.isEnabled ? "" : "!") + row.title)
+            runs.append(ObjectIdentifier(picker))
+            checks.append(row.isOn)
+            let item = g_menu_item_new(row.title, nil)!
+            g_menu_item_set_action_and_target_value(item, group + "." + name, g_variant_new_string(Self.target(option)))
+            g_menu_append_item(menu, item)
+            g_object_unref(UnsafeMutableRawPointer(item))
+        }
+        drawn.append("}")
+        let number = Self.rowChosen.hold { [weak self, weak picker] option in
+            self?.onChosen?()
+            picker?.gtk.choose(option)
+        }
+        rowNumbers.append(number)
+        connectSignal(UnsafeMutableRawPointer(action), "activate", number: number) {
+            (_: UnsafeMutableRawPointer?, parameter: UnsafeMutableRawPointer?, data: gpointer?) in
+            MainActor.assumeIsolated {
+                guard let parameter,
+                      let option = GTKMenu.option(String(cString: g_variant_get_string(OpaquePointer(parameter), nil)))
+                else { return }
+                GTKMenu.rowChosen.find(viewNumber(data))?(option)
+            }
+        }
+        g_action_map_add_action(OpaquePointer(actions), action)
+        g_object_unref(UnsafeMutableRawPointer(action))
+    }
+
+    /// The target a row of a picker's group carries: the version of the options it was shown from, and its place.
+    static func target(_ option: MenuOption) -> String {
+        "\(option.version):\(option.index)"
+    }
+
+    /// The row a target names; nil for one naming none.
+    static func option(_ target: String) -> MenuOption? {
+        let parts = target.split(separator: ":")
+        guard parts.count == 2, let version = Int(parts[0]), let index = Int(parts[1]) else { return nil }
+        return MenuOption(index: index, version: version)
+    }
+
+    /// What choosing a row of each picker's group runs, by the number its action's signal carries.
+    private static let rowChosen = NumberedTable<(MenuOption) -> Void>()
 
     /// What choosing each item runs, by the number its action's signal carries, one across the process.
     private static let chosen = NumberedTable<() -> Void>()

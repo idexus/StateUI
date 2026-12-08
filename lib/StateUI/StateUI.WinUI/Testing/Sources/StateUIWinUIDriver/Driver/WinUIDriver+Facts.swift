@@ -170,12 +170,11 @@ extension WinUIDriver {
         var menu = element
         while let parent = menu.parent, ![.contextMenu, .buttonMenu, .page].contains(parent.type) { menu = parent }
         guard let top = menu.parent else { return nil }
-        let items = Self.flat(top).filter { Self.menuEntries.contains($0.type) }
-        let index = items.firstIndex { $0 === element } ?? 0
+        let index = Self.flat(top).prefix { $0 !== element }.map(Self.items(of:)).reduce(0, +)
         if top.type == .contextMenu || top.type == .buttonMenu, let owner = (top.parent?.native as? WinUIElement)?.view {
             // A button's context menu's items stand after its own menu's.
             let own = top.type == .contextMenu ? top.parent?.children.first { $0.type == .buttonMenu } : nil
-            return (owner, index + (own.map { Self.flat($0).filter { Self.menuEntries.contains($0.type) }.count } ?? 0))
+            return (owner, index + (own.map { Self.flat($0).map(Self.items(of:)).reduce(0, +) } ?? 0))
         }
         guard let bar = runtime?.window?.menuBar else { return nil }
         return (bar, index)
@@ -214,6 +213,30 @@ extension WinUIDriver {
 
     /// The kinds of a menu's entries WinUI lists as its items: an action's and a setting's.
     static let menuEntries: Set<NodeType> = [.menuItem, .menuToggle]
+
+    /// How many of its menu's items WinUI lists for `element`: an action and a setting one each, a picker one for each
+    /// of its rows.
+    static func items(of element: MountedElement) -> Int {
+        if element.type == .menuPicker { return element.value(.options)?.strings?.count ?? 0 }
+        return menuEntries.contains(element.type) ? 1 : 0
+    }
+
+    /// The view whose menu holds `picker`'s group, and its rows' places among that menu's items, in order.
+    func rowPlaces(of picker: MountedElement) throws -> (owner: WinUIView, places: Range<Int>) {
+        guard let (owner, first) = menuPlace(of: picker) else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        return (owner, first..<(first + Self.items(of: picker)))
+    }
+
+    /// The row at `index` of `picker`'s group, held by its item: choosing it invokes that item, as assistive
+    /// technology does, whatever the menu has become.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let (owner, places) = try rowPlaces(of: picker)
+        guard places.indices.contains(places.lowerBound + index),
+              let item = stateui_winui_menus_item(owner.handle, Int32(places.lowerBound + index))
+        else { throw DriverCannot(.choose(index), on: picker) }
+        let held = WinUIHeldItem(item)
+        return HeldRow { stateui_winui_menus_choose_item(held.item) }
+    }
 
     /// A menu's entries as WinUI's reader writes them - "Copy;-;!Paste;Share[Mail]" - each by its caption, whether
     /// it can be chosen and whether it opens a submenu; separators left out.

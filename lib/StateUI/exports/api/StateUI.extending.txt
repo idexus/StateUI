@@ -569,6 +569,8 @@ swift.conformance MenuContract: StateUI.Contract
 swift.conformance MenuContract: StateUI.ElementContract
 swift.conformance MenuItemContract: StateUI.Contract
 swift.conformance MenuItemContract: StateUI.ElementContract
+swift.conformance MenuPickerContract: StateUI.Contract
+swift.conformance MenuPickerContract: StateUI.ElementContract
 swift.conformance MenuSeparatorContract: StateUI.Contract
 swift.conformance MenuSeparatorContract: StateUI.ElementContract
 swift.conformance MenuToggleContract: StateUI.Contract
@@ -3313,6 +3315,12 @@ swift.type.property MenuItemContract.members: static let members: [any ContractM
 swift.type.property MenuItemContract.nodeType: static let nodeType: NodeType
 swift.type.property MenuItemContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property MenuItemContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property MenuPickerContract.layer: static let layer: ElementLayer
+swift.type.property MenuPickerContract.layer: static var layer: ElementLayer { get }
+swift.type.property MenuPickerContract.members: static let members: [any ContractMember]
+swift.type.property MenuPickerContract.nodeType: static let nodeType: NodeType
+swift.type.property MenuPickerContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property MenuPickerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property MenuSeparatorContract.layer: static let layer: ElementLayer
 swift.type.property MenuSeparatorContract.layer: static var layer: ElementLayer { get }
 swift.type.property MenuSeparatorContract.members: static let members: [any ContractMember]

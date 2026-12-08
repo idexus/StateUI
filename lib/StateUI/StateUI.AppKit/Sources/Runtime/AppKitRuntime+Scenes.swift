@@ -206,6 +206,8 @@ extension AppKitRuntime {
             keyEquivalent: source.keyEquivalent)
         item.keyEquivalentModifierMask = source.keyEquivalentModifierMask
         item.target = source.target
+        // A picker's row carries the option it shows, which its choosing hands its element.
+        item.representedObject = source.representedObject
         item.setAccessibilityIdentifier(source.accessibilityIdentifier())
         item.attributedTitle = source.attributedTitle
         item.image = source.image

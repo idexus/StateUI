@@ -293,6 +293,15 @@ extension ControlDictionary {
                 }
             """#),
 
+        (MenuPickerContract.self, #"""
+            @State var size = "M"
+
+            Text("Draft")
+                .contextMenu {
+                    Picker(["S", "M", "L"], selection: $size)
+                }
+            """#),
+
         (MenuToggleContract.self, #"""
             @State var showsRuler = false
 

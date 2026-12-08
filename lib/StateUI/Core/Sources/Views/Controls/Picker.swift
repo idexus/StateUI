@@ -14,11 +14,15 @@
 /// state, which the picker reads as it is described. Each value shows by its caption -
 /// its description unless the picker is given one. The picker takes
 /// `.textColor` but has no `.text`: the field shows the selected value's
-/// caption, or the placeholder while nothing is selected.
+/// caption, or the placeholder while nothing is selected. Written in a menu,
+/// its options stand there as a group of their own, the selected one checked.
 public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentElement, TintElement,
     FocusElement, PopupElement, PlaceholderElement {
     /// The node this control describes.
     public var node: Node
+
+    /// The version its values raise as they move, which its group in a menu hands the hosts.
+    var optionsValues: RaisedNumber?
 
     /// A picker offering `items`, each by its `caption`, with the one
     /// `selection` holds selected; the value the user selects is written into
@@ -59,6 +63,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     ) {
         node = Node(contract: PickerContract.self)
         node.write(ChoiceElementContract.options, items.map(caption))
+        optionsValues = RaisedNumber(MenuPickerContract.optionsVersion.token, by: items)
         self = described(
             .selectedIndex,
             read: { read().flatMap { items.firstIndex(of: $0) } ?? -1 },

@@ -289,6 +289,12 @@ still meaning no farther from where it pressed than a finger goes before
 its press is a drag (`WebPress.finger`), so steps each too short to count
 still add up; its entries are read as they stand then.
 
+A picker's group stands in a menu as a `role=group` holding a `menuitemradio`
+for each row, `aria-checked` on the selected one; the group takes no box of
+its own (`display: contents`), so the menu's grid and its keyboard walk go
+through the rows as through its items. A row's mark and a setting's check are
+drawn, never said (`content: "•" / ""`): the checked state says it.
+
 ## The Edit menu
 
 A page keeps no Edit menu of its own, so a menu joining `StandardMenu.edit`

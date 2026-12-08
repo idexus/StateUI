@@ -19,7 +19,11 @@ disabled color, which a color of its own would hide, and its picture is
 dimmed as the theme dims what is disabled: Android dims no menu's picture
 itself. An item
 chosen comes back by its place among the items, which its Android id is too,
-plus one: a submenu has none.
+plus one: a submenu has none. A picker's group is a group of its own, made
+checkable as one (`setGroupCheckable(group, true, true)`), a radio button each
+row, and the row chosen comes back with its option (`AndroidMenus.Choice`). An
+exclusive item checks itself whatever `setChecked` says, so only the selected
+row is told it is checked.
 
 ## The bar's actions
 

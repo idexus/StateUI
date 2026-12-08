@@ -385,6 +385,9 @@ public struct Node {
     /// The values `.onChanged` watches, in written order (ChangeWatch.swift).
     var watches: [ChangeWatch] = []
 
+    /// The numbers the element hands the hosts raised as values behind them move (RaisedNumber.swift).
+    var raises: [RaisedNumber] = []
+
     /// What `.onCreated` runs, in written order (ModifiableElement+Lifetime.swift).
     var created: [EventHandler] = []
 

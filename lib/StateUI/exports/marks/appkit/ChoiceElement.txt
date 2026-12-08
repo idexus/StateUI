@@ -1,4 +1,7 @@
-# revision 1.1
+# revision 2.1
+MenuPicker.options: ✅
+MenuPicker.selectedIndex: ✅
+MenuPicker.selectedIndexChanged: ✅
 Picker.options: ✅
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✓ choose on Picker: the host's action called, not the pop-up's

@@ -114,6 +114,26 @@ final class UIKitDriver: HostDriver {
         }
     }
 
+    /// The rows of a picker's group, as the menu UIKit is handed now holds them: an action each.
+    func menuRows(of picker: MountedElement) -> [UIAction] {
+        builtMenus(around: picker)
+        return (picker.native as? UIKitElement)?.menuOptionActions ?? []
+    }
+
+    /// The row at `place` of a picker's group, as the menu UIKit is handed now holds it.
+    func menuRow(_ place: Int, of picker: MountedElement) throws -> UIAction {
+        let rows = menuRows(of: picker)
+        guard rows.indices.contains(place) else { throw DriverCannot(.choose(place), on: picker) }
+        return rows[place]
+    }
+
+    /// The row at `index` of `picker`'s group, held by its action: choosing it sends the action, as UIKit's menu does
+    /// when the row is chosen.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let row = try menuRow(index, of: picker)
+        return HeldRow { if !row.attributes.contains(.disabled) { UIButton().sendAction(row) } }
+    }
+
     /// A menu's entry stating a shortcut, as the menu UIKit is handed now holds it: a key command.
     func menuCommand(of element: MountedElement) -> UIKeyCommand? {
         builtMenus(around: element)
@@ -415,6 +435,10 @@ final class UIKitDriver: HostDriver {
             }
             guard let action = menuAction(of: element) else { throw DriverCannot(act, on: element) }
             if !action.attributes.contains(.disabled) { UIButton().sendAction(action) }
+        case (.choose(let place), _) where element.type == .menuPicker:
+            // The row as the menu UIKit is handed shows it, sent to its handler.
+            let row = try menuRow(place, of: element)
+            if !row.attributes.contains(.disabled) { UIButton().sendAction(row) }
         case (.tap(let count), _): try touch(element) { listening, view in Self.tap(listening, on: view, count: count) }
         case (.longPress, _): try touch(element) { listening, view in Self.longPress(listening, on: view) }
         case (.pan(let offset), _): try touch(element) { listening, view in Self.pan(listening, on: view, by: offset) }

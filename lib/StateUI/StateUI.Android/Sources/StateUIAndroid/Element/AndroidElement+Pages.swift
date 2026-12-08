@@ -170,17 +170,17 @@ extension AndroidElement {
     /// Design: docs/design/platforms/android/pages.md#the-bar
     private static func fill(
         _ content: inout AndroidBarView.Content, with actions: ChromeActions, menus: [MenuEntry]
-    ) -> [MountedElement] {
+    ) -> [AndroidMenus.Choice] {
         let onBar = (actions.start + actions.end).flatMap { $0 }
         let groups = actions.start + actions.end + actions.overflowSections
         let shown = groups.flatMap { $0 }
         // Each item's place - its menu item's id less one - in the order the bar's menu is written: an action, the
         // entries of a menu it opens there, and then the menus behind the overflow.
-        var items: [MountedElement] = []
+        var items: [AndroidMenus.Choice] = []
         var splits: [MountedElement] = []
         content.actions = shown.map { item in
             item.android.menuPlace = items.count
-            items.append(item)
+            items.append(AndroidMenus.Choice(element: item))
             var action = item.android.menuItem
             action.onBar = onBar.contains { $0 === item }
             action.withText = action.onBar && item.showsActionWords
@@ -213,11 +213,11 @@ extension AndroidElement {
     }
 
     /// Lets the user choose `items` on `bar`, each by its place.
-    private static func offer(_ items: [MountedElement], on bar: AndroidBarView) {
-        bar.items = items
-        bar.onMenuChose = { [weak bar] index in
-            guard let bar, bar.items.indices.contains(index) else { return }
-            bar.items[index].android.choose()
+    private static func offer(_ items: [AndroidMenus.Choice], on bar: AndroidBarView) {
+        bar.items = items.map(\.element)
+        bar.onMenuChose = { index in
+            guard items.indices.contains(index) else { return }
+            items[index].choose()
         }
     }
 

@@ -9,5 +9,7 @@
 @_spi(Host) public enum ChoiceElementFamily: ConformanceFamily {
     public static let name = "ChoiceElement"
 
-    public static var cases: [ConformanceCase] { PickerFamily.written.proving(ChoiceElementContract.self) }
+    public static var cases: [ConformanceCase] {
+        (PickerFamily.written + MenuPickerFamily.written).proving(ChoiceElementContract.self)
+    }
 }

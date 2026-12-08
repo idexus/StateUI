@@ -671,6 +671,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A choice in a menu is a `Picker`.** `Picker(sizes, selection: $size)` written in a menu - a menu bar's, a context
+  menu, a button's - stands there as its options, a group of their own, the selected one checked as each platform
+  marks a choice of one: a Mac's checked items, an iPad's and an iPhone's menu of single selection, Android's
+  checkable group, WinUI's radio entries, GNOME's radio items, the Web's `menuitemradio`. Choosing another writes it
+  through the binding before `.onSelectionChanged` hears it; the checked one chosen again says nothing, and a row the
+  menu showed before its options moved chooses nothing. A choice in a submenu is `Menu("Sort") { Picker(…) }`.
+  [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 - **A link's words may be a state's.** `Link($caption, address: "https://…")` and `Link($caption, address: $page)` show
   the words a state holds, written by the host as they change, with no render - as `Button($title)` does; each of
   the words and the address follows its own state. [Links](docs/interface/controls-and-input.md#links)

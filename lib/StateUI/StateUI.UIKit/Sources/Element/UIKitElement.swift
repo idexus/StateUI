@@ -65,6 +65,9 @@ final class UIKitElement: NativeElement {
     /// A menu one level down, as UIKit was last handed it.
     var menuSubmenu: UIMenu?
 
+    /// A picker's rows in a menu, an action each, as UIKit was last handed them.
+    var menuOptionActions: [UIAction] = []
+
     /// What every action made for this element is identified by: UIKit keeps it in the copies it makes of an action.
     var actionIdentifier: UIAction.Identifier { UIAction.Identifier("stateui.action.\(element.mount)") }
 

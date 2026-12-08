@@ -180,6 +180,11 @@ final class WinUIDriver: HostDriver {
         case (.choose(let place), let picker as WinUIPickerView):
             stateui_winui_picker_choose_as_user(picker.handle, Int32(place))
         case (.choose(let place), _) where element.type == .tabView: try chooseTab(place, of: element)
+        case (.choose(let place), _) where element.type == .menuPicker:
+            // The row chosen in the menu holding it, as assistive technology chooses an item there.
+            let (owner, places) = try rowPlaces(of: element)
+            guard places.contains(places.lowerBound + place) else { throw DriverCannot(act, on: element) }
+            stateui_winui_menus_choose(owner.handle, Int32(places.lowerBound + place))
         case (.open, let picker as WinUIPickerView): stateui_winui_picker_open_as_user(picker.handle, true)
         case (.close, let picker as WinUIPickerView): stateui_winui_picker_open_as_user(picker.handle, false)
         case (.open, let picker as WinUIDatePickerView): stateui_winui_date_set_open(picker.handle, true)

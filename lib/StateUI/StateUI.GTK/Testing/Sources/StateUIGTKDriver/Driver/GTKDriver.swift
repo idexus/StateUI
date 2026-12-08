@@ -293,6 +293,7 @@ final class GTKDriver: HostDriver {
         }
         if act == .activate, [.toolbarButton, .toolbarToggle].contains(element.type) { return try chooseAction(element) }
         if act == .activate, [.menuItem, .menuToggle].contains(element.type) { return try chooseMenuItem(element) }
+        if element.type == .menuPicker, case .choose(let place) = act { return try heldRow(place, of: element).choose() }
         if act == .close, element.type == .window { return try close(element) }
         if act == .close, element.type == .page {
             // The close button of the dialog the page's sheet is, as a click presses it: libadwaita closes the
@@ -381,6 +382,7 @@ final class GTKDriver: HostDriver {
             return Self.sheetGround(of: sheet.sheet.dialog.of(GtkWidget.self)).map { StandIns.material(painted: $0).memberValue }
         }
         if [.menuItem, .menuToggle].contains(element.type) { return try menuItemHolds(property, element) }
+        if element.type == .menuPicker { return try rowsHold(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {
             return try barHolds(property, element)
         }

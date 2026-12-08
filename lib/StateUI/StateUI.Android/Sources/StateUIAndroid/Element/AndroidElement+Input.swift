@@ -18,6 +18,12 @@ extension AndroidElement {
         element.chosen(in: host.runtime)
     }
 
+    /// A row of a picker's group chosen (`MountedElement.chosen(_:in:)`).
+    func choose(_ row: MenuOption) {
+        guard let host else { return }
+        element.chosen(row, in: host.runtime)
+    }
+
     /// A value the user changed in the view, by the host layer's rule (`reportUserChange`).
     func report(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue) {
         guard let host else { return }

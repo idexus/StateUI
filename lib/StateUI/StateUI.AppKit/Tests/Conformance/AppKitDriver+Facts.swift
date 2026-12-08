@@ -20,6 +20,16 @@ extension AppKitDriver {
         return Self.said(view.menu?.items ?? [])
     }
 
+    /// The row at `index` of `picker`'s group, held by its item: choosing it sends the item's action to its target,
+    /// as AppKit's menu does when the item is chosen.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let row = try shownRow(index, of: picker)
+        return HeldRow {
+            guard let action = row.action else { throw DriverCannot("choose a held row") }
+            NSApp.sendAction(action, to: row.target, from: row)
+        }
+    }
+
     /// The menu the button standing for `button` opens - a toolbar's button, the menu of its toolbar item; at the
     /// page's foot its control's; behind either bar's overflow the submenu under its words.
     func buttonMenu(of button: MountedElement) throws -> String {

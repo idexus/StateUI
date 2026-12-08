@@ -175,6 +175,30 @@ extension AppKitDriver {
         return control.label(forSegment: place)?.memberValue
     }
 
+    /// The rows of a picker's group as its menu shows them now, in order.
+    func shownRows(of picker: MountedElement) -> [NSMenuItem] {
+        ((picker.native as? AppKitElement)?.platformOptionItems.items ?? []).filter { $0.menu != nil }
+    }
+
+    /// The row at `place` of a picker's group as its menu shows it now.
+    func shownRow(_ place: Int, of picker: MountedElement) throws -> NSMenuItem {
+        let rows = shownRows(of: picker)
+        guard rows.indices.contains(place) else { throw DriverCannot(.choose(place), on: picker) }
+        return rows[place]
+    }
+
+    /// What a picker's group in a menu holds, as its rows hold it: their words, the one whose state is on, whether
+    /// they can be chosen.
+    func rowsHold(_ property: PropertyKey, _ picker: MountedElement) throws -> MemberValue? {
+        let rows = shownRows(of: picker)
+        switch property {
+        case .options: return .strings(rows.map(\.title))
+        case .selectedIndex: return (rows.firstIndex { $0.state == .on } ?? -1).memberValue
+        case .isEnabled: return rows.allSatisfy(\.isEnabled).memberValue
+        default: throw DriverCannot(reading: property, of: picker)
+        }
+    }
+
     /// What a menu's entry or a toolbar's item holds, as its NSMenuItem or NSToolbarItem holds it.
     func itemHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         if [.menuItem, .menuToggle, .menu].contains(element.type), let item = (element.native as? AppKitElement)?.platformMenuItem {

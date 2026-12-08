@@ -17,7 +17,7 @@ enum AndroidMenus {
     }
 
     /// An item: its words and picture, whether it can be chosen, whether it cannot be undone, whether it stands
-    /// checked or not, the shortcut it shows, whether it stands on the bar beside the title rather than in a menu,
+    /// checked or not, whether it is a row of a picker's group, checked as one with its group, the shortcut it shows, whether it stands on the bar beside the title rather than in a menu,
     /// whether it shows its words there beside its picture, and the bar's group it stands in.
     struct Item: Equatable {
         var text: String
@@ -25,6 +25,7 @@ enum AndroidMenus {
         var isEnabled = true
         var isDestructive = false
         var isOn: Bool?
+        var isRow = false
         var shortcut: KeyboardShortcut?
         var onBar = false
         var withText = false
@@ -34,6 +35,18 @@ enum AndroidMenus {
         /// The entries of the menu it opens where it stands as one - a bar's button whose click opens its menu, or
         /// one behind the overflow; nil for an item that acts.
         var entries: [Entry]?
+    }
+
+    /// What an item chosen from a menu answers: its entry's element, and the row of a picker's group it shows, where
+    /// it is one.
+    struct Choice {
+        let element: MountedElement
+        var row: MenuOption?
+
+        /// Tells the element the user chose its item (`MountedElement.chosen`), or its row.
+        @MainActor func choose() {
+            if let row { element.android.choose(row) } else { element.android.choose() }
+        }
     }
 
     /// Writes `entries` into `menu`, an item chosen reported to `view` by its place among the items.
@@ -76,7 +89,7 @@ enum AndroidMenus {
                 guard let inner = item.entries else {
                     kinds.append(
                         marks | (item.isOn != nil ? checkable : 0) | (item.isOn == true ? checked : 0)
-                            | (item.shortcut.map(shown) ?? 0))
+                            | (item.isRow ? exclusive : 0) | (item.shortcut.map(shown) ?? 0))
                     texts.append(item.text)
                     pictures.append(item.picture)
                     continue
@@ -113,6 +126,7 @@ enum AndroidMenus {
     private static let onBar = AndroidMenuMark.onBar.rawValue, withText = AndroidMenuMark.withText.rawValue
     private static let checkable = AndroidMenuMark.checkable.rawValue, checked = AndroidMenuMark.checked.rawValue
     private static let counted = AndroidMenuMark.counted.rawValue, label = AndroidMenuMark.label.rawValue
+    private static let exclusive = AndroidMenuMark.exclusive.rawValue
     private static let control = AndroidMenuModifier.control.rawValue, shift = AndroidMenuModifier.shift.rawValue
     private static let alt = AndroidMenuModifier.alt.rawValue
 }

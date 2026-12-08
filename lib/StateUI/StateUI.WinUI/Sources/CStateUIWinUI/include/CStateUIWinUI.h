@@ -174,7 +174,8 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIFileDialogKind;
 
 /// An entry of a menu as the relay takes it, flat: an item, a separator, a submenu opening and closing, an item
-/// standing unchecked or checked.
+/// standing unchecked or checked, and a picker's group opening and closing - the items between it its rows, checked
+/// as one.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIMenuEntryItem,
     StateUIMenuEntrySeparator,
@@ -182,6 +183,8 @@ typedef enum STATEUI_CLOSED_ENUM {
     StateUIMenuEntrySubmenuEnd,
     StateUIMenuEntryItemOff,
     StateUIMenuEntryItemOn,
+    StateUIMenuEntryChoicesStart,
+    StateUIMenuEntryChoicesEnd,
 } StateUIMenuEntry;
 
 /// A path's command, ahead of its points: move, line, cubic, quadratic, close.
@@ -919,6 +922,13 @@ int32_t stateui_winui_context_menu(StateUIObjectRef element, char *utf8, int32_t
 
 /// Chooses the item at `index` among those menus' items, submenus' included, as assistive technology does.
 void stateui_winui_menus_choose(StateUIObjectRef element, int32_t index);
+
+/// The item at `index` among those menus' items, held - released with `stateui_winui_release` - so a test chooses it
+/// later, whatever the menus have become; null past the last.
+StateUIObjectRef stateui_winui_menus_item(StateUIObjectRef element, int32_t index);
+
+/// Chooses `item`, held by `stateui_winui_menus_item`, as assistive technology does.
+void stateui_winui_menus_choose_item(StateUIObjectRef item);
 
 /// Opens the menu `element` offers - a button's flyout, else its context menu - at the element, as the user asks
 /// for it; whether one opened. What a test does.

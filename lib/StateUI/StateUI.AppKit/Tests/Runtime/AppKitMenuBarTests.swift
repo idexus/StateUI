@@ -119,5 +119,29 @@ final class AppKitMenuBarTests: XCTestCase {
         XCTAssertEqual(format.items.first?.keyEquivalent, "s")
         XCTAssertEqual(format.items.first?.keyEquivalentModifierMask, [.command, .shift])
     }
+
+    /// A picker's rows stand on the bar - copies of its menu's own items - the selected one checked, and each row
+    /// chosen there selects its option as the menu's own does.
+    @MainActor
+    func testAPickersRowOnTheBarSelectsItsOption() throws {
+        let size = State(wrappedValue: "S")
+        let host = AppKitRuntime.running {
+            Text("Page").menuBar {
+                Menu("Format") { Picker(["S", "M"], selection: size.projectedValue) }
+            }
+        }
+        defer { host.finish() }
+        let main = AppKitHost.mainMenu(newWindow: nil)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
+        let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
+        XCTAssertEqual(format.items.map(\.title), ["S", "M"])
+        XCTAssertEqual(format.items.map(\.state), [.on, .off])
+
+        format.performActionForItem(at: 1)
+        XCTAssertEqual(size.wrappedValue, "M", "the row on the bar selects its option")
+    }
 }
 #endif

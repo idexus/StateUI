@@ -59,6 +59,18 @@ public enum MenuBuilder {
         MenuEntries(expression.map(MenuToggle.init(projecting:)).filter { !$0.refused }.map(\.node))
     }
 
+    /// A picker: its options standing in the menu as one group, the selected one checked - no submenu; a submenu
+    /// holding a choice is a `Menu` holding the picker.
+    public static func buildExpression(_ expression: Picker) -> MenuEntries {
+        let group = expression.menuGroup()
+        return MenuEntries(group.refused ? [] : [group.made])
+    }
+
+    /// Several pickers written as views, from something that already produced a list: a group each.
+    public static func buildExpression(_ expression: [Picker]) -> MenuEntries {
+        MenuEntries(expression.map { $0.menuGroup() }.filter { !$0.refused }.map(\.made))
+    }
+
     /// A menu opening one level down.
     public static func buildExpression(_ expression: Menu) -> MenuEntries {
         let submenu = Menu.submenu(expression)

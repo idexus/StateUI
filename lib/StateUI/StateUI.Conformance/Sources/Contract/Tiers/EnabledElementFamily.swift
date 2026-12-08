@@ -64,7 +64,8 @@
                 s.settle { heard.values.count >= 3 }
                 s.expect(heard.values, ["off", "on", "pressed"], "the click in the branch off raised nothing")
             },
-        ] + (VisualElementFamily.written + ItemElementCases.written + MenuFamily.written + ToolbarGroupFamily.written)
+        ] + (VisualElementFamily.written + ItemElementCases.written + MenuFamily.written + MenuPickerFamily.written
+            + ToolbarGroupFamily.written)
             .proving(EnabledElementContract.self)
             + Specimens.wearing(LayoutContract.self).map(VisualElementFamily.disablingItsBranch)
     }

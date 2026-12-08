@@ -431,6 +431,12 @@ A stack with a menu is hit across its bounds, as a listening one is
 ([listening](input.md#listening)): a right click anywhere across it opens the
 menu, not only on its children.
 
+A picker's group is a run of `RadioMenuFlyoutItem`s sharing a `GroupName`,
+between `ChoicesStart` and `ChoicesEnd` in the relay's flat list. A row checks
+itself as it is chosen, so once the choice is told the group's marks are put
+back as they were written: a choice the tree took has written the menu again
+by then.
+
 ## The Edit menu
 
 WinUI keeps no Edit menu of its own, so a menu joining `StandardMenu.edit`

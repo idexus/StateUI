@@ -1,4 +1,7 @@
-# revision 1.1
+# revision 2.1
+MenuPicker.options: ✅
+MenuPicker.selectedIndex: ✅
+MenuPicker.selectedIndexChanged: ✅
 Picker.options: ✓ read options of Picker: the options the host wrote, not the menu's
 Picker.selectedIndex: ✓ choose on Picker: the host's choice called, not the menu's action
 Picker.selectedIndexChanged: ✓ choose on Picker: the host's choice called, not the menu's action

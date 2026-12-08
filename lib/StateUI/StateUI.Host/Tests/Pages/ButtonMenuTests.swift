@@ -134,7 +134,8 @@ final class ButtonMenuTests: XCTestCase {
             switch entry.kind {
             case .separator: "-"
             case .submenu: "\(entry.title)[\(entry.entries.map(said).joined(separator: ";"))]"
-            case .item: entry.title
+            case .choices: "{\(entry.entries.map(said).joined(separator: ";"))}"
+            case .item, .option: entry.title
             }
         }
         func said(_ node: Node) -> String {
@@ -142,6 +143,8 @@ final class ButtonMenuTests: XCTestCase {
             switch node.type {
             case MenuSeparatorContract.nodeType: return "-"
             case MenuContract.nodeType: return "\(words)[\(node.children.map(said).joined(separator: ";"))]"
+            case MenuPickerContract.nodeType:
+                return "{\((node.properties[ChoiceElementContract.options.token]?.strings ?? []).joined(separator: ";"))}"
             default: return words
             }
         }

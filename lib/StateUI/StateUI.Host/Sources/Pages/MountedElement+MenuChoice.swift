@@ -25,6 +25,19 @@
         turnsWhenChosen == false && value(.offIcon) == nil
     }
 
+    /// The user chose a row of this picker's group in a menu: its option is selected - onto its state, then its
+    /// `selectedIndexChanged` - unless the row was shown from options that have since moved, no option stands at it,
+    /// the picker cannot be chosen from or has left, or the option is the one selected already.
+    /// Design: docs/design/host/pages.md#a-picker-in-a-menu
+    public func chosen(_ row: MenuOption, in runtime: HostRuntime) {
+        guard isEffectivelyEnabled, row.version == value(.optionsVersion)?.int ?? 0,
+              (0..<(value(.options)?.strings?.count ?? 0)).contains(row.index),
+              row.index != value(.selectedIndex)?.int ?? -1 else { return }
+        runtime.performUserTransaction {
+            reportUserChange(.selectedIndex, .selectedIndexChanged, row.index.memberValue, in: runtime)
+        }
+    }
+
     /// The user chose this entry: a setting's turns the other way - onto its state, then its `toggled` - and one that
     /// acts is clicked.
     public func chosen(in runtime: HostRuntime) {

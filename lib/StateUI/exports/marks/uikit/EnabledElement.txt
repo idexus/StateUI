@@ -1,4 +1,4 @@
-# revision 14.1
+# revision 15.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -13,6 +13,7 @@ Link.isEnabled: ✅
 Map.isEnabled: ✅
 Menu.isEnabled: ☑️ UIKit holds no menu out of reach itself: each of its entries is.
 MenuItem.isEnabled: ✅
+MenuPicker.isEnabled: ✅
 MenuToggle.isEnabled: ✅
 MotionLayout.isEnabled: ✅
 Path.isEnabled: ✅

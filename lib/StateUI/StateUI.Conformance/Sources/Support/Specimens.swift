@@ -158,6 +158,15 @@
                     Text("Row").contextMenu { dressing.wear(Menu("Copy") { Button("Inner") }).id(dressing.id) }.id("row"),
                 ] + others)
             }
+        case "MenuPicker":
+            return VStack {
+                Beside([
+                    Text("Row").contextMenu {
+                        dressing.wear(Picker(["S", "M"], selection: State(wrappedValue: "S").projectedValue))
+                            .id(dressing.id)
+                    }.id("row"),
+                ] + others)
+            }
         case "MenuToggle":
             return VStack {
                 Beside([

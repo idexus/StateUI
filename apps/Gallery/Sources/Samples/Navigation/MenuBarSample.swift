@@ -1,7 +1,7 @@
 import StateUI
 
 /// A page's own menus: File joined by its identity with the platform's where it has one, an entry that comes and
-/// goes with the state, and a menu of its own.
+/// goes with the state, a choice standing in the menu, and a menu of its own.
 struct MenuBarSample: SampleContent, ExampleContent {
     // listing: MenuBarSample
     @State private var saved = 0
@@ -12,6 +12,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
     /// Whether this page adds a menu of its own.
     @State private var ownMenu = false
+
+    /// Where new documents are kept, chosen in File.
+    @State private var place = "Home"
 
     /// Words to edit through the Edit menu's own entries.
     @State private var note = "Edit me"
@@ -28,7 +31,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
             // this closure.
             DebugInfoLabel()
 
-            Text("Saved \(saved) time(s), exported \(exported)")
+            Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
                 .fontSize(17)
 
             Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
@@ -58,6 +61,11 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
                 Button("Export…") { exported += 1 }
                     .id("export")
+
+                // A choice standing in the menu: its options checked as one.
+                Separator()
+                Picker(["Home", "Work", "Travel"], selection: $place)
+                    .id("place")
             }
             .joins(.file)
 
@@ -87,8 +95,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("This page declares File: Save while it saves, and Export…. On the Mac it joins the "
-                + "system's own File menu, its entries a section after a line. Going to another page "
+            Text("This page declares File: Save while it saves, Export…, and where documents are kept - "
+                + "a Picker, its options standing in the menu, the chosen one checked. On the Mac it joins "
+                + "the system's own File menu, its entries a section after a line. Going to another page "
                 + "takes them away.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

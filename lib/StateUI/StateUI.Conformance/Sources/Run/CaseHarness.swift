@@ -217,6 +217,18 @@
         return try driven { try driver.buttonMenu(of: button) }
     }
 
+    /// The row at `index` of `picker`'s group as its menu shows it now, held (`HostDriver.heldRow(_:of:)`).
+    public func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        note("hold a row of \(picker.type.name)")
+        return try driven { try driver.heldRow(index, of: picker) }
+    }
+
+    /// Chooses `row`, held from its menu before, as the user's choosing it does.
+    public func choose(_ row: HeldRow) throws {
+        note("choose a held row")
+        try driven { try row.choose() }
+    }
+
     /// The bar at `edge` of `page` as the user meets it (`HostDriver.bar(of:at:)`): its title's, unsaid.
     public func bar(of page: MountedElement, at edge: ToolbarEdge = .top) throws -> String {
         note(edge == .top ? "read the bar of \(page.type.name)" : "read the bar at the foot of \(page.type.name)")

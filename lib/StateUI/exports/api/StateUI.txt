@@ -525,6 +525,8 @@ swift.conformance MenuContract: Swift.Sendable
 swift.conformance MenuEntries: Swift.Sendable
 swift.conformance MenuItemContract: StateUI.WornContract
 swift.conformance MenuItemContract: Swift.Sendable
+swift.conformance MenuPickerContract: StateUI.WornContract
+swift.conformance MenuPickerContract: Swift.Sendable
 swift.conformance MenuSeparatorContract: StateUI.WornContract
 swift.conformance MenuSeparatorContract: Swift.Sendable
 swift.conformance MenuToggleContract: StateUI.WornContract
@@ -1260,6 +1262,7 @@ swift.enum MenuBarContract: enum MenuBarContract
 swift.enum MenuBuilder: @MainActor @resultBuilder enum MenuBuilder
 swift.enum MenuContract: enum MenuContract
 swift.enum MenuItemContract: enum MenuItemContract
+swift.enum MenuPickerContract: enum MenuPickerContract
 swift.enum MenuSeparatorContract: enum MenuSeparatorContract
 swift.enum MenuToggleContract: enum MenuToggleContract
 swift.enum MotionArrival: enum MotionArrival
@@ -14247,10 +14250,12 @@ swift.type.method MenuBuilder.buildEither(first:): @MainActor static func buildE
 swift.type.method MenuBuilder.buildEither(second:): @MainActor static func buildEither(second component: MenuEntries) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Picker) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Separator) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Picker]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> MenuEntries
 swift.type.method MenuBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: MenuEntries?) -> MenuEntries
 swift.type.method MotionLaw.eased(_:curve:): static func eased(_ length: Duration, curve: Easing = .cubicOut) -> MotionLaw
@@ -14599,6 +14604,7 @@ swift.type.property MenuBarContract.name: static var name: String { get }
 swift.type.property MenuBarContract.order: static let order: ElementProperty<MenuBarContract, Int>
 swift.type.property MenuContract.name: static var name: String { get }
 swift.type.property MenuItemContract.name: static var name: String { get }
+swift.type.property MenuPickerContract.name: static var name: String { get }
 swift.type.property MenuSeparatorContract.name: static var name: String { get }
 swift.type.property MenuToggleContract.name: static var name: String { get }
 swift.type.property MotionLaw.inherited: static let inherited: MotionLaw

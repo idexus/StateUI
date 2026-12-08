@@ -32,6 +32,7 @@ extension AndroidDriver {
         case (.scroll(let target), let items as AndroidItemsView): items.scrollForTesting(to: target)
         case (.endContent, let web as AndroidWebView): try Self.endContent(of: web)
         case (.activate, _) where [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle].contains(element.type): try choose(element)
+        case (.choose(let place), _) where element.type == .menuPicker: try heldRow(place, of: element).choose()
         case (.openMenu, let view?):
             // The view's own `showContextMenu`, as a long press asks for it.
             let said = try menu(of: element)

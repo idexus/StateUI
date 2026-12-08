@@ -250,6 +250,12 @@ overflow's menu whichever changed last - GNOME's
 `open-menu-symbolic` button - each a submenu holding its entries, joined by
 the host layer's rule. A page that declares none shows no main menu.
 
+A picker's group is one action with a state of the type `s`, each row a
+`GMenu` item targeting the version of the options it shows and its place
+(`version:index`); GTK draws the row whose target is the action's state as
+chosen and leaves the state to the action's handler, so the mark stands where
+the tree says.
+
 ## The Edit menu
 
 GNOME keeps no Edit menu of its own, so a menu joining `StandardMenu.edit`

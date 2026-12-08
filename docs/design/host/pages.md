@@ -588,3 +588,25 @@ which is that entry - reads its state as its entry is described ([an
 element reads what it was handed](../core/invalidation.md#an-element-reads-what-it-was-handed)):
 the state turning describes that entry alone again, and the walk shows the new
 mark on every host the same way a caption changing does.
+
+## A picker in a menu
+
+A `Picker` written in a menu is one group of its options standing there - a
+`MenuPicker` - which the walk (`MenuEntry.entries`) gives as one entry of the
+kind `choices`, its rows the entries: one `option` row per option, in its
+words, the selected one checked, none where none is selected. Each host makes
+the group its toolkit's single choice among a menu's entries, and two pickers
+written one after the other are parted by the `Separator` written between
+them.
+
+A row knows the place of its option and the version of the options it was
+shown from (`MenuOption`); the version is the number the core raises each time
+the picker's values move ([a number raised as a value
+moves](../core/identity-and-diffing.md#a-number-raised-as-a-value-moves)), so
+two options of the same words swapped build the rows again. Choosing a row is
+one rule on every host (`MountedElement.chosen(_:in:)`): its option is
+selected - onto the state, then `selectedIndexChanged` - and nothing happens
+where the row was shown from options that have since moved, no option stands
+at it, the picker cannot be chosen from, or the option is the one selected
+already. A host whose toolkit checks the chosen row itself shows the mark the
+tree says once the choice is taken, or refused.

@@ -29,6 +29,7 @@ extension WebDriver {
     func perform(_ act: DriverAction, on element: MountedElement) throws {
         if [.toolbarButton, .toolbarToggle].contains(element.type), act == .activate { return try chooseAction(element) }
         if [.menuItem, .menuToggle].contains(element.type), act == .activate { return try choose(element) }
+        if element.type == .menuPicker, case .choose(let place) = act { return try heldRow(place, of: element).choose() }
         if let page = Self.pageState(after: act) { return try running().pageChanged(page) }
         if act == .close, element.type == .window { return try running().runtime.ending() }
         if case .openLink(let address) = act { return try running().runtime.openLink(address) }

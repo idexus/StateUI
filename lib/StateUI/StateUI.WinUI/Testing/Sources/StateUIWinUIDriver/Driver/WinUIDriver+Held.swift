@@ -34,6 +34,8 @@ extension WinUIDriver {
         case .menuItem, .menuToggle, .menu:
             if let held = try menuHolds(property.memberName, element) { return held }
             throw cannot
+        case .menuPicker:
+            return try rowsHold(property.memberName, element)
         case .toolbarButton, .toolbarToggle, .toolbarLabel:
             if let held = try actionHolds(property.memberName, element) { return held }
             throw cannot
@@ -604,6 +606,26 @@ extension WinUIDriver {
             default: return .string(items[index])
             }
         default: return nil
+        }
+    }
+
+    /// A picker's group in a menu, as its rows hold it: their words, the one checked, whether they can be chosen.
+    private func rowsHold(_ name: String, _ picker: MountedElement) throws -> MemberValue? {
+        let (owner, places) = try rowPlaces(of: picker)
+        let entries = Self.entries(of: owner.menus).filter { !$0.submenu }
+        guard entries.indices.contains(places.upperBound - 1) || places.isEmpty else {
+            throw DriverCannot(reading: PropertyKey(name), of: picker)
+        }
+        let rows = Array(entries[places])
+        switch name {
+        case "options": return .strings(rows.map(\.caption))
+        case "isEnabled": return rows.allSatisfy(\.enabled).memberValue
+        case "selectedIndex":
+            let checked = WinUIStrings.read { stateui_winui_menus_items(owner.handle, "checked", $0, $1) }
+                .split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+            return (places.firstIndex { checked.indices.contains($0) && checked[$0] == "1" }.map { $0 - places.lowerBound }
+                ?? -1).memberValue
+        default: throw DriverCannot(reading: PropertyKey(name), of: picker)
         }
     }
 

@@ -81,6 +81,55 @@ extension GTKDriver {
         }
     }
 
+    /// The rows of `picker`'s group as its menu's model holds them, each by its words and its target, the target of
+    /// the row its action's state checks, the widget the menu stands on, and the action's whole name.
+    private func rows(of picker: MountedElement) throws
+        -> (rows: [(words: String, target: String)], checked: String, enabled: Bool, widget: GTKWidget, action: String)
+    {
+        guard let (widget, menu, name) = menuItem(picker) else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        let action = menu.group + "." + name
+        var rows: [(words: String, target: String)] = []
+        func walk(_ model: UnsafeMutablePointer<GMenuModel>) {
+            for index in 0..<g_menu_model_get_n_items(model) {
+                if Self.attribute(model, index, "action") == action {
+                    rows.append((Self.attribute(model, index, "label") ?? "", Self.attribute(model, index, "target") ?? ""))
+                }
+                for link in ["section", "submenu"] {
+                    guard let inner = g_menu_model_get_item_link(model, index, link) else { continue }
+                    walk(inner)
+                    g_object_unref(UnsafeMutableRawPointer(inner))
+                }
+            }
+        }
+        walk(g_menu_model(menu.model))
+        let state = g_action_group_get_action_state(OpaquePointer(menu.actions), name)
+        defer { state.map { g_variant_unref($0) } }
+        let checked = state.map { String(cString: g_variant_get_string($0, nil)) } ?? ""
+        let enabled = g_action_group_get_action_enabled(OpaquePointer(menu.actions), name) != 0
+        return (rows, checked, enabled, widget, action)
+    }
+
+    /// What a picker's group holds, as its menu's model and action hold it: its rows' words, the row the action's state
+    /// checks, whether they can be chosen.
+    func rowsHold(_ property: PropertyKey, _ picker: MountedElement) throws -> MemberValue? {
+        let group = try rows(of: picker)
+        switch property {
+        case .options: return .strings(group.rows.map(\.words))
+        case .selectedIndex: return (group.rows.firstIndex { $0.target == group.checked } ?? -1).memberValue
+        case .isEnabled: return group.enabled.memberValue
+        default: throw DriverCannot(reading: property, of: picker)
+        }
+    }
+
+    /// The row at `index` of `picker`'s group, held by its action and its target as the menu holds them now: choosing
+    /// it runs that action with that target, as GTK's menu does when the row is chosen.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let group = try rows(of: picker)
+        guard group.rows.indices.contains(index) else { throw DriverCannot(.choose(index), on: picker) }
+        let (widget, action, target) = (group.widget, group.action, group.rows[index].target)
+        return HeldRow { _ = gtk_widget_activate_action_variant(widget, action, g_variant_new_string(target)) }
+    }
+
     /// The model holding the item whose action is `name`, and its place there; nil where none is.
     private static func item(
         of name: String, in model: UnsafeMutablePointer<GMenuModel>

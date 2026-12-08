@@ -138,6 +138,55 @@ extension AndroidDriver {
         }
     }
 
+    /// What a picker's group holds, as the rows of its menu opened afresh hold it: their words, the one checked,
+    /// whether they can be chosen.
+    func rowsHold(_ property: PropertyKey, _ picker: MountedElement) throws -> MemberValue? {
+        let (menu, ids) = try nativeRows(picker)
+        let rows = try ids.map { id -> [Substring] in
+            let held = Java.frame {
+                Java.callStaticObject(
+                    Self.testMenus, Self.heldById, .object(TestContext.context.reference), .object(menu.reference),
+                    .int(id)
+                ).map { Java.text($0) }
+            }
+            guard let lines = held?.split(separator: "\n", omittingEmptySubsequences: false), lines.count == 7 else {
+                throw DriverCannot(reading: property, of: picker)
+            }
+            return lines
+        }
+        switch property {
+        case .options: return .strings(rows.map { String($0[0]) })
+        case .selectedIndex: return (rows.firstIndex { $0[4] == "1" } ?? -1).memberValue
+        case .isEnabled: return rows.allSatisfy { $0[1] == "1" }.memberValue
+        default: throw DriverCannot(reading: property, of: picker)
+        }
+    }
+
+    /// The row at `index` of `picker`'s group, held by the item of its menu opened now: choosing it touches that
+    /// item, as the user's touch does.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let (menu, ids) = try nativeRows(picker)
+        guard ids.indices.contains(index) else { throw DriverCannot(.choose(index), on: picker) }
+        return HeldRow { _ = Java.callStaticBool(Self.testMenus, Self.chooseById, .object(menu.reference), .int(ids[index])) }
+    }
+
+    /// The context menu or the button's menu holding `picker`, opened afresh, and its rows' ids there.
+    private func nativeRows(_ picker: MountedElement) throws -> (menu: JavaObject, ids: [Int32]) {
+        var each = picker.parent
+        while let slot = each, slot.type != .contextMenu, slot.type != .buttonMenu { each = slot.parent }
+        guard let slot = each, let holder = slot.parent, let view = (holder.native as? AndroidElement)?.view else {
+            throw DriverCannot("find \(picker.type.name) in its menu")
+        }
+        let menu = TestMenus.empty()
+        if slot.type == .buttonMenu {
+            (view as? AndroidButtonView)?.writeMenu?(menu.reference)
+        } else {
+            view.opensMenu(menu.reference)
+        }
+        let places = (picker.native as? AndroidElement)?.menuRowPlaces ?? []
+        return (menu, places.map { Int32($0 + 1) })
+    }
+
     /// The native menu `element` stands in and its item's id: the context menu or the button's menu of the view
     /// holding it, opened afresh, else the bar whose items it is among.
     private func nativeItem(_ element: MountedElement) throws -> (menu: JavaObject, id: Int32) {

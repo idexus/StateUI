@@ -22,6 +22,8 @@ final class AndroidElement: NativeElement {
     /// A menu item's or an action's place among the items of the menu it last stood in - its Android item's id,
     /// less one.
     var menuPlace: Int?
+    /// The places a picker's rows stand at in the menu last written, in order.
+    var menuRowPlaces: [Int] = []
 
     init(_ element: MountedElement, host: AndroidRuntime) {
         self.element = element

@@ -75,6 +75,10 @@
     /// The menu `button` opens (`Button.menu`), written as `menu(of:)` writes one.
     func buttonMenu(of button: MountedElement) throws -> String
 
+    /// The row at `index` of `picker`'s group as its menu shows it now, held by its native row: choosing it later
+    /// does what the user's choosing that row does then.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow
+
     /// The bar at `edge` of `page` as the user meets it: the leading groups, "|", the trailing groups, "|", the
     /// actions in the overflow - a group its actions' ids in brackets, in reading order, "!" before one that cannot be
     /// chosen.
@@ -218,6 +222,11 @@ extension HostDriver {
     /// None read: the driver has no path for it yet.
     public func buttonMenu(of button: MountedElement) throws -> String {
         throw DriverCannot("read the menu \(button.type.name) opens")
+    }
+
+    /// None held: the driver has no path for it yet.
+    public func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        throw DriverCannot("hold a row of \(picker.type.name)")
     }
 
     /// None read: the driver has no path for it yet.

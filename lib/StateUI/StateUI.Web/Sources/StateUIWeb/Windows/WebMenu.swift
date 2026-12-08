@@ -5,7 +5,8 @@
 @_spi(Host) import StateUIHost
 
 /// A menu as the page shows one: the host layer's walk of its entries (`MenuEntry`) as a popover over everything -
-/// an item a button, a separator a line, a submenu a button opening its own popover beside it - which a click beside
+/// an item a button, a separator a line, a submenu a button opening its own popover beside it, a picker's group a
+/// group of radio items - which a click beside
 /// it or Escape takes down, as does choosing an item, which then hears it chosen, and any element an entry stands
 /// for leaving.
 /// Design: docs/design/platforms/web/pages.md#menus
@@ -78,6 +79,41 @@ final class WebMenu {
                 guard let button, let inner, !inner.isEmpty else { return }
                 WebRelay.showPopover(inner.popover.node, under: button.node, beside: true)
             }
+        case .choices:
+            let group = WebDOMView(tag: "div")
+            group.attribute("role", "group")
+            group.attribute("data-identifier", entry.identifier)
+            place(group)
+            for each in entry.entries {
+                if case .option(let option) = each.kind { row(each, option, in: group) }
+            }
+        case .option(let option):
+            row(entry, option, in: nil)
+        }
+    }
+
+    /// A row of a picker's group: the document's radio item, checked for the selected option, which tells the picker
+    /// its row was chosen.
+    private func row(_ entry: MenuEntry, _ option: MenuOption, in group: WebDOMView?) {
+        let button = WebDOMView(tag: "button")
+        button.attribute("type", "button")
+        button.attribute("role", "menuitemradio")
+        button.attribute("aria-checked", entry.isOn == true ? "true" : "false")
+        button.attribute("disabled", entry.isEnabled ? nil : "")
+        let words = WebDOMView(tag: "span")
+        WebRelay.setText(words.node, entry.title)
+        WebRelay.insert(words.node, into: button.node, at: 0)
+        owned.append(words)
+        if let group {
+            WebRelay.insert(button.node, into: group.node, at: Int(Int32.max))
+            owned.append(button)
+        } else {
+            place(button)
+        }
+        button.listen("click") { [weak self] in
+            guard let self, entry.isEnabled else { return }
+            takeDown()
+            (entry.element?.native as? WebElement)?.choose(option)
         }
     }
 

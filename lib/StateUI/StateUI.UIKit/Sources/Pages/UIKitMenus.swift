@@ -7,8 +7,8 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// UIKit's menus, built from the host layer's walk (`MenuEntry`): an action for each item, which tells its element when
-/// chosen and stands on the element, a submenu for each menu, and the entries between two separators a group of
-/// their own, as UIKit parts a menu.
+/// chosen and stands on the element, a submenu for each menu, the entries between two separators a group of their
+/// own, as UIKit parts a menu, and a picker's group an inline menu of single selection, an action for each row.
 /// Design: docs/design/platforms/uikit/pages.md#menus
 @MainActor
 enum UIKitMenus {
@@ -28,6 +28,14 @@ enum UIKitMenus {
                     identifier: nil, inReach: inReach && entry.isEnabled)
                 entry.element?.uiKit.menuSubmenu = submenu
                 groups[groups.count - 1].append(submenu)
+            case .choices:
+                let rows = entry.entries.compactMap { row -> UIAction? in
+                    guard case .option(let option) = row.kind else { return nil }
+                    return self.row(row, option, inReach: inReach)
+                }
+                entry.element?.uiKit.menuOptionActions = rows
+                groups[groups.count - 1].append(UIMenu(options: [.displayInline, .singleSelection], children: rows))
+            case .option(let option): groups[groups.count - 1].append(row(entry, option, inReach: inReach))
             }
         }
         let parted = groups.filter { !$0.isEmpty }
@@ -71,6 +79,16 @@ enum UIKitMenus {
         action.state = entry.isOn == true ? .on : .off
         action.accessibilityIdentifier = entry.identifier
         element?.menuAction = action
+        return action
+    }
+
+    /// A row of a picker's group: an action standing on for the selected option, which tells the picker its row was
+    /// chosen.
+    private static func row(_ entry: MenuEntry, _ option: MenuOption, inReach: Bool) -> UIAction {
+        let element = entry.element?.uiKit
+        let action = UIAction(title: entry.title) { [weak element] _ in element?.choose(option) }
+        if !entry.isEnabled || !inReach { action.attributes.insert(.disabled) }
+        action.state = entry.isOn == true ? .on : .off
         return action
     }
 

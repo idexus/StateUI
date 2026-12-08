@@ -458,7 +458,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   box-shadow: var(--stateui-raised-shadow);
 }
 .stateui-menu:popover-open { display: grid; animation: stateui-fade-in 0.12s ease; }
-.stateui-menu > button {
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -473,16 +473,20 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   cursor: pointer;
 }
 @media (hover: hover) {
-  .stateui-menu > button:hover:not(:disabled) { background: var(--stateui-raised); outline: none; }
+  :is(.stateui-menu, .stateui-menu > [role="group"]) > button:hover:not(:disabled) { background: var(--stateui-raised); outline: none; }
 }
-.stateui-menu > button:focus-visible { background: var(--stateui-raised); outline: none; }
-.stateui-menu > button:disabled { opacity: 0.45; cursor: default; }
-.stateui-menu > button[data-destructive] { color: #d92d20; }
-.stateui-menu > button[aria-haspopup]::after { content: "›"; margin-inline-start: auto; opacity: 0.6; }
-.stateui-menu > button kbd { margin-inline-start: auto; padding-inline-start: 24px; font: inherit; opacity: 0.6; }
-.stateui-menu > button img { width: 18px; height: 18px; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button:focus-visible { background: var(--stateui-raised); outline: none; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button:disabled { opacity: 0.45; cursor: default; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button[data-destructive] { color: #d92d20; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button[aria-haspopup]::after { content: "›"; margin-inline-start: auto; opacity: 0.6; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button kbd { margin-inline-start: auto; padding-inline-start: 24px; font: inherit; opacity: 0.6; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > button img { width: 18px; height: 18px; }
 .stateui-menu > [role="menuitemcheckbox"]::before { content: ""; width: 1em; text-align: center; }
-.stateui-menu > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; }
+/* A mark drawn, never said: the item's checked state says it. */
+.stateui-menu > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓" / ""; }
+.stateui-menu > [role="group"] { display: contents; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > [role="menuitemradio"]::before { content: ""; width: 1em; text-align: center; }
+:is(.stateui-menu, .stateui-menu > [role="group"]) > [role="menuitemradio"][aria-checked="true"]::before { content: "•" / ""; }
 .stateui-menu > [role="separator"] { height: 1px; margin: 5px 6px; background: var(--stateui-line); }
 
 /* A view whose menu a held finger opens: the long press is the menu's, not a choice of the view's words nor the browser's

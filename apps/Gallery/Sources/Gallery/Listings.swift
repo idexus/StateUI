@@ -8486,6 +8486,9 @@ enum Listings {
         /// Whether this page adds a menu of its own.
         @State private var ownMenu = false
 
+        /// Where new documents are kept, chosen in File.
+        @State private var place = "Home"
+
         /// Words to edit through the Edit menu's own entries.
         @State private var note = "Edit me"
 
@@ -8495,7 +8498,7 @@ enum Listings {
                 // this closure.
                 DebugInfoLabel()
 
-                Text("Saved \(saved) time(s), exported \(exported)")
+                Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
 
                 Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
 
@@ -8517,6 +8520,11 @@ enum Listings {
 
                     Button("Export…") { exported += 1 }
                         .id("export")
+
+                    // A choice standing in the menu: its options checked as one.
+                    Separator()
+                    Picker(["Home", "Work", "Travel"], selection: $place)
+                        .id("place")
                 }
                 .joins(.file)
 

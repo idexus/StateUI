@@ -11,7 +11,7 @@ Picker(["S", "M", "L"], selection: $size)
     .onSelectionChanged { print("Size \(size)") }
 ```
 
-Worn by: [Picker](../Picker.md)
+Worn by: [MenuPicker](../MenuPicker.md) · [Picker](../Picker.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ChoiceElementContract.swift`.
 

@@ -87,12 +87,21 @@ extension AppKitElement {
 }
 
 /// AppKit's menus, built from the host layer's walk: a native item for each entry, kept on its element so the same
-/// item stands across walks, each item telling its element when chosen.
+/// item stands across walks, each item telling its element when chosen; a picker's group its rows, standing among
+/// the entries, the selected one's `state` on.
 @MainActor
 enum AppKitMenus {
     /// The native items for `entries`, in order.
     static func items(_ entries: [MenuEntry]) -> [NSMenuItem] {
-        entries.map(item)
+        entries.flatMap { entry -> [NSMenuItem] in
+            switch entry.kind {
+            case .separator: [.separator()]
+            case .item: [item(entry, submenu: nil)]
+            case .submenu: [item(entry, submenu: items(entry.entries))]
+            case .choices: items(entry.entries)
+            case .option(let option): [row(entry, option)]
+            }
+        }
     }
 
     /// The identifier a menu on the bar is known by as the platform's `standard` one.
@@ -111,7 +120,21 @@ enum AppKitMenus {
         }
     }
 
-    private static func item(_ entry: MenuEntry) -> NSMenuItem {
+    /// A row of a picker's group: an item of its own for each option, while the options' version stands.
+    private static func row(_ entry: MenuEntry, _ option: MenuOption) -> NSMenuItem {
+        guard let element = entry.element?.appKit else { return .separator() }
+
+        let item = element.optionItem(option)
+        item.title = entry.title
+        item.isEnabled = entry.isEnabled
+        item.state = entry.isOn == true ? .on : .off
+        item.representedObject = option
+        item.target = element
+        item.action = #selector(AppKitElement.optionChosen(_:))
+        return item
+    }
+
+    private static func item(_ entry: MenuEntry, submenu entries: [NSMenuItem]?) -> NSMenuItem {
         guard let element = entry.element?.appKit else { return .separator() }
 
         let item = element.platformMenuItem ?? NSMenuItem()
@@ -127,19 +150,19 @@ enum AppKitMenus {
         let spelled = entry.keyboardShortcut.map(AppKitShortcuts.equivalent(of:)) ?? (key: "", modifiers: [])
         item.keyEquivalent = spelled.key
         item.keyEquivalentModifierMask = spelled.modifiers
-        if entry.kind == .item {
-            item.target = element
-            item.action = #selector(AppKitElement.clicked(_:))
-            item.submenu = nil
-        } else {
+        if let entries {
             item.target = nil
             item.action = nil
             let menu = item.submenu ?? NSMenu(title: entry.title)
             menu.title = entry.title
             menu.autoenablesItems = false
             menu.removeAllItems()
-            for child in items(entry.entries) { menu.addItem(child) }
+            for child in entries { menu.addItem(child) }
             item.submenu = menu
+        } else {
+            item.target = element
+            item.action = #selector(AppKitElement.clicked(_:))
+            item.submenu = nil
         }
         return item
     }

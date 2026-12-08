@@ -54,6 +54,8 @@ final class AppKitElement: NSObject, NativeElement {
     /// Whether the element offered a screen reader actions, which then stand in place of its view's own.
     var accessibilityActionsSaid = false
     var platformMenuItem: NSMenuItem?
+    /// A picker's rows in a menu, an item each, for the version of its options they show.
+    var platformOptionItems: (version: Int, items: [NSMenuItem]) = (0, [])
     /// The popover this element is, while it has been shown.
     var shownPopover: AppKitPopover?
 

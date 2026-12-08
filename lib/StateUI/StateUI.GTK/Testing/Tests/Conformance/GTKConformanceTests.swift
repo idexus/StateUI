@@ -60,6 +60,7 @@ final class GTKConformanceTests: XCTestCase {
     func testMenuBar() { conform(MenuBarFamily.self) }
     func testMenuItem() { conform(MenuItemFamily.self) }
     func testMenuToggle() { conform(MenuToggleFamily.self) }
+    func testMenuPicker() { conform(MenuPickerFamily.self) }
     func testSeparator() { conform(SeparatorFamily.self) }
     func testMenuSeparator() { conform(MenuSeparatorFamily.self) }
     func testAnchor() { conform(AnchorFamily.self) }

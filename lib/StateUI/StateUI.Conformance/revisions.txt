@@ -43,6 +43,7 @@ winui PageElement 2
 DatePicker 6
 TimePicker 6
 Picker 9
+ChoiceElement 2
 Image 6
 Page 10
 PageElement 8
@@ -50,7 +51,7 @@ IconElement 5
 BackgroundElement 10
 View 61
 RefreshElement 2
-EnabledElement 14
+EnabledElement 15
 VisualElement 41
 Shape 6
 BorderElement 18
@@ -87,7 +88,7 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 16
+AutomationElement 17
 Layout 16
 PaddingElement 8
 MotionLayout 29

@@ -638,6 +638,19 @@ A handler that moves the very value it watches is fired again by the walk of
 its own write; one that moves it every time is a loop, merged into the message
 a few times and then a render per step.
 
+## A number raised as a value moves
+
+Some values an element works from never reach the hosts as themselves: a
+picker hands them its options' captions, and two values may share a caption.
+Where a host must tell one list of values from another all the same - a row of
+a menu made under the last one stands for nothing - the element hands a number
+the core raises (`RaisedNumber`): the differ keeps the value of the element's
+last build beside the number (`RenderedNode.raised`) and compares the new one
+by `==`, the same number where it stands, one more where it moved, nought for
+an element that was not built. The values cross as nothing but that number,
+so a list of equal captions whose values swapped places still changes the
+patch.
+
 ## Created and destroying
 
 `.onCreated` runs once for an element that was not there before - new, or

@@ -17,6 +17,7 @@ extension AndroidDriver {
         if property == .letsInputThrough, element.type == SplitWorkspaceContract.nodeType {
             throw DriverCannot("read letsInputThrough of SplitWorkspace")
         }
+        if element.type == .menuPicker { return try rowsHold(property, element) }
         if [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try itemHolds(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {
             return Self.barHolds(property, of: element)

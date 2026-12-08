@@ -37,6 +37,11 @@ extension AppKitDriver {
             else { throw DriverCannot(act, on: element) }
             items.activateForTesting(identity)
         case (.choose(let place), let items as AppKitItemsView): items.chooseForTesting(place)
+        case (.choose(let place), _) where element.type == .menuPicker:
+            // The row chosen from the menu it stands in, as AppKit's menu performs an item's action.
+            let row = try shownRow(place, of: element)
+            guard let menu = row.menu else { throw DriverCannot(act, on: element) }
+            menu.performActionForItem(at: menu.index(of: row))
         case (.scroll(let target), let items as AppKitItemsView): items.scrollForTesting(to: target)
         case (.activate, _): try activate(element, view)
         case (.pressKeys(let shortcut), _): try pressKeys(shortcut, on: element, view)

@@ -23,6 +23,8 @@ struct WinUIMenu {
     /// Whether each entry's shortcut gives way to a field holding the keyboard, which then takes the key itself.
     private(set) var givingWay: [Bool] = []
     private(set) var actions: [() -> Void] = []
+    /// Each picker's row it holds, by its option's place and the version of the options it shows, in order.
+    private(set) var rows: [MenuOption] = []
 
     /// The entries `container` holds, as the host layer walks them; none for no container.
     init(_ container: WinUIElement? = nil) {
@@ -42,10 +44,12 @@ struct WinUIMenu {
     /// Whether the menu has no entries.
     var isEmpty: Bool { kinds.isEmpty }
 
-    /// Whether the menu draws as `other` does: the same entries, captions, choosable ones, pictures and marks.
+    /// Whether the menu draws as `other` does: the same entries, captions, choosable ones, pictures and marks, and
+    /// rows of the same options.
     func draws(like other: WinUIMenu) -> Bool {
         kinds == other.kinds && titles == other.titles && enabled == other.enabled && identifiers == other.identifiers
             && icons == other.icons && destructive == other.destructive && shortcuts == other.shortcuts
+            && rows == other.rows
     }
 
     /// Hands `write` the entries as the relay takes them: their kinds, captions, whether each can be chosen, the
@@ -86,6 +90,14 @@ struct WinUIMenu {
                 append(.submenuStart, entry.title, entry.isEnabled, entry.identifier, icon: WinUIPictures.lines(entry.icon))
                 add(entry.entries)
                 append(.submenuEnd, "", true, nil)
+            case .choices:
+                append(.choicesStart, "", entry.isEnabled, nil)
+                add(entry.entries)
+                append(.choicesEnd, "", true, nil)
+            case .option(let option):
+                append(entry.isOn == true ? .itemOn : .itemOff, entry.title, entry.isEnabled, nil)
+                rows.append(option)
+                actions.append { [weak element = entry.element] in element?.winUI.choose(option) }
             }
         }
     }

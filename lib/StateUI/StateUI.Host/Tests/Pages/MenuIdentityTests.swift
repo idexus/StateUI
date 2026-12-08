@@ -61,6 +61,20 @@ final class MenuIdentityTests: XCTestCase {
         }
     }
 
+    /// A picker's group of an id declared further in stands in the place of the one of that id further out, as any
+    /// entry of an id does.
+    func testAPickersGroupOverridesByItsId() throws {
+        let outer = State(wrappedValue: "Outer")
+        let inner = State(wrappedValue: "Inner")
+        try menus(
+            outer: [Menu("Actions") { Picker(["Outer"], selection: outer.projectedValue).id("scope") }.id("actions")],
+            inner: [Menu("Actions") { Picker(["Inner"], selection: inner.projectedValue).id("scope") }.id("actions")]
+        ) { menus in
+            let groups = menus.first?.entries.filter { $0.kind == .choices } ?? []
+            XCTAssertEqual(groups.map { $0.entries.map(\.title) }, [["Inner"]])
+        }
+    }
+
     func testAStandardMenuKeepsItsExplicitRole() throws {
         try menus(
             outer: [Menu("Plik") { Button("One") }.joins(.file)],

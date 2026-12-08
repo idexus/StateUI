@@ -248,6 +248,7 @@ final class AppKitDriver: HostDriver {
         if [.menuItem, .menuToggle, .menu, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) {
             return try itemHolds(property, element)
         }
+        if element.type == .menuPicker { return try rowsHold(property, element) }
         if element.type == .mapMarker { return try markerHolds(property, element) }
         if element.type == .textSpan { return try spanHolds(property, on: element) }
         if property == .fill, let shape = (element.native as? AppKitElement)?.view as? AppKitShapeView {

@@ -57,7 +57,7 @@ extension Differ {
     /// events and driven states - everything but its children.
     @inline(never)
     func prepare(_ work: ElementWork) {
-        if let identity = work.identity, [.menu, .menuItem, .menuToggle].contains(work.node.type) {
+        if let identity = work.identity, [.menu, .menuItem, .menuToggle, .menuPicker].contains(work.node.type) {
             work.menuKey = menuKeys.key(for: identity)
         }
         let (id, rendered) = (work.id, work.rendered)
@@ -145,6 +145,12 @@ extension Differ {
         }
         if let scope = node.properties[.transitionScope]?.int, node.properties[.transitionID] == nil {
             complain(Renderer.shared.transitionNumbers.scopeAlone(scope))
+        }
+
+        // A number raised as the value behind it moves.
+        // Design: docs/design/core/identity-and-diffing.md#a-number-raised-as-a-value-moves
+        for raise in node.raises {
+            node.properties[raise.key] = raise.number(after: rendered?.raised[raise.key]).memberValue
         }
 
         // Properties described last render and not now are named for the host to clear.

@@ -322,3 +322,6 @@ picture, a shortcut - or an entry answers another element, as the host layer
 says them (`MenuEntry.Said`): every action carries its element's identifier
 (`actionIdentifier`), which UIKit keeps in the copies it makes, so a page's
 Save standing in the window's place with the same words still rebuilds it.
+
+A picker's group is an inline `UIMenu` of single selection, an action for each
+row, its state on for the selected one.

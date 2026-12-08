@@ -17,7 +17,8 @@ extension WebDriver {
           if (!menu) return '';
           const inner = [...menu.children].filter((c) => c.classList.contains('stateui-menu'));
           let k = 0;
-          return [...menu.children].filter((c) => !c.classList.contains('stateui-menu')).map((c) => {
+          const entries = [...menu.children].flatMap((c) => c.getAttribute('role') === 'group' ? [...c.children] : [c]);
+          return entries.filter((c) => !c.classList.contains('stateui-menu')).map((c) => {
             if (c.getAttribute('role') === 'separator') return '-';
             const caption = (c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '');
             return c.getAttribute('aria-haspopup') === 'menu' ? caption + '[' + said(inner[k++]) + ']' : caption;
@@ -73,6 +74,56 @@ extension WebDriver {
             guard try WebBrowser.truth(open, on: 0) else { break }
             press("Escape")
         }
+    }
+
+    /// The rows of `picker`'s group in its menu, opened as the user opens it and left open: each row's button.
+    private func openRows(of picker: MountedElement) throws -> [Int32] {
+        guard let menu = picker.parent, let (anchor, button) = menuAnchor(of: picker),
+              let group = menu.children.filter({ $0.type == .menuPicker }).firstIndex(where: { $0 === picker })
+        else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        let behind = try open(menuOf: anchor, button: button)
+        let path = captions(to: menu)
+        for (depth, caption) in path.enumerated() { try click(try openItem(caption, depth: behind + depth)) }
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        let rows = "[...((m) => m ? [...m.querySelectorAll(':scope > [role=\"group\"]')][\(group)]?.children ?? [] : [])"
+            + "(\(menus)[\(behind + path.count)])]"
+        let numbers = try WebBrowser.evaluate("\(rows).map((b) => stateui.numberOf(b)).join(',')", on: 0) ?? ""
+        return numbers.split(separator: ",").compactMap { Int32($0) }
+    }
+
+    /// What a picker's group holds, as the rows of its open menu hold it: their words, the one checked, whether they
+    /// can be chosen.
+    func rowsHold(_ property: PropertyKey, on picker: MountedElement) throws -> MemberValue? {
+        let rows = try openRows(of: picker)
+        defer { for _ in 0...captions(to: picker.parent!).count { press("Escape") } }
+        switch property {
+        // Each row's words as assistive technology meets them: the name the browser's accessibility tree gives it.
+        case .options: return .strings(try rows.map(metName(of:)))
+        case .selectedIndex:
+            return (try rows.firstIndex { try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: $0) } ?? -1)
+                .memberValue
+        case .isEnabled: return try rows.allSatisfy { try !WebBrowser.truth("e.disabled", on: $0) }.memberValue
+        case .accessibilityIdentifier:
+            guard let row = rows.first else { throw DriverCannot(reading: property, of: picker) }
+            return try WebBrowser.evaluate("e.parentElement.dataset.identifier ?? null", on: row)?.memberValue
+        default: throw DriverCannot(reading: property, of: picker)
+        }
+    }
+
+    /// The name the browser's accessibility tree gives the node `e`, its role left off.
+    private func metName(of e: Int32) throws -> String {
+        try WebBrowser.run("e.dataset.stateuiAsked = ''", on: e)
+        defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: e) }
+        let met = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? ""
+        return met.split(separator: " ", maxSplits: 1).dropFirst().first.map(String.init) ?? ""
+    }
+
+    /// The row at `index` of `picker`'s group, held by its button in the menu opened now and left open: choosing it
+    /// clicks that button, as the user's click does.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let rows = try openRows(of: picker)
+        guard rows.indices.contains(index) else { throw DriverCannot(.choose(index), on: picker) }
+        return HeldRow { [weak self] in try self?.click(rows[index]) }
     }
 
     /// What an item of a menu holds, read from its button as the open menu shows it.

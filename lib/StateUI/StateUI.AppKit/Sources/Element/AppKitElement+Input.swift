@@ -14,6 +14,20 @@ extension AppKitElement {
         element.chosen(in: host.runtime)
     }
 
+    /// A row of a picker's group chosen (`MountedElement.chosen(_:in:)`).
+    @objc func optionChosen(_ sender: NSMenuItem) {
+        guard let host, let option = sender.representedObject as? MenuOption else { return }
+        element.chosen(option, in: host.runtime)
+    }
+
+    /// The item showing `option`'s row: the one standing at its place while the version of the options stands, new
+    /// ones once it moves, so a row held from before keeps the version it was shown from.
+    func optionItem(_ option: MenuOption) -> NSMenuItem {
+        if platformOptionItems.version != option.version { platformOptionItems = (option.version, []) }
+        while platformOptionItems.items.count <= option.index { platformOptionItems.items.append(NSMenuItem()) }
+        return platformOptionItems.items[option.index]
+    }
+
     /// A value the user changed in the view.
     func report(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue) {
         guard let host else { return }
