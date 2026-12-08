@@ -7,7 +7,7 @@ import CStateUIAndroid
 
 /// A Picker: the host's `StateUIPicker`, Android's dropdown spinner, whose closed field shows the title
 /// while nothing is selected - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
-/// or in a row for segments.
+/// or in a row for segments while the row fits.
 /// Design: docs/design/platforms/android/controls.md#a-picker
 @MainActor
 final class AndroidPickerView: AndroidView {
@@ -74,6 +74,19 @@ final class AndroidPickerView: AndroidView {
                 .int(color.flatMap(Self.argb) ?? 0), .object(face), .object(AndroidTypeRamp.features(look.attributes)),
                 .int(AndroidViewConstants.gravity(across: alignment)))
         }
+    }
+
+    /// Segments stand in a row where their own widths fit the width they are measured in, else one above another
+    /// (`PickerSegments`).
+    override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        if kind == .segmented {
+            let room: Double? = AndroidViewConstants.mode(width) == AndroidViewConstants.unspecified
+                ? nil : Double(AndroidViewConstants.size(width))
+            let widths = Java.frame { Java.callObject(reference, JavaAPI.segmentWidths).map(Java.intsOf) ?? [] }
+            let row = PickerSegments.standInARow(widths.map(Double.init), room: room)
+            Java.call(reference, JavaAPI.standInARow, .bool(row))
+        }
+        return super.measure(width: width, height: height)
     }
 
     /// Opens the list for the program, heard by nobody. A spinner's list closes only by the user's hand.

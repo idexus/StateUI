@@ -297,6 +297,8 @@ enum JavaAPI {
     static let newPicker = Java.method(picker, "<init>", "(Landroid/content/Context;J)V")
     static let choices = Java.findClass("stateui/android/StateUIChoices")
     static let newChoices = Java.method(choices, "<init>", "(Landroid/content/Context;JZ)V")
+    static let segmentWidths = Java.method(choices, "segmentWidths", "()[I")
+    static let standInARow = Java.method(choices, "standInARow", "(Z)V")
     static let choosing = Java.findClass("stateui/android/StateUIChoosing")
     static let setOptions = Java.method(choosing, "setOptions", "([Ljava/lang/String;Ljava/lang/String;IZ)V")
     static let setPickerLook = Java.method(

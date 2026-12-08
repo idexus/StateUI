@@ -88,6 +88,14 @@ anew (`remakes`), and a host makes the one the picker is made with
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 
+Where a platform has no segmented control and makes the segments of radio
+buttons - Android - they stand in a row while their own widths fit the room
+the picker is given, and one above another where they would not, as the
+platform lists a choice of a few: a row that does not fit squeezes its last
+option until its words break letter by letter. The host layer decides it from
+the row's measure (`PickerSegments.standInARow`); the host measures each
+segment at its own width and turns its group.
+
 ## A toggle's form
 
 `.kind(.automatic/.switch/.checkbox/.button)` says which control an on/off

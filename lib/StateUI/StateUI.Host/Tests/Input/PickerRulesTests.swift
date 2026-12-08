@@ -49,6 +49,17 @@ final class PickerRulesTests: XCTestCase {
 
     /// What the program opens or closes is heard by nobody; what the user does is, the closing of what the program
     /// opened included.
+    /// Segments made of radio buttons stand in a row while their own widths fit the room the picker is given, one
+    /// above another where they would not - the room between them counted - and in a row where nothing bounds it.
+    func testSegmentsStandInARowOnlyWhereTheyFit() {
+        XCTAssertTrue(PickerSegments.standInARow([60, 60, 60], room: 180), "a row as wide as the room")
+        XCTAssertFalse(PickerSegments.standInARow([60, 60, 61], room: 180), "a pixel more: one above another")
+        XCTAssertFalse(PickerSegments.standInARow([60, 60], spacing: 8, room: 120), "the room between them counts")
+        XCTAssertTrue(PickerSegments.standInARow([60, 60], spacing: 8, room: 128))
+        XCTAssertTrue(PickerSegments.standInARow([600, 600], room: nil), "nothing bounds it")
+        XCTAssertTrue(PickerSegments.standInARow([], room: 0), "no segments")
+    }
+
     func testOnlyTheUsersOpeningAndClosingAreHeard() {
         var opening = PickerOpening()
         XCTAssertTrue(opening.heard(open: true), "the user opens")

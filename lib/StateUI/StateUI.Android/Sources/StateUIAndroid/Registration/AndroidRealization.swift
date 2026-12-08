@@ -167,7 +167,7 @@ enum AndroidRealization {
                     why: "The toggle button takes no tint yet; the check box takes one."),
         .partial(PickerContract.kind,
             missing: "Android has no segmented control: `.segmented` is a radio group "
-            + "in a row."),
+            + "in a row, one above another where the row does not fit."),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textRole, on: TextSpanContract.self),

@@ -1033,6 +1033,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **Segments that do not fit a row stand one above another on Android.** A `Picker(...).kind(.segmented)` - radio
+  buttons there, Android having no segmented control - stands its options in a row while their own widths fit the
+  room it is given, and one above another where they would not, as Android lists a choice of a few; the row squeezed
+  its last option until its words broke letter by letter. [Controls](docs/interface/controls-and-input.md)
 - **A picture not found leaves a button its words.** A `Button` or a toggle's button showing its picture alone
   (`.shows(.iconOnly)`) whose picture names a file the application holds under none of its names stood empty on
   Android, Windows, Linux and the Web; its words stand in the picture's place now, as on Apple's platforms - the Web

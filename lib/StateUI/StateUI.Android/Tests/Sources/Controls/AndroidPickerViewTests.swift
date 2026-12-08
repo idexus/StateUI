@@ -14,6 +14,7 @@ final class AndroidPickerViewTests: XCTestCase {
             ("testAUsersSelectionIsReportedAndTheProgramsIsNot", testAUsersSelectionIsReportedAndTheProgramsIsNot),
             ("testARadioGroupOffersTheValuesAndTellsTheUsersCheck", testARadioGroupOffersTheValuesAndTellsTheUsersCheck),
             ("testAChoicesLookComesGoesAndReachesNewOptions", testAChoicesLookComesGoesAndReachesNewOptions),
+            ("testSegmentsThatDoNotFitARowStandOneAboveAnother", testSegmentsThatDoNotFitARowStandOneAboveAnother),
         ]
     }
 
@@ -76,6 +77,39 @@ final class AndroidPickerViewTests: XCTestCase {
 
             Java.callStatic(AndroidDriver.testPicker, AndroidDriver.chooseRadio, .object(picker.reference), .int(2))
             XCTAssertEqual(selected.wrappedValue, "L")
+        }
+    }
+
+    /// Segments - radio buttons, Android having no segmented control - stand in a row while their own widths fit the
+    /// picker's room, and one above another where they would not, each option's words whole on one line.
+    func testSegmentsThatDoNotFitARowStandOneAboveAnother() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Picker(["Automatic", "Switch", "Checkbox", "Button"], selection: State(wrappedValue: "Switch").projectedValue)
+                        .kind(.segmented)
+                        .width(160)
+                    Picker(["S", "M", "L"], selection: State(wrappedValue: "M").projectedValue)
+                        .kind(.segmented)
+                        .width(300)
+                }
+                .horizontalAlignment(.start)
+            }
+            host.layOut()
+            let pickers = host.views(AndroidPickerView.self)
+            XCTAssertEqual(pickers.count, 2)
+            guard pickers.count == 2 else { return }
+            let orientation = Java.method(JavaAPI.choices, "getOrientation", "()I")
+            let lines = Java.method(Java.findClass("android/widget/TextView"), "getLineCount", "()I")
+
+            XCTAssertEqual(Java.callInt(pickers[0].reference, orientation), 1, "one above another: the row would not fit")
+            XCTAssertEqual(Java.callInt(pickers[1].reference, orientation), 0, "a row: it fits")
+            for index in 0..<Java.callInt(pickers[0].reference, TestJava.getChildCount) {
+                Java.frame {
+                    guard let option = Java.callObject(pickers[0].reference, TestJava.getChildAt, .int(index)) else { return }
+                    XCTAssertEqual(Java.callInt(option, lines), 1, "option \(index)'s words on one line")
+                }
+            }
         }
     }
 
