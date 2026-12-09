@@ -159,6 +159,7 @@ extension AndroidElement {
         let bar = navigation.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
         bar.showTitleView(page?.chromeTitleView?.android.layoutItem?.view)
+        bar.showSearch(page?.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in self?.pressed(content.navigation) }
         bar.onAfterNavigation = { [weak self] in self?.pressed(content.afterNavigation) }
@@ -253,6 +254,7 @@ extension AndroidElement {
         let items = Self.fill(&content, with: page.chromeActions, menus: [])
         let bar = split.drawer.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
+        bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onEndButton = { [weak self] in self?.changeSidebarVisibility(to: false) }
     }
@@ -279,6 +281,7 @@ extension AndroidElement {
         let bar = split.detailColumn.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
         bar.showTitleView(page.chromeTitleView?.android.layoutItem?.view)
+        bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in
             guard let self, let split = view as? AndroidSidebarView else { return }

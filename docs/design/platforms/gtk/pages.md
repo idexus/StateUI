@@ -93,6 +93,18 @@ the foot: a button by its click, an entry of the menu such a button opens as
 the entry is activated. The menu closed with nothing chosen leaves the
 overflow open.
 
+## The bar's search
+
+A page's search on its bar (`ToolbarSearchField`) stands as GNOME's
+applications stand one: a toggle with the magnifier after the bar's trailing
+actions, named Search, reveals a `GtkSearchBar` beneath the header bar holding
+the search field - the same `GtkSearchEntry` a `SearchField` is in content,
+connected to the bar so its keys reach it. The toggle is pressed in while the
+search bar shows (`active` and `search-mode-enabled` bound both ways), and
+takes input while the field does (`sensitive` bound from the field), so the
+element's word is written once, on the field. The return key's word is left
+out: GTK gives an entry none.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on

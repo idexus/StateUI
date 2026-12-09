@@ -33,6 +33,6 @@
             },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: "Picker", "Size", then: "Color",
                           with: [Write(ChoiceElementContract.options, ["S", "M"])]),
-        ] + TextInputFamily.written.proving(PlaceholderElementContract.self)
+        ] + (TextInputFamily.written + ToolbarSearchFieldFamily.written).proving(PlaceholderElementContract.self)
     }
 }

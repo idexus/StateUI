@@ -429,6 +429,7 @@ final class Catalog {
                 Sample(ContextMenuSample()),
                 Sample(PopoverSample()),
                 Sample(SearchSample(nav: nav)),
+                Sample(BarSearchSample()),
             ])
     }
 

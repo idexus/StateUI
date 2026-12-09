@@ -296,6 +296,18 @@ keeps its foot's. Words on a bar (`ToolbarLabel`) stand among its actions as
 an item does; behind the overflow they are an entry nobody can choose
 (`MenuEntry.isEnabled`).
 
+The page's search on its bar (`ToolbarSearchField`) stands apart from the
+bar's actions (`ChromeActions.search`): no group holds it, it never leaves for
+the overflow and it counts as no action. A bar holds one: the first in the
+order above - the nearest declarer's - and a second declared for it is left
+out, said once (`secondSearchWords`) - a window's one bar the detail's, else
+the sidebar's part's (`WindowChrome.search`). Each host stands it where its
+platform stands a bar's search: AppKit's search item at the toolbar's end,
+UIKit's search controller on the navigation item, Android's search action
+after the bar's actions, WinUI's search box in the title bar's middle, GTK's
+search bar beneath the header bar behind a toggle, the Web's field at the
+bar's end ([a search with no room](#a-search-with-no-room)).
+
 ## Room on a bar
 
 A bar's run at each position - its start, its end - is a list of parts
@@ -349,6 +361,20 @@ while they fit, and the rest behind the bar's More - each group's items apart,
 ahead of what is placed there anyway - as the platforms' own bars keep their
 first items on a phone. The host tries each standing on its bar in that order
 and keeps the first that crowds nothing.
+
+## A search with no room
+
+On a bar its host lays out itself (`BarSearchFold`) the page's search is a
+field while it fits beside every group; else it folds into its button - the
+magnifier - before any group leaves for More, and the groups stand beside the
+button as `BarFit` stands them: a field never stands behind More, where a menu
+could not hold it. Folded, its button opens the field across the bar's end
+until the field lets the keyboard go holding no words; room enough for the
+field stands it again and forgets it was opened. A host whose platform stands
+its bar's search itself takes none of this: AppKit keeps its search item in
+sight as the other items go behind its overflow, Android's search action
+collapses into its magnifier, GTK's search bar stands behind its toggle, and
+UIKit's search controller stands where the system puts it.
 
 ## Words beside a picture
 

@@ -78,6 +78,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testToolbarButton() { conform(ToolbarButtonFamily.self) }
     @MainActor func testToolbarGroup() { conform(ToolbarGroupFamily.self) }
     @MainActor func testToolbarLabel() { conform(ToolbarLabelFamily.self) }
+    @MainActor func testToolbarSearchField() { conform(ToolbarSearchFieldFamily.self) }
     @MainActor func testToolbarToggle() { conform(ToolbarToggleFamily.self) }
     @MainActor func testWindow() { conform(WindowFamily.self) }
     @MainActor func testAutomationElement() { conform(AutomationElementFamily.self) }

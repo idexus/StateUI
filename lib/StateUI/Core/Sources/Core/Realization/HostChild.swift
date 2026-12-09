@@ -12,7 +12,7 @@
     let send: @MainActor (EventKey, [MemberValue]) -> Void
 
     /// Given each value the user changed on the child: the property, the event to raise for it, and the value.
-    let carry: @MainActor (PropertyKey, EventKey, MemberValue) -> Void
+    let carry: @MainActor (PropertyKey, EventKey?, MemberValue) -> Void
 
     /// A child, read and reported through the functions given.
     ///
@@ -23,7 +23,7 @@
     public init(
         reading read: @escaping @MainActor (PropertyKey) -> MemberValue?,
         sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
-        reporting carry: @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void
     ) {
         self.read = read
         self.send = send

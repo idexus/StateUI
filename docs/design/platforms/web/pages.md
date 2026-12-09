@@ -115,6 +115,16 @@ moves: a bar whose columns moved to a standing would be measured on its way
 there, find another, and stand the two in turn, frame after frame. Only the
 widths of its first and last columns move, with the sidebar.
 
+## The bar's search
+
+A page's search on its bar (`ToolbarSearchField`) is the search field a
+`SearchField` is in content, at the bar's end before More, with the
+magnifier button it folds into: the bar stands it by the host layer's rule
+([a search with no room](../../host/pages.md#a-search-with-no-room)), the
+field while it fits beside every group, else the magnifier, which opens the
+field across the bar beside the way back (`data-search="opened"`) until it
+lets the keyboard go holding no words.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a

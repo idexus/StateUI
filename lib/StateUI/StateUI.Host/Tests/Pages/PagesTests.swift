@@ -657,6 +657,20 @@ final class PagesTests: XCTestCase {
         XCTAssertFalse(entry.isEnabled, "words are chosen by nobody")
     }
 
+    /// A page's search stands on its bar apart from the bar's actions: the nearest declarer's, a second one declared
+    /// for the same bar left out, which is said.
+    func testAPagesSearchStandsApartFromItsActions() throws {
+        let runtime = runtime(pageWindow(
+            outer: [toolbarGroup("shared", [node("stacks", .toolbarSearchField)])],
+            inner: [toolbarGroup("page", [toolbarAction("save")]), toolbarGroup("find", [node("search", .toolbarSearchField)])]
+        )) { _ in }
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+
+        XCTAssertEqual(bar("detail", in: runtime), "|[save]|", "no action of the bar's")
+        XCTAssertEqual(page.chromeActions.search?.id, .named("search"), "the page's own")
+        XCTAssertTrue(hasComplained(ChromeActions.secondSearchWords), "the other said to be left out")
+    }
+
     /// Room written on a bar stands where it was written among the groups of its run, however many declarations the
     /// run is composed of, a group of its own.
     func testABarsRoomStandsWhereItWasWrittenInItsRun() throws {
@@ -822,6 +836,26 @@ final class PagesTests: XCTestCase {
         runtime.tree.apply(window(false), complete: false)
         XCTAssertEqual(said(try chrome().sidebarActions), "||")
         XCTAssertEqual(said(try chrome().actions), "[add] [folder]|[more]|", "the outer at the start's edge")
+    }
+
+    /// A window's one bar holds one search: the detail's, else the sidebar's part's; the sidebar's beside the detail's is
+    /// left out, which is said.
+    func testAWindowsBarHoldsTheDetailsSearchElseTheSidebars() throws {
+        let window = { (detail: Bool) in
+            self.pageWindow(
+                outer: detail ? [self.toolbarGroup("find", [self.node("detail.search", .toolbarSearchField)])] : [],
+                sidebar: [self.toolbarGroup("menu.find", [self.node("sidebar.search", .toolbarSearchField)])],
+                sidebarShown: true)
+        }
+        let runtime = runtime(window(false)) { _ in }
+        let chrome = {
+            WindowChrome(window: try XCTUnwrap(runtime.tree.root), arrangement: runtime.tree.root?.first(id: .named("split")))
+        }
+        XCTAssertEqual(try chrome().search?.id, .named("sidebar.search"), "the sidebar's, the detail holding none")
+
+        runtime.tree.apply(window(true), complete: false)
+        XCTAssertEqual(try chrome().search?.id, .named("detail.search"), "the detail's")
+        XCTAssertTrue(hasComplained(ChromeActions.secondSearchWords), "the sidebar's left out, said")
     }
 
     /// A page hiding its bar shows no actions; a sheet's page shows its own, and the page it stands over its own.

@@ -321,6 +321,11 @@ final class UIKitDriver: HostDriver {
             else { return }
             editor.text = words
             editor.delegate?.textViewDidChange?(editor)
+        // The bar's search is typed into and searched from as its search bar tells its delegate.
+        case (.type(let words), let bar as UIKitBarSearchView):
+            bar.text = words
+            bar.delegate?.searchBar?(bar, textDidChange: words)
+        case (.submit, let bar as UIKitBarSearchView): bar.delegate?.searchBarSearchButtonClicked?(bar)
         case (.type(let words), let field as UITextField & UIKitTextInputView):
             let whole = NSRange(location: 0, length: field.words.utf16.count)
             guard field.delegate?.textField?(field, shouldChangeCharactersIn: whole, replacementString: words) ?? true
@@ -537,6 +542,20 @@ final class UIKitDriver: HostDriver {
         return Rect(x: drawn.minX, y: drawn.minY, width: drawn.width, height: drawn.height)
     }
 
+    /// What `field`'s return key says.
+    static func submitLabel(of field: UITextField) -> MemberValue? {
+        let key: SubmitLabel? = switch field.returnKeyType {
+        case .go: .go
+        case .search: .search
+        case .send: .send
+        case .next: .next
+        case .done: .done
+        case .default: .automatic
+        default: nil
+        }
+        return key?.memberValue
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if element.type == .window { return try windowHolds(property, element) }
         if property == .language, let view = (element.native as? UIKitElement)?.view {
@@ -567,6 +586,14 @@ final class UIKitDriver: HostDriver {
         if let held = try pageHolds(property, element) { return held }
         let view = (element.native as? UIKitElement)?.view
         switch (property, view) {
+        // The bar's search holds its words, what shows while there are none, its input and its key in its search bar.
+        case (.text, let bar as UIKitBarSearchView): return (bar.text ?? "").memberValue
+        case (.placeholder, let bar as UIKitBarSearchView): return bar.placeholder?.memberValue
+        // A phone stands the search as a button in its toolbar, the bar out of sight until it is pressed.
+        case (.isEnabled, let bar as UIKitBarSearchView):
+            guard bar.window == nil, let item = bar.item else { return bar.searchTextField.isEnabled.memberValue }
+            return item.searchBarPlacementBarButtonItem.isEnabled.memberValue
+        case (.submitLabel, let bar as UIKitBarSearchView): return Self.submitLabel(of: bar.searchTextField)
         case (.selectedItems, let items as UIKitItemsView): return .strings(items.selectedForTesting)
         case (.selectionMode, let items as UIKitItemsView): return items.modeForTesting.memberValue
         case (.text, let label as UIKitTextView): return (label.text ?? "").memberValue
@@ -672,17 +699,7 @@ final class UIKitDriver: HostDriver {
         case (.isEnabled, let control as UIControl): return control.isEnabled.memberValue
         // A switch stands beside its words: the switch itself takes the input.
         case (.isEnabled, let toggle as UIKitSwitchView): return toggle.control.isEnabled.memberValue
-        case (.submitLabel, let field as UITextField):
-            let key: SubmitLabel? = switch field.returnKeyType {
-            case .go: .go
-            case .search: .search
-            case .send: .send
-            case .next: .next
-            case .done: .done
-            case .default: .automatic
-            default: nil
-            }
-            return key?.memberValue
+        case (.submitLabel, let field as UITextField): return Self.submitLabel(of: field)
         case (.showsClearButton, let field as UITextField): return (field.clearButtonMode != .never).memberValue
         // Ignoring input: UIKit passes over the view and all in it as it finds what a touch lands on.
         case (.ignoresInput, let view?): return (!view.isUserInteractionEnabled).memberValue

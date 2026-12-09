@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -40,6 +40,7 @@ TimePicker.isEnabled: ✅
 Toggle.isEnabled: ✅
 ToolbarButton.isEnabled: ✅
 ToolbarGroup.isEnabled: ✅
+ToolbarSearchField.isEnabled: ✅
 ToolbarToggle.isEnabled: ✅
 WebView.isEnabled: ✅
 ZStack.isEnabled: ✅

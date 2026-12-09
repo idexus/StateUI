@@ -1,4 +1,4 @@
-# revision 16.3
+# revision 17.3
 Button.isEnabled: ✅
 Canvas.isEnabled: does not apply - read isEnabled of Canvas - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Capsule.isEnabled: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
@@ -40,6 +40,7 @@ TimePicker.isEnabled: ✅
 Toggle.isEnabled: ✅
 ToolbarButton.isEnabled: ✅
 ToolbarGroup.isEnabled: ✅
+ToolbarSearchField.isEnabled: ✅
 ToolbarToggle.isEnabled: ✅
 WebView.isEnabled: – WinUI's WebView2 is no control: it keeps no enabled state, and its page takes the user's hand whatever the tree says.
 ZStack.isEnabled: ✅

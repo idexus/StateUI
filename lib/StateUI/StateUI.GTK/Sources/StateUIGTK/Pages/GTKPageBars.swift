@@ -64,6 +64,9 @@ final class GTKPageBars {
     /// The bar beneath the header bar holding a tabbed view's switcher, where the page has one.
     private var tabsBar: GTKWidget?
 
+    /// The page's search: the search bar beneath the header bar holding its field, and the toggle revealing it.
+    private var searching: (bar: GTKWidget, toggle: GTKWidget)?
+
     /// The row in the tabs' bar the switcher stands in.
     private var tabsRow: GTKWidget?
 
@@ -162,6 +165,7 @@ final class GTKPageBars {
             paintBar(background: chrome.barBackground, foreground: chrome.barForeground)
         }
         showActions(leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow)
+        if chrome.search !== self.chrome.search { showSearch(chrome.search) }
         showMainMenu(chrome.mainMenu)
         showSidebarButton(chrome.sidebar)
         self.chrome = chrome
@@ -287,6 +291,35 @@ final class GTKPageBars {
         show()
     }
 
+    /// The page's search, as GNOME's applications stand one: a search bar beneath the header bar holding `field`,
+    /// revealed by the magnifier's toggle after the actions - the toggle pressed in while it shows, and taking input
+    /// while the field does - or none for nil.
+    /// Design: docs/design/platforms/gtk/pages.md#the-bars-search
+    private func showSearch(_ field: GTKView?) {
+        if let searching {
+            gtk_search_bar_set_child(searching.bar.opaque, nil)
+            adw_toolbar_view_remove(widget.opaque, searching.bar)
+            gtk_box_remove(endBox.of(GtkBox.self), searching.toggle)
+            self.searching = nil
+        }
+        guard let field else { return }
+        let bar = gtk_search_bar_new()!
+        gtk_search_bar_set_child(bar.opaque, field.widget)
+        gtk_search_bar_connect_entry(bar.opaque, field.widget.opaque)
+        adw_toolbar_view_add_top_bar(widget.opaque, bar)
+        let toggle = gtk_toggle_button_new()!
+        gtk_button_set_icon_name(toggle.of(GtkButton.self), "system-search-symbolic")
+        gtk_widget_set_tooltip_text(toggle, CoreLink().chromeWords.search)
+        g_object_bind_property(
+            UnsafeMutableRawPointer(toggle), "active", UnsafeMutableRawPointer(bar), "search-mode-enabled",
+            STATEUI_BINDING_BOTH_WAYS_AT_ONCE)
+        g_object_bind_property(
+            UnsafeMutableRawPointer(field.widget), "sensitive", UnsafeMutableRawPointer(toggle), "sensitive",
+            STATEUI_BINDING_AT_ONCE)
+        gtk_box_insert_child_after(endBox.of(GtkBox.self), toggle, trailingGroups)
+        searching = (bar, toggle)
+    }
+
     /// The sidebar's toggle at the bar's start, pressed in while the sidebar shows, while the page offers it.
     private func showSidebarButton(_ sidebar: (shows: Bool, toggle: () -> Void)?) {
         guard let sidebar else {
@@ -307,6 +340,9 @@ final class GTKPageBars {
 
     /// The sidebar's toggle, where the bar shows one.
     var sidebarToggle: GTKButtonView? { sidebarButton }
+
+    /// The page's search bar and the toggle revealing it, where the page has a search on its bar.
+    var searchingForTesting: (bar: GTKWidget, toggle: GTKWidget)? { searching }
 
     /// The rows of the bar's More menu: its buttons, and the lines between its sections.
     var overflowListForTesting: GTKWidget { overflowList }

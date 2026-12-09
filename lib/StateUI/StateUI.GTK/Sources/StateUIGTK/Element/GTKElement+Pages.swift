@@ -64,6 +64,7 @@ extension GTKElement {
         chrome.leading = BarPart.groups(of: actions.start, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
         chrome.trailing = BarPart.groups(of: actions.end, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
         chrome.overflow = actions.overflowSections.map { $0.map(GTKToolbarAction.init) }
+        chrome.search = actions.search?.gtk.view
         let foot = element.chromeBottomActions
         chrome.foot = GTKBottomToolbarActions(
             leading: BarPart.groups(of: foot.start, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }, trailing: BarPart.groups(of: foot.end, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) },

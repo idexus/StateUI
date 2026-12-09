@@ -31,6 +31,13 @@ final class WebWindowBar: WebDOMView {
     /// The view standing in place of the title; nil while the title stands there.
     private weak var titleView: WebDOMView?
 
+    /// The page's search at the bar's end: the slot holding its field, the button it folds into, the field, and how
+    /// it stands (`BarSearchFold`).
+    private let searchSlot = WebDOMView(tag: "div")
+    private let searchButton = WebDOMView(tag: "button")
+    private weak var searchField: WebDOMView?
+    private var searchFold = BarSearchFold()
+
     /// The button of each action shown, by the item it stands for.
     private(set) var buttons: [ObjectIdentifier: WebBarButton] = [:]
 
@@ -106,6 +113,9 @@ final class WebWindowBar: WebDOMView {
         glyph(closer, "close", label: said.close)
         glyph(more, "more", label: said.more)
         glyph(sideMore, "more", label: said.more)
+        glyph(searchButton, "search", label: said.search)
+        searchSlot.attribute("class", "stateui-bar-search")
+        searchButton.listen("click") { [weak self] in self?.openSearch() }
         for button in [more, sideMore] { button.attribute("aria-haspopup", "menu") }
         more.listen("click") { [weak self] in
             guard let self else { return }
@@ -116,7 +126,7 @@ final class WebWindowBar: WebDOMView {
             WebMenu(sideBehind).show(under: sideMore)
         }
         closer.setShown(false)
-        for button in [toggle, back, closer, more, sideMore] { followUser(button) }
+        for button in [toggle, back, closer, more, sideMore, searchButton] { followUser(button) }
         toggle.listen("click") { [weak self] in self?.onToggle() }
         back.listen("click") { [weak self] in self?.onBack() }
         closer.listen("click") { [weak self] in self?.onClose?() }
@@ -189,7 +199,7 @@ final class WebWindowBar: WebDOMView {
         // The buttons on glass unless said otherwise: the Web's own look for them, `.automatic`, is plain.
         attribute("data-bar-button-style", Self.look(of: chrome.barButtonStyle))
         style("--stateui-bar-spacing", WebCSS.pixels(chrome.barItemSpacing))
-        for button in [toggle, back, closer, more, sideMore] { showOwnLook(button) }
+        for button in [toggle, back, closer, more, sideMore, searchButton] { showOwnLook(button) }
 
         // An item keeps its button wherever it stands, moving from one part to the other - from where it stood.
         let stood = buttons.mapValues { WebRelay.box(of: $0.node) }
@@ -222,8 +232,11 @@ final class WebWindowBar: WebDOMView {
         // A page keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         menus = chrome.menus
             .editing(CoreLink().editWords, redo: KeyboardShortcut("z", modifiers: [.primary, .shift])).menus
-        WebRelay.insert(more.node, into: trailing.node, at: ending.count)
-        WebRelay.insert(closer.node, into: trailing.node, at: ending.count + 1)
+        showSearch((chrome.search?.native as? WebElement)?.view)
+        WebRelay.insert(searchSlot.node, into: trailing.node, at: ending.count)
+        WebRelay.insert(searchButton.node, into: trailing.node, at: ending.count + 1)
+        WebRelay.insert(more.node, into: trailing.node, at: ending.count + 2)
+        WebRelay.insert(closer.node, into: trailing.node, at: ending.count + 3)
         fit()
     }
 
@@ -295,9 +308,21 @@ final class WebWindowBar: WebDOMView {
         }
         standSide(sideStanding.groups)
         title.attribute("data-squeezed", nil)
-        let standing = BarFit.standing(groups: groups.count) { trial in
-            stand(trial)
-            return !WebRelay.crowded(node)
+        let standing: BarFit.Standing
+        if searchField == nil {
+            standSearch(nil)
+            standing = BarFit.standing(groups: groups.count) { trial in
+                stand(trial)
+                return !WebRelay.crowded(node)
+            }
+        } else {
+            let found = searchFold.standing(groups: groups.count) { trial, asField in
+                standSearch(asField ? .field : .folded)
+                stand(trial)
+                return !WebRelay.crowded(node)
+            }
+            standSearch(found.search)
+            standing = found.bar
         }
         stand(standing)
         let squeezed = standing.title == .between && WebRelay.size(of: title.node).width < Self.leastTitle
@@ -319,6 +344,37 @@ final class WebWindowBar: WebDOMView {
         for (index, group) in sideGroups.enumerated() { group.setShown(index < count) }
         sideBehind = BarFit.behind(left: Array(sideRuns.dropFirst(count)), placed: sidePlaced)
         sideMore.setShown(!sideBehind.isEmpty)
+    }
+
+    /// Holds `field` as the page's search, or none.
+    private func showSearch(_ field: WebDOMView?) {
+        guard field !== searchField else { return }
+        if let searchField, !searchField.isReleased { WebRelay.detach(searchField.node) }
+        searchField = field
+        searchFold = BarSearchFold()
+        guard let field else { return }
+        WebRelay.insert(field.node, into: searchSlot.node, at: 0)
+        // Opened from its button, it folds again as it lets the keyboard go holding no words.
+        field.listen("focusout") { [weak self, weak field] in
+            guard let self, let field, !field.isReleased else { return }
+            searchFold.letKeyboardGo(holding: WebRelay.value(of: field.node))
+            fit()
+        }
+    }
+
+    /// The search standing as `standing` says - a field, its button, or its field opened across the bar's end - or
+    /// neither for nil.
+    private func standSearch(_ standing: BarSearchFold.Standing?) {
+        searchSlot.setShown(standing == .field || standing == .opened)
+        searchButton.setShown(standing == .folded)
+        attribute("data-search", standing == .opened ? "opened" : nil)
+    }
+
+    /// The user pressed the folded search's button: its field opens, holding the keyboard.
+    private func openSearch() {
+        searchFold.open()
+        fit()
+        if let searchField { _ = WebRelay.focus(searchField.node) }
     }
 
     /// The least room a title stands in: a few letters and an ellipsis, which say what the page is.
@@ -380,8 +436,8 @@ final class WebWindowBar: WebDOMView {
         for group in groups + sideGroups { group.release() }
         for shape in glyphs { shape.release() }
         let parts = [
-            toggle, back, closer, more, sideMore, name, heading, mark, brand, words, title, leading, trailing,
-            sideLeading, sideTrailing, side, start, lead,
+            toggle, back, closer, more, sideMore, searchButton, searchSlot, name, heading, mark, brand, words, title,
+            leading, trailing, sideLeading, sideTrailing, side, start, lead,
         ]
         for part in parts {
             part.release()

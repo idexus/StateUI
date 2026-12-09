@@ -65,7 +65,7 @@
                 s.expect(heard.values, ["off", "on", "pressed"], "the click in the branch off raised nothing")
             },
         ] + (VisualElementFamily.written + ItemElementCases.written + MenuFamily.written + MenuPickerFamily.written
-            + ToolbarGroupFamily.written)
+            + ToolbarGroupFamily.written + ToolbarSearchFieldFamily.written)
             .proving(EnabledElementContract.self)
             + Specimens.wearing(LayoutContract.self).map(VisualElementFamily.disablingItsBranch)
     }

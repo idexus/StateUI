@@ -154,6 +154,7 @@ of its members each meets, and why a cell is empty.
 | [ToolbarButton](controls/ToolbarButton.md) | structure | ✓ | ✅ | ✅ | ✓ | ✅ | ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarLabel](controls/ToolbarLabel.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | structure | ✅ | ✅ | – | – | – | ✅ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [WebView](controls/WebView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -232,6 +233,7 @@ contract.
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
 | `ToolbarToggle` | an `NSToolbarItem` showing the picture of its state, prominent while on with one picture; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
+| `ToolbarSearchField` | `NSSearchToolbarItem` at the bar's end, which AppKit keeps in sight as the other items go behind its overflow | the navigation item's `UISearchController`, where the system stands a page's search | the search field as the `Toolbar`'s collapsible action view, behind a magnifier | `AutoSuggestBox` in the `TitleBar`'s content | a search `GtkToggleButton` in the `AdwHeaderBar` revealing a `GtkSearchBar` with its `GtkSearchEntry` | `<input type="search">` at the end of the window's bar |
 | `ToolbarSpacer` | `NSToolbarItem.Identifier.flexibleSpace`, `.space`; a view on the strip at the page's foot | `UIBarButtonItem.flexibleSpace()`, `fixedSpace(_:)` in the `UIToolbar` at the page's foot | none | none | none | a `div` among the groups at the page's foot, flexible or as wide as it says; none on the window's bar |
 | `ZStack` / `MotionLayout` / `Surface` / `Spacer` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid, one shared cell |
 | `Stack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
@@ -562,13 +564,14 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 2 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | 6 | 5 ✅ · 1 – | 6 ✅ | 6 ✅ | 5 ✅ · 1 – | 4 ✅ · 2 – | 6 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 22 | 14 ✅ · 2 ☑️ · 5 ✓ | 3 ✅ · 1 ☑️ · 4 ✓ · 8 – | 2 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ | 8 ✅ · 3 ☑️ · 4 ✓ · 7 – | 3 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 122 | 125 | 100 | 141 | 113 | 197 |
+| ✅ |  | 127 | 131 | 106 | 146 | 117 | 203 |
 | ✓ |  | 27 | 28 | 25 | 21 | 18 | 14 |
-| – |  | 67 | 73 | 91 | 68 | 89 | 16 |
-| **Met** | 242 | **216** | **226** | **216** | **230** | **220** | **227** |
+| – |  | 68 | 73 | 91 | 69 | 91 | 16 |
+| **Met** | 248 | **222** | **232** | **222** | **236** | **226** | **233** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -713,8 +716,8 @@ realizes the element and each of its members.
 `Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`,
 `Stepper`, `Surface`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
 `TextSpans`, `TimePicker`, `TitleView`, `Toggle`, `ToolbarButton`,
-`ToolbarGroup`, `ToolbarLabel`, `ToolbarSpacer`, `ToolbarToggle`, `WebView`,
-`Window`, `ZStack`.
+`ToolbarGroup`, `ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`,
+`ToolbarToggle`, `WebView`, `Window`, `ZStack`.
 
 ### Properties
 

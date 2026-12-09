@@ -57,6 +57,27 @@ extension UIKitRegistrations {
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)
         })
+        // The page's search on its bar: its search controller's bar, what is typed landing on its state, heard by no
+        // event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let bar = UIKitBarSearchView()
+            bar.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            bar.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return bar
+        }, members: { search in
+            search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
+                           EnabledElementContract.isEnabled) { bar, values in
+                if let words = TextMembers.words(values), bar.text != words { bar.text = words }
+                if values.changed(PlaceholderElementContract.placeholder) {
+                    bar.placeholder = values[PlaceholderElementContract.placeholder]
+                }
+                bar.takesInput = values[EnabledElementContract.isEnabled] ?? true
+            }
+            search.property(SubmitElementContract.submitLabel) { bar, key in
+                bar.searchTextField.returnKeyType = UIReturnKeyType(InputTraits.submitLabel(key, searching: true))
+            }
+            search.declares(SubmitElementContract.submitted)
+        })
     }
 
     /// A field's outline and the shape its ground and outline follow.

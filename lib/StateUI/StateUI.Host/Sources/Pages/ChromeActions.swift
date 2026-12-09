@@ -17,6 +17,13 @@
     /// The groups behind the overflow, each a section of it, in reading order.
     public private(set) var overflowSections: [[MountedElement]] = []
 
+    /// The page's search on the bar, apart from its actions (`ToolbarSearchField`): the first in reading order - the
+    /// nearest declarer's - nil for none.
+    public private(set) var search: MountedElement?
+
+    /// What is said, once, of a search declared for a bar already holding one: it is left out.
+    public static let secondSearchWords = "A page's bar holds one search: a second SearchField declared for it was left out"
+
     /// Whether the bar holds no action, on it or behind its overflow - its room alone holds none.
     public var isEmpty: Bool {
         BarPart.groups(of: start).isEmpty && BarPart.groups(of: end).isEmpty && overflowSections.isEmpty
@@ -54,6 +61,7 @@
             }
             let standing = placed.filter { $0.position == position }.sorted { key($0) < key($1) }
             for each in standing {
+                take(searchOf: each.group.element)
                 guard let part = Self.part(of: each.group.element) else { continue }
                 switch position {
                 case .start: start.append(part)
@@ -64,6 +72,13 @@
         }
         // Room alone stands on no bar: with no action, neither does the room among them.
         if BarPart.groups(of: start + end).isEmpty { (start, end) = ([], []) }
+    }
+
+    /// Takes the search `group` holds as the bar's, where the bar holds none yet; a second is left out, said once.
+    private mutating func take(searchOf group: MountedElement) {
+        guard let found = group.children.first(where: { $0.type == .toolbarSearchField }) else { return }
+        guard search == nil else { return Complaints.say(Self.secondSearchWords) }
+        search = found
     }
 
     /// What a declared group stands as on its bar: its room where it holds one, else its items; nothing where it

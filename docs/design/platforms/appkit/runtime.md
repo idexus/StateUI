@@ -175,7 +175,12 @@ and in it again once it holds something. A search field standing in the
 title's place is the toolbar's own search item's field
 (`NSSearchToolbarItem.searchField`), which AppKit draws as its rounded
 field: held as a plain item's view, a field in a macOS 26 toolbar is drawn
-with no field at all.
+with no field at all. The page's search on its bar (`ToolbarSearchField`) is
+such an item too, the toolbar's last, which AppKit keeps in sight - its search
+item stands above the others - as the actions with no room go behind its own
+overflow. AppKit's search item enables the field it is
+given, so the field keeps what its element says - whether it takes input -
+and takes it back as the item adopts it.
 
 A toolbar's button holding a menu is AppKit's menu item: a `Menu`'s click
 opens the menu, an indicator saying so as the tree says; a button with its

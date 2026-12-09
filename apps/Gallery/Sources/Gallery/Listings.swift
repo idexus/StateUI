@@ -1277,6 +1277,43 @@ enum Listings {
             }
         }
         """#,
+        "BarSearchSample": #"""
+        // Sources/Samples/Navigation/BarSearchSample.swift
+        /// What there is to search.
+        private let items = ["Alpha", "Beta", "Gamma", "Delta"]
+
+        @State private var query = ""
+
+        var body: some View {
+            VStack {
+                Text("Search from the bar; these rows follow it.")
+
+                VStack {
+                    ForEach(matches) { item in
+                        Text(item).fontSize(15)
+                    }
+                }
+
+                Text(matches.isEmpty ? "Nothing matches \"\(query)\"" : "\(matches.count) of \(items.count) shown")
+
+                Button("Clear the search") { query = "" }
+                    .isEnabled(!query.isEmpty)
+                    .horizontalAlignment(.center)
+            }
+            // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on
+            // an iPhone and an iPad, the bar's search action on Android, the title bar's search box on Windows, a
+            // magnifier revealing a search bar on GNOME, a search box folding into its magnifier in a browser.
+            .toolbar {
+                SearchField($query)
+                    .placeholder("Search the list")
+            }
+        }
+
+        /// The rows whose names begin with what is searched for - every row while nothing is.
+        private var matches: [String] {
+            query.isEmpty ? items : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
+        }
+        """#,
         "BarStrips": #"""
         // Sources/Samples/Layout/ScrollViewSample.swift
         var body: some View {

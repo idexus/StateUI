@@ -25,7 +25,7 @@ extension AndroidElement {
     }
 
     /// A value the user changed in the view, by the host layer's rule (`reportUserChange`).
-    func report(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue) {
+    func report(_ property: PropertyKey, _ event: EventKey?, _ value: MemberValue) {
         guard let host else { return }
         element.reportUserChange(property, event, value, in: host.runtime)
     }

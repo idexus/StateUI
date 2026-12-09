@@ -81,6 +81,7 @@ final class GTKConformanceTests: XCTestCase {
     func testToolbarButton() { conform(ToolbarButtonFamily.self) }
     func testToolbarGroup() { conform(ToolbarGroupFamily.self) }
     func testToolbarLabel() { conform(ToolbarLabelFamily.self) }
+    func testToolbarSearchField() { conform(ToolbarSearchFieldFamily.self) }
     func testToolbarToggle() { conform(ToolbarToggleFamily.self) }
     func testWindow() { conform(WindowFamily.self) }
     func testAutomationElement() { conform(AutomationElementFamily.self) }

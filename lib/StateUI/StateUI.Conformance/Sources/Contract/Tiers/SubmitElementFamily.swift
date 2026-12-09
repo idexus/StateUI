@@ -67,5 +67,6 @@
             },
             MemberCases.holds(SubmitElementContract.submitLabel, on: "TextField", .done, then: .send),
         ] + ["TextField", "SearchField"].map(TextFieldFamily.handsTheKeyboardOn)
+            + ToolbarSearchFieldFamily.written.proving(SubmitElementContract.self)
     }
 }

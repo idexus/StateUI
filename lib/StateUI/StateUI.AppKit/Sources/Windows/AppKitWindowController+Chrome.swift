@@ -70,6 +70,7 @@ extension AppKitWindowController {
             center: chrome.center?.appKit.view,
             actions: Self.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
+            search: chrome.search?.appKit.view,
             words: words))
         split?.onSidebarResized = { [weak self] in self?.toolbar.fitAgain() }
         synchronizeBar(window, brush: bar, split: split)

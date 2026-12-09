@@ -129,6 +129,8 @@ struct AppKitWindowChrome {
     var actions: [[AppKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
     var overflow: [[AppKitToolbarAction]] = []
+    /// The page's search, the toolbar's search item at its end.
+    var search: NSView?
     /// The button closing the sheet a stack's bar stands in, at the trailing edge.
     var close: AppKitToolbarAction?
 
@@ -147,6 +149,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     static let back = NSToolbarItem.Identifier("StateUI.back")
     static let title = NSToolbarItem.Identifier("StateUI.title")
     static let center = NSToolbarItem.Identifier("StateUI.center")
+    static let search = NSToolbarItem.Identifier("StateUI.search")
     static let overflow = NSToolbarItem.Identifier("StateUI.overflow")
     static let sidebarOverflow = NSToolbarItem.Identifier("StateUI.sidebarOverflow")
     static let close = NSToolbarItem.Identifier("StateUI.close")
@@ -347,6 +350,10 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             if !chrome.actions.isEmpty { nextIdentifiers.append(.space) }
             nextIdentifiers.append(Self.overflow)
         }
+        if let search = chrome.search {
+            nextIdentifiers.append(Self.search)
+            nextViews[Self.search] = search
+        }
         if let close = chrome.close {
             nextIdentifiers.append(Self.close)
             nextActions[Self.close] = close
@@ -443,7 +450,11 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
 
         if let view = views[identifier] {
             if let search = item as? NSSearchToolbarItem, let field = view as? NSSearchField {
-                if search.searchField !== field { search.searchField = field }
+                if search.searchField !== field {
+                    // AppKit's search item enables the field it is given: whether it takes input is its element's.
+                    search.searchField = field
+                    if let ours = field as? AppKitSearchFieldView { ours.isEnabled = ours.takesInput }
+                }
             } else {
                 item.view = view
             }

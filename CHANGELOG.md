@@ -708,6 +708,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   values as one group, the held one checked; a choice there writes the selection and the button says it, as it does
   a write of the program's. Its form and its words' look are left out there, said by name; a panel's `…` holds its
   values. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+- **A search on a bar.** `SearchField($query)` written in `.toolbar { }` is the page's search, standing where the
+  platform stands one: the toolbar's search item at a Mac's toolbar's end, kept in sight as other items give way, the
+  system's search controller on an
+  iPhone and an iPad, the bar's search action on Android, the search box in a Windows title bar's middle, a
+  magnifier revealing a search bar under GNOME's header bar, a field at a browser's bar's end folding into its
+  magnifier where room runs out. What the user types lands on the state and the program's words stand in the field, neither
+  describing the page again. A bar holds one, on the page's top bar; on `.toolbar(.bottom)`, as a second one, its look
+  and typing heard by `.onTextChanged` it is left out or kept off, said by name; no `ToolbarGroup` takes one. An
+  extension's element that raises no event for a value the user changed reports it with `ControlReports.report(_:_:)`.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it
@@ -1039,6 +1049,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A disabled search field in a Mac's title stands disabled.** AppKit's toolbar search item enabled the field it held,
+  whatever the tree said; the field takes input as its element says.
 - **Segments that do not fit a row stand one above another on Android.** A `Picker(...).kind(.segmented)` - radio
   buttons there, Android having no segmented control - stands its options in a row while their own widths fit the
   room it is given, and one above another where they would not, as Android lists a choice of a few; the row squeezed

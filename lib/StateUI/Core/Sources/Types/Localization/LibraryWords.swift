@@ -62,6 +62,9 @@ struct LibraryWords: LocalizedResources {
 
     /// The menu at a bar's end holding the page's menus, where a desktop shows no menu bar.
     public let mainMenu: String
+
+    /// The button standing for the page's search on its bar, where the platform folds the search into one.
+    public let search: String
 }
 
 /// What an Edit menu says of the entries a host keeps in it where its platform keeps no Edit menu of its own: the

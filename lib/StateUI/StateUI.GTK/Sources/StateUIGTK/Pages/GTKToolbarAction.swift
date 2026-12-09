@@ -99,6 +99,9 @@ struct GTKPageChrome {
 
     var titleView: GTKView?
 
+    /// The page's search on its bar, its field; nil for none.
+    var search: GTKView?
+
     /// A tabbed view's switcher, which stands in a bar of its own beneath the header bar; nil for none.
     var tabs: GTKView?
 

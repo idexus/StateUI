@@ -942,6 +942,83 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertNotNil(plain.view, "the label's view")
     }
 
+    /// A SEARCH FIELD THE TOOLBAR ADOPTS TAKES INPUT AS ITS ELEMENT SAYS: AppKit's search item enables the field it
+    /// is given, and the field is put back - in the title's place and as the bar's search alike.
+    @MainActor
+    func testASearchFieldTheToolbarAdoptsTakesInputAsItsElementSays() throws {
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Page")
+                    .titleView { SearchField("").isEnabled(false).id("title") }
+                    .toolbar { SearchField("").isEnabled(false).id("bar") }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
+        for (id, place) in [("title", AppKitWindowToolbar.center), ("bar", AppKitWindowToolbar.search)] {
+            let search = try XCTUnwrap(host.viewForTesting(id: .named(id)) as? AppKitSearchFieldView)
+            let item = try XCTUnwrap(toolbar.itemForTesting(place) as? NSSearchToolbarItem)
+            XCTAssertTrue(item.searchField === search, "\(id): the search item's field")
+            XCTAssertFalse(search.isEnabled, "\(id): it takes no input")
+        }
+    }
+
+    /// The page's search on its bar is the toolbar's last item, a search item holding the field; what is typed there
+    /// lands on its state.
+    @MainActor
+    func testTheBarsSearchIsTheToolbarsLastSearchItem() throws {
+        let query = State(wrappedValue: "")
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Page").toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).id("search")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
+        let search = try XCTUnwrap(host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
+        let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.search) as? NSSearchToolbarItem)
+        XCTAssertTrue(item.searchField === search, "our field, the search item's")
+        XCTAssertEqual(toolbar.toolbar.items.last?.itemIdentifier, AppKitWindowToolbar.search, "at the bar's end")
+
+        search.typeForTesting("rain")
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "rain")
+    }
+
+    /// A MAC KEEPS ITS BAR'S SEARCH IN SIGHT: in a window narrower than its bar's actions beside the search, AppKit -
+    /// which owns a window's overflow - keeps the search item at the bar's end and moves the actions that have no
+    /// room behind its own chevron, as the Mac's applications stand their search.
+    @MainActor
+    func testAMacKeepsItsBarsSearchInSight() throws {
+        let query = State(wrappedValue: "")
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Page").pageTitle("Notes").toolbar {
+                    Button("Add") {}
+                    Button("Share") {}
+                    Button("Export") {}
+                    SearchField(query.projectedValue).id("search")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+        let window = try XCTUnwrap(controller.window)
+        window.setContentSize(NSSize(width: 420, height: 400))
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+
+        let toolbar = controller.toolbarForTesting.toolbar
+        let spaces: Set<NSToolbarItem.Identifier> = [.space, .flexibleSpace]
+        let visible = (toolbar.visibleItems ?? []).map(\.itemIdentifier).filter { !spaces.contains($0) }
+        let items = toolbar.items.map(\.itemIdentifier).filter { !spaces.contains($0) }
+        XCTAssertEqual(visible.last, AppKitWindowToolbar.search, "the search in sight at the end: \(visible.map(\.rawValue))")
+        XCTAssertLessThan(visible.count, items.count, "actions with no room behind AppKit's chevron")
+    }
+
     /// A PLAIN FIELD AS A TITLE VIEW STAYS PLAIN: the toolbar makes a search item only of a search field.
     @MainActor
     func testAPlainFieldAsATitleViewStaysPlain() throws {

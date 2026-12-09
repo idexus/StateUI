@@ -148,6 +148,9 @@ enum WinUIRealization {
         .partial(TextInputContract.inputPurpose,
             missing: "Filling in: WinUI's text box keeps no saved names, passwords or codes to fill it in from; a "
             + "name, a password and a code get their keys and checking all the same."),
+        .notPlanned(SubmitElementContract.submitLabel, on: ToolbarSearchFieldContract.self,
+            reason: "WinUI gives a search box no word for the return key of the keyboard on the screen, and the bar's "
+            + "search hands it to no next field."),
         .partial(SubmitElementContract.submitLabel, on: SearchFieldContract.self,
             missing: "The return key's word: WinUI gives a text box no word for the return key of the keyboard on the screen; Next "
             + "hands the keyboard on all the same."),

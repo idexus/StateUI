@@ -27,7 +27,8 @@ final class AndroidRegistrationTests: XCTestCase {
                     "Polyline",
                     "Rectangle",
                     "Picker", "ProgressBar", "ScrollView", "SearchField", "Slider", "Spacer",
-                    "SplitView", "SplitDivider", "SplitWorkspace", "Stepper", "TextEditor", "TextField", "TimePicker", "Toggle", "WebView",
+                    "SplitView", "SplitDivider", "SplitWorkspace", "Stepper", "TextEditor", "TextField", "TimePicker", "Toggle",
+                    "ToolbarSearchField", "WebView",
                     "ZStack",
                 ])
             for member in [

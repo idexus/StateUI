@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -42,6 +42,7 @@ TimePicker.accessibilityIdentifier: ✅
 Toggle.accessibilityIdentifier: ✅
 ToolbarButton.accessibilityIdentifier: not realized
 ToolbarLabel.accessibilityIdentifier: not realized
+ToolbarSearchField.accessibilityIdentifier: ✅
 ToolbarToggle.accessibilityIdentifier: not realized
 WebView.accessibilityIdentifier: ✅
 ZStack.accessibilityIdentifier: ✅

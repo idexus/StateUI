@@ -382,6 +382,10 @@ Toggle
   textColor
   tint
   toggled()
+ToolbarSearchField
+  placeholder
+  text
+  submitted()
 WebView
   source
   userAgent

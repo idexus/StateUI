@@ -58,6 +58,7 @@ extension UIKitElement {
         chrome.leadingActions = Self.groups(actions.start, rooms: false)
         chrome.actions = Self.groups(actions.end, rooms: false)
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
+        chrome.search = (actions.search?.uiKit.view as? UIKitBarSearchView)?.controller
         if element.offersItsSheetsClose { chrome.closes = { [weak self] in self?.closeItsSheet() } }
         return chrome
     }

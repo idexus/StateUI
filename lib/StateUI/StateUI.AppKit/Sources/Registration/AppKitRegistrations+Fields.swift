@@ -106,36 +106,55 @@ extension AppKitRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.applies(Self.fieldMembers) { view, values in
-                let words = Self.words(values)
-                view.textCase = values[TextualElementContract.textCase]
-
-                view.apply(
-                    text: words,
-                    writeText: (values.changed(TextElementContract.text) || values.changed(TextualElementContract.textCase))
-                        && words != nil,
-                    placeholder: values[PlaceholderElementContract.placeholder],
-                    placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.memberValue) },
-                    foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
-                    font: Self.font(values),
-                    horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
-                    enabled: values[EnabledElementContract.isEnabled] ?? true,
-                    readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    maximumLength: values[TextInputContract.maximumLength],
-                    traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
-                    writeSelection: Self.writesSelection(values))
-            }
+            search.applies(Self.fieldMembers, apply: Self.dressSearch)
             search.property(TextFieldElementContract.showsClearButton) { view, shows in
                 view.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)
         })
+
+        // The page's search on its bar is the same field, wearing its text, placeholder and being enabled; the
+        // toolbar stands it as its search item. What is typed lands on its state, heard by no event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let search = AppKitSearchFieldView()
+            search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return search
+        }, members: { search in
+            search.applies(Self.barSearchMembers, apply: Self.dressSearch)
+            search.declares(SubmitElementContract.submitted)
+        })
+    }
+
+    /// What the page's search on its bar takes.
+    private static let barSearchMembers = PropertyList(
+        TextElementContract.text, PlaceholderElementContract.placeholder, EnabledElementContract.isEnabled)
+
+    /// A search field dressed as `values` say - a member its element does not wear reads as none.
+    private static func dressSearch<Realized: ElementContract>(_ view: AppKitSearchFieldView, _ values: ElementValues<Realized>) {
+        let words = Self.words(values)
+        view.textCase = values[TextualElementContract.textCase]
+
+        view.apply(
+            text: words,
+            writeText: (values.changed(TextElementContract.text) || values.changed(TextualElementContract.textCase))
+                && words != nil,
+            placeholder: values[PlaceholderElementContract.placeholder],
+            placeholderColor: values[TextInputContract.placeholderColor]
+                .flatMap { nsColor($0.memberValue) },
+            foregroundColor: values[TextColorElementContract.textColor]
+                .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+            backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
+            font: Self.font(values),
+            horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
+            enabled: values[EnabledElementContract.isEnabled] ?? true,
+            readOnly: values[TextInputContract.isReadOnly] ?? false,
+            maximumLength: values[TextInputContract.maximumLength],
+            traits: InputTraits(values),
+            cursorPosition: values[TextInputContract.cursorPosition],
+            selectionLength: values[TextInputContract.selectionLength],
+            writeSelection: Self.writesSelection(values))
     }
 
     /// A field's outline and the shape its ground and outline follow.

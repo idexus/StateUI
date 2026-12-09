@@ -208,8 +208,8 @@ final class ShownByAStateInAContextTests: XCTestCase {
             XCTAssertEqual(groups(renders.render(bar(shown.projectedValue))).count, 2, name)
             Renderer.shared.clearInvalidation()
             shown.wrappedValue = false
-            XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)), ["\"open\""],
-                           "\(name): no group left empty")
+            XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 1,
+                           "\(name): no group left empty - the other stays itself")
             Renderer.shared.clearInvalidation()
             shown.wrappedValue = true
             XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 2, name)

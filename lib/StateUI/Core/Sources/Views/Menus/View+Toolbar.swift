@@ -35,6 +35,10 @@ extension View {
     public func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Modified {
         var groups = content().groups
         if edge != .top {
+            // A page's search stands on its top bar alone.
+            let searching = groups.count
+            groups.removeAll { $0.children.contains { $0.type == .toolbarSearchField } }
+            if groups.count < searching { complain(SearchField.offTheFoot) }
             for index in groups.indices { groups[index].write(ToolbarGroupContract.barEdge, edge) }
         }
         // After the element's own children; the host finds them by type.

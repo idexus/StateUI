@@ -14,6 +14,7 @@ import android.graphics.drawable.shapes.PathShape;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -41,6 +42,13 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     /** The overflow's picture as the theme draws it, never tinted: a color given draws a copy of it. */
     private Drawable themeOverflow;
     private View titleView;
+
+    /** The page's search: its field, the bar's search action's view; none for null. */
+    private View search;
+
+    /** The id of the bar's search action, apart from the actions' own (their places, from 1). */
+    // Swift: none
+    static final int SEARCH_ITEM = Integer.MAX_VALUE;
 
     /** The theme the bar's actions take their words from: the activity's, light words, or dark words. */
     // Swift: AndroidBarView.Words
@@ -100,7 +108,10 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
             }
             showOverflow(foreground);
         }
+        boolean recolored = foreground != this.foreground;
         this.foreground = foreground;
+        MenuItem searching = recolored ? getMenu().findItem(SEARCH_ITEM) : null;
+        if (searching != null) searching.setIcon(searchGlyph());
         standTitle();
     }
 
@@ -313,11 +324,54 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         return glyph;
     }
 
-    /** The visible page's actions, in the order they show, as `StateUIMenus` writes a menu's entries. */
+    /**
+     * The visible page's actions, in the order they show, as `StateUIMenus` writes a menu's entries; the search action
+     * stays, so a search the user opened stays open.
+     */
     void setActions(int[] entries, String[] texts, Bitmap[] pictures) {
         Menu menu = getMenu();
-        menu.clear();
+        for (int at = menu.size() - 1; at >= 0; at--) {
+            int id = menu.getItem(at).getItemId();
+            if (id != SEARCH_ITEM) menu.removeItem(id);
+        }
         StateUIMenus.fill(getContext(), menu, view, entries, texts, pictures, foreground);
+    }
+
+    /**
+     * The page's search: `field` as the bar's search action after its actions - the magnifier on the bar, named
+     * `description`, which Android expands into the field across the bar - or none for null.
+     */
+    void setSearch(View field, String description) {
+        Menu menu = getMenu();
+        MenuItem standing = menu.findItem(SEARCH_ITEM);
+        if (field == search && standing != null) {
+            standing.setTitle(description);
+            return;
+        }
+        if (standing != null) {
+            standing.collapseActionView();
+            menu.removeItem(SEARCH_ITEM);
+        }
+        search = field;
+        if (field == null) return;
+        if (field.getParent() instanceof ViewGroup) ((ViewGroup) field.getParent()).removeView(field);
+        MenuItem item = menu.add(Menu.NONE, SEARCH_ITEM, 0xffff, description);
+        item.setIcon(searchGlyph());
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW);
+        item.setActionView(field);
+    }
+
+    /** The magnifier on the 24 dp icon grid, in the bar's foreground or the theme's for controls. */
+    private Drawable searchGlyph() {
+        Path path = new Path();
+        path.addCircle(9.5f, 9.5f, 6.5f, Path.Direction.CW);
+        path.addCircle(9.5f, 9.5f, 4.5f, Path.Direction.CCW);
+        path.moveTo(13.6f, 15f);
+        path.lineTo(15f, 13.6f);
+        path.lineTo(20.5f, 19.1f);
+        path.lineTo(19.1f, 20.5f);
+        path.close();
+        return glyph(path, foreground);
     }
 
     @Override

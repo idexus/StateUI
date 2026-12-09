@@ -504,6 +504,26 @@ which a held press opens; what is left out or keeps it out, each said by name.
 beside its node as a placed button's is: on a bar it stands where it says, in
 a group or a panel's header its place is left out, said once.
 
+## A search field on a bar
+
+A `SearchField` written in `.toolbar { }` is the page's search on its bar, a
+node of `ToolbarSearchFieldContract` built fresh for it (`SearchField.barItem()`,
+on the walk of a view written in another context), standing in a group of its
+own; each host stands it where its platform stands a bar's search. Its text
+crosses as it does in content: the made node takes the field's own state
+attachment, carried both ways, so typing writes the state once, a program's
+write reaches the field in the host's next cycle, and neither describes the
+page again - nobody reads the text as the bar is described, which would hand
+the field its own words back on every key. A text written as a value is
+carried as written. Its placeholder and being enabled come from a state as a
+bar's item's do, read as it is described; its submit is heard; its look, its
+clear button and the rest of what a field in content takes are left out by
+name. Typing heard by an event (`.onTextChanged`), a handle or a gesture keeps
+it off the bar, said by name: on a bar what is typed is heard through its
+state. A page's search stands on its top bar: written in `.toolbar(.bottom)`
+it is left out, said once, and no `ToolbarGroup` takes one - a search is no
+item of a group. In a panel's header the field stands as written.
+
 ## Scenes and styles
 
 `SceneBuilder` collects a scene's windows - a `WindowGroup` or a `Window`, in

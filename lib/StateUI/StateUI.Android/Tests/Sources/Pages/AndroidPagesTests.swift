@@ -36,6 +36,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheRowMarksTheTabShown", testTheRowMarksTheTabShown),
             ("testAPagesToolbarItemsAreTheBarsActions", testAPagesToolbarItemsAreTheBarsActions),
             ("testGroupsBehindTheOverflowAreSectionsOfItsMenu", testGroupsBehindTheOverflowAreSectionsOfItsMenu),
+            ("testThePagesSearchIsTheBarsSearchActionHoldingItsField", testThePagesSearchIsTheBarsSearchActionHoldingItsField),
             ("testALeadingGroupStandsFirstAmongTheActions", testALeadingGroupStandsFirstAmongTheActions),
             ("testTheBarsActionsStandInItsWordsColor", testTheBarsActionsStandInItsWordsColor),
             ("testABarGivenNoForegroundStandsInTheThemesAgain", testABarGivenNoForegroundStandsInTheThemesAgain),
@@ -752,6 +753,39 @@ final class AndroidPagesTests: XCTestCase {
             for words in ["Add", "Save", "Delete"] { TestMenus.choose(menu, words) }
             host.runtime.pump.turn()
             XCTAssertEqual(heard.values, ["save", "delete"])
+        }
+    }
+
+    /// The page's search on its bar is the bar's search action, the search field its action view; the page's actions
+    /// changing keep the same action holding the same field, so a search the user opened stays open.
+    func testThePagesSearchIsTheBarsSearchActionHoldingItsField() throws {
+        try onMainActor {
+            let sharing = State(wrappedValue: false)
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        Button("Add") {}
+                        if sharing.wrappedValue { Button("Share") {} }
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu))
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let getActionView = Java.method(
+                Java.findClass("android/view/MenuItem"), "getActionView", "()Landroid/view/View;")
+            let field = try XCTUnwrap(
+                (host.runtime.tree.root?.first(id: .named("search"))?.native as? AndroidElement)?.view)
+            let item = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "the bar's search action")
+            let held = try XCTUnwrap(Java.callObject(item, getActionView))
+            XCTAssertTrue(Java.jni.IsSameObject(Java.env, held, field.reference) != 0, "the field its action view")
+
+            sharing.wrappedValue = true
+            host.runtime.pump.turn()
+            let kept = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "kept as the actions change")
+            XCTAssertTrue(Java.jni.IsSameObject(Java.env, kept, item) != 0, "the same action")
         }
     }
 

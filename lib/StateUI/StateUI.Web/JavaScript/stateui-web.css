@@ -240,6 +240,18 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-crowded] { grid-template-columns: auto minmax(0, 1fr) auto; }
 .stateui-bar[data-crowded] .stateui-bar-title { text-align: center; }
 .stateui-bar-title[data-squeezed] { visibility: hidden; }
+/* The page's search at the bar's end: a field as wide as a search box stands, folded into its magnifier where the
+   bar has no room for it, and - opened from there - across the bar beside the way back, over its title and actions. */
+.stateui-bar-search { display: flex; align-items: center; }
+.stateui-bar-search > .stateui-field { width: 200px; min-width: 0; }
+.stateui-bar[data-search="opened"] .stateui-bar-search {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 56px 12px;
+  z-index: 1;
+  background: var(--stateui-bar-background, Canvas);
+}
+.stateui-bar[data-search="opened"] .stateui-bar-search > .stateui-field { width: 100%; }
 
 /* With a sidebar view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
    leads the detail, the title, the trailing actions, and a last part as wide as the first while the sidebar is
@@ -439,6 +451,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 [dir="rtl"] .stateui-glyph[data-glyph="back"] { transform: scaleX(-1); }
 .stateui-glyph[data-glyph="more"] {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5' cy='12' r='1.9'/%3E%3Ccircle cx='12' cy='12' r='1.9'/%3E%3Ccircle cx='19' cy='12' r='1.9'/%3E%3C/svg%3E");
+}
+.stateui-glyph[data-glyph="search"] {
+  --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");
 }
 .stateui-glyph[data-glyph="close"] {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");

@@ -1,3 +1,2 @@
-# revision 9.2
+# revision 10.2
 ToolbarButton: ✓ activate on ToolbarButton: the bar's action chosen as the relay reports it, no button pressed
-ToolbarButton.text: ✅

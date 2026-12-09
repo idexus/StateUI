@@ -39,6 +39,20 @@ extension AndroidRegistrations {
             search.declares(SubmitElementContract.submitted)
         })
 
+        // The page's search on its bar: the same field, the bar's search action's view; what is typed lands on its
+        // state, heard by no event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let search = AndroidTextInputView(.search)
+            search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return search
+        }, members: { search in
+            search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
+                           EnabledElementContract.isEnabled) { view, values in applyField(view, values) }
+            search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
+            search.declares(SubmitElementContract.submitted)
+        })
+
         registry.add(TextEditorContract.self, create: { reports in
             let editor = AndroidTextInputView(.editor)
             editor.onTextChanged = { typed in

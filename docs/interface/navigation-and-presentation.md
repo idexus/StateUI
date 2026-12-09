@@ -1128,6 +1128,35 @@ there, said by name; among a panel's tools it stands as written, and its
 group's `…` holds its values. `Picker([50, 100, 200], selection: $zoom) {
 "\($0)%" }` on a page's bar says "100%" and offers the three.
 
+A `SearchField` written on a bar is the page's search, standing where the
+platform stands one - at the end of a Mac's toolbar, kept in sight as the
+actions with no room go behind the toolbar's own »; the system's search on an
+iPhone and an iPad; a
+magnifier on Android's bar that opens the field across it; the search box in
+the middle of a Windows title bar; a magnifier revealing a search bar under
+GNOME's header bar; at a browser's bar's end, folding into its magnifier
+before any action leaves for More:
+
+```swift
+@State private var query = ""
+
+Text("Results for \(query)")
+    .toolbar {
+        SearchField($query)
+            .placeholder("Search notes")
+    }
+```
+
+What the user types lands on the state, and the program's words stand in the
+field; neither describes the page again, so a page reading the query is
+described as the query changes and nothing else is. A bar holds one search,
+on the page's top bar - on `.toolbar(.bottom)` and as a second one it is left
+out, said once - and no `ToolbarGroup` takes one. Its text, placeholder, being
+enabled, submit and name for automation are a bar's search's; its look and
+clear button are left out there, said by name, and typing heard by
+`.onTextChanged` keeps it off the bar: hear it through its state. Among a
+panel's tools it stands as written.
+
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that
 page, or an arrangement around it, declares a menu, and none at all otherwise;

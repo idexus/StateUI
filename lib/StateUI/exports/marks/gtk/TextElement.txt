@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.text: ✅
 Link.text: ✅
 MapMarker.text: 🧩
@@ -14,4 +14,5 @@ TextSpan.text: ✅
 Toggle.text: ✅
 ToolbarButton.text: ✅
 ToolbarLabel.text: ✅
+ToolbarSearchField.text: ✅
 ToolbarToggle.text: ✅

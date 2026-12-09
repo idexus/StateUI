@@ -16,7 +16,7 @@ SidebarView 10
 android TextAlignmentElement 2
 appkit TextInput 3
 android TextInput 2
-ToolbarButton 9
+ToolbarButton 10
 ToolbarToggle 5
 ToolbarGroup 13
 TitleView 3
@@ -51,7 +51,7 @@ IconElement 7
 BackgroundElement 12
 View 62
 RefreshElement 2
-EnabledElement 16
+EnabledElement 17
 VisualElement 43
 Shape 6
 BorderElement 19
@@ -88,7 +88,7 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 18
+AutomationElement 19
 Layout 16
 PaddingElement 9
 MotionLayout 29
@@ -99,7 +99,7 @@ Spinner 2
 Capsule 2
 Toggle 2
 ToggleElement 7
-TextElement 5
+TextElement 6
 web TextElement 2
 Ellipse 2
 Grid 2
@@ -173,3 +173,5 @@ ShortcutElement 3
 Spacer 3
 ToolbarSpacer 2
 IconPlacementElement 2
+PlaceholderElement 2
+SubmitElement 2

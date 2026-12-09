@@ -84,6 +84,7 @@ extension NodeType {
     static let toolbarButton = ToolbarButtonContract.nodeType
     static let toolbarToggle = ToolbarToggleContract.nodeType
     static let toolbarLabel = ToolbarLabelContract.nodeType
+    static let toolbarSearchField = ToolbarSearchFieldContract.nodeType
     static let toolbarGroup = ToolbarGroupContract.nodeType
     static let stack = StackContract.nodeType
     static let webView = WebViewContract.nodeType

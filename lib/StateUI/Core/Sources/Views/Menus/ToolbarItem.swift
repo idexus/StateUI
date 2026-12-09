@@ -31,6 +31,9 @@ extension ToolbarItem {
         guard !isRefused else { return [] }
         var group = (self as? any PlacedToolbarItem)?.alone ?? Node(contract: ToolbarGroupContract.self)
         group.write(ToolbarGroupContract.standsAlone, true)
+        // Who its item is, so an item before it coming and going leaves it the same element - a search the user
+        // opened stays open - and apart from any view of that id beside the bar.
+        if group.identity == nil, let identity = node.identity { group.identify(StandingAlone(item: identity)) }
         // Shown from a state, the item takes its group with it: the bar's holder reads it.
         var item = node
         group.driven[VisualElementContract.isVisible.token] = item.driven.removeValue(forKey: VisualElementContract.isVisible.token)
@@ -50,4 +53,9 @@ extension ToolbarItem {
 
     /// Whether the item stands on no bar.
     private var isRefused: Bool { (self as? any PlacedToolbarItem)?.refused ?? false }
+}
+
+/// Who a group of one item is: its item's identity, apart from the same identity written on a view.
+private struct StandingAlone: Hashable {
+    let item: AuthoredIdentity
 }

@@ -385,6 +385,71 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen.count, 1, "one standing, frame after frame: \(seen)")
     }
 
+    /// THE BAR'S SEARCH FOLDS BEFORE ANY ACTION LEAVES: on a wide bar the field stands at its end; on a phone's bar it
+    /// is the magnifier, the actions all standing; pressed, the field opens across the bar holding the keyboard, and
+    /// let go empty it folds again.
+    func testTheBarsSearchFoldsBeforeAnyActionLeaves() throws {
+        let query = State(wrappedValue: "")
+        let page = {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Notes \(query.wrappedValue)").pageTitle("Notes").toolbar {
+                    Button("Add") {}
+                    Button("Share") {}
+                    SearchField(query.projectedValue).placeholder("Search notes")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        let standing = """
+            (() => {
+              const bar = document.querySelector('.stateui-window > .stateui-bar');
+              const field = bar.querySelector('.stateui-bar-search');
+              const button = bar.querySelector('button[aria-label=Search]');
+              const actions = [...bar.querySelectorAll('.stateui-bar-group')].filter((g) => !g.closest('[hidden]'));
+              return (field && !field.hidden ? 'field' : button && !button.hidden ? 'folded' : 'none')
+                + (bar.getAttribute('data-search') === 'opened' ? ' opened' : '') + ', ' + actions.length + ' groups';
+            })()
+            """
+        do {
+            let wide = WebRuntime.running { page() }
+            wide.settle { (try? WebBrowser.evaluate(standing, on: 0)) == "field, 2 groups" }
+            XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "field, 2 groups", "a field where it fits")
+            wide.finish()
+        }
+
+        WebBrowser.ask([("density", .number(3)), ("width", .number(300))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let narrow = WebRuntime.running { page() }
+        narrow.settle { (try? WebBrowser.evaluate(standing, on: 0))?.hasPrefix("folded") == true }
+        XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "folded, 2 groups", "folded, the actions all standing")
+
+        try WebBrowser.run("document.querySelector('.stateui-window > .stateui-bar button[aria-label=Search]').click()")
+        narrow.settle { (try? WebBrowser.evaluate(standing, on: 0))?.contains("opened") == true }
+        XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "field opened, 2 groups")
+        let holds = "document.activeElement?.closest('.stateui-bar-search') ? 'held' : 'not'"
+        XCTAssertEqual(try WebBrowser.evaluate(holds, on: 0), "held", "the field holds the keyboard")
+
+        // Typing into it on a page that reads the query describes the page again at every key.
+        for typed in ["a", "al"] {
+            try WebBrowser.run("""
+                (() => { const field = document.activeElement; field.value = '\(typed)';
+                  field.dispatchEvent(new Event('input', { bubbles: true })); })()
+                """)
+            narrow.settle { query.wrappedValue == typed }
+        }
+        XCTAssertEqual(query.wrappedValue, "al", "typed")
+        XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "field opened, 2 groups", "still open as the page reads it")
+        XCTAssertEqual(try WebBrowser.evaluate(holds, on: 0), "held", "still holding the keyboard")
+        try WebBrowser.run("""
+            (() => { const field = document.activeElement; field.value = '';
+              field.dispatchEvent(new Event('input', { bubbles: true })); })()
+            """)
+        narrow.settle { query.wrappedValue.isEmpty }
+
+        try WebBrowser.run("document.activeElement.blur()")
+        narrow.settle { (try? WebBrowser.evaluate(standing, on: 0))?.hasPrefix("folded") == true }
+        XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "folded, 2 groups", "let go empty, it folds again")
+    }
+
     /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,
     /// standing as they always did; words given a weight wear it.
     func testWordsOnABarWearOnlyTheLookTheySay() throws {

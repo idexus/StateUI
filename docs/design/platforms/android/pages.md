@@ -91,6 +91,18 @@ one, the theme's where the window's visible stack paints none or shows no
 bar (`AndroidRuntime.showStatusWords`, as the window shows and as a bar is
 shown again).
 
+## The bar's search
+
+A page's search on its bar (`ToolbarSearchField`) is the bar's search action:
+a menu item after the page's actions, always on the bar, showing the
+magnifier in the bar's foreground and named Search, whose action view is the
+search field - the same field a `SearchField` is in content - which Android
+expands across the bar as the magnifier is pressed and collapses again
+(`SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW`). A change of the page's actions
+rewrites every item but the search's (`StateUIBar.setActions`), so a search
+the user opened stays open while they type; the item goes only when the page
+stops declaring the search, or declares another.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a

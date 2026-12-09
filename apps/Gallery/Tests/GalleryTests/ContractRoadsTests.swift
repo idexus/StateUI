@@ -228,6 +228,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Text("Notes").toolbar { TextField("Find") }"#,
             open: #"_ = Text("Notes").toolbar { Button("Find") {} }"#),
         Road(
+            name: "a bar's search standing in a group of the bar's items",
+            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { SearchField("Find") } }"#,
+            open: #"_ = Text("Notes").toolbar { SearchField("Find") }"#),
+        Road(
             name: "words given a place on a bar standing in a stack",
             closed: #"_ = VStack { Text("Ready").placement(at: .start) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Text("Ready").placement(at: .start) }"#),

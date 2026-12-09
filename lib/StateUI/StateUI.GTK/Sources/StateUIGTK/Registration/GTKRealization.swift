@@ -137,6 +137,9 @@ enum GTKRealization {
             + "hands the keyboard on all the same."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "GTK's entry has no button of its own that empties it."),
+        .notPlanned(SubmitElementContract.submitLabel, on: ToolbarSearchFieldContract.self,
+            reason: "GTK gives an entry no word for the return key of a keyboard on the screen, and the bar's search "
+            + "hands it to no next field."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
             reason: "GTK's search entry shows its own button that empties it while it holds words, and no property "
             + "of it takes the button away."),

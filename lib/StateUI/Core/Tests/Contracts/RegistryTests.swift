@@ -455,7 +455,7 @@ final class RegistryTests: XCTestCase {
             for: type,
             sending: { event, values in told.events.append("\(event.name) \(values)") },
             reporting: { property, event, value in
-                told.values.append("\(property.name) \(event.name) \(value)")
+                told.values.append("\(property.name) \(event?.name ?? "none") \(value)")
             })
     }
 

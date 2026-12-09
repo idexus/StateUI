@@ -284,6 +284,15 @@ extension ControlDictionary {
                 }
             """#),
 
+        (ToolbarSearchFieldContract.self, #"""
+            @State var query = ""
+
+            Text("Results for \(query)")
+                .toolbar {
+                    SearchField($query).placeholder("Search notes")
+                }
+            """#),
+
         (ToolbarLabelContract.self, #"""
             @State var unread = 3
 

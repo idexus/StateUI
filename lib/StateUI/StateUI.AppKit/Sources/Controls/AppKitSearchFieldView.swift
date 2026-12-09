@@ -13,6 +13,9 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     var onSubmitted: (() -> Void)?
     private(set) var maximumLength: Int?
 
+    /// Whether its element says it takes input - what a toolbar adopting the field puts back.
+    private(set) var takesInput = true
+
     /// The case the view holds its words in; nil for as they are typed.
     var textCase: TextCase?
 
@@ -80,6 +83,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
         textColor = foregroundColor
         self.font = font
+        takesInput = enabled
         isEnabled = enabled
         isEditable = !readOnly
         isSelectable = true

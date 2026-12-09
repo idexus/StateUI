@@ -96,6 +96,20 @@ where it is a `Menu`'s, else holding it does - UIKit's bar
 offers no arrow part, so a split stands as held. The menu carries its
 element's identifier, as an action does.
 
+## The bar's search
+
+A page's search on its bar (`ToolbarSearchField`) is the search controller
+its navigation item holds, which the system stands where it stands a page's
+search - under the title, at a phone's foot - and hides as it hides one. The
+element's view is the controller's search bar: a `UISearchController`
+subclass hands UIKit the element's own `UISearchBar` as its bar, the bar
+holds the controller and the controller holds the bar weakly, so neither
+keeps the other once the element leaves, and a page that stops declaring the
+search lets the controller go. The page shows its own results, so the
+controller covers nothing. What the user types reaches the bar's delegate and
+lands on the state; the program's words are set on the bar, which tells its
+delegate nothing of them.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) are its

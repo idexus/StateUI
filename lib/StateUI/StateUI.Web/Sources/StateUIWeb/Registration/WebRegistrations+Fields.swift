@@ -39,6 +39,22 @@ extension WebRegistrations {
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)
         })
+        // The page's search on its bar: the same search field at the bar's end; what is typed lands on its state,
+        // heard by no event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let search = WebTextInputView(.search)
+            search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            search.setSubmitLabel(InputTraits.submitLabel(nil, searching: true))
+            return search
+        }, members: { search in
+            search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
+                           EnabledElementContract.isEnabled) { view, values in applyInput(view, values) }
+            search.property(SubmitElementContract.submitLabel) { view, label in
+                view.setSubmitLabel(InputTraits.submitLabel(label, searching: true))
+            }
+            search.declares(SubmitElementContract.submitted)
+        })
         registry.add(TextEditorContract.self, create: { reports in
             let editor = WebTextInputView(.editor)
             hearInput(editor, reports)

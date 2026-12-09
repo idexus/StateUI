@@ -99,6 +99,15 @@ an `AppBarButton` opening what it offers there. Every menu on the bar answers
 through the title bar's one view, so each menu's items are counted on from
 where the menu before it ends.
 
+## The bar's search
+
+A page's search on its bar (`ToolbarSearchField`) is the search box a
+`SearchField` is in content, WinUI's `AutoSuggestBox`, standing in the title
+bar's middle as WinUI's applications stand one: the middle is a row of two
+slots, the view standing in for the title and then the search, so a page may
+show both. The box is 320 to 500 pixels wide there, as theirs is. The return
+key's word is left out: WinUI gives a search box none.
+
 ## A bar's buttons
 
 The bar's buttons stand as a Windows application's toolbar keeps them - its

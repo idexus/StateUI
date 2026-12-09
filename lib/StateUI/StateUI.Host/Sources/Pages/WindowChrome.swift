@@ -30,6 +30,10 @@
     /// What stands in the title's place: the title view the visible page's path declares.
     public var center: MountedElement?
 
+    /// The page's search on the window's one bar: the detail's, else the sidebar's part's - a window's bar holds one, a
+    /// second left out and said once (`ChromeActions.secondSearchWords`).
+    public var search: MountedElement?
+
     /// What names the application over the sidebar view's sidebar - its page's title area; nil where the window
     /// shows no sidebar view.
     public var titleArea: TitleArea?
@@ -75,6 +79,8 @@
         if let page { actions = page.chromeActions }
         if let sidebar = arrangement?.sidebarPage { sidebarActions = sidebar.chromeActions }
         center = page?.chromeTitleView
+        search = actions.search ?? sidebarActions.search
+        if actions.search != nil, sidebarActions.search != nil { Complaints.say(ChromeActions.secondSearchWords) }
         let area = arrangement?.sidebarPage?.titleArea(applicationName: window.tree?.core.applicationName ?? "")
         titleArea = area?.isEmpty == false ? area : nil
         (background, foreground) = page?.barColors ?? (nil, nil)

@@ -59,6 +59,9 @@ final class AndroidBarView: AndroidView {
     /// The view standing in for the title, where one does.
     private(set) weak var titleView: AndroidView?
 
+    /// The page's search it shows, the field of its search action.
+    private(set) weak var search: AndroidView?
+
     /// The theme the bar's actions take their words from: Android's overlay for a dark bar - light words - or a
     /// light one, by the host layer's reading of the bar's color (`BandTextColor.light`); the activity's where the tree
     /// paints no bar.
@@ -167,6 +170,18 @@ final class AndroidBarView: AndroidView {
             AndroidViewConstants.spec(AndroidViewConstants.exactly, AndroidPixels.size($0, density: density))
         } ?? AndroidViewConstants.unspecified
         return Double(measure(width: widthSpec, height: AndroidViewConstants.unspecified).height) / density
+    }
+
+    /// Shows `view` as the page's search, the bar's search action after its actions - the magnifier, expanded into
+    /// the field across the bar as it is pressed - or none for nil.
+    /// Design: docs/design/platforms/android/pages.md#the-bars-search
+    func showSearch(_ view: AndroidView?) {
+        guard view !== search else { return }
+        search = view
+        view?.forgetPlace()
+        let words = Java.string(CoreLink().chromeWords.search)
+        Java.call(reference, JavaAPI.setBarSearch, .object(view?.reference), .object(words))
+        Java.release(local: words)
     }
 
     /// Shows `view` in place of the title - across the room between the navigation button and the actions -

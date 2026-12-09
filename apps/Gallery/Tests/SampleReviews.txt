@@ -11,6 +11,7 @@ AppSwitcherSample.swift 181054b49fa0a622
 AppThemeSample.swift 628f45c019fc0a7f
 AppearanceSample.swift b31fd9053d04a854
 ApplicationSessionSample.swift 17a5b91b790d2e3b
+BarSearchSample.swift e4bb7aa8d4e91cbe
 BatterySample.swift 3195ca46ec154d68
 BindingReaderSample.swift 08f384f6017bb8d0
 BottomViewSample.swift b760c2a0a3e33894

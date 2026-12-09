@@ -1345,6 +1345,13 @@ void stateui_winui_title_bar_caption_room(StateUIObjectRef bar, double *kept, do
 /// Stands `view` in the title bar's middle, in the title's place; null takes it away.
 void stateui_winui_title_bar_set_title_view(StateUIObjectRef bar, StateUIObjectRef view);
 
+/// Stands `view`, the page's search, in the title bar's middle after its title view; null takes it away.
+void stateui_winui_title_bar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
+
+/// Whether the slot at `place` of the title bar's middle - 0 its title view's, 1 its search's - holds `view`, or
+/// nothing for null. What a test reads.
+bool stateui_winui_title_bar_middle_holds(StateUIObjectRef bar, int32_t place, StateUIObjectRef view);
+
 /// A sidebar view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
 /// over it and closed by a click beside it - the detail on a card; `row` stands across the top of the detail.
 StateUIObjectRef stateui_winui_split_make(int64_t view);

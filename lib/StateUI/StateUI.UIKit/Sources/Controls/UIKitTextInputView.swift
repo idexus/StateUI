@@ -86,14 +86,7 @@ extension UIKitTextInputView where Self: UITextField {
 
     /// What the keyboard's return key says; a keyboard already up takes it at once.
     func setReturnKey(_ key: SubmitLabel) {
-        returnKeyType = switch key {
-        case .automatic: .default
-        case .go: .go
-        case .search: .search
-        case .send: .send
-        case .next: .next
-        case .done: .done
-        }
+        returnKeyType = UIReturnKeyType(key)
         typing.takesKeyboardDown = InputTraits.takesKeyboardDown(key)
         if isFirstResponder { reloadInputViews() }
     }
@@ -107,4 +100,19 @@ extension UIKitTextInputView where Self: UITextField {
         }, for: .editingChanged)
     }
 }
+
+extension UIReturnKeyType {
+    /// The return key saying `key`.
+    init(_ key: SubmitLabel) {
+        self = switch key {
+        case .automatic: .default
+        case .go: .go
+        case .search: .search
+        case .send: .send
+        case .next: .next
+        case .done: .done
+        }
+    }
+}
+
 #endif

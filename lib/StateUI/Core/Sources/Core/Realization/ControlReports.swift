@@ -20,7 +20,7 @@ public struct ControlReports<Realized: ElementContract> {
 
     /// Hands a value the user changed on - to the state the element's value is carried
     /// in, and to the element's handler for the event.
-    private let carry: @MainActor (PropertyKey, EventKey, MemberValue) -> Void
+    private let carry: @MainActor (PropertyKey, EventKey?, MemberValue) -> Void
 
     /// What the element is made from - its first patch, with the children and the handlers it begins with - where
     /// a toolkit makes another control of what the element holds, as a button holding a menu; nil where unknown.
@@ -36,7 +36,7 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - made: the patch the element is made from.
     @_spi(Host) public init(
         sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
-        reporting carry: @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void,
         made: HostPatch? = nil
     ) {
         self.send = send
@@ -99,5 +99,21 @@ public struct ControlReports<Realized: ElementContract> {
         }
 
         carry(property.token, event.token, value.memberValue)
+    }
+
+    /// A value the user changed on an element that raises no event for it - the page's search on its bar: it lands on
+    /// the state the element's value is carried in, and nothing else hears it. A member of a contract the element
+    /// does not wear is refused, and said once.
+    ///
+    /// - Parameters:
+    ///   - property: the value's member, written with its contract.
+    ///   - value: what the user made it.
+    public func report<Owner: WornContract, Value: HostRepresentable>(_ property: ElementProperty<Owner, Value>, _ value: Value) {
+        guard Realized.wears(Owner.self) else {
+            return complain("\(Realized.name) reported `\(Owner.name).\(property.name)`, and "
+                + "\(Realized.name) wears no \(Owner.name): nothing was reported.")
+        }
+
+        carry(property.token, nil, value.memberValue)
     }
 }

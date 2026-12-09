@@ -12,7 +12,7 @@ TextField($city)
     .onSubmitted { print("saved") }
 ```
 
-Worn by: [SearchField](../SearchField.md) · [TextField](../TextField.md)
+Worn by: [SearchField](../SearchField.md) · [TextField](../TextField.md) · [ToolbarSearchField](../ToolbarSearchField.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/SubmitElementContract.swift`.
 

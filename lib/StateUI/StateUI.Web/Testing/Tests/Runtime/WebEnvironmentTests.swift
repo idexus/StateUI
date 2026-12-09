@@ -73,7 +73,7 @@ final class WebEnvironmentTests: XCTestCase {
     }
 
     /// THE CHROME'S OWN BUTTONS SAY THE LIBRARY'S WORDS in the user's language (`ChromeWords`): the sidebar's toggle,
-    /// the way back, a sheet's close and the overflow.
+    /// the way back, a sheet's close, the overflow and the search's magnifier.
     func testTheChromesButtonsSayTheLibrarysWords() throws {
         defer { WebBrowser.ask([("languages", .words(""))]) }
         WebRuntime.shared?.finish()
@@ -87,7 +87,7 @@ final class WebEnvironmentTests: XCTestCase {
         let said = try WebBrowser.evaluate(
             "[...document.querySelectorAll('.stateui-bar button[aria-label]')].map((b) => b.getAttribute('aria-label'))",
             on: 0)?.split(separator: "\u{0}").map(String.init) ?? []
-        XCTAssertEqual(Set(said), [words.sidebar, words.back, words.close, words.more])
+        XCTAssertEqual(Set(said), [words.sidebar, words.back, words.close, words.more, words.search])
     }
 
     /// The locale the core holds once a host starts on a page whose user reads `languages` in `zone`.

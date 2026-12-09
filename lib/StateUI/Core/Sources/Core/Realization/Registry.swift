@@ -15,7 +15,7 @@
         /// - nil where the registration made something that is no `View`.
         let make: @MainActor (
             @escaping @MainActor (EventKey, [MemberValue]) -> Void,
-            @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void, HostPatch?
+            @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void, HostPatch?
         ) -> View?
 
         /// Puts the changed properties it takes on the view, each read through
@@ -122,7 +122,7 @@
         _ contract: Realized.Type,
         members: @MainActor (Registration<Realized, Made>) -> Void,
         making make: @escaping @MainActor (
-            @escaping @MainActor (EventKey, [MemberValue]) -> Void, @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void, HostPatch?
+            @escaping @MainActor (EventKey, [MemberValue]) -> Void, @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void, HostPatch?
         ) -> View?
     ) {
         let registration = Registration<Realized, Made>()
@@ -243,7 +243,7 @@
     public func makeView(
         for type: NodeType,
         sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
-        reporting carry: @escaping @MainActor (PropertyKey, EventKey, MemberValue) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void,
         made: HostPatch? = nil
     ) -> View? {
         entries[type].flatMap { $0.make(send, carry, made) }

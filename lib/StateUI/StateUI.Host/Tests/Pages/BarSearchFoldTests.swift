@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUIHost
+import XCTest
+
+/// The page's search on a bar its host lays out itself: a field while it fits beside every group, folded into its
+/// button before any group leaves for More - never behind More itself - and, folded, opened by its button until it
+/// lets the keyboard go holding no words.
+final class BarSearchFoldTests: XCTestCase {
+    /// A bar `room` wide whose groups are each `group` wide, the field `field` wide and its button `button` wide.
+    private func fits(room: Double, group: Double = 40, field: Double = 200, button: Double = 32)
+        -> (BarFit.Standing, Bool) -> Bool {
+        { standing, asField in Double(standing.groups) * group + (asField ? field : button) <= room }
+    }
+
+    func testTheFieldStandsWhereItFitsBesideEveryGroup() {
+        var fold = BarSearchFold()
+        let standing = fold.standing(groups: 3, fits: fits(room: 400))
+        XCTAssertEqual(standing.search, .field)
+        XCTAssertEqual(standing.bar.groups, 3)
+    }
+
+    func testTheFieldFoldsBeforeAnyGroupLeaves() {
+        var fold = BarSearchFold()
+        let standing = fold.standing(groups: 3, fits: fits(room: 160))
+        XCTAssertEqual(standing.search, .folded, "folded")
+        XCTAssertEqual(standing.bar.groups, 3, "and every group stays")
+    }
+
+    func testGroupsLeaveForMoreBesideTheFoldedSearchAlone() {
+        var fold = BarSearchFold()
+        let standing = fold.standing(groups: 3, fits: fits(room: 100))
+        XCTAssertEqual(standing.search, .folded, "the search never stands behind More")
+        XCTAssertEqual(standing.bar.groups, 1)
+    }
+
+    func testAFoldedSearchOpensUntilItLetsTheKeyboardGoEmpty() {
+        var fold = BarSearchFold()
+        let narrow = fits(room: 160)
+        XCTAssertEqual(fold.standing(groups: 3, fits: narrow).search, .folded)
+
+        fold.open()
+        XCTAssertEqual(fold.standing(groups: 3, fits: narrow).search, .opened)
+        fold.letKeyboardGo(holding: "rain")
+        XCTAssertEqual(fold.standing(groups: 3, fits: narrow).search, .opened, "it holds words")
+        fold.letKeyboardGo(holding: "")
+        XCTAssertEqual(fold.standing(groups: 3, fits: narrow).search, .folded, "empty, it folds")
+    }
+
+    func testRoomComingBackStandsTheFieldAndForgetsItWasOpened() {
+        var fold = BarSearchFold()
+        fold.open()
+        XCTAssertEqual(fold.standing(groups: 3, fits: fits(room: 400)).search, .field)
+        XCTAssertEqual(fold.standing(groups: 3, fits: fits(room: 160)).search, .folded, "opened no more")
+    }
+}

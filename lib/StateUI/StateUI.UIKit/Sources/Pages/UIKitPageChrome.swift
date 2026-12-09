@@ -28,6 +28,8 @@ struct UIKitPageChrome {
     var overflow: [[UIKitToolbarAction]] = []
     /// What the bar's close button does, where the page's stack stands in a sheet and offers one; nil for none.
     var closes: (() -> Void)?
+    /// The page's search, the search controller the navigation item holds; nil for none.
+    var search: UISearchController?
 
     /// What the bar's buttons say, the leading groups, the trailing, the overflow and the close.
     var buttonsSaid: [[UIKitToolbarAction.Said]] {
@@ -57,6 +59,10 @@ struct UIKitPageChrome {
             if !(item.titleView is UIKitNoTitleView) { item.titleView = UIKitNoTitleView() }
         } else if item.titleView !== titleView {
             item.titleView = titleView
+        }
+        if item.searchController !== search {
+            item.searchController = search
+            (search?.searchBar as? UIKitBarSearchView)?.item = item
         }
         item.hidesBackButton = !offersBack
         if item.backButtonTitle != backButtonTitle { item.backButtonTitle = backButtonTitle }

@@ -73,6 +73,7 @@
         ToolbarButtonFamily.self,
         ToolbarGroupFamily.self,
         ToolbarLabelFamily.self,
+        ToolbarSearchFieldFamily.self,
         ToolbarToggleFamily.self,
         WindowFamily.self,
         AutomationElementFamily.self,

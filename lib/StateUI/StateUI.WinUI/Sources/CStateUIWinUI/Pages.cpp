@@ -79,6 +79,24 @@ namespace {
         return slot;
     }
 
+    /// The title bar's middle: the view standing in for the title, then the page's search - each a slot of its own, as
+    /// WinUI's applications stand a search box in their title bar's middle.
+    /// Design: docs/design/platforms/winui/pages.md#the-bars-search
+    controls::StackPanel titleMiddle() {
+        controls::StackPanel middle;
+        middle.Orientation(controls::Orientation::Horizontal);
+        middle.Spacing(8);
+        middle.VerticalAlignment(xaml::VerticalAlignment::Center);
+        middle.Children().Append(slot());
+        middle.Children().Append(slot());
+        return middle;
+    }
+
+    /// The slot at `place` of a title bar's middle: 0 its title view's, 1 its search's.
+    controls::ContentControl titleMiddleSlot(controls::TitleBar const &bar, uint32_t place) {
+        return bar.Content().as<controls::StackPanel>().Children().GetAt(place).as<controls::ContentControl>();
+    }
+
     void fill(controls::ContentControl const &slot, StateUIObjectRef element) {
         auto shown = element ? as<xaml::UIElement>(element) : xaml::UIElement{nullptr};
         if (slot.Content() != shown) slot.Content(shown);
@@ -455,7 +473,7 @@ extern "C" StateUIObjectRef stateui_winui_title_bar_make(int64_t view) {
             [view](controls::TitleBar const &, IInspectable const &) { callbacks.chosen(view, -1); }));
         bar.PaneToggleRequested(guarded("handling PaneToggleRequested",
             [view](controls::TitleBar const &, IInspectable const &) { callbacks.chosen(view, -2); }));
-        bar.Content(slot());
+        bar.Content(titleMiddle());
         bar.Loaded(guarded("handling Loaded", [](IInspectable const &sender, xaml::RoutedEventArgs const &) {
             capCaptionRoom(sender.as<controls::TitleBar>());
         }));
@@ -616,9 +634,33 @@ void stateui::setActions(
 
 extern "C" void stateui_winui_title_bar_set_title_view(StateUIObjectRef handle, StateUIObjectRef view) {
     try {
-        fill(borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>(), view);
+        fill(titleMiddleSlot(borrow<controls::TitleBar>(handle), 0), view);
     } catch (...) {
         report("filling a title bar");
+    }
+}
+
+extern "C" bool stateui_winui_title_bar_middle_holds(StateUIObjectRef handle, int32_t place, StateUIObjectRef view) {
+    try {
+        auto shown = titleMiddleSlot(borrow<controls::TitleBar>(handle), static_cast<uint32_t>(place)).Content();
+        return view ? shown == as<xaml::UIElement>(view) : shown == nullptr;
+    } catch (...) {
+        report("reading a title bar's middle");
+        return false;
+    }
+}
+
+extern "C" void stateui_winui_title_bar_set_search(StateUIObjectRef handle, StateUIObjectRef view) {
+    try {
+        // As wide as WinUI's applications make the search box in their title bar's middle.
+        if (view) {
+            auto search = as<xaml::FrameworkElement>(view);
+            search.MinWidth(320);
+            search.MaxWidth(500);
+        }
+        fill(titleMiddleSlot(borrow<controls::TitleBar>(handle), 1), view);
+    } catch (...) {
+        report("standing a title bar's search");
     }
 }
 

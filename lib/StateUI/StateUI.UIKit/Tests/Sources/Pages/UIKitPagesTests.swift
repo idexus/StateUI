@@ -185,6 +185,54 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(query.wrappedValue, "bet")
     }
 
+    /// The page's search on its bar is the search controller its navigation item holds, the element's view its search
+    /// bar: what the user types lands on the state, the program's words stand in it, and it goes with the page.
+    @MainActor
+    func testTheBarsSearchIsThePagesSearchController() throws {
+        let query = State(wrappedValue: "")
+        let searching = State(wrappedValue: true)
+        let enabled = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Found \(query.wrappedValue)").toolbar {
+                    if searching.wrappedValue {
+                        SearchField(query.projectedValue).placeholder("Search").isEnabled(enabled.wrappedValue).id("search")
+                    }
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let bar = { (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView }
+        let item = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller?.navigationItem }
+        host.settle { item()?.searchController != nil }
+        let search = try XCTUnwrap(bar())
+        XCTAssertTrue(item()?.searchController === search.controller, "the page's own search")
+        XCTAssertTrue(search.controller.searchBar === search, "its bar the element's view")
+        XCTAssertEqual(search.placeholder, "Search")
+        // A phone stands the search as a button in its toolbar, the bar out of sight until it is pressed.
+        let takesInput = {
+            search.window == nil
+                ? item()?.searchBarPlacementBarButtonItem.isEnabled == true : search.searchTextField.isEnabled
+        }
+        XCTAssertFalse(takesInput(), "it takes no input while its element says so")
+        enabled.wrappedValue = true
+        host.settle { takesInput() }
+        XCTAssertTrue(takesInput(), "and takes it again")
+
+        search.text = "rain"
+        search.delegate?.searchBar?(search, textDidChange: "rain")
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "rain")
+
+        query.wrappedValue = "snow"
+        host.settle { search.text == "snow" }
+        XCTAssertEqual(search.text, "snow", "the program's words")
+
+        searching.wrappedValue = false
+        host.settle { item()?.searchController == nil }
+        XCTAssertNil(item()?.searchController, "gone with its declaration")
+    }
+
     /// The main menu is built again when an entry turns checked or is marked destructive, though its words stay:
     /// UIKit changes no built menu in place.
     @MainActor

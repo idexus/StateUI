@@ -53,9 +53,9 @@ extension MountedElement {
         for child in held { child.tellWorkspacesTheFocusMoved(holds: holds) }
     }
 
-    /// A value the user changed: onto the state carrying it, then the event with it. What the program writes reports
-    /// nothing.
-    public func reportUserChange(_ property: PropertyKey, _ event: EventKey, _ value: MemberValue, in runtime: HostRuntime) {
+    /// A value the user changed: onto the state carrying it, then the event with it, where the element raises one.
+    /// What the program writes reports nothing.
+    public func reportUserChange(_ property: PropertyKey, _ event: EventKey?, _ value: MemberValue, in runtime: HostRuntime) {
         guard !ProgramWrite.isWriting else { return }
         carry(property, value, then: event, [value], in: runtime)
     }
@@ -77,12 +77,12 @@ extension MountedElement {
     }
 
     /// One value onto the state that carries it - a channel the host carries, else a report - then the event with
-    /// what it carries; with no handler, a turn renders what the state changed. A value no state took is the
+    /// what it carries, where there is one; with no handler, a turn renders what the state changed. A value no state took is the
     /// control's own: where it is read by key, the readings are told, since no frame comes to say it, and a turn
     /// works out what a reading wrote - a render, an engine following it.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func carry(
-        _ property: PropertyKey, _ value: MemberValue, then event: EventKey, _ payload: [MemberValue], in runtime: HostRuntime
+        _ property: PropertyKey, _ value: MemberValue, then event: EventKey?, _ payload: [MemberValue], in runtime: HostRuntime
     ) {
         guard lifecycle == .active else { return }
         var reported = false
@@ -94,7 +94,7 @@ extension MountedElement {
             }
         }
 
-        if let handler = handler(event) {
+        if let event, let handler = handler(event) {
             runtime.dispatch(handler, payload: payload)
         } else if reported {
             runtime.pump.turn()

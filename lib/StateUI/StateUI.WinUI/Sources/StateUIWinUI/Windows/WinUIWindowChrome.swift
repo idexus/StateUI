@@ -18,6 +18,9 @@ struct WinUIWindowChrome {
     var back: WinUIToolbarAction?
     var sidebarToggle: (() -> Void)?
     var center: WinUIView?
+
+    /// The page's search on its bar, in the title bar's middle after the title view; nil for none.
+    var search: WinUIView?
     var leading: [[WinUIToolbarAction]] = []
     var trailing: [[WinUIToolbarAction]] = []
     /// The groups behind "more", each a section of its menu.

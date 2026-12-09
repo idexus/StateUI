@@ -138,6 +138,12 @@ public enum ToolbarBuilder {
         ToolbarContent(expression.map { written in .init(bar: { ToolbarButton(projecting: written).standingAlone }, header: { written.nodes }) })
     }
 
+    /// A search field: on a page's bar the bar's search, standing where its platform stands one, its text the state's
+    /// as in content; in a panel's header the field itself, as written.
+    public static func buildExpression(_ expression: SearchField) -> ToolbarContent {
+        ToolbarContent(bar: { ToolbarSearchField(projecting: expression).standingAlone }, header: { expression.nodes })
+    }
+
     /// A setting written as a view, standing alone: the bar's two-state item for it.
     public static func buildExpression(_ expression: Toggle) -> ToolbarContent {
         ToolbarContent(bar: { ToolbarToggle(projecting: expression).standingAlone }, header: { expression.nodes })

@@ -199,6 +199,12 @@
                     [dressing.wear(ToolbarLabel(Text("Saved"))).id(dressing.id)]
                 })
             } destination: { _ in Text("Pushed") }
+        case "ToolbarSearchField":
+            return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                DeclaringPage(beside: others, key: "\(worn)", search: {
+                    dressing.wear(SearchField(State(wrappedValue: "").projectedValue)).id(dressing.id)
+                })
+            } destination: { _ in Text("Pushed") }
         case "ToolbarGroup":
             return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 DeclaringPage(beside: others, key: "\(worn)", groups: {
@@ -284,13 +290,17 @@ public struct DeclaringPage: View {
     /// Its words, after its groups.
     let labels: @MainActor () -> [ToolbarLabel]
 
-    /// A page declaring `items`, `toggles`, `groups`, `labels` and `title`, `beside` its words.
+    /// Its search, after its words; nil for none.
+    let search: (@MainActor () -> SearchField)?
+
+    /// A page declaring `items`, `toggles`, `groups`, `labels`, `search` and `title`, `beside` its words.
     public init(
         beside: [any View] = [], key: String = "", title: (any View)? = nil,
         _ items: @escaping @MainActor () -> [ToolbarButton] = { [] },
         toggles: @escaping @MainActor () -> [ToolbarToggle] = { [] },
         groups: @escaping @MainActor () -> [ToolbarGroup] = { [] },
-        labels: @escaping @MainActor () -> [ToolbarLabel] = { [] }
+        labels: @escaping @MainActor () -> [ToolbarLabel] = { [] },
+        search: (@MainActor () -> SearchField)? = nil
     ) {
         self.beside = beside
         self.key = key
@@ -299,16 +309,18 @@ public struct DeclaringPage: View {
         self.items = items
         self.groups = groups
         self.labels = labels
+        self.search = search
     }
 
     public var body: some View {
-        let (items, toggles, groups, labels) = (self.items, self.toggles, self.groups, self.labels)
+        let (items, toggles, groups, labels, search) = (self.items, self.toggles, self.groups, self.labels, self.search)
         let words = VStack { Beside([Text("Page")] + beside) }
         let declared = words.toolbar {
             items()
             toggles()
             groups()
             labels()
+            if let search { search() }
         }
         guard let title else { return declared }
         return declared.titleView { AnyView(title) }

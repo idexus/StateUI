@@ -1458,6 +1458,8 @@ swift.conformance ToolbarLabel: StateUI.TextColorElement
 swift.conformance ToolbarLabelContract: StateUI.Contract
 swift.conformance ToolbarLabelContract: StateUI.ElementContract
 swift.conformance ToolbarPosition: StateUI.HostRepresentable
+swift.conformance ToolbarSearchFieldContract: StateUI.Contract
+swift.conformance ToolbarSearchFieldContract: StateUI.ElementContract
 swift.conformance ToolbarSpacerContract: StateUI.Contract
 swift.conformance ToolbarSpacerContract: StateUI.ElementContract
 swift.conformance ToolbarToggle: StateUI.AutomationElement
@@ -1890,6 +1892,7 @@ swift.method Control.call(_:_:): @discardableResult @MainActor func call<Owner, 
 swift.method ControlChild.hash(into:): func hash(into hasher: inout Hasher)
 swift.method ControlChild.value(_:): @MainActor func value<Owner, Value>(_ property: ElementProperty<Owner, Value>) -> Value? where Owner : WornContract, Value : HostRepresentable
 swift.method ControlReports.raise(_:_:): @MainActor func raise<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ value: repeat each Value) where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method ControlReports.report(_:_:): @MainActor func report<Owner, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value) where Owner : WornContract, Value : HostRepresentable
 swift.method ControlReports.report(_:_:as:): @MainActor func report<Owner, Raised, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value, as event: ElementEvent<Raised, Value>) where Owner : WornContract, Raised : WornContract, Value : HostRepresentable
 swift.method ControlValues.changed(_:): func changed<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : WornContract, Value : HostRepresentable
 swift.method DatePicker.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
@@ -3745,6 +3748,12 @@ swift.type.property ToolbarLabelContract.members: static let members: [any Contr
 swift.type.property ToolbarLabelContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarLabelContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarLabelContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ToolbarSearchFieldContract.layer: static let layer: ElementLayer
+swift.type.property ToolbarSearchFieldContract.layer: static var layer: ElementLayer { get }
+swift.type.property ToolbarSearchFieldContract.members: static let members: [any ContractMember]
+swift.type.property ToolbarSearchFieldContract.nodeType: static let nodeType: NodeType
+swift.type.property ToolbarSearchFieldContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property ToolbarSearchFieldContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToolbarSpacerContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarSpacerContract.layer: static var layer: ElementLayer { get }
 swift.type.property ToolbarSpacerContract.members: static let members: [any ContractMember]

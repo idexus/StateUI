@@ -78,6 +78,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testToolbarButton", testToolbarButton),
             ("testToolbarGroup", testToolbarGroup),
             ("testToolbarLabel", testToolbarLabel),
+            ("testToolbarSearchField", testToolbarSearchField),
             ("testToolbarToggle", testToolbarToggle),
             ("testWindow", testWindow),
             ("testAutomationElement", testAutomationElement),
@@ -202,6 +203,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testToolbarButton() throws { try conform(ToolbarButtonFamily.self) }
     func testToolbarGroup() throws { try conform(ToolbarGroupFamily.self) }
     func testToolbarLabel() throws { try conform(ToolbarLabelFamily.self) }
+    func testToolbarSearchField() throws { try conform(ToolbarSearchFieldFamily.self) }
     func testToolbarToggle() throws { try conform(ToolbarToggleFamily.self) }
     func testWindow() throws { try conform(WindowFamily.self) }
     func testAutomationElement() throws { try conform(AutomationElementFamily.self) }

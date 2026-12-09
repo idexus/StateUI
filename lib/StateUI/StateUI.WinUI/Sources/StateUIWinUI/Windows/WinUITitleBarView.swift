@@ -57,6 +57,7 @@ final class WinUITitleBarView: WinUIView {
             leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow, on: handle)
 
         if previous.center !== chrome.center { stateui_winui_title_bar_set_title_view(handle, chrome.center?.handle) }
+        if previous.search !== chrome.search { stateui_winui_title_bar_set_search(handle, chrome.search?.handle) }
     }
 
     /// A key went down in the window, before the element holding the focus has it: whether a view took it.

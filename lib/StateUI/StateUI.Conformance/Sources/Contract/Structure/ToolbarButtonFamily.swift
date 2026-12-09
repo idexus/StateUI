@@ -9,7 +9,10 @@
 @_spi(Host) public enum ToolbarButtonFamily: ConformanceFamily {
     public static let name = "ToolbarButton"
 
-    public static var cases: [ConformanceCase] {
+    public static var cases: [ConformanceCase] { written.proving(ToolbarButtonContract.self) }
+
+    /// Every case written for the contract: its own, and its tiers' members their families take up.
+    @MainActor static var written: [ConformanceCase] {
         [
             ConformanceCase("anItemChosenRunsItsHandler", proves: [
                 VerdictSubject(ToolbarButtonContract.self),

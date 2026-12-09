@@ -11,7 +11,7 @@ TextField($city)
     .placeholder("City")
 ```
 
-Worn by: [Picker](../Picker.md) · [SearchField](../SearchField.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md)
+Worn by: [Picker](../Picker.md) · [SearchField](../SearchField.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [ToolbarSearchField](../ToolbarSearchField.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PlaceholderElementContract.swift`.
 
