@@ -39,6 +39,25 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
+    /// A toggle's button draws its picture in its words' color, as a button does.
+    func testAToggleButtonsPictureStandsInItsWordsColor() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                        .textColor(Color(hex: 0xFF0000)).background(.transparent)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let toggle = host.views(GTKToggleButtonView.self)
+            XCTAssertEqual(toggle.count, 1)
+            XCTAssertTrue(toggle.map { Self.grid(of: $0) }.first?.contains { near($0, 0xFFFF_0000, within: 40) } == true,
+                          "the picture in the words' red")
+        }
+    }
+
     /// The colors of `view` at seven by seven points spread over it.
     private static func grid(of view: GTKView) -> [UInt32] {
         let size = view.frame

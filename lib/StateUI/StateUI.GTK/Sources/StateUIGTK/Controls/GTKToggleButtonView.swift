@@ -154,10 +154,15 @@ final class GTKToggleButtonView: GTKToggleView {
         return nil
     }
 
-    /// Its words, its label where they stand in sight, and how they look.
+    /// Its words, its label where they stand in sight, and how they look; its picture, a symbolic icon drawn in the
+    /// color around it, stands in their color.
     override func setCaption(_ text: String, look: TextLook) {
         self.look = look
         words = text
+        swapClass(&wordsClass, to: look.color.flatMap(GTKBrush.rgba).map { GTKStyleSheet.tint($0, on: nil) })
         showWords()
     }
+
+    /// The class standing its words and picture in the color written for them; nil for the theme's.
+    private var wordsClass: String?
 }

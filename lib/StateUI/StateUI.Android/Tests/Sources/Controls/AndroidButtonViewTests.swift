@@ -23,6 +23,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testAWideButtonsIconStandsBesideItsWords", testAWideButtonsIconStandsBesideItsWords),
             ("testALookIsOneShapeUnderThePlatformsRipple", testALookIsOneShapeUnderThePlatformsRipple),
             ("testAToggleButtonGivenABackgroundStandsInItAloneWhileOn", testAToggleButtonGivenABackgroundStandsInItAloneWhileOn),
+            ("testAToggleButtonsPictureStandsInItsWordsColor", testAToggleButtonsPictureStandsInItsWordsColor),
             ("testALookThePageShowsThroughCastsNoShadow", testALookThePageShowsThroughCastsNoShadow),
             ("testADisabledLookDimsAsTheThemesControlsDo", testADisabledLookDimsAsTheThemesControlsDo),
             ("testAFingerDownAndUpArePressedAndReleased", testAFingerDownAndUpArePressedAndReleased),
@@ -159,6 +160,23 @@ final class AndroidButtonViewTests: XCTestCase {
             XCTAssertEqual(toggles[0].pixels(at: [(2, 2)]), button.pixels(at: [(2, 2)]), "the box a button given it stands in")
             XCTAssertEqual(Self.grid(of: toggles[0]), Self.grid(of: toggles[1]), "on as off: no line lit over it")
             XCTAssertNotEqual(Self.grid(of: toggles[2]), Self.grid(of: toggles[3]), "the theme's face shows its state")
+        }
+    }
+
+    /// A toggle's button draws its picture in its words' color, as a button does.
+    func testAToggleButtonsPictureStandsInItsWordsColor() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                    .textColor(Color(hex: 0xFF0000)).background(.transparent)
+                    .horizontalAlignment(.start).verticalAlignment(.start)
+            }
+            host.layOut()
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            let ink = UInt32(bitPattern: Java.callStaticInt(
+                TestJava.testPictures, TestJava.aloneInk, .object(toggle.reference)))
+            XCTAssertGreaterThan(ink >> 24, 0, "the picture is drawn")
+            XCTAssertEqual(ink & 0xFF_FFFF, 0xFF_0000, String(ink, radix: 16))
         }
     }
 

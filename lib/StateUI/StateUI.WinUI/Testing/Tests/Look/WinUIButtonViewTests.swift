@@ -54,6 +54,30 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// A toggle's button draws its picture in its words' color, as a button does.
+    func testAToggleButtonsPictureStandsInItsWordsColor() {
+        onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                        .textColor(Color(hex: 0xFF0000)).background(.transparent)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let toggle = host.views(WinUIToggleButtonView.self)
+            XCTAssertEqual(toggle.count, 1)
+            guard let button = toggle.first else { return }
+            host.settle { Self.grid(of: button).contains { Self.reddish($0) } }
+            XCTAssertTrue(Self.grid(of: button).contains { Self.reddish($0) }, "the picture in the words' red")
+        }
+    }
+
+    /// Whether `argb` is red, its edges' blending allowed.
+    private static func reddish(_ argb: UInt32) -> Bool {
+        (argb >> 16) & 0xFF > 0xC0 && (argb >> 8) & 0xFF < 0x40 && argb & 0xFF < 0x40
+    }
+
     /// The colors of `view` at seven by seven points spread over it.
     @MainActor
     private static func grid(of view: WinUIView) -> [UInt32] {

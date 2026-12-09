@@ -71,6 +71,22 @@ final class WebToggleTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(ground, on: buttons[2].node), "rgb(0, 0, 255)", "the tint while on")
     }
 
+    /// A toggle's button draws its picture in its words' color, as a button does.
+    func testAToggleButtonsPictureStandsInItsWordsColor() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                    .textColor(Color(hex: 0xFF0000)).background(.transparent)
+            }
+            .horizontalAlignment(.start)
+        }
+        let button = try XCTUnwrap(host.views(WebToggleButtonView.self).first)
+        let picture = "getComputedStyle(e.querySelector('img')).backgroundColor"
+        host.settle { (try? WebBrowser.evaluate(picture, on: button.node)) == "rgb(255, 0, 0)" }
+
+        XCTAssertEqual(try WebBrowser.evaluate(picture, on: button.node), "rgb(255, 0, 0)", "the picture in the words' red")
+    }
+
     /// A toggle is the Web's own for a setting - a check box - where it says no form, and a switch where it says so;
     /// another form makes it anew on its state, its words kept.
     func testAToggleIsACheckBoxWhereUnsaidAndAnotherFormIsMadeAnew() throws {
