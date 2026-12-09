@@ -177,15 +177,29 @@ final class WinUIButtonContentTests: XCTestCase {
                         .role(.destructive).fontSize(22).fontWeight(.bold).letterSpacing(2).textColor(.red)
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                     Text("Manage your profile").horizontalAlignment(.start)
+                    Text("Manage your profile").horizontalAlignment(.start).textColor(.red)
                 }
                 .horizontalAlignment(.start)
             }
             host.settle { host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 } }
             let texts = host.views(WinUITextView.self)
-            XCTAssertEqual(texts.count, 2)
+            XCTAssertEqual(texts.count, 3)
 
             XCTAssertEqual(texts[0].frame.width, texts[1].frame.width, accuracy: 1, "as wide as the page's own")
             XCTAssertEqual(texts[0].frame.height, texts[1].frame.height, accuracy: 1, "and as tall")
+
+            // The words' color too: the button's red reaches none of its content's pixels, as red words show some.
+            let reddish: @MainActor (WinUITextView) -> Int = { text in
+                let (width, height) = (Int(text.frame.width), Int(text.frame.height))
+                let points = (1..<max(2, height)).flatMap { down in (1..<max(2, width)).map { (Double($0), Double(down)) } }
+                return text.pixels(at: points).filter { pixel in
+                    let (alpha, red, green, blue) = (pixel >> 24, (pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF)
+                    return alpha > 0x40 && red > 2 * green + 0x30 && red > 2 * blue + 0x30
+                }.count
+            }
+            XCTAssertGreaterThan(reddish(texts[2]), 20, "red words are read as red")
+            XCTAssertEqual(reddish(texts[1]), 0, "the page's words are not")
+            XCTAssertEqual(reddish(texts[0]), 0, "nor the content's, whatever color the button's words wear")
         }
     }
 }

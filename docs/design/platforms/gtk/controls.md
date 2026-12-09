@@ -82,7 +82,9 @@ own arrow part. The theme writes a button's words heavier, and a widget's
 children take its font: the content's layout wears a class giving its words
 the weight a page's have (`GTKStyleSheet.buttonContent`). What the tree says
 of the button's own words is written on its label, which a button showing
-content has none of.
+content has none of. A role's class is the button's look - libadwaita's
+suggested or destructive action, fill and words - and its words' color
+reaches the content, readable on that fill.
 
 ## A button's picture
 

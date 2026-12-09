@@ -186,6 +186,13 @@ final class AppKitButtonContentTests: XCTestCase {
         XCTAssertLessThanOrEqual(mark.frame.maxX, button.bounds.maxX)
         XCTAssertFalse(mark.frame.intersects(button.convert(end.bounds, from: end)), "over none of its parts")
         XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
+
+        // From right to left the far edge is the left one: the mark before the content there.
+        button.userInterfaceLayoutDirection = .rightToLeft
+        button.needsLayout = true
+        button.layoutSubtreeIfNeeded()
+        XCTAssertLessThanOrEqual(mark.frame.maxX, layout.frame.minX, "from right to left, at the content's other side")
+        XCTAssertGreaterThanOrEqual(mark.frame.minX, button.bounds.minX)
     }
 
     /// A SPLIT BUTTON'S ARROW PART STANDS BESIDE ITS CONTENT, at its far edge, the content clear of it.

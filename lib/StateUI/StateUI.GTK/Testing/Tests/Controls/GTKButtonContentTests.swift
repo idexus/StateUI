@@ -150,7 +150,7 @@ final class GTKButtonContentTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("My account") {}
-                        .fontSize(22).fontWeight(.bold).letterSpacing(2)
+                        .fontSize(22).fontWeight(.bold).letterSpacing(2).textColor(.red)
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                     Menu("Sort") { Button("By name") {} }
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
@@ -165,9 +165,15 @@ final class GTKButtonContentTests: XCTestCase {
             XCTAssertEqual(texts.count, 4)
             let page = try XCTUnwrap(texts.last)
 
+            let color: @MainActor (GTKTextView) -> [Float] = { text in
+                var color = GdkRGBA()
+                gtk_widget_get_color(text.widget, &color)
+                return [color.red, color.green, color.blue, color.alpha]
+            }
             for (held, form) in zip(texts.dropLast(), ["a button", "a menu's button", "a split"]) {
                 XCTAssertEqual(held.frame.width, page.frame.width, accuracy: 1, "in \(form), as wide as the page's own")
                 XCTAssertEqual(held.frame.height, page.frame.height, accuracy: 1, "and as tall")
+                XCTAssertEqual(color(held), color(page), "in \(form), in the page's own color")
             }
         }
     }
