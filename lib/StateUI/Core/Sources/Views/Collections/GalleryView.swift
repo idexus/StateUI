@@ -12,7 +12,7 @@
 ///     GalleryView(albums, id: \.title) { album in
 ///         AlbumFace(album)
 ///     }
-///     .galleryLayout(.wheel)
+///     .layout(.wheel)
 ///     .position($shown)
 ///     .onItemActivated { title in open(title) }
 ///
@@ -86,7 +86,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// How far the fade goes, where the author said. See `fade`.
     private var fades: Double?
 
-    /// How each card moves as a body of the gallery's world, where the author said. See `itemBody`.
+    /// How each card moves as a body of the gallery's world, where the author said. See `layoutBodies`.
     private var cardBody: LayoutBody?
 
     /// What every view's modifiers wrote on it.
@@ -130,11 +130,11 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// Which shape the cards stand in - a wheel unless said.
     ///
-    ///     GalleryView(albums) { … }.galleryLayout(.fan)
+    ///     GalleryView(albums) { … }.layout(.fan)
     ///
     /// - Parameter layout: the shape.
     /// - Returns: the gallery, in that shape.
-    public func galleryLayout(_ layout: GalleryLayout) -> Self {
+    public func layout(_ layout: GalleryLayout) -> Self {
         var copy = self
         copy.layout = layout
         return copy
@@ -253,13 +253,14 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     }
 
     /// How each card moves as a body of the gallery's world: a body following its place lags behind it as the
-    /// gallery turns, and settles back onto it.
+    /// gallery turns, and settles back onto it - every card's, as `layoutBodies(_:)` gives every child of a layout;
+    /// `layoutBody(_:)` is the gallery's own.
     ///
-    ///     .itemBody(.followsLayout(response: .milliseconds(300), damping: 0.8))
+    ///     .layoutBodies(.followsLayout(response: .milliseconds(300), damping: 0.8))
     ///
-    /// - Parameter body: the body every card is, as `layoutBody(_:)` gives one view of a motion layout.
+    /// - Parameter body: the body every card is.
     /// - Returns: the gallery, its cards moving so.
-    public func itemBody(_ body: LayoutBody) -> Self {
+    public func layoutBodies(_ body: LayoutBody) -> Self {
         var copy = self
         copy.cardBody = body
         return copy

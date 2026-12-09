@@ -292,7 +292,7 @@ final class GalleryViewTests: XCTestCase {
     /// there are.
     func testARowPutsTheCardsSideBySide() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).galleryLayout(.row).node }).patch
+        let showing = laid(renders, { self.gallery(3).layout(.row).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 200.64, y: 76, width: 176, height: 248))
@@ -302,7 +302,7 @@ final class GalleryViewTests: XCTestCase {
     /// well as to the side.
     func testAFanLeansTheCardsOutAndSinksThem() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).galleryLayout(.fan).node }).patch
+        let showing = laid(renders, { self.gallery(3).layout(.fan).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 158.4, y: 92.12, width: 176, height: 248))
@@ -313,7 +313,7 @@ final class GalleryViewTests: XCTestCase {
     /// smaller and turned a little.
     func testADeckStandsTheCardsOneBehindAnother() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).galleryLayout(.deck).node }).patch
+        let showing = laid(renders, { self.gallery(3).layout(.deck).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 102, y: 79, width: 176, height: 248))
@@ -498,6 +498,30 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertEqual(shade(of: -2), 0, accuracy: 0.001, "and below is none of it")
     }
 
+    /// A SHAPE CHANGED KEEPS THE RUN WHERE IT STANDS: a gallery at its fourth card stands there in its new shape -
+    /// the position not written and no handler of it run, no card made anew.
+    func testAChangedShapeKeepsTheRunWhereItStands() throws {
+        let renders = Renders()
+        let shape = State(wrappedValue: GalleryLayout.wheel)
+        let position = State(wrappedValue: 3)
+        var writes = 0
+        position.storage.keep = { _ in writes += 1 }
+        var heard: [Int] = []
+        func tree() -> Node {
+            gallery(6).layout(shape.wrappedValue).position(position.projectedValue)
+                .onPositionChanged { heard.append($0) }.node
+        }
+        _ = laid(renders, tree)
+
+        Renderer.shared.clearInvalidation()
+        shape.wrappedValue = .fan
+        let again = renders.settled(tree(), changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(position.wrappedValue, 3, "the run stands at the fourth card")
+        XCTAssertEqual(writes, 0, "the position not written")
+        XCTAssertEqual(heard, [], "nor heard")
+        XCTAssertTrue(again.subtree.allSatisfy { !$0.fresh }, "no card made anew")
+    }
+
     /// EACH CARD IS THE BODY ITS GALLERY GIVES ITS ITEMS: with one given, every card is answered it - following its
     /// place - and with none, a body that follows no moving place.
     func testEachCardIsTheBodyItsGalleryGivesItsItems() throws {
@@ -505,7 +529,7 @@ final class GalleryViewTests: XCTestCase {
             Renderer.shared.clearInvalidation()
             Renderer.shared.clearStates()
             let renders = Renders()
-            func tree() -> Node { (body.map { gallery(5).itemBody($0) } ?? gallery(5)).node }
+            func tree() -> Node { (body.map { gallery(5).layoutBodies($0) } ?? gallery(5)).node }
             _ = laid(renders, tree)
             return try XCTUnwrap(program).answered().children.map(\.body)
         }
@@ -517,6 +541,32 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertTrue(
             following.allSatisfy { $0 == .followsLayout(response: .milliseconds(300), damping: 0.8) },
             "behind its place as the hand carries it")
+    }
+
+    /// THE GALLERY'S OWN BODY IS NOT ITS CARDS': `layoutBody` is how the gallery comes onto its place in the layout
+    /// holding it, `layoutBodies` how each card comes onto its place in the gallery - neither stands for the other.
+    func testTheGallerysOwnBodyIsNotItsCards() throws {
+        let own = LayoutBody.onChange(response: .milliseconds(160))
+        let cards = LayoutBody.followsLayout(response: .milliseconds(300), damping: 0.8)
+        func said(_ tree: @escaping () -> Node) throws -> (gallery: LayoutBody?, cards: [LayoutBody?]) {
+            Renderer.shared.clearInvalidation()
+            Renderer.shared.clearStates()
+            _ = laid(Renders(), tree)
+            return (
+                tree().properties[ViewContract.layoutBody.token].flatMap(LayoutBody.init(memberValue:)),
+                try XCTUnwrap(program).answered().children.map(\.body))
+        }
+        let ownAlone = try said { self.gallery(5).layoutBody(own).node }
+        let cardsAlone = try said { self.gallery(5).layoutBodies(cards).node }
+        let both = try said { self.gallery(5).layoutBodies(cards).layoutBody(own).node }
+
+        XCTAssertEqual(ownAlone.gallery, own, "the gallery's own, for the layout holding it")
+        XCTAssertFalse(ownAlone.cards.isEmpty)
+        XCTAssertTrue(ownAlone.cards.allSatisfy { $0 == nil }, "and none of its cards'")
+        XCTAssertNil(cardsAlone.gallery, "the cards' body is not the gallery's")
+        XCTAssertTrue(cardsAlone.cards.allSatisfy { $0 == cards })
+        XCTAssertEqual(both.gallery, own)
+        XCTAssertTrue(both.cards.allSatisfy { $0 == cards }, "each said where it was said")
     }
 
     /// A RUN SENT TO A CARD NAMES NONE ON THE WAY: the position written, the
@@ -825,8 +875,8 @@ final class GalleryViewTests: XCTestCase {
 
         _ = laid(renders, { self.gallery(3).node })
 
-        let lined = placements(renders.render(self.gallery(3).galleryLayout(.row).node))
-        let fanned = placements(renders.render(self.gallery(3).galleryLayout(.fan).node))
+        let lined = placements(renders.render(self.gallery(3).layout(.row).node))
+        let fanned = placements(renders.render(self.gallery(3).layout(.fan).node))
 
         // THE CARD BEHIND, never the one in front: the front card stands in
         // the middle of the room whatever layout the run is in, and it is where

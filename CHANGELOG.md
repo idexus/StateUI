@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A gallery's cards take their body as a layout's children do.** `GalleryView.itemBody(_:)` is
+  `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a motion layout;
+  `.layoutBody(_:)` stays the gallery's own. Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
 - **Where a picture stands beside words is a tier of its own.** `ButtonContract.iconSide`, `.iconSpacing` and
   `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears; `.iconSide(_:)`,
   `.iconSpacing(_:)` and `.iconSize(_:)` are written as before. Code reading the members by their contract names
@@ -476,8 +479,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
   `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, and `Battery(energySaver:)`, where they were
   `energySaverStatus` and `Battery(energySaverStatus:)`; how a button's menu opens is its member
-  `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape is set by `.galleryLayout(_:)`,
-  beside `ItemsView`'s `.itemsLayout(_:)`, where it was `.arrangement(_:)`; and the transports a device's network uses
+  `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape and a collection's layout are
+  each set by `.layout(_:)`, where it was `.arrangement(_:)`; and the transports a device's network uses
   are `connectivity.transports`, made by `Connectivity(networkAccess:transports:)`, where they were
   `connectionProfiles`. The contracts' members follow (`ScrollViewContract.orientations`, `ButtonContract.iconSide`),
   and with them the dictionary's pages and every host's marks. For a host,

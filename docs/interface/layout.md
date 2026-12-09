@@ -936,7 +936,7 @@ struct AlbumsPage: View {
             GalleryView(albums, id: \.title) { album in
                 Text(album.title)
             }
-            .galleryLayout(.fan)
+            .layout(.fan)
             .position($shown)
             .onItemActivated { title in opened = title }
             .gridRow(0)
@@ -951,7 +951,7 @@ struct AlbumsPage: View {
 
 The initializer builds a card's face, one card per item, identified by `id:`
 or by the item itself where it is `Hashable`. Where a card stands and which
-way it faces is its `GalleryLayout`, set by `.galleryLayout(_:)` - `.wheel`, the
+way it faces is its `GalleryLayout`, set by `.layout(_:)` - `.wheel`, the
 one it stands in unless said otherwise, `.fan`, `.row` or
 `.deck`, a pile swiped a card at a time, the card in front going out the way
 the hand goes and under the next - and changing it animates every card to the
@@ -962,9 +962,9 @@ front opened - a tap on it - with its identity, as a list's item is, and
 `.onPositionChanged` another card coming to
 the middle; a swipe carries the card in front with it, however big the room
 draws the cards, and `.release(_:)` says how one let go goes on, as a
-[motion layout's](#a-motion-layout) interaction does. `.itemBody(_:)` makes every card a
+[motion layout's](#a-motion-layout) interaction does. `.layoutBodies(_:)` makes every card a
 body of the gallery's world, as `.layoutBody(_:)` makes one view of a motion
-layout - `.itemBody(.followsLayout(response: .milliseconds(300),
+layout - `.layoutBodies(.followsLayout(response: .milliseconds(300),
 damping: 0.8))` and each card lags a breath behind the turn and settles back
 onto its place - and `.itemSize(width:height:)`, `.isSwipeEnabled`,
 `.emptyView`, `.shade` and `.fade` say the rest. Give it a

@@ -4159,7 +4159,6 @@ swift.method GalleryView.engine(sampling:_:priority:_:): @MainActor func engine<
 swift.method GalleryView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method GalleryView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method GalleryView.fade(_:): @MainActor func fade(_ amount: Double) -> GalleryView<Items, ID>
-swift.method GalleryView.galleryLayout(_:): @MainActor func galleryLayout(_ layout: GalleryLayout) -> GalleryView<Items, ID>
 swift.method GalleryView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -4174,8 +4173,9 @@ swift.method GalleryView.isDraggable(_:): @MainActor func isDraggable(_ value: B
 swift.method GalleryView.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method GalleryView.isSwipeEnabled(_:): @MainActor func isSwipeEnabled(_ value: Bool) -> GalleryView<Items, ID>
 swift.method GalleryView.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.itemBody(_:): @MainActor func itemBody(_ body: LayoutBody) -> GalleryView<Items, ID>
 swift.method GalleryView.itemSize(width:height:): @MainActor func itemSize(width: Double, height: Double) -> GalleryView<Items, ID>
+swift.method GalleryView.layout(_:): @MainActor func layout(_ layout: GalleryLayout) -> GalleryView<Items, ID>
+swift.method GalleryView.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> GalleryView<Items, ID>
 swift.method GalleryView.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method GalleryView.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method GalleryView.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified

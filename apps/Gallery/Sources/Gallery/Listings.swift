@@ -5150,7 +5150,7 @@ enum Listings {
                     // THE WHOLE CONTROL: the run made below - one card per item, each
                     // named by its name - and one word for the shape they stand in.
                     gallery
-                        .galleryLayout(shape.layout)
+                        .layout(shape.layout)
                         .position($shown)
                         .onItemActivated { name in opened = "opened \(name)" }
                         // Another card in the middle, swiped or assigned.
