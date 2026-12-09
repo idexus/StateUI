@@ -137,7 +137,8 @@ card at a time (motion-layout.md, a swipe); its cards behind are shaded, never
 faded, as a faded one would show the card under it. A change of shape is read in the
 gallery's body, so it is a change of the description: the cards land where the
 new shape says. A body the gallery gives its items (`layoutBodies`) is each card
-holder's `layoutBody`, so every card is a body as a motion layout's view is
+holder's `layoutBody`, so every card is a body as a motion layout's view is; a
+card saying its own (`layoutBody`) gives its holder that one instead
 (motion-layout.md, bodies).
 
 - The asked position is a closure, not a read: read in the gallery's body it

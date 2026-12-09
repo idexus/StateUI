@@ -9,7 +9,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **A gallery's cards take their body as a layout's children do.** `GalleryView.itemBody(_:)` is
   `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a motion layout;
-  `.layoutBody(_:)` stays the gallery's own. Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
+  a card saying its own `.layoutBody(_:)` keeps it, and `.layoutBody(_:)` on the gallery stays the gallery's own.
+  Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
 - **Where a picture stands beside words is a tier of its own.** `ButtonContract.iconSide`, `.iconSpacing` and
   `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears; `.iconSide(_:)`,
   `.iconSpacing(_:)` and `.iconSize(_:)` are written as before. Code reading the members by their contract names

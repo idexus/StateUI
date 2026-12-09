@@ -253,8 +253,8 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     }
 
     /// How each card moves as a body of the gallery's world: a body following its place lags behind it as the
-    /// gallery turns, and settles back onto it - every card's, as `layoutBodies(_:)` gives every child of a layout;
-    /// `layoutBody(_:)` is the gallery's own.
+    /// gallery turns, and settles back onto it - every card's, unless the card says its own (`layoutBody(_:)`), as
+    /// `layoutBodies(_:)` gives every child of a layout; `layoutBody(_:)` on the gallery is the gallery's own.
     ///
     ///     .layoutBodies(.followsLayout(response: .milliseconds(300), damping: 0.8))
     ///
@@ -388,16 +388,19 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         var layout = MotionLayout(items, id: path, parameters: turns.projectedValue) { item in
             // The face in a holder of its own, so the press on it is not overwritten by the placement written on
             // the holder every frame. The holder is the card's size: a card the run has not placed yet would fill
-            // the room.
+            // the room. A card's own body is its holder's, over the gallery's: the holder is what the run places.
+            var face = make(item)
+            let own = face.properties.removeValue(forKey: ViewContract.layoutBody.token)
+                .flatMap(LayoutBody.init(memberValue:))
             let card = Grid {
-                AnyView(node: make(item))
+                AnyView(node: face)
                     // Which card is pressed, never which is in front.
                     .scale(dips.wrappedValue == item[keyPath: path] ? Self.dip : 1)
                     .motionLaw(Self.pressing)
             }
             .width(width)
             .height(height)
-            if let body { card.layoutBody(body) } else { card }
+            if let chosen = own ?? body { card.layoutBody(chosen) } else { card }
         } placements: { context, parameters, segmentStart in
             (0..<count).map {
                 place(Double($0) - parameters, setOut: Double($0) == segmentStart, count, context.bounds, galleryLayout)

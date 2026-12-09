@@ -511,11 +511,14 @@ final class GalleryViewTests: XCTestCase {
             gallery(6).layout(shape.wrappedValue).position(position.projectedValue)
                 .onPositionChanged { heard.append($0) }.node
         }
-        _ = laid(renders, tree)
+        let wheel = placements(laid(renders, tree).patch)
 
         Renderer.shared.clearInvalidation()
         shape.wrappedValue = .fan
         let again = renders.settled(tree(), changed: Renderer.shared.pendingChanges)
+        let fan = placements(again)
+        XCTAssertNotNil(wheel.card(4))
+        XCTAssertNotEqual(wheel.card(4)?.bounds, fan.card(4)?.bounds, "the cards stand in the new shape")
         XCTAssertEqual(position.wrappedValue, 3, "the run stands at the fourth card")
         XCTAssertEqual(writes, 0, "the position not written")
         XCTAssertEqual(heard, [], "nor heard")
@@ -567,6 +570,28 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertTrue(cardsAlone.cards.allSatisfy { $0 == cards })
         XCTAssertEqual(both.gallery, own)
         XCTAssertTrue(both.cards.allSatisfy { $0 == cards }, "each said where it was said")
+    }
+
+    /// A CARD SAYING ITS OWN BODY IS THAT BODY, over the one its gallery gives every card, as a layout's child is -
+    /// and with the gallery giving none.
+    func testACardsOwnBodyWinsOverItsGallerys() throws {
+        let own = LayoutBody.none
+        let cards = LayoutBody.followsLayout(response: .milliseconds(300), damping: 0.8)
+        func answered(_ bodies: LayoutBody?) throws -> [LayoutBody?] {
+            Renderer.shared.clearInvalidation()
+            Renderer.shared.clearStates()
+            func tree() -> Node {
+                let gallery = GalleryView(0..<3) { number in
+                    if number == 0 { Text("\(number)").layoutBody(own) } else { Text("\(number)") }
+                }
+                return (bodies.map { gallery.layoutBodies($0) } ?? gallery).node
+            }
+            _ = laid(Renders(), tree)
+            return try XCTUnwrap(program).answered().children.map(\.body)
+        }
+
+        XCTAssertEqual(try answered(cards), [own, cards, cards])
+        XCTAssertEqual(try answered(nil), [own, nil, nil], "a card's own, where its gallery gives none")
     }
 
     /// A RUN SENT TO A CARD NAMES NONE ON THE WAY: the position written, the
