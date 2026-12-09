@@ -319,6 +319,7 @@ extension NodeType {
     static let submitted = SubmitElementContract.submitted.token
     static let created = WindowContract.created.token
     static let selectedTabChanged = TabViewContract.selectedTabChanged.token
+    static let tabShownInstead = TabViewContract.tabShownInstead.token
     static let deactivated = SessionElementContract.deactivated.token
     static let destroying = WindowContract.destroying.token
     static let disappearing = PageContract.disappearing.token

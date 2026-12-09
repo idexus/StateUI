@@ -151,10 +151,12 @@
                 s.settle { tabs.children.count == 2 }
                 try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 0 }
                 s.expect(tab.wrappedValue, 0, "refilled, the tab it holds shown")
+                s.turn()
                 s.expect(heard.values, [], "none of it the user's choice")
 
                 try s.perform(.choose(1), on: tabs)
                 s.settle { tab.wrappedValue == 1 }
+                s.turn()
                 s.expect(heard.values, [1], "a choice of the user's heard once")
             },
         ]
