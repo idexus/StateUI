@@ -1214,7 +1214,8 @@
         values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
         values.area = value(.area).flatMap(Area.init(memberValue:))
         values.grows = type == .spacer
-        values.words = NodeType.laidOutWords[type] ?? .none
+        // A control standing content in place of its words lays out none: its place travels as its content asks.
+        values.words = showsContent ? .none : NodeType.laidOutWords[type] ?? .none
         // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.
         if parent?.parent?.type != .motionLayout {

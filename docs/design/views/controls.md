@@ -311,7 +311,8 @@ A view in a control's content says how it looks while that control is in a
 state: `.controlState(.pressed, of: Button.self) { … }`, on the view or in
 its style (`DeclaredState.owner`). The owner is the nearest control of that
 kind holding the view in its content, found by its node type; with none, the
-rule is left out and said once.
+rule is left out and said once. `of:` takes a kind of control that can hold
+content (`ControlContentElement`): any other does not compile.
 
 A control holding content hears what its parts may follow - the press, the
 pointer, the keyboard (`ControlStateRules.followedByParts`) - whether or not
@@ -321,8 +322,10 @@ element it describes (`Differ.owners`), entered at the slot as an element's
 enablement is entered, and a part reads its owner's activity
 (`ControlActivity`) as it is described. The part alone is that activity's
 reader: a press describes the part again and nothing else - not the control,
-not the content. A view carried whole compares the controls it stood under
-(`ownersSeen`), so one standing under another control is built again.
+not the content. A control a drag may take hears the hand taking it too, for
+a part following its `.dragging`. An owner's activity is its own for as long
+as it stands - made anew only with the control, whose content is then built
+again - so a view carried whole reads the same owner it read.
 
 A part's own states lie over its owner's: where both set a value, its own
 wins. A disabled owner is what the control and everything holding it say of

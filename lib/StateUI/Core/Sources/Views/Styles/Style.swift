@@ -155,7 +155,7 @@ extension Styling where Scope == StyleScope.Whole {
     ///   - state: which of the owner's states these setters describe.
     ///   - owner: the kind of control holding the view - `Button.self`.
     ///   - setters: the property values in force while the owner is there.
-    public func controlState<Owner: StyleTarget>(
+    public func controlState<Owner: StyleTarget & ControlContentElement>(
         _ state: ControlState<Owner>,
         of owner: Owner.Type,
         _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>

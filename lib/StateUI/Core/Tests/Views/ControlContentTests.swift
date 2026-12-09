@@ -241,6 +241,26 @@ final class ControlContentTests: XCTestCase {
         XCTAssertEqual(off.first { $0.type == .text }?.properties["opacity"], .number(0.3))
     }
 
+    /// A CONTROL A DRAG MAY TAKE SHOWS ITS PART'S LOOK WHILE DRAGGED: it hears the hand taking it for its parts, where
+    /// a control no drag takes hears none of it.
+    func testAControlADragTakesShowsItsPartsLookWhileDragged() throws {
+        let renders = Renders()
+        let first = renders.settled(VStack {
+            Button("Carry") {}.interaction(.drag(.all)).content {
+                Text(">").controlState(.dragging, of: Button.self) { $0.opacity(0.6) }
+            }
+            Button("Stay") {}.content { Text(">") }
+        }.node)
+        let buttons = first.subtree.filter { $0.type == .button }
+        XCTAssertNil(buttons[1].events?[.heldChanged], "no drag takes it: nothing of one is heard")
+        let held = try XCTUnwrap(buttons[0].events?[.heldChanged], "the hand taking it is heard")
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(held, with: [.bool(true)]))
+        let dragged = changed(renders.revisit(changed: Renderer.shared.pendingChanges))
+        XCTAssertEqual(dragged.first { $0.type == .text }?.properties["opacity"], .number(0.6))
+    }
+
     /// A STYLE SAYS A PART'S LOOK IN ITS OWNER'S STATE, as the view does.
     func testAStyleSaysAPartsLookInItsOwnersState() throws {
         let sheet = StyleSheet { Style<Text>(.chevron).controlState(.pressed, of: Button.self) { $0.opacity(0.4) } }

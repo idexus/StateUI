@@ -62,11 +62,12 @@ enum ControlStateRules {
     }
 
     /// What a part follows of the control holding it wherever that control holds content: its press, the pointer
-    /// over it and the keyboard in it.
+    /// over it and the keyboard in it - and the hand taking it, where a drag may (`drags`).
     /// Design: docs/design/views/controls.md#a-part-in-its-controls-state
-    static let followedByParts: Set<InternedName> = [
-        ControlStateName.pressed, ControlStateName.hovered, ControlStateName.focused,
-    ]
+    static func followedByParts(drags: Bool) -> Set<InternedName> {
+        let always: Set<InternedName> = [ControlStateName.pressed, ControlStateName.hovered, ControlStateName.focused]
+        return drags ? always.union([ControlStateName.dragging]) : always
+    }
 
     /// The setters of a part's states of the `owner` holding it that hold for the owner's `facts`: what
     /// `laid(_:holding:)` gives for the states it declares of that kind of control.

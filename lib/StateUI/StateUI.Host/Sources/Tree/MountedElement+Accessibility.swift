@@ -112,7 +112,7 @@ extension MountedElement {
     }
 
     /// Whether the control stands content in place of its words and picture (`ControlContentElement`).
-    private var showsContent: Bool {
+    var showsContent: Bool {
         value(.showsContent)?.bool == true
     }
 

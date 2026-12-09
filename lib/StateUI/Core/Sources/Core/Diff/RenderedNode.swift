@@ -155,11 +155,9 @@ final class RenderedNode {
     var activity: ControlActivity?
     var controlState: InternedName?
 
-    /// The control whose content this slot holds, and the controls whose content held the element when its
-    /// outermost view was built: a view carried whole stands under the same ones.
+    /// The control whose content this slot holds: on the walk's stack again as its views are walked clean.
     /// Design: docs/design/views/controls.md#a-part-in-its-controls-state
     var contentOwner: ControlOwner?
-    var ownersSeen: [ObjectIdentifier] = []
 
     /// The driven properties the states it is in set, which the host shows as set while they hold.
     var covered: [PropertyKey] = []

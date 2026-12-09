@@ -112,7 +112,7 @@ extension Differ {
         }
 
         if let controlInput {
-            let parts = holdsContent ? ControlStateRules.followedByParts : []
+            let parts = holdsContent ? ControlStateRules.followedByParts(drags: node.program(ViewContract.interaction)?.drag != nil) : []
             if node.declaredStates.isEmpty {
                 hear(parts, on: &node, activity: controlInput)
             } else {

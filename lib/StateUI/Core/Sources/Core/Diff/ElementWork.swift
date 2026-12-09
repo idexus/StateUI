@@ -67,9 +67,6 @@ final class ElementWork {
     var contentOwner: ControlOwner?
     var enteredContent = false
     var pendsContent = false
-
-    /// The controls whose content held the element as its outermost view was built or carried.
-    var ownersSeen: [ObjectIdentifier] = []
     var controlState: InternedName?
     var covered: [PropertyKey] = []
     var engines: [Int] = []

@@ -39,9 +39,10 @@ extension StyleTarget {
     ///
     /// - Parameters:
     ///   - state: which of the owner's states these setters describe.
-    ///   - owner: the kind of control holding the view - `Button.self`.
+    ///   - owner: the kind of control holding the view - `Button.self`; a kind that holds no content does not
+    ///     compile.
     ///   - setters: the property values in force while the owner is there.
-    public func controlState<Owner: StyleTarget>(
+    public func controlState<Owner: StyleTarget & ControlContentElement>(
         _ state: ControlState<Owner>,
         of owner: Owner.Type,
         _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>

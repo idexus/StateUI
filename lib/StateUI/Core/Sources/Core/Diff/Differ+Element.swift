@@ -193,14 +193,12 @@ extension Differ {
                 if step == 0 {
                     work.seen = snapshot()
                     work.branch = enablements.compactMap(\.key)
-                    work.ownersSeen = owners.map { ObjectIdentifier($0.activity) }
 
                     if let rendered = rendered, !forced, !describeAll, !stylesMoved, !buildsEveryView,
                         let kept = rendered.views.first,
                         kept.type == stateful.viewType,
                         rendered.seen == work.seen,
                         rendered.branch == work.branch,
-                        rendered.ownersSeen == work.ownersSeen,
                         let wrote = rendered.placeholder,
                         node.sameWriting(as: wrote),
                         Input.same(stateful.inputs, kept.inputs) {

@@ -70,6 +70,13 @@ final class ControlContentTests: XCTestCase {
         XCTAssertFalse(plain.changesAccessibility([.text]))
     }
 
+    /// A CONTROL HOLDING CONTENT LAYS OUT NO WORDS: its place travels as its content asks, where a button of words
+    /// stands no narrower than they need on the way.
+    func testAControlHoldingContentLaysOutNoWords() throws {
+        XCTAssertEqual(try mounted(button(holding: [HostPatch(id: .named("row"), type: .stack)])).layoutValues.words, .none)
+        XCTAssertEqual(try mounted(button(holding: nil)).layoutValues.words, .boxed)
+    }
+
     /// THE SLOT HAS NO VIEW AND NO LAYOUT PLACES IT: the control stands what it holds.
     func testTheSlotHasNoViewAndNoLayoutPlacesIt() throws {
         let held = try mounted(button(holding: [HostPatch(id: .named("row"), type: .stack)]))
