@@ -216,6 +216,24 @@ final class ControlStateTests: XCTestCase {
         XCTAssertEqual(disabled.properties["background"], gray, "disabled before pressed")
     }
 
+    /// A toggle's button on and under the pointer wears Hovered's values over On's - the order styles.md names - and
+    /// On's again as the pointer leaves: a panel tool's faint ground over the fill a style gives it while on.
+    func testHoveredComesBeforeOn() throws {
+        let renders = Renders()
+        let fill = Color(hex: 0x0000FF)
+        let faint = Color(hex: 0x000000, opacity: 0.06)
+        let lock = try XCTUnwrap(render(renders, Toggle("Lock", isOn: true).kind(.button)
+            .controlState(.on) { $0.background(fill) }
+            .controlState(.hovered) { $0.background(faint) }
+            .id("c")
+            .node))
+        XCTAssertEqual(lock.properties["background"], Material.color(fill).memberValue, "on")
+        XCTAssertEqual(fire(renders, lock, "pointerEntered")?.properties["background"], Material.color(faint).memberValue,
+                       "hovered over on")
+        XCTAssertEqual(fire(renders, lock, "pointerExited")?.properties["background"], Material.color(fill).memberValue,
+                       "on again")
+    }
+
     // MARK: - Heard
 
     /// `.onControlStateChanged` runs after the render that entered a state, never for the state the control arrives
