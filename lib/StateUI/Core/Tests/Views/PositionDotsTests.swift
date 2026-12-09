@@ -131,6 +131,29 @@ final class PositionDotsTests: XCTestCase {
         XCTAssertEqual(room(marks().spacing(3)), .number(3))
     }
 
+    /// The items' own marks, their position from a state: one item hides its row, and the room from a state reaches
+    /// the row of marks as it stands.
+    func testOwnMarksFromAStateHideAloneAndTakeTheirRoom() {
+        let place = State(wrappedValue: 0)
+        let gap = State(wrappedValue: 3.0)
+        XCTAssertEqual(
+            nodes(.text, in: Renders().render(VStack {
+                PositionDots(["one"], position: place.projectedValue) { name in Text(name) }
+            }.node)).count, 0, "one item's own mark hidden")
+
+        let renders = Renders()
+        let tree = {
+            VStack {
+                PositionDots(["one", "two"], position: place.projectedValue) { name in Text(name) }
+                    .spacing(gap.projectedValue)
+            }.node
+        }
+        XCTAssertEqual(room(in: renders.render(tree())), .number(3))
+        Renderer.shared.clearInvalidation()
+        gap.wrappedValue = 12
+        XCTAssertEqual(room(in: renders.settled(tree(), changed: Renderer.shared.pendingChanges)), .number(12))
+    }
+
     /// The room from a state: a write reaches the row as it stands.
     func testTheRoomFromAStateReachesTheRow() {
         let gap = State(wrappedValue: 3.0)

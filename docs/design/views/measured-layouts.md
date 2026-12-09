@@ -205,5 +205,7 @@ The dots past `maximumVisible` are a run of that many holding the position as
 near its middle as the ends allow (`PositionDots.shown`), so the current
 dot is always drawn, and the run stands still only near the ends of the
 sequence. A dot is a box as wide as it is tall, its corners half its size for
-a circle, the gap between two dots the size of one. Being a composition, it
+a circle, the gap between two marks its `spacing` - the size of one dot
+until `spacing` says. A single item hides the row by `hidesForSingleItem`,
+counted among the items, never the marks `maximumVisible` lets show. Being a composition, it
 takes no `Style`: a style resolves into the node types a host receives.
