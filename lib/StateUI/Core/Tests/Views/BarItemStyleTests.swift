@@ -11,6 +11,10 @@ extension StyleKey where Target == ToolbarButton {
     fileprivate static let outlined = StyleKey("Outlined")
 }
 
+extension StyleKey where Target == Button {
+    fileprivate static let keyed = StyleKey("Keyed")
+}
+
 @MainActor
 final class BarItemStyleTests: XCTestCase {
     private let green = Color(hex: 0x008000).memberValue
@@ -119,6 +123,7 @@ final class BarItemStyleTests: XCTestCase {
                 Button("Share") {}.textColor(.green)
                 Button("Sign out") {}.placement(at: .end).style(.outlined)
                 Button("Delete") {}.role(.destructive)
+                Button("Keyed") {}.style(.keyed)
             }.node
             func walk(_ node: Node) {
                 if [ToolbarGroupContract.nodeType, ToolbarButtonContract.nodeType, ToolbarToggleContract.nodeType]
@@ -159,6 +164,7 @@ final class BarItemStyleTests: XCTestCase {
         let sheet = StyleSheet {
             Style<Button>().background(.red)
             Style<Button>(role: .destructive).textColor(.red)
+            Style<Button>(.keyed).background(.blue)
             Style<ToolbarGroup>()
                 .background(.white).shape(.roundedRectangle(12)).stroke(.gray).lineWidth(1).padding(3).spacing(2)
                 .controlState(.hovered) { $0.stroke(.blue) }
@@ -180,7 +186,7 @@ final class BarItemStyleTests: XCTestCase {
         let face = "fontWeight=e2 padding=[12.0,0.0,12.0,0.0]"
         let states = "Hovered{background=#808080ff} Pressed{background=#008000ff}"
         // Share's own color over the style's; Sign out's key standing in place of the one every action wears;
-        // Delete's role and every action's page style reaching none.
+        // Delete's role and every action's page style reaching none; a page's key written before its place left out.
         XCTAssertEqual(top, [
             "\(group) \(outline)",
             "Save \(face) shape=[e1,9.0] textColor=#808080ff \(states)",
@@ -191,6 +197,8 @@ final class BarItemStyleTests: XCTestCase {
             "Sign out lineWidth=1.0 stroke=[e1,#0000ffff]",
             "\(group) standsAlone=true \(outline)",
             "Delete \(face) role=e1 shape=[e1,9.0] textColor=#808080ff \(states)",
+            "\(group) standsAlone=true \(outline)",
+            "Keyed \(face) shape=[e1,9.0] textColor=#808080ff \(states)",
         ])
         XCTAssertEqual(
             barLook(sheet, on: .bottom).map { $0.split(separator: " ").filter { $0 != "barEdge=e1" }.joined(separator: " ") }, top,
