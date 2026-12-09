@@ -702,7 +702,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)
 - **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` and `gate:` forms,
   runs once after the tab the user chose is written - with `.selection(_:)` or without, written before it or after;
-  the application assigning the selection, or the user choosing the tab already shown, is heard by none.
+  the application assigning the selection, or the user choosing the tab already shown, is heard by none. The tab
+  the user chose lands on the selection as the user's, so a converted state takes it by its way back as a gesture.
   [Tabs](docs/interface/navigation-and-presentation.md#tabs)
 - **A toggle's words take a font.** A switch's, a check box's and a toggle button's words take `textRole`,
   `fontSize`, `fontWeight`, `fontAttributes`, `fontFamily` and `isFontAutoScalingEnabled`, as a text's do, and

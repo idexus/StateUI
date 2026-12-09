@@ -97,7 +97,8 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
                       ordered[index] != state.wrappedValue
                 else { return }
 
-                state.wrappedValue = ordered[index]
+                // The user's: a converted state's way back takes it as a gesture's, never as a program's write.
+                _ = state.put(ordered[index], origin: .user)
             }), at: 0)
         }
     }

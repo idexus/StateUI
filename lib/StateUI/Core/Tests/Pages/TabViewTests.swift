@@ -406,6 +406,23 @@ final class TabViewTests: XCTestCase {
             stateUIRunJobs()
             XCTAssertEqual(selection.wrappedValue, .browse, "written outside the observer's gate")
             if shared { XCTAssertTrue(gate.isBusy, "another tab runs the handler through it") }
+
+            renders.fire(changed, with: [.number(2)])
+            stateUIRunJobs()
+            XCTAssertEqual(selection.wrappedValue, .settings, "a choice while the gate is busy is written still")
         }
+    }
+
+    /// THE USER'S TAB TAKES A CONVERTED STATE'S WAY BACK AS THE USER'S: the source takes what the way back proposes -
+    /// here a number it reads back as another tab - as a toggle's gesture does, where a program's write of it is
+    /// refused.
+    func testTheUsersTabTakesAConvertedStatesWayBackAsTheUsers() {
+        let source = State(wrappedValue: 0)
+        let tab = source.projectedValue.convert({ $0 >= 10 ? 2 : 0 }, back: { $0 == 2 ? 9 : 0 })
+        let renders = Renders()
+        let patch = renders.settled(TabView([0, 1, 2]) { Text("\($0)") }.selection(tab).node)
+
+        XCTAssertTrue(renders.fire(patch.events?["selectedTabChanged"] ?? -1, with: [.number(2)]))
+        XCTAssertEqual(source.wrappedValue, 9, "the source took the way back")
     }
 }
