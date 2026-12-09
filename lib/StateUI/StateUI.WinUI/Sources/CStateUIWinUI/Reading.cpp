@@ -113,9 +113,38 @@ namespace {
         return words;
     }
 
-    /// How words are written on a text block or a control.
+    /// The block a toggle's template draws its words in - a switch's header, a box's or a button's content - found
+    /// by its words; null for another element, or one not laid out yet.
+    controls::TextBlock toggleWords(IInspectable const &object) {
+        winrt::hstring words;
+        if (auto toggle = object.try_as<controls::ToggleSwitch>()) {
+            words = winrt::unbox_value_or<winrt::hstring>(toggle.Header(), L"");
+        } else if (auto button = object.try_as<controls::Primitives::ToggleButton>()) {
+            words = winrt::unbox_value_or<winrt::hstring>(button.Content(), L"");
+        }
+        if (words.empty()) return nullptr;
+        std::vector<xaml::DependencyObject> pending{object.as<xaml::DependencyObject>()};
+        while (!pending.empty()) {
+            auto each = pending.back();
+            pending.pop_back();
+            if (auto block = each.try_as<controls::TextBlock>(); block && block.Text() == words) return block;
+            for (int32_t at = media::VisualTreeHelper::GetChildrenCount(each) - 1; at >= 0; --at)
+                pending.push_back(media::VisualTreeHelper::GetChild(each, at));
+        }
+        return nullptr;
+    }
+
+    /// How words are written on a text block or a control - a toggle's font where its template draws its words,
+    /// nothing before it does.
     std::optional<std::string> font(IInspectable const &object, std::string_view what) {
         auto text = wordsOf(object);
+        bool toggle = object.try_as<controls::ToggleSwitch>() || object.try_as<controls::Primitives::ToggleButton>();
+        bool fontRead = what == "fontSize" || what == "fontWeight" || what == "italic" || what == "tabularDigits"
+            || what == "fontFamily" || what == "textScales";
+        if (!text && toggle && fontRead) {
+            text = toggleWords(object);
+            if (!text) return std::nullopt;
+        }
         auto control = object.try_as<controls::Control>();
         if (!text && !control) return std::nullopt;
         if (what == "fontSize") return number(text ? text.FontSize() : control.FontSize());

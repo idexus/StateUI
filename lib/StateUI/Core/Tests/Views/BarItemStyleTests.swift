@@ -364,6 +364,51 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(action.properties["textColor"], red, "a bar's action")
     }
 
+    /// A PANEL'S TOOLS ARE NO BAR'S ITEMS: a button and a toggle among them wear the panel's tools' look, never the
+    /// bar's actions' or settings'.
+    func testAPanelsToolsWearNoBarsLook() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.red)
+            Style<Toggle>(.toolbarToggle).textColor(.red)
+        }
+        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
+        let patch = Renders().render(ZStack {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
+                .panelToolbar { _ in
+                    Button("Save") {}
+                    Toggle("Lock", isOn: false)
+                }
+        }.node, styles: sheet)
+        let tools = patch.subtree.filter { [ButtonContract.nodeType, ToggleContract.nodeType].contains($0.type) }
+        XCTAssertEqual(Set(tools.compactMap { $0.properties[TextElementContract.text.token]?.string }).isSuperset(of: ["Save", "Lock"]), true)
+        for tool in tools { XCTAssertNotEqual(tool.properties["textColor"], red, "\(tool.type)") }
+    }
+
+    /// A SETTING'S LOOK FOLLOWS THE ACTIONS' RULES: the platform's own look asked wears none, a sheet written anew
+    /// dresses it again, the bottom's state stands over the role's setter by setter.
+    func testASettingsLookFollowsTheActionsRules() throws {
+        let colored = StyleSheet { Style<Toggle>(.toolbarToggle).textColor(.gray) }
+        XCTAssertEqual(try item("Grid", in: bar(styles: colored) { Toggle("Grid", isOn: false) }).properties["textColor"], gray)
+        XCTAssertNil(try item("Grid", in: bar(styles: colored) { Toggle("Grid", isOn: false).style(.platform) })
+            .properties["textColor"], "the platform's own look")
+
+        let sheet = StyleSheet {
+            Style<Toggle>(.toolbarToggle).controlState(.hovered) { $0.background(.gray).textColor(.gray) }
+            Style<Toggle>(.toolbarToggle(.bottom)).controlState(.hovered) { $0.background(.red) }
+        }
+
+        let renders = Renders()
+        let tree = { VStack { Text("Page").toolbar(.bottom) { Toggle("Grid", isOn: false) } }.node }
+        let setting = try item("Grid", in: renders.render(tree(), styles: sheet).subtree)
+        let lit = fire(renders, setting, "pointerEntered")
+        XCTAssertEqual(lit?.properties["background"], Material.color(Color(hex: 0xFF0000)).memberValue)
+        XCTAssertEqual(lit?.properties["textColor"], gray, "the role's setter beside the bottom's")
+
+        let anew = StyleSheet { Style<Toggle>(.toolbarToggle).textColor(.green) }
+        XCTAssertEqual(renders.settled(tree(), styles: anew).subtree
+            .first { $0.type == ToolbarToggleContract.nodeType }?.properties["textColor"], green, "a sheet written anew")
+    }
+
     /// A page's button asking for the look of the bar's actions at an edge wears it over the role's.
     func testAPagesButtonAskingForAnEdgesLookWearsItOverTheRoles() throws {
         let sheet = StyleSheet {

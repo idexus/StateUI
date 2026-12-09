@@ -3,6 +3,7 @@
 
 #if os(macOS)
 import AppKit
+@_spi(Host) import StateUIHost
 @testable import StateUIAppKit
 import XCTest
 
@@ -65,6 +66,37 @@ final class AppKitSwitchViewTests: XCTestCase {
 
         checkBox.apply(checked: false, enabled: true, tint: nil, text: "Grid", textColor: nil, wordsShown: true)
         XCTAssertEqual(checkBox.title, "Grid", "its words beside its box again")
+    }
+
+    /// A toggle's words stand in the Mac's own font where the tree says none, and a font said larger stands them
+    /// larger, the control measured anew, in every form - a toggle button wider, its push bezel of one height as a
+    /// button's is.
+    @MainActor
+    func testAToggleSaysItsWordsInTheMacsFontUnlessToldAnother() {
+        let plain = NSFont.systemFont(ofSize: NSFont.systemFontSize), large = NSFont.systemFont(ofSize: 28)
+
+        let toggle = AppKitSwitchView()
+        toggle.apply(toggled: false, enabled: true, text: "Grid", textColor: nil)
+        XCTAssertEqual(toggle.caption.font, plain)
+        let switchHeight = toggle.intrinsicContentSize.height
+        toggle.apply(toggled: false, enabled: true, text: "Grid", textColor: nil, font: large)
+        XCTAssertEqual(toggle.caption.font?.pointSize, 28)
+        XCTAssertGreaterThan(toggle.intrinsicContentSize.height, switchHeight, "a switch")
+
+        let box = AppKitCheckBoxView()
+        box.apply(checked: false, enabled: true, tint: nil, text: "Grid", textColor: nil)
+        XCTAssertEqual(box.font, plain)
+        let boxHeight = box.intrinsicContentSize.height
+        box.apply(checked: false, enabled: true, tint: nil, text: "Grid", textColor: nil, font: large)
+        XCTAssertGreaterThan(box.intrinsicContentSize.height, boxHeight, "a check box")
+
+        let button = AppKitToggleButtonView()
+        let face = ToggleFace<NSImage>(said: nil, form: .button, hasText: true)
+        button.apply(on: false, enabled: true, tint: nil, text: "Grid", textColor: nil, font: nil, face: face)
+        XCTAssertEqual(button.font, plain)
+        let buttonWidth = button.intrinsicContentSize.width
+        button.apply(on: false, enabled: true, tint: nil, text: "Grid", textColor: nil, font: large, face: face)
+        XCTAssertGreaterThan(button.intrinsicContentSize.width, buttonWidth, "a toggle button")
     }
 }
 

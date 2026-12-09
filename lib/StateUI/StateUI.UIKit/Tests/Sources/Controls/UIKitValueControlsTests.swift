@@ -142,4 +142,25 @@ final class UIKitValueControlsTests: XCTestCase {
         let marked = radio.arrangedSubviews.compactMap { ($0 as? UIButton)?.accessibilityTraits.contains(.selected) }
         XCTAssertEqual(marked, [false, true, false], "the one the user selected reads as selected")
     }
+
+    /// A toggle's words stand in the system's body font, following the user's text size, where the tree says none,
+    /// and a font said larger stands them larger, the control measured anew, in every form.
+    func testAToggleSaysItsWordsInTheSystemsFontUnlessToldAnother() {
+        var small = TextLook(), large = TextLook()
+        small.size = 14
+        large.size = 28
+
+        let toggle = UIKitSwitchView()
+        toggle.setWords("Grid", look: TextLook())
+        XCTAssertEqual(toggle.caption.font, .preferredFont(forTextStyle: .body))
+        XCTAssertTrue(toggle.caption.adjustsFontForContentSizeCategory)
+        let forms: [any UIKitToggling] = [toggle, UIKitCheckBoxView(), UIKitToggleButtonView()]
+        for form in forms {
+            form.setWords("Grid", look: small)
+            let before = form.intrinsicContentSize
+            form.setWords("Grid", look: large)
+            form.layoutIfNeeded()
+            XCTAssertGreaterThan(form.intrinsicContentSize.height, before.height, "\(type(of: form))")
+        }
+    }
 }

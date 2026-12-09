@@ -276,7 +276,8 @@ a fill, an outline - takes no bezel, and AppKit would otherwise scale a
 picture alone up to the whole button, whatever room the tree kept. A button
 in AppKit's own bezel placed taller than the push button stands in the
 flexible push button's, which is as tall as it is placed: the push button's
-keeps one height, and a square button of a picture would stand as a short
+keeps one height - words in a larger font widen it, never heighten it, a
+toggle's button too - and a square button of a picture would stand as a short
 wide one.
 
 ## A button's wrapped caption

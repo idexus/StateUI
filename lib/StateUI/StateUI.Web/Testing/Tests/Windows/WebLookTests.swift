@@ -543,6 +543,26 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(top, on: 0), "rgb(0, 128, 0)", "the window bar's More")
     }
 
+    /// A TOGGLE'S WORDS STAND IN THE PAGE'S FONT WHERE IT SAYS NONE: no font of their own written on them; a size
+    /// said stands them at it.
+    func testAToggleSaysItsWordsInThePagesFontUnlessToldAnother() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Toggle("Plain", isOn: false)
+                Toggle("Large", isOn: false).fontSize(28)
+            }
+        }
+        defer { host.finish() }
+        let said = """
+            [...document.querySelectorAll('.stateui-toggle span')].filter((s) => s.textContent.trim())
+              .map((s) => s.textContent.trim() + ':' + (s.style.fontSize || 'none')).join(',')
+            """
+        host.settle { ((try? WebBrowser.evaluate(said, on: 0)) ?? nil)?.contains("Large") == true }
+        let read = try XCTUnwrap(WebBrowser.evaluate(said, on: 0))
+        XCTAssertTrue(read.contains("Plain:none"), read)
+        XCTAssertFalse(read.contains("Large:none"), read)
+    }
+
     /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,
     /// standing as they always did; words given a weight wear it.
     func testWordsOnABarWearOnlyTheLookTheySay() throws {
