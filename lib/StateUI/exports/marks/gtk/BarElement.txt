@@ -1,16 +1,13 @@
-# revision 17.1
+# revision 18.1
 NavigationStack.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 NavigationStack.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
-NavigationStack.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
 SidebarView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 SidebarView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 SidebarView.barForegroundColor: ✅
 SidebarView.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
-SidebarView.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
 TabView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 TabView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
-TabView.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.

@@ -37,7 +37,7 @@ enum UIKitRealization {
         .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),
-        .complete(BarElementContract.barScrollEdge),
+        .complete(BarScrollEdgeElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep iOS's own look."),
         .complete(BarElementContract.barForegroundColor),
         .complete(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),

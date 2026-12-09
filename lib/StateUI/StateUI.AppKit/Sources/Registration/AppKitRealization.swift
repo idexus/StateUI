@@ -47,7 +47,7 @@ enum AppKitRealization {
             reason: "The user's accent stands on the Mac: StateUI does not override it with the application's."),
         .partial(BarElementContract.barBackground,
             missing: "The bars' band is painted under the toolbar's own material: a blur or glass shows its color."),
-        .partial(BarElementContract.barScrollEdge,
+        .partial(BarScrollEdgeElementContract.barScrollEdge,
                  missing: "No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it."),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's items keep the Mac's own look."),
         .partial(BarElementContract.barForegroundColor,

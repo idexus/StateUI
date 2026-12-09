@@ -73,6 +73,8 @@ swift.conformance BarButtonStyle: StateUI.StateChoice
 swift.conformance BarElement: StateUI.PropertyContainer
 swift.conformance BarElementContract: StateUI.Contract
 swift.conformance BarItemElement: StateUI.PropertyContainer
+swift.conformance BarScrollEdgeElement: StateUI.PropertyContainer
+swift.conformance BarScrollEdgeElementContract: StateUI.Contract
 swift.conformance Blur.Thickness: StateUI.HostRepresentable
 swift.conformance BorderElement: StateUI.PropertyContainer
 swift.conformance BorderElementContract: StateUI.Contract
@@ -619,6 +621,7 @@ swift.conformance Name: Swift.Hashable
 swift.conformance Name: Swift.Sendable
 swift.conformance NavigationStack: StateUI.AutomationElement
 swift.conformance NavigationStack: StateUI.BarElement
+swift.conformance NavigationStack: StateUI.BarScrollEdgeElement
 swift.conformance NavigationStack: StateUI.Element
 swift.conformance NavigationStack: StateUI.ElementView
 swift.conformance NavigationStack: StateUI.ModifiableElement
@@ -950,6 +953,7 @@ swift.conformance ShortcutElement: StateUI.PropertyContainer
 swift.conformance ShortcutElementContract: StateUI.Contract
 swift.conformance SidebarView: StateUI.AutomationElement
 swift.conformance SidebarView: StateUI.BarElement
+swift.conformance SidebarView: StateUI.BarScrollEdgeElement
 swift.conformance SidebarView: StateUI.Element
 swift.conformance SidebarView: StateUI.ElementView
 swift.conformance SidebarView: StateUI.ModifiableElement
@@ -1234,6 +1238,7 @@ swift.conformance SurfaceContract: StateUI.Contract
 swift.conformance SurfaceContract: StateUI.ElementContract
 swift.conformance TabView: StateUI.AutomationElement
 swift.conformance TabView: StateUI.BarElement
+swift.conformance TabView: StateUI.BarScrollEdgeElement
 swift.conformance TabView: StateUI.Element
 swift.conformance TabView: StateUI.ElementView
 swift.conformance TabView: StateUI.ModifiableElement
@@ -2791,6 +2796,7 @@ swift.protocol AutomationElement: @MainActor protocol AutomationElement : Proper
 swift.protocol BarButtonElement: @MainActor protocol BarButtonElement : BarItemElement
 swift.protocol BarElement: @MainActor protocol BarElement : PropertyContainer
 swift.protocol BarItemElement: @MainActor protocol BarItemElement : PropertyContainer
+swift.protocol BarScrollEdgeElement: @MainActor protocol BarScrollEdgeElement : PropertyContainer
 swift.protocol BorderElement: @MainActor protocol BorderElement : PropertyContainer
 swift.protocol ButtonMenuElement: @MainActor protocol ButtonMenuElement : PropertyContainer
 swift.protocol ButtonProperties: @MainActor protocol ButtonProperties : PropertyContainer
@@ -3141,6 +3147,8 @@ swift.type.property BarButtonStyle.lanes: static var lanes: Int { get }
 swift.type.property BarButtonStyle.moving: static var moving: MotionValues { get }
 swift.type.property BarElementContract.members: static let members: [any ContractMember]
 swift.type.property BarElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property BarScrollEdgeElementContract.members: static let members: [any ContractMember]
+swift.type.property BarScrollEdgeElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property BorderElementContract.members: static let members: [any ContractMember]
 swift.type.property BorderElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property BottomViewContract.layer: static let layer: ElementLayer

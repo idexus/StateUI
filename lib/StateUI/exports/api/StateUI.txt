@@ -96,6 +96,9 @@ swift.conformance BarButtonStyle: Swift.Sendable
 swift.conformance BarElementContract: StateUI.Tier
 swift.conformance BarElementContract: StateUI.WornContract
 swift.conformance BarElementContract: Swift.Sendable
+swift.conformance BarScrollEdgeElementContract: StateUI.Tier
+swift.conformance BarScrollEdgeElementContract: StateUI.WornContract
+swift.conformance BarScrollEdgeElementContract: Swift.Sendable
 swift.conformance Battery: Swift.Sendable
 swift.conformance BatteryPowerSource: Swift.Equatable
 swift.conformance BatteryPowerSource: Swift.Hashable
@@ -1195,6 +1198,7 @@ swift.enum AutomationElementContract: enum AutomationElementContract
 swift.enum BackgroundElementContract: enum BackgroundElementContract
 swift.enum BarButtonStyle: enum BarButtonStyle
 swift.enum BarElementContract: enum BarElementContract
+swift.enum BarScrollEdgeElementContract: enum BarScrollEdgeElementContract
 swift.enum BatteryPowerSource: enum BatteryPowerSource
 swift.enum BatteryState: enum BatteryState
 swift.enum Blur.Thickness: enum Thickness
@@ -2403,11 +2407,11 @@ swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundCol
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
 swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
-swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
-swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method BarScrollEdgeElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
+swift.method BarScrollEdgeElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method Binding.convert(_:back:file:line:column:): @MainActor func convert<Out>(_ transform: @escaping (Value) -> Out, back: ((Out) -> Value)? = nil, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Out : CarriedValue in extension where Value : CarriedValue
 swift.method Binding.post(_:): nonisolated func post(_ transform: @escaping @Sendable (Value) -> Value) in extension where Value : Sendable
 swift.method Binding.post(_:): nonisolated func post(_ value: Value) in extension where Value : Sendable
@@ -14628,8 +14632,9 @@ swift.type.property BarElementContract.barBackground: static let barBackground: 
 swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, BarButtonStyle>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
 swift.type.property BarElementContract.barGroupSpacing: static let barGroupSpacing: ElementProperty<BarElementContract, Double>
-swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdgeTreatment>
 swift.type.property BarElementContract.name: static let name: String
+swift.type.property BarScrollEdgeElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarScrollEdgeElementContract, ScrollEdgeTreatment>
+swift.type.property BarScrollEdgeElementContract.name: static let name: String
 swift.type.property Blur.regular: static let regular: Blur
 swift.type.property Blur.thick: static let thick: Blur
 swift.type.property Blur.thin: static let thin: Blur

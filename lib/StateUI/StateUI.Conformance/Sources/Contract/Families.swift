@@ -123,6 +123,7 @@
         FocusElementFamily.self,
         RefreshElementFamily.self,
         BarElementFamily.self,
+        BarScrollEdgeElementFamily.self,
         ActionElementFamily.self,
         ButtonMenuElementFamily.self,
         ControlContentElementFamily.self,

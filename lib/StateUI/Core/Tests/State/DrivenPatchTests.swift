@@ -591,7 +591,7 @@ final class DrivenPatchTests: XCTestCase {
             (split.barGroupSpacing(number.projectedValue).node, BarElementContract.barGroupSpacing.token,
              "barGroupSpacing"),
             (split.barButtonStyle(look.projectedValue).node, BarElementContract.barButtonStyle.token, "barButtonStyle"),
-            (split.barScrollEdge(edge.projectedValue).node, BarElementContract.barScrollEdge.token, "barScrollEdge"),
+            (split.barScrollEdge(edge.projectedValue).node, BarScrollEdgeElementContract.barScrollEdge.token, "barScrollEdge"),
             (Text("Page").bottomView(scrollEdge: edge.projectedValue) { Text("Foot") }.node.children
                 .first { $0.type == BottomViewContract.nodeType } ?? Node(contract: BottomViewContract.self),
              BottomViewContract.scrollEdge.token, "bottomView's scrollEdge"),
@@ -612,10 +612,10 @@ final class DrivenPatchTests: XCTestCase {
         let foot = try XCTUnwrap(page.node.children.first { $0.type == BottomViewContract.nodeType })
         let bar = SidebarView { Text("x") } detail: { Text("y") }.barScrollEdge(barEdge.projectedValue).node
 
-        let ofBar = try XCTUnwrap(bar.driven[BarElementContract.barScrollEdge.token])
+        let ofBar = try XCTUnwrap(bar.driven[BarScrollEdgeElementContract.barScrollEdge.token])
         let ofFoot = try XCTUnwrap(foot.driven[BottomViewContract.scrollEdge.token])
         XCTAssertFalse(ofBar.state === ofFoot.state, "two states stand on two images")
-        XCTAssertNil(foot.driven[BarElementContract.barScrollEdge.token], "the foot holds no bar's edge")
+        XCTAssertNil(foot.driven[BarScrollEdgeElementContract.barScrollEdge.token], "the foot holds no bar's edge")
         XCTAssertNil(bar.driven[BottomViewContract.scrollEdge.token], "the bar holds no foot's edge")
 
         let before = ofBar.current?()

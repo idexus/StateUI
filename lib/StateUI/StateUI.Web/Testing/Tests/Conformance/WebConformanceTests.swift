@@ -129,6 +129,7 @@ final class WebConformanceTests: XCTestCase {
     func testFocusElement() { conform(FocusElementFamily.self) }
     func testRefreshElement() { conform(RefreshElementFamily.self) }
     func testBarElement() { conform(BarElementFamily.self) }
+    func testBarScrollEdgeElement() { conform(BarScrollEdgeElementFamily.self) }
     func testActionElement() { conform(ActionElementFamily.self) }
     func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
     func testLink() { conform(LinkFamily.self) }

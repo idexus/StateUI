@@ -1096,6 +1096,21 @@ extension ControlDictionary {
             }
             """#),
 
+        (BarScrollEdgeElementContract.self, #"""
+            struct MainPage: View {
+                @State private var path: [Int] = []
+
+                var body: some View {
+                    NavigationStack($path) {
+                        Text("Inbox")
+                    } destination: { message in
+                        Text("Message \(message)")
+                    }
+                    .barScrollEdge(.hard)
+                }
+            }
+            """#),
+
         (StyledElementContract.self, #"""
             @State var saved = false
 

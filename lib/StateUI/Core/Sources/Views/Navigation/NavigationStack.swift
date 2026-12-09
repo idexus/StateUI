@@ -61,7 +61,7 @@
 /// `.onChanged(path)` observes every committed arrival and departure. The
 /// title on the bar belongs to the top page; `.pageTitle` and `.pageIcon` on the
 /// stack name the whole stack where another container presents it.
-public struct NavigationStack: ElementView, Arrangement, BarElement, AutomationElement {
+public struct NavigationStack: ElementView, Arrangement, BarElement, BarScrollEdgeElement, AutomationElement {
     /// The node this page describes.
     public var node: Node
 

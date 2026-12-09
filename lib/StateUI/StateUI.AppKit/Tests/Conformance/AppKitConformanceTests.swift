@@ -164,6 +164,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testFocusElement() { conform(FocusElementFamily.self) }
     @MainActor func testRefreshElement() { conform(RefreshElementFamily.self) }
     @MainActor func testBarElement() { conform(BarElementFamily.self) }
+    @MainActor func testBarScrollEdgeElement() { conform(BarScrollEdgeElementFamily.self) }
     @MainActor func testActionElement() { conform(ActionElementFamily.self) }
     @MainActor func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
     @MainActor func testLink() { conform(LinkFamily.self) }

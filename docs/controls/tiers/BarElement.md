@@ -30,6 +30,5 @@ How each of them realizes these members is on its own page.
 | --- | --- | --- | --- |
 | `barBackground` | property | `Material` | adaptive |
 | `barForegroundColor` | property | `Color` | adaptive |
-| `barScrollEdge` | property | `ScrollEdgeTreatment` | adaptive |
 | `barButtonStyle` | property | `BarButtonStyle` | adaptive |
 | `barGroupSpacing` | property | `Double` | adaptive |

@@ -54,7 +54,7 @@
 /// shows the application's name there. A sidebar view stands at a window's or a
 /// sheet's root and has no title or icon of its own: its pages have theirs, and
 /// `pageTitle` or `pageIcon` written on it is said once and says nothing.
-public struct SidebarView: ElementView, Arrangement, BarElement, AutomationElement {
+public struct SidebarView: ElementView, Arrangement, BarElement, BarScrollEdgeElement, AutomationElement {
     /// The node this page describes.
     public var node: Node
 

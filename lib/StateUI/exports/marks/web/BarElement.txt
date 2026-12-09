@@ -1,16 +1,13 @@
-# revision 17.1
+# revision 18.1
 NavigationStack.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 NavigationStack.barButtonStyle: ✅
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barGroupSpacing: ✅
-NavigationStack.barScrollEdge: ✅
 SidebarView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 SidebarView.barButtonStyle: ✅
 SidebarView.barForegroundColor: ✅
 SidebarView.barGroupSpacing: ✅
-SidebarView.barScrollEdge: ✅
 TabView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 TabView.barButtonStyle: ✅
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: ✅
-TabView.barScrollEdge: ✅

@@ -115,7 +115,7 @@ extension NodeType {
     static let allowsDrop = ViewContract.allowsDrop.token
     static let area = ViewContract.area.token
     static let orientations = ScrollViewContract.orientations.token
-    static let barScrollEdge = BarElementContract.barScrollEdge.token
+    static let barScrollEdge = BarScrollEdgeElementContract.barScrollEdge.token
     static let barForegroundColor = BarElementContract.barForegroundColor.token
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
     static let hidesWhenInactive = WindowContract.hidesWhenInactive.token

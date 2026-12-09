@@ -59,7 +59,8 @@ Swift protocols behind them refine each other.
   '-- FocusElement                       the keyboard put on it and taken off
   PageElement  (+ BackgroundElement, IconElement)
                                          a title, an icon, a link its window is given
-  BarElement                             an arrangement's bar: colors, title area
+  BarElement                             a bar's look: its material, colors, buttons
+  BarScrollEdgeElement                   an arrangement's bar's edge over what scrolls
   PresentedElement                       whether a sheet or a popover is shown
   SessionElement                         a scene's and a window's phases
 
@@ -137,6 +138,7 @@ Swift protocols behind them refine each other.
                        Toggle, WebView, every TextInput
   PageElement          NavigationStack, Page, TabView
   BarElement           NavigationStack, SidebarView, TabView
+  BarScrollEdgeElement NavigationStack, SidebarView, TabView
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
   no tier              Anchor, Application, BottomView, ButtonMenu,

@@ -37,6 +37,7 @@ allowed can be written" a compiler rule rather than a convention.
       TextDecorationsElement  PlaceholderElement           └── TextInput
       PaddingElement  BorderElement  DividedElement  TintElement
       ContentModeElement  PointsShape  BarElement
+      BarScrollEdgeElement
       BarItemElement  TextAndIconElement  ButtonMenuElement
       RangeElement  SubmitElement
 

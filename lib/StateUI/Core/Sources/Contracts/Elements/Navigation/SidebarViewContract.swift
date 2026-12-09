@@ -16,7 +16,7 @@ public enum SidebarViewContract: ElementContract {
     /// presents it as an item, so it has no title or icon of its own: its
     /// pages have theirs.
     public static let tiers: [any Tier.Type] = [
-        BarElementContract.self, BackgroundElementContract.self, OpenedLinkElementContract.self,
+        BarElementContract.self, BarScrollEdgeElementContract.self, BackgroundElementContract.self, OpenedLinkElementContract.self,
         AutomationElementContract.self,
     ]
 

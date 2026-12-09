@@ -1,0 +1,4 @@
+# revision 1.1
+NavigationStack.barScrollEdge: ✅
+SidebarView.barScrollEdge: ✅
+TabView.barScrollEdge: ✅

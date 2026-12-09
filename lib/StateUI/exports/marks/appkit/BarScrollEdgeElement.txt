@@ -1,0 +1,4 @@
+# revision 1.1
+NavigationStack.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.
+SidebarView.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.
+TabView.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.

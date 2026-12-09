@@ -70,11 +70,6 @@ extension BarElement {
         twin(BarElementContract.barGroupSpacing, by: state)
     }
 
-    /// `barScrollEdge` from a state, `$x`: the host shows each new edge as it stands.
-    public func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Modified {
-        twin(BarElementContract.barScrollEdge, by: state)
-    }
-
     /// `barForegroundColor` from a state, `$x`: the host animates the color to each new value.
     public func barForegroundColor(_ state: Binding<Color>) -> Modified {
         twin(BarElementContract.barForegroundColor, by: state)
@@ -97,15 +92,6 @@ extension BarElement {
     ///     .barGroupSpacing(12)
     public func barGroupSpacing(_ value: Double) -> Modified {
         setValue(BarElementContract.barGroupSpacing, value)
-    }
-
-    /// How what scrolls under the bar shows at its edge: `.automatic` unless said - the platform's own, and where
-    /// it draws none a blur that shows only while something passes under the bar - `.hard`, the rows cut off at the
-    /// bar on every platform, or `.none`.
-    ///
-    ///     .barScrollEdge(.hard)
-    public func barScrollEdge(_ value: ScrollEdgeTreatment) -> Modified {
-        setValue(BarElementContract.barScrollEdge, value)
     }
 
     /// The color of what stands on the bar: the title and the native
