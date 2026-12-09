@@ -602,4 +602,29 @@ final class DrivenPatchTests: XCTestCase {
             XCTAssertNil(node.properties[property], "\(what) is carried, not described")
         }
     }
+
+    /// EACH EDGE ITS OWN STATE: a bar's edge and its page's bottom view's are two members on two nodes, each driven
+    /// by the state handed to it - a write to one is not the other's.
+    func testABarsEdgeAndABottomViewsEdgeAreTwoStates() throws {
+        let barEdge = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let footEdge = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let page = Text("Page").bottomView(scrollEdge: footEdge.projectedValue) { Text("Foot") }
+        let foot = try XCTUnwrap(page.node.children.first { $0.type == BottomViewContract.nodeType })
+        let bar = SidebarView { Text("x") } detail: { Text("y") }.barScrollEdge(barEdge.projectedValue).node
+
+        let ofBar = try XCTUnwrap(bar.driven[BarElementContract.barScrollEdge.token])
+        let ofFoot = try XCTUnwrap(foot.driven[BottomViewContract.scrollEdge.token])
+        XCTAssertFalse(ofBar.state === ofFoot.state, "two states stand on two images")
+        XCTAssertNil(foot.driven[BarElementContract.barScrollEdge.token], "the foot holds no bar's edge")
+        XCTAssertNil(bar.driven[BottomViewContract.scrollEdge.token], "the bar holds no foot's edge")
+
+        let before = ofBar.current?()
+        XCTAssertNotNil(before, "the bar's edge is read")
+        XCTAssertEqual(before, ofFoot.current?(), "both hard")
+        footEdge.wrappedValue = .none
+        XCTAssertEqual(ofBar.current?(), before, "the foot's write leaves the bar's edge")
+        XCTAssertNotEqual(ofFoot.current?(), before, "and moves the foot's own")
+        barEdge.wrappedValue = .automatic
+        XCTAssertNotEqual(ofBar.current?(), before, "the bar's write moves the bar's")
+    }
 }
