@@ -56,8 +56,9 @@ final class ResourceTests: XCTestCase {
         }
     }
 
-    /// Two styles under one key, or for one variant - a role, a presentation -
-    /// means one of them is not there, and nothing says so.
+    /// Two styles under one key of one kind of control, or for one variant - a role, a presentation - means one of
+    /// them is not there, and nothing says so. A key is typed by its control: a button's and a toggle's of one name
+    /// are two.
     func testNothingIsFiledTwice() {
         var keys: Set<String> = []
         var variants: [StyleVariant] = []
@@ -65,7 +66,8 @@ final class ResourceTests: XCTestCase {
 
         for style in styles {
             if let key = style.key {
-                XCTAssertTrue(keys.insert(key).inserted, "two styles answer to \"\(key)\"")
+                XCTAssertTrue(keys.insert("\(style.target.name).\(key)").inserted,
+                              "two styles of \(style.target.name) answer to \"\(key)\"")
             } else if let variant = style.variant {
                 XCTAssertFalse(variants.contains(variant), "two styles for \(variant.member) \(variant.value)")
                 variants.append(variant)
