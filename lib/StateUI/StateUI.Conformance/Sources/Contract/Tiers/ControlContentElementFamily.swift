@@ -22,8 +22,8 @@ private struct ContentRow: View {
 }
 
 /// `ControlContentElementContract` on a host: a control showing content shows it as the tree says - a part of it
-/// following the control's press, with the content standing - and shows its words again once the content goes,
-/// its action its own both ways.
+/// following the control's press, with the content standing - is named by its words with its content out of a
+/// screen reader's way, and shows its words again once the content goes, its action its own both ways.
 @_spi(Host) public enum ControlContentElementFamily: ConformanceFamily {
     public static let name = "ControlContentElement"
 
@@ -60,6 +60,29 @@ private struct ContentRow: View {
                 try s.perform(.lift(at: at), on: row)
                 try s.settle { try s.held(VisualElementContract.opacity, on: part) == 1 }
                 s.expect(try s.held(VisualElementContract.opacity, on: part), 1, "let go, its own look")
+            },
+            ConformanceCase("Button.itsWordsNameItWithItsContentOutOfAReadersWay", proves: [shows], needs: [
+                VerdictSubject(VisualElementContract.accessibilityLabel, on: ButtonContract.self),
+                VerdictSubject(VisualElementContract.accessibilityPresence, on: StackContract.self),
+            ]) { s in
+                s.start {
+                    VStack {
+                        Button("Account") {}.id("row").content {
+                            VStack {
+                                Text("My account")
+                                Text("Manage your profile")
+                            }
+                            .id("content")
+                        }
+                    }
+                    .horizontalAlignment(.start)
+                }
+                let (row, content) = (try s.element("row"), try s.element("content"))
+                try s.settle { try s.place(of: content).width > 0 }
+                try s.settle { try s.held(VisualElementContract.accessibilityLabel, on: row) == "Account" }
+                s.expect(try s.held(VisualElementContract.accessibilityLabel, on: row), "Account", "its words name it")
+                s.expect(try s.held(VisualElementContract.accessibilityPresence, on: content), .hiddenWithContents,
+                         "its content out of a reader's way with all it holds")
             },
             ConformanceCase("Button.contentGoneTheControlShowsItsWords", proves: [shows], needs: [
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
