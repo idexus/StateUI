@@ -226,6 +226,50 @@
                 s.expect(try s.held(BottomViewContract.scrollEdge, on: bar), ScrollEdgeTreatment.none,
                     "the edge it changed to")
             },
+            ConformanceCase("aBottomViewsScrollEdgeFromAStateChangesUnderAFieldKeepingTheKeyboard", proves: [
+                VerdictSubject(BottomViewContract.scrollEdge),
+            ], needs: [
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+                VerdictSubject(FocusElementContract.focus, on: "TextField"),
+                VerdictSubject(FocusElementContract.isFocusedChanged, on: "TextField"),
+            ]) { s in
+                let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
+                let typed = State(wrappedValue: "")
+                let handle = FocusHandle()
+                let heard = Received<Bool>()
+                s.start {
+                    Grid {
+                        ScrollView {
+                            Rectangle()
+                                .fill(.red)
+                                .height(3000)
+                        }
+                    }
+                    .ignoresSafeArea(.all)
+                    .pageTitle("Foot")
+                    .bottomView(scrollEdge: edge.projectedValue) {
+                        HStack {
+                            ViewDressing.wearing(TextField(typed.projectedValue).placeholder("Message"), handle)
+                                .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append($0) }
+                                .id("field")
+                            Button("Focus", policy: .ignoreWhileRunning) { _ = try await handle.focus() }
+                                .id("focus")
+                        }
+                    }
+                }
+                let field = try s.element("field")
+                try s.settle { try s.held(BottomViewContract.scrollEdge, on: field) == .hard }
+                try s.perform(.activate, on: s.element("focus"))
+                s.settle { heard.values == [true] }
+                s.expect(heard.values, [true], "the keyboard came to the field at the foot")
+
+                edge.wrappedValue = .none
+                try s.settle { try s.held(BottomViewContract.scrollEdge, on: field) == ScrollEdgeTreatment.none }
+                s.expect(try s.held(BottomViewContract.scrollEdge, on: field), ScrollEdgeTreatment.none,
+                    "the edge the state was written")
+                s.expect(try s.focused(field), true, "the field keeps the keyboard")
+                s.expect(heard.values, [true], "and hears no going")
+            },
         ]
     }
 

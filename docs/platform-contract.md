@@ -679,7 +679,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `focusEntered`, `headerSpacing`, `preview`, `variantChanged` | 8 | 4 ✅ · 4 ✓ | 4 ✅ · 4 ✓ | 5 ✅ · 3 ✓ | 4 ✅ · 4 ✓ | 5 ✅ · 3 ✓ | 5 ✅ · 3 ✓ |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
+| [TabView](controls/TabView.md) | `selectedTab`, `onSelectionChanged` (`selectedTabChanged`) | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Text](controls/Text.md) | `maximumLines`, `verticalTextAlignment`, `isSelectable` | 3 | 2 ✅ | 2 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [TextEditor](controls/TextEditor.md) | `growsWithText` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TextField](controls/TextField.md) | `isPassword` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ | 1 ✅ |

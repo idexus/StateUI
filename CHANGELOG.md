@@ -697,6 +697,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
+  building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.
+  [Navigation and presentation](docs/interface/navigation-and-presentation.md)
 - **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` and `gate:` forms,
   runs once after the tab the user chose is written - with `.selection(_:)` or without, written before it or after;
   the application assigning the selection, or the user choosing the tab already shown, is heard by none.

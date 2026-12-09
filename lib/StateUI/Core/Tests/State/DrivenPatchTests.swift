@@ -592,6 +592,9 @@ final class DrivenPatchTests: XCTestCase {
              "barGroupSpacing"),
             (split.barButtonStyle(look.projectedValue).node, BarElementContract.barButtonStyle.token, "barButtonStyle"),
             (split.barScrollEdge(edge.projectedValue).node, BarElementContract.barScrollEdge.token, "barScrollEdge"),
+            (Text("Page").bottomView(scrollEdge: edge.projectedValue) { Text("Foot") }.node.children
+                .first { $0.type == BottomViewContract.nodeType } ?? Node(contract: BottomViewContract.self),
+             BottomViewContract.scrollEdge.token, "bottomView's scrollEdge"),
         ]
 
         for (node, property, what) in driven {

@@ -9,6 +9,13 @@ import XCTest
 /// the same on every host.
 @MainActor
 final class PagesTests: XCTestCase {
+    /// A bottom view's edge, from a state as it is written, composes the chrome again as a page's words do; no other
+    /// change of a bottom view does.
+    func testABottomViewsEdgeComposesTheChromeAgain() {
+        XCTAssertTrue(WindowChrome.follows(.bottomView, changed: [.scrollEdge]))
+        XCTAssertFalse(WindowChrome.follows(.bottomView, changed: [.opacity]))
+    }
+
     private func node(
         _ id: String, _ type: NodeType, _ properties: [PropertyKey: MemberValue] = [:], events: [EventKey: Int32] = [:],
         children: [HostPatch] = []
@@ -1501,6 +1508,7 @@ private struct PoppedPathPage: View {
     var body: some View {
         NavigationStack($path) { Text("Root") } destination: { number in Text("Page \(number)") }
     }
+
 }
 
 /// What the pages of `PhaseLogApplication` heard, in turn.

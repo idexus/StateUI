@@ -1513,8 +1513,10 @@ enum Listings {
                 .ignoresSafeArea(.all)
                 .galleryPage("Conversation")
                 // The field grows with its lines, and the bottom view with it; the
-                // rows pass under it, and under the field's glass.
-                .bottomView(scrollEdge: edge) {
+                // rows pass under it, and under the field's glass. Its edge comes
+                // from the picker's state as it is written: nothing is built
+                // again, and a field being typed into keeps the keyboard.
+                .bottomView(scrollEdge: $edge) {
                     Grid {
                         ZStack {
                             TextEditor($draft)
@@ -1537,7 +1539,7 @@ enum Listings {
                 Text("")
             }
             // The bar at the top shows the same edge as the bottom view.
-            .barScrollEdge(edge)
+            .barScrollEdge($edge)
         }
 
         private func send() {

@@ -31,10 +31,24 @@ extension View {
     public func bottomView<Content: View>(
         scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content
     ) -> Modified {
+        bottomView(content) { $0.setValue(BottomViewContract.scrollEdge, scrollEdge) }
+    }
+
+    /// The same, its `scrollEdge` from a state, `$x`: the host sets each new edge as it stands, and no view is
+    /// rebuilt for it - a field in the view keeps the keyboard.
+    ///
+    ///     .bottomView(scrollEdge: $edge) { composer }
+    public func bottomView<Content: View>(
+        scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content
+    ) -> Modified {
+        bottomView(content) { $0.twin(BottomViewContract.scrollEdge, by: scrollEdge) }
+    }
+
+    /// The view `content` makes, in a layer of its own, its edge as `edge` writes it.
+    private func bottomView<Content: View>(_ content: () -> Content, edge: (AnyView) -> AnyView) -> Modified {
         var layer = ZStack().node
         layer.children = [content().node]
-        var view = Node(contract: BottomViewContract.self, children: [layer])
-        view.write(BottomViewContract.scrollEdge, scrollEdge)
+        let view = edge(AnyView(node: Node(contract: BottomViewContract.self, children: [layer]))).node
         return modified {
             // After the element's own children; the host finds it by type. The view stands in a layer of its own,
             // which places it as its values say: no layout arranges what a slot holds.

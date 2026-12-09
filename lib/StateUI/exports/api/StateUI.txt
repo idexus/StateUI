@@ -2018,6 +2018,7 @@ swift.method @SwiftNever.background(_:): @MainActor func background(_ state: Bin
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method @SwiftNever.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method @SwiftNever.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method @SwiftNever.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method @SwiftNever.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method @SwiftNever.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -2206,6 +2207,7 @@ swift.method AnyView.background(_:): @MainActor func background(_ state: Binding
 swift.method AnyView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method AnyView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method AnyView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method AnyView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AnyView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AnyView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method AnyView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -2427,6 +2429,7 @@ swift.method Button.background(_:): @MainActor func background(_ state: Binding<
 swift.method Button.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Button.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Button.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Button.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -2660,6 +2663,7 @@ swift.method Canvas.background(_:): @MainActor func background(_ state: Binding<
 swift.method Canvas.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Canvas.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Canvas.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Canvas.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Canvas.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Canvas.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Canvas.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -2852,6 +2856,7 @@ swift.method Capsule.background(_:): @MainActor func background(_ state: Binding
 swift.method Capsule.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Capsule.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Capsule.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Capsule.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Capsule.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Capsule.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Capsule.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -3065,6 +3070,7 @@ swift.method ColorPicker.background(_:): @MainActor func background(_ state: Bin
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ColorPicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ColorPicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ColorPicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ColorPicker.choosesOpacity(_:): @MainActor func choosesOpacity(_ state: Binding<Bool>) -> ColorPicker
 swift.method ColorPicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -3284,6 +3290,7 @@ swift.method DatePicker.background(_:): @MainActor func background(_ state: Bind
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method DatePicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method DatePicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DatePicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DatePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method DatePicker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -3504,6 +3511,7 @@ swift.method DebugInspector.background(_:): @MainActor func background(_ state: 
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method DebugInspector.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method DebugInspector.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspector.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspector.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method DebugInspector.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -3705,6 +3713,7 @@ swift.method Either.background(_:): @MainActor func background(_ state: Binding<
 swift.method Either.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Either.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Either.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Either.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Either.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Either.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Either.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -3923,6 +3932,7 @@ swift.method Ellipse.background(_:): @MainActor func background(_ state: Binding
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Ellipse.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Ellipse.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Ellipse.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Ellipse.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Ellipse.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -4146,6 +4156,7 @@ swift.method GalleryView.background(_:): @MainActor func background(_ state: Bin
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method GalleryView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GalleryView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GalleryView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method GalleryView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -4347,6 +4358,7 @@ swift.method GeometryReader.background(_:): @MainActor func background(_ state: 
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method GeometryReader.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method GeometryReader.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GeometryReader.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GeometryReader.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method GeometryReader.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -4535,6 +4547,7 @@ swift.method Grid.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Grid.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Grid.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Grid.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Grid.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Grid.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Grid.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method Grid.columnSpacing(_:): @MainActor func columnSpacing(_ state: Binding<Double>) -> Grid.Modified
@@ -4755,6 +4768,7 @@ swift.method Image.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Image.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Image.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Image.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Image.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Image.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -4963,6 +4977,7 @@ swift.method ItemsView.background(_:): @MainActor func background(_ state: Bindi
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ItemsView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ItemsView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ItemsView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ItemsView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ItemsView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -5183,6 +5198,7 @@ swift.method Label.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Label.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Label.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Label.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Label.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Label.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Label.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Label.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -5411,6 +5427,7 @@ swift.method Line.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Line.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Line.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Line.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Line.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Line.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Line.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Line.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -5614,6 +5631,7 @@ swift.method Link.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Link.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Link.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Link.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Link.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -5827,6 +5845,7 @@ swift.method Map.background(_:): @MainActor func background(_ state: Binding<Mat
 swift.method Map.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Map.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Map.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Map.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Map.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Map.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Map.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6043,6 +6062,7 @@ swift.method Menu.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Menu.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Menu.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Menu.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Menu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Menu.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6283,6 +6303,7 @@ swift.method ModifiedContent.background(_:): @MainActor func background(_ state:
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ModifiedContent.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ModifiedContent.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ModifiedContent.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ModifiedContent.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ModifiedContent.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6474,6 +6495,7 @@ swift.method MotionLayout.background(_:): @MainActor func background(_ state: Bi
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method MotionLayout.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method MotionLayout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method MotionLayout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method MotionLayout.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method MotionLayout.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6700,6 +6722,7 @@ swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacin
 swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method NavigationStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method NavigationStack.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6890,6 +6913,7 @@ swift.method Path.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Path.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Path.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Path.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Path.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Path.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Path.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Path.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -7096,6 +7120,7 @@ swift.method Picker.background(_:): @MainActor func background(_ state: Binding<
 swift.method Picker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Picker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Picker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Picker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Picker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -7678,6 +7703,7 @@ swift.method Polygon.background(_:): @MainActor func background(_ state: Binding
 swift.method Polygon.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Polygon.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Polygon.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Polygon.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polygon.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polygon.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Polygon.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -7885,6 +7911,7 @@ swift.method Polyline.background(_:): @MainActor func background(_ state: Bindin
 swift.method Polyline.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Polyline.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Polyline.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Polyline.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polyline.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polyline.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Polyline.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -8100,6 +8127,7 @@ swift.method PositionDots.background(_:): @MainActor func background(_ state: Bi
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method PositionDots.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method PositionDots.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method PositionDots.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -8308,6 +8336,7 @@ swift.method ProgressBar.background(_:): @MainActor func background(_ state: Bin
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ProgressBar.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ProgressBar.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ProgressBar.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ProgressBar.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ProgressBar.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -8508,6 +8537,7 @@ swift.method Rectangle.background(_:): @MainActor func background(_ state: Bindi
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Rectangle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Rectangle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Rectangle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Rectangle.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Rectangle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -8728,6 +8758,7 @@ swift.method ScrollView.background(_:): @MainActor func background(_ state: Bind
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ScrollView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ScrollView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ScrollView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ScrollView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ScrollView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -8946,6 +8977,7 @@ swift.method SearchField.background(_:): @MainActor func background(_ state: Bin
 swift.method SearchField.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method SearchField.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method SearchField.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method SearchField.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method SearchField.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -9173,6 +9205,7 @@ swift.method Separator.background(_:): @MainActor func background(_ state: Bindi
 swift.method Separator.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Separator.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Separator.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Separator.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Separator.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Separator.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Separator.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -9390,6 +9423,7 @@ swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ 
 swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method SidebarView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SidebarView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SidebarView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method SidebarView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -9590,6 +9624,7 @@ swift.method Slider.background(_:): @MainActor func background(_ state: Binding<
 swift.method Slider.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Slider.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Slider.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Slider.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Slider.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Slider.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Slider.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -9798,6 +9833,7 @@ swift.method Spacer.background(_:): @MainActor func background(_ state: Binding<
 swift.method Spacer.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Spacer.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Spacer.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Spacer.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spacer.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spacer.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Spacer.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -9997,6 +10033,7 @@ swift.method Spinner.background(_:): @MainActor func background(_ state: Binding
 swift.method Spinner.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Spinner.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Spinner.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Spinner.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spinner.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spinner.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Spinner.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -10220,6 +10257,7 @@ swift.method SplitView.background(_:): @MainActor func background(_ state: Bindi
 swift.method SplitView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method SplitView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method SplitView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method SplitView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitView.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method SplitView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -10428,6 +10466,7 @@ swift.method SplitWorkspace.background(_:): @MainActor func background(_ state: 
 swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method SplitWorkspace.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitWorkspace.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitWorkspace.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method SplitWorkspace.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -10632,6 +10671,7 @@ swift.method Stack.background(_:): @MainActor func background(_ state: Binding<M
 swift.method Stack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Stack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Stack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Stack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stack.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
@@ -10849,6 +10889,7 @@ swift.method Stepper.background(_:): @MainActor func background(_ state: Binding
 swift.method Stepper.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Stepper.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Stepper.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Stepper.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stepper.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stepper.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Stepper.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -11203,6 +11244,7 @@ swift.method Surface.background(_:): @MainActor func background(_ state: Binding
 swift.method Surface.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Surface.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Surface.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Surface.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Surface.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Surface.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Surface.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -11411,6 +11453,7 @@ swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ stat
 swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
+swift.method TabView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TabView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -11601,6 +11644,7 @@ swift.method Text.background(_:): @MainActor func background(_ state: Binding<Ma
 swift.method Text.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Text.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Text.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Text.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Text.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Text.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Text.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -11822,6 +11866,7 @@ swift.method TextEditor.background(_:): @MainActor func background(_ state: Bind
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TextEditor.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method TextEditor.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TextEditor.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -12046,6 +12091,7 @@ swift.method TextField.background(_:): @MainActor func background(_ state: Bindi
 swift.method TextField.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TextField.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TextField.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method TextField.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextField.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextField.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TextField.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -12329,6 +12375,7 @@ swift.method TimePicker.background(_:): @MainActor func background(_ state: Bind
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TimePicker.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method TimePicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TimePicker.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TimePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method TimePicker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -12547,6 +12594,7 @@ swift.method Toggle.background(_:): @MainActor func background(_ state: Binding<
 swift.method Toggle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Toggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Toggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Toggle.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -12872,6 +12920,7 @@ swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled:
 swift.method TransitionEffect.combined(with:): func combined(with other: TransitionEffect) -> TransitionEffect
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method View.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method View.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -13020,6 +13069,7 @@ swift.method ViewScope.background(_:): @MainActor func background(_ state: Bindi
 swift.method ViewScope.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ViewScope.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ViewScope.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ViewScope.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ViewScope.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ViewScope.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method ViewScope.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -13295,6 +13345,7 @@ swift.method WebView.background(_:): @MainActor func background(_ state: Binding
 swift.method WebView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method WebView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method WebView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method WebView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method WebView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method WebView.canGoBack(into:): @MainActor func canGoBack(into state: Binding<Bool>) -> WebView.Modified
 swift.method WebView.canGoForward(into:): @MainActor func canGoForward(into state: Binding<Bool>) -> WebView.Modified
@@ -13526,6 +13577,7 @@ swift.method ZStack.background(_:): @MainActor func background(_ state: Binding<
 swift.method ZStack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ZStack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ZStack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ZStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ZStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ZStack.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method ZStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified

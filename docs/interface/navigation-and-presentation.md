@@ -1022,7 +1022,9 @@ Where the platform's bars stand over the page the
 bar does too, the rows softening as they pass under it; where they stand
 beside the page, the page ends above it. Declared on a stack or a window's
 page, a bottom view stands on every page shown there that declares none of its
-own; the innermost declaration wins.
+own; the innermost declaration wins. `scrollEdge: $edge` takes the edge from a
+state: the host sets each new edge as it is written and builds nothing again,
+so a field in the view keeps the keyboard.
 
 The bar at the top shows its edge the same way. A stack, tabs or a sidebar view
 says it with `.barScrollEdge(_:)`, beside its bar's look: `.automatic` is the

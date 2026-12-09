@@ -355,11 +355,7 @@ final class AndroidRuntime {
         sheets.standAtTheirSizes()
         standUnderTheWindowsInsets()
         showStatusWords()
-        // The pages losing their bottom view let go of it before the one shown takes it: one view stands in one place.
-        for page in window.pages.sorted(by: { $0.chromeBottomView == nil && $1.chromeBottomView != nil }) {
-            (page.native as? AndroidElement)?.showBottomView()
-            (page.native as? AndroidElement)?.showTopEdge()
-        }
+        showFeet(of: window)
 
         // The window's overlays lie over its arrangement and under its sheets, the first lowest; they take no touch
         // beside what they hold, which goes on to the page under them.
@@ -450,6 +446,16 @@ final class AndroidRuntime {
         shownWindow.arrangement?.android.refreshBars()
         shownWindow.sheets.forEach { $0.android.refreshBars() }
         refreshBack()
+        showFeet(of: window)
+    }
+
+    /// Each page's bottom view and edges as they stand - a bottom view's edge from a state too. The pages losing
+    /// their bottom view let go of it before the one shown takes it: one view stands in one place.
+    private func showFeet(of window: MountedElement) {
+        for page in window.pages.sorted(by: { $0.chromeBottomView == nil && $1.chromeBottomView != nil }) {
+            (page.native as? AndroidElement)?.showBottomView()
+            (page.native as? AndroidElement)?.showTopEdge()
+        }
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host
