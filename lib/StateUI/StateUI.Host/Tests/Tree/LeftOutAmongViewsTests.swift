@@ -51,6 +51,37 @@ final class LeftOutAmongViewsTests: XCTestCase {
         XCTAssertTrue(hasComplained(LeftOutAmongViews.togglePicture), "said as the tree takes it")
     }
 
+    /// A switch or a box among views given a box's look or a picture's placement says they are left out, once; a
+    /// toggle's button stands in its box, and its background stands on every form.
+    func testASwitchOrABoxAmongViewsSaysItsBoxIsLeftOut() {
+        let button = ToggleKind.button.memberValue
+        for written: [PropertyKey: MemberValue] in [
+            [BorderElementContract.stroke.token: Brush.solidColor(.red).memberValue],
+            [BorderElementContract.lineWidth.token: .number(2)], [.shape: BoxShape.capsule.memberValue],
+            [.iconSide: IconSide.top.memberValue], [.iconSpacing: .number(4)], [.iconSize: .number(15)],
+        ] {
+            XCTAssertTrue(leavesABoxOut(toggle(.toggle, written)), "\(written.keys): the automatic form, a switch or a box")
+            XCTAssertFalse(leavesABoxOut(toggle(.toggle, written.merging([ToggleContract.kind.token: button]) { a, _ in a })),
+                           "a button stands in it")
+        }
+        XCTAssertFalse(leavesABoxOut(toggle(.toggle, [.background: Material.color(.red).memberValue])), "a background stands")
+        XCTAssertFalse(leavesABoxOut(toggle(.toggle, [:])), "nothing written, nothing said")
+        XCTAssertTrue(leavesABoxOut(toggle(.toggle, [ToggleContract.kind.token: button, .iconSize: .number(15)]),
+                                    later([ToggleContract.kind.token: ToggleKind.checkbox.memberValue])),
+                      "a button made a box leaves its placement out")
+
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(toggle(.toggle, [.shape: BoxShape.capsule.memberValue]), complete: true)
+        XCTAssertTrue(hasComplained(LeftOutAmongViews.toggleBox), "said as the tree takes it")
+    }
+
+    /// What the tree holds once `patches` are taken, the first whole: whether a toggle among views leaves its box out.
+    private func leavesABoxOut(_ patches: HostPatch...) -> Bool {
+        let runtime = HostRuntime.still()
+        for (index, patch) in patches.enumerated() { runtime.tree.apply(patch, complete: index == 0) }
+        return runtime.tree.root.map(LeftOutAmongViews.leavesABoxOut(under:)) ?? false
+    }
+
     /// A later message is judged by what the toggle then holds, not by what it carries: a picture written on a
     /// button stands, a picture written on a box is left out, and a button made a box leaves its picture out.
     func testALaterMessageIsJudgedByWhatTheToggleHolds() {
