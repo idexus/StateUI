@@ -265,6 +265,15 @@ the button's too, which is no element's view. The room a menu's mark or a
 split's arrow takes is the button's right padding's, so the content, inside
 the padding, keeps clear of it.
 
+Android draws a raised view over the flat ones beside it whatever their
+order, and hands them a touch in the same order; the theme raises a button
+standing in a window, a pressed one higher. So the content stands above the
+button's face in depth (`AndroidButtonContent.depth`, `translationZ`), higher
+than a theme raises a button, and casts no shadow there (its shadow colors
+clear): an opaque face never covers it, and - hearing nothing - it lets the
+touch through to the face. A test stands its views in no window, where
+nothing is raised: it raises the face itself to see this.
+
 ## A button's size
 
 A button is as big as its words and its padding. Android's theme gives every

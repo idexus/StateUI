@@ -205,6 +205,8 @@ enum TestJava {
     static let newCanvas = Java.method(canvas, "<init>", "(Landroid/graphics/Bitmap;)V")
     static let draw = Java.method(JavaAPI.view, "draw", "(Landroid/graphics/Canvas;)V")
     static let isPressed = Java.method(JavaAPI.view, "isPressed", "()Z")
+    static let setTranslationZ = Java.method(JavaAPI.view, "setTranslationZ", "(F)V")
+    static let getZ = Java.method(JavaAPI.view, "getZ", "()F")
     static let isClickable = Java.method(JavaAPI.view, "isClickable", "()Z")
     static let isEnabled = Java.method(JavaAPI.view, "isEnabled", "()Z")
     static let getContentDescription = Java.method(JavaAPI.view, "getContentDescription", "()Ljava/lang/CharSequence;")

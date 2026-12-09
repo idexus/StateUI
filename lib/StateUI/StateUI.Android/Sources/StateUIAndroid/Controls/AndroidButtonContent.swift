@@ -19,9 +19,21 @@ final class AndroidButtonContent: AndroidSingleChildView {
         holdChildren()
     }
 
-    /// The button first, under its content: Android draws and hands touches in this order, last on top.
+    /// How far over the button's face its content stands in Android's depth, in points: higher than a theme raises
+    /// a button, a pressed one too.
+    /// Design: docs/design/platforms/android/controls.md#a-buttons-content
+    static let depth = 64.0
+
+    /// The button first, under its content: Android draws a raised view over the flat ones beside it whatever their
+    /// order, and the theme raises a button, so the content stands above it in depth and casts no shadow there.
     override func holdChildren() {
-        let children = Java.array(of: JavaAPI.view, [face.reference] + heldViews().map(\.outermost))
+        let content = heldViews().map(\.outermost)
+        for view in content {
+            Java.call(view, JavaAPI.setTranslationZ, .float(Float(pixels(Self.depth))))
+            Java.call(view, JavaAPI.setOutlineAmbientShadowColor, .int(0))
+            Java.call(view, JavaAPI.setOutlineSpotShadowColor, .int(0))
+        }
+        let children = Java.array(of: JavaAPI.view, [face.reference] + content)
         Java.call(reference, JavaAPI.setChildren, .object(children))
         Java.release(local: children)
     }
