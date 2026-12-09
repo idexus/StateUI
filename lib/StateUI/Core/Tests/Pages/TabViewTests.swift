@@ -448,6 +448,22 @@ final class TabViewTests: XCTestCase {
         XCTAssertFalse(gate.isBusy, "no gate taken")
     }
 
+    /// A TAB SHOWN INSTEAD THAT NAMES NO TAB WRITES NOTHING: told after the turn that showed it, it may arrive once
+    /// the tabs changed again - its index past them, or none left.
+    func testATabShownInsteadNamingNoTabWritesNothing() {
+        for standing in [[Tab.home], []] {
+            let selection = State<Tab>(.browse)
+            let renders = Renders()
+            let patch = renders.settled(tabs(selection.projectedValue, standing).node)
+            let told = patch.events?["tabShownInstead"] ?? -1
+
+            for index in [1.0, 7, -1] {
+                XCTAssertTrue(renders.fire(told, with: [.number(index)]))
+                XCTAssertEqual(selection.wrappedValue, .browse, "\(index) among \(standing.count) tabs")
+            }
+        }
+    }
+
     /// A SELECTION THAT CANNOT TAKE THE TAB SHOWN KEEPS ITS SOURCE: a converted one with no way back writes nothing,
     /// and nothing asks again.
     func testASelectionThatCannotTakeTheTabShownKeepsItsSource() {
