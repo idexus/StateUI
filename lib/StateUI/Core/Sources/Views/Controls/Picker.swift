@@ -24,6 +24,9 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// The version its values raise as they move, which its group in a menu hands the hosts.
     var optionsValues: RaisedNumber?
 
+    /// The selected value's place in the list, read as the picker is described; -1 for none.
+    var selectedPlace: @MainActor () -> Int = { -1 }
+
     /// A picker offering `items`, each by its `caption`, with the one
     /// `selection` holds selected; the value the user selects is written into
     /// it.
@@ -64,6 +67,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         node = Node(contract: PickerContract.self)
         node.write(ChoiceElementContract.options, items.map(caption))
         optionsValues = RaisedNumber(MenuPickerContract.optionsVersion.token, by: items)
+        selectedPlace = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
         self = described(
             .selectedIndex,
             read: { read().flatMap { items.firstIndex(of: $0) } ?? -1 },

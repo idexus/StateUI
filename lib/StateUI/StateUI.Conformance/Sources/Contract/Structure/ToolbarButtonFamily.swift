@@ -31,6 +31,27 @@
                 s.settle { heard.values.count == 2 }
                 s.expect(heard.values, ["save", "delete"], "on the bar and in its overflow alike")
             },
+            // A picker on a bar: its button says the selected value; a row chosen in its menu writes the selection,
+            // and the button says the new one.
+            ConformanceCase("aPickerOnABarSaysTheValueItsMenuChooses", proves: [
+                VerdictSubject(TextElementContract.text, on: ToolbarButtonContract.self),
+            ], needs: [VerdictSubject(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self)]) { s in
+                let size = State(wrappedValue: "M")
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar { Picker(["S", "M", "L"], selection: size.projectedValue).id("size") }
+                    } destination: { _ in Text("Pushed") }
+                }
+                let button = try s.element("size")
+                try s.settle { try s.held(TextElementContract.text, on: button) == "M" }
+                s.expect(try s.held(TextElementContract.text, on: button), "M", "the selected value")
+
+                try s.perform(.choose(2), on: s.element(ofType: MenuPickerContract.nodeType))
+                s.settle { size.wrappedValue == "L" }
+                s.expect(size.wrappedValue, "L", "the row chosen written")
+                try s.settle { try s.held(TextElementContract.text, on: button) == "L" }
+                s.expect(try s.held(TextElementContract.text, on: button), "L", "the button says it")
+            },
             ConformanceCase("anItemAfterRoomIsChosenAsItself", proves: [
                 VerdictSubject(ToolbarButtonContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: "ToolbarButton")]) { s in

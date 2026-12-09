@@ -1,2 +1,3 @@
-# revision 8.1
+# revision 9.1
 ToolbarButton: ✅
+ToolbarButton.text: ✅

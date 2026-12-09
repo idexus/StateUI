@@ -180,6 +180,21 @@ final class WinUIDriver: HostDriver {
         case (.choose(let place), let picker as WinUIPickerView):
             stateui_winui_picker_choose_as_user(picker.handle, Int32(place))
         case (.choose(let place), _) where element.type == .tabView: try chooseTab(place, of: element)
+        case (.choose(let place), _) where element.type == .menuPicker && barMenuRow(of: element) != nil:
+            // A group in a bar button's menu: its row chosen in the bar's own menu of that button.
+            guard let (button, first) = barMenuRow(of: element), (0..<Self.items(of: element)).contains(place) else {
+                throw DriverCannot(act, on: element)
+            }
+            if let (foot, slot) = footPlace(of: button) {
+                let before = Self.itemsBefore(button, behindMore: foot.drawnBehindMore[slot])
+                stateui_winui_bottom_toolbar_action_menu_choose(foot.handle, Int32(slot), Int32(before + first + place))
+            } else if let slot = try actionPlace(of: button) {
+                let bar = try window(of: button).titleBar
+                let before = Self.itemsBefore(button, behindMore: bar.drawnBehindMore[slot])
+                stateui_winui_title_bar_action_menu_choose(bar.handle, Int32(slot), Int32(before + first + place))
+            } else {
+                throw DriverCannot(act, on: element)
+            }
         case (.choose(let place), _) where element.type == .menuPicker:
             // The row chosen in the menu holding it, as assistive technology chooses an item there.
             let (owner, places) = try rowPlaces(of: element)

@@ -170,11 +170,19 @@ extension AndroidDriver {
         return HeldRow { _ = Java.callStaticBool(Self.testMenus, Self.chooseById, .object(menu.reference), .int(ids[index])) }
     }
 
-    /// The context menu or the button's menu holding `picker`, opened afresh, and its rows' ids there.
+    /// The context menu or the button's menu holding `picker`, opened afresh - a bar's button's, the bar's own menu -
+    /// and its rows' ids there.
     private func nativeRows(_ picker: MountedElement) throws -> (menu: JavaObject, ids: [Int32]) {
         var each = picker.parent
         while let slot = each, slot.type != .contextMenu, slot.type != .buttonMenu { each = slot.parent }
-        guard let slot = each, let holder = slot.parent, let view = (holder.native as? AndroidElement)?.view else {
+        guard let slot = each, let holder = slot.parent else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        guard let view = (holder.native as? AndroidElement)?.view else {
+            var root = picker
+            while let parent = root.parent { root = parent }
+            let places = (picker.native as? AndroidElement)?.menuRowPlaces ?? []
+            for bar in Self.bars(in: root) where bar.items.contains(where: { $0 === holder }) {
+                return (Self.menu(of: bar), places.map { Int32($0 + 1) })
+            }
             throw DriverCannot("find \(picker.type.name) in its menu")
         }
         let menu = TestMenus.empty()

@@ -14649,6 +14649,8 @@ enum Listings {
         /// Whether the page is a favorite: a setting on the bar and in the File
         /// menu, one state for both.
         @State private var favorite = false
+        // The size the page is shown at, chosen on the bar.
+        @State private var zoom = 100
 
         /// Whether Save's menu opens on a long press of the button rather than from an
         /// arrow of its own.
@@ -14756,6 +14758,11 @@ enum Listings {
                         .icon(
                             on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
                             off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+
+                    // A choice: the bar's button says the size chosen, its menu
+                    // the sizes, the chosen one checked.
+                    Picker([50, 100, 200], selection: $zoom) { "\($0)%" }
+                        .id("zoom")
 
                     // Behind More, each group a section of its menu: these two
                     // together, the link and Clear apart.

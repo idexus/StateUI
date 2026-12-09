@@ -67,13 +67,18 @@ extension SplitGroupMenu {
     /// The entries standing for a panel's tool in its group's `…`, the panel's tools' overflow: a button its command; a
     /// button holding a menu a submenu under its words - its own action first where its click is its own, a line, its
     /// menu's entries - or its command alone where the menu holds nothing; a toggle its checked entry; a link its
-    /// command opening its address; nothing for anything else. What names the tool and its entries stays theirs,
+    /// command opening its address; a picker its options as one group, the selected one checked; nothing for anything
+    /// else. What names the tool and its entries stays theirs,
     /// where they stand.
     /// Design: docs/design/host/workspace.md#a-headers-tabs
     @MainActor
     static func overflowEntries(of tool: Node) -> [Node] {
         if let setting = MenuToggle(mirroring: tool) { return [setting.node] }
         if tool.type == LinkContract.nodeType { return MenuItem(mirroring: tool).map { [$0.node] } ?? [] }
+        if tool.type == PickerContract.nodeType {
+            let group = Picker.menuGroup(of: tool, version: nil, saying: false)
+            return group.refused ? [] : [apart(group.made)]
+        }
         guard tool.type == ButtonContract.nodeType else { return [] }
         let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
         let opensMenu = tool.menuOpening == .click

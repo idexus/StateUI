@@ -8,18 +8,26 @@ extension Picker {
     /// its form are left out by name, and what a menu cannot honor keeps it off.
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
     @MainActor
-    func menuGroup() -> Projection {
+    func menuGroup(saying: Bool = true) -> Projection {
+        Self.menuGroup(of: node, version: optionsValues, saying: saying)
+    }
+
+    /// The group a picker's `node` is in a menu - its version, where its values raise one, handed the hosts; said
+    /// where `saying`.
+    @MainActor
+    static func menuGroup(of node: Node, version: RaisedNumber?, saying: Bool = true) -> Projection {
         let options = ChoiceElementContract.options.token
         var made = node.projected(onto: Node(contract: MenuPickerContract.self), by: ProjectionRules(
             own: [options], carried: ProjectionRules.worn(by: MenuPickerContract.self),
             readStates: [ChoiceElementContract.selectedIndex.token, EnabledElementContract.isEnabled.token],
             carriedEvents: [ChoiceElementContract.selectedIndexChanged.token]))
         made.made.properties[options] = node.properties[options]
-        made.made.raises = optionsValues.map { [$0] } ?? []
+        made.made.raises = version.map { [$0] } ?? []
 
         made.leftOut = Array(Set(made.leftOut)).sorted()
         made.refusing = Array(Set(made.refusing)).sorted()
-        if !made.refusing.isEmpty {
+        if !saying {
+        } else if !made.refusing.isEmpty {
             complain(Self.refusedInAMenu(made.refusing))
         } else if !made.leftOut.isEmpty {
             complain(Self.leftOutOfAMenu(made.leftOut))

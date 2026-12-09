@@ -100,6 +100,11 @@ extension UIKitDriver {
             default: break
             }
         }
+        // A bar's button opening a menu - a picker's - says its words as its item: it holds no action of its own.
+        if element.type == .toolbarButton, property == .text, menuAction(of: element) == nil,
+           let menu = (element.native as? UIKitElement)?.menuIdentifier, let item = barButton(holding: menu) {
+            return (item.title ?? "").memberValue
+        }
         if property == .barScrollEdge {
             // The edge the page the arrangement shows has its scroller draw under the bar at its top.
             return ((element.visiblePage?.native as? UIKitElement)?.controller as? UIKitPageController)?.topEdge.memberValue
@@ -324,6 +329,16 @@ extension UIKitDriver {
             if let item = Self.barItems(of: controller).first(where: { $0.primaryAction?.identifier == action.identifier }) {
                 return item
             }
+            return controller.children.lazy.compactMap(search).first
+        }
+        return window.rootViewController.flatMap(search)
+    }
+
+    /// The bar's button whose menu is `menu`; nil for one behind an overflow.
+    private func barButton(holding menu: UIMenu.Identifier) -> UIBarButtonItem? {
+        guard let window = runtime?.roster.windows.first?.1.window else { return nil }
+        func search(_ controller: UIViewController) -> UIBarButtonItem? {
+            if let item = Self.barItems(of: controller).first(where: { $0.menu?.identifier == menu }) { return item }
             return controller.children.lazy.compactMap(search).first
         }
         return window.rootViewController.flatMap(search)

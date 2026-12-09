@@ -1119,6 +1119,14 @@ menu, on a bar or among a panel's tools is the command opening its address -
 `Link("Documentation", address: "https://www.swift.org/documentation")` - in
 the application the system gives it, as a link on a page does; an address from
 a state is the one the state holds when it is chosen.
+A `Picker` written on a bar is a button saying the value it holds - its
+placeholder while it holds none, else its name for assistive technology - whose
+menu offers the values as one group, the held one checked: a choice there
+writes the selection, and the button says the new value at once, as it does
+when the program writes it. Its form and the look of its words are left out
+there, said by name; among a panel's tools it stands as written, and its
+group's `…` holds its values. `Picker([50, 100, 200], selection: $zoom) {
+"\($0)%" }` on a page's bar says "100%" and offers the three.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

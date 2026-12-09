@@ -703,6 +703,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   workspace panel's tools a toggle saying no form or style is as plain as the tools beside it,
   `StyleKey<Toggle>.panelTool`: it shows its state by the picture of each state, `.icon(on:off:)`, or by a fill its
   style gives while on. [Controls](docs/interface/controls-and-input.md)
+- **A picker on a bar.** `Picker(values, selection: $x)` written in `.toolbar { }`, in a bar's group or among a
+  panel's tools is a button saying the value it holds - its placeholder while it holds none - whose menu offers the
+  values as one group, the held one checked; a choice there writes the selection and the button says it, as it does
+  a write of the program's. Its form and its words' look are left out there, said by name; a panel's `…` holds its
+  values. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it

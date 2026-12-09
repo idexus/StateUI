@@ -192,6 +192,18 @@ extension WinUIDriver {
         return items.firstIndex { $0 === element }.map { (button, $0) }
     }
 
+    /// The bar's button whose menu holds a picker's group, and the place of the group's first row among that menu's
+    /// items - a picker's rows each an item.
+    func barMenuRow(of element: MountedElement) -> (button: MountedElement, index: Int)? {
+        var menu = element
+        while let parent = menu.parent, parent.type != .buttonMenu {
+            guard parent.type == .menu else { return nil }
+            menu = parent
+        }
+        guard let slot = menu.parent, let button = slot.parent, button.type == .toolbarButton else { return nil }
+        return (button, Self.flat(slot).prefix { $0 !== element }.map(Self.items(of:)).reduce(0, +))
+    }
+
     /// How many items the relay's menu of the bar's button `button` holds before its own menu's: behind "more", its own
     /// action first where its click is its own (`ButtonMenu.inOverflow`).
     static func itemsBefore(_ button: MountedElement, behindMore: Bool) -> Int {

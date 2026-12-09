@@ -127,6 +127,17 @@ public enum ToolbarBuilder {
         ToolbarContent(expression.map { placed in .init(bar: { placed.item.standingAlone }, header: { complain(ToolbarContent.placeLeftOutOfAHeader); return [placed.node] }) })
     }
 
+    /// A picker: on a bar its button saying the selected value, its options in its menu; in a panel's header the picker
+    /// itself, as written.
+    public static func buildExpression(_ expression: Picker) -> ToolbarContent {
+        ToolbarContent(bar: { ToolbarButton(projecting: expression).standingAlone }, header: { expression.nodes })
+    }
+
+    /// Several pickers written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Picker]) -> ToolbarContent {
+        ToolbarContent(expression.map { written in .init(bar: { ToolbarButton(projecting: written).standingAlone }, header: { written.nodes }) })
+    }
+
     /// A setting written as a view, standing alone: the bar's two-state item for it.
     public static func buildExpression(_ expression: Toggle) -> ToolbarContent {
         ToolbarContent(bar: { ToolbarToggle(projecting: expression).standingAlone }, header: { expression.nodes })
@@ -260,6 +271,16 @@ public enum ToolbarGroupBuilder {
 
     /// Several links written as views, from something that already produced a list.
     public static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held }, tools: expression.flatMap(\.nodes))
+    }
+
+    /// A picker written as a view: the bar's button saying the selected value, its options in its menu.
+    public static func buildExpression(_ expression: Picker) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held, tools: expression.nodes)
+    }
+
+    /// Several pickers written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Picker]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held }, tools: expression.flatMap(\.nodes))
     }
 
