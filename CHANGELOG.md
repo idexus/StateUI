@@ -7,6 +7,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
+  row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
+  one dot.
 - **A gallery's cards take their body as a layout's children do.** `GalleryView.itemBody(_:)` is
   `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a motion layout;
   a card saying its own `.layoutBody(_:)` keeps it, and `.layoutBody(_:)` on the gallery stays the gallery's own.
@@ -683,6 +686,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **The room between a row's dots is its own.** `PositionDots.spacing(_:)`, a value or a state, sets how far apart
+  the marks stand whatever size `.dotSize(_:)` gives the dots; until it is said, their size is that room too.
+  [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence)
 - **A panel's menu reads in sections.** A workspace panel's `…` stands its tabs (where it lists them), its tools,
   then its own commands - Split right and Split down; Open separately, Open panel separately, Move tab to and Move
   panel to; Close tab and Close panel - a line between two sections and nowhere else, each command with the picture

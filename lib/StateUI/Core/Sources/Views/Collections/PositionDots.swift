@@ -23,9 +23,11 @@ public struct PositionDots: View {
     private var dotColor: Given<Color> = .value(Self.restingColor)
     private var currentDotColor: Given<Color> = .value(Self.currentColor)
     private var dotSize: Given<Double> = .value(7)
+    /// The room between the marks; nil while the dots' size is that room too.
+    private var spacing: Given<Double>?
     private var maximumVisible: Given<Int> = .value(.max)
     private var dotShape: Given<DotShape> = .value(.circle)
-    private var hidesForSinglePage: Given<Bool> = .value(true)
+    private var hidesForSingleItem: Given<Bool> = .value(true)
 
     /// What every view's modifiers wrote on it.
     private var written = WrittenOnView()
@@ -83,14 +85,14 @@ public struct PositionDots: View {
     public var body: some View {
         let shown = Self.shown(
             count: marks?.nodes.count ?? count.current, position: position.current,
-            maximumVisible: maximumVisible.current, hidesSingle: hidesForSinglePage.current)
+            maximumVisible: maximumVisible.current, hidesSingle: hidesForSingleItem.current)
         let current = position.current
         return HStack {
             ForEach(shown) { place in
                 mark(at: place, current: place == current)
             }
         }
-        .spacing(dotSize.current)
+        .spacing(spacing?.current ?? dotSize.current)
         .horizontalAlignment(.center)
     }
 
@@ -159,7 +161,7 @@ extension PositionDots {
         with { $0.currentDotColor = .value(value) }
     }
 
-    /// How big each dot is, in device units, and how far apart.
+    /// How big each dot is, in device units - and how far apart the marks stand, until `spacing(_:)` says.
     public func dotSize(_ value: Double) -> Self {
         with { $0.dotSize = .value(value) }
     }
@@ -174,14 +176,27 @@ extension PositionDots {
         with { $0.dotShape = .value(value) }
     }
 
-    /// Whether one lonely dot is hidden rather than drawn. True by default.
-    public func hidesForSinglePage(_ value: Bool) -> Self {
-        with { $0.hidesForSinglePage = .value(value) }
+    /// How far apart the marks stand, in device units, whatever size the dots are. The dots' size where unsaid.
+    ///
+    ///     PositionDots(count: 5, position: shown).dotSize(6).spacing(12)
+    public func spacing(_ value: Double) -> Self {
+        with { $0.spacing = .value(value) }
     }
 
-    /// `hidesForSinglePage` from a state, `$x`: the row is built again as it changes.
-    public func hidesForSinglePage(_ state: Binding<Bool>) -> Self {
-        with { $0.hidesForSinglePage = .state(state) }
+    /// `spacing` from a state, `$x`: the row is built again as it changes.
+    public func spacing(_ state: Binding<Double>) -> Self {
+        with { $0.spacing = .state(state) }
+    }
+
+    /// Whether the row of a single item is hidden rather than drawn - counted among the items, however few marks
+    /// `maximumVisible(_:)` lets show. True by default.
+    public func hidesForSingleItem(_ value: Bool) -> Self {
+        with { $0.hidesForSingleItem = .value(value) }
+    }
+
+    /// `hidesForSingleItem` from a state, `$x`: the row is built again as it changes.
+    public func hidesForSingleItem(_ state: Binding<Bool>) -> Self {
+        with { $0.hidesForSingleItem = .state(state) }
     }
 
     /// `dotColor` from a state, `$x`: the row is built again as it

@@ -10594,6 +10594,7 @@ enum Listings {
         // Sources/Samples/Collections/PositionDotsSample.swift
         @State private var step = 0
         @State private var cap = 5.0
+        @State private var room = 10.0
 
         private static let steps = ["Describe", "Diff", "Send", "Render"]
 
@@ -10616,6 +10617,22 @@ enum Listings {
                     .dotSize(10)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
+                    .horizontalAlignment(.center)
+
+                // The room between the dots apart from their size: the slider
+                // writes `room`, which only the row reads, and the dots stay ten
+                // points whatever it says.
+                PositionDots(count: Self.steps.count, position: step)
+                    .dotShape(.square)
+                    .dotSize(10)
+                    .dotColor(Palette.outline)
+                    .currentDotColor(Palette.accent)
+                    .horizontalAlignment(.center)
+
+                Slider($room)
+                    .minimum(2)
+                    .maximum(30)
+                    .width(200)
                     .horizontalAlignment(.center)
 
                 // Each item's own mark - its letter, or a picture - the current
@@ -10670,26 +10687,26 @@ enum Listings {
                     .maximum(12)
                     .horizontalAlignment(.center)
 
-                // One item twice. `hidesForSinglePage` is true by default: the
+                // One item twice. `hidesForSingleItem` is true by default: the
                 // left-hand one says so and draws NOTHING at all - a lone dot says
                 // nothing about where the user is - and the right-hand one turns
                 // it off and draws its dot.
                 HStack {
                     VStack {
-                        Text("hidesForSinglePage(true)")
+                        Text("hidesForSingleItem(true)")
 
                         PositionDots(count: 1, position: 0)
-                            .hidesForSinglePage(true)
+                            .hidesForSingleItem(true)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
                             .horizontalAlignment(.center)
                     }
 
                     VStack {
-                        Text("hidesForSinglePage(false)")
+                        Text("hidesForSingleItem(false)")
 
                         PositionDots(count: 1, position: 0)
-                            .hidesForSinglePage(false)
+                            .hidesForSingleItem(false)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
                             .horizontalAlignment(.center)

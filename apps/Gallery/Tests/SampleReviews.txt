@@ -103,7 +103,7 @@ PlatformSupportSample.swift b7a672f51f468042
 PointerSample.swift 3306b3b76379bc70
 PollSample.swift 17bf5bbab49315eb
 PopoverSample.swift 1adce7c62c70f9fa
-PositionDotsSample.swift 56038d01841e6bbf
+PositionDotsSample.swift 9fede27bd269cf6d
 ProgressBarSample.swift 93be64433cbfad02
 PropertyReadsSample.swift 2960a5561c8e4a6a
 ReaderSample.swift b632195d9ccdd46b

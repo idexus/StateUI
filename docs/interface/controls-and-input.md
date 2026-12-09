@@ -782,8 +782,11 @@ VStack {
 ```
 
 StateUI composes it of rectangles in a row, so it looks and behaves the same
-on every platform. `maximumVisible` caps the dots, the current one kept among
-them; one lone dot is hidden unless `hidesForSinglePage(false)` asks for it;
+on every platform. `dotSize` sets how big each dot is and `spacing` how far
+apart the marks stand - the dots' size, until `spacing` says. `maximumVisible`
+caps the dots, the current one kept among them; the row of a single item is
+hidden unless `hidesForSingleItem(false)` asks for it - counted among the items,
+so twelve under `maximumVisible(1)` still show their one dot;
 `dotShape(.square)` draws squares - a `DotShape`, `.circle` unless said. Given items,
 `PositionDots(items, position: shown) { … }` shows each item's own mark, as
 many as the items, the current one whole and the others faded. Its look is written on it: being StateUI's own

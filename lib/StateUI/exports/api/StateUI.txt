@@ -8118,8 +8118,8 @@ swift.method PositionDots.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ s
 swift.method PositionDots.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method PositionDots.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method PositionDots.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method PositionDots.hidesForSinglePage(_:): @MainActor func hidesForSinglePage(_ state: Binding<Bool>) -> PositionDots
-swift.method PositionDots.hidesForSinglePage(_:): @MainActor func hidesForSinglePage(_ value: Bool) -> PositionDots
+swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingleItem(_ state: Binding<Bool>) -> PositionDots
+swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingleItem(_ value: Bool) -> PositionDots
 swift.method PositionDots.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method PositionDots.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PositionDots.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8261,6 +8261,8 @@ swift.method PositionDots.showsNavigationBar(_:): @MainActor func showsNavigatio
 swift.method PositionDots.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method PositionDots.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method PositionDots.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method PositionDots.spacing(_:): @MainActor func spacing(_ state: Binding<Double>) -> PositionDots
+swift.method PositionDots.spacing(_:): @MainActor func spacing(_ value: Double) -> PositionDots
 swift.method PositionDots.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method PositionDots.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
