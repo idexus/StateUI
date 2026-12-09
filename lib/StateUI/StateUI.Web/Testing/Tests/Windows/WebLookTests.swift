@@ -452,11 +452,18 @@ final class WebLookTests: XCTestCase {
 
     /// THE ROOM BETWEEN A BAR'S GROUPS AND THE ROOM IN ONE ARE TWO: the page's room moves a group from the item
     /// beside it and leaves the group's children as they stand; the group's own moves its children and leaves the
-    /// room beside it.
+    /// room beside it - on the window's bar and on the bar at the page's foot alike.
     func testTheRoomBetweenGroupsIsNotTheRoomInOne() throws {
+        for (edge, bar) in [(ToolbarEdge.top, ".stateui-window > .stateui-bar"), (.bottom, ".stateui-bottom-toolbar")] {
+            try assertTwoRooms(on: edge, standing: bar)
+        }
+    }
+
+    private func assertTwoRooms(on edge: ToolbarEdge, standing selector: String) throws {
         let measured = """
             (() => {
-              const bar = document.querySelector('.stateui-window > .stateui-bar');
+              const bar = document.querySelector('\(selector)');
+              if (!bar) return 'unready';
               const button = (words) => [...bar.querySelectorAll('button')]
                 .find((b) => b.textContent.trim() === words || b.getAttribute('aria-label') === words);
               const [save, add, share] = ['Save', 'Add', 'Share'].map(button);
@@ -470,7 +477,7 @@ final class WebLookTests: XCTestCase {
         func rooms(bar: Double?, group: Double?) throws -> (inGroup: Int, between: Int) {
             let host = WebRuntime.running {
                 let page = NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    Text("Root").pageTitle("Root").toolbar {
+                    Text("Root").pageTitle("Root").toolbar(edge) {
                         if let group {
                             ToolbarGroup { Button("Save") {}; Button("Add") {} }.spacing(group)
                         } else {
@@ -492,11 +499,30 @@ final class WebLookTests: XCTestCase {
         let groupRoom = try rooms(bar: nil, group: 20)
         let both = try rooms(bar: 30, group: 20)
 
-        XCTAssertEqual(barRoom.between, 30, "the page's room between the group and the item beside it")
-        XCTAssertEqual(barRoom.inGroup, plain.inGroup, "and none in the group")
-        XCTAssertEqual(groupRoom.inGroup, 20, "the group's room between its children")
-        XCTAssertEqual(groupRoom.between, plain.between, "and none beside it")
-        XCTAssertEqual([both.inGroup, both.between], [20, 30], "each its own")
+        XCTAssertEqual(barRoom.between, 30, "\(edge): the page's room between the group and the item beside it")
+        XCTAssertEqual(barRoom.inGroup, plain.inGroup, "\(edge): and none in the group")
+        XCTAssertEqual(groupRoom.inGroup, 20, "\(edge): the group's room between its children")
+        XCTAssertEqual(groupRoom.between, plain.between, "\(edge): and none beside it")
+        XCTAssertEqual([both.inGroup, both.between], [20, 30], "\(edge): each its own")
+
+        // From a state, `$x`: a write reaches the bar as it stands.
+        let room = State(wrappedValue: 30.0)
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Root").toolbar(edge) {
+                    ToolbarGroup { Button("Save") {}; Button("Add") {} }
+                    Button("Share") {}
+                }
+            } destination: { _ in Text("Pushed") }
+            .barGroupSpacing(room.projectedValue)
+        }
+        defer { host.finish() }
+        let between = { ((try? WebBrowser.evaluate(measured, on: 0)) ?? nil)?.split(separator: " ").last.flatMap { Int($0) } }
+        host.settle { between() == 30 }
+        XCTAssertEqual(between(), 30, "\(edge): the room the state holds")
+        room.wrappedValue = 14
+        host.settle { between() == 14 }
+        XCTAssertEqual(between(), 14, "\(edge): a write to it reaches the bar")
     }
 
     /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,

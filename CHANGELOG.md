@@ -1060,6 +1060,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **The bar at a page's foot takes the room between its groups.** On the Web its groups stand as far apart as
+  `.barGroupSpacing(_:)` says, a value or a state, as the window's bar does; they stood the stylesheet's room apart.
 - **A bar's item stays itself as another comes before it.** An item with an `.id` standing alone on a bar was made
   anew as an item written before it came or went - a search the user had opened closed; its group is now who the item
   is on its bar.

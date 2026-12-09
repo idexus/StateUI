@@ -133,7 +133,8 @@ one holder over the page's foot: the page stands clear of their height
 together, and they stand on the page while nothing passes under them and on
 the bar's blur while rows do. Its groups and buttons are the window bar's -
 each item keeping its button across renders - standing as the
-`barButtonStyle` written for the page's bar says, read from the page's path
+`barButtonStyle` written for the page's bar says, its groups as far apart as
+its `barGroupSpacing` says (`WebLookTests`), both read from the page's path
 as its top bar's colors are, and where nothing is said bare on a desktop, in
 the Web's own look for a bar's buttons (plain: no fill at rest, one under the
 pointer), and on their glass on a touch screen, as the host tells the two

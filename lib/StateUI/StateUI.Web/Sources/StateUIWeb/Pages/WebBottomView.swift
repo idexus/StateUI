@@ -44,10 +44,10 @@ final class WebBottomView {
     private weak var bar: WebElement?
 
     /// Shows `bar` - the page's bottom view - and `actions` on the bar at the foot in place of what they showed, its
-    /// buttons standing as `buttons` says; nil for no bar.
-    func show(_ bar: WebElement?, toolbar actions: ChromeActions, buttons: BarButtonStyle) {
+    /// buttons standing as `buttons` says and its groups `groupSpacing` apart; nil for no bar.
+    func show(_ bar: WebElement?, toolbar actions: ChromeActions, buttons: BarButtonStyle, groupSpacing: Double?) {
         toolbar.show(actions)
-        toolbar.wear(buttons)
+        toolbar.wear(buttons, groupSpacing: groupSpacing)
         let view = bar?.view
         if view !== shown {
             (self.bar, shown) = (bar, view)
