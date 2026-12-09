@@ -72,6 +72,11 @@
     private var links = LinkInbox()
     private var givingLinks = false
 
+    /// The tabs shown instead of ones their selections named that went, each by its tabbed view, and whether a turn
+    /// is asked to tell them.
+    private var shownInstead: [(tabbed: MountedElement, index: Int)] = []
+    private var tellingShownInstead = false
+
     /// A runtime on `clock`, its elements' native halves made by `makeNative`, a drift the intake refused told to
     /// `log`, and the host's own views alive counted by `views` for the tally.
     public init(
@@ -267,6 +272,25 @@
         tree.chromeTouched = true
         pump.turnIfWanted()
         if tree.takeChromeTouched() { toolkit?.presentRendered(touchedChrome: true) }
+    }
+
+    /// `tabbed` shows tab `index` instead of the one its selection named, which went (`TabSelection.ask`): its tree is
+    /// told once the turn that showed it ends - a report raised while a patch is applied is the program's and goes
+    /// unheard.
+    /// Design: docs/design/host/pages.md#tabs
+    public func tabShownInstead(_ tabbed: MountedElement, _ index: Int) {
+        shownInstead.append((tabbed, index))
+        guard !tellingShownInstead else { return }
+        tellingShownInstead = true
+        Task { @MainActor [weak self] in self?.tellShownInstead() }
+    }
+
+    private func tellShownInstead() {
+        tellingShownInstead = false
+        let told = shownInstead
+        shownInstead = []
+        for (tabbed, index) in told { tabbed.send(TabViewContract.tabShownInstead.token, [.number(Double(index))], in: self) }
+        pump.turnIfWanted()
     }
 
     /// The sidebar of `split` showed or hid on screen: its page hears it, then the state its binding carries.

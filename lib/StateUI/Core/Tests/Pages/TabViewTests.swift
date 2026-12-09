@@ -79,16 +79,15 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(node.properties["selectedTab"], .number(2))
     }
 
-    /// A selection naming no tab at all says NOTHING, deliberately: the
-    /// platform is showing something, it reports which, and the binding is
-    /// written to match on the way back. That is how a tab being taken away
-    /// while it is showing resolves itself, with no rule of its own.
-    func testASelectionThatNamesNoTabSaysNothing() {
+    /// A SELECTION NAMING NO TAB THERE IS SAYS SO: none, -1, where a selection is held - which the host answers with
+    /// the tab it shows instead - and nothing where there is no selection at all.
+    func testASelectionThatNamesNoTabSaysNone() {
         let selection = State<Tab>(.settings)
         let node = tabs(selection.projectedValue, [.home, .browse]).node.built
 
-        XCTAssertNil(node.properties["selectedTab"])
+        XCTAssertEqual(node.properties["selectedTab"], .number(-1))
         XCTAssertEqual(node.children.count, 2)
+        XCTAssertNil(TabView([Tab.home]) { TabPage(tab: $0) }.node.built.properties["selectedTab"])
     }
 
     /// Identity is the tab's VALUE and nothing else - not its position, which
@@ -147,7 +146,7 @@ final class TabViewTests: XCTestCase {
         let node = tabs(selection.projectedValue, []).node.built
 
         XCTAssertEqual(node.children.count, 0)
-        XCTAssertNil(node.properties["selectedTab"])
+        XCTAssertEqual(node.properties["selectedTab"], .number(-1), "its tab named none there is")
     }
 
     /// The ordinary shape of a tabbed application: every tab holds a stack of
@@ -261,7 +260,7 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(tabs.properties, [
             "barBackground": Color(hex: 0x512BD4).memberValue, "selectedTab": .number(1),
         ])
-        XCTAssertEqual(tabs.eventNames, ["selectedTabChanged"])
+        XCTAssertEqual(tabs.eventNames, ["selectedTabChanged", "tabShownInstead"])
         XCTAssertNotNil(tabs.arrangement)
         XCTAssertEqual(tabs.children.count, 2)
         XCTAssertEqual(Set(tabs.children.map(\.id)).count, 2)
@@ -424,5 +423,40 @@ final class TabViewTests: XCTestCase {
 
         XCTAssertTrue(renders.fire(patch.events?["selectedTabChanged"] ?? -1, with: [.number(2)]))
         XCTAssertEqual(source.wrappedValue, 9, "the source took the way back")
+    }
+
+    // MARK: - The tab shown instead
+
+    /// THE TAB SHOWN INSTEAD LANDS ON THE SELECTION: where the selected tab went and the host shows another, the
+    /// selection follows it - heard by no observer, through no gate.
+    func testTheTabShownInsteadLandsOnTheSelection() {
+        let selection = State<Tab>(.browse)
+        let gate = Gate(.ignoreWhileRunning)
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.settled(tabs(selection.projectedValue, [.home]).onSelectionChanged { heard += 1 }
+            .onSelectionChanged(gate: gate) { try await Task.sleep(for: .seconds(60)) }.node)
+        defer {
+            renders.render(Text("gone").node)
+            stateUIRunJobs()
+        }
+
+        XCTAssertTrue(renders.fire(patch.events?["tabShownInstead"] ?? -1, with: [.number(0)]))
+        stateUIRunJobs()
+        XCTAssertEqual(selection.wrappedValue, .home, "the tab shown")
+        XCTAssertEqual(heard, 0, "no observer hears it")
+        XCTAssertFalse(gate.isBusy, "no gate taken")
+    }
+
+    /// A SELECTION THAT CANNOT TAKE THE TAB SHOWN KEEPS ITS SOURCE: a converted one with no way back writes nothing,
+    /// and nothing asks again.
+    func testASelectionThatCannotTakeTheTabShownKeepsItsSource() {
+        let source = State(wrappedValue: 7)
+        let tab = source.projectedValue.convert({ $0 })
+        let renders = Renders()
+        let patch = renders.settled(TabView([0, 1]) { Text("\($0)") }.selection(tab).node)
+
+        XCTAssertTrue(renders.fire(patch.events?["tabShownInstead"] ?? -1, with: [.number(1)]))
+        XCTAssertEqual(source.wrappedValue, 7, "the source's own value kept")
     }
 }

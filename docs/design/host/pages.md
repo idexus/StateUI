@@ -80,6 +80,18 @@ another tab that exists, and says which tab showed before it. The tab shown
 among the tabs there are is one answer for the view and its row alike: the
 selected one while it is there, else the last there is (`shown(among:)`).
 
+Where the tree's selection names a tab that went - the tree says -1 - while
+tabs stand, the host shows one of them by that rule and tells the tree which
+(`ask`, `tabShownInstead`), so the selection follows what the user sees: the
+same place's other tab, else the last. It tells once, however often the tree
+names none again - a selection that cannot take the tab (a converted state
+with no way back) keeps its own, and nothing asks again - and anew only after
+the tree named a tab. Among no tabs it tells nothing. The tell waits for the
+turn that showed the tab to end (`HostRuntime.tabShownInstead`): raised while
+a patch is applied it would be the program's write and go unheard. The tree
+takes it as the platform's (`WriteOrigin.measurement`), which no observer of
+the user's selection hears.
+
 ## A sidebar on the first room
 
 A sidebar view's one adaptation (`SidebarAdaptation`): the first room it is

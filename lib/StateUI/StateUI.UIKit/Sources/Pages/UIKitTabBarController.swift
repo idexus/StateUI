@@ -84,8 +84,9 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     }
 
     /// The tabs, each its controller, its title and its picture, and the tab the tree asks for, where the user has
-    /// not selected another since.
-    func show(_ tabs: [(controller: UIViewController, title: String, icon: HostPicture?)], requested: Int?) {
+    /// not selected another since; answers the tab shown instead of one the tree named that went, to tell it.
+    @discardableResult
+    func show(_ tabs: [(controller: UIViewController, title: String, icon: HostPicture?)], requested: Int?) -> Int? {
         let controllers = tabs.map(\.controller)
         if !(viewControllers ?? []).elementsEqual(controllers, by: ===) {
             setViewControllers(controllers, animated: false)
@@ -99,8 +100,9 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
                 item.landscapeImagePhone = icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) }
             }
         }
-        _ = selection.request(requested)
+        let asked = selection.ask(requested, among: controllers.count)
         if let shown = selection.shown(among: controllers.count), selectedIndex != shown { selectedIndex = shown }
+        return asked.tell
     }
 
     /// The tab bar's material and colors: its own where the tree says none.

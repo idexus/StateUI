@@ -24,7 +24,9 @@ extension WinUIElement {
         case .tabView:
             guard let tabs = view as? WinUITabView else { return }
             tabs.tabsShownByWindow = element.tabsStandInWindow
-            tabs.show(arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab))
+            if let shownInstead = tabs.show(arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab)) {
+                host?.runtime.tabShownInstead(element, shownInstead)
+            }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         case .sidebarView:
             guard let split = view as? WinUISidebarView else { return }

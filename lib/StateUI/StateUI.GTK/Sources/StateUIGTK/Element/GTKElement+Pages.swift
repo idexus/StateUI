@@ -133,7 +133,10 @@ extension GTKElement {
             (view as? GTKNavigationStackView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }
         case .tabView:
             guard let tabs = view as? GTKTabView else { return }
-            tabs.show(arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab))
+            if let shownInstead = tabs.show(
+                arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab)) {
+                host?.runtime.tabShownInstead(element, shownInstead)
+            }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         case .sidebarView:
             guard let split = view as? GTKSidebarView else { return }

@@ -122,6 +122,41 @@
                 s.settle { log.values.contains("tab1 appearing") && log.values.contains("tab0 disappearing") }
                 s.expect(log.values.sorted(), ["tab0 disappearing", "tab1 appearing"], "no navigation phase for a tab")
             },
+            ConformanceCase("theTabShownInsteadOfOneThatWentLandsOnTheBinding", proves: [
+                VerdictSubject(TabViewContract.tabShownInstead),
+            ], needs: [
+                VerdictSubject(TabViewContract.selectedTab), VerdictSubject(TabViewContract.selectedTabChanged),
+            ]) { s in
+                let offered = State(wrappedValue: [0, 1])
+                let tab = State(wrappedValue: 1)
+                let heard = Received<Int>()
+                s.start {
+                    TabView(offered.wrappedValue) { Text("Tab \($0)") }
+                        .selection(tab.projectedValue)
+                        .onSelectionChanged { heard.values.append(tab.wrappedValue) }
+                }
+                let tabs = try s.element(ofType: TabViewContract.nodeType)
+                try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 1 }
+
+                offered.wrappedValue = [0]
+                s.settle { tab.wrappedValue == 0 }
+                s.expect(tab.wrappedValue, 0, "the binding follows the tab shown instead")
+                s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 0, "the tab shown")
+
+                offered.wrappedValue = []
+                for _ in 0..<5 { s.turn() }
+                s.expect(tab.wrappedValue, 0, "no tabs: the binding keeps its own")
+
+                offered.wrappedValue = [0, 1]
+                s.settle { tabs.children.count == 2 }
+                try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 0 }
+                s.expect(tab.wrappedValue, 0, "refilled, the tab it holds shown")
+                s.expect(heard.values, [], "none of it the user's choice")
+
+                try s.perform(.choose(1), on: tabs)
+                s.settle { tab.wrappedValue == 1 }
+                s.expect(heard.values, [1], "a choice of the user's heard once")
+            },
         ]
     }
 }

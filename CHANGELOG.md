@@ -1083,6 +1083,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A tab view's selection follows the tab shown when its tab goes.** Where the tabs are described without the one
+  the selection names, the platform shows another - the one at its place, else the last - and the selection now
+  takes it, where it kept naming a tab that was gone; with no tabs it keeps its value. No observer of the user's
+  selection hears it. [Tabs](docs/interface/navigation-and-presentation.md#tabs)
 - **The bar at a page's foot takes the room between its groups.** On the Web its groups stand as far apart as
   `.barGroupSpacing(_:)` says, a value or a state, as the window's bar does; they stood the stylesheet's room apart.
 - **A bar's item stays itself as another comes before it.** An item with an `.id` standing alone on a bar was made

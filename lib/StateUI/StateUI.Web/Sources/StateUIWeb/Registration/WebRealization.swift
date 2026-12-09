@@ -124,6 +124,7 @@ enum WebRealization {
             + "background under it."),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(PickerContract.kind),
         .complete(ToggleContract.kind),

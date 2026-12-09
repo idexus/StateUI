@@ -257,6 +257,7 @@ enum WinUIRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .partial(TextFieldContract.isPassword,
             missing: "A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps "
             + "none of these."),

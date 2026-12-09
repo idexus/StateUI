@@ -133,6 +133,7 @@ final class ContractPayloadTests: XCTestCase {
         check(RangeElementContract.valueChanged, [.number(3)])
         check(ToggleElementContract.toggled, [.bool(true)])
         check(TabViewContract.selectedTabChanged, [.number(1)])
+        check(TabViewContract.tabShownInstead, [.number(1)])
         check(SubmitElementContract.submitted)
         check(PopupElementContract.closed)
         check(PopupElementContract.opened)

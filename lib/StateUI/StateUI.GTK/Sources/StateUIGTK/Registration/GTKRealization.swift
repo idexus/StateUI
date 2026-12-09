@@ -243,6 +243,7 @@ enum GTKRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .partial(VisualElementContract.layoutDirection, on: TextEditorContract.self,
             missing: "Its placeholder stands at the left edge whichever way the words are written."),
         .partial(TimePickerContract.format,

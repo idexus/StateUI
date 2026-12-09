@@ -47,14 +47,18 @@ final class WinUITabView: WinUILayoutView {
     /// The tab the view shows, as an index into its tabs; -1 for none.
     var shownIndex: Int { selection.shown(among: tabs.count) ?? -1 }
 
-    /// Shows the tabs and the one the tree asks for, where the user has not selected another since.
-    func show(_ tabs: [WinUITab], requested: Int?) {
-        if selection.request(requested) {
+    /// Shows the tabs and the one the tree asks for, where the user has not selected another since; answers the tab
+    /// shown instead of one the tree named that went, to tell it.
+    @discardableResult
+    func show(_ tabs: [WinUITab], requested: Int?) -> Int? {
+        let asked = selection.ask(requested, among: tabs.count)
+        if asked.changed {
             holdChildren()
             invalidateMeasurements()
         }
         self.tabs = tabs
         row.show(tabs, selected: shownIndex)
+        return asked.tell
     }
 
     /// The user selected a tab: it shows, and the view says so.

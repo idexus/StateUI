@@ -14995,6 +14995,7 @@ swift.type.property SurfaceContract.name: static var name: String { get }
 swift.type.property TabViewContract.name: static var name: String { get }
 swift.type.property TabViewContract.selectedTab: static let selectedTab: ElementProperty<TabViewContract, Int>
 swift.type.property TabViewContract.selectedTabChanged: static let selectedTabChanged: ElementEvent<TabViewContract, Int>
+swift.type.property TabViewContract.tabShownInstead: static let tabShownInstead: ElementEvent<TabViewContract, Int>
 swift.type.property TextAlignmentElementContract.horizontalTextAlignment: static let horizontalTextAlignment: ElementProperty<TextAlignmentElementContract, TextAlignment>
 swift.type.property TextAlignmentElementContract.name: static let name: String
 swift.type.property TextAndIconElementContract.name: static let name: String

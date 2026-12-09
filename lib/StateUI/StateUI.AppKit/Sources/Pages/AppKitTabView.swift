@@ -74,17 +74,20 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
 
     override var isFlipped: Bool { true }
 
-    /// Shows `items`, and the tab the tree asks for where the user has not selected another since.
+    /// Shows `items`, and the tab the tree asks for where the user has not selected another since; answers the tab
+    /// shown instead of one the tree named that went, to tell it.
     /// Design: docs/design/host/pages.md#tabs
-    func setItems(_ items: [AppKitTab], requestedIndex: Int?) {
-        let requested = selection.request(requestedIndex)
+    @discardableResult
+    func setItems(_ items: [AppKitTab], requestedIndex: Int?) -> Int? {
+        let asked = selection.ask(requestedIndex, among: items.count)
         // THE TABS IT HAS, SELECTED AS THEY ARE: a patch on its way to a page
         // applies this view again, and that asks nothing of it.
-        guard requested || !Self.sameTabs(self.items, items) else { return }
+        guard asked.changed || asked.tell != nil || !Self.sameTabs(self.items, items) else { return nil }
 
         self.items = items
         reconcileTabs()
         show(selectedIndex)
+        return asked.tell
     }
 
     /// Whether two runs of tabs show the same pages the same way.

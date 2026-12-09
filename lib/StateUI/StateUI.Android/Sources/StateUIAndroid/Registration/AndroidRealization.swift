@@ -188,6 +188,7 @@ enum AndroidRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: ToolbarButtonContract.self,
             reason: "An Android bar action is a menu entry, which holds no identifier: automation finds it by its title."),
         .complete(IconElementContract.icon, on: ToolbarButtonContract.self),

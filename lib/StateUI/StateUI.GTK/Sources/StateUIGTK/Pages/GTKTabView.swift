@@ -61,16 +61,20 @@ final class GTKTabView: GTKLayoutView {
         return true
     }
 
-    /// Names the tabs and shows the one the tree asks for, where the user has not selected another since.
-    func show(_ titles: [String], requested: Int?) {
+    /// Names the tabs and shows the one the tree asks for, where the user has not selected another since; answers
+    /// the tab shown instead of one the tree named that went, to tell it.
+    @discardableResult
+    func show(_ titles: [String], requested: Int?) -> Int? {
         self.titles = titles
         for (index, view) in tabs.enumerated() {
             guard let page = gtk_stack_get_page(stack.widget.opaque, view.widget) else { continue }
             gtk_stack_page_set_title(page, title(at: index))
         }
-        if selection.request(requested) {
+        let asked = selection.ask(requested, among: titles.count)
+        if asked.changed {
             ProgramWrite.perform { showSelected() }
         }
+        return asked.tell
     }
 
     private func title(at index: Int) -> String {

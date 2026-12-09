@@ -354,6 +354,44 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(shrunk.select(2, of: 3), 0)
     }
 
+    /// THE TREE NAMING NO TAB AMONG TABS IS TOLD THE ONE SHOWN, ONCE: where the selection named a tab that is not
+    /// there, the tab shown - another at the same place, or the last there is - told once however often the tree says
+    /// it again, and anew only after it named a tab; nothing told among no tabs, for a tab it names, or for a tree
+    /// saying nothing.
+    func testATreeNamingNoTabIsToldTheOneShownOnce() {
+        var selection = TabSelection()
+        XCTAssertEqual(selection.ask(-1, among: 3).tell, 0, "a first description naming none: the first shown")
+        XCTAssertNil(selection.ask(-1, among: 3).tell, "said again, told once")
+        let named = selection.ask(1, among: 3)
+        XCTAssertTrue(named.changed)
+        XCTAssertNil(named.tell, "a tab it names")
+        XCTAssertEqual(selection.ask(-1, among: 2).tell, 1, "the named tab gone: another at its place")
+        XCTAssertNil(selection.ask(-1, among: 2).tell, "told once")
+        XCTAssertNil(selection.ask(0, among: 2).tell, "a tab named anew in the same write")
+        XCTAssertEqual(selection.ask(-1, among: 2).tell, 0, "named none again after naming one: told anew")
+
+        var shrunk = TabSelection()
+        _ = shrunk.ask(2, among: 3)
+        XCTAssertEqual(shrunk.ask(-1, among: 2).tell, 1, "the last there is")
+
+        var emptied = TabSelection()
+        _ = emptied.ask(1, among: 2)
+        XCTAssertNil(emptied.ask(-1, among: 0).tell, "no tabs, nothing to tell")
+        XCTAssertEqual(emptied.ask(-1, among: 2).tell, 1, "refilled, the tab shown told")
+
+        var unsaid = TabSelection()
+        XCTAssertNil(unsaid.ask(nil, among: 3).tell, "a tree saying nothing")
+    }
+
+    /// With no selection held, a tab moved before the one shown leaves the PLACE shown - whichever tab stands there
+    /// now, not the tab: the rule as it stands while the question of keeping the tab is open (open-questions.md,
+    /// 2026-12-09).
+    func testATabMovedBeforeTheOneShownLeavesItsPlaceShown() {
+        var selection = TabSelection()
+        XCTAssertEqual(selection.select(1, of: 3), 0)
+        XCTAssertEqual(selection.shown(among: 3), 1, "the place shown, the tabs moved under it")
+    }
+
     /// The tab shown among the tabs there are: the selected one while it is there, else the last - one answer for the
     /// view and its row; none among no tabs.
     func testTheTabShownIsOneOfTheTabsThereAre() {

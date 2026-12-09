@@ -104,7 +104,10 @@ TabView(Tab.allCases) { tab in
 .selection($selected)
 ```
 
-Assigning `selected` changes the visible tab. A user-selected tab is reported
+Assigning `selected` changes the visible tab. When the tab showing goes - the
+tabs described without it - the platform shows another, the one at its place
+or else the last, and the binding follows it; with no tabs it keeps its value
+until they return. A user-selected tab is reported
 into that same binding, and `.onSelectionChanged { }` hears it after the
 write - with a selection or without, written before it or after; assigning
 the binding, or the user choosing the tab already shown, is heard by none.

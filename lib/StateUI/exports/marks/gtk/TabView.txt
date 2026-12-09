@@ -1,4 +1,5 @@
-# revision 4.1
+# revision 5.1
 TabView: ✅
 TabView.selectedTab: ✅
 TabView.selectedTabChanged: ✅
+TabView.tabShownInstead: ✅

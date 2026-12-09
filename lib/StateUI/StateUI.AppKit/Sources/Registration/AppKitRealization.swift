@@ -235,6 +235,7 @@ enum AppKitRealization {
         .complete(AutomationElementContract.accessibilityIdentifier, on: TabViewContract.self),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarButtonContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarToggleContract.self),
         .partial(TextAndIconElementContract.shows, on: ToolbarButtonContract.self,

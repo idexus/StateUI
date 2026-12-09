@@ -37,13 +37,14 @@ extension AppKitElement {
     func arrangeTabs(_ tabs: AppKitTabView) {
         tabs.tabsShownByWindow = element.tabsStandInWindow
         tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
-        tabs.setItems(
+        let shownInstead = tabs.setItems(
             element.arrangedChildren.map(\.appKit).compactMap { child in
                 child.layoutItem.map {
                     AppKitTab(layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
                 }
             },
             requestedIndex: element.whole(.selectedTab))
+        if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }
     }
 
     /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.

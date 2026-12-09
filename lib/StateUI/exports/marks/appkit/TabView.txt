@@ -1,4 +1,5 @@
-# revision 4.1
+# revision 5.1
 TabView: ✅
 TabView.selectedTab: ✓ read selectedTab of TabView: the host's tab selection, not the tab view's
 TabView.selectedTabChanged: ✅
+TabView.tabShownInstead: ✅

@@ -168,11 +168,12 @@ extension UIKitElement {
             navigation.setPages(arranged.compactMap(\.controller), reducingMotion: host?.reducesMotion() ?? true)
         case .tabView:
             guard let tabs = controller as? UIKitTabBarController else { return }
-            tabs.show(
+            let shownInstead = tabs.show(
                 arranged.compactMap { tab in
                     tab.controller.map { ($0, tab.value(PageElementContract.title.token)?.string ?? "", HostPicture(tab.value(.icon))) }
                 },
                 requested: element.whole(.selectedTab))
+            if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
         case .sidebarView:

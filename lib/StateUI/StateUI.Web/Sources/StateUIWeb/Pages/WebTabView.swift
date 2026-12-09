@@ -50,8 +50,10 @@ final class WebTabView: WebDOMView {
     }
 
     /// Names the tabs and gives them their pictures - none for an empty name - and shows the one the tree asks for
-    /// where the user has not selected another since.
-    func show(_ titles: [String], icons: [HostPicture?], requested: Int?) {
+    /// where the user has not selected another since; answers the tab shown instead of one the tree named that went,
+    /// to tell it.
+    @discardableResult
+    func show(_ titles: [String], icons: [HostPicture?], requested: Int?) -> Int? {
         while names.count < titles.count { names.append(name(at: names.count)) }
         while names.count > titles.count {
             names.removeLast().release()
@@ -65,8 +67,9 @@ final class WebTabView: WebDOMView {
             WebRelay.setText(words[index].node, title)
             WebRelay.insert(names[index].node, into: strip.node, at: index)
         }
-        _ = selection.request(requested)
+        let asked = selection.ask(requested, among: titles.count)
         showSelected()
+        return asked.tell
     }
 
     /// A button naming the tab at `index` - its picture, then its words - which selects it.

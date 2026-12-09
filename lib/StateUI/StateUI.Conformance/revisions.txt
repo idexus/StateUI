@@ -111,7 +111,7 @@ Map 6
 Path 2
 Polygon 3
 ProgressBar 3
-TabView 4
+TabView 5
 WebView 6
 ZStack 3
 Popover 6

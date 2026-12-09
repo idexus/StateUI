@@ -39,7 +39,8 @@
 /// Moving between tabs from code is assigning the binding, `tab = .settings`;
 /// a tab the user selects is written back into it. Tabs are data: describing
 /// another array adds or removes tabs, and when the showing tab is removed the
-/// platform picks another and the binding follows.
+/// platform shows another and the binding follows it - nothing while there
+/// are no tabs.
 ///
 /// Each tab must be a distinct value. A page is keyed by its tab alone, so tabs
 /// can be reordered without their pages being rebuilt.
@@ -80,9 +81,14 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
             node.readsWhenDescribed(writing: TabViewContract.selectedTab.token) { node in
-                if let index = ordered.firstIndex(of: state.wrappedValue) {
-                    node.write(TabViewContract.selectedTab, index)
-                }
+                node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)
+            }
+
+            // The tab the host shows where the state named one that went: the state follows it as the platform's,
+            // which no observer hears; a state that cannot take it keeps its own.
+            node.addHandler(TabViewContract.tabShownInstead.token) {
+                guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index) else { return }
+                _ = state.put(ordered[index], origin: .measurement)
             }
 
             // The user's selection, as that index: the tab the state holds, chosen again, is heard by none; another

@@ -32,6 +32,23 @@
         return true
     }
 
+    /// The tab told the tree last, where it named none there is; nil once it names one.
+    public private(set) var told: Int?
+
+    /// The tree asks `requested` among `count` tabs - an index, -1 for a selection naming no tab there is, nil for
+    /// none said: whether the selection changed, and the tab to tell the tree where it named none while tabs stand -
+    /// the one shown, once, until it names a tab again.
+    public mutating func ask(_ requested: Int?, among count: Int) -> (changed: Bool, tell: Int?) {
+        guard let requested else { return (false, nil) }
+        guard requested < 0 else {
+            told = nil
+            return (request(requested), nil)
+        }
+        guard let shown = shown(among: count), shown != told else { return (false, nil) }
+        told = shown
+        return (false, shown)
+    }
+
     /// The user selects tab `index` of `count`: the tab shown before, where the selection changed; nil where it did
     /// not.
     public mutating func select(_ index: Int, of count: Int) -> Int? {

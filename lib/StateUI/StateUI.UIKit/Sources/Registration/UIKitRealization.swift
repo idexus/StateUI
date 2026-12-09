@@ -191,6 +191,7 @@ enum UIKitRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .complete(ActionElementContract.role, on: ToolbarButtonContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarButtonContract.self),
         .partial(TextAndIconElementContract.shows, on: ToolbarButtonContract.self,
