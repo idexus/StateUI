@@ -85,15 +85,42 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
                 }
             }
 
-            // The user's selection, as that index, written only when it moved.
-            node.addHandler(TabViewContract.selectedTabChanged.token) {
+            // The user's selection, as that index: the tab the state holds, chosen again, is heard by none; another
+            // is written before any handler runs, whichever was written first.
+            let changed = TabViewContract.selectedTabChanged.token
+            node.addAdmission(changed) { payload in
+                guard let index = payload?.first?.int, ordered.indices.contains(index) else { return false }
+                return ordered[index] != state.wrappedValue
+            }
+            node.events[changed, default: []].insert(GatedHandler(step: {
                 guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
                       ordered[index] != state.wrappedValue
                 else { return }
 
                 state.wrappedValue = ordered[index]
-            }
+            }), at: 0)
         }
+    }
+
+    /// Hears the user select another tab, after the selection's write - with `.selection(_:)` or without, written
+    /// before it or after: the handler reads the state there. The tab the state holds chosen again, or the state
+    /// written by the application, is heard by none.
+    ///
+    ///     TabView(Tab.allCases) { tab in … }
+    ///         .selection($tab)
+    ///         .onSelectionChanged { visited.insert(tab) }
+    public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, handler) }
+    }
+
+    /// The same, with a handler that awaits: its `policy` says what another selection does while a run is under way.
+    public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, gate: .own(policy), handler) }
+    }
+
+    /// The same, through `gate`, which every handler and task written with it shares.
+    public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, gate: .shared(gate), handler) }
     }
 
     /// A page node wearing the key its tab gives it.

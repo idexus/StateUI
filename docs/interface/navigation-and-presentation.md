@@ -105,7 +105,23 @@ TabView(Tab.allCases) { tab in
 ```
 
 Assigning `selected` changes the visible tab. A user-selected tab is reported
-into that same binding. Tab identity is the tab value, not its position, so
+into that same binding, and `.onSelectionChanged { }` hears it after the
+write - with a selection or without, written before it or after; assigning
+the binding, or the user choosing the tab already shown, is heard by none.
+`policy:` and `gate:` say what a handler that awaits does with the next one:
+
+```swift
+enum Place: Hashable, CaseIterable { case notes, search }
+
+@State private var place = Place.notes
+@State private var visited: Set<Place> = []
+
+TabView(Place.allCases) { place in Text("\(place)") }
+    .selection($place)
+    .onSelectionChanged { visited.insert(place) }
+```
+
+Tab identity is the tab value, not its position, so
 reordering distinct values retains their pages. Repeating a tab value would
 claim one identity twice and is invalid application data.
 

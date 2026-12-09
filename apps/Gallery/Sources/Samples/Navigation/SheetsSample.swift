@@ -197,6 +197,8 @@ private struct MailSheet: View {
             }
         }
         .selection($tab)
+        // Heard after the tab the user chose is written: never for one the code selects.
+        .onSelectionChanged { said = "Opened the \(tab) tab." }
     }
 
     /// A tab's first page: its name, and a button pushing a page onto its stack.

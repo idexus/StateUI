@@ -348,4 +348,64 @@ final class TabViewTests: XCTestCase {
         XCTAssertNil(node.properties["selectedTab"], "nothing says which tab is showing")
         XCTAssertTrue(node.events.isEmpty, "and nothing is listening for one")
     }
+
+    // MARK: - Hearing the user's selection
+
+    /// THE USER'S SELECTION IS HEARD AFTER ITS WRITE, written in either order: the handler reads the state as it now
+    /// stands, once.
+    func testTheUsersSelectionIsHeardAfterItsWriteInEitherOrder() {
+        for observerFirst in [false, true] {
+            let selection = State<Tab>(.home)
+            var heard: [Tab] = []
+            let bar = TabView(Tab.allCases) { TabPage(tab: $0) }
+            let view = observerFirst
+                ? bar.onSelectionChanged { heard.append(selection.wrappedValue) }.selection(selection.projectedValue)
+                : bar.selection(selection.projectedValue).onSelectionChanged { heard.append(selection.wrappedValue) }
+            let renders = Renders()
+            let patch = renders.settled(view.node)
+
+            XCTAssertTrue(renders.fire(patch.events?["selectedTabChanged"] ?? -1, with: [.number(2)]))
+            XCTAssertEqual(heard, [.settings], "the observer written first: \(observerFirst)")
+        }
+    }
+
+    /// WITHOUT A STATE THE USER'S SELECTION IS HEARD STILL, once.
+    func testTheUsersSelectionIsHeardWithoutAState() {
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.settled(TabView(Tab.allCases) { TabPage(tab: $0) }.onSelectionChanged { heard += 1 }.node)
+
+        XCTAssertTrue(renders.fire(patch.events?["selectedTabChanged"] ?? -1, with: [.number(1)]))
+        XCTAssertEqual(heard, 1)
+    }
+
+    /// THE TAB THE STATE HOLDS, CHOSEN AGAIN, IS HEARD BY NONE AND TAKES NO GATE; another tab runs a handler through
+    /// it - by its own policy or a shared gate alike.
+    func testTheTabTheStateHoldsChosenAgainTakesNoGate() {
+        for shared in [false, true] {
+            let selection = State<Tab>(.home)
+            let gate = Gate(.ignoreWhileRunning)
+            let bar = TabView(Tab.allCases) { TabPage(tab: $0) }.selection(selection.projectedValue)
+            let observed = shared
+                ? bar.onSelectionChanged(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                : bar.onSelectionChanged(policy: .ignoreWhileRunning) { try await Task.sleep(for: .seconds(60)) }
+            let renders = Renders()
+            let patch = renders.settled(observed.node)
+            let changed = patch.events?["selectedTabChanged"] ?? -1
+            defer {
+                renders.render(Text("gone").node)
+                stateUIRunJobs()
+            }
+
+            renders.fire(changed, with: [.number(0)])
+            stateUIRunJobs()
+            if shared { XCTAssertFalse(gate.isBusy, "the tab it holds chosen again takes no gate") }
+            XCTAssertEqual(selection.wrappedValue, .home)
+
+            renders.fire(changed, with: [.number(1)])
+            stateUIRunJobs()
+            XCTAssertEqual(selection.wrappedValue, .browse, "written outside the observer's gate")
+            if shared { XCTAssertTrue(gate.isBusy, "another tab runs the handler through it") }
+        }
+    }
 }
