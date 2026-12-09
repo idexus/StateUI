@@ -13904,7 +13904,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Text("Present the tabs, change tabs and press each tab's actions.")
+                Text("Present the tabs, change tabs, press each tab's actions and close Drafts while it shows.")
 
                 Button("Present the tabs") { presented = true }
                     .horizontalAlignment(.center)
@@ -13922,11 +13922,12 @@ enum Listings {
 
             @Binding var said: String
             @State private var tab: Tab = .inbox
+            @State private var offered = Tab.allCases
             @State private var inbox: [Int] = []
             @State private var drafts: [Int] = []
 
             var body: some View {
-                TabView(Tab.allCases) { tab in
+                TabView(offered) { tab in
                     switch tab {
                     case .inbox:
                         NavigationStack($inbox) {
@@ -13965,11 +13966,19 @@ enum Listings {
                 .onSelectionChanged { said = "Opened the \(tab) tab." }
             }
 
-            /// A tab's first page: its name, and a button pushing a page onto its stack.
+            private func closeOrOpenDrafts() {
+                if let index = offered.firstIndex(of: .drafts) { offered.remove(at: index) } else { offered.append(.drafts) }
+            }
+
+            /// A tab's first page: its name, a button pushing a page onto its stack and one closing or opening Drafts.
             private func page(_ name: String, path: Binding<[Int]>) -> some View {
                 VStack {
                     Text(said)
+                    Text("The selection holds \(tab).")
                     Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
+                    // Closed while it shows, Drafts leaves Inbox shown and the selection follows: nobody chose a tab, so
+                    // `onSelectionChanged` stays silent.
+                    Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
                 }
                 .galleryPage(name)
             }
