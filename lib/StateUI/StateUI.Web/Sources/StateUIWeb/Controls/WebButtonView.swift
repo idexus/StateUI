@@ -32,10 +32,17 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// How the button opens its menu; nil for a button holding none.
     private var menu: WebButtonMenu?
 
-    /// A button, or a split - its arrow beside it, which a split's view is made with, as the patch it is made from says.
-    init(split: Bool = false) {
+    /// The layout its content stands in - a child of the button's own element - in place of its words and picture;
+    /// nil for a button made for its words.
+    /// Design: docs/design/platforms/web/controls.md#a-buttons-content
+    let contentLayout: WebLayoutView?
+
+    /// A button, or a split - its arrow beside it, which a split's view is made with, as the patch it is made from
+    /// says; `holdsContent` makes it for the views it stands in place of its words.
+    init(split: Bool = false, holdsContent: Bool = false) {
         inner = split ? WebDOMView(tag: "button") : nil
         arrow = split ? WebDOMView(tag: "button") : nil
+        contentLayout = holdsContent ? WebLayoutView(arrangement: .single) : nil
         super.init(tag: split ? "span" : "button")
         if let inner, let arrow {
             attribute("class", "stateui-split-button")
@@ -48,7 +55,9 @@ final class WebButtonView: WebDOMView, WebWordsView {
         }
         control.attribute("type", "button")
         control.attribute("class", "stateui-button")
-        WebRelay.insert(words.node, into: control.node, at: 0)
+        // A button holding content stands its layout where its words would stand; the pointer on it is the button's.
+        contentLayout?.setIgnoresInput(true)
+        WebRelay.insert((contentLayout ?? words).node, into: control.node, at: 0)
         control.listen("click") { [weak self] in
             guard let self, menu?.takes() != true else { return }
             onClicked()
@@ -111,6 +120,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
     }
 
     private func showText() {
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        guard contentLayout == nil else { return }
         let shown = heldWords == nil ? text : formerText ?? text
         guard shown != written else { return }
         written = shown
@@ -145,7 +156,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
         showsWords: Bool
     ) {
         self.showsWords = showsWords
-        guard let source = HostPicture(source, dark: false) else {
+        guard contentLayout == nil, let source = HostPicture(source, dark: false) else {
             picture?.release()
             picture = nil
             showAlone()

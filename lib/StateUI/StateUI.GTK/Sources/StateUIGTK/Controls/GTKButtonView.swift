@@ -26,9 +26,10 @@ final class GTKButtonView: GTKView {
     /// opening it, libadwaita's split button, its click its own and its menu behind the arrow, or GTK's button
     /// opening it on a long press.
     /// Design: docs/design/views/controls.md#a-buttons-menu
-    init(toggles: Bool = false, menu opening: MenuOpening = .none) {
+    init(toggles: Bool = false, menu opening: MenuOpening = .none, holdsContent: Bool = false) {
         press = gtk_gesture_drag_new()!
         self.opening = opening
+        contentLayout = holdsContent ? GTKSingleChildView() : nil
         super.init { _ in
             switch opening {
             case .none, .longPress: toggles ? gtk_toggle_button_new() : gtk_button_new()
@@ -49,7 +50,13 @@ final class GTKButtonView: GTKView {
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKButtonView)?.onReleased?() }
         }
         gtk_widget_add_controller(widget, press)
+        if let contentLayout { setChild(contentLayout.widget) }
     }
+
+    /// The layout its content stands in - the button's own child - in place of its words and picture; nil for a
+    /// button made for its words.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    let contentLayout: GTKSingleChildView?
 
     /// The controller holding the button's keyboard shortcut, across its whole window; nil until it states one.
     private(set) var shortcuts: OpaquePointer?
@@ -250,6 +257,8 @@ final class GTKButtonView: GTKView {
     private func writeCaption(_ text: String) {
         let hadWords = wordsInSight
         caption = text
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        guard contentLayout == nil else { return }
         guard picture != nil else {
             setLabel(text)
             return writeWords()
@@ -291,6 +300,7 @@ final class GTKButtonView: GTKView {
         showsWords: Bool = true
     ) {
         self.showsWords = showsWords
+        guard contentLayout == nil else { return }
         guard let source else {
             guard picture != nil else { return }
             picture = nil

@@ -810,6 +810,9 @@ void stateui_winui_button_set_content(StateUIObjectRef button, char const *words
 /// padding and outline; no bound for 0. WinUI arranges a button at no less than it measured, and StateUI measures
 /// it with no bound on its height: a button placed lower than its picture would show the words cut.
 void stateui_winui_button_set_room(StateUIObjectRef button, double height);
+/// Stands `content` as all a button shows, in place of its words and picture, the whole of the room inside its
+/// padding and its outline.
+void stateui_winui_button_set_view(StateUIObjectRef button, StateUIObjectRef content);
 /// Puts other words on a button that shows some, in the place they stand.
 void stateui_winui_button_set_words(StateUIObjectRef button, char const *words);
 

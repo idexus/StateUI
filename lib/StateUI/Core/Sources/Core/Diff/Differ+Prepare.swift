@@ -96,20 +96,37 @@ extension Differ {
         let sameKind = rendered.map {
             $0.type == node.type && Self.sameKinds($0.views, work.views) && $0.menuOpening == node.menuOpening
         } ?? false
-        let controlInput = node.declaredStates.isEmpty ? nil
+        // A control holding content hears what its parts may follow, whether or not it declares a state itself.
+        let holdsContent = node.children.contains { $0.type == .controlContent }
+        let controlInput = node.declaredStates.isEmpty && !holdsContent ? nil
             : ((sameKind ? rendered?.activity : nil) ?? ControlActivity())
         var heard: [(index: Int, listener: ControlStateListener)] = []
         work.activity = controlInput
 
-        if let controlInput {
-            (work.controlState, heard, work.covered) = resolveControlStates(
-                &node, activity: controlInput, previous: rendered?.controlState, reads: &work.reads)
+        // A part's look in its control's states lies under the states of its own.
+        var covered: [PropertyKey] = []
+        if node.controlStates.contains(where: { $0.owner != nil }) {
+            covered = resolveOwnerStates(&node, reads: &work.reads)
             if work.expanded == nil { work.expanded = work.madeByViews }
+            if work.placeholder == nil { work.placeholder = work.authored }
+        }
 
-            if work.placeholder == nil {
-                work.placeholder = work.authored
+        if let controlInput {
+            let parts = holdsContent ? ControlStateRules.followedByParts : []
+            if node.declaredStates.isEmpty {
+                hear(parts, on: &node, activity: controlInput)
+            } else {
+                (work.controlState, heard, work.covered) = resolveControlStates(
+                    &node, activity: controlInput, previous: rendered?.controlState, reads: &work.reads, parts: parts)
+                if work.expanded == nil { work.expanded = work.madeByViews }
+
+                if work.placeholder == nil {
+                    work.placeholder = work.authored
+                }
             }
         }
+        work.covered = Set(work.covered).union(covered).sorted()
+        prepareContent(work, &node, rendered: rendered)
 
         // Themed values are picked here, which makes this element the theme's reader.
         // Design: docs/design/core/identity-and-diffing.md#themes

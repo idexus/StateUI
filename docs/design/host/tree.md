@@ -80,6 +80,23 @@ lives, so the view keeps what it drew for one and lets go of what it is no
 longer handed. A child's values reach the view at rest: a display frame moving
 one does not.
 
+## A control's content
+
+A control holding content (`ControlContentElement.showsContent`) stands one
+view in place of its words and picture: the first element under its
+`ControlContent` slot that shows a view of its own (`controlContent`), read as
+a title view's slot is. The slot has no view (`viewlessTypes`) and no layout
+places it (`slotTypes`). Every host stands that view in one layout of its own
+inside the native control, padded as the control is, so the content is
+measured and arranged by the arithmetic every stack uses and the control is
+as large as its content and its padding ask. A control is made for content
+from the patch it is made from (`ControlContent.shows(made:)`): the differ
+makes it anew as content comes or goes. Its words, out of sight, name it to
+assistive technology by the rule that names an element showing its picture
+alone (`wordsOutOfSight`); the content is out of a reader's way and deaf to
+the hand by the values the tree gives it, so the hand and the reader meet the
+control.
+
 ## Standing values
 
 An integer member is read through its contract's `Int(memberValue:)`, also

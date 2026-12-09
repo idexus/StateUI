@@ -129,6 +129,7 @@ enum GTKRealization {
         .complete(ButtonMenuElementContract.menuOpening, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.menuOpening, on: ToolbarButtonContract.self),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ButtonContract.self),
+        .complete(ControlContentElementContract.showsContent, on: ButtonContract.self),
         .complete(TextAndIconElementContract.shows, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self),
         .notPlanned(PageContract.backButtonTitle, reason: "GNOME's way back in the bar is an arrow, with no words."),

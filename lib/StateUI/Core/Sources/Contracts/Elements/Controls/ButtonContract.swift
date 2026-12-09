@@ -16,6 +16,7 @@ public enum ButtonContract: ElementContract {
         PaddingElementContract.self, BorderElementContract.self, ContentModeElementContract.self, FocusElementContract.self,
         ButtonMenuElementContract.self, TextAndIconElementContract.self, IconPlacementElementContract.self,
         PressElementContract.self,
+        ControlContentElementContract.self,
         ClickElementContract.self,
         IconElementContract.self,
         ShortcutElementContract.self,

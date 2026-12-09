@@ -104,6 +104,20 @@ the template's state as its words are. A split button keeps its own
 `Foreground` beside the `SplitButtonForeground` keys its template reads: its
 disabled state stands either way.
 
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`WinUISingleChildView`) is the button's own `Content`, stretched over the
+room inside its padding and its outline, in place of the words and picture
+the relay writes there (`stateui_winui_button_set_view`). WinUI measures the
+button by that content - a layout of StateUI's placed by none of StateUI's
+answers WinUI's measure with the room its child takes at the width offered -
+and arranges it, so the button is as large as its content and its own room
+ask. The content takes no pointer by the tree's value, so the press is the
+button's. What the layout measured is forgotten as something in the content
+changes, by the walk that forgets the layouts above a change. The host layer
+names the button by its words.
+
 ## A button's menu
 
 A button is made as it opens its menu, WinUI having a control for each: a

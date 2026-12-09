@@ -29,6 +29,7 @@ extension ButtonProperties {
 /// updating while it is suspended. A button that only opens a menu is a `Menu`; a picture standing for the words is
 /// `.icon(…)` with `.shows(.iconOnly)`, the words still naming it to assistive technology.
 public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
+    ControlContentElement,
     ContentModeElement, ButtonProperties, IconPlacementElement, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
     ShortcutElement, LineBreakElement {
     /// The node this control describes.

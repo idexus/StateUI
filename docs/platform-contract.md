@@ -100,6 +100,7 @@ of its members each meets, and why a cell is empty.
 | [Capsule](controls/Capsule.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ColorPicker](controls/ColorPicker.md) | native | ✅ | ✅ | – | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | structure | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
+| [ControlContent](controls/ControlContent.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Ellipse](controls/Ellipse.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -265,6 +266,7 @@ contract.
 | `WebView` | `WKWebView` | `WKWebView` | `WebView` | `WebView2`, a backend | WebKitGTK `WebKitWebView`, a backend | `<iframe>` |
 | `ItemsView` | `NSCollectionView` | `UICollectionView` | AndroidX `RecyclerView` | `ItemsView` | `GtkListView` / `GtkGridView` | ARIA `list` or `listbox` |
 | `TitleView` | structure | structure | structure | structure | structure | structure |
+| `ControlContent` | structure: a layout inside the host's `NSButton` | structure: a layout inside `UIButton` | structure: a layout holding the `Button` and, over it, the content | structure: the `Button`'s own `Content` | structure: the button's own child | structure: a child of the `<button>` |
 
 ### Completeness
 
@@ -488,7 +490,7 @@ Every control, and every part an application, its windows and its pages are made
 
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Button](controls/Button.md) | 116 | 68 ✅ · 3 ☑️ · 39 ✓ · 4 – | 67 ✅ · 2 ☑️ · 41 ✓ · 5 – | 87 ✅ · 7 ☑️ · 13 ✓ · 5 – | 77 ✅ · 3 ☑️ · 30 ✓ · 6 – | 79 ✅ · 3 ☑️ · 27 ✓ · 7 – | 90 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Button](controls/Button.md) | 117 | 69 ✅ · 3 ☑️ · 39 ✓ · 4 – | 68 ✅ · 2 ☑️ · 41 ✓ · 5 – | 88 ✅ · 7 ☑️ · 13 ✓ · 5 – | 78 ✅ · 3 ☑️ · 30 ✓ · 6 – | 80 ✅ · 3 ☑️ · 27 ✓ · 7 – | 91 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Canvas](controls/Canvas.md) | 84 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 3 – | 45 ✅ · 3 ☑️ · 29 ✓ · 6 – | 52 ✅ · 3 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 58 ✅ · 4 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [ColorPicker](controls/ColorPicker.md) | 91 | 49 ✅ · 3 ☑️ · 37 ✓ · 2 – | 44 ✅ · 3 ☑️ · 39 ✓ · 5 – | 91 – | 54 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 3 ☑️ · 24 ✓ · 7 – | 64 ✅ · 2 ☑️ · 21 ✓ · 4 – |
@@ -525,10 +527,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toggle](controls/Toggle.md) | 112 | 59 ✅ · 11 ☑️ · 37 ✓ · 4 – | 55 ✅ · 12 ☑️ · 40 ✓ · 5 – | 76 ✅ · 17 ☑️ · 13 ✓ · 4 – | 66 ✅ · 12 ☑️ · 28 ✓ · 6 – | 67 ✅ · 12 ☑️ · 26 ✓ · 7 – | 77 ✅ · 11 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 2 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1952 | 1900 | 2637 | 2071 | 2220 | 2485 |
+| ✅ |  | 1953 | 1901 | 2638 | 2072 | 2221 | 2486 |
 | ✓ |  | 1384 | 1428 | 401 | 1025 | 856 | 758 |
 | – |  | 93 | 102 | 194 | 249 | 274 | 144 |
-| **Met** | 3580 | **3429** | **3430** | **3232** | **3345** | **3350** | **3387** |
+| **Met** | 3581 | **3430** | **3431** | **3233** | **3346** | **3351** | **3388** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -541,6 +543,7 @@ Every control, and every part an application, its windows and its pages are made
 | [BottomView](controls/BottomView.md) | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
 | [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | 0 | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
+| [ControlContent](controls/ControlContent.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MapMarker](controls/MapMarker.md) | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
 | [Menu](controls/Menu.md) | 3 | 3 ✅ | 2 ✅ · 1 ☑️ | 2 ✅ · 1 – | 3 ✅ | 2 ✅ · 1 – | 3 ✅ |
 | [MenuBar](controls/MenuBar.md) | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
@@ -617,6 +620,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [SessionElement](controls/tiers/SessionElement.md) | `activated`, `deactivated`, `stopped` | 3 |
 | [HoverElement](controls/tiers/HoverElement.md) | `onPointerEntered` (`pointerEntered`), `onPointerExited` (`pointerExited`) | 2 |
 | [PressElement](controls/tiers/PressElement.md) | `onPressed` (`pressed`), `onReleased` (`released`) | 2 |
+| [ControlContentElement](controls/tiers/ControlContentElement.md) | `showsContent` | 1 |
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`), `offIcon` | 3 |
@@ -707,11 +711,11 @@ realizes the element and each of its members.
 ### Controls and structural nodes
 
 `Anchor`, `Application`, `BottomView`, `Button`, `ButtonMenu`, `Canvas`,
-`Capsule`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`, `Grid`,
-`Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`, `Menu`, `MenuBar`,
-`MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`, `MenuToggle`,
-`MotionLayout`, `NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`,
-`Polygon`, `Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`,
+`Capsule`, `ColorPicker`, `ContextMenu`, `ControlContent`, `DatePicker`,
+`Ellipse`, `Grid`, `Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`,
+`Menu`, `MenuBar`, `MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`,
+`MenuToggle`, `MotionLayout`, `NavigationStack`, `Overlay`, `Page`, `Path`,
+`Picker`, `Polygon`, `Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`,
 `ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`,
 `Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`,
 `Stepper`, `Surface`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
@@ -755,17 +759,17 @@ realizes the element and each of its members.
 `rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
 `scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
 `selectionLength`, `selectionMode`, `shape`, `shows`, `showsBackButton`,
-`showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
-`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
-`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
-`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
-`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
-`swipeThreshold`, `tapCount`, `text`, `textCase`, `textColor`,
-`textDecorations`, `textRole`, `time`, `tint`, `title`, `to`, `tooltip`,
-`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
-`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
+`showsClearButton`, `showsCloseButton`, `showsContent`, `showsMenuArrow`,
+`showsNavigationBar`, `showsSidebar`, `showsSidebarToggle`, `showsTitle`,
+`showsTraffic`, `showsUserLocation`, `sidebarBackground`,
+`sidebarOverlayBackground`, `sidebarOverlays`, `source`, `spacing`,
+`splitLength`, `standsAlone`, `step`, `stroke`, `style`, `submitLabel`,
+`subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`, `text`, `textCase`,
+`textColor`, `textDecorations`, `textRole`, `time`, `tint`, `title`, `to`,
+`tooltip`, `transition`, `transitionID`, `transitionScope`, `translationX`,
+`translationY`, `userAgent`, `value`, `verticalAlignment`,
+`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
+`windowValue`, `wraps`, `x`, `y`, `zIndex`.
 
 ### Events
 

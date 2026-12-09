@@ -37,6 +37,8 @@ extension Differ {
             bodies.removeLast(work.entered)
             scope.removeLast(work.pushed)
             if work.holdsEnablement { enablements.removeLast() }
+            if work.enteredContent { owners.removeLast() }
+            if work.pendsContent { pendingContent = nil }
             if work.inspected { Inspection.leave() }
         }
 
@@ -93,6 +95,10 @@ extension Differ {
     private func enterEnablement(_ work: ElementWork) {
         work.enablement = Enablement(work.node)
         if let enablement = work.enablement { enablements.append(enablement) }
+        if let owner = work.contentOwner {
+            owners.append(owner)
+            work.enteredContent = true
+        }
     }
 
     /// The element's composed views unwrapped, outermost first, until a real node comes out - each keeping its state
@@ -187,12 +193,14 @@ extension Differ {
                 if step == 0 {
                     work.seen = snapshot()
                     work.branch = enablements.compactMap(\.key)
+                    work.ownersSeen = owners.map { ObjectIdentifier($0.activity) }
 
                     if let rendered = rendered, !forced, !describeAll, !stylesMoved, !buildsEveryView,
                         let kept = rendered.views.first,
                         kept.type == stateful.viewType,
                         rendered.seen == work.seen,
                         rendered.branch == work.branch,
+                        rendered.ownersSeen == work.ownersSeen,
                         let wrote = rendered.placeholder,
                         node.sameWriting(as: wrote),
                         Input.same(stateful.inputs, kept.inputs) {
@@ -252,6 +260,13 @@ extension Differ {
             }
 
             break
+        }
+
+        // A control's content holds passive views: one that takes input itself is left out, said once.
+        // Design: docs/design/views/controls.md#a-controls-own-content
+        if let owner = owners.last, ControlContentRules.takesInput(node) {
+            complain(ControlContentRules.leftOut(node, of: owner.type))
+            node = Node(contract: AnchorContract.self)
         }
 
         // An element under composed views that reads a state itself is described again from here alone; so is

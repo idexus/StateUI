@@ -12,6 +12,13 @@ extension AppKitButtonView: AppKitWidthConstrainedMeasuring {
     func fittingContentSize(width: CGFloat?) -> NSSize {
         // The size stated in the tree stands in `fittingSize`; the caption's one line in `intrinsicContentSize` alone.
         let natural = fittingSize
+        if contentLayout != nil {
+            // Content narrower than it asks stands as tall as it takes at the width offered.
+            guard let width, width.isFinite, width < natural.width, let content = contentSize(width: width) else {
+                return natural
+            }
+            return NSSize(width: width, height: max(natural.height, content.height))
+        }
         guard captionWraps, let width, width.isFinite, width < intrinsicContentSize.width,
               let cell = cell as? AppKitButtonCell else { return natural }
         let lines = Self.lines

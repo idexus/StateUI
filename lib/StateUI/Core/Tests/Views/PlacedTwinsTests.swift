@@ -42,13 +42,16 @@ final class PlacedTwinsTests: XCTestCase {
     /// what every container declares itself: the one operation its modifiers are built from.
     private let theBars: Set<String> = ["style(_:)", "modified(_:)"]
 
-    /// What a view alone takes - a page's furniture, a gesture, a handle, the keyboard, a place in a layout - which a
-    /// button or a menu keeps before its place, and which keeps it off a bar or is left out there.
+    /// What a view alone takes - a page's furniture, a gesture, a handle, the keyboard, a place in a layout, content
+    /// of its own and a part's look in its control's state - which a button or a menu keeps before its place, and
+    /// which keeps it off a bar or is left out there.
     private let viewsAlone: Set<String> = [
         "area(_:)",
         "backButtonTitle(_:)",
         "bottomView(scrollEdge:_:)",
+        "content(_:)",
         "control(_:)",
+        "controlState(_:of:_:)",
         "dragText(_:)",
         "gridColumn(_:)",
         "gridColumnSpan(_:)",

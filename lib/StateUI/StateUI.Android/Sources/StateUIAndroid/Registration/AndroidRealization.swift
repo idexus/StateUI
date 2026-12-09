@@ -54,6 +54,7 @@ enum AndroidRealization {
         .partial(ButtonMenuElementContract.menuOpening, on: ToolbarButtonContract.self,
             missing: "An Android bar's split or long-press button stands as its action, its menu behind the overflow."),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ButtonContract.self),
+        .complete(ControlContentElementContract.showsContent, on: ButtonContract.self),
         .complete(TextAndIconElementContract.shows, on: ButtonContract.self),
         .notPlanned(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self,
             reason: "An Android bar's action shows no arrow: its menu opens from its touch."),

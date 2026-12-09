@@ -50,6 +50,7 @@ enum ControlStateRules {
     /// control's values, and what covers the ties under them.
     static func laid(_ states: [DeclaredState], holding: [InternedName]) -> [PropertyKey: MemberValue] {
         var result: [PropertyKey: MemberValue] = [:]
+        let states = states.filter { $0.owner == nil }
         let shown = holding.filter { key in states.contains { $0.key == key && !$0.setters.isEmpty } }
 
         for key in (shown.isEmpty ? [normal] : shown).reversed() {
@@ -58,6 +59,20 @@ enum ControlStateRules {
         }
 
         return result
+    }
+
+    /// What a part follows of the control holding it wherever that control holds content: its press, the pointer
+    /// over it and the keyboard in it.
+    /// Design: docs/design/views/controls.md#a-part-in-its-controls-state
+    static let followedByParts: Set<InternedName> = [
+        ControlStateName.pressed, ControlStateName.hovered, ControlStateName.focused,
+    ]
+
+    /// The setters of a part's states of the `owner` holding it that hold for the owner's `facts`: what
+    /// `laid(_:holding:)` gives for the states it declares of that kind of control.
+    static func laid(_ states: [DeclaredState], of owner: NodeType, facts: Facts) -> [PropertyKey: MemberValue] {
+        let ofOwner = states.filter { $0.owner == owner }.map { DeclaredState(key: $0.key, setters: $0.setters) }
+        return laid(ofOwner, holding: holding(Set(ofOwner.map(\.key)), facts: facts))
     }
 
     /// `properties` with `laid(_:holding:)` over them.

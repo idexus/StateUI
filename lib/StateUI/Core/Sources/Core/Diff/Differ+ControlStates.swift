@@ -9,6 +9,33 @@ extension EventKey {
 }
 
 extension Differ {
+    /// Hears on the element what the user does that `followed` states follow - its own declared ones, and what a
+    /// control holding content hears for its parts - and forgets every fact no one follows.
+    /// Design: docs/design/views/styles.md#which-state-a-control-is-in
+    func hear(_ followed: Set<InternedName>, on node: inout Node, activity: ControlActivity) {
+        activity.forget(but: followed)
+
+        // Only what a followed state follows is heard.
+        if followed.contains(ControlStateName.pressed) {
+            node.addHandler(.pressed) { activity.hold(true) }
+            node.addHandler(.released) { activity.hold(false) }
+        }
+        if followed.contains(ControlStateName.hovered) {
+            node.addHandler(.pointerEntered) { activity.hover(true) }
+            node.addHandler(.pointerExited) { activity.hover(false) }
+        }
+        if followed.contains(ControlStateName.dragging) {
+            node.addHandler(.heldChanged) {
+                if let held = EventBuffer.current.first?.bool { activity.hold(byDrag: held) }
+            }
+        }
+        if followed.contains(ControlStateName.focused) {
+            node.addHandler(.isFocusedChanged) {
+                if let focused = EventBuffer.current.first?.bool { activity.focus(focused) }
+            }
+        }
+    }
+
     /// Lays the setters of the states that hold over the element's values and hears what the user does that they
     /// follow; answers the state it is in, and the `.onControlStateChanged` listeners that hear it where its state
     /// moved from `previous`.
@@ -18,30 +45,11 @@ extension Differ {
         _ node: inout Node,
         activity: ControlActivity,
         previous: InternedName?,
-        reads: inout Set<ObjectIdentifier>
+        reads: inout Set<ObjectIdentifier>,
+        parts: Set<InternedName> = []
     ) -> (state: InternedName, heard: [(index: Int, listener: ControlStateListener)], covered: [PropertyKey]) {
         let declared = node.declaredStates
-        activity.forget(but: declared)
-
-        // Only what a declared state follows is heard.
-        if declared.contains(ControlStateName.pressed) {
-            node.addHandler(.pressed) { activity.hold(true) }
-            node.addHandler(.released) { activity.hold(false) }
-        }
-        if declared.contains(ControlStateName.hovered) {
-            node.addHandler(.pointerEntered) { activity.hover(true) }
-            node.addHandler(.pointerExited) { activity.hover(false) }
-        }
-        if declared.contains(ControlStateName.dragging) {
-            node.addHandler(.heldChanged) {
-                if let held = EventBuffer.current.first?.bool { activity.hold(byDrag: held) }
-            }
-        }
-        if declared.contains(ControlStateName.focused) {
-            node.addHandler(.isFocusedChanged) {
-                if let focused = EventBuffer.current.first?.bool { activity.focus(focused) }
-            }
-        }
+        hear(declared.union(parts), on: &node, activity: activity)
 
         // A fact is read as the host shows it - a bound state's value first - and only where a declared state
         // follows it, so a control with none reads nothing of a state bound to it.

@@ -52,15 +52,22 @@ final class WinUIButtonView: WinUIView {
     /// flyout where it shows none, its SplitButton, its click its own and its menu behind the arrow, or a Button
     /// holding it as its context menu: press and hold, or the mouse's other button.
     /// Design: docs/design/platforms/winui/controls.md#a-buttons-menu
-    init(menu opening: MenuOpening = .none, showsArrow: Bool = false) {
+    init(menu opening: MenuOpening = .none, showsArrow: Bool = false, holdsContent: Bool = false) {
         self.opening = opening
+        contentLayout = holdsContent ? WinUISingleChildView() : nil
         let kind: StateUIButtonKind = switch opening {
         case .arrow: .split
         case .click where showsArrow: .dropDown
         case .none, .click, .longPress: .button
         }
         super.init { number in stateui_winui_button_make(number, kind) }
+        if let contentLayout { stateui_winui_button_set_view(handle, contentLayout.handle) }
     }
+
+    /// The layout its content stands in - the button's own `Content` - in place of its words and picture; nil for
+    /// a button made for its words.
+    /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
+    let contentLayout: WinUISingleChildView?
 
     /// The menu a button holding one opens, or holds as its context menu; its items' actions are the view's.
     func setMenu(_ menu: WinUIMenu) {
@@ -123,6 +130,8 @@ final class WinUIButtonView: WinUIView {
     /// Writes what the button shows: all of it where its shape changed, else the words in their place; a caption
     /// breaking otherwise is measured again.
     private func show() {
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        guard contentLayout == nil else { return }
         let inSight = self.inSight
         written = inSight
         var next = look
@@ -147,6 +156,9 @@ final class WinUIButtonView: WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-button
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     override func measure(width: Double?, height: Double?) -> Size {
+        // WinUI measures a button holding content by its content: the layout answers its measure with the room its
+        // child takes at the width offered.
+        if contentLayout != nil { return super.measure(width: width, height: height) }
         if let shown, !shown.hasWords, !shown.icon.isEmpty { return super.measure(width: nil, height: nil) }
         if shown?.lineBreak?.wraps == true { return super.measure(width: width, height: height) }
         return super.measure(width: nil, height: height)

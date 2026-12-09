@@ -74,6 +74,8 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testSidebarView() { conform(SidebarViewFamily.self) }
     @MainActor func testTabView() { conform(TabViewFamily.self) }
     @MainActor func testTitleView() { conform(TitleViewFamily.self) }
+    @MainActor func testControlContent() { conform(ControlContentFamily.self) }
+    @MainActor func testControlContentElement() { conform(ControlContentElementFamily.self) }
     @MainActor func testToolbarButton() { conform(ToolbarButtonFamily.self) }
     @MainActor func testToolbarGroup() { conform(ToolbarGroupFamily.self) }
     @MainActor func testToolbarLabel() { conform(ToolbarLabelFamily.self) }

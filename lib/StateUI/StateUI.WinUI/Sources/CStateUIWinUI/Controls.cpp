@@ -370,6 +370,18 @@ extern "C" void stateui_winui_button_set_content(
     }
 }
 
+extern "C" void stateui_winui_button_set_view(StateUIObjectRef handle, StateUIObjectRef content) {
+    try {
+        auto button = as<controls::ContentControl>(handle);
+        button.ClearValue(xaml::Automation::AutomationProperties::LabeledByProperty());
+        button.HorizontalContentAlignment(xaml::HorizontalAlignment::Stretch);
+        button.VerticalContentAlignment(xaml::VerticalAlignment::Stretch);
+        button.Content(as<xaml::UIElement>(content));
+    } catch (...) {
+        report("standing a button's content");
+    }
+}
+
 extern "C" void stateui_winui_button_set_room(StateUIObjectRef handle, double height) {
     try {
         auto button = as<controls::ContentControl>(handle);

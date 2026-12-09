@@ -61,6 +61,7 @@ extension NodeType {
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let titleView = TitleViewContract.nodeType
+    static let controlContent = ControlContentContract.nodeType
     static let bottomView = BottomViewContract.nodeType
     static let overlay = OverlayContract.nodeType
     static let popover = PopoverContract.nodeType
@@ -216,6 +217,7 @@ extension NodeType {
     static let lineBreak = LineBreakElementContract.lineBreak.token
     static let menuOpening = ButtonMenuElementContract.menuOpening.token
     static let showsMenuArrow = ButtonMenuElementContract.showsMenuArrow.token
+    static let showsContent = ControlContentElementContract.showsContent.token
     static let lineHeight = LineHeightElementContract.lineHeight.token
     static let location = MapMarkerContract.location.token
     static let meaning = MapMarkerContract.meaning.token

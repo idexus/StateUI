@@ -145,6 +145,27 @@ extension Styling where Scope == StyleScope.Whole {
         return copy
     }
 
+    /// What changes on the views wearing the style while the control holding them in its content is in a state:
+    /// a part's look in its owner's state.
+    ///
+    ///     Style<Image>()
+    ///         .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
+    ///
+    /// - Parameters:
+    ///   - state: which of the owner's states these setters describe.
+    ///   - owner: the kind of control holding the view - `Button.self`.
+    ///   - setters: the property values in force while the owner is there.
+    public func controlState<Owner: StyleTarget>(
+        _ state: ControlState<Owner>,
+        of owner: Owner.Type,
+        _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>
+    ) -> Self {
+        var copy = self
+        let values = setters(Styling<Target, StyleScope.InControlState>(key: nil)).node.properties
+        copy.states = written(copy.states, adding: DeclaredState(key: state.key, owner: Owner.nodeType, setters: values))
+        return copy
+    }
+
     /// A state that changes nothing - declared so the control can be heard entering it.
     ///
     ///     Style<Button>()

@@ -280,6 +280,23 @@ keeps one height - words in a larger font widen it, never heighten it, a
 toggle's button too - and a square button of a picture would stand as a short
 wide one.
 
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`AppKitSingleChildView`) stands inside the button in place of its words and
+picture, inside the tree's padding and - while the button stands in AppKit's
+bezel - the room a push button keeps round its words (`bezelRoom`, read off a
+push button), clear of its menu's arrow; a button drawing a box of its own
+takes no bezel, so a flat row's content reaches its padding. The button is as large as its content and that room ask and, where the
+layout offers less width than it asks, as tall as its content takes at that
+width. Its title is empty - the host layer names it by its words - and the
+bezel, the box, the focus ring and the press are the button's own. AppKit's
+hit test answers the deepest view, so the button answers for its content
+itself (`hitTest`): the content is deaf to the hand by the tree's value, which
+alone would hand the press to the layout holding it. The tree's padding
+stands in the button's own measuring, not in the constraints a button of
+words takes from its cell's size: content comes after the values.
+
 ## A button's wrapped caption
 
 A caption that wraps stands as many lines tall as its words take at the width

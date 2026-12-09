@@ -75,6 +75,8 @@ final class AndroidConformanceTests: XCTestCase {
             ("testSidebarView", testSidebarView),
             ("testTabView", testTabView),
             ("testTitleView", testTitleView),
+            ("testControlContent", testControlContent),
+            ("testControlContentElement", testControlContentElement),
             ("testToolbarButton", testToolbarButton),
             ("testToolbarGroup", testToolbarGroup),
             ("testToolbarLabel", testToolbarLabel),
@@ -200,6 +202,8 @@ final class AndroidConformanceTests: XCTestCase {
     func testSidebarView() throws { try conform(SidebarViewFamily.self) }
     func testTabView() throws { try conform(TabViewFamily.self) }
     func testTitleView() throws { try conform(TitleViewFamily.self) }
+    func testControlContent() throws { try conform(ControlContentFamily.self) }
+    func testControlContentElement() throws { try conform(ControlContentElementFamily.self) }
     func testToolbarButton() throws { try conform(ToolbarButtonFamily.self) }
     func testToolbarGroup() throws { try conform(ToolbarGroupFamily.self) }
     func testToolbarLabel() throws { try conform(ToolbarLabelFamily.self) }

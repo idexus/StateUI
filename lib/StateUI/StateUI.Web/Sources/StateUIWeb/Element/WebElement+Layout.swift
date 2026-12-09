@@ -31,6 +31,11 @@ extension WebElement {
         if let items = view as? WebItemsView { return items.childrenChanged() }
         if arrangePages() { return }
         if let split = view as? WebSplitView { return split.update(element) }
+        if let holder = (view as? WebButtonView)?.contentLayout {
+            let items = [element.controlContent].compactMap { $0?.web.placedElement }
+            return holder.setItems(
+                items.map { item in (item.view!, { [weak item] in item?.element.layoutValues ?? LayoutValues() }) })
+        }
         guard let layout = view as? WebLayoutView else { return }
         let items = element.arrangedChildren.compactMap(\.web.placedElement)
         layout.setItems(

@@ -273,3 +273,57 @@ meets one - named, where the host draws the arrow, by the platform's word for
 more (`ButtonMenu.arrowWords`); a toolkit's own split names its arrow itself.
 It stands beside the reader's ask for a menu, which a context menu takes where
 the button holds one.
+
+## A control's own content
+
+`Button.content { … }` writes a slot, `ControlContent`, after the button's
+children, holding the views the button shows in place of its words and
+picture; written again it stands in for the last. The slot holds its builder
+and runs it where the differ describes it (`ControlContentSlot`), so a button
+written in a menu or on a bar never makes its content: there the projection
+leaves the slot out by name, `content`, and the entry shows the button's
+words and picture (`Projection`).
+
+The control keeps everything that makes it one: its action, its name to
+assistive technology - the words of its initializer - its frame, padding,
+focus and press. The differ says so on each view it stands in the slot: deaf
+to the hand (`ignoresInput`), which reaches the control behind it, and out of
+a screen reader's way with all it holds (`accessibilityPresence`), which
+meets the control alone. A control holding content says it shows it
+(`ControlContentElement.showsContent`), written by the differ where the slot
+stands, never by the author: where a toolkit's button holds words alone a
+host stands another native control for one holding views, so the control is
+made anew as content comes or goes (`remakes`).
+
+Content holds passive views: words, pictures, shapes, room, what shows
+progress and the layouts holding them (`ControlContentRules.passive`). A view
+that takes input itself - a control, a view hearing a gesture, words the user
+selects, a view with a menu of its own - is left out alone, said once by its
+name, where the walk meets it, whichever view made it; the rest of the
+content stands and the control works. The trap: refusing the whole content
+would have the view tell the control holding it, which is described before
+it, within the same render - and a state written while the differ walks
+joins no message.
+
+## A part in its control's state
+
+A view in a control's content says how it looks while that control is in a
+state: `.controlState(.pressed, of: Button.self) { … }`, on the view or in
+its style (`DeclaredState.owner`). The owner is the nearest control of that
+kind holding the view in its content, found by its node type; with none, the
+rule is left out and said once.
+
+A control holding content hears what its parts may follow - the press, the
+pointer, the keyboard (`ControlStateRules.followedByParts`) - whether or not
+a part follows any: it is described before its content, so nothing in the
+content can ask it to. The walk carries the controls whose content holds the
+element it describes (`Differ.owners`), entered at the slot as an element's
+enablement is entered, and a part reads its owner's activity
+(`ControlActivity`) as it is described. The part alone is that activity's
+reader: a press describes the part again and nothing else - not the control,
+not the content. A view carried whole compares the controls it stood under
+(`ownersSeen`), so one standing under another control is built again.
+
+A part's own states lie over its owner's: where both set a value, its own
+wins. A disabled owner is what the control and everything holding it say of
+its enablement, read as the control's own state reads it.

@@ -31,6 +31,7 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidTextualViewTests.allTests),
     testCase(AndroidViewTests.allTests),
     testCase(AndroidButtonViewTests.allTests),
+    testCase(AndroidButtonContentTests.allTests),
     testCase(AndroidDeclarationExportTests.allTests),
     testCase(AndroidSwitchViewTests.allTests),
     testCase(AndroidCheckBoxViewTests.allTests),

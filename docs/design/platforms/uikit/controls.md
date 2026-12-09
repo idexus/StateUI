@@ -110,6 +110,19 @@ again with all the button set on the other - and a destructive one's words
 the system's red, as UIKit's alerts and menus mark one. UIKit's own role,
 which the button carries too, sets the main action's words semibold.
 
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`UIKitSingleChildView`) stands inside the button in place of its words and
+picture, inside the room its configuration keeps - the tree's padding, else
+the plain button's own insets - and clear of its menu's arrow. The button
+fits its content and that room (`sizeThatFits`), as tall as its content takes
+at the width offered. The layout takes no touch, so UIKit's hit test answers
+the button for a touch on its content. A change inside the content forgets
+what the layout measured as the walk above it forgets its layouts'
+(`forgetContentMeasurements`): the button is no layout view, and would keep
+its content's first size. The host layer names it by its words.
+
 ## A button's menu
 
 A button whose tap opens its menu shows the menu as its primary action and

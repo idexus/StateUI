@@ -65,6 +65,19 @@ words - and the line between them, which the theme leaves to the gap
 between two filled buttons, drawn in the color of its words. The padding
 goes to the buttons, which hold the words.
 
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`GTKSingleChildView`) is the button's own child - GTK's button, its menu
+button and libadwaita's split button each hold one - in place of the label
+and picture the host composes there. GTK measures the button by that child
+and allocates it inside the button's padding, so the button is as large as
+its content and its own room ask. The content's root takes no pointer by the
+tree's value, and GTK picks nothing under a widget that takes none, so the
+click is the button's. What the layout measured is forgotten as something in
+the content changes, by the walk that forgets the layouts above a change.
+The host layer names the button by its words.
+
 ## A button's picture
 
 A button with a picture shows it as an Image draws one

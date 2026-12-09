@@ -158,6 +158,7 @@ enum TestJava {
     static let getLineLeft = Java.method(textLayout, "getLineLeft", "(I)F")
     static let getCompoundDrawablePadding = Java.method(JavaAPI.textView, "getCompoundDrawablePadding", "()I")
     static let getLayoutHeight = Java.method(textLayout, "getHeight", "()I")
+    static let getTextLength = Java.method(JavaAPI.textView, "length", "()I")
     static let getDrawable = Java.method(JavaAPI.imageView, "getDrawable", "()Landroid/graphics/drawable/Drawable;")
     static let bitmapDrawable = Java.findClass("android/graphics/drawable/BitmapDrawable")
     static let getBitmap = Java.method(bitmapDrawable, "getBitmap", "()Landroid/graphics/Bitmap;")

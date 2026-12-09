@@ -19,7 +19,8 @@ extension AppKitRegistrations {
         registry.add(ButtonContract.self, create: { reports in
             // A button holding a menu is made as it opens it from the first; another opening is made again.
             let button = AppKitButtonView(
-                menu: ButtonMenu.opening(made: reports.made), showsArrow: ButtonMenu.showsArrow(made: reports.made))
+                menu: ButtonMenu.opening(made: reports.made), showsArrow: ButtonMenu.showsArrow(made: reports.made),
+                holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
             button.onReleased = { reports.raise(PressElementContract.released) }

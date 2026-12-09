@@ -840,7 +840,7 @@ enum SourceTree {
     /// Map case, which builds both.
     static let notViews: Set<String> = [
         "TextSpans", "TextSpan",
-        "ToolbarGroup", "ToolbarButton", "ToolbarLabel", "ToolbarSearchField", "ToolbarToggle", "ToolbarSpacer", "TitleView", "BottomView", "MenuBar",
+        "ToolbarGroup", "ToolbarButton", "ToolbarLabel", "ToolbarSearchField", "ToolbarToggle", "ToolbarSpacer", "TitleView", "ControlContent", "BottomView", "MenuBar",
         "Menu", "Overlay", "MenuItem", "MenuToggle", "MenuSeparator", "MenuPicker", "MenuHeading", "ButtonMenu",
         "ContextMenu", "Popover", "Sheet",
         "MapMarker",

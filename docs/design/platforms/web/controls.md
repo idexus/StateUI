@@ -104,6 +104,16 @@ nowhere, and a touch screen's browser holds the button it tapped hovered until
 the next tap, so a light under the pointer would stay on it. A press lights
 it while the finger is down, on every screen.
 
+## A button's content
+
+A button holding content is made for it: one layout of a single cell
+(`WebLayoutView`) stands inside the button's own element where its words'
+span would stand, and the browser measures the button by it. The layout
+takes no pointer, as the content in it takes none by the tree's value, so
+the browser's hit on the content answers the button and its click is the
+button's. The host layer names the button by its words (`aria-label`); the
+content is hidden from assistive technology with all it holds.
+
 ## A button's menu
 
 A button opening a menu says so (`aria-haspopup`) and wears a `▾` after its

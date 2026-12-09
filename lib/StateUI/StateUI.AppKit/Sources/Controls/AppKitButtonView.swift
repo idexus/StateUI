@@ -63,15 +63,23 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         let shown = heldWords == nil ? words : formerWords ?? words
         guard shown !== shownWords else { return }
         shownWords = shown
+        // A button holding content shows it in place of its words, which name it to assistive technology still.
+        guard contentLayout == nil else { return standNoWords() }
         title = shown.string
         attributedTitle = shown
     }
 
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: AppKitSingleChildView?
+
     /// A button opening its menu as `opening` says, showing the arrow after its words where its click opens it and
-    /// `showsArrow`.
-    init(menu opening: MenuOpening = .none, showsArrow: Bool = false) {
+    /// `showsArrow`; `holdsContent` makes it for the views it stands in place of its words.
+    init(menu opening: MenuOpening = .none, showsArrow: Bool = false, holdsContent: Bool = false) {
         self.opening = opening
+        contentLayout = holdsContent ? AppKitSingleChildView() : nil
         super.init(frame: .zero)
+        if let contentLayout { addSubview(contentLayout) }
         box.button = self
         bezelStyle = .push
         // The icon keeps beside the words, the two in the middle together, however wide the button stands.
@@ -127,7 +135,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         wraps: Bool,
         enabled: Bool
     ) {
-        self.image = Self.picture(image, in: textColor)
+        self.image = contentLayout == nil ? Self.picture(image, in: textColor) : nil
         self.font = font
         isEnabled = enabled
         cell?.lineBreakMode = lineBreakMode
@@ -205,6 +213,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         super.layout()
         standBezel()
         box.paint()
+        placeContent()
         guard let arrow, let cell else { return }
         let words = cell.titleRect(forBounds: bounds)
         let wordsWidth = title.isEmpty ? 0 : attributedTitle.size().width
@@ -218,6 +227,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// The button's own size and the room it keeps for its arrow.
     override var intrinsicContentSize: NSSize {
+        if let content = contentSize(width: nil) { return content }
         var size = super.intrinsicContentSize
         size.width += arrow?.room ?? 0
         return size

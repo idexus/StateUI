@@ -22,6 +22,9 @@ extension UIKitElement {
     func arrangeChildren() {
         if let items = view as? UIKitItemsView { return items.childrenChanged() }
         if let label = view as? any UIKitTextWordsView { return label.setRuns(element.textRuns) }
+        if let button = view as? UIKitButtonView {
+            return button.setContent(element.controlContent?.uiKit.layoutItem, direction: element.layoutDirection)
+        }
         guard let layout = view as? UIKitLayoutView else { return }
         if let split = layout as? UIKitSplitView, let presentation = element.splitPresentation { split.connect(presentation) }
         if let handle = layout as? UIKitSplitDivider {

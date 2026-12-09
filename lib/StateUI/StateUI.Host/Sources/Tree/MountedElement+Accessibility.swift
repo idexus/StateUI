@@ -100,13 +100,20 @@ extension MountedElement {
         value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .iconOnly
     }
 
-    /// The words an element showing words and a picture leaves out of sight (`TextAndIconArithmetic`), which name it -
-    /// a toggle among views standing its control where a picture would; nil where they show, or it has none.
+    /// The words an element leaves out of sight, which name it: one showing words and a picture that shows its picture
+    /// alone (`TextAndIconArithmetic`) - a toggle among views standing its control where a picture would - and a
+    /// control standing content in their place; nil where they show, or it has none.
     var wordsOutOfSight: String? {
-        guard saysIconOnly, type == .toggle || HostPicture(value(.icon)) != nil, let words = string(.text),
-              !words.isEmpty
-        else { return nil }
+        guard let words = string(.text), !words.isEmpty else { return nil }
+        // A control standing content in place of its words is named by them.
+        if showsContent { return words }
+        guard saysIconOnly, type == .toggle || HostPicture(value(.icon)) != nil else { return nil }
         return words
+    }
+
+    /// Whether the control stands content in place of its words and picture (`ControlContentElement`).
+    private var showsContent: Bool {
+        value(.showsContent)?.bool == true
     }
 
     /// Whether a change to `changed` - everything that changed, what a registration took included - puts the
@@ -114,8 +121,9 @@ extension MountedElement {
     /// its picture, or - its words out of sight naming it - to its words or its picture.
     public func changesAccessibility(_ changed: Set<PropertyKey>) -> Bool {
         (type == .splitDivider && changed.contains(.after)) || !changed.isDisjoint(with: Self.accessibilityProperties)
-            || changed.contains(.shows)
+            || changed.contains(.shows) || changed.contains(.showsContent)
             || (saysIconOnly && !changed.isDisjoint(with: [.text, .icon]))
+            || (showsContent && changed.contains(.text))
     }
 
     /// What assistive technology says for this element and all it holds, in reading order - the name of a row a

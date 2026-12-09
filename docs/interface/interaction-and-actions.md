@@ -1015,6 +1015,53 @@ On a bar a button holds its menus the same way, one each: its context menu is
 the menu its held press opens
 ([Toolbars](navigation-and-presentation.md#toolbars)).
 
+### A button's own content
+
+A button shows its words, and a picture beside them. `.content { }` stands
+views of your own in their place - words, pictures, shapes and the layouts
+holding them - while the button stays one control: its action, its frame and
+padding, its focus and its press, and its name to assistive technology, the
+words of its initializer:
+
+```swift
+struct Settings: View {
+    @State private var opened = 0
+
+    var body: some View {
+        Button("My account", action: openAccount)
+            .content {
+                HStack {
+                    VStack {
+                        Text("My account")
+                        Text("Opened \(opened) times").fontSize(12)
+                    }
+                    Spacer()
+                    Image(.platform(.forward))
+                        .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
+                }
+                .spacing(12)
+            }
+    }
+
+    private func openAccount() {
+        opened += 1
+    }
+}
+```
+
+- Content holds passive views. A view that takes input itself - a control, a
+  view hearing a gesture, words the user selects - is left out, said once by
+  its name; the rest stands.
+- A press on the content is the button's, and a screen reader meets the
+  button alone, named by its words.
+- `.controlState(_:of:)` says how a part looks while the button holding it is
+  in a state, on the view or in its style, with no content made again; the
+  part's own states stand over it.
+- In a menu and on a bar the button shows its words and its `.icon`: its
+  content is not made there.
+- The button's look is its style's as before: a flat row writes
+  `.background(.transparent).lineWidth(0)`.
+
 ### A view's keys
 
 A control taking the focus, and a layout holding one, hears the keys it names

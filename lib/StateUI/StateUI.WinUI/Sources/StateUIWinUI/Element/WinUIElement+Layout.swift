@@ -26,6 +26,11 @@ extension WinUIElement {
         if let label = view as? WinUITextView {
             return arrangeRuns(of: label)
         }
+        if let holder = (view as? WinUIButtonView)?.contentLayout {
+            holder.direction = element.layoutDirection
+            _ = holder.setItems(element.controlContent.flatMap(\.winUI.layoutItem).map { [$0] } ?? [])
+            return
+        }
         let arranged = element.arrangedChildren.map(\.winUI)
         let layout = view as? WinUILayoutView
         layout?.direction = element.layoutDirection

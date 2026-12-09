@@ -249,6 +249,20 @@ pixels where it scales and in density-independent points where not. A
 picker's rows take the unit too, at the theme's size of each row's layout
 where the tree gives none.
 
+## A button's content
+
+Android's `Button` draws words alone and holds no view, so a button made for
+content is placed as a layout of the host's own (`AndroidButtonContent`): the
+button the whole of it and, over the button, the content inside the button's
+padding. That layout is what a parent measures, places, moves and fades
+(`outermost`), as large as the content and the padding ask; the button under
+the content stays the control - its face, its ripple, its focus, its menu and
+its name, the host layer's words for it - and writes no words of its own. The
+content hears nothing, so Android hands a finger put down on it to the view
+under it, the button. What the layout measured is forgotten as something in
+the content changes: the walk that forgets the layouts above a change tells
+the button's too, which is no element's view.
+
 ## A button's size
 
 A button is as big as its words and its padding. Android's theme gives every

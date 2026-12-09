@@ -43,8 +43,19 @@ final class UIKitButtonView: UIButton {
     private static let markWidth: CGFloat = 12
     private static let markGap: CGFloat = 6
 
-    init() {
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: UIKitSingleChildView?
+
+    /// A button; `holdsContent` makes it for the views it stands in place of its words.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? UIKitSingleChildView() : nil
         super.init(frame: .zero)
+        if let contentLayout {
+            // The hand on its content is the button's.
+            contentLayout.isUserInteractionEnabled = false
+            addSubview(contentLayout)
+        }
         configuration = .plain()
         followTextSize()
         addAction(UIAction { [weak self] _ in self?.onClicked?() }, for: .primaryActionTriggered)
@@ -89,7 +100,8 @@ final class UIKitButtonView: UIButton {
 
     private func showWords() {
         let shown = heldWords == nil ? words : formerWords ?? words
-        let title = shown.isEmpty || !showsWords ? nil : shown
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        let title = shown.isEmpty || !showsWords || contentLayout != nil ? nil : shown
         if configuration?.title != title { configuration?.title = title }
     }
 
@@ -104,7 +116,7 @@ final class UIKitButtonView: UIButton {
 
     /// The icon, where it stands beside the words, the room between them, and whether the words stand beside it.
     func setIcon(_ icon: UIImage?, side: IconSide, spacing: Double?, showsWords: Bool) {
-        configuration?.image = icon
+        configuration?.image = contentLayout == nil ? icon : nil
         self.showsWords = showsWords
         showWords()
         configuration?.imagePlacement = Self.placement(of: side)
@@ -222,6 +234,7 @@ final class UIKitButtonView: UIButton {
     override func layoutSubviews() {
         super.layoutSubviews()
         roundCorners()
+        placeContent()
         guard let arrow else { return }
         let leading = effectiveUserInterfaceLayoutDirection == .rightToLeft
         guard arrow.splits else {
@@ -244,6 +257,15 @@ final class UIKitButtonView: UIButton {
         var room = padding
         if let arrow { room.trailing += arrow.splits ? Self.arrowWidth : Self.markWidth + Self.markGap }
         configuration?.contentInsets = room
+        if contentLayout != nil {
+            invalidateIntrinsicContentSize()
+            setNeedsLayout()
+        }
+    }
+
+    /// The room between the button's edges and its content: its padding and its arrow's.
+    var contentRoom: NSDirectionalEdgeInsets {
+        configuration?.contentInsets ?? padding
     }
 
     /// How the words break.

@@ -11,6 +11,13 @@ extension MountedElement {
         !isViewless && native.presentsView ? self : arrangedChildren.lazy.compactMap(\.presentingElement).first
     }
 
+    /// The element a control stands as its content, in place of its words and picture: the first under its content's
+    /// slot that shows a view of its own; nil for a control showing its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    public var controlContent: MountedElement? {
+        children.first { $0.type == .controlContent }?.children.lazy.compactMap(\.presentingElement).first
+    }
+
     /// The children a layout places: all of them but what is declared on this element - a toolbar, a title view, a
     /// menu - which furnishes the chrome and stands in none of its room; an anchor's stand in its place.
     /// Design: docs/design/host/pages.md#an-anchor-stands-as-what-it-holds

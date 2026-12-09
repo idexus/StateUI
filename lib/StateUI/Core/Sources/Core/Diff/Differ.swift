@@ -90,6 +90,12 @@ final class Differ {
     /// Design: docs/design/views/styles.md#which-state-a-control-is-in
     var enablements: [Enablement] = []
 
+    /// The controls whose content holds the element walked, outermost first, and the one whose content's slot the
+    /// walk comes to next.
+    /// Design: docs/design/views/controls.md#a-part-in-its-controls-state
+    var owners: [ControlOwner] = []
+    var pendingContent: ControlOwner?
+
     /// What every live element's events run, and their runs, kept between renders.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
     var handlers: [Int: EventHandlers] = [:]
@@ -243,6 +249,8 @@ final class Differ {
         defer { scope.removeLast(rendered.provided.count) }
         if let enablement = rendered.enablement { enablements.append(enablement) }
         defer { if rendered.enablement != nil { enablements.removeLast() } }
+        if let owner = rendered.contentOwner { owners.append(owner) }
+        defer { if rendered.contentOwner != nil { owners.removeLast() } }
 
         var changedChildren: [HostPatch] = []
 

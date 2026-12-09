@@ -60,6 +60,10 @@ extension AppKitElement {
             stack.setItems(items, presenting: presented)
             return
         }
+        if let button = view as? AppKitButtonView {
+            button.setContent(element.controlContent?.appKit.layoutItem)
+            return
+        }
 
         if let split = view as? AppKitSidebarView {
             split.setItems(items)

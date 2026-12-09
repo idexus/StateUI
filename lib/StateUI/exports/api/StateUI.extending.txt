@@ -85,6 +85,7 @@ swift.conformance Button: StateUI.BorderElement
 swift.conformance Button: StateUI.ButtonMenuElement
 swift.conformance Button: StateUI.ButtonProperties
 swift.conformance Button: StateUI.ContentModeElement
+swift.conformance Button: StateUI.ControlContentElement
 swift.conformance Button: StateUI.Element
 swift.conformance Button: StateUI.ElementView
 swift.conformance Button: StateUI.FocusElement
@@ -187,6 +188,12 @@ swift.conformance Contract: Swift.Sendable
 swift.conformance ContractMember: Swift.Sendable
 swift.conformance ControlChild: Swift.Equatable
 swift.conformance ControlChild: Swift.Hashable
+swift.conformance ControlContentContract: StateUI.Contract
+swift.conformance ControlContentContract: StateUI.ElementContract
+swift.conformance ControlContentElement: StateUI.Element
+swift.conformance ControlContentElement: StateUI.ModifiableElement
+swift.conformance ControlContentElement: StateUI.PropertyContainer
+swift.conformance ControlContentElementContract: StateUI.Contract
 swift.conformance ControlReports: Swift.Sendable
 swift.conformance CornerRadius: StateUI.HostRepresentable
 swift.conformance CorneredShape: StateUI.AutomationElement
@@ -2793,6 +2800,7 @@ swift.protocol ColorPickerProperties: @MainActor protocol ColorPickerProperties 
 swift.protocol ContentModeElement: @MainActor protocol ContentModeElement : PropertyContainer
 swift.protocol Contract: protocol Contract : Sendable
 swift.protocol ContractMember: protocol ContractMember : Sendable
+swift.protocol ControlContentElement: @MainActor protocol ControlContentElement : ModifiableElement
 swift.protocol CorneredShapeProperties: @MainActor protocol CorneredShapeProperties : ShapeProperties
 swift.protocol DatePickerProperties: @MainActor protocol DatePickerProperties : PropertyContainer
 swift.protocol DividedElement: @MainActor protocol DividedElement : PropertyContainer
@@ -3202,6 +3210,13 @@ swift.type.property ContextMenuContract.tiers: static var tiers: [any Tier.Type]
 swift.type.property Contract.members: static var members: [any ContractMember] { get }
 swift.type.property Contract.name: static var name: String { get }
 swift.type.property Contract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ControlContentContract.layer: static let layer: ElementLayer
+swift.type.property ControlContentContract.layer: static var layer: ElementLayer { get }
+swift.type.property ControlContentContract.members: static let members: [any ContractMember]
+swift.type.property ControlContentContract.nodeType: static let nodeType: NodeType
+swift.type.property ControlContentContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ControlContentElementContract.members: static let members: [any ContractMember]
+swift.type.property ControlContentElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property CorneredShapeContract.members: static let members: [any ContractMember]
 swift.type.property CorneredShapeContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property CorneredShapeContract.tiers: static var tiers: [any Tier.Type] { get }

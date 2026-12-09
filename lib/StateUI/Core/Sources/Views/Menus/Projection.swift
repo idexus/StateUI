@@ -72,7 +72,7 @@ extension Node {
             }
         }
         for state in node.controlStates {
-            guard rules.carriedControlStates.contains(state.key) else {
+            guard state.owner == nil, rules.carriedControlStates.contains(state.key) else {
                 made.leftOut.append("controlState")
                 continue
             }
@@ -99,6 +99,9 @@ extension Node {
         for child in node.children where !rules.passedChildren.contains(child.type) {
             if child.type == ContextMenuContract.nodeType {
                 made.leftOut.append("contextMenu")
+            } else if child.type == ControlContentContract.nodeType {
+                // A menu and a bar show the control's words and picture: its content is never made here.
+                made.leftOut.append("content")
             } else {
                 made.refusing.append(child.type.name)
             }

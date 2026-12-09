@@ -8,7 +8,7 @@ extension AndroidRegistrations {
     /// A Button: its caption and its icon, its look, and the three moments of a press.
     static func buttons(_ registry: Registry<AndroidView>) {
         registry.add(ButtonContract.self, create: { reports in
-            let button = AndroidButtonView()
+            let button = AndroidButtonView(holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
             button.onReleased = { reports.raise(PressElementContract.released) }

@@ -49,6 +49,8 @@ extension Differ {
         result.ownReads = work.ownReads
         result.pagePlacer = work.pagePlacer
         result.activity = work.activity
+        result.contentOwner = work.contentOwner
+        result.ownersSeen = work.ownersSeen
         result.runs = work.kept
         pin(
             work.pinned, node.control, inside: work.views.dropFirst(), on: work.kept, type: node.type,

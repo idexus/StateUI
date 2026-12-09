@@ -19,7 +19,8 @@
 
     /// The entries that have no view of their own: structure, and the parts of another's view.
     public static let viewlessTypes: Set<NodeType> = [
-        .application, .scene, .window, .anchor, .sheet, .titleView, .bottomView, .toolbarGroup, .toolbarButton,
+        .application, .scene, .window, .anchor, .sheet, .titleView, .controlContent, .bottomView, .toolbarGroup,
+        .toolbarButton,
         .toolbarToggle, .toolbarLabel, .toolbarSpacer, .menuBar, .contextMenu, .menu, .menuItem,
         .menuToggle, .menuPicker, .menuHeading, .menuSeparator, .buttonMenu, .textSpans, .textSpan,
     ]

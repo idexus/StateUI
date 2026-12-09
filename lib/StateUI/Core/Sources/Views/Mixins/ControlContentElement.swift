@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// What a control standing an author's views in place of its words and picture shares - a button.
+///
+///     Button("My account", action: openAccount)
+///         .content {
+///             HStack {
+///                 Text("My account")
+///                 Spacer()
+///                 Image(.platform(.forward))
+///             }
+///         }
+public protocol ControlContentElement: ModifiableElement {}
+
+extension ControlContentElement {
+    /// The views the control shows in place of its words and picture: passive ones - words, pictures, shapes and
+    /// the layouts holding them. The control keeps what it is for, its name to assistive technology, its frame and
+    /// its focus; a menu and a bar show its words and its picture, and never make the content.
+    ///
+    /// Written again, it stands in place of the content written before.
+    ///
+    /// - Parameter content: the views, made where the control stands on a page.
+    public func content<Content: Views>(@ViewBuilder _ content: @escaping () -> Content) -> Modified {
+        modified {
+            $0.children.removeAll { $0.type == ControlContentContract.nodeType }
+            $0.children.append(ControlContentSlot { content().nodes }.node)
+        }
+    }
+}
+
+/// The slot holding a control's content, made when the differ describes it.
+/// Design: docs/design/views/controls.md#a-controls-own-content
+struct ControlContentSlot: ElementView {
+    var node = Node(contract: ControlContentContract.self)
+
+    init(content: @escaping () -> [Node]) {
+        node.producer = content
+    }
+}

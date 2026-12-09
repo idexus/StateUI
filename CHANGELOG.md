@@ -697,6 +697,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A button's own content.** `Button("My account", action: open).content { … }` stands views of your own in place
+  of the button's words and picture - passive ones: words, pictures, shapes and their layouts - while the button
+  stays one control, pressed through its content and named by its words; in a menu and on a bar it shows its words
+  and its `.icon`. `.controlState(_:of:)`, on a view or in its style, says how a part looks while the button holding
+  it is in a state, with no content made again. A host makes the control anew as content comes or goes
+  (`ControlContentElement.showsContent`).
+  [Interaction and actions](docs/interface/interaction-and-actions.md#a-buttons-own-content)
 - **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
   building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)

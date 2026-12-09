@@ -25,6 +25,31 @@ extension StyleTarget {
         return declare(DeclaredState(key: state.key, setters: values))
     }
 
+    /// What changes on this view while the control holding it in its content is in a state - a part's look in its
+    /// owner's state, with no content made again.
+    ///
+    ///     Button("My account", action: openAccount)
+    ///         .content {
+    ///             Image(.platform(.forward))
+    ///                 .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
+    ///         }
+    ///
+    /// The owner is the nearest control of that kind holding the view in its content; with none, the rule is left
+    /// out and said once. A state of the view's own wins a value over its owner's.
+    ///
+    /// - Parameters:
+    ///   - state: which of the owner's states these setters describe.
+    ///   - owner: the kind of control holding the view - `Button.self`.
+    ///   - setters: the property values in force while the owner is there.
+    public func controlState<Owner: StyleTarget>(
+        _ state: ControlState<Owner>,
+        of owner: Owner.Type,
+        _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>
+    ) -> Modified {
+        let values = setters(Styling<Self, StyleScope.InControlState>(key: nil)).node.properties
+        return declare(DeclaredState(key: state.key, owner: Owner.nodeType, setters: values))
+    }
+
     /// A state of this control's that changes nothing - declared so the
     /// control can be heard entering it.
     ///

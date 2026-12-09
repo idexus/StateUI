@@ -367,7 +367,7 @@ public struct Node {
     /// The control states the element follows: those it declares, and those its listeners name.
     /// Design: docs/design/views/styles.md#arranging-states
     var declaredStates: Set<InternedName> {
-        Set(controlStates.map(\.key)).union(controlStateListeners.flatMap { $0.states ?? [] })
+        Set(controlStates.filter { $0.owner == nil }.map(\.key)).union(controlStateListeners.flatMap { $0.states ?? [] })
     }
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,

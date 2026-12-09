@@ -101,6 +101,7 @@ extension UIKitElement {
         let walk = element.measuredUpward()
         for each in walk.layouts {
             (each.uiKit.view as? UIKitLayoutView)?.forgetMeasurements()
+            (each.uiKit.view as? UIKitButtonView)?.forgetContentMeasurements()
             each.uiKit.view?.setNeedsLayout()
         }
         if let entry = walk.entry {

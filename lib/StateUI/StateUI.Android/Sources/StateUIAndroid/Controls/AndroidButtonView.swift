@@ -48,12 +48,21 @@ final class AndroidButtonView: AndroidTextualView {
     /// together in the middle; not the button's own, so left out of what it measures.
     private var sideRoom: Int32 = 0
 
-    init() {
+    /// The layout holding the button and, over it, its content; nil for a button made for its words.
+    /// Design: docs/design/platforms/android/controls.md#a-buttons-content
+    private(set) var contentHolder: AndroidButtonContent?
+
+    /// What a layout places: the holder of a button made for content, else the button.
+    override var outermost: jobject { contentHolder?.reference ?? reference }
+
+    /// A button; `holdsContent` makes it for the views it stands in place of its words.
+    init(holdsContent: Bool = false) {
         super.init { _ in Java.new(JavaAPI.button, JavaAPI.newButton, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setAllCaps, .bool(false))
         setLeastSize(width: 0, height: 0)
 
         listen(JavaAPI.setOnClickListener, JavaAPI.setOnTouchListener)
+        if holdsContent { contentHolder = AndroidButtonContent(face: self) }
     }
 
     /// The least pixels the button takes, in place of its theme's: a button is its words and its padding.
@@ -249,6 +258,7 @@ final class AndroidButtonView: AndroidTextualView {
             self.showsWords = showsWords
             showWords()
         }
+        let source = contentHolder == nil ? source : nil
         if source != icon.source {
             letGoOfIcon()
             icon.source = source
@@ -279,9 +289,10 @@ final class AndroidButtonView: AndroidTextualView {
         if inSight != written { showWords() }
     }
 
-    /// The words in sight where they show, else none.
+    /// The words in sight where they show, else none: a button holding content stands it in their place, and the
+    /// host layer names it by them.
     private var inSight: String {
-        guard showsWords else { return "" }
+        guard showsWords, contentHolder == nil else { return "" }
         return heldWords == nil ? words : formerWords ?? words
     }
 
@@ -296,6 +307,8 @@ final class AndroidButtonView: AndroidTextualView {
     /// An icon standing alone is sized to the room the button is placed in, before it is placed there; a
     /// button only moving keeps it.
     override func layout(_ place: Rect) {
+        // A button holding content is placed as its holder, which stands the button and the content in it.
+        guard contentHolder == nil else { return super.layout(place) }
         let room = (
             width: AndroidPixels.size(place.width, density: density),
             height: AndroidPixels.size(place.height, density: density))
@@ -307,6 +320,8 @@ final class AndroidButtonView: AndroidTextualView {
     /// Measured as if the side room were not there: as wide again as it adds, less what it adds. With no words it
     /// holds its icon at its own size inside its padding, which Android, drawing it over the button, measures not.
     override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        // A button holding content is as large as its holder measures: its content and its padding.
+        guard contentHolder == nil else { return super.measure(width: width, height: height) }
         let measured: (width: Int32, height: Int32)
         if sideRoom > 0 {
             let mode = width & AndroidViewConstants.modes

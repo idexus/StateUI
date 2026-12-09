@@ -33,7 +33,8 @@ extension WebRegistrations {
         }
 
         registry.add(ButtonContract.self, create: { reports in
-            let button = WebButtonView(split: ButtonMenu.opening(made: reports.made) == .arrow)
+            let button = WebButtonView(
+                split: ButtonMenu.opening(made: reports.made) == .arrow, holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.listenForHolding(
                 pressed: { reports.raise(PressElementContract.pressed) }, released: { reports.raise(PressElementContract.released) })

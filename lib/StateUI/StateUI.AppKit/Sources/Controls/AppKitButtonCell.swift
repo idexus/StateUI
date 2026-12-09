@@ -20,7 +20,7 @@ final class AppKitButtonCell: NSButtonCell {
     }
 
     /// `rect` inside the padding, without the room kept for the arrow.
-    private func clear(of rect: NSRect) -> NSRect {
+    func clear(of rect: NSRect) -> NSRect {
         var inside = NSRect(
             x: rect.minX + padding.left, y: rect.minY + padding.top,
             width: max(0, rect.width - padding.left - padding.right),

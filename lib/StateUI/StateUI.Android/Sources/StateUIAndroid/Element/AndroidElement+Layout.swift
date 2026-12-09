@@ -28,6 +28,11 @@ extension AndroidElement {
         if let label = view as? AndroidTextView {
             return arrangeRuns(of: label)
         }
+        if let holder = (view as? AndroidButtonView)?.contentHolder {
+            holder.direction = element.layoutDirection
+            _ = holder.setItems(element.controlContent.flatMap { $0.android.layoutItem }.map { [$0] } ?? [])
+            return
+        }
         let layout = view as? AndroidLayoutView
         layout?.direction = element.layoutDirection
         (view as? AndroidSidebarView)?.framesDetail = element.arrangedChildren.dropFirst().first?.type == .page

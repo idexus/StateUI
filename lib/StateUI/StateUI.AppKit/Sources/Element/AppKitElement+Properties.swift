@@ -183,7 +183,15 @@ extension AppKitElement {
             make: { view.heightAnchor.constraint(lessThanOrEqualToConstant: $0).stated })
 
         // A button's room, a toggle's button's too - a check box draws its own control.
-        if let button = view as? NSButton, !(button is AppKitCheckBoxView), value(.padding) != nil {
+        if let button = view as? AppKitButtonView, button.contentLayout != nil {
+            // A button holding content measures its padding with its content, which comes after its values.
+            (button.cell as? AppKitButtonCell)?.padding = value(.padding) != nil ? nativeInsets(.padding) : NSEdgeInsetsZero
+            button.invalidateMeasurements()
+            buttonWidthConstraint?.isActive = false
+            buttonWidthConstraint = nil
+            buttonHeightConstraint?.isActive = false
+            buttonHeightConstraint = nil
+        } else if let button = view as? NSButton, !(button is AppKitCheckBoxView), value(.padding) != nil {
             let padding = nativeInsets(.padding)
             (button.cell as? AppKitButtonCell)?.padding = padding
             let intrinsic = button.intrinsicContentSize
