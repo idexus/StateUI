@@ -158,8 +158,8 @@ final class AndroidButtonViewTests: XCTestCase {
             XCTAssertEqual(toggles.count, 4)
 
             XCTAssertEqual(toggles[0].pixels(at: [(2, 2)]), button.pixels(at: [(2, 2)]), "the box a button given it stands in")
-            XCTAssertEqual(Self.grid(of: toggles[0]), Self.grid(of: toggles[1]), "on as off: no line lit over it")
-            XCTAssertNotEqual(Self.grid(of: toggles[2]), Self.grid(of: toggles[3]), "the theme's face shows its state")
+            XCTAssertEqual(Self.face(of: toggles[0]), Self.face(of: toggles[1]), "on as off: no line lit over it")
+            XCTAssertNotEqual(Self.face(of: toggles[2]), Self.face(of: toggles[3]), "the theme's face shows its state")
         }
     }
 
@@ -180,14 +180,12 @@ final class AndroidButtonViewTests: XCTestCase {
         }
     }
 
-    /// The pixels of `view` at seven by seven points spread over it.
+    /// Every pixel `view` draws, row by row: the theme lights a line a few pixels thick, which points spread over
+    /// the view miss on one screen and meet on another.
     @MainActor
-    private static func grid(of view: AndroidView) -> [UInt32] {
+    private static func face(of view: AndroidView) -> [UInt32] {
         let (_, _, width, height) = view.frame
-        let points = (1..<8).flatMap { across in
-            (1..<8).map { down in (x: width * Int32(across) / 8, y: height * Int32(down) / 8) }
-        }
-        return view.pixels(at: points)
+        return view.pixels(at: (0..<height).flatMap { down in (0..<width).map { across in (x: across, y: down) } })
     }
 
     /// A look the page shows through casts no shadow: the theme lifts a button, and the shadow of a shape seen
