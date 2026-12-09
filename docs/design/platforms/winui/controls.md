@@ -118,7 +118,13 @@ button's. What the layout measured is forgotten as something in the content
 changes, by the walk that forgets the layouts above a change. The host layer
 names the button by its words. WinUI's drop-down and split buttons are
 content controls too: each takes the layout as its `Content` and keeps its
-own arrow beside it.
+own arrow beside it. WinUI hands a control's font, letter spacing and
+foreground down to what stands in it, so a button showing content takes no
+look for the words it does not show - what the tree says of their size,
+weight, spacing and color, a destructive role's color too - and a text in
+its content reads as the same text on the page. The theme's own foreground
+for a button pressed or disabled still reaches the content, as it reaches
+its words.
 
 ## A button's menu
 

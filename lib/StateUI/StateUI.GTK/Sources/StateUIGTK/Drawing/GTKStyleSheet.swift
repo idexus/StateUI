@@ -51,6 +51,14 @@ enum GTKStyleSheet {
         return name
     }
 
+    /// The class a button's content wears: the theme writes a button's words heavier, and what stands in a widget
+    /// takes its font - the content's words stand at the weight a page's do.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    static var buttonContent: String {
+        write("stateui-button-content", "font-weight: normal;")
+        return "stateui-button-content"
+    }
+
     /// The class writing a flat button's words in the theme's color for destroying something.
     static var destructiveWords: String {
         write("stateui-destructive", "color: @destructive_color;")

@@ -142,4 +142,33 @@ final class GTKButtonContentTests: XCTestCase {
             }
         }
     }
+    /// THE CONTENT WEARS NONE OF THE BUTTON'S WORDS' LOOK: the theme writes a button's words heavier and a widget's
+    /// children take its font - the same words in a button's content and beside it measure the same, whatever the
+    /// button wears, in each form GTK stands a button in.
+    func testTheContentWearsNoneOfTheButtonsWordsLook() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("My account") {}
+                        .fontSize(22).fontWeight(.bold).letterSpacing(2)
+                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Menu("Sort") { Button("By name") {} }
+                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("Save") {}.menu { Button("Save as") {} }
+                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Text("Manage your profile").horizontalAlignment(.start)
+                }
+                .horizontalAlignment(.start)
+            }
+            host.layOut()
+            let texts = host.views(GTKTextView.self)
+            XCTAssertEqual(texts.count, 4)
+            let page = try XCTUnwrap(texts.last)
+
+            for (held, form) in zip(texts.dropLast(), ["a button", "a menu's button", "a split"]) {
+                XCTAssertEqual(held.frame.width, page.frame.width, accuracy: 1, "in \(form), as wide as the page's own")
+                XCTAssertEqual(held.frame.height, page.frame.height, accuracy: 1, "and as tall")
+            }
+        }
+    }
 }

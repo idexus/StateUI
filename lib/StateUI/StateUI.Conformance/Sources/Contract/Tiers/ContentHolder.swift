@@ -33,22 +33,23 @@ enum ContentHolder: CaseIterable {
 
     /// The control known as `id`, saying `text`, `width` wide where one is told, running `action` where its click is
     /// its own, hearing its press by `pressed` and showing `content`; its menu holds one entry, "Entry", known as
-    /// "entry", running `entry`.
+    /// "entry", running `entry`. `lettered`, its words wear a look of their own: larger, heavier, spaced apart.
     @MainActor
     func control<Content: Views>(
-        _ text: String, id: String, width: Double? = nil, action: @escaping @MainActor () -> Void = {},
-        pressed: (@MainActor @Sendable () -> Void)? = nil, entry: @escaping @MainActor () -> Void = {},
-        @ViewBuilder content: @escaping () -> Content
+        _ text: String, id: String, width: Double? = nil, lettered: Bool = false,
+        action: @escaping @MainActor () -> Void = {}, pressed: (@MainActor @Sendable () -> Void)? = nil,
+        entry: @escaping @MainActor () -> Void = {}, @ViewBuilder content: @escaping () -> Content
     ) -> AnyView {
         switch self {
         case .button:
-            Self.dressed(Button(text, action: action).id(id), width, pressed, content)
+            Self.dressed(Button(text, action: action).id(id), width, lettered, pressed, content)
         case .menu:
-            Self.dressed(Menu(text) { Button("Entry", action: entry).id("entry") }.id(id), width, pressed, content)
+            Self.dressed(
+                Menu(text) { Button("Entry", action: entry).id("entry") }.id(id), width, lettered, pressed, content)
         case .split:
             Self.dressed(
-                Button(text, action: action).menu { Button("Entry", action: entry).id("entry") }.id(id), width, pressed,
-                content)
+                Button(text, action: action).menu { Button("Entry", action: entry).id("entry") }.id(id), width,
+                lettered, pressed, content)
         }
     }
 
@@ -65,12 +66,15 @@ enum ContentHolder: CaseIterable {
     }
 
     @MainActor
-    private static func dressed<Control: ElementView & ControlContentElement & PressElement & VisualElement, Content: Views>(
-        _ control: Control, _ width: Double?, _ pressed: (@MainActor @Sendable () -> Void)?,
+    private static func dressed<
+        Control: ElementView & ControlContentElement & PressElement & FontElement & LetterSpacingElement, Content: Views
+    >(
+        _ control: Control, _ width: Double?, _ lettered: Bool, _ pressed: (@MainActor @Sendable () -> Void)?,
         _ content: @escaping () -> Content
     ) -> AnyView {
         var control = control.content(content)
         if let width { control = control.width(width) }
+        if lettered { control = control.fontSize(22).fontWeight(.bold).letterSpacing(2) }
         if let pressed { control = control.onPressed(pressed) }
         return AnyView(control)
     }

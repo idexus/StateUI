@@ -50,7 +50,10 @@ final class GTKButtonView: GTKView {
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKButtonView)?.onReleased?() }
         }
         gtk_widget_add_controller(widget, press)
-        if let contentLayout { setChild(contentLayout.widget) }
+        if let contentLayout {
+            gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent)
+            setChild(contentLayout.widget)
+        }
     }
 
     /// The layout its content stands in - the button's own child - in place of its words and picture; nil for a

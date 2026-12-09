@@ -13,7 +13,7 @@
     private static let proves = [VerdictSubject(ControlContentContract.self)]
 
     public static var cases: [ConformanceCase] {
-        ContentHolder.allCases.flatMap { [stands($0), takesTheRoom($0), pressed($0)] }
+        ContentHolder.allCases.flatMap { [stands($0), takesTheRoom($0), wearsItsOwnLook($0), pressed($0)] }
     }
 
     /// The content's parts stand inside the control, laid out as their own layout says.
@@ -71,6 +71,29 @@
             s.expect(
                 first.x - outer.x <= 48 && outer.x + outer.width - last.x - last.width <= 48 + form.arrowRoom, true,
                 "its parts at the control's two edges: \(first), \(last) in \(outer)")
+        }
+    }
+
+    /// What the control gives its words - their size, their weight, their spacing - is its words' alone: the same
+    /// words in its content and on the page beside it measure the same.
+    @MainActor
+    static func wearsItsOwnLook(_ form: ContentHolder) -> ConformanceCase {
+        ConformanceCase(form.name("aControlsContentWearsNoneOfItsWordsLook"), proves: proves) { s in
+            s.start {
+                VStack {
+                    form.control("Account", id: "row", lettered: true) {
+                        VStack { Text("Manage your profile").id("inside").horizontalAlignment(.start) }
+                    }
+                    Text("Manage your profile").id("outside").horizontalAlignment(.start)
+                }
+                .horizontalAlignment(.start)
+            }
+            let (inside, outside) = (try s.element("inside"), try s.element("outside"))
+            try s.settle { try s.place(of: inside).width > 0 && s.place(of: outside).width > 0 }
+            let (held, page) = (try s.place(of: inside), try s.place(of: outside))
+            s.expect(abs(held.width - page.width) <= 1 && abs(held.height - page.height) <= 1, true,
+                     "its content's words as the page's own: \(held.width) x \(held.height) in the control, "
+                         + "\(page.width) x \(page.height) beside it")
         }
     }
 

@@ -33,10 +33,14 @@ extension WinUIRegistrations {
     }
 
     /// Puts the text tiers' members (`TextMembers`) on a text, a button or a radio button: the words in their case,
-    /// the font and the color, and the room around them.
-    static func applyText<Realized: ElementContract>(_ view: WinUIView, _ values: ElementValues<Realized>) {
+    /// the font and the color, and the room around them. A control showing content in place of its words takes
+    /// no look for them (`dressesWords` false): WinUI hands a control's font and color down to what stands in it.
+    /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
+    static func applyText<Realized: ElementContract>(
+        _ view: WinUIView, _ values: ElementValues<Realized>, dressesWords: Bool = true
+    ) {
         if let words = TextMembers.words(values) { (view as? WinUIWordsView)?.setText(words) }
-        if let look = TextMembers.look(values) {
+        if dressesWords, let look = TextMembers.look(values) {
             if let text = view as? WinUITextualView {
                 text.setTextFont(look)
             } else {

@@ -78,7 +78,11 @@ click is the button's. What the layout measured is forgotten as something in
 the content changes, by the walk that forgets the layouts above a change.
 The host layer names the button by its words. A menu button shows its arrow
 beside the child it is given (`always-show-arrow`), and a split button its
-own arrow part.
+own arrow part. The theme writes a button's words heavier, and a widget's
+children take its font: the content's layout wears a class giving its words
+the weight a page's have (`GTKStyleSheet.buttonContent`). What the tree says
+of the button's own words is written on its label, which a button showing
+content has none of.
 
 ## A button's picture
 

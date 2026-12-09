@@ -166,4 +166,26 @@ final class WinUIButtonContentTests: XCTestCase {
             XCTAssertEqual(heard.values, ["clicked", "clicked"], "and its click as a split of words")
         }
     }
+    /// THE CONTENT WEARS NONE OF THE BUTTON'S WORDS' LOOK: WinUI hands a control's font and color down to what stands
+    /// in it, so a button showing content takes no look for the words it does not show - the same words in its
+    /// content and beside it measure the same, whatever the button wears, a destructive role too.
+    func testTheContentWearsNoneOfTheButtonsWordsLook() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("My account") {}
+                        .role(.destructive).fontSize(22).fontWeight(.bold).letterSpacing(2).textColor(.red)
+                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Text("Manage your profile").horizontalAlignment(.start)
+                }
+                .horizontalAlignment(.start)
+            }
+            host.settle { host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 } }
+            let texts = host.views(WinUITextView.self)
+            XCTAssertEqual(texts.count, 2)
+
+            XCTAssertEqual(texts[0].frame.width, texts[1].frame.width, accuracy: 1, "as wide as the page's own")
+            XCTAssertEqual(texts[0].frame.height, texts[1].frame.height, accuracy: 1, "and as tall")
+        }
+    }
 }

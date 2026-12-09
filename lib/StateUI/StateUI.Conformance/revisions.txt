@@ -176,4 +176,4 @@ IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
 ControlContentElement 3
-ControlContent 3
+ControlContent 4

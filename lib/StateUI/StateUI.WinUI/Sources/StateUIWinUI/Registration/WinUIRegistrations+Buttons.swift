@@ -17,8 +17,12 @@ extension WinUIRegistrations {
             button.onReleased = { reports.raise(PressElementContract.released) }
             return button
         }, members: { button in
-            button.applies(TextMembers.members) { view, values in applyText(view, values) }
+            // A button showing content shows none of its words: their look stays unwritten, or its content wears it.
+            button.applies(TextMembers.members) { view, values in
+                applyText(view, values, dressesWords: view.contentLayout == nil)
+            }
             button.applies(LetterSpacingElementContract.letterSpacing, FontElementContract.fontSize) { view, values in
+                guard view.contentLayout == nil else { return }
                 view.setLetterSpacing(values[LetterSpacingElementContract.letterSpacing] ?? 0,
                     size: values[FontElementContract.fontSize])
             }
@@ -55,8 +59,9 @@ extension WinUIRegistrations {
                 view.setShortcut(KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role))
                 view.setRole(role)
                 view.setCritical(
-                    ButtonRoleLook(role, fills: false, colorsWords: values[TextColorElementContract.textColor] != nil)
-                        .wordsInCritical)
+                    view.contentLayout == nil
+                        && ButtonRoleLook(role, fills: false, colorsWords: values[TextColorElementContract.textColor] != nil)
+                            .wordsInCritical)
             }
             button.property(EnabledElementContract.isEnabled) { view, enabled in
                 view.setEnabled(enabled ?? true)
