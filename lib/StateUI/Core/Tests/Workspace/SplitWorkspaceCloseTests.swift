@@ -10,14 +10,29 @@ private final class Answer {
     private var waiting: CheckedContinuation<Bool, Never>?
     private(set) var asked: [SplitCloseRequest<SplitLayoutFixture.Item>] = []
 
+    /// The answers the asker took: it goes on in the job that takes one, so what it does with it has happened.
+    private var taken = 0
+
+    /// Whether the policy waits for an answer now.
+    var isWaiting: Bool { waiting != nil }
+
     func policy(_ request: SplitCloseRequest<SplitLayoutFixture.Item>) async -> Bool {
         asked.append(request)
-        return await withCheckedContinuation { waiting = $0 }
+        let yes = await withCheckedContinuation { waiting = $0 }
+        taken += 1
+        return yes
     }
 
-    func give(_ yes: Bool) {
-        waiting?.resume(returning: yes)
-        waiting = nil
+    /// Gives the answer and waits until the asker took it: on a busy machine it goes on after any count of yields.
+    func give(_ yes: Bool) async {
+        guard let waiting else { return }
+        self.waiting = nil
+        let before = taken
+        waiting.resume(returning: yes)
+        for _ in 0..<20_000 {
+            guard taken == before else { break }
+            try? await Task.sleep(nanoseconds: 200_000)
+        }
     }
 }
 
@@ -81,8 +96,14 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         return renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token]))
     }
 
-    private func settle() async {
+    /// Yields until `done` holds: what a task on the main actor does next comes after any count of yields on a busy
+    /// machine.
+    private func settle(until done: () -> Bool = { true }) async {
         for _ in 0..<20 { await Task.yield() }
+        for _ in 0..<20_000 {
+            guard !done() else { break }
+            try? await Task.sleep(nanoseconds: 200_000)
+        }
     }
 
     func testWithNoAnswerAskedTheUsersCloseClosesWithOneWrite() throws {
@@ -105,17 +126,17 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         let tasks = try XCTUnwrap(state.wrappedValue.selected(in: bottom))
 
         XCTAssertTrue(try choose("Close tab", of: bottom, state, answer: answer))
-        await settle()
+        await settle { answer.isWaiting }
         XCTAssertEqual(answer.asked.map(\.tabs), [[tasks]])
         XCTAssertEqual(answer.asked.first?.items, [.tool(1)])
         XCTAssertEqual(writes, 0, "nothing closes while the answer waits")
-        answer.give(false)
+        await answer.give(false)
         await settle()
         XCTAssertEqual(writes, 0, "a no keeps it")
 
         XCTAssertTrue(try choose("Close tab", of: bottom, state, answer: answer))
-        await settle()
-        answer.give(true)
+        await settle { answer.isWaiting }
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, 1, "a yes closes it with one write")
         XCTAssertFalse(state.wrappedValue.openTabs.contains { $0.id == tasks })
@@ -131,21 +152,21 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         let tasks = try XCTUnwrap(state.wrappedValue.selected(in: bottom))
 
         XCTAssertTrue(try choose("Close tab", of: bottom, state, answer: answer))
-        await settle()
+        await settle { answer.isWaiting }
         try state.wrappedValue.move(.tab(tasks), to: .group(side))
         let moved = writes
-        answer.give(true)
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, moved, "the tab left the panel it was asked about: the yes closes nothing")
         XCTAssertTrue(state.wrappedValue.openTabs.contains { $0.id == tasks })
 
         XCTAssertTrue(try choose("Close tab", of: side, state, answer: answer))
-        await settle()
+        await settle { answer.isWaiting }
         var again = F.studio()
         try again.move(.tab(tasks), to: .group(side))
         state.wrappedValue = again
         let replaced = writes
-        answer.give(true)
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, replaced, "a layout made again with the same numbers is another layout")
         XCTAssertTrue(state.wrappedValue.openTabs.contains { $0.id == tasks })
@@ -160,19 +181,19 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         let held = state.wrappedValue.tabIDs(in: bottom)
 
         XCTAssertTrue(try choose("Close panel", of: bottom, state, answer: answer))
-        await settle()
+        await settle { answer.isWaiting }
         XCTAssertEqual(answer.asked.map(\.tabs), [held], "one question for the whole panel")
-        answer.give(true)
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, 1)
         XCTAssertTrue(held.allSatisfy { tab in !state.wrappedValue.openTabs.contains { $0.id == tab } })
 
         let side = state.wrappedValue.groups(in: state.wrappedValue.regions[2])[0]
         XCTAssertTrue(try choose("Close panel", of: side, state, answer: answer))
-        await settle()
+        await settle { answer.isWaiting }
         _ = try state.wrappedValue.open(.tool(9), at: .group(side))
         let grown = writes
-        answer.give(true)
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, grown, "a panel holding another tab since asked about closes nothing")
     }
@@ -194,11 +215,11 @@ final class SplitWorkspaceCloseTests: XCTestCase {
             let group = try XCTUnwrap(asked.first.flatMap(layout.group(of:)), name)
             XCTAssertEqual(asked.count, closes.count, "\(name): the openings asked about")
             XCTAssertTrue(try choose(entry, of: group, state, answer: answer))
-            await settle()
+            await settle { answer.isWaiting }
             XCTAssertTrue(state.projectedValue.showSplitVariant(.portrait), "\(name): turned")
             var writes = 0
             state.storage.keep = { _ in writes += 1 }
-            answer.give(true)
+            await answer.give(true)
             await settle()
             XCTAssertEqual(writes, 1, "\(entry) of \(name), turned while asked: one write")
             XCTAssertTrue(asked.allSatisfy { tab in !state.wrappedValue.openTabs.contains { $0.id == tab } }, "\(name): closed")
@@ -217,12 +238,12 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         let shown = try holder(state, { await answer.policy($0) }, renders)
         let entry = try XCTUnwrap(menu(of: bottom, in: shown).subtree.first { $0.properties[.text] == .string("Close tab") })
         XCTAssertTrue(renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token])))
-        await settle()
+        await settle { answer.isWaiting }
         XCTAssertEqual(answer.asked.count, 1, "asked")
         renders.render(ZStack { Text("Elsewhere") }.node)
         var writes = 0
         state.storage.keep = { _ in writes += 1 }
-        answer.give(true)
+        await answer.give(true)
         await settle()
         XCTAssertEqual(writes, 0, "the workspace left: its close went with it")
     }
@@ -302,7 +323,7 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         state.storage.keep = { _ in writes += 1 }
         let bottom = state.wrappedValue.groups(in: state.wrappedValue.regions[1])[0]
         XCTAssertTrue(try choose("Close panel", of: bottom, state, policy: { request in !request.tabs.isEmpty }))
-        await settle()
+        await settle { writes == 1 }
         XCTAssertEqual(writes, 1)
         XCTAssertTrue(state.wrappedValue.tabIDs(in: bottom).isEmpty)
     }
