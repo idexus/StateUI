@@ -1796,6 +1796,39 @@ enum Listings {
             }
         }
         """#,
+        "ButtonContentSample": #"""
+        // Sources/Samples/BasicInput/ButtonContentSample.swift
+        @State private var opened = 0
+
+        var body: some View {
+            VStack {
+                Text("Press the row and hold: its arrow dims while the press stands.")
+
+                // One control: its words name it to a screen reader, and a press on its content is its own.
+                Button("My account", action: open)
+                    .content {
+                        HStack {
+                            VStack {
+                                Text("My account")
+                                Text("Manage your profile")
+                            }
+
+                            Spacer()
+
+                            // A part's look while the button holding it is pressed: no content is made again.
+                            Image(.platform(.forward))
+                                .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
+                        }
+                    }
+
+                Text("Opened \(opened) times")
+            }
+        }
+
+        private func open() {
+            opened += 1
+        }
+        """#,
         "ButtonMenuSample": #"""
         // Sources/Samples/BasicInput/ButtonMenuSample.swift
         @State private var last = "nothing yet"
