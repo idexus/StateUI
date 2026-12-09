@@ -11,9 +11,11 @@
 @MainActor
 @_spi(Host) public enum ClosedVocabularyWalk {
     /// What `untaken` walks unless told otherwise: every element wearing a member of a closed vocabulary, in the
-    /// library's order.
+    /// library's order - each form of one whose kind makes another control (`Toggle(button)`), a member written to
+    /// the form that takes it.
     public static var walked: [String] {
-        LibraryContracts.elements.map { $0.nodeType.name }.filter { !cases(on: $0).isEmpty }
+        LibraryContracts.elements.flatMap { Specimens.forms[$0.nodeType.name] ?? [$0.nodeType.name] }
+            .filter { !cases(on: $0).isEmpty }
     }
 
     /// Each case of `elements` `driver`'s host realizes and did not take - what it logged as it took it, or that its
@@ -24,7 +26,10 @@
     ) throws -> [String] {
         let (log, register) = (HostLog(host: driver.host), driver.register)
         let realized = elements.map { element in
-            (element, cases(on: element).filter { register.realizes($0.member, on: element, from: $0.owner) })
+            (element, cases(on: element).filter {
+                register.realizes(
+                    $0.member, on: Specimens.element(of: element), from: $0.owner, form: Specimens.form(of: element))
+            })
         }.filter { !$0.1.isEmpty }.enumerated().filter { part.holds($0.offset) }.map(\.element)
         var untaken: [String] = []
         for (place, (element, cases)) in realized.enumerated() {
@@ -34,10 +39,11 @@
         return untaken
     }
 
-    /// Every case of every closed vocabulary among the members `element` wears - read from the contracts once.
+    /// Every case of every closed vocabulary among the members `element` - or the element a form's name names - wears,
+    /// read from the contracts once.
     static func cases(on element: String) -> [VocabularyCase] {
         if let known = known[element] { return known }
-        let contract = LibraryContracts.elements.first { $0.nodeType.name == element }
+        let contract = LibraryContracts.elements.first { $0.nodeType.name == Specimens.element(of: element) }
         let cases = (contract?.worn ?? []).flatMap { owner in
             owner.members.flatMap { member in (member as? any VocabularyMember)?.everyCase ?? [] }
         }
@@ -49,22 +55,26 @@
     private static var known: [String: [VocabularyCase]] = [:]
 
     /// `cases` written one after another to `element`'s specimen, then none: each case after which the host logged a
-    /// line or the tree held no specimen, and the page that no longer stood.
+    /// line or the tree held no specimen, and the page that no longer stood. The specimen stands first wearing none,
+    /// and what the host says of it then - once a process, whichever page says it first - is no case's.
     private static func written(
         _ cases: [VocabularyCase], on element: String, by driver: any HostDriver
     ) throws -> [String] {
-        let step = State(wrappedValue: 0)
+        let step = State(wrappedValue: cases.count)
         let tree = driver.start(clock: nil, reducesMotion: false) {
             page(element, step.wrappedValue < cases.count ? cases[step.wrappedValue] : nil)
         }
-        // The log is what this host wrote since it started (`HostDriver.logged`): every line of it is this page's.
-        var heard = 0
+        // The log is what this host wrote since it started (`HostDriver.logged`): every line of it is this page's, and
+        // what it said of the specimen wearing none is no case's.
+        driver.step()
+        var heard = (try? driver.logged())?.count ?? 0
         var untaken: [String] = []
         for written in 0...cases.count {
-            if written > 0 { step.wrappedValue = written }
+            step.wrappedValue = written
             driver.step()
             let said = { written < cases.count ? cases[written].said : "none" }
-            if tree.root?.first(id: .named("specimen")) ?? tree.root?.first(type: NodeType(element)) == nil {
+            if tree.root?.first(id: .named("specimen")) ?? tree.root?.first(type: NodeType(Specimens.element(of: element)))
+                == nil {
                 untaken.append("\(element): \(said()): no specimen stood")
             }
             guard let lines = try? driver.logged(), lines.count > heard else { continue }

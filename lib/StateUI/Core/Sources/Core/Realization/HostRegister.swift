@@ -125,9 +125,10 @@
         return unrealized.contains { $0.name == element } ? nil : .complete
     }
 
-    /// Whether the host realizes `member` on `element` - in full or in part - so a test of it runs there.
-    public func realizes(_ member: String, on element: String, from tier: String?) -> Bool {
-        switch judgment(of: member, on: element, from: tier) {
+    /// Whether the host realizes `member` on `element` - made in `form`, where one is named - in full or in part, so a
+    /// test of it runs there.
+    public func realizes(_ member: String, on element: String, from tier: String?, form: String? = nil) -> Bool {
+        switch judgment(of: member, on: element, from: tier, form: form) {
         case .complete?, .partial?: true
         case .notPlanned?, .unrealized?, .byApplication?, nil: false
         }

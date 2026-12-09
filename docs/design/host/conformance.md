@@ -343,7 +343,13 @@ shared walk instead (`ClosedVocabularyWalk.untaken(on:)`): each member whose
 value crosses as a number of a [closed vocabulary](../types/vocabularies.md)
 is written, case after case and then none, to every element the host
 realizes that wears it - one page an element, its specimen standing where a
-tier's case stands it. The cases are what the member's own type reads back
+tier's case stands it; an element whose kind makes another control stands
+once a form (`Toggle(button)`), each form written the members the host
+realizes on it, so a member one form leaves out by name is never written to
+it. Each page first stands its specimen wearing none: what the host says of
+the specimen itself - once a process, by whichever page says it first, so
+where a host runs the walk in parts the page saying it moves - is no case's,
+and only what it says after a case is written counts against it. The cases are what the member's own type reads back
 from each number; a flag set reads every number, so it is written none,
 each of its first eight bits alone, and those eight. Each case leaves the
 host going on: the specimen in the tree, nothing new in the host's log - the
