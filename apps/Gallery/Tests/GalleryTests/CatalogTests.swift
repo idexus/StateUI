@@ -182,7 +182,7 @@ private func shownTexts(in node: Node) -> [String] {
     return said
 }
 
-/// Every row of a menu, by what it says - a row being a view with a tap on it.
+/// Every row of a menu, by what it says - a row being a button showing content of its own, named by its words.
 @MainActor
 private func rowTitles(in node: Node) -> [String] {
     var titles: [String] = []
@@ -190,8 +190,8 @@ private func rowTitles(in node: Node) -> [String] {
     func walk(_ node: Node) {
         let node = node.built
 
-        if node.events["tapped"] != nil,
-           let said = node.children.compactMap({ $0.built.properties["text"]?.string }).first {
+        if node.events["clicked"] != nil, node.children.contains(where: { $0.type.name == "ControlContent" }),
+           let said = node.properties["text"]?.string {
             titles.append(said)
         }
 
@@ -202,15 +202,14 @@ private func rowTitles(in node: Node) -> [String] {
     return titles
 }
 
-/// The tap on the row that says `title`.
+/// The click of the row that says `title`.
 @MainActor
 private func rowHandler(_ title: String, in node: Node) -> [GatedHandler]? {
     func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
-        if let tap = node.events["tapped"],
-           node.children.contains(where: { $0.built.properties["text"]?.string == title }) {
-            return tap
+        if let click = node.events["clicked"], node.properties["text"]?.string == title {
+            return click
         }
 
         for child in node.children {
@@ -1320,10 +1319,10 @@ final class CatalogTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(GroupPage(group: group, nav: place.nav).node)
-        let tapped = try XCTUnwrap(eventId("tapped", in: patch), "no card answers a tap")
+        let clicked = try XCTUnwrap(eventId("clicked", in: patch), "no card answers a click")
 
         await settle(
-            try XCTUnwrap(renders.handler(tapped)).handlers,
+            try XCTUnwrap(renders.handler(clicked)).handlers,
             rendering: renders,
             { GroupPage(group: group, nav: place.nav).node })
 
@@ -1490,11 +1489,8 @@ final class CatalogTests: XCTestCase {
         }
     }
 
-    /// Every card answers a tap on the CARD, not on something inside it.
-    ///
-    /// This is the whole of what a gallery does, and it was wrong once: the
-    /// chevron carried the handler, so the row looked tappable and only that one
-    /// glyph was.
+    /// Every card answers a click on the CARD - a button showing content of its
+    /// own - not on something inside it: the whole of what a gallery does.
     func testEveryCardOnEveryPageAnswersATap() throws {
         let catalog = catalog()
 
@@ -1665,39 +1661,38 @@ final class CatalogTests: XCTestCase {
     /// Finds what answers a tap and insists there is one per thing listed, each
     /// on the CARD.
     ///
-    /// Counts the handlers rather than the cards, and says what carries each.
-    /// Both halves matter and they are the two ways this has been wrong: too few
-    /// handlers is a row that does not answer, and a handler on anything but the
-    /// card's ZStack is the original defect - the chevron carried it, so the row
-    /// looked tappable and only that one glyph was.
-    ///
-    /// A card's ZStack is not by itself a card. The home page opens with one that is a
-    /// PANEL - the mark and the name on the identity gradient - and counting
-    /// shapes rather than handlers made a decoration look like a missing row.
+    /// Counts the cards that answer - buttons showing content of their own - and
+    /// says that nothing inside one answers the hand itself: a row's words and
+    /// its chevron are the button's content, which takes no input.
     private func assertEveryCardIsTappable(
         in page: Node,
         expecting count: Int,
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
-        var carriers: [String] = []
+        var cards = 0
+        var inside: [String] = []
 
-        func walk(_ node: Node) {
-            if node.events["tapped"] != nil {
-                carriers.append(node.type.name)
+        func walk(_ node: Node, in card: Bool) {
+            let node = node.built
+            let isCard = node.type.name == "Button" && node.events["clicked"] != nil
+                && node.children.contains { $0.type.name == "ControlContent" }
+            if isCard { cards += 1 }
+            if card, node.events["tapped"] != nil || node.events["clicked"] != nil { inside.append(node.type.name) }
+
+            for child in node.children {
+                walk(child, in: card || isCard)
             }
-
-            node.children.forEach(walk)
         }
 
-        walk(page)
+        walk(page, in: false)
 
-        XCTAssertEqual(carriers.count, count,
-                       "the page answers a tap in something other than \(count) places",
+        XCTAssertEqual(cards, count,
+                       "the page answers a click in something other than \(count) cards",
                        file: file, line: line)
 
-        XCTAssertEqual(Set(carriers), ["ZStack"],
-                       "a tap is answered by \(Set(carriers).sorted()) rather than by the card",
+        XCTAssertEqual(inside, [],
+                       "a card's own content answers the hand: \(inside)",
                        file: file, line: line)
     }
 

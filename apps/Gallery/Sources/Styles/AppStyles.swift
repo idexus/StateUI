@@ -32,19 +32,20 @@ extension StyleKey where Target == ZStack {
     static let card = StyleKey("Card")
     /// A page's panel.
     static let panel = StyleKey("Panel")
-    /// A row of a list.
-    static let listRow = StyleKey("ListRow")
 }
 
 extension StyleKey where Target == Stack {
     /// A group of rows.
     static let rowGroup = StyleKey("RowGroup")
-
-    /// A row of the gallery's menu.
-    static let menuRow = StyleKey("MenuRow")
 }
 
 extension StyleKey where Target == Button {
+    /// A row of a list: a button showing content of its own.
+    static let listRow = StyleKey("ListRow")
+
+    /// A row of the gallery's menu: a button showing content of its own.
+    static let menuRow = StyleKey("MenuRow")
+
     /// A button that is only its icon.
     static let iconButton = StyleKey("IconButton")
 
@@ -232,16 +233,19 @@ enum AppStyles {
 
             // MARK: The menu's rows
             //
-            // A menu row is a view like any other, so it takes a style like any
-            // other. What it does NOT take is a control state saying which row
+            // A menu row is a button showing content of its own, so it takes a
+            // button's style: flat, with no outline and no padding of its own -
+            // its content keeps the row's room. What it does NOT take is a control state saying which row
             // you are on: the application holds the section, so the row that is
             // current writes its fill ON TOP of this style - see
             // Gallery/Views/MenuRow.swift, and the rule that a control's own
             // value wins over its style, per property.
 
-            Style<Stack>(.menuRow)
+            Style<Button>(.menuRow)
                 .shape(.roundedRectangle(8))
                 .background(.transparent)
+                .lineWidth(0)
+                .padding(0)
                 .controlState(.pressed) { $0
                     .background(Palette.hovered)
                 }
@@ -261,8 +265,10 @@ enum AppStyles {
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)
 
-            Style<ZStack>(.listRow)
+            Style<Button>(.listRow)
                 .background(.transparent)
+                .lineWidth(0)
+                .padding(0)
                 .controlState(.pressed) { $0
                     .background(Palette.selected)
                 }

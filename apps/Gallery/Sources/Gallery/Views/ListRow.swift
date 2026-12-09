@@ -5,9 +5,10 @@ import StateUI
 /// A row of a grouped list: what it leads to, the line under it, and a
 /// chevron saying it goes somewhere.
 ///
-/// A ROW IS A ZSTACK WITH A TAP ON IT, standing with its neighbors in one
-/// rounded group - the "RowGroup" style - with a hairline between each row and
-/// the one before it.
+/// A ROW IS A BUTTON SHOWING CONTENT OF ITS OWN, standing with its neighbors
+/// in one rounded group - the "RowGroup" style - with a hairline between each
+/// row and the one before it: one control, named by its title, its words and
+/// its chevron laid out as the row wants them.
 ///
 /// It is shaped the way every control in the library is, and that shape is the
 /// rule for a composed view of your own: WHAT IT IS goes in the initializer -
@@ -57,66 +58,61 @@ struct ListRow: View {
     }
 
     var body: some View {
-        // A copy for the handler to capture: the local keeps `self` out of
-        // the closure. ConcurrencyTests pins this shape on the library's
-        // executor.
-        let action = self.action
+        let (title, summary, picture, isSeparated) = (self.title, self.summary, self.picture, self.isSeparated)
 
-        return ZStack {
-            Rectangle()
-                .fill(Palette.outline)
-                .height(1)
-                .margin(start: 16, top: 0, end: 0, bottom: 0)
-                .verticalAlignment(.start)
-                .isVisible(isSeparated)
+        // Pressed as a button is: lit by its style while the press stands over
+        // it. The handle is worked out from the title - see Handle.swift.
+        return Button(title, policy: .ignoreWhileRunning, action: action)
+            .style(.listRow)
+            .accessibilityIdentifier(handle("row", title))
+            .accessibilityHint(summary)
+            .content {
+                ZStack {
+                    Rectangle()
+                        .fill(Palette.outline)
+                        .height(1)
+                        .margin(start: 16, top: 0, end: 0, bottom: 0)
+                        .verticalAlignment(.start)
+                        .isVisible(isSeparated)
 
-            Grid {
-                Image(picture)
-                    .width(24)
-                    .height(24)
-                    .isVisible(!picture.isEmpty)
-                    .verticalAlignment(.center)
+                    Grid {
+                        Image(picture)
+                            .width(24)
+                            .height(24)
+                            .isVisible(!picture.isEmpty)
+                            .verticalAlignment(.center)
 
-                VStack {
-                    // The name in the platform's body and the words' own
-                    // color, the line under it a caption: each platform's
-                    // own steps, so the name stands as large as the page's
-                    // words and clear of the line under it.
-                    Text(title)
-                        .textRole(.body)
-                        .textColor(Palette.text)
+                        VStack {
+                            // The name in the platform's body and the words' own
+                            // color, the line under it a caption: each platform's
+                            // own steps, so the name stands as large as the page's
+                            // words and clear of the line under it.
+                            Text(title)
+                                .textRole(.body)
+                                .textColor(Palette.text)
 
-                    Text(summary)
-                        .textRole(.caption)
-                        .textColor(Palette.subtle)
-                        .maximumLines(2)
+                            Text(summary)
+                                .textRole(.caption)
+                                .textColor(Palette.subtle)
+                                .maximumLines(2)
+                        }
+                        .gridColumn(1)
+                        .spacing(2)
+                        .horizontalAlignment(.fill)
+                        .verticalAlignment(.center)
+
+                        Text("›")
+                            .gridColumn(2)
+                            .fontSize(20)
+                            .textColor(Palette.disabled)
+                            .verticalAlignment(.center)
+                    }
+                    .columnSpacing(12)
+                    // The TEXT is the star column: a star column is given what the
+                    // others left, and a Text given a width wraps to it.
+                    .columns(.automatic, .fill, .automatic)
+                    .padding(horizontal: 16, vertical: 11)
                 }
-                .gridColumn(1)
-                .spacing(2)
-                .horizontalAlignment(.fill)
-                .verticalAlignment(.center)
-
-                Text("›")
-                    .gridColumn(2)
-                    .fontSize(20)
-                    .textColor(Palette.disabled)
-                    .verticalAlignment(.center)
             }
-            .columnSpacing(12)
-            // The TEXT is the star column: a star column is given what the
-            // others left, and a Text given a width wraps to it.
-            .columns(.automatic, .fill, .automatic)
-            .padding(horizontal: 16, vertical: 11)
-        }
-        .style(.listRow)
-        // A ROW IS A ZSTACK WITH A TAP ON IT, which no platform reads as a
-        // control: so the row says what it is and where it goes, and the
-        // handle is worked out from the title - see Handle.swift.
-        .accessibilityIdentifier(handle("row", title))
-        .accessibilityLabel(title)
-        .accessibilityHint(summary)
-        // Pressed as a button: lit by its style while the press stands over
-        // it, tapped where it lets go over it.
-        .onTapped(policy: .ignoreWhileRunning) { try await action() }
     }
 }

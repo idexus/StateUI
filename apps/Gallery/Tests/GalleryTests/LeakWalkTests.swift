@@ -99,9 +99,11 @@ private final class Walk: RuntimeToolkit {
             held: runtime.holdings)
     }
 
-    /// The user taps the view the gallery names `identifier`.
+    /// The user chooses the view the gallery names `identifier`: a button by its click - a row is one, showing
+    /// content of its own - any other view by a tap.
     func tap(_ identifier: String) throws {
         let view = try XCTUnwrap(runtime.tree.root.flatMap { Self.find(identifier, in: $0) }, identifier)
+        if view.type == .button { return view.send(ClickElementContract.clicked.token, [], in: runtime) }
         view.hear(.tap(run: 1), in: runtime)
     }
 
