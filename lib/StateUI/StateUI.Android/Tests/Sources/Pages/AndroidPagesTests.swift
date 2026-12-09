@@ -37,6 +37,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testAPagesToolbarItemsAreTheBarsActions", testAPagesToolbarItemsAreTheBarsActions),
             ("testGroupsBehindTheOverflowAreSectionsOfItsMenu", testGroupsBehindTheOverflowAreSectionsOfItsMenu),
             ("testThePagesSearchIsTheBarsSearchActionHoldingItsField", testThePagesSearchIsTheBarsSearchActionHoldingItsField),
+            ("testCollapsingTheBarsSearchEmptiesItsState", testCollapsingTheBarsSearchEmptiesItsState),
             ("testALeadingGroupStandsFirstAmongTheActions", testALeadingGroupStandsFirstAmongTheActions),
             ("testTheBarsActionsStandInItsWordsColor", testTheBarsActionsStandInItsWordsColor),
             ("testABarGivenNoForegroundStandsInTheThemesAgain", testABarGivenNoForegroundStandsInTheThemesAgain),
@@ -786,6 +787,40 @@ final class AndroidPagesTests: XCTestCase {
             host.runtime.pump.turn()
             let kept = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "kept as the actions change")
             XCTAssertTrue(Java.jni.IsSameObject(Java.env, kept, item) != 0, "the same action")
+        }
+    }
+
+    /// Collapsing the bar's search by the bar's own arrow ends the search: its field empties, and so does the state -
+    /// no page stays filtered by words nobody sees.
+    func testCollapsingTheBarsSearchEmptiesItsState() throws {
+        try onMainActor {
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes \(query.wrappedValue)").pageTitle("Notes").toolbar {
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu))
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let item = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)))
+            let menuItem = Java.findClass("android/view/MenuItem")
+            let expand = Java.method(menuItem, "expandActionView", "()Z")
+            let collapse = Java.method(menuItem, "collapseActionView", "()Z")
+            let setText = Java.method(Java.findClass("android/widget/TextView"), "setText", "(Ljava/lang/CharSequence;)V")
+            let field = try XCTUnwrap(
+                (host.runtime.tree.root?.first(id: .named("search"))?.native as? AndroidElement)?.view)
+
+            _ = Java.callBool(item, expand)
+            Java.frame { Java.call(field.reference, setText, .object(Java.string("Ga"))) }
+            host.runtime.pump.turn()
+            XCTAssertEqual(query.wrappedValue, "Ga", "typed")
+
+            _ = Java.callBool(item, collapse)
+            host.runtime.pump.turn()
+            XCTAssertEqual(query.wrappedValue, "", "collapsed, the search ends")
         }
     }
 

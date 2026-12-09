@@ -9,12 +9,20 @@ import UIKit
 /// search key told as pressed; the program's words are put in unheard.
 /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
 @MainActor
-final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate {
+final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchControllerDelegate {
     var onTextChanged: ((String) -> Void)?
     var onSubmitted: (() -> Void)?
 
-    /// The search controller standing it on the page's bar.
-    private(set) lazy var controller = UIKitBarSearchController(bar: self)
+    /// The search controller standing it on the page's bar, which tells it as the search ends.
+    private(set) lazy var controller: UIKitBarSearchController = {
+        let controller = UIKitBarSearchController(bar: self)
+        controller.delegate = self
+        return controller
+    }()
+
+    /// The words it last told or was given: UIKit empties the bar as the user cancels the search, telling its delegate
+    /// nothing, so the search ending tells what it holds.
+    private var told = ""
 
     /// Whether its element says it takes input: its field's, and the button the system stands for it in a phone's
     /// toolbar. The system enables the field once as it stands the search there, so the field takes it again as it
@@ -48,8 +56,22 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate {
         if searchTextField.isEnabled != takesInput { searchTextField.isEnabled = takesInput }
     }
 
+    /// The program's words, put in unheard.
+    func show(_ words: String) {
+        told = words
+        if text != words { text = words }
+    }
+
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        told = searchText
         onTextChanged?(searchText)
+    }
+
+    func didDismissSearchController(_ searchController: UISearchController) {
+        let words = text ?? ""
+        guard words != told else { return }
+        told = words
+        onTextChanged?(words)
     }
 
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {

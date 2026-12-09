@@ -233,6 +233,32 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertNil(item()?.searchController, "gone with its declaration")
     }
 
+    /// THE SYSTEM'S CANCEL EMPTIES THE STATE TOO: cancelling the search, UIKit empties its bar and tells the bar's
+    /// delegate nothing of it - the search, ending, tells the state the words it holds.
+    @MainActor
+    func testCancellingTheBarsSearchEmptiesItsState() throws {
+        let query = State(wrappedValue: "")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Found \(query.wrappedValue)").toolbar { SearchField(query.projectedValue).id("search") }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let bar = { (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView }
+        host.settle { bar() != nil }
+        let search = try XCTUnwrap(bar())
+        search.text = "Ga"
+        search.delegate?.searchBar?(search, textDidChange: "Ga")
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "Ga")
+
+        // What UIKit does as the user cancels: the bar emptied, then the controller dismissed.
+        search.text = ""
+        search.controller.delegate?.didDismissSearchController?(search.controller)
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "", "the state follows the emptied field")
+    }
+
     /// The main menu is built again when an entry turns checked or is marked destructive, though its words stay:
     /// UIKit changes no built menu in place.
     @MainActor

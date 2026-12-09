@@ -73,6 +73,10 @@ extension SplitGroupMenu {
     /// Design: docs/design/host/workspace.md#a-headers-tabs
     @MainActor
     static func overflowEntries(of tool: Node) -> [Node] {
+        if tool.type == SearchFieldContract.nodeType {
+            complain(searchOutOfTheMenu)
+            return []
+        }
         if let setting = MenuToggle(mirroring: tool) { return [setting.node] }
         if tool.type == LinkContract.nodeType { return MenuItem(mirroring: tool).map { [$0.node] } ?? [] }
         if tool.type == PickerContract.nodeType {
@@ -95,6 +99,10 @@ extension SplitGroupMenu {
         made.children = (item.map { [$0, Node(contract: MenuSeparatorContract.self)] } ?? []) + held.map(apart)
         return [apart(made)]
     }
+
+    /// What is said, once, of a search field among a panel's tools: no menu holds a field.
+    static let searchOutOfTheMenu = "A panel's header gives its tools up to its … as its room narrows, and no menu "
+        + "holds a SearchField: then it stands nowhere"
 
     /// `entry` - one of a tool's, or the submenu standing for it - in the `…`: who it is by its place there, its
     /// shortcut and its name for automation left where the tool stands; its own entries alike.

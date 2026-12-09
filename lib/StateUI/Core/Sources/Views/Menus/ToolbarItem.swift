@@ -55,7 +55,9 @@ extension ToolbarItem {
     private var isRefused: Bool { (self as? any PlacedToolbarItem)?.refused ?? false }
 }
 
-/// Who a group of one item is: its item's identity, apart from the same identity written on a view.
-private struct StandingAlone: Hashable {
+/// Who a group of one item is: its item's identity on its bar, apart from the same identity written on a view or on
+/// the view's other bar.
+struct StandingAlone: Hashable {
     let item: AuthoredIdentity
+    var edge = ToolbarEdge.top
 }

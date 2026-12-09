@@ -24,6 +24,9 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     private var cursorPosition: Int?
     private var selectionLength: Int?
 
+    /// The words the field last told or was given: the field's action with other words in it is its cancel button's.
+    private var told = ""
+
     /// The color the field stands on, in the search field's capsule; nil for AppKit's own bezel.
     private(set) var fill: NSColor?
 
@@ -139,6 +142,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     }
 
     func setText(_ text: String) {
+        told = text
         guard stringValue != text else { return }
         ProgramWrite.perform {
             stringValue = text
@@ -166,10 +170,17 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
             }
         }
 
+        told = typed
         onTextChanged?(typed)
     }
 
+    /// Return submits the search; AppKit's cancel button empties the field and sends the same action - heard as the
+    /// words emptied.
     @objc private func submitted(_ sender: NSSearchField) {
+        guard stringValue == told else {
+            told = stringValue
+            return onTextChanged?(stringValue) ?? ()
+        }
         onSubmitted?()
     }
 

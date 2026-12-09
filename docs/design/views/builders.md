@@ -522,7 +522,9 @@ name. Typing heard by an event (`.onTextChanged`), a handle or a gesture keeps
 it off the bar, said by name: on a bar what is typed is heard through its
 state. A page's search stands on its top bar: written in `.toolbar(.bottom)`
 it is left out, said once, and no `ToolbarGroup` takes one - a search is no
-item of a group. In a panel's header the field stands as written.
+item of a group. In a panel's header the field stands as written; a header
+giving its tools up to its `…` as its room narrows leaves it out - no menu
+holds a field - which is said once (`SplitGroupMenu.searchOutOfTheMenu`).
 
 ## Scenes and styles
 

@@ -316,8 +316,11 @@ final class WebWindowBar: WebDOMView {
                 return !WebRelay.crowded(node)
             }
         } else {
-            let found = searchFold.standing(groups: groups.count) { trial, asField in
-                standSearch(asField ? .field : .folded)
+            let holding = searchField.map { !WebRelay.value(of: $0.node).isEmpty } ?? false
+            // How it stands folded while the bar tries a standing: opened where it was, or holds words.
+            let folded: BarSearchFold.Standing = searchFold.isOpened || holding ? .opened : .folded
+            let found = searchFold.standing(groups: groups.count, holdingWords: holding) { trial, asField in
+                standSearch(asField ? .field : folded)
                 stand(trial)
                 return !WebRelay.crowded(node)
             }

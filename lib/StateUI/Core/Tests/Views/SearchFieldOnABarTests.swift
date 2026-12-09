@@ -140,6 +140,18 @@ final class SearchFieldOnABarTests: XCTestCase {
         XCTAssertTrue(again.subtree.filter { $0.type == ToolbarSearchFieldContract.nodeType }.allSatisfy { !$0.fresh })
     }
 
+    /// One id written on an item of a view's top bar and on one of its foot: each bar's item stays itself, the two
+    /// groups told apart by their bar, nothing said of a shared identity.
+    func testOneIdOnATopAndAFootItemOfOneViewStandsTwice() throws {
+        let node = Text("Page")
+            .toolbar { Button("Top") {}.id("act") }
+            .toolbar(.bottom) { Button("Foot") {}.id("act") }.node
+        let groups = node.children.filter { $0.type == ToolbarGroupContract.nodeType }
+        XCTAssertEqual(groups.count, 2, "both stand")
+        XCTAssertNotNil(groups.first?.identity, "each its item's")
+        XCTAssertNotEqual(groups.first?.identity, groups.last?.identity, "told apart by their bar")
+    }
+
     func testAWrittenTextAndASubmitAreTheBarsSearchs() throws {
         var submitted = 0
         let renders = Renders()
@@ -236,5 +248,7 @@ final class SearchFieldOnABarTests: XCTestCase {
         let tools = try XCTUnwrap(holder.subtree.first { $0.id == group.tools })
         XCTAssertEqual(tools.children.map(\.type), [SearchFieldContract.nodeType])
         XCTAssertNotNil(tools.children.first?.driven?[.text], "its text the state's, as in content")
+        XCTAssertTrue(hasComplained(SplitGroupMenu.searchOutOfTheMenu),
+                      "a header giving its tools up to its … leaves the field out, which is said")
     }
 }

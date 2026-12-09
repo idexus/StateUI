@@ -67,7 +67,7 @@ extension UIKitRegistrations {
         }, members: { search in
             search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
                            EnabledElementContract.isEnabled) { bar, values in
-                if let words = TextMembers.words(values), bar.text != words { bar.text = words }
+                if let words = TextMembers.words(values) { bar.show(words) }
                 if values.changed(PlaceholderElementContract.placeholder) {
                     bar.placeholder = values[PlaceholderElementContract.placeholder]
                 }

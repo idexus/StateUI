@@ -359,6 +359,19 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         item.setIcon(searchGlyph());
         item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW);
         item.setActionView(field);
+        // Collapsed, the search ends, as a SearchView's does: its field empties, and the host hears that as typed.
+        item.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+            @Override
+            public boolean onMenuItemActionExpand(MenuItem expanded) {
+                return true;
+            }
+
+            @Override
+            public boolean onMenuItemActionCollapse(MenuItem collapsed) {
+                if (field instanceof TextView) ((TextView) field).setText("");
+                return true;
+            }
+        });
     }
 
     /** The magnifier on the 24 dp icon grid, in the bar's foreground or the theme's for controls. */

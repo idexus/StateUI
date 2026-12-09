@@ -1155,7 +1155,9 @@ out, said once - and no `ToolbarGroup` takes one. Its text, placeholder, being
 enabled, submit and name for automation are a bar's search's; its look and
 clear button are left out there, said by name, and typing heard by
 `.onTextChanged` keeps it off the bar: hear it through its state. Among a
-panel's tools it stands as written.
+panel's tools it stands as written; where the panel's header has no room for
+its tools and gives them up to its `…`, the field stands nowhere, which is
+said once.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

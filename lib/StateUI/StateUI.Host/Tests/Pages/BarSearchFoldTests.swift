@@ -48,6 +48,15 @@ final class BarSearchFoldTests: XCTestCase {
         XCTAssertEqual(fold.standing(groups: 3, fits: narrow).search, .folded, "empty, it folds")
     }
 
+    /// A search holding words never stands folded: where the field does not fit, it stands opened, so no page is
+    /// narrowed by words nobody sees.
+    func testASearchHoldingWordsStandsOpenedWhereTheFieldDoesNotFit() {
+        var fold = BarSearchFold()
+        XCTAssertEqual(fold.standing(groups: 3, holdingWords: true, fits: fits(room: 160)).search, .opened)
+        XCTAssertEqual(fold.standing(groups: 3, holdingWords: false, fits: fits(room: 160)).search, .folded)
+        XCTAssertEqual(fold.standing(groups: 3, holdingWords: true, fits: fits(room: 400)).search, .field)
+    }
+
     func testRoomComingBackStandsTheFieldAndForgetsItWasOpened() {
         var fold = BarSearchFold()
         fold.open()

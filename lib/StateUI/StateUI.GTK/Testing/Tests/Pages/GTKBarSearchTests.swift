@@ -36,6 +36,15 @@ final class GTKBarSearchTests: XCTestCase {
             gtk_toggle_button_set_active(searching.toggle.of(GtkToggleButton.self), 1)
             host.step()
             XCTAssertEqual(gtk_search_bar_get_search_mode(searching.bar.opaque), 1, "the toggle reveals it")
+
+            // Ended by the toggle - or by Escape, which a connected entry turns into the same search mode off - the
+            // search empties its field, and the state with it.
+            gtk_editable_set_text(field.widget.opaque, "Ga")
+            host.step()
+            XCTAssertEqual(query.wrappedValue, "Ga", "typed")
+            gtk_toggle_button_set_active(searching.toggle.of(GtkToggleButton.self), 0)
+            host.step()
+            XCTAssertEqual(query.wrappedValue, "", "the search ended by its toggle empties the state")
         }
     }
 }

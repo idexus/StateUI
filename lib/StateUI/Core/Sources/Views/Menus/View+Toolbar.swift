@@ -39,7 +39,13 @@ extension View {
             let searching = groups.count
             groups.removeAll { $0.children.contains { $0.type == .toolbarSearchField } }
             if groups.count < searching { complain(SearchField.offTheFoot) }
-            for index in groups.indices { groups[index].write(ToolbarGroupContract.barEdge, edge) }
+            for index in groups.indices {
+                groups[index].write(ToolbarGroupContract.barEdge, edge)
+                // A lone item's group is who its item is on this bar, apart from the same id on the view's other bar.
+                if let alone = groups[index].identity?.value.base as? StandingAlone {
+                    groups[index].identify(StandingAlone(item: alone.item, edge: edge))
+                }
+            }
         }
         // After the element's own children; the host finds them by type.
         // Design: docs/design/views/modifiers.md#slot-children

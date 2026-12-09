@@ -29,6 +29,24 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         XCTAssertGreaterThan(ink.height, 14, "at the search's 22 points")
     }
 
+    /// THE FIELD'S OWN ✕ EMPTIES ITS WORDS, NOT A SEARCH: AppKit's cancel button clears the field and sends the field's
+    /// action - heard as the words emptied, and no search submitted.
+    @MainActor
+    func testTheFieldsCancelButtonEmptiesItsWordsAndSubmitsNothing() throws {
+        let search = AppKitSearchFieldView()
+        var heard: [String] = []
+        search.onTextChanged = { heard.append("words \($0)") }
+        search.onSubmitted = { heard.append("submitted") }
+        search.typeForTesting("rain")
+        heard = []
+
+        let cancel = try XCTUnwrap((search.cell as? NSSearchFieldCell)?.cancelButtonCell)
+        NSApp.sendAction(try XCTUnwrap(cancel.action), to: cancel.target, from: search)
+
+        XCTAssertEqual(search.stringValue, "", "AppKit emptied the field")
+        XCTAssertEqual(heard, ["words "], "heard as the words emptied, no search submitted")
+    }
+
     @MainActor
     func testSearchUsesNativeFieldProperties() {
         let search = AppKitSearchFieldView()

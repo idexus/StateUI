@@ -717,6 +717,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   describing the page again. A bar holds one, on the page's top bar; on `.toolbar(.bottom)`, as a second one, its look
   and typing heard by `.onTextChanged` it is left out or kept off, said by name; no `ToolbarGroup` takes one. An
   extension's element that raises no event for a value the user changed reports it with `ControlReports.report(_:_:)`.
+  Ending the search the platform's way - cancelling it, collapsing it, its toggle - empties the state with the field.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
@@ -1049,6 +1050,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A bar's item stays itself as another comes before it.** An item with an `.id` standing alone on a bar was made
+  anew as an item written before it came or went - a search the user had opened closed; its group is now who the item
+  is on its bar.
+- **A Mac's search field's ✕ empties the search.** The field's own clear button was heard as a submitted search, the
+  state keeping its words; it is heard as the words emptied.
 - **A disabled search field in a Mac's title stands disabled.** AppKit's toolbar search item enabled the field it held,
   whatever the tree said; the field takes input as its element says.
 - **Segments that do not fit a row stand one above another on Android.** A `Picker(...).kind(.segmented)` - radio

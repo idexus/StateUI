@@ -312,10 +312,10 @@ final class GTKPageBars {
         gtk_widget_set_tooltip_text(toggle, CoreLink().chromeWords.search)
         g_object_bind_property(
             UnsafeMutableRawPointer(toggle), "active", UnsafeMutableRawPointer(bar), "search-mode-enabled",
-            STATEUI_BINDING_BOTH_WAYS_AT_ONCE)
+            GBindingFlags(rawValue: STATEUI_BINDING_BIDIRECTIONAL.rawValue | STATEUI_BINDING_SYNC_CREATE.rawValue))
         g_object_bind_property(
             UnsafeMutableRawPointer(field.widget), "sensitive", UnsafeMutableRawPointer(toggle), "sensitive",
-            STATEUI_BINDING_AT_ONCE)
+            STATEUI_BINDING_SYNC_CREATE)
         gtk_box_insert_child_after(endBox.of(GtkBox.self), toggle, trailingGroups)
         searching = (bar, toggle)
     }

@@ -6,7 +6,8 @@
 /// How the page's search stands on a bar its host lays out itself, the same on every such host: a field while it fits
 /// beside every group; else folded into its button before any group leaves for the bar's More - the search never
 /// stands behind More - and the groups standing beside the button as `BarFit` stands them. Folded, its button opens
-/// the field across the bar's end until the field lets the keyboard go holding no words.
+/// the field across the bar's end until the field lets the keyboard go holding no words; a search holding words stands
+/// opened, so no page is narrowed by words nobody sees.
 /// Design: docs/design/host/pages.md#a-search-with-no-room
 @_spi(Host) public struct BarSearchFold: Equatable, Sendable {
     /// How the search stands.
@@ -25,11 +26,11 @@
     /// A search standing as a field.
     public init() {}
 
-    /// How the bar of `groups` stands with its search, where `fits` says whether a standing fits - the search a field
-    /// in it or its button: every group beside the field, else every group `BarFit` keeps beside the button. Room
-    /// enough for the field forgets that the user opened it.
+    /// How the bar of `groups` stands with its search - holding words or not - where `fits` says whether a standing
+    /// fits, the search a field in it or its button: every group beside the field, else every group `BarFit` keeps
+    /// beside the button. Room enough for the field forgets that the user opened it.
     public mutating func standing(
-        groups: Int, fits: (BarFit.Standing, Bool) -> Bool
+        groups: Int, holdingWords: Bool = false, fits: (BarFit.Standing, Bool) -> Bool
     ) -> (bar: BarFit.Standing, search: Standing) {
         let all = BarFit.Standing(groups: groups, title: .centered)
         if fits(all, true) {
@@ -37,7 +38,7 @@
             return (all, .field)
         }
         let bar = BarFit.standing(groups: groups) { fits($0, false) }
-        return (bar, isOpened ? .opened : .folded)
+        return (bar, isOpened || holdingWords ? .opened : .folded)
     }
 
     /// The user pressed the folded search's button.

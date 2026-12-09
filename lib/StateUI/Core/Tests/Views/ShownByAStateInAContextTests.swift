@@ -186,6 +186,14 @@ final class ShownByAStateInAContextTests: XCTestCase {
             return page.map { $0.children.filter { $0.type == ToolbarGroupContract.nodeType }
                 .map { $0.children.map { "\($0.id)" }.joined() } } ?? []
         }
+        /// Each group's id, by the id of the item it holds.
+        func groupIDs(_ patch: HostPatch) -> [String: ElementID] {
+            let page = patch.subtree.first { $0.type == TextContract.nodeType }
+            let groups = page?.children.filter { $0.type == ToolbarGroupContract.nodeType } ?? []
+            return Dictionary(uniqueKeysWithValues: groups.compactMap { group in
+                group.children.first.map { ("\($0.id)", group.id) }
+            })
+        }
         let bars: [(String, (Binding<Bool>) -> Node)] = [
             ("alone", { shown in
                 Text("Page").toolbar {
@@ -205,11 +213,15 @@ final class ShownByAStateInAContextTests: XCTestCase {
             Renderer.shared.clearStates()
             let shown = State(wrappedValue: true)
             let renders = Renders()
-            XCTAssertEqual(groups(renders.render(bar(shown.projectedValue))).count, 2, name)
+            let first = renders.render(bar(shown.projectedValue))
+            XCTAssertEqual(groups(first).count, 2, name)
+            let open = try XCTUnwrap(groupIDs(first)["\"open\""], name)
             Renderer.shared.clearInvalidation()
             shown.wrappedValue = false
-            XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 1,
-                           "\(name): no group left empty - the other stays itself")
+            let hidden = renders.revisit(changed: Renderer.shared.pendingChanges)
+            let page = try XCTUnwrap(hidden.subtree.first { $0.type == TextContract.nodeType }, name)
+            XCTAssertEqual(page.children.filter { $0.type == ToolbarGroupContract.nodeType }.map(\.id), [open],
+                           "\(name): no group left empty - Open's stays itself")
             Renderer.shared.clearInvalidation()
             shown.wrappedValue = true
             XCTAssertEqual(groups(renders.revisit(changed: Renderer.shared.pendingChanges)).count, 2, name)
