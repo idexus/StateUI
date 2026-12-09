@@ -153,16 +153,16 @@ extension Styling where Scope == StyleScope.Whole {
     ///
     /// - Parameters:
     ///   - state: which of the owner's states these setters describe.
-    ///   - owner: the kind of control holding the view - `Button.self`.
+    ///   - owner: the kind of control holding the view - `Button.self`, `Menu.self`.
     ///   - setters: the property values in force while the owner is there.
-    public func controlState<Owner: StyleTarget & ControlContentElement>(
+    public func controlState<Owner: ControlContentElement>(
         _ state: ControlState<Owner>,
         of owner: Owner.Type,
         _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>
     ) -> Self {
         var copy = self
         let values = setters(Styling<Target, StyleScope.InControlState>(key: nil)).node.properties
-        copy.states = written(copy.states, adding: DeclaredState(key: state.key, owner: Owner.nodeType, setters: values))
+        copy.states = written(copy.states, adding: DeclaredState(key: state.key, owner: Owner.contentOwner, setters: values))
         return copy
     }
 

@@ -35,6 +35,9 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// The node this control describes.
     public var node: Node
 
+    /// A button owns its content itself.
+    public static var contentOwner: NodeType { ButtonContract.nodeType }
+
     /// A button with the words `text` running `action` when it is chosen - clicked, tapped, or chosen by the
     /// keyboard.
     ///

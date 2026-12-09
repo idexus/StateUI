@@ -1062,6 +1062,39 @@ struct Settings: View {
 - The button's look is its style's as before: a flat row writes
   `.background(.transparent).lineWidth(0)`.
 
+A `Menu` on a page is the button opening it, and shows content the same way:
+its click still opens the menu, its arrow stands beside the content, and a
+button with an action of its own keeps its `.menu` apart. What the content
+shows beyond the words - the value chosen - is told to a screen reader by
+`.accessibilityValue`:
+
+```swift
+struct Sorting: View {
+    @State private var sorting = "Name"
+
+    var body: some View {
+        Menu("Sort") {
+            Button("Name") { sorting = "Name" }
+            Button("Date") { sorting = "Date" }
+        }
+        .accessibilityValue($sorting)
+        .content {
+            HStack {
+                Text("Sort")
+                Spacer()
+                Text($sorting)
+                    .controlState(.pressed, of: Menu.self) { $0.opacity(0.5) }
+            }
+            .spacing(12)
+        }
+    }
+}
+```
+
+A part names the menu's button by either kind: `of: Menu.self` and
+`of: Button.self` are one owner there. On the menu bar, inside another menu
+and on a bar a menu shows its words, as a button does.
+
 ### A view's keys
 
 A control taking the focus, and a layout holding one, hears the keys it names

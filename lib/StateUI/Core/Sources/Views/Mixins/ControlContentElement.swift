@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control standing an author's views in place of its words and picture shares - a button.
+/// What a control standing an author's views in place of its words and picture shares - a button, and a menu's
+/// button.
 ///
 ///     Button("My account", action: openAccount)
 ///         .content {
@@ -11,7 +12,11 @@
 ///                 Image(.platform(.forward))
 ///             }
 ///         }
-public protocol ControlContentElement: ModifiableElement {}
+public protocol ControlContentElement: ModifiableElement {
+    /// The node type a control of this kind is described with where it holds content: who a part's `of:` names as
+    /// its owner. A menu's is its button's.
+    static var contentOwner: NodeType { get }
+}
 
 extension ControlContentElement {
     /// The views the control shows in place of its words and picture: passive ones - words, pictures, shapes and
@@ -23,8 +28,7 @@ extension ControlContentElement {
     /// - Parameter content: the views, made where the control stands on a page.
     public func content<Content: Views>(@ViewBuilder _ content: @escaping () -> Content) -> Modified {
         modified {
-            $0.children.removeAll { $0.type == ControlContentContract.nodeType }
-            $0.children.append(ControlContentSlot { content().nodes }.node)
+            $0.stand(slot: ControlContentSlot { content().nodes }.node)
         }
     }
 }

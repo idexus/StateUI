@@ -2444,7 +2444,7 @@ swift.method Button.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Button.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Button.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Button.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Button.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Button.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Button.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Button.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Button.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -2678,7 +2678,7 @@ swift.method Canvas.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Canvas.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Canvas.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Canvas.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Canvas.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Canvas.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Canvas.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Canvas.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -2873,7 +2873,7 @@ swift.method Capsule.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Capsule.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Capsule.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Capsule.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Capsule.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Capsule.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Capsule.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Capsule.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.debugInfo(): @MainActor func debugInfo() -> String
@@ -3088,7 +3088,7 @@ swift.method ColorPicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuild
 swift.method ColorPicker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method ColorPicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ColorPicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ColorPicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ColorPicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ColorPicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ColorPicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -3309,7 +3309,7 @@ swift.method DatePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilde
 swift.method DatePicker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method DatePicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method DatePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method DatePicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method DatePicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method DatePicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method DatePicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -3953,7 +3953,7 @@ swift.method Ellipse.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Ellipse.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Ellipse.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Ellipse.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Ellipse.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Ellipse.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Ellipse.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Ellipse.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.debugInfo(): @MainActor func debugInfo() -> String
@@ -4571,7 +4571,7 @@ swift.method Grid.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ it
 swift.method Grid.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Grid.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Grid.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Grid.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Grid.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Grid.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Grid.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -4791,7 +4791,7 @@ swift.method Image.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ i
 swift.method Image.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Image.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Image.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Image.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Image.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Image.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Image.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Image.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5000,7 +5000,7 @@ swift.method ItemsView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder
 swift.method ItemsView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method ItemsView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ItemsView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ItemsView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ItemsView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ItemsView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ItemsView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5452,7 +5452,7 @@ swift.method Line.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ it
 swift.method Line.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Line.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Line.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Line.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Line.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Line.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Line.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.debugInfo(): @MainActor func debugInfo() -> String
@@ -5656,7 +5656,7 @@ swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ it
 swift.method Link.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Link.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Link.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Link.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Link.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Link.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Link.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Link.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -5871,7 +5871,7 @@ swift.method Map.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ ite
 swift.method Map.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Map.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Map.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Map.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Map.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Map.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Map.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Map.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -6085,6 +6085,7 @@ swift.method Menu.background(_:): @MainActor func background(_ value: Color) -> 
 swift.method Menu.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Menu.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Menu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Menu.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Menu.debugInfo(): @MainActor func debugInfo() -> String
@@ -6522,7 +6523,7 @@ swift.method MotionLayout.contextMenu(_:): @MainActor func contextMenu(@MenuBuil
 swift.method MotionLayout.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method MotionLayout.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method MotionLayout.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method MotionLayout.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method MotionLayout.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method MotionLayout.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MotionLayout.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method MotionLayout.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -6942,7 +6943,7 @@ swift.method Path.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ it
 swift.method Path.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Path.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Path.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Path.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Path.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Path.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Path.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.debugInfo(): @MainActor func debugInfo() -> String
@@ -7149,7 +7150,7 @@ swift.method Picker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Picker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Picker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Picker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Picker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Picker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Picker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Picker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -7734,7 +7735,7 @@ swift.method Polygon.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Polygon.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Polygon.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Polygon.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Polygon.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Polygon.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Polygon.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Polygon.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.debugInfo(): @MainActor func debugInfo() -> String
@@ -7943,7 +7944,7 @@ swift.method Polyline.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder 
 swift.method Polyline.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Polyline.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Polyline.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Polyline.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Polyline.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Polyline.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Polyline.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.debugInfo(): @MainActor func debugInfo() -> String
@@ -8368,7 +8369,7 @@ swift.method ProgressBar.contextMenu(_:): @MainActor func contextMenu(@MenuBuild
 swift.method ProgressBar.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method ProgressBar.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ProgressBar.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ProgressBar.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ProgressBar.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ProgressBar.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ProgressBar.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -8571,7 +8572,7 @@ swift.method Rectangle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder
 swift.method Rectangle.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Rectangle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Rectangle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Rectangle.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Rectangle.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Rectangle.cornerRadius(_:): @MainActor func cornerRadius(_ state: Binding<Double>) -> Rectangle.Modified
 swift.method Rectangle.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Rectangle.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
@@ -8792,7 +8793,7 @@ swift.method ScrollView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilde
 swift.method ScrollView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method ScrollView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ScrollView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ScrollView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ScrollView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ScrollView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ScrollView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9012,7 +9013,7 @@ swift.method SearchField.contextMenu(_:): @MainActor func contextMenu(@MenuBuild
 swift.method SearchField.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method SearchField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method SearchField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method SearchField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method SearchField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method SearchField.debugInfo(): @MainActor func debugInfo() -> String
@@ -9241,7 +9242,7 @@ swift.method Separator.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder
 swift.method Separator.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Separator.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Separator.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Separator.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Separator.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Separator.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Separator.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9661,7 +9662,7 @@ swift.method Slider.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Slider.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Slider.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Slider.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Slider.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Slider.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Slider.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Slider.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9871,7 +9872,7 @@ swift.method Spacer.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Spacer.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Spacer.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Spacer.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Spacer.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Spacer.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Spacer.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Spacer.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Spacer.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10072,7 +10073,7 @@ swift.method Spinner.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Spinner.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Spinner.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Spinner.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Spinner.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Spinner.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Spinner.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Spinner.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10298,7 +10299,7 @@ swift.method SplitView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder
 swift.method SplitView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method SplitView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method SplitView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method SplitView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method SplitView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method SplitView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitView.divider(_:): @MainActor func divider<Content>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Content) -> SplitView.Modified where Content : Views
 swift.method SplitView.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
@@ -10507,7 +10508,7 @@ swift.method SplitWorkspace.contextMenu(_:): @MainActor func contextMenu(@MenuBu
 swift.method SplitWorkspace.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method SplitWorkspace.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method SplitWorkspace.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method SplitWorkspace.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method SplitWorkspace.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method SplitWorkspace.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitWorkspace.divider(_:): @MainActor func divider<Drawing>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Drawing) -> SplitWorkspace<Item, Content> where Drawing : Views
 swift.method SplitWorkspace.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
@@ -10714,7 +10715,7 @@ swift.method Stack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ i
 swift.method Stack.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Stack.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Stack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Stack.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Stack.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Stack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Stack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Stack.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10932,7 +10933,7 @@ swift.method Stepper.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Stepper.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Stepper.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Stepper.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Stepper.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Stepper.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Stepper.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Stepper.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11115,7 +11116,7 @@ swift.method Stepper.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -
 swift.method StepperProperties.step(_:): @MainActor func step(_ value: Double) -> Self.Modified
 swift.method StyleTarget.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method StyleTarget.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method StyleTarget.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method StyleTarget.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method StyleTarget.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
 swift.method StyleTarget.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method StyleTarget.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
@@ -11138,7 +11139,7 @@ swift.method Styling.columns(_:): @MainActor func columns(_ runs: GridTracks...)
 swift.method Styling.contentMode(_:): @MainActor func contentMode(_ value: ContentMode) -> Self.Modified
 swift.method Styling.controlState(_:): @MainActor func controlState(_ state: ControlState<Target>) -> Styling<Target, Scope>.Modified in extension where Scope == StyleScope.Whole
 swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> in extension where Scope == StyleScope.Whole
-swift.method Styling.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> where Owner : ControlContentElement, Owner : StyleTarget in extension where Scope == StyleScope.Whole
+swift.method Styling.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> where Owner : ControlContentElement in extension where Scope == StyleScope.Whole
 swift.method Styling.cornerRadius(_:): @MainActor func cornerRadius(_ value: Double) -> Self.Modified
 swift.method Styling.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Styling.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
@@ -11290,7 +11291,7 @@ swift.method Surface.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method Surface.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Surface.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Surface.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Surface.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Surface.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Surface.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Surface.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Surface.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11691,7 +11692,7 @@ swift.method Text.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ it
 swift.method Text.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Text.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Text.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Text.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Text.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Text.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Text.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Text.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11914,7 +11915,7 @@ swift.method TextEditor.contextMenu(_:): @MainActor func contextMenu(@MenuBuilde
 swift.method TextEditor.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method TextEditor.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method TextEditor.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method TextEditor.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method TextEditor.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextEditor.debugInfo(): @MainActor func debugInfo() -> String
@@ -12140,7 +12141,7 @@ swift.method TextField.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder
 swift.method TextField.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method TextField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method TextField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method TextField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method TextField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextField.debugInfo(): @MainActor func debugInfo() -> String
@@ -12425,7 +12426,7 @@ swift.method TimePicker.contextMenu(_:): @MainActor func contextMenu(@MenuBuilde
 swift.method TimePicker.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method TimePicker.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method TimePicker.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method TimePicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method TimePicker.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method TimePicker.debugInfo(): @MainActor func debugInfo() -> String
 swift.method TimePicker.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12645,7 +12646,7 @@ swift.method Toggle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method Toggle.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Toggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method Toggle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method Toggle.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method Toggle.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Toggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Toggle.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method Toggle.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12888,7 +12889,7 @@ swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Co
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarGroup.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ToolbarGroup.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ToolbarGroup.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ToolbarGroup.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
 swift.method ToolbarGroup.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarGroup
 swift.method ToolbarGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ToolbarGroup
@@ -12911,7 +12912,7 @@ swift.method ToolbarLabel.background(_:): @MainActor func background(_ value: Co
 swift.method ToolbarLabel.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarLabel.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ToolbarLabel.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ToolbarLabel.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ToolbarLabel.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ToolbarLabel.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarLabel.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarLabel.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -13401,7 +13402,7 @@ swift.method WebView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _
 swift.method WebView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method WebView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method WebView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method WebView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method WebView.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method WebView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method WebView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -13633,7 +13634,7 @@ swift.method ZStack.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ 
 swift.method ZStack.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method ZStack.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method ZStack.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ZStack.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement, Owner : StyleTarget
+swift.method ZStack.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ZStack.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ZStack.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -14640,6 +14641,7 @@ swift.type.property BorderElementContract.shape: static let shape: ElementProper
 swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
 swift.type.property BottomViewContract.name: static var name: String { get }
 swift.type.property BottomViewContract.scrollEdge: static let scrollEdge: ElementProperty<BottomViewContract, ScrollEdgeTreatment>
+swift.type.property Button.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
@@ -14698,6 +14700,7 @@ swift.type.property ContentModeElementContract.contentMode: static let contentMo
 swift.type.property ContentModeElementContract.name: static let name: String
 swift.type.property ContextMenuContract.name: static var name: String { get }
 swift.type.property ControlContentContract.name: static var name: String { get }
+swift.type.property ControlContentElement.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property ControlContentElementContract.name: static let name: String
 swift.type.property ControlState.disabled: static var disabled: ControlState<Target> { get } in extension where Target : BarItemElement
 swift.type.property ControlState.disabled: static var disabled: ControlState<Target> { get } in extension where Target : VisualElement
@@ -14859,6 +14862,7 @@ swift.type.property MapMarkerContract.meaning: static let meaning: ElementProper
 swift.type.property MapMarkerContract.name: static var name: String { get }
 swift.type.property MapMarkerContract.selected: static let selected: ElementEvent<MapMarkerContract, Void>
 swift.type.property MapMarkerContract.subtitle: static let subtitle: ElementProperty<MapMarkerContract, String>
+swift.type.property Menu.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property MenuBarContract.name: static var name: String { get }
 swift.type.property MenuBarContract.order: static let order: ElementProperty<MenuBarContract, Int>
 swift.type.property MenuContract.name: static var name: String { get }

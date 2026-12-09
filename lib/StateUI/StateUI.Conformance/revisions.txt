@@ -175,5 +175,5 @@ ToolbarSpacer 2
 IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
-ControlContentElement 2
-ControlContent 2
+ControlContentElement 3
+ControlContent 3

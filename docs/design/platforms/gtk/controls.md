@@ -76,7 +76,9 @@ its content and its own room ask. The content's root takes no pointer by the
 tree's value, and GTK picks nothing under a widget that takes none, so the
 click is the button's. What the layout measured is forgotten as something in
 the content changes, by the walk that forgets the layouts above a change.
-The host layer names the button by its words.
+The host layer names the button by its words. A menu button shows its arrow
+beside the child it is given (`always-show-arrow`), and a split button its
+own arrow part.
 
 ## A button's picture
 

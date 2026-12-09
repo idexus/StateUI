@@ -261,7 +261,9 @@ its name, the host layer's words for it - and writes no words of its own. The
 content hears nothing, so Android hands a finger put down on it to the view
 under it, the button. What the layout measured is forgotten as something in
 the content changes: the walk that forgets the layouts above a change tells
-the button's too, which is no element's view.
+the button's too, which is no element's view. The room a menu's mark or a
+split's arrow takes is the button's right padding's, so the content, inside
+the padding, keeps clear of it.
 
 ## A button's size
 

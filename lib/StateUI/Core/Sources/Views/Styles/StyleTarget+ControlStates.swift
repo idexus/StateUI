@@ -35,20 +35,21 @@ extension StyleTarget {
     ///         }
     ///
     /// The owner is the nearest control of that kind holding the view in its content; with none, the rule is left
-    /// out and said once. A state of the view's own wins a value over its owner's.
+    /// out and said once. A state of the view's own wins a value over its owner's. On a page a menu is the button
+    /// opening it, so `of: Menu.self` and `of: Button.self` name one owner there.
     ///
     /// - Parameters:
     ///   - state: which of the owner's states these setters describe.
-    ///   - owner: the kind of control holding the view - `Button.self`; a kind that holds no content does not
-    ///     compile.
+    ///   - owner: the kind of control holding the view - `Button.self`, `Menu.self`; a kind that holds no content
+    ///     does not compile.
     ///   - setters: the property values in force while the owner is there.
-    public func controlState<Owner: StyleTarget & ControlContentElement>(
+    public func controlState<Owner: ControlContentElement>(
         _ state: ControlState<Owner>,
         of owner: Owner.Type,
         _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>
     ) -> Modified {
         let values = setters(Styling<Self, StyleScope.InControlState>(key: nil)).node.properties
-        return declare(DeclaredState(key: state.key, owner: Owner.nodeType, setters: values))
+        return declare(DeclaredState(key: state.key, owner: Owner.contentOwner, setters: values))
     }
 
     /// A state of this control's that changes nothing - declared so the

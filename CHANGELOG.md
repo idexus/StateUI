@@ -702,7 +702,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   stays one control, pressed through its content and named by its words; in a menu and on a bar it shows its words
   and its `.icon`. `.controlState(_:of:)`, on a view or in its style, says how a part looks while the button holding
   it is in a state, with no content made again. A host makes the control anew as content comes or goes
-  (`ControlContentElement.showsContent`).
+  (`ControlContentElement.showsContent`). A `Menu` on a page - the button opening it - and a button with a `.menu`
+  take content the same way, the arrow beside it; a part names a menu's button by `of: Menu.self` or
+  `of: Button.self`. A control of your own that holds content says its `contentOwner`.
   [Interaction and actions](docs/interface/interaction-and-actions.md#a-buttons-own-content)
 - **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
   building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.

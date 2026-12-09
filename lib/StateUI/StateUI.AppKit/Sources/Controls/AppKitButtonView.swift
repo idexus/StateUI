@@ -215,6 +215,11 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         box.paint()
         placeContent()
         guard let arrow, let cell else { return }
+        // Content stands in place of the words: the mark after it, in the room the content keeps clear.
+        if let contentLayout {
+            return arrow.place(
+                in: bounds, after: contentLayout.frame, rightToLeft: userInterfaceLayoutDirection == .rightToLeft)
+        }
         let words = cell.titleRect(forBounds: bounds)
         let wordsWidth = title.isEmpty ? 0 : attributedTitle.size().width
         var content = NSRect(x: words.midX - wordsWidth / 2, y: words.minY, width: wordsWidth, height: words.height)

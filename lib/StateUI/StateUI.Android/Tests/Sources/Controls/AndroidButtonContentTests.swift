@@ -33,6 +33,30 @@ private struct AccountPage: View {
     }
 }
 
+/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+private struct SortPage: View {
+    let splits: Bool
+
+    var body: some View {
+        VStack {
+            if splits {
+                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// A button holding content is placed as a layout holding Android's own button and, over it, the content inside the
 /// button's padding; the button under the content takes the hand.
 /// Design: docs/design/platforms/android/controls.md#a-buttons-content
@@ -43,6 +67,7 @@ final class AndroidButtonContentTests: XCTestCase {
             ("testTheButtonGrowsWithItsContent", testTheButtonGrowsWithItsContent),
             ("testTheHandOnTheContentIsTheButtons", testTheHandOnTheContentIsTheButtons),
             ("testContentGoingMakesAButtonOfWords", testContentGoingMakesAButtonOfWords),
+            ("testTheContentKeepsClearOfTheMenusArrow", testTheContentKeepsClearOfTheMenusArrow),
         ]
     }
 
@@ -129,6 +154,27 @@ final class AndroidButtonContentTests: XCTestCase {
             XCTAssertFalse(plain === made, "made anew")
             XCTAssertNil(plain.contentHolder)
             XCTAssertGreaterThan(Java.callInt(plain.reference, TestJava.getTextLength), 0, "its words again")
+        }
+    }
+    /// THE CONTENT KEEPS CLEAR OF THE ARROW A MENU OPENS BY: a mark's room and a split's arrow's are the button's
+    /// right padding's, and the content stands inside the padding, across the rest of the button.
+    func testTheContentKeepsClearOfTheMenusArrow() throws {
+        try onMainActor {
+            for splits in [false, true] {
+                let host = AndroidRuntime.running(reducesMotion: true) { SortPage(splits: splits) }
+                host.layOut()
+                let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+                let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
+                let left = Java.callInt(button.reference, JavaAPI.getPaddingLeft)
+                let right = Java.callInt(button.reference, JavaAPI.getPaddingRight)
+
+                XCTAssertEqual(button.opening, splits ? .arrow : .click)
+                XCTAssertGreaterThan(right, left, "the arrow's room in the right padding (splits: \(splits))")
+                XCTAssertEqual(content.frame.x, left, accuracy: 1)
+                XCTAssertEqual(content.frame.x + content.frame.width, button.frame.width - right, accuracy: 1,
+                               "the content up to the arrow's room (splits: \(splits))")
+                XCTAssertGreaterThan(content.frame.width * 2, button.frame.width, "across the button's inside")
+            }
         }
     }
 }

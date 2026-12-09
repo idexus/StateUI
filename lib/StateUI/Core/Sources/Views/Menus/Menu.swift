@@ -21,15 +21,19 @@
 /// In a page's content and on its bar a menu is the button opening it - the platform's own, its click opening the
 /// menu, an arrow saying so; on the menu bar, in a view's `.contextMenu` or inside another menu, it is the menu one
 /// level down. A button with an action of its own and a menu beside it is a `Button` given a `.menu`.
+/// On a page that button shows views of its own with `.content { }` as a button does, the arrow beside them.
 ///
 ///     Menu("Sort") {
 ///         Button("By name") { sort(.name) }
 ///         Button("By date") { sort(.date) }
 ///     }
 public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
-    TextAndIconElement, FocusElement, PressElement, LineBreakElement {
+    ControlContentElement, TextAndIconElement, FocusElement, PressElement, LineBreakElement {
     /// The node this menu describes: the button opening it, holding the menu.
     public var node: Node
+
+    /// On a page a menu is the button opening it: that button owns its content.
+    public static var contentOwner: NodeType { ButtonContract.nodeType }
 
     /// A menu captioned `text`, holding whatever the closure lists.
     ///

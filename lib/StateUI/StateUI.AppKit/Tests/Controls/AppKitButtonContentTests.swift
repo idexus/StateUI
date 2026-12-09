@@ -31,6 +31,30 @@ private struct AccountPage: View {
     }
 }
 
+/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+private struct SortPage: View {
+    let splits: Bool
+
+    var body: some View {
+        VStack {
+            if splits {
+                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// A button holding content stands it inside its bezel in place of its words, is as large as it asks, and takes
 /// the hand on it as its own.
 /// Design: docs/design/platforms/appkit/views.md#a-buttons-content
@@ -138,6 +162,45 @@ final class AppKitButtonContentTests: XCTestCase {
         XCTAssertFalse(plain === made, "made anew")
         XCTAssertNil(plain.contentLayout)
         XCTAssertEqual(plain.title, "My account")
+    }
+
+    // MARK: - A button holding a menu
+
+    private func sorting(splits: Bool) throws -> (host: AppKitRuntime, button: AppKitButtonView, layout: NSView) {
+        let host = autoreleasepool { AppKitRuntime.running { SortPage(splits: splits) } }
+        let button = try button(host)
+        return (host, button, try XCTUnwrap(button.contentLayout))
+    }
+
+    /// A MENU'S BUTTON STANDS ITS MARK AFTER ITS CONTENT, at its far edge: the content keeps clear of it, and the
+    /// mark stands over none of it.
+    func testAMenusMarkStandsAfterItsContentAtTheFarEdge() throws {
+        let (host, button, layout) = try sorting(splits: false)
+        defer { host.finish() }
+        let mark = try XCTUnwrap(button.subviews.first { $0 is NSImageView }, "the mark saying its click opens a menu")
+        let end = try XCTUnwrap(host.nativeViews(AppKitTextView.self).last)
+
+        XCTAssertTrue(button.showsMenuMark)
+        XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(mark.frame.minX, layout.frame.maxX, "after the content")
+        XCTAssertLessThanOrEqual(mark.frame.maxX, button.bounds.maxX)
+        XCTAssertFalse(mark.frame.intersects(button.convert(end.bounds, from: end)), "over none of its parts")
+        XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
+    }
+
+    /// A SPLIT BUTTON'S ARROW PART STANDS BESIDE ITS CONTENT, at its far edge, the content clear of it.
+    func testASplitsArrowStandsBesideItsContent() throws {
+        let (host, button, layout) = try sorting(splits: true)
+        defer { host.finish() }
+        let part = try XCTUnwrap(button.subviews.first { $0 is NSButton }, "the arrow's part")
+
+        XCTAssertEqual(part.frame.maxX, button.bounds.maxX, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(layout.frame.maxX, part.frame.minX, "the content clear of the arrow")
+        XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
+        XCTAssertTrue(button.hitTest(button.convert(NSPoint(x: layout.frame.midX, y: layout.frame.midY), to: button.superview)) === button,
+                      "the hand on its content is the button's")
+        XCTAssertTrue(button.hitTest(button.convert(NSPoint(x: part.frame.midX, y: part.frame.midY), to: button.superview)) === part,
+                      "the hand on its arrow is the arrow's")
     }
 }
 #endif

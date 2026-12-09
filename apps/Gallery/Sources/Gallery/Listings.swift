@@ -1799,6 +1799,7 @@ enum Listings {
         "ButtonContentSample": #"""
         // Sources/Samples/BasicInput/ButtonContentSample.swift
         @State private var opened = 0
+        @State private var sorting = "Name"
 
         var body: some View {
             VStack {
@@ -1822,6 +1823,23 @@ enum Listings {
                     }
 
                 Text("Opened \(opened) times")
+
+                Text("Choose a sorting: the row shows it.")
+
+                // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
+                // content, and a screen reader hears "Sort" with the value the row shows.
+                Menu("Sort") {
+                    Button("Name") { sorting = "Name" }
+                    Button("Date") { sorting = "Date" }
+                }
+                .accessibilityValue($sorting)
+                .content {
+                    HStack {
+                        Text("Sort")
+                        Spacer()
+                        Text($sorting)
+                    }
+                }
             }
         }
 

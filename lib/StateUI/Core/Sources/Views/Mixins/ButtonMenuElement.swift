@@ -28,10 +28,9 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
     ///         .menu { Button("Save as…") { saveAs() } }
     public func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Modified {
         modified {
-            // The button's one menu, after its own children; written again, it stands in for the last.
+            // The button's one menu, at its place among its slots; written again, it stands in for the last.
             // Design: docs/design/views/modifiers.md#slot-children
-            $0.children.removeAll { $0.type == .buttonMenu }
-            $0.children.append(Node(contract: ButtonMenuContract.self, children: entries().nodes))
+            $0.stand(slot: Node(contract: ButtonMenuContract.self, children: entries().nodes))
             // Its opening with it: a split, said by none.
             $0.properties[ButtonMenuElementContract.menuOpening.token] = nil
         }

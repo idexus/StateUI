@@ -120,7 +120,10 @@ content reads as the same text on the page. The layout
 takes no pointer, as the content in it takes none by the tree's value, so
 the browser's hit on the content answers the button and its click is the
 button's. The host layer names the button by its words (`aria-label`); the
-content is hidden from assistive technology with all it holds.
+content is hidden from assistive technology with all it holds. The mark of a
+button opening a menu follows the content's layout at the button's far edge,
+the button's own (`::after`); a split's button holds the layout, its arrow
+beside it.
 
 ## A button's menu
 

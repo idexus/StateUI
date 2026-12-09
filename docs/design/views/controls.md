@@ -305,6 +305,15 @@ would have the view tell the control holding it, which is described before
 it, within the same render - and a state written while the differ walks
 joins no message.
 
+A `Menu` on a page is the button opening it - one node of a button's, its
+menu a slot of it and its click opening it - so it holds content as a button
+does, with no member of its own: the slot, the name, the leaving out on the
+menu bar, inside another menu and on a bar are the node's. A button with an
+action of its own keeps its `.menu` apart beside its content. A host may
+stand another native control for a button holding a menu, so every case of a
+control's content runs for a button, a menu's button and a split
+(`ContentHolder`).
+
 ## A part in its control's state
 
 A view in a control's content says how it looks while that control is in a
@@ -312,7 +321,10 @@ state: `.controlState(.pressed, of: Button.self) { … }`, on the view or in
 its style (`DeclaredState.owner`). The owner is the nearest control of that
 kind holding the view in its content, found by its node type; with none, the
 rule is left out and said once. `of:` takes a kind of control that can hold
-content (`ControlContentElement`): any other does not compile.
+content (`ControlContentElement`): any other does not compile. The kind says
+the node type that owns its content (`contentOwner`): a button's own, and a
+menu's its button's, so `of: Menu.self` and `of: Button.self` declare one
+state of one owner.
 
 A control holding content hears what its parts may follow - the press, the
 pointer, the keyboard (`ControlStateRules.followedByParts`) - whether or not

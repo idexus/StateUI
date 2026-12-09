@@ -1,9 +1,11 @@
 import StateUI
 
-/// A button showing views of its own in place of its words, one of them following the button's press.
+/// A button showing views of its own in place of its words, one of them following the button's press - and a
+/// menu's button showing what was chosen from it.
 struct ButtonContentSample: SampleContent, ExampleContent {
     // listing: ButtonContentSample
     @State private var opened = 0
+    @State private var sorting = "Name"
     // listing: end
 
     static let id = "buttonContent"
@@ -41,6 +43,27 @@ struct ButtonContentSample: SampleContent, ExampleContent {
             Text("Opened \(opened) times")
                 .fontSize(13)
                 .textColor(Palette.accent)
+
+            Text("Choose a sorting: the row shows it.")
+                .fontSize(14)
+
+            // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
+            // content, and a screen reader hears "Sort" with the value the row shows.
+            Menu("Sort") {
+                Button("Name") { sorting = "Name" }
+                Button("Date") { sorting = "Date" }
+            }
+            .accessibilityIdentifier("content.sort")
+            .accessibilityValue($sorting)
+            .content {
+                HStack {
+                    Text("Sort")
+                    Spacer()
+                    Text($sorting)
+                        .textColor(Palette.subtle)
+                }
+                .spacing(12)
+            }
         }
         .spacing(16)
     }
@@ -52,7 +75,8 @@ struct ButtonContentSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("The button keeps its frame, its focus and its name - the words of its initializer. Content holds "
-            + "passive views; in a menu and on a bar the button shows its words and its icon.")
+            + "passive views; in a menu and on a bar the button shows its words and its icon. A menu's button "
+            + "keeps its menu and its arrow.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

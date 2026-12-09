@@ -32,6 +32,36 @@ private struct AccountPage: View {
     }
 }
 
+/// A row choosing a sorting - a menu's button, or a button with a click of its own and the menu apart - its content
+/// on demand.
+private struct SortPage: View {
+    let splits: Bool
+    let holds: State<Bool>
+    let heard: Received<String>
+
+    var body: some View {
+        VStack {
+            if splits, holds.wrappedValue {
+                Button("Sort") { heard.values.append("clicked") }.id("row").width(240)
+                    .menu { Button("By name") {} }.content { self.parts }
+            } else if splits {
+                Button("Sort") { heard.values.append("clicked") }.id("row").width(240).menu { Button("By name") {} }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// A button holding content stands it as its own `Content`, in place of its words, measures by it, and takes the
 /// pointer on it as its own.
 /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
@@ -88,6 +118,52 @@ final class WinUIButtonContentTests: XCTestCase {
             let plain = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             XCTAssertFalse(plain === made, "made anew")
             XCTAssertEqual(plain.text, "My account")
+        }
+    }
+    /// A MENU'S BUTTON AND A SPLIT STAND THEIR CONTENT BESIDE THEIR ARROW: WinUI's own drop-down and split buttons
+    /// take the content as a button does, lay it out across their inside and keep their arrow's room clear of it.
+    func testAMenusButtonAndASplitStandTheirContentBesideTheirArrow() throws {
+        try onUIThread {
+            for splits in [false, true] {
+                let host = WinUIRuntime.running {
+                    SortPage(splits: splits, holds: State(wrappedValue: true), heard: Received<String>())
+                }
+                let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+                host.settle { button.frame.width > 0 && (host.views(WinUIStackView.self).last?.frame.width ?? 0) > 0 }
+                let content = try XCTUnwrap(host.views(WinUIStackView.self).last)
+
+                XCTAssertEqual(button.opening, splits ? .arrow : .click)
+                XCTAssertNotNil(button.contentLayout)
+                XCTAssertEqual(button.menus, "By name", "its menu its own (splits: \(splits))")
+                XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+                XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside (splits: \(splits))")
+                XCTAssertLessThan(content.frame.width, 240 - 28, "its arrow's room kept clear (splits: \(splits))")
+            }
+        }
+    }
+
+    /// A SPLIT MADE ANEW AS ITS CONTENT GOES KEEPS ITS CLICK: the button of words standing in its place runs the
+    /// same action.
+    func testASplitMadeAnewAsItsContentGoesKeepsItsClick() throws {
+        try onUIThread {
+            let (holds, heard) = (State(wrappedValue: true), Received<String>())
+            let host = WinUIRuntime.running { SortPage(splits: true, holds: holds, heard: heard) }
+            let made = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            host.settle { made.frame.width > 0 }
+            XCTAssertTrue(made.press())
+            host.settle { heard.values == ["clicked"] }
+            XCTAssertEqual(heard.values, ["clicked"], "its click with content")
+
+            holds.wrappedValue = false
+            host.settle { host.views(WinUIButtonView.self).first?.contentLayout == nil }
+            let plain = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            XCTAssertFalse(plain === made, "made anew")
+            XCTAssertEqual(plain.opening, .arrow)
+            host.settle { plain.frame.width > 0 }
+            XCTAssertGreaterThan(plain.frame.width, 0, "the split of words stands")
+            XCTAssertTrue(plain.press())
+            host.settle { heard.values == ["clicked", "clicked"] }
+            XCTAssertEqual(heard.values, ["clicked", "clicked"], "and its click as a split of words")
         }
     }
 }

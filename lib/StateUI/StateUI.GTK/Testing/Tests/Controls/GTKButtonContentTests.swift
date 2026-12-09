@@ -32,6 +32,30 @@ private struct AccountPage: View {
     }
 }
 
+/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+private struct SortPage: View {
+    let splits: Bool
+
+    var body: some View {
+        VStack {
+            if splits {
+                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// A button holding content stands it as its own child, in place of its words, measures by it, and its click is
 /// its own.
 /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
@@ -95,6 +119,27 @@ final class GTKButtonContentTests: XCTestCase {
             XCTAssertFalse(plain === made, "made anew")
             XCTAssertNil(plain.contentLayout)
             XCTAssertEqual(plain.shownWords, "My account")
+        }
+    }
+    /// A MENU'S BUTTON AND A SPLIT TAKE THE CONTENT AS THEIR OWN CHILD, BESIDE THEIR ARROW: GTK's menu button and
+    /// libadwaita's split button stand it where their words would stand, across their inside, the arrow's room
+    /// kept clear of it.
+    func testAMenusButtonAndASplitTakeTheContentBesideTheirArrow() throws {
+        try onUIThread {
+            for splits in [false, true] {
+                let host = GTKRuntime.running { SortPage(splits: splits) }
+                host.layOut()
+                let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+                let layout = try XCTUnwrap(button.contentLayout)
+                let content = try XCTUnwrap(host.views(GTKStackView.self).last)
+
+                XCTAssertEqual(button.opening, splits ? .arrow : .click)
+                XCTAssertTrue(button.child == layout.widget, "the layout is the button's own child (splits: \(splits))")
+                if !splits { XCTAssertTrue(button.showsArrow, "the arrow saying its click opens a menu") }
+                XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+                XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside (splits: \(splits))")
+                XCTAssertLessThan(content.frame.width, 240 - 24, "its arrow's room kept clear (splits: \(splits))")
+            }
         }
     }
 }

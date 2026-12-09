@@ -116,7 +116,9 @@ and arranges it, so the button is as large as its content and its own room
 ask. The content takes no pointer by the tree's value, so the press is the
 button's. What the layout measured is forgotten as something in the content
 changes, by the walk that forgets the layouts above a change. The host layer
-names the button by its words.
+names the button by its words. WinUI's drop-down and split buttons are
+content controls too: each takes the layout as its `Content` and keeps its
+own arrow beside it.
 
 ## A button's menu
 

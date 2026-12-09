@@ -30,6 +30,30 @@ private struct AccountPage: View {
     }
 }
 
+/// A row choosing a sorting: a menu's button, or a button with a tap of its own and the menu apart.
+private struct SortPage: View {
+    let splits: Bool
+
+    var body: some View {
+        VStack {
+            if splits {
+                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// A button holding content stands it inside its padding in place of its words, is as large as it asks, and takes
 /// the hand on it as its own.
 /// Design: docs/design/platforms/uikit/controls.md#a-buttons-content
@@ -105,5 +129,24 @@ final class UIKitButtonContentTests: XCTestCase {
         XCTAssertFalse(plain === made, "made anew")
         XCTAssertNil(plain.contentLayout)
         XCTAssertTrue(plain.showsWordsForTesting)
+    }
+    /// A MENU'S MARK AND A SPLIT'S ARROW STAND AT THE BUTTON'S FAR EDGE, ITS CONTENT CLEAR OF THEM: the content
+    /// takes the rest of the button's inside, and the menu stays the button's own.
+    func testAMenusMarkAndASplitsArrowStandClearOfTheContent() throws {
+        for splits in [false, true] {
+            let host = UIKitRuntime.running { SortPage(splits: splits) }
+            defer { host.finish() }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+            let layout = try XCTUnwrap(button.contentLayout)
+            let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first, "the arrow (splits: \(splits))")
+
+            XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+            XCTAssertEqual(button.showsMenuMark, !splits)
+            XCTAssertNotNil(button.offeredMenu, "its menu its own")
+            XCTAssertLessThanOrEqual(layout.frame.maxX, arrow.frame.minX + 0.5, "the content clear of the arrow (splits: \(splits))")
+            XCTAssertLessThanOrEqual(arrow.frame.maxX, button.bounds.maxX + 0.5, "the arrow inside the button")
+            XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
+        }
     }
 }

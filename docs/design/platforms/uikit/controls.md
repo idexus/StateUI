@@ -121,7 +121,9 @@ at the width offered. The layout takes no touch, so UIKit's hit test answers
 the button for a touch on its content. A change inside the content forgets
 what the layout measured as the walk above it forgets its layouts'
 (`forgetContentMeasurements`): the button is no layout view, and would keep
-its content's first size. The host layer names it by its words.
+its content's first size. The host layer names it by its words. A menu's
+mark and a split's arrow stand at the button's far edge as beside words: the
+room they take is the configuration's, which the content stands inside.
 
 ## A button's menu
 

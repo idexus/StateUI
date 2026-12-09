@@ -98,7 +98,9 @@ out of the arrangement. The slot a `.contextMenu` appended stays last: a
 modifier that writes other children - markers - puts them in front of it. A
 view has one context menu and a button one menu: written again, each stands
 in for the last, a button's kind of menu included, and a text's runs written
-after a slot replace only the runs.
+after a slot replace only the runs. A control's slots stand in one order
+whatever order their modifiers were written in - its content, its menu, its
+context menu (`Node.stand(slot:)`) - so either writing is the same patch.
 
 ## Motion is per view
 

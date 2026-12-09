@@ -61,6 +61,30 @@ private struct LookPage: View {
     }
 }
 
+/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+private struct SortPage: View {
+    let splits: Bool
+
+    var body: some View {
+        VStack {
+            if splits {
+                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
+            } else {
+                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+
+    private var parts: Stack {
+        HStack {
+            Text("Sort")
+            Spacer()
+            Text("By name")
+        }
+    }
+}
+
 /// What a test heard, in order.
 @MainActor
 private final class Received<Value> {
@@ -171,5 +195,28 @@ final class WebButtonContentTests: XCTestCase {
         XCTAssertFalse(plain === made, "made anew")
         XCTAssertNil(plain.contentLayout)
         XCTAssertEqual(try WebBrowser.evaluate("e.textContent.trim()", on: plain.node), "My account")
+    }
+    /// A MENU'S BUTTON AND A SPLIT STAND THEIR CONTENT BESIDE THEIR ARROW: the content's layout takes the button's
+    /// inside up to the mark saying its click opens a menu, or - a split - fills the split's button beside its arrow.
+    func testAMenusButtonAndASplitStandTheirContentBesideTheirArrow() throws {
+        for splits in [false, true] {
+            WebRuntime.shared?.finish()
+            let host = WebRuntime.running { SortPage(splits: splits) }
+            for _ in 0..<5 { host.step() }
+            let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+            let layout = try XCTUnwrap(button.contentLayout)
+
+            XCTAssertEqual(try box(button, "width"), 240, accuracy: 1)
+            XCTAssertGreaterThan(try box(layout, "width"), 150, "the content across the button's inside (splits: \(splits))")
+            if let arrow = button.arrow {
+                XCTAssertLessThanOrEqual(try box(layout, "right"), try box(arrow, "left") + 0.5, "the content clear of the arrow")
+                XCTAssertEqual(try box(arrow, "right"), try box(button, "right"), accuracy: 1, "the arrow at the far edge")
+            } else {
+                XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('data-menu') ?? ''", on: button.node), "opens")
+                let mark = "(() => parseFloat(getComputedStyle(e, '::after').width) || 0)()"
+                XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number(mark, on: button.node)), 0, "the mark after its content")
+                XCTAssertLessThan(try box(layout, "right"), try box(button, "right") - 8, "the mark's room kept clear")
+            }
+        }
     }
 }

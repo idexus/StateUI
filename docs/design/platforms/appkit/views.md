@@ -295,7 +295,11 @@ hit test answers the deepest view, so the button answers for its content
 itself (`hitTest`): the content is deaf to the hand by the tree's value, which
 alone would hand the press to the layout holding it. The tree's padding
 stands in the button's own measuring, not in the constraints a button of
-words takes from its cell's size: content comes after the values.
+words takes from its cell's size: content comes after the values. A button
+whose click opens its menu stands its mark after the content's layout, in the
+room the content keeps clear - where a button of words stands it after its
+words - and a split's arrow part stands beside the content, the hand on it
+the arrow's own.
 
 ## A button's wrapped caption
 
