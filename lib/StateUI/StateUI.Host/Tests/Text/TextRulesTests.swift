@@ -444,4 +444,22 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(TextAlignment.end.side(in: .rightToLeft), .left)
         XCTAssertEqual(TextAlignment.center.side(in: .rightToLeft), .center)
     }
+
+    /// A look says a font where it says any part of one - a style, a size, a weight, a slant or digits, a family,
+    /// words that hold still - and none where it says only the words' color: the platform's own font stands then.
+    func testALookSaysAFontOnlyWhereItSaysAPartOfOne() {
+        var colored = TextLook()
+        colored.color = Color.red.memberValue
+        XCTAssertFalse(TextLook().saysFont)
+        XCTAssertFalse(colored.saysFont)
+        let parts: [(inout TextLook) -> Void] = [
+            { $0.role = .headline }, { $0.size = 20 }, { $0.weight = .bold }, { $0.attributesGiven = true },
+            { $0.family = "Courier New" }, { $0.scales = false },
+        ]
+        for part in parts {
+            var look = TextLook()
+            part(&look)
+            XCTAssertTrue(look.saysFont, "\(look)")
+        }
+    }
 }

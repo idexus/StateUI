@@ -7586,6 +7586,10 @@ swift.method PlacedToggle.engine(following:_:priority:_:): @MainActor func engin
 swift.method PlacedToggle.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method PlacedToggle.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PlacedToggle.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedToggle.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
+swift.method PlacedToggle.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedToggle
 swift.method PlacedToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedToggle
@@ -7596,6 +7600,7 @@ swift.method PlacedToggle.iconSpacing(_:): @MainActor func iconSpacing(_ state: 
 swift.method PlacedToggle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PlacedToggle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedToggle.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedToggle.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method PlacedToggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> PlacedToggle
@@ -7643,6 +7648,7 @@ swift.method PlacedToggle.stroke(_:): @MainActor func stroke(_ state: Binding<Co
 swift.method PlacedToggle.style(_:): @MainActor func style(_ key: StyleKey<ToolbarToggle>?) -> PlacedToggle
 swift.method PlacedToggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method PlacedToggle.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -12551,6 +12557,10 @@ swift.method Toggle.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Toggle.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Toggle.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Toggle.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Toggle.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
+swift.method Toggle.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Toggle.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Toggle.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -12570,6 +12580,7 @@ swift.method Toggle.isDraggable(_:): @MainActor func isDraggable(_ state: Bindin
 swift.method Toggle.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
 swift.method Toggle.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.isFocused(into:): @MainActor func isFocused(into state: Binding<Bool>) -> Self.Modified
+swift.method Toggle.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
@@ -12725,6 +12736,7 @@ swift.method Toggle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) 
 swift.method Toggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Toggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified

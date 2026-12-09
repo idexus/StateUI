@@ -14521,6 +14521,7 @@ enum Listings {
         // Sources/Samples/BasicInput/ToggleSample.swift
         @State private var soundOn = true
         @State private var showsWords = true
+        @State private var boldWords = false
         @State private var form = ToggleKind.automatic
         @State private var alignment = Alignment.fill
         @State private var said = "not flipped yet"
@@ -14546,6 +14547,8 @@ enum Listings {
                     .keyboardShortcut("l", modifiers: [.primary, .shift])
                     // Its control alone, its words out of sight still naming it.
                     .shows(showsWords ? .automatic : .iconOnly)
+                    // Its words take a text's look in every form.
+                    .fontWeight(boldWords ? .semibold : .regular)
                     // Runs after the binding's write-back, carrying what the
                     // toggle NOW is.
                     .onToggled { on in said = on ? "flipped on" : "flipped off" }
@@ -14554,6 +14557,8 @@ enum Listings {
                     .horizontalAlignment($alignment)
 
                 Toggle("Words beside it", isOn: $showsWords)
+
+                Toggle("Bold words", isOn: $boldWords)
 
                 Picker(Self.forms, selection: $form) { "\($0)".titled }
                     .kind(.segmented)

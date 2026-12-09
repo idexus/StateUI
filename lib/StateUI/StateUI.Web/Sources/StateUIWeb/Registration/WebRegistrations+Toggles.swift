@@ -21,9 +21,8 @@ extension WebRegistrations {
             toggle.property(ToggleElementContract.isOn) { view, on in (view as! any WebToggling).setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             toggle.property(TintElementContract.tint) { view, tint in (view as! any WebToggling).setTint(tint?.memberValue) }
-            toggle.applies(TextMembers.captionMembers) { view, values in
-                (view as! any WebToggling).setWords(
-                    TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
+            toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
+                (view as! any WebToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.applies(
                 TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,

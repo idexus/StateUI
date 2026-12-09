@@ -11,10 +11,14 @@
     public static let members = PropertyList(TextElementContract.text, TextualElementContract.textCase)
         + lookMembers + PropertyList(PaddingElementContract.padding)
 
-    /// What a toggle takes for the words beside it - a check box's, a switch's: the words in their case and their
-    /// color, in the platform's own font.
+    /// What a control takes for the words it says - a link's, a toggle's beside its switch or box: the words in their
+    /// case and their color.
     public static let captionMembers = PropertyList(
         TextElementContract.text, TextualElementContract.textCase, TextColorElementContract.textColor)
+
+    /// The font of words a control says where its contract gives them one - a toggle's; a link's stand in the
+    /// platform's own font.
+    public static let captionFontMembers = fontMembers + PropertyList(FontElementContract.isFontAutoScalingEnabled)
 
     /// What the words' look is made of, which `look` reads: the font, whether it follows the user's text size, and
     /// the words' color.
@@ -33,12 +37,11 @@
         return values[TextualElementContract.textCase]?.applied(to: text) ?? text
     }
 
-    /// A toggle's words' look: their color, in the platform's own font.
+    /// The look of the words a control says: their color, and the font the tree gives them where the control wears
+    /// one - the platform's own where it says none.
     @MainActor
     public static func captionLook<Realized>(_ values: ElementValues<Realized>) -> TextLook {
-        var look = TextLook()
-        look.color = values[TextColorElementContract.textColor]?.memberValue
-        return look
+        look(of: values)
     }
 
     /// The words in their case, where the words or their case changed; nil where neither did.

@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 7.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -53,6 +53,12 @@ TimePicker.fontSize: – UIKit's date picker draws its words in its own font and
 TimePicker.fontWeight: – UIKit's date picker draws its words in its own font and color: it takes neither.
 TimePicker.isFontAutoScalingEnabled: – UIKit's date picker draws its words in its own font, which follows the user's text size always.
 TimePicker.textRole: – UIKit's date picker draws its words in its own font and color: it takes neither.
+Toggle.fontAttributes: ✅
+Toggle.fontFamily: ✅
+Toggle.fontSize: ✅
+Toggle.fontWeight: ✅
+Toggle.isFontAutoScalingEnabled: ✅
+Toggle.textRole: ✅
 ToolbarButton.fontAttributes: – A bar's items stand in the system's own look.
 ToolbarButton.fontFamily: – A bar's items stand in the system's own look.
 ToolbarButton.fontSize: – A bar's items stand in the system's own look.

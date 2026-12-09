@@ -38,7 +38,7 @@ ButtonMenuElement 4
 appkit Button 2
 uikit Button 2
 winui Button 3
-FontElement 6
+FontElement 7
 winui PageElement 2
 DatePicker 6
 TimePicker 6

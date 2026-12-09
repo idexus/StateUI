@@ -22,7 +22,7 @@ extension AndroidRegistrations {
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             // A switch takes no tint yet: its form's record says so.
             toggle.property(TintElementContract.tint) { view, tint in (view as? AndroidCheckBoxView)?.setTint(tint?.memberValue) }
-            toggle.applies(TextMembers.captionMembers) { view, values in
+            toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
                 view.setText(TextMembers.caption(values))
                 view.setLook(TextMembers.captionLook(values))
             }

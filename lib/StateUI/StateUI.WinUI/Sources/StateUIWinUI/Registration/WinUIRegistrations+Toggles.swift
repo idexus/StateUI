@@ -23,8 +23,12 @@ extension WinUIRegistrations {
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             toggle.property(ShortcutElementContract.keyboardShortcut) { view, shortcut in view.setShortcut(shortcut) }
-            toggle.applies(TextMembers.captionMembers) { view, values in
+            toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
                 view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
+                // The words' font on the control - the platform's where the tree says none.
+                let look = TextMembers.captionLook(values)
+                view.setFont(look)
+                view.setTextScales(look.scales)
             }
             toggle.applies(
                 TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,

@@ -17,8 +17,8 @@ protocol WebToggling: WebDOMView {
     /// Turns it as the user's click does: it turns and reports the turn.
     func turnAsTheUser()
 
-    /// The words it says, and their color; empty words, or words out of sight, show none.
-    func setWords(_ words: String, color: MemberValue?)
+    /// The words it says, and their font and color; empty words, or words out of sight, show none.
+    func setWords(_ words: String, look: TextLook)
 
     /// What it shows of its words - and, a button, of its pictures - on and off; words out of sight name it still.
     func setFace(_ face: ToggleFace<HostPicture>)

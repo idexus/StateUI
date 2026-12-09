@@ -694,6 +694,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A toggle's words take a font.** A switch's, a check box's and a toggle button's words take `textRole`,
+  `fontSize`, `fontWeight`, `fontAttributes`, `fontFamily` and `isFontAutoScalingEnabled`, as a text's do, and
+  stand in the platform's own font where the toggle says none.
+  [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
 - **The room between a row's dots is its own.** `PositionDots.spacing(_:)`, a value or a state, sets how far apart
   the marks stand whatever size `.dotSize(_:)` gives the dots; until it is said, their size is that room too.
   [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence)

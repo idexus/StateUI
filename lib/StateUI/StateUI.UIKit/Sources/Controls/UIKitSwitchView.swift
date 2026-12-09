@@ -69,10 +69,12 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
         caption.isEnabled = enabled
     }
 
-    /// The words beside it, in the color the tree gives them, else the platform's.
-    func setCaption(_ text: String, color: UIColor?) {
+    /// The words beside it, in the color and font the tree gives them, else the platform's.
+    func setCaption(_ text: String, look: TextLook) {
         caption.text = text
-        caption.textColor = color ?? .label
+        caption.textColor = look.color.flatMap(UIColor.init(stateUI:)) ?? .label
+        caption.font = look.saysFont ? UIFont.stateUI(look) : .preferredFont(forTextStyle: .body)
+        caption.adjustsFontForContentSizeCategory = look.scales
         showWords()
     }
 

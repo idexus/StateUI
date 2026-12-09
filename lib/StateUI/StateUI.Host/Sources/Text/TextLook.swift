@@ -54,6 +54,12 @@
     /// A look saying nothing: the host's own throughout.
     public init() {}
 
+    /// Whether it says any part of the words' font - a style, a size, a weight, a slant or digits, a family, words
+    /// that hold still; where it says none, the words stand in the platform's own font.
+    public var saysFont: Bool {
+        role != nil || size != nil || weight != nil || attributesGiven || family != nil || !scales
+    }
+
     /// The space between the letters as a share of a font `size` points tall - what a toolkit spacing letters in
     /// ems takes; nothing for a size that is none.
     public func letterSpacing(inEmsOf size: Double) -> Double {

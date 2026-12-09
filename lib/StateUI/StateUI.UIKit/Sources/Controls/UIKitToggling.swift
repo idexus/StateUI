@@ -42,7 +42,7 @@ extension UIKitSwitchView: UIKitToggling {
     }
 
     func setWords(_ text: String, look: TextLook) {
-        setCaption(text, color: look.color.flatMap(UIColor.init(stateUI:)))
+        setCaption(text, look: look)
     }
 }
 

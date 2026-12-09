@@ -513,7 +513,9 @@ words come from a state - and the words belong to the control: a tap on them
 turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words
 stand after its box; a switch's stand at its start and the switch at its end,
-mirrored right to left. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
+mirrored right to left. They take a text's look in every form - `textColor`,
+`fontWeight`, `fontSize`, `textRole` - and stand in the platform's own font
+where the toggle says none. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
 stands on its button, in a menu's entry and on a bar's item: the button shows
 the picture of the state it stands in, beside its words or, said
 `.shows(.iconOnly)`, alone. A switch and a check box show their words alone,

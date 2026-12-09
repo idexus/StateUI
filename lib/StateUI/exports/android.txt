@@ -381,10 +381,15 @@ TimePicker
   opened()
   timeChanged()
 Toggle
+  fontAttributes
+  fontFamily
+  fontSize
+  fontWeight
   icon
   iconSide
   iconSize
   iconSpacing
+  isFontAutoScalingEnabled
   isOn
   lineWidth
   offIcon
@@ -395,6 +400,7 @@ Toggle
   text
   textCase
   textColor
+  textRole
   tint
   toggled()
 ToolbarSearchField

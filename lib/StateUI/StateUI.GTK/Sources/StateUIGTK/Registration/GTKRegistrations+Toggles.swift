@@ -21,7 +21,7 @@ extension GTKRegistrations {
             toggle.property(ToggleElementContract.isOn) { view, on in view.setOn(on ?? false) }
             toggle.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
-            toggle.applies(TextMembers.captionMembers) { view, values in
+            toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
                 view.setCaption(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.applies(

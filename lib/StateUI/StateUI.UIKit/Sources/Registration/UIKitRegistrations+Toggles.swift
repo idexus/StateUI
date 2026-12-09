@@ -27,7 +27,7 @@ extension UIKitRegistrations {
             toggle.property(TintElementContract.tint) { view, tint in
                 (view as! any UIKitToggling).setTint(tint.flatMap { UIColor(stateUI: $0.memberValue) })
             }
-            toggle.applies(TextMembers.captionMembers) { view, values in
+            toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
                 (view as! any UIKitToggling).setWords(TextMembers.caption(values), look: TextMembers.captionLook(values))
             }
             toggle.applies(

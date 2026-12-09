@@ -53,13 +53,14 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     var state: NSControl.StateValue { control.state }
 
     /// Whether it is on, whether it can be turned, and its words - beside it where `wordsShown`, naming it either way.
-    func apply(toggled: Bool, enabled: Bool, text: String, textColor: NSColor?, wordsShown: Bool = true) {
+    func apply(toggled: Bool, enabled: Bool, text: String, textColor: NSColor?, font: NSFont? = nil, wordsShown: Bool = true) {
         ProgramWrite.perform {
             control.state = toggled ? .on : .off
             control.isEnabled = enabled
         }
         caption.stringValue = text
         caption.textColor = enabled ? textColor ?? .labelColor : .disabledControlTextColor
+        caption.font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         caption.isHidden = text.isEmpty || !wordsShown
         name()
         invalidateIntrinsicContentSize()
@@ -147,21 +148,23 @@ final class AppKitCheckBoxView: NSButton {
         fatalError("AppKitCheckBoxView is created in code")
     }
 
-    /// The box, and the words it says beside it - in the color the tree gives them, else the platform's: a tint
-    /// colors the box alone, where AppKit's content tint would draw the words in it too. Words out of sight leave the
-    /// box at its start with no title; they name it still (`MountedElement.accessibilityDescription`).
+    /// The box, and the words it says beside it - in the color and font the tree gives them, else the platform's: a
+    /// tint colors the box alone, where AppKit's content tint would draw the words in it too. Words out of sight
+    /// leave the box at its start with no title; they name it still (`MountedElement.accessibilityDescription`).
     func apply(
-        checked: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, wordsShown: Bool = true
+        checked: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont? = nil,
+        wordsShown: Bool = true
     ) {
         let words = wordsShown ? text : ""
         ProgramWrite.perform {
             state = checked ? .on : .off
             isEnabled = enabled
             contentTintColor = tint
-            let plain: NSColor? = tint == nil ? nil : enabled ? .controlTextColor : .disabledControlTextColor
+            self.font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            let plain: NSColor? = tint == nil && font == nil ? nil : enabled ? .controlTextColor : .disabledControlTextColor
             if let textColor = textColor ?? plain {
                 attributedTitle = NSAttributedString(string: words, attributes: [
-                    .font: NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: textColor,
+                    .font: font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: textColor,
                 ])
             } else {
                 title = words

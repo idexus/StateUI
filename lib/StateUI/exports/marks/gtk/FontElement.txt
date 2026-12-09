@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 7.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -53,6 +53,12 @@ TimePicker.fontSize: ✅
 TimePicker.fontWeight: ✅
 TimePicker.isFontAutoScalingEnabled: ✅
 TimePicker.textRole: ✅
+Toggle.fontAttributes: ✅
+Toggle.fontFamily: ✅
+Toggle.fontSize: ✅
+Toggle.fontWeight: ✅
+Toggle.isFontAutoScalingEnabled: ✅
+Toggle.textRole: ✅
 ToolbarButton.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.fontFamily: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.fontSize: – A header bar's buttons stand in libadwaita's own look.

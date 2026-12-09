@@ -28,7 +28,7 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     private var face = ToggleFace<NSImage>(said: nil, form: .button, hasText: false)
 
     /// Its words, and the color they stand in where the tree gives one.
-    private var words = (text: "", color: NSColor?.none)
+    private var words = (text: "", color: NSColor?.none, font: NSFont?.none)
 
     /// Its own box, painted as the tree writes it - a button's - and whose face it stands in.
     private let box = AppKitButtonBox()
@@ -58,9 +58,11 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
 
     /// Whether it stands pressed, whether it can be turned, its tint - its face while it is on - and its words, in
     /// their color where the tree gives one, and pictures as `face` shows them: its words name it either way.
-    func apply(on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, face: ToggleFace<NSImage>) {
+    func apply(
+        on: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont?, face: ToggleFace<NSImage>
+    ) {
         self.face = face
-        words = (text, textColor)
+        words = (text, textColor, font)
         ProgramWrite.perform {
             state = on ? .on : .off
             isEnabled = enabled
@@ -88,9 +90,11 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         bezelColor = on && buttonFace.wearsAccentWhileOn ? tint : nil
         let shown = face.shown(isOn: on)
         let title = shown.text ? words.text : ""
-        if let color = words.color {
+        font = words.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        if words.color != nil || words.font != nil {
             attributedTitle = NSAttributedString(string: title, attributes: [
-                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: color,
+                .font: words.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize),
+                .foregroundColor: words.color ?? (isEnabled ? NSColor.controlTextColor : .disabledControlTextColor),
             ])
         } else {
             self.title = title

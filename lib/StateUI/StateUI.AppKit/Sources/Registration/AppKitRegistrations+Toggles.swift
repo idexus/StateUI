@@ -25,7 +25,8 @@ extension AppKitRegistrations {
             toggle.applies(
                 ToggleElementContract.isOn, EnabledElementContract.isEnabled, TintElementContract.tint,
                 TextAndIconElementContract.shows, IconElementContract.icon, ToggleElementContract.offIcon,
-                IconPlacementElementContract.iconSize, TextMembers.captionMembers) { view, values in
+                IconPlacementElementContract.iconSize, TextMembers.captionMembers + TextMembers.captionFontMembers
+            ) { view, values in
                 let control = view as! any AppKitToggling
                 // Only a button shows a picture, in the square its size says: a switch's or a box's is never resolved.
                 let resolve = { (source: ImageSource?) -> NSImage? in
@@ -38,12 +39,14 @@ extension AppKitRegistrations {
                     }
                 }
                 let text = TextMembers.caption(values)
+                let look = TextMembers.captionLook(values)
                 control.apply(
                     on: values[ToggleElementContract.isOn] ?? false,
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     tint: values[TintElementContract.tint].flatMap { nsColor($0.memberValue) },
                     text: text,
                     textColor: values[TextColorElementContract.textColor].flatMap { nsColor($0.memberValue) },
+                    font: look.saysFont ? appKitFont(look, fallback: NSFont.systemFont(ofSize: NSFont.systemFontSize)) : nil,
                     face: ToggleFace(
                         said: values[TextAndIconElementContract.shows], form: control.form, hasText: !text.isEmpty,
                         icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))

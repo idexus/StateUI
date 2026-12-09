@@ -12,8 +12,8 @@
 ///
 /// Its words are its own: a tap on them flips it, and a screen reader names the toggle by them. A `Picker` presented
 /// as radio buttons (`.kind(.radio)`) is what to reach for once there are more than two answers.
-public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, TextAndIconElement, ShortcutElement,
-    ToggleElement, BorderElement, IconPlacementElement, PaddingElement {
+public struct Toggle: ElementView, TextualElement, FontElement, TintElement, FocusElement, TextAndIconElement,
+    ShortcutElement, ToggleElement, BorderElement, IconPlacementElement, PaddingElement {
     /// The node this control describes.
     public var node: Node
 

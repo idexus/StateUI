@@ -120,11 +120,12 @@ extension WebToggleButtonView: WebToggling {
         WebRelay.callMethod(node, "click")
     }
 
-    /// Its words, and the color they and its picture - a mask over the color around it - stand in.
-    func setWords(_ words: String, color: MemberValue?) {
+    /// Its words in their font, and the color they and its picture - a mask over the color around it - stand in.
+    func setWords(_ words: String, look: TextLook) {
         self.words = words
         WebRelay.setText(caption.node, words)
-        style("color", WebCSS.color(color))
+        for (name, value) in WebCSS.font(look) where name != "color" { caption.style(name, value) }
+        style("color", WebCSS.color(look.color))
         showFace()
     }
 

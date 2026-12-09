@@ -10,12 +10,13 @@ public enum ToggleContract: ElementContract {
     /// stays pressed, or one StateUI composes where the platform has none - keeping StateUI's state contract.
     public static let layer: ElementLayer = .adaptive
 
-    /// A toggle is a view, tinted, with the words it says beside it - in sight or not - and the keys that turn it -
+    /// A toggle is a view, tinted, with the words it says beside it - in sight or not, in the font the tree gives
+    /// them - and the keys that turn it -
     /// and, on its button, in a menu or on a bar, its picture; its button's box - the room inside it too - and the
     /// picture's place beside its words are a button's.
     public static let tiers: [any Tier.Type] = [
-        ViewContract.self, TextualElementContract.self, TintElementContract.self, FocusElementContract.self,
-        IconElementContract.self, TextAndIconElementContract.self, ShortcutElementContract.self,
+        ViewContract.self, TextualElementContract.self, FontElementContract.self, TintElementContract.self,
+        FocusElementContract.self, IconElementContract.self, TextAndIconElementContract.self, ShortcutElementContract.self,
         ToggleElementContract.self, BorderElementContract.self, IconPlacementElementContract.self,
         PaddingElementContract.self,
     ]

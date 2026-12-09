@@ -54,11 +54,11 @@ final class WebToggleView: WebDOMView {
         WebRelay.callMethod(box.node, "click")
     }
 
-    /// The words it says beside it, and their color; empty words, or words out of sight, show none.
-    func setWords(_ words: String, color: MemberValue?) {
+    /// The words it says beside it, in their font and color; empty words, or words out of sight, show none.
+    func setWords(_ words: String, look: TextLook) {
         self.words = words
         WebRelay.setText(caption.node, words)
-        caption.style("color", WebCSS.color(color))
+        for (name, value) in WebCSS.font(look) { caption.style(name, value) }
         showWords()
     }
 
