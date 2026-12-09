@@ -348,6 +348,10 @@ enum AppStyles {
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
+        // At a page's foot the actions' words stand regular, the rest as above.
+        Style<Button>(.toolbarButton(.bottom))
+            .fontWeight(.regular)
+
         Style<ToolbarToggle>()
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))

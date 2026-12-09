@@ -351,6 +351,73 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertTrue(hasComplained(BarRole.groupWithNoRole))
     }
 
+    /// A DECLARED GROUP MOVED TO ANOTHER EDGE STAYS ITSELF, ITS ACTION TOO, each dressed for the edge it reaches.
+    func testADeclaredGroupMovedToAnotherEdgeStaysItselfDressedAgain() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray)
+            Style<Button>(.toolbarButton(.bottom)).textColor(.red)
+            Style<ToolbarGroup>(.toolbarGroup).background(.white)
+            Style<ToolbarGroup>(.toolbarGroup(.bottom)).background(.red)
+        }
+        let foot = State(wrappedValue: false)
+        let renders = Renders()
+        let tree = {
+            VStack { Text("Page").toolbar(foot.wrappedValue ? .bottom : .top) { ToolbarGroup { Button("Save") {} } } }.node
+        }
+        _ = renders.render(tree(), styles: sheet)
+
+        Renderer.shared.clearInvalidation()
+        foot.wrappedValue = true
+        let moved = renders.settled(tree(), styles: sheet, changed: Renderer.shared.pendingChanges).subtree
+        let action = try XCTUnwrap(moved.first { $0.type == ToolbarButtonContract.nodeType })
+        let group = try XCTUnwrap(moved.first { $0.type == ToolbarGroupContract.nodeType })
+        XCTAssertEqual(action.properties["textColor"], red)
+        XCTAssertEqual(group.properties["background"], Material.color(Color(hex: 0xFF0000)).memberValue)
+        XCTAssertFalse(action.fresh, "the same action")
+        XCTAssertFalse(group.fresh, "the same group")
+    }
+
+    /// AN EXTENSION'S ACTION ON A BAR WEARS THE LOOK OF THE BAR'S ACTIONS at its edge, as an application's does.
+    func testAnExtensionsActionWearsTheBarsLook() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray)
+            Style<Button>(.toolbarButton(.bottom)).textColor(.red)
+        }
+        let patches = bar(Renders(), .bottom, styles: sheet) { ExtensionAction(words: "Scan") }
+        XCTAssertEqual(try item("Scan", in: patches).properties["textColor"], red)
+    }
+
+    /// A SHEET WRITTEN ANEW DRESSES AN ACTION ASKING BY ITS KEY AGAIN: the keyed look while a sheet files it, the
+    /// role's while none does, and the keyed one again.
+    func testASheetWrittenAnewDressesAKeyedActionAgain() throws {
+        let filed = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray)
+            Style<Button>(.keyed).textColor(.green)
+        }
+        let unfiled = StyleSheet { Style<Button>(.toolbarButton).textColor(.gray) }
+        let renders = Renders()
+        let tree = { VStack { Text("Page").toolbar { Button("Keyed") {}.style(.keyed) } }.node }
+        let color = { (patch: HostPatch) in patch.subtree.first { $0.type == ToolbarButtonContract.nodeType }?.properties["textColor"] }
+
+        XCTAssertEqual(color(renders.render(tree(), styles: filed)), green)
+        XCTAssertEqual(color(renders.settled(tree(), styles: unfiled)), gray, "no style filed under its key")
+        XCTAssertEqual(color(renders.settled(tree(), styles: filed)), green, "filed again")
+    }
+
+    /// AN EDGE'S STATES STAND OVER ITS ROLE'S SETTER BY SETTER: under the pointer the foot's action wears what the
+    /// bottom's hovered state says and what the role's says beside it.
+    func testAnEdgesStatesStandOverItsRolesSetterBySetter() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).controlState(.hovered) { $0.background(.gray).textColor(.gray) }
+            Style<Button>(.toolbarButton(.bottom)).controlState(.hovered) { $0.background(.red) }
+        }
+        let renders = Renders()
+        let action = try item("Save", in: bar(renders, .bottom, styles: sheet) { Button("Save") {} })
+        let lit = fire(renders, action, "pointerEntered")
+        XCTAssertEqual(lit?.properties["background"], Material.color(Color(hex: 0xFF0000)).memberValue)
+        XCTAssertEqual(lit?.properties["textColor"], gray)
+    }
+
     /// A BAR MOVED TO ANOTHER EDGE, OR A SHEET WRITTEN ANEW, DRESSES ITS ITEMS AGAIN as they stand.
     func testAnEdgeOrASheetWrittenAnewDressesTheItemsAgain() throws {
         let sheet = StyleSheet {
@@ -372,5 +439,14 @@ final class BarItemStyleTests: XCTestCase {
         let restyled = renders.settled(tree(), styles: anew).subtree
         XCTAssertEqual(restyled.first { $0.type == ToolbarButtonContract.nodeType }?.properties["textColor"], green,
                        "a sheet written anew")
+    }
+}
+
+/// An action an extension writes on a bar itself: a bar's action node of its own making, its words written.
+private struct ExtensionAction: ToolbarItem {
+    var node = Node(contract: ToolbarButtonContract.self)
+
+    init(words: String) {
+        node.write(TextElementContract.text, words)
     }
 }

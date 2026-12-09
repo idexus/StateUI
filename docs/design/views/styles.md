@@ -322,7 +322,8 @@ group loses to the available generic one, which Swift prefers.
 
 Every maker of a bar's element says the kind its author wrote
 (`Node.barStanding`) - a button and a menu `Button`, a link `Link`, a picker
-`Picker` - and `.toolbar` says its bar's edge on every group and item. The
+`Picker` - and `.toolbar` says its bar's edge on every group and item; an
+extension's own item of a role's kind, made by no maker, is that role's. The
 sheet resolves a bar's element apart from every other node
 (`StyleSheet.barStyle`): the platform's own look where it asks for it; else
 the style its own key names for its author's kind, said before its place or

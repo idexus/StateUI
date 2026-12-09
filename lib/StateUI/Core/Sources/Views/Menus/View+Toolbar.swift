@@ -47,11 +47,13 @@ extension View {
                 }
             }
         }
-        // Each group and item dressed for this bar's edge (BarStyles.swift).
+        // Each group and item dressed for this bar's edge, an extension's own item as its role's (BarStyles.swift).
         for index in groups.indices {
             groups[index].barStanding = BarStanding(author: ToolbarGroupContract.nodeType, edge: edge)
             for item in groups[index].children.indices {
-                groups[index].children[item].barStanding?.edge = edge
+                let child = groups[index].children[item]
+                let author = child.barStanding?.author ?? BarRole.of(child.type)?.target
+                groups[index].children[item].barStanding = author.map { BarStanding(author: $0, edge: edge) }
             }
         }
         // After the element's own children; the host finds them by type.
