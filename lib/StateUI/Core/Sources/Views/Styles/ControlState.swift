@@ -74,15 +74,6 @@ extension ControlState where Target: BarButtonElement {
     public static var pressed: Self { Self(ControlStateName.pressed) }
 }
 
-/// A setting on a bar says which way it is.
-extension ControlState where Target == ToolbarToggle {
-    /// While `isOn` is true.
-    public static var on: Self { Self(ControlStateName.on) }
-
-    /// While `isOn` is false.
-    public static var off: Self { Self(ControlStateName.off) }
-}
-
 /// The state of a control taking the focus.
 extension ControlState where Target: FocusElement {
     /// While the control has the keyboard focus, or what stands in it does.

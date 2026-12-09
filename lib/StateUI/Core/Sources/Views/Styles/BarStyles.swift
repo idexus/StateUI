@@ -18,6 +18,17 @@ extension StyleKey where Target == Button {
     public static func toolbarButton(_ edge: ToolbarEdge) -> Self { Self(BarRole.action.name(at: edge)) }
 }
 
+extension StyleKey where Target == Toggle {
+    /// The look of every setting on a bar - a toggle standing there - at either edge. A page's toggles wear it only
+    /// where they ask for it by this key.
+    ///
+    ///     Style<Toggle>(.toolbarToggle).fontWeight(.semibold)
+    public static var toolbarToggle: Self { Self(BarRole.setting.name) }
+
+    /// The look of the settings on the bar at `edge`, standing over `.toolbarToggle` member by member.
+    public static func toolbarToggle(_ edge: ToolbarEdge) -> Self { Self(BarRole.setting.name(at: edge)) }
+}
+
 extension StyleKey where Target == ToolbarGroup {
     /// The look of every group of a bar's actions at either edge - an action standing alone stands in a group of
     /// its own.
@@ -71,17 +82,23 @@ struct BarRole {
     static let action = BarRole(
         element: ToolbarButtonContract.nodeType, target: ButtonContract.nodeType, name: "toolbarButton",
         worn: ProjectionRules.worn(by: ToolbarButtonContract.self), states: actionStates)
+    static let setting = BarRole(
+        element: ToolbarToggleContract.nodeType, target: ToggleContract.nodeType, name: "toolbarToggle",
+        worn: ProjectionRules.worn(by: ToolbarToggleContract.self), states: settingStates)
     static let group = BarRole(
         element: ToolbarGroupContract.nodeType, target: ToolbarGroupContract.nodeType, name: "toolbarGroup",
         worn: ProjectionRules.worn(by: ToolbarGroupContract.self), states: nil)
 
     /// Every role.
-    static let all = [action, group]
+    static let all = [action, setting, group]
 
     /// The states a bar's action is in, as `ControlState<Button>` names them.
     static let actionStates: Set<InternedName> = [
         ControlStateName.normal, ControlStateName.disabled, ControlStateName.hovered, ControlStateName.pressed,
     ]
+
+    /// The states a bar's setting is in: an action's, and which way it is.
+    static let settingStates = actionStates.union([ControlStateName.on, ControlStateName.off])
 
     /// What is said of a group's style written with no key: a group stands on a bar alone, so its look is its role's.
     static let groupWithNoRole = "A ToolbarGroup's look is its role's on a bar, Style<ToolbarGroup>(.toolbarGroup): "

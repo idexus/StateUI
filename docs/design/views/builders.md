@@ -463,7 +463,8 @@ hosts are handed the same patch a `MenuToggle` or a `ToolbarToggle` gives,
 which `ToggleInMenusAndBarsTests` holds spelling by spelling. The entry
 carries the toggle's words, its value, who it is, being enabled - from a
 state too, read as the entry is described, the road every menu's entry
-takes - its name for automation and, on a bar, the look a bar's item wears; a form, a tint and a context menu,
+takes - its name for automation and, on a bar, the look a bar's item wears, the states a bar's setting is in
+and the key it asks its look by; a form, a tint and a context menu,
 which a menu and a bar draw their own way or not at all, are left out by name, and a handle, a gesture or a
 handler of an event the entry does not raise keeps it out of the menu and
 off the bar, said by name; so do no words.

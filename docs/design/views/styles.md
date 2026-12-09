@@ -309,11 +309,12 @@ bar item is pointed at, a button on a bar is pressed, a setting is on or off.
 A bar's elements are styled by the kind of view an author places there,
 never by the kinds a bar makes of them: an action - a `Button`, a `Menu`, a
 `Link`, a `Picker` on a bar - wears the look of the bar's actions,
-`Style<Button>(.toolbarButton)`, and a group the look of the bar's groups,
-`Style<ToolbarGroup>(.toolbarGroup)`. A setting and words keep their bar
-kinds' styles (`Style<ToolbarToggle>`, `Style<ToolbarLabel>`) until their
-author kinds say all a bar shows of them - a toggle's words take no font. A
-role refined for one edge, `.toolbarButton(.bottom)`, stands over the role
+`Style<Button>(.toolbarButton)`, a setting - a `Toggle` there - the look of
+the bar's settings, `Style<Toggle>(.toolbarToggle)`, and a group the look of
+the bar's groups, `Style<ToolbarGroup>(.toolbarGroup)`. Words on a bar keep
+their bar kind's style (`Style<ToolbarLabel>`): a `Text` and a `Label` both
+stand there as one kind (open-questions.md). A role refined for one edge,
+`.toolbarButton(.bottom)`, stands over the role
 member by member, laid over it once as the sheet is made, as a variant stands
 over the implicit style. A keyless `Style<ToolbarGroup>()` dresses no group,
 which the sheet says once: a group stands on a bar alone, and its look is its
@@ -322,7 +323,7 @@ group loses to the available generic one, which Swift prefers.
 
 Every maker of a bar's element says the kind its author wrote
 (`Node.barStanding`) - a button and a menu `Button`, a link `Link`, a picker
-`Picker` - and `.toolbar` says its bar's edge on every group and item; an
+`Picker`, a toggle `Toggle` - and `.toolbar` says its bar's edge on every group and item; an
 extension's own item of a role's kind, made by no maker, is that role's. The
 sheet resolves a bar's element apart from every other node
 (`StyleSheet.barStyle`): the platform's own look where it asks for it; else

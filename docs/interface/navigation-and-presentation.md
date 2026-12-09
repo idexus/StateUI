@@ -869,10 +869,12 @@ style. The look of every action on a bar - a button, a menu, a link or a
 picker standing there - is `Style<Button>(.toolbarButton)`, and of every
 group `Style<ToolbarGroup>(.toolbarGroup)`; `.toolbarButton(.bottom)` and
 `.toolbarGroup(.bottom)` say what changes at the page's foot, standing over
-them. A page's style for its buttons never reaches a bar; an action asking
-for a key of its own kind - `Button`'s for a button or a menu, `Link`'s for
-a link - wears that style in their place, said before its place or after. A
-setting's look is `Style<ToolbarToggle>`. `barGroupSpacing`, beside
+them. The look of every setting on a bar is `Style<Toggle>(.toolbarToggle)`,
+refined by `.toolbarToggle(.bottom)`. A page's style for its buttons or
+toggles never reaches a bar; an item asking for a key of its own kind -
+`Button`'s for a button or a menu, `Link`'s for a link, `Toggle`'s for a
+setting - wears that style in the role's place, said before its place or
+after. `barGroupSpacing`, beside
 `barButtonStyle`, is the room between the bar's groups. What an item says stands
 over the `barButtonStyle`, and what it leaves unsaid stays as that look has it.
 Its control states follow the pointer over it - a group's too - and a button's

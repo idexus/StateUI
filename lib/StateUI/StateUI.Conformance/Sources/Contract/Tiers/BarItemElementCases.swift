@@ -75,7 +75,7 @@ enum BarItemStates {
         AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             switch element {
             case "ToolbarToggle":
-                DeclaringPage(toggles: { [lit(ToolbarToggle("Ruler", isOn: false), state).id("specimen")] })
+                DeclaringPage(toggles: { [lit(Toggle("Ruler", isOn: false), state).id("specimen")] })
             case "ToolbarGroup":
                 DeclaringPage(groups: { [lit(ToolbarGroup { ToolbarButton("Add"); ToolbarButton("Edit") }, state).id("specimen")] })
             default:
@@ -89,8 +89,9 @@ enum BarItemStates {
             .controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) })
     }
 
-    private static func lit(_ item: ToolbarToggle, _ state: Lit) -> ToolbarToggle {
-        item.background(.steelBlue).controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) }
+    private static func lit(_ toggle: Toggle, _ state: Lit) -> ToolbarToggle {
+        ToolbarToggle(projecting: toggle.background(.steelBlue)
+            .controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) })
     }
 
     private static func lit(_ item: ToolbarGroup, _ state: Lit) -> ToolbarGroup {

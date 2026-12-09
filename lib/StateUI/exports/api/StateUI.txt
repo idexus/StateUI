@@ -7645,7 +7645,7 @@ swift.method PlacedToggle.scaleY(_:): @MainActor func scaleY(_ state: Binding<Do
 swift.method PlacedToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method PlacedToggle.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method PlacedToggle.style(_:): @MainActor func style(_ key: StyleKey<ToolbarToggle>?) -> PlacedToggle
+swift.method PlacedToggle.style(_:): @MainActor func style(_ key: StyleKey<Toggle>?) -> PlacedToggle
 swift.method PlacedToggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -12839,8 +12839,6 @@ swift.method ToolbarToggle.accessibilityIdentifier(_:): @MainActor func accessib
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ToolbarToggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarToggle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarToggle.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarToggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -12854,9 +12852,6 @@ swift.method ToolbarToggle.isEnabled(_:): @MainActor func isEnabled(_ value: Boo
 swift.method ToolbarToggle.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarToggle.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method ToolbarToggle.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method ToolbarToggle.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
-swift.method ToolbarToggle.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method ToolbarToggle.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method ToolbarToggle.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarToggle.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarToggle.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
@@ -12868,7 +12863,6 @@ swift.method ToolbarToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -
 swift.method ToolbarToggle.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
-swift.method ToolbarToggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarToggle.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled: Bool) -> Transition
@@ -14429,6 +14423,7 @@ swift.type.method StyleBuilder.buildExpression(_:): @MainActor static func build
 swift.type.method StyleBuilder.buildOptional(_:): @MainActor static func buildOptional(_ part: [AnyStyle]?) -> [AnyStyle]
 swift.type.method StyleKey.toolbarButton(_:): static func toolbarButton(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Button
 swift.type.method StyleKey.toolbarGroup(_:): static func toolbarGroup(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == ToolbarGroup
+swift.type.method StyleKey.toolbarToggle(_:): static func toolbarToggle(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Toggle
 swift.type.method TextSpanBuilder.buildBlock(_:): static func buildBlock(_ components: [TextSpan]...) -> [TextSpan]
 swift.type.method TextSpanBuilder.buildEither(first:): static func buildEither(first component: [TextSpan]) -> [TextSpan]
 swift.type.method TextSpanBuilder.buildEither(second:): static func buildEither(second component: [TextSpan]) -> [TextSpan]
@@ -14606,9 +14601,7 @@ swift.type.property ControlState.hovered: static var hovered: ControlState<Targe
 swift.type.property ControlState.normal: static var normal: ControlState<Target> { get } in extension where Target : BarItemElement
 swift.type.property ControlState.normal: static var normal: ControlState<Target> { get } in extension where Target : VisualElement
 swift.type.property ControlState.off: static var off: ControlState<Toggle> { get } in extension where Target == Toggle
-swift.type.property ControlState.off: static var off: ControlState<ToolbarToggle> { get } in extension where Target == ToolbarToggle
 swift.type.property ControlState.on: static var on: ControlState<Toggle> { get } in extension where Target == Toggle
-swift.type.property ControlState.on: static var on: ControlState<ToolbarToggle> { get } in extension where Target == ToolbarToggle
 swift.type.property ControlState.pressed: static var pressed: ControlState<Target> { get } in extension where Target : BarButtonElement
 swift.type.property ControlState.pressed: static var pressed: ControlState<Target> { get } in extension where Target : VisualElement
 swift.type.property CorneredShapeContract.lineJoin: static let lineJoin: ElementProperty<CorneredShapeContract, LineJoin>
@@ -14937,6 +14930,7 @@ swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Toggle> {
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
 swift.type.property StyleKey.toolbarButton: static var toolbarButton: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.toolbarGroup: static var toolbarGroup: StyleKey<ToolbarGroup> { get } in extension where Target == ToolbarGroup
+swift.type.property StyleKey.toolbarToggle: static var toolbarToggle: StyleKey<Toggle> { get } in extension where Target == Toggle
 swift.type.property StyledElementContract.name: static let name: String
 swift.type.property StyledElementContract.style: static let style: ElementProperty<StyledElementContract, Name>
 swift.type.property SubmitElementContract.name: static let name: String

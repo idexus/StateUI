@@ -13,7 +13,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.toolbarGroup(.bottom)` say what changes at the page's foot, standing over them member by member. A placed
   button's or menu's key is a key of `Button`, a placed link's a key of `Link`, where each was a
   `StyleKey<ToolbarButton>`, and a key said before an action's place names its look on the bar, where the bar left
-  it out. The bar's own buttons wear the look of their bar's edge. A setting's look stays `Style<ToolbarToggle>`.
+  it out. The look of every setting on a bar is `Style<Toggle>(.toolbarToggle)`, where it was
+  `Style<ToolbarToggle>()`, refined by `.toolbarToggle(.bottom)`; a placed toggle's key is a key of `Toggle`, and a
+  toggle's own states stand on the bar, where the bar left them out. The bar's own buttons wear the look of their
+  bar's edge.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)
 - **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their

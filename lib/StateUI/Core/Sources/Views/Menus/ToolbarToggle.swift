@@ -25,8 +25,9 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
     /// Whether it stands on no bar: the toggle it was made of was written with what a bar cannot honor.
     var refused = false
 
-    /// The item a `Toggle` written on a bar is: its words, its value, who it is and the look a bar's item wears.
-    init(projecting toggle: Toggle) {
+    /// The item a `Toggle` written on a bar is: its words, its value, who it is and the look a bar's item wears -
+    /// made by a host or a conformance case as an application's bar makes it.
+    @_spi(Host) public init(projecting toggle: Toggle) {
         let item = toggle.entry(on: Node(contract: ToolbarToggleContract.self))
         node = item.made
         refused = item.refused
@@ -36,6 +37,7 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
     /// turn goes nowhere without `.onToggled`.
     @_spi(Host) public init(_ text: String, isOn: Bool) {
         node = Node(contract: ToolbarToggleContract.self)
+        node.barStanding = BarStanding(author: ToggleContract.nodeType)
         node.write(TextElementContract.text, text)
         node.write(ToggleElementContract.isOn, isOn)
     }

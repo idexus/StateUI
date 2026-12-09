@@ -44,7 +44,7 @@ final class PlacedShapesTests: XCTestCase {
             ("a toggle, every kept member after its place", bar {
                 ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: true).placement(.sidebar, at: .end, order: 2)
                     .id("ruler").icon(on: "ruler_on.png", off: "ruler.png").keyboardShortcut("r")
-                    .style(StyleKey<ToolbarToggle>("barSetting")).hidesWithSidebar(true).onToggled { _ in })
+                    .style(StyleKey<Toggle>("barSetting")).hidesWithSidebar(true).onToggled { _ in })
             }),
             ("a toggle hiding with its sidebar first", bar {
                 ToolbarBuilder.buildExpression(Toggle("Grid", isOn: false).hidesWithSidebar(false).placement(at: .start))

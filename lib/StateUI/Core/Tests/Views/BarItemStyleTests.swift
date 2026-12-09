@@ -22,6 +22,10 @@ extension StyleKey where Target == Picker {
     fileprivate static let picked = StyleKey("Picked")
 }
 
+extension StyleKey where Target == Toggle {
+    fileprivate static let ruled = StyleKey("Ruled")
+}
+
 @MainActor
 final class BarItemStyleTests: XCTestCase {
     private let green = Color(hex: 0x008000).memberValue
@@ -122,11 +126,39 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(fire(renders, shown, "pointerEntered")?.properties["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).memberValue)
     }
 
-    /// A setting wears its on look while it stands on.
+    /// A setting wears its on look while it stands on - its own state, said before its place or after.
     func testASettingWearsItsOnLook() throws {
-        let item = ToolbarToggle("Pin", isOn: true).controlState(.on) { $0.textColor(.blue) }.id("c")
+        let patches = bar {
+            Toggle("Pin", isOn: true).controlState(.on) { $0.textColor(.blue) }
+            Toggle("Ruler", isOn: true).placement(at: .end).controlState(.on) { $0.textColor(.blue) }
+        }
+        XCTAssertEqual(try item("Pin", in: patches).properties["textColor"], blue)
+        XCTAssertEqual(try item("Ruler", in: patches).properties["textColor"], blue)
+    }
 
-        XCTAssertEqual(try XCTUnwrap(render(Renders(), item.node)).properties["textColor"], blue)
+    /// THE SETTINGS' LOOK IS WRITTEN FOR A TOGGLE: the role's at either edge, the bottom's over it at the foot, a key
+    /// of `Toggle` in its place; the look every page's toggle wears reaches none.
+    func testTheSettingsLookIsWrittenForAToggle() throws {
+        let sheet = StyleSheet {
+            Style<Toggle>().textColor(.green).background(.green)
+            Style<Toggle>(.toolbarToggle).textColor(.gray).fontWeight(.semibold)
+            Style<Toggle>(.toolbarToggle(.bottom)).textColor(.red)
+            Style<Toggle>(.ruled).textColor(.blue)
+        }
+        for edge in [ToolbarEdge.top, .bottom] {
+            let patches = bar(Renders(), edge, styles: sheet) {
+                Toggle("Grid", isOn: false)
+                Toggle("Pin", isOn: false).placement(at: .end)
+                Toggle("Ruler", isOn: false).style(.ruled)
+            }
+            for words in ["Grid", "Pin"] {
+                let setting = try item(words, in: patches)
+                XCTAssertEqual(setting.properties["textColor"], edge == .top ? gray : red, "\(edge) \(words)")
+                XCTAssertEqual(setting.properties[FontElementContract.fontWeight.token], FontWeight.semibold.memberValue)
+                XCTAssertNil(setting.properties["background"], "a page's toggles' look reaches no bar")
+            }
+            XCTAssertEqual(try item("Ruler", in: patches).properties["textColor"], blue, "its own key")
+        }
     }
 
     /// The look of a bar's groups dresses every group on a bar: one its author declared, and a lone item's own.
@@ -207,7 +239,7 @@ final class BarItemStyleTests: XCTestCase {
                 .controlState(.hovered) { $0.background(.gray) }
                 .controlState(.pressed) { $0.background(.green) }
             Style<Button>(.outlined).stroke(.blue).lineWidth(1)
-            Style<ToolbarToggle>()
+            Style<Toggle>(.toolbarToggle)
                 .fontWeight(.semibold).shape(.roundedRectangle(9))
                 .controlState(.hovered) { $0.background(.gray) }
                 .controlState(.on) { $0.textColor(.blue) }

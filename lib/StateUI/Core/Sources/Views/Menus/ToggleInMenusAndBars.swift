@@ -29,9 +29,12 @@ extension Toggle {
         let words = TextElementContract.text.token
         let isOn = ToggleElementContract.isOn.token
         let toggled = ToggleElementContract.toggled.token
+        let onABar = fresh.type == ToolbarToggleContract.nodeType
         var made = toggle.projected(onto: fresh, by: ProjectionRules(
             own: [words, isOn], carried: ProjectionRules.worn(by: fresh.contract ?? MenuToggleContract.self),
-            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
+            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled],
+            carriedControlStates: onABar ? BarRole.settingStates : [], carriesStyle: onABar))
+        if onABar { made.made.barStanding = BarStanding(author: ToggleContract.nodeType) }
         made.wordless = made.carry(words, of: toggle) != .carried
         if let tie = toggle.driven[isOn] {
             guard let current = tie.current, let write = tie.write else {

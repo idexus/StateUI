@@ -19,9 +19,6 @@ public struct PlacedToggle: VisualElement, TextualElement, FontElement, TintElem
     /// Where it stands: its group of one, its placement written on it.
     var place = Node(contract: ToolbarGroupContract.self)
 
-    /// The look a bar's item wears, by its key, where one was said.
-    var barStyle: StyleKey<ToolbarToggle>??
-
     /// `toggle`, placed.
     init(_ toggle: Toggle) {
         node = toggle.node
@@ -39,7 +36,6 @@ public struct PlacedToggle: VisualElement, TextualElement, FontElement, TintElem
     @MainActor
     var item: ToolbarToggle {
         var item = ToolbarToggle(projecting: toggle)
-        if let barStyle { item = item.style(barStyle) }
         item.alone.properties.merge(place.properties) { _, said in said }
         return item
     }
@@ -54,12 +50,10 @@ public struct PlacedToggle: VisualElement, TextualElement, FontElement, TintElem
         with(toggle.icon(value))
     }
 
-    /// The look a bar's item wears, by its key; nil for the bar's own. Placed, its style is the bar's: a page's
-    /// toggles' key is said before its place, and a bar leaves it out.
-    public func style(_ key: StyleKey<ToolbarToggle>?) -> PlacedToggle {
-        var copy = self
-        copy.barStyle = .some(key)
-        return copy
+    /// The keyed style it wears, as `Toggle.style(_:)`: on a bar the one its key names, else the look of the bar's
+    /// settings (`.toolbarToggle`); nil for theirs.
+    public func style(_ key: StyleKey<Toggle>?) -> PlacedToggle {
+        with(toggle.style(key))
     }
 
     /// What changes while it is in a state, as `Toggle.controlState(_:_:)`.

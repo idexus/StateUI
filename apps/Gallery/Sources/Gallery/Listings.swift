@@ -668,7 +668,7 @@ enum Listings {
         Style<Button>(.toolbarButton(.bottom))
             .fontWeight(.regular)
 
-        Style<ToolbarToggle>()
+        Style<Toggle>(.toolbarToggle)
             .fontWeight(.semibold)
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         """#,

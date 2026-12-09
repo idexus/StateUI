@@ -352,7 +352,7 @@ enum AppStyles {
         Style<Button>(.toolbarButton(.bottom))
             .fontWeight(.regular)
 
-        Style<ToolbarToggle>()
+        Style<Toggle>(.toolbarToggle)
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }

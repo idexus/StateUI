@@ -54,7 +54,7 @@ enum Styled {
             dimmed(WebView.self)
             dimmed(ZStack.self)
             barActionOnSteelBlue()
-            onSteelBlue(ToolbarToggle.self)
+            barSettingOnSteelBlue()
             onSteelBlue(ToolbarGroup.self)
             onSteelBlue(ToolbarLabel.self)
         }
@@ -71,6 +71,14 @@ enum Styled {
     static func barActionOnSteelBlue() -> [AnyStyle] {
         StyleBuilder.buildExpression(
             Style(StyleKey<Button>(key(ToolbarButtonContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
+    }
+
+    /// The style for a bar's setting, on a background of steel blue: a key of `Toggle`, the kind of view an author
+    /// writes there.
+    static func barSettingOnSteelBlue() -> [AnyStyle] {
+        StyleBuilder.buildExpression(
+            Style(StyleKey<Toggle>(key(ToolbarToggleContract.nodeType.name)))
                 .setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
     }
 
