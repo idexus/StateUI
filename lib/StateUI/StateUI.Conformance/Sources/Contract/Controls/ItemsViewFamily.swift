@@ -24,7 +24,7 @@
                 s.expect((try? item(999, in: s)) == nil, true, "an item far out of view is not built")
             },
             ConformanceCase("aListLaysItsItemsDown", proves: [VerdictSubject(ItemsViewContract.itemsLayout)]) { s in
-                s.start { VStack { numbers().itemsLayout(.list(spacing: 6)).width(300).height(400).id("list") } }
+                s.start { VStack { numbers().layout(.list(spacing: 6)).width(300).height(400).id("list") } }
                 s.settle { (try? item(1, in: s)) != nil }
                 let (first, second) = (try s.place(of: item(0, in: s)), try s.place(of: item(1, in: s)))
 
@@ -33,7 +33,7 @@
                 s.expect(first.width, 300, within: 0.5, "each as wide as the list")
             },
             ConformanceCase("aRowLaysItsItemsAcross", proves: [VerdictSubject(ItemsViewContract.itemsLayout)]) { s in
-                s.start { VStack { numbers().itemsLayout(.row(spacing: 8)).width(300).height(60).id("list") } }
+                s.start { VStack { numbers().layout(.row(spacing: 8)).width(300).height(60).id("list") } }
                 // The toolkit's scroller may take its bar's room for a moment as it is made: the row is read once
                 // its items stand as tall as it.
                 s.settle {
@@ -50,7 +50,7 @@
             ]) { s in
                 s.start {
                     VStack {
-                        numbers().itemsLayout(.grid(minimumItemWidth: 90, spacing: 10)).width(300).height(400).id("list")
+                        numbers().layout(.grid(minimumItemWidth: 90, spacing: 10)).width(300).height(400).id("list")
                     }
                 }
                 s.settle { (try? item(3, in: s)) != nil }
@@ -70,7 +70,7 @@
                 let wide = State(wrappedValue: false)
                 s.start {
                     VStack {
-                        numbers().itemsLayout(.grid(minimumItemWidth: 90, spacing: 10))
+                        numbers().layout(.grid(minimumItemWidth: 90, spacing: 10))
                             .width(wide.wrappedValue ? 300 : 200).height(400).id("list")
                     }
                 }
@@ -90,6 +90,37 @@
                 s.expect(places[2].x, places[0].x + 2 * (width + 10), within: pixel)
                 s.expect(places[3].x, places[0].x, within: 0.5, "the fourth under the first")
                 for place in places { s.expect(place.width, width, within: pixel, "a column's width") }
+            },
+            ConformanceCase("aLayoutChangedKeepsItsItemsAndTheUsersChoice", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ], needs: [VerdictSubject(ItemsViewContract.selectedItems)]) { s in
+                let grid = State(wrappedValue: false)
+                let selected = State<Int?>(wrappedValue: nil)
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers()
+                            .layout(grid.wrappedValue ? .grid(minimumItemWidth: 90, spacing: 10) : .list(spacing: 0))
+                            .selection(selected.projectedValue)
+                            .width(300).height(400).id("list")
+                    }
+                }
+                let list = try s.element("list")
+                s.settle { (try? item(3, in: s)) != nil }
+                try s.perform(.choose(3), on: list)
+                s.settle { selected.wrappedValue == 3 }
+                let third = try item(3, in: s)
+
+                grid.wrappedValue = true
+                s.settle {
+                    guard let first = try? s.place(of: item(0, in: s)), let second = try? s.place(of: item(1, in: s))
+                    else { return false }
+                    return abs(second.y - first.y) < 0.5
+                }
+                let (first, second) = (try s.place(of: item(0, in: s)), try s.place(of: item(1, in: s)))
+                s.expect(second.y, first.y, within: 0.5, "laid in its new columns")
+                s.expect(try item(3, in: s) === third, true, "the same item, not made anew")
+                s.expect(selected.wrappedValue, 3, "the user's choice kept")
+                s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(3, in: s)], "and shown")
             },
             ConformanceCase("aChoiceTheUserMakesLandsOnTheState", proves: [
                 VerdictSubject(ItemsViewContract.selectionMode), VerdictSubject(ItemsViewContract.selectedItems),

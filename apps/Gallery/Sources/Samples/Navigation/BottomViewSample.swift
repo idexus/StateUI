@@ -64,7 +64,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
                     VStack { bubble(messages[index]) }
                         .padding(horizontal: 16, vertical: 4)
                 }
-                .itemsLayout(.list())
+                .layout(.list())
                 .control(list)
                 .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                 .onChanged(messages.count, policy: .cancelPrevious) {

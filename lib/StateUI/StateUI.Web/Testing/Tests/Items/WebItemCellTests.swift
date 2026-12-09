@@ -20,7 +20,7 @@ final class WebItemCellTests: XCTestCase {
         WebRuntime.shared?.finish()
         let layout = State(wrappedValue: ItemsLayout.list())
         let host = WebRuntime.running {
-            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.itemsLayout(layout.wrappedValue).width(300).height(60)
+            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.layout(layout.wrappedValue).width(300).height(60)
         }
         let first = "document.querySelector('.stateui-item')"
         host.settle { (try? WebBrowser.truth("!!\(first)?.firstChild", on: 0)) == true }
@@ -46,7 +46,7 @@ final class WebItemCellTests: XCTestCase {
         WebRuntime.shared?.finish()
         let layout = State(wrappedValue: ItemsLayout.list())
         let host = WebRuntime.running {
-            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.itemsLayout(layout.wrappedValue).width(300).height(60)
+            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.layout(layout.wrappedValue).width(300).height(60)
         }
         let first = "document.querySelector('.stateui-item')"
         host.settle { (try? WebBrowser.truth("!!\(first)?.firstChild", on: 0)) == true }

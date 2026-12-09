@@ -177,8 +177,8 @@ extension ItemsView {
     /// Down, across, or in columns; a list with nothing between its items
     /// where this is not said.
     ///
-    ///     ItemsView(tags) { Tag($0) }.itemsLayout(.row(spacing: 8))
-    public func itemsLayout(_ layout: ItemsLayout) -> Self {
+    ///     ItemsView(tags) { Tag($0) }.layout(.row(spacing: 8))
+    public func layout(_ layout: ItemsLayout) -> Self {
         var copy = self
         copy.layout = layout
         return copy

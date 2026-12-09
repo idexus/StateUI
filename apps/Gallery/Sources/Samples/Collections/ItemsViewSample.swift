@@ -97,7 +97,7 @@ private struct AcrossList: ExampleContent {
                     .width(120)
                     .background(Palette.well)
             }
-            .itemsLayout(.row(spacing: 8))
+            .layout(.row(spacing: 8))
             .height(80)
 
             // Each tag as wide as its word.
@@ -108,7 +108,7 @@ private struct AcrossList: ExampleContent {
                     .verticalTextAlignment(.center)
                     .background(Palette.raised)
             }
-            .itemsLayout(.row(spacing: 8))
+            .layout(.row(spacing: 8))
             .height(40)
         }
         .spacing(12)
@@ -142,7 +142,7 @@ private struct GridList: ExampleContent {
                     .height(72)
                     .background(Self.hues[number % Self.hues.count])   // listing: keep
             }
-            .itemsLayout(.grid(minimumItemWidth: 100, spacing: 8))
+            .layout(.grid(minimumItemWidth: 100, spacing: 8))
             .onItemActivated { opened = $0 }
             .gridRow(0)
 

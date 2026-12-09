@@ -14,7 +14,7 @@ ApplicationSessionSample.swift 17a5b91b790d2e3b
 BarSearchSample.swift e4bb7aa8d4e91cbe
 BatterySample.swift 3195ca46ec154d68
 BindingReaderSample.swift 08f384f6017bb8d0
-BottomViewSample.swift b760c2a0a3e33894
+BottomViewSample.swift 81aa1d85e285b666
 BoundPropertiesSample.swift 5f798e00d67602c1
 BrushSample.swift 4e29a0bfc1e47055
 BuilderSample.swift d8bb6c467b3688e9
@@ -65,7 +65,7 @@ InteropActsSample.swift be8376e3d0cf94b3
 InteropControlSample.swift c4922e1df9488e3d
 InteropEventsSample.swift ab80d46a52f17c0d
 ItemActionsSample.swift df769b3de25238ca
-ItemsViewSample.swift a6fd5a8042cad1de
+ItemsViewSample.swift 40a43b541ce673b6
 KeyPressSample.swift ad88b26f05db34d4
 KeyboardSample.swift 81f538dac2c66704
 LabelSample.swift 4bb43bc6f45a4f64

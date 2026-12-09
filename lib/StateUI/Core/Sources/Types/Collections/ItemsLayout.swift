@@ -5,7 +5,7 @@
 /// another, or in columns as many as its width holds.
 ///
 ///     ItemsView(photos, id: \.name) { PhotoTile($0) }
-///         .itemsLayout(.grid(minimumItemWidth: 120, spacing: 8))
+///         .layout(.grid(minimumItemWidth: 120, spacing: 8))
 ///
 /// An item is as tall as it measures in a list, as wide as it measures in a
 /// row, and as wide as its column in a grid; a size stated on the item's view

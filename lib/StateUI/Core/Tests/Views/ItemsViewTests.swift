@@ -161,6 +161,33 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual(again.child(ids[3])?.properties[.text], .string("3!"))
     }
 
+    /// A LAYOUT CHANGED KEEPS THE COLLECTION: a list turned into a grid is the same collection - its layout alone
+    /// crosses, no item is made anew, and its selection is neither moved nor written.
+    func testALayoutChangedKeepsTheItemsAndTheSelection() throws {
+        let layout = State(wrappedValue: ItemsLayout.list(spacing: 0))
+        let selected = State<Int?>(wrappedValue: 5)
+        var writes = 0
+        selected.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        func tree() -> Node {
+            ItemsView(0..<10) { Text("\($0)") }.layout(layout.wrappedValue).selection(selected.projectedValue).node
+        }
+        let first = try list(in: renders.render(tree()))
+        let ids = try itemIdentities(in: first)
+        _ = try hold(Array(ids.prefix(6)), in: renders, list: first)
+
+        Renderer.shared.clearInvalidation()
+        layout.wrappedValue = .grid(minimumItemWidth: 90, spacing: 8)
+        let again = try list(in: renders.render(tree(), changed: Renderer.shared.pendingChanges))
+        XCTAssertFalse(again.fresh, "the same collection")
+        XCTAssertNotNil(again.properties[ItemsViewContract.itemsLayout.token], "its layout crosses")
+        XCTAssertNil(again.properties[.items], "its items do not")
+        XCTAssertNil(again.properties[.selectedItems], "nor its selection")
+        XCTAssertTrue(again.subtree.allSatisfy { !$0.fresh }, "no item made anew")
+        XCTAssertEqual(selected.wrappedValue, 5)
+        XCTAssertEqual(writes, 0, "the selection not written")
+    }
+
     /// One selected at a time: the binding crosses as identities, and the user's
     /// selection comes back as the item's own id.
     func testOneSelectedItemCrossesAsItsIdentityAndComesBackAsItsId() throws {

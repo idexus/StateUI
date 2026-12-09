@@ -50,7 +50,7 @@ final class WinUIItemsViewTests: XCTestCase {
             defer { driver.close() }
             _ = driver.start(clock: nil, reducesMotion: true) {
                 VStack {
-                    ItemsView(0..<1_000) { Text("Item \($0)").padding(12) }.itemsLayout(.row(spacing: 8)).width(300).height(60)
+                    ItemsView(0..<1_000) { Text("Item \($0)").padding(12) }.layout(.row(spacing: 8)).width(300).height(60)
                 }
             }
             let host = try XCTUnwrap(driver.runtime)

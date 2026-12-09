@@ -378,7 +378,7 @@ final class ControlTests: XCTestCase {
             ControlCase("ItemsView", source: "ItemsView.swift",
                 ItemsView(["one", "two"]) { Text($0) }
                     .header { Text("Words") }
-                    .itemsLayout(.grid(minimumItemWidth: 120, spacing: 8))
+                    .layout(.grid(minimumItemWidth: 120, spacing: 8))
                     .selection(selected.projectedValue)
                     .onItemActivated { _ in }
                     .onEndReached(within: 5) {}
@@ -943,7 +943,7 @@ final class ControlTests: XCTestCase {
             "Views/Collections/GalleryView.swift|galleryLayout:GalleryLayout",
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
-            "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|itemsLayout:ItemsLayout",
+            "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|layout:ItemsLayout",
             "Views/Layouts/MotionLayout.swift|mirrorsRightToLeft:Bool",
             "Views/Mixins/DividedElement.swift|dividerStyle:SplitDividerStyle",
         ]

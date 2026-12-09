@@ -1017,7 +1017,7 @@ phone, a double-click or Return on a desktop. The list's handle,
 `Control<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
 own type.
 
-`.itemsLayout` lays the items `.list(spacing:)` one under another,
+`.layout` lays the items `.list(spacing:)` one under another,
 `.row(spacing:)` one beside another, scrolled across, or
 `.grid(minimumItemWidth:spacing:)` in as many columns as the width holds.
 An item is as tall as it asks in a list and as wide as it asks in a row; a

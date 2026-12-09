@@ -68,14 +68,14 @@ enum Listings {
                     Text("Card \(number)")
                         .width(120)
                 }
-                .itemsLayout(.row(spacing: 8))
+                .layout(.row(spacing: 8))
                 .height(80)
 
                 // Each tag as wide as its word.
                 ItemsView(Self.tags) { tag in
                     Text(tag)
                 }
-                .itemsLayout(.row(spacing: 8))
+                .layout(.row(spacing: 8))
                 .height(40)
             }
         }
@@ -1499,7 +1499,7 @@ enum Listings {
                     ItemsView(Array(messages.indices)) { index in
                         VStack { bubble(messages[index]) }
                     }
-                    .itemsLayout(.list())
+                    .layout(.list())
                     .control(list)
                     .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                     .onChanged(messages.count, policy: .cancelPrevious) {
@@ -5458,7 +5458,7 @@ enum Listings {
                         .height(72)
                         .background(Self.hues[number % Self.hues.count])
                 }
-                .itemsLayout(.grid(minimumItemWidth: 100, spacing: 8))
+                .layout(.grid(minimumItemWidth: 100, spacing: 8))
                 .onItemActivated { opened = $0 }
                 .gridRow(0)
 

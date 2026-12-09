@@ -63,7 +63,7 @@ extension GTKItemsViewTests {
             let host = GTKRuntime.running {
                 VStack {
                     ItemsView(0..<1) { Text("Item \($0)").padding(12) }.width(300).height(200)
-                    ItemsView(0..<1) { Text("Tile \($0)").padding(12) }.itemsLayout(.grid(minimumItemWidth: 100)).width(300).height(200)
+                    ItemsView(0..<1) { Text("Tile \($0)").padding(12) }.layout(.grid(minimumItemWidth: 100)).width(300).height(200)
                 }
             }
             let collections = host.views(GTKItemsView.self)
@@ -86,7 +86,7 @@ extension GTKItemsViewTests {
                     ItemsView(0..<3) { Text("Item \($0)").padding(12) }.selection(row.projectedValue)
                         .width(300).height(200)
                     ItemsView(0..<3) { Text("Tile \($0)").padding(12) }.selection(tile.projectedValue)
-                        .itemsLayout(.grid(minimumItemWidth: 100)).width(300).height(200)
+                        .layout(.grid(minimumItemWidth: 100)).width(300).height(200)
                 }
             }
             let collections = host.views(GTKItemsView.self)
