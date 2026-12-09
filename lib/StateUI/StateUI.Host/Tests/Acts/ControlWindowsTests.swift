@@ -81,12 +81,18 @@ final class ControlWindowsTests: XCTestCase {
 
     private var time = 0.0
 
-    private func turn(_ runtime: HostRuntime) async {
+    /// Turns until nothing is left to run; a test that reads what an act's caller wrote waits until it is
+    /// `answered` - the main actor runs the caller a moment later, on a busy machine after any count of turns.
+    private func turn(_ runtime: HostRuntime, until answered: () -> Bool = { true }) async {
         for _ in 0..<6 {
             runtime.pump.turn()
             runtime.displayCycle.frame(now: time)
             time += 16
             await Task.yield()
+        }
+        for _ in 0..<20_000 {
+            guard !answered() else { break }
+            try? await Task.sleep(nanoseconds: 200_000)
         }
     }
 
@@ -118,7 +124,7 @@ final class ControlWindowsTests: XCTestCase {
                 said.words = "\(error)"
             }
         }
-        await turn(runtime)
+        await turn(runtime) { said.words != "unanswered" }
         return said.words
     }
 
