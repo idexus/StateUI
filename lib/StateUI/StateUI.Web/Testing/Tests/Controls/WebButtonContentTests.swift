@@ -29,6 +29,38 @@ private struct AccountPage: View {
     }
 }
 
+/// A row told its width, its content's two parts a spacer apart.
+private struct WideRowPage: View {
+    var body: some View {
+        VStack {
+            Button("My account") {}.width(300).content {
+                HStack {
+                    Text("My account")
+                    Spacer()
+                    Text("Open")
+                }
+            }
+        }
+        .horizontalAlignment(.start)
+    }
+}
+
+/// A button wearing a look of its words' own, holding a text - and the same text on the page beside it.
+private struct LookPage: View {
+    var body: some View {
+        VStack {
+            Button("My account") {}
+                .fontSize(22)
+                .fontWeight(.bold)
+                .textColor(.red)
+                .letterSpacing(2)
+                .content { Text("Inside") }
+            Text("Outside")
+        }
+        .horizontalAlignment(.start)
+    }
+}
+
 /// What a test heard, in order.
 @MainActor
 private final class Received<Value> {
@@ -75,6 +107,41 @@ final class WebButtonContentTests: XCTestCase {
         detail.wrappedValue = true
         for _ in 0..<5 { host.step() }
         XCTAssertGreaterThan(try box(button, "height"), short + 8, "a second line of content: a taller button")
+    }
+
+    /// THE CONTENT TAKES THE ROOM THE BUTTON IS GIVEN: a button wider than its content asks stands its content's
+    /// layout across its whole inside, the same room at both edges, so a spacer in it has the room to give.
+    func testTheContentTakesTheRoomTheButtonIsGiven() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { WideRowPage() }
+        for _ in 0..<5 { host.step() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let layout = try XCTUnwrap(button.contentLayout)
+
+        XCTAssertEqual(try box(button, "width"), 300, accuracy: 1)
+        let own = "(() => { const s = getComputedStyle(e); return parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth); })()"
+        let room = try XCTUnwrap(WebBrowser.number(own, on: button.node))
+        XCTAssertEqual(try box(layout, "left") - box(button, "left"), room, accuracy: 1, "from the button's own room")
+        XCTAssertEqual(try box(button, "right") - box(layout, "right"), room, accuracy: 1, "to the same room at its far edge")
+        XCTAssertEqual(try box(layout, "width"), 300 - 2 * room, accuracy: 1, "the content across the whole inside")
+    }
+
+    /// THE CONTENT WEARS NONE OF THE BUTTON'S WORDS' LOOK: the browser hands an element's font, color and alignment
+    /// down to what stands in it, and a button's are its words' - a text in its content reads as the same text on
+    /// the page does, whatever the button wears.
+    func testTheContentWearsNoneOfTheButtonsWordsLook() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { LookPage() }
+        for _ in 0..<5 { host.step() }
+        let texts = host.views(WebTextView.self)
+        let read = "(() => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.fontStyle, s.fontFamily, "
+            + "s.color, s.letterSpacing, s.lineHeight, s.textAlign, s.textTransform].join(' | '); })()"
+        func look(_ words: String) throws -> String {
+            let view = try XCTUnwrap(try texts.first { try WebBrowser.evaluate("e.textContent.trim()", on: $0.node) == words })
+            return try XCTUnwrap(WebBrowser.evaluate(read, on: view.node))
+        }
+
+        XCTAssertEqual(try look("Inside"), try look("Outside"))
     }
 
     /// A CLICK ON THE CONTENT IS THE BUTTON'S: the browser's own hit at the middle of the content answers the

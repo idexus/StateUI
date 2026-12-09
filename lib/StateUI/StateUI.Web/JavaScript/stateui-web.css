@@ -29,7 +29,9 @@
   --stateui-slide: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
   --stateui-raised-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.14);
   --stateui-focus: 0 0 0 3px color-mix(in srgb, var(--stateui-accent) 38%, transparent);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The words' own family, named so what stands inside a control can ask for the page's again. */
+  --stateui-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--stateui-family);
 }
 
 /* The words stand at the sizes the page gives them: a phone's browser enlarges none it finds in a wide block. */
@@ -791,6 +793,15 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
    on (aria-pressed) - but in a box the application draws (data-boxed), which is its face on and off. */
 .stateui-toggle-button[aria-pressed="true"]:not([data-boxed]) { background: var(--stateui-on, var(--stateui-accent)); color: white; }
 .stateui-button > span { min-width: 0; }
+/* A button's content takes the room the button is given: its layout grows across the button's inside and stands its
+   whole height, so what it holds is placed in that room as its own layout says. Its views are the application's own:
+   they wear the page's words' look again, none of what the button gives its words. */
+.stateui-button > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+  letter-spacing: normal; text-align: start; text-transform: none;
+}
 .stateui-button > img { contain: none; }
 .stateui-button[data-alone] > span { display: none; }
 /* A picture alone fills the room the button is given; its own size - not its width's - is the button's own. */

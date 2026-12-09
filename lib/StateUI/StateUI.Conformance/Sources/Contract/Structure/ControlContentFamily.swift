@@ -36,6 +36,28 @@
                 s.expect(try s.place(of: detail).y >= s.place(of: words).y + s.place(of: words).height - 1, true,
                          "laid out as its own layout says: the detail under the words")
             },
+            ConformanceCase("aControlsContentTakesTheRoomTheControlIsGiven", proves: [VerdictSubject(ControlContentContract.self)]) { s in
+                s.start {
+                    VStack {
+                        Button("Account") {}.id("row").width(300).content {
+                            HStack {
+                                Text("Account").id("words")
+                                Spacer()
+                                Text("Open").id("end")
+                            }
+                        }
+                    }
+                    .horizontalAlignment(.start)
+                }
+                let (row, words, end) = (try s.element("row"), try s.element("words"), try s.element("end"))
+                try s.settle { try s.place(of: end).width > 0 }
+                let (outer, first, last) = (try s.place(of: row), try s.place(of: words), try s.place(of: end))
+                s.expect(abs(outer.width - 300) <= 1, true, "the control as wide as it is told: \(outer)")
+                s.expect(last.x - first.x - first.width >= 80, true,
+                         "its content as wide as the control's inside, the spacer between its parts: \(first), \(last) in \(outer)")
+                s.expect(first.x - outer.x <= 48 && outer.x + outer.width - last.x - last.width <= 48, true,
+                         "its parts at the control's two edges: \(first), \(last) in \(outer)")
+            },
             ConformanceCase("aPressOnAControlsContentIsTheControls", proves: [VerdictSubject(ControlContentContract.self)], needs: [
                 VerdictSubject(PressElementContract.pressed, on: ButtonContract.self),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),

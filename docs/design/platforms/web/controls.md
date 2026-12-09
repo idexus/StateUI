@@ -108,7 +108,15 @@ it while the finger is down, on every screen.
 
 A button holding content is made for it: one layout of a single cell
 (`WebLayoutView`) stands inside the button's own element where its words'
-span would stand, and the browser measures the button by it. The layout
+span would stand, and the browser measures the button by it. A button is
+a flexbox standing its words in its middle; the content's layout grows
+across the button's inside and stands its whole height (`.stateui-button >
+div`), so a button given more room than its content asks hands that room
+to its content. The browser hands an element's font, color and alignment
+down to what stands in it, and a button's are its words': the content's
+layout states the page's again (`--stateui-text`, `--stateui-words`,
+`--stateui-family`, words from their start), so a text in a button's
+content reads as the same text on the page. The layout
 takes no pointer, as the content in it takes none by the tree's value, so
 the browser's hit on the content answers the button and its click is the
 button's. The host layer names the button by its words (`aria-label`); the
