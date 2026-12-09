@@ -83,6 +83,24 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertNil(button.bezelColor, "off again as its state says")
     }
 
+    /// A toggle's button wearing a panel tool's look stands as large as a button wearing it, the same picture alone in
+    /// it: the header's tools beside it, each as wide.
+    @MainActor
+    func testAToggleButtonIsAsLargeAsAButtonOfTheSameFace() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("Lock").icon(.platform(.lock)).shows(.iconOnly).iconSize(15).background(.transparent)
+                    .lineWidth(0).shape(.roundedRectangle(5))
+                Toggle("Lock", isOn: false).kind(.button).icon(.platform(.lock)).shows(.iconOnly).iconSize(15)
+                    .background(.transparent).lineWidth(0).shape(.roundedRectangle(5))
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
+        let toggle = try XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
+        XCTAssertEqual(toggle.fittingSize, button.fittingSize, "the toggle's \(toggle.fittingSize), the button's \(button.fittingSize)")
+    }
+
     /// A toggle's button given a background stands in it - the box the tree paints, no bezel - and wears no accent
     /// while on: what the tree paints is its face, on or off; its picture stands in the square its size says.
     @MainActor

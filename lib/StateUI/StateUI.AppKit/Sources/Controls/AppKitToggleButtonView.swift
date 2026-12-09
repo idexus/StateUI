@@ -11,6 +11,12 @@ import AppKit
 /// Design: docs/design/views/controls.md#a-toggles-form
 @MainActor
 final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
+    /// A button's cell, which stands the face inside the room the tree keeps.
+    override class var cellClass: AnyClass? {
+        get { AppKitButtonCell.self }
+        set {}
+    }
+
     var onToggled: ((Bool) -> Void)?
 
     var picture: ((HostPicture) -> NSImage?)?

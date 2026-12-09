@@ -538,7 +538,8 @@ struct Player: View {
 ```
 
 A toggle's button stands in a box as a button does - `.background`,
-`.stroke`, `.lineWidth` and `.shape` - and places its picture as one does,
+`.stroke`, `.lineWidth`, `.shape` and the room inside it, `.padding` - and
+places its picture as one does,
 `.iconSide`, `.iconSpacing` and `.iconSize`. A box the tree paints is the
 button's face on and off: the platform's on look, filled in the toggle's tint,
 stands only where nothing is painted, so a painted toggle shows its state by

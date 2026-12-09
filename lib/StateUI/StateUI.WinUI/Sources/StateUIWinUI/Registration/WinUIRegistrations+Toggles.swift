@@ -42,6 +42,9 @@ extension WinUIRegistrations {
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
+            toggle.property(PaddingElementContract.padding) { view, padding in
+                (view as? WinUIToggleButtonView)?.setPadding(padding)
+            }
             // A toggle's button stands in its own box as a button does; a switch and a box are drawn over the view's
             // ground, as any view.
             toggle.applies(

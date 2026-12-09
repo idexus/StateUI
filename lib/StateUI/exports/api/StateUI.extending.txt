@@ -731,6 +731,7 @@ swift.conformance PlacedToggle: StateUI.BorderElement
 swift.conformance PlacedToggle: StateUI.Element
 swift.conformance PlacedToggle: StateUI.IconPlacementElement
 swift.conformance PlacedToggle: StateUI.ModifiableElement
+swift.conformance PlacedToggle: StateUI.PaddingElement
 swift.conformance PlacedToggle: StateUI.PropertyContainer
 swift.conformance PlacedToggle: StateUI.ShortcutElement
 swift.conformance PlacedToggle: StateUI.TextAndIconElement
@@ -1400,6 +1401,7 @@ swift.conformance Toggle: StateUI.FocusElement
 swift.conformance Toggle: StateUI.IconPlacementElement
 swift.conformance Toggle: StateUI.KeyboardElement
 swift.conformance Toggle: StateUI.ModifiableElement
+swift.conformance Toggle: StateUI.PaddingElement
 swift.conformance Toggle: StateUI.PropertyContainer
 swift.conformance Toggle: StateUI.ShortcutElement
 swift.conformance Toggle: StateUI.StyleTarget

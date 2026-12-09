@@ -754,6 +754,7 @@ enum Listings {
         // library's plain look with a little room round each glyph, so the
         // ground under the pointer does not hug it.
         plainTool(.panelTool)
+        plainToggle(.panelTool)
         plainTool(.panelMenu)
         plainTool(.panelPicker)
         #endif

@@ -50,6 +50,9 @@ extension UIKitRegistrations {
                     side: values[IconPlacementElementContract.iconSide] ?? .start,
                     spacing: values[IconPlacementElementContract.iconSpacing])
             }
+            toggle.property(PaddingElementContract.padding) { view, padding in
+                (view as? UIKitToggleButtonView)?.setPadding(padding)
+            }
             // A toggle's button paints its own box as a button does; behind a switch and a box the view's color
             // stands, as behind any view.
             toggle.applies(

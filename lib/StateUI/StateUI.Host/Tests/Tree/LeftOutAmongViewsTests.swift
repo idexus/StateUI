@@ -59,6 +59,7 @@ final class LeftOutAmongViewsTests: XCTestCase {
             [BorderElementContract.stroke.token: Brush.solidColor(.red).memberValue],
             [BorderElementContract.lineWidth.token: .number(2)], [.shape: BoxShape.capsule.memberValue],
             [.iconSide: IconSide.top.memberValue], [.iconSpacing: .number(4)], [.iconSize: .number(15)],
+            [.padding: Insets(4).memberValue],
         ] {
             XCTAssertTrue(leavesABoxOut(toggle(.toggle, written)), "\(written.keys): the automatic form, a switch or a box")
             XCTAssertFalse(leavesABoxOut(toggle(.toggle, written.merging([ToggleContract.kind.token: button]) { a, _ in a })),

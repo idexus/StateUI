@@ -28,11 +28,12 @@ final class ToggleFormTests: XCTestCase {
         XCTAssertEqual(ToggleForm(made: patch, platform: .switch), .button, "a button said, a button made")
     }
 
-    /// A switch and a box never have a button's box or the place of its picture, each said once for each of the two
-    /// forms; the button's form is judged as its records say elsewhere.
+    /// A switch and a box never have a button's box - its outline, shape and room - or the place of its picture, each
+    /// said once for each of the two forms; the button's form is judged as its records say elsewhere.
     func testASwitchAndABoxNeverHaveTheButtonsOwn() {
         let records = HostRecord.toggleButtonsOwn(notPlanned: "words")
-        let names = BorderElementContract.members.map(\.name) + IconPlacementElementContract.members.map(\.name)
+        let names = (BorderElementContract.members + IconPlacementElementContract.members + PaddingElementContract.members)
+            .map(\.name)
         XCTAssertEqual(records.count, names.count * 2)
         for form in ["switch", "checkbox"] {
             let made = records.filter { $0.form == form }

@@ -11,12 +11,13 @@ public enum ToggleContract: ElementContract {
     public static let layer: ElementLayer = .adaptive
 
     /// A toggle is a view, tinted, with the words it says beside it - in sight or not - and the keys that turn it -
-    /// and, on its button, in a menu or on a bar, its picture; its button's box and the picture's place beside its
-    /// words are a button's.
+    /// and, on its button, in a menu or on a bar, its picture; its button's box - the room inside it too - and the
+    /// picture's place beside its words are a button's.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextualElementContract.self, TintElementContract.self, FocusElementContract.self,
         IconElementContract.self, TextAndIconElementContract.self, ShortcutElementContract.self,
         ToggleElementContract.self, BorderElementContract.self, IconPlacementElementContract.self,
+        PaddingElementContract.self,
     ]
 
     /// Its form: the platform's own, a switch, a box that is ticked or a button that stays pressed while it is on.

@@ -694,8 +694,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   The button shows its picture as a button does - `.icon(.platform(.lock))`, or `.icon(on:off:)` the picture of the
   state it stands in - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
   still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
-- **A toggle's button stands in a box and places its picture as a button does.** `Toggle` wears `BorderElement` and
-  `IconPlacementElement`: `.background`, `.stroke`, `.lineWidth` and `.shape` draw its button's box, and
+- **A toggle's button stands in a box and places its picture as a button does.** `Toggle` wears `BorderElement`,
+  `PaddingElement` and `IconPlacementElement`: `.background`, `.stroke`, `.lineWidth` and `.shape` draw its button's
+  box, `.padding` keeps room inside it, and
   `.iconSide`, `.iconSpacing` and `.iconSize` place its picture. A box the tree paints is the button's face on and
   off - the platform's on look, filled in the tint, stands only where nothing is painted; a style's `.controlState(.on)`
   gives one of its own. A switch and a check box draw their own control and leave these out, which is said. Among a

@@ -40,6 +40,9 @@ extension GTKRegistrations {
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
+            toggle.property(PaddingElementContract.padding) { view, padding in
+                (view as? GTKToggleButtonView)?.setPadding(padding)
+            }
             // A toggle's button stands in its own box as a button does - its fill the view's background; a switch
             // and a box draw their own control.
             toggle.applies(BorderElementContract.shape, BorderElementContract.stroke, BorderElementContract.lineWidth) {

@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.padding: cannot read padding of Button - AppKit's driver has no path for it yet
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
@@ -7,6 +7,7 @@ SplitView.padding: ◐ cannot read padding of SplitView - AppKit's driver has no
 SplitWorkspace.padding: cannot read padding of SplitWorkspace - AppKit's driver has no path for it yet
 Stack.padding: ✅
 Text.padding: ✅
+Toggle.padding: ◐ cannot read padding of Toggle - AppKit's driver has no path for it yet
 ToolbarButton.padding: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.padding: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarLabel.padding: – The Mac's toolbar draws its items in the Mac's own look.

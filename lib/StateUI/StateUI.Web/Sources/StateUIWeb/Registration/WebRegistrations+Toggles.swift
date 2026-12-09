@@ -40,6 +40,9 @@ extension WebRegistrations {
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
+            toggle.property(PaddingElementContract.padding) { view, padding in
+                (view as? WebToggleButtonView)?.setPadding(padding)
+            }
             // A toggle's button stands in its own box as a button does; a switch and a box stand on the view's ground.
             toggle.applies(
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,

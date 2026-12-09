@@ -373,6 +373,7 @@ Toggle
   isOn
   lineWidth
   offIcon
+  padding
   shape
   shows
   stroke

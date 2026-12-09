@@ -177,6 +177,7 @@ enum AppStyles {
             // library's plain look with a little room round each glyph, so the
             // ground under the pointer does not hug it.
             plainTool(.panelTool)
+            plainToggle(.panelTool)
             plainTool(.panelMenu)
             plainTool(.panelPicker)
             #endif
@@ -309,6 +310,18 @@ enum AppStyles {
             .shape(.roundedRectangle(5))
             .controlState(.hovered) { $0.background(Palette.hovered) }
             .controlState(.pressed) { $0.background(Palette.selected) }
+    }
+
+    /// A plain toggle's button in a panel's header, as large as the buttons beside it: clear at rest and while on -
+    /// its picture says which - filled under the pointer.
+    private static func plainToggle(_ key: StyleKey<Toggle>) -> Style<Toggle> {
+        Style<Toggle>(key)
+            .padding(horizontal: 5, vertical: 2)
+            .iconSize(15)
+            .background(.transparent)
+            .lineWidth(0)
+            .shape(.roundedRectangle(5))
+            .controlState(.hovered) { $0.background(Palette.hovered) }
     }
 
     /// The bars' buttons in the gallery's own look.

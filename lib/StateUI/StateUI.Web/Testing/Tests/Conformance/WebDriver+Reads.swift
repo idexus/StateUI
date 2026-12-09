@@ -143,7 +143,9 @@ extension WebDriver {
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
         if let input = view as? WebTextInputView, let held = try fieldHolds(property, input) { return held }
         if let toggle = view as? WebToggleView, let held = try wordsHolds(property, toggle.caption.node) { return held }
-        if let button = view as? WebToggleButtonView, let held = try wordsHolds(property, button.caption.node) { return held }
+        // A toggle's button's words are its caption's; its room is the button's own.
+        if let button = view as? WebToggleButtonView, property != .padding,
+           let held = try wordsHolds(property, button.caption.node) { return held }
         if let held = try wordsHolds(property, e) { return held }
         if let held = try boxHolds(property, view) { return held }
         return nil

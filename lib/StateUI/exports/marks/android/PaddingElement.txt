@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.padding: ✅
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
@@ -7,6 +7,7 @@ SplitView.padding: ✅
 SplitWorkspace.padding: cannot read padding of SplitWorkspace - Android's driver has no path for it yet
 Stack.padding: ✅
 Text.padding: ✅
+Toggle.padding: ☑️ Android's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 ToolbarButton.padding: – A toolbar's actions stand in Android's own look.
 ToolbarGroup.padding: – A toolbar's actions stand in Android's own look.
 ToolbarLabel.padding: – A toolbar's actions stand in Android's own look.

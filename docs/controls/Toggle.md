@@ -15,7 +15,7 @@ Toggle("I agree to the terms", isOn: $agreed)
 
 Layer: `adaptive`. Every base host presents it by its platform's conventions, keeping StateUI's state contract.
 
-Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextualElement](tiers/TextualElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ToggleElement](tiers/ToggleElement.md) · [TextColorElement](tiers/TextColorElement.md) · [BorderElement](tiers/BorderElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md) · [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md) · [IconPlacementElement](tiers/IconPlacementElement.md)
+Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [TextualElement](tiers/TextualElement.md) · [StyledElement](tiers/StyledElement.md) · [TextElement](tiers/TextElement.md) · [ShortcutElement](tiers/ShortcutElement.md) · [IconElement](tiers/IconElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [ToggleElement](tiers/ToggleElement.md) · [TextColorElement](tiers/TextColorElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [TintElement](tiers/TintElement.md) · [LanguageElement](tiers/LanguageElement.md) · [KeyboardElement](tiers/KeyboardElement.md) · [FocusElement](tiers/FocusElement.md) · [TextAndIconElement](tiers/TextAndIconElement.md) · [IconPlacementElement](tiers/IconPlacementElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -34,13 +34,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (105)</th><th>Realization</th></tr></thead>
+<thead><tr><th>Host</th><th>Created</th><th>Members (106)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 11 ☑️ · 37 ✓ · 3 –</td><td><code>NSButton</code> checkbox; <code>.switch</code>, <code>NSSwitch</code> beside an <code>NSTextField</code>; <code>.button</code>, <code>NSButton</code> push on push off</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>49 ✅ · 11 ☑️ · 40 ✓ · 5 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>71 ✅ · 16 ☑️ · 13 ✓ · 4 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 11 ☑️ · 28 ✓ · 6 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 11 ☑️ · 26 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 10 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>49 ✅ · 12 ☑️ · 40 ✓ · 5 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol; <code>.button</code>, <code>UIButton</code> changing its selection</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>71 ✅ · 17 ☑️ · 13 ✓ · 4 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>60 ✅ · 12 ☑️ · 28 ✓ · 6 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code>; <code>.button</code>, <code>ToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 12 ☑️ · 26 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code>; <code>.button</code>, <code>GtkToggleButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 11 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code>; <code>.button</code>, <code>&lt;button aria-pressed&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ToggleContract.swift`.
@@ -298,6 +298,16 @@ The color of text, wherever it is drawn.
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>textColor</code></td><td>property</td><td><code>Color</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+</table>
+
+## From [PaddingElement](tiers/PaddingElement.md)
+
+The space kept inside an element, around what it holds.
+
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>padding</code></td><td>property</td><td><code>Insets</code></td><td>native</td><td align="center">◐</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit: cannot read padding of Toggle - AppKit's driver has no path for it yet<br>UIKit: UIKit's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.<br>Android Views: Android's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.<br>WinUI 3: WinUI's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.<br>GTK 4: GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.<br>Web: The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.</td></tr></tbody>
 </table>
 
 ## From [BorderElement](tiers/BorderElement.md)

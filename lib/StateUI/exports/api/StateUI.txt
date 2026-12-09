@@ -7620,6 +7620,9 @@ swift.method PlacedToggle.onToggled(_:): @MainActor func onToggled(_ handler: @e
 swift.method PlacedToggle.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method PlacedToggle.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method PlacedToggle.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedToggle.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method PlacedToggle.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method PlacedToggle.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedToggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedToggle
@@ -12676,6 +12679,9 @@ swift.method Toggle.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ 
 swift.method Toggle.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method Toggle.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method Toggle.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Toggle.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method Toggle.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
 swift.method Toggle.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
 swift.method Toggle.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified

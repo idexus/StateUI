@@ -10,6 +10,7 @@ extension HostRecord {
     /// Design: docs/design/views/controls.md#a-toggles-form
     public static func toggleButtonsOwn(notPlanned reason: String) -> [HostRecord] {
         let members: [any ContractMember] = BorderElementContract.members + IconPlacementElementContract.members
+            + PaddingElementContract.members
         return [ToggleKind.switch, .checkbox].flatMap { form in
             members.map { .notPlanned($0, where: ToggleContract.kind, is: form, reason: reason) }
         }

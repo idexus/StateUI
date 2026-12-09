@@ -42,6 +42,9 @@ extension AndroidRegistrations {
                     said: values[TextAndIconElementContract.shows], form: view.form, hasText: true,
                     icon: picture(values[IconElementContract.icon]), offIcon: picture(values[ToggleElementContract.offIcon])))
             }
+            toggle.property(PaddingElementContract.padding) { view, padding in
+                (view as? AndroidToggleButtonView)?.setPadding(padding)
+            }
             // A toggle's button draws its own box as a button does; a switch and a box draw their own control.
             toggle.applies(BorderElementContract.shape, BorderElementContract.stroke, BorderElementContract.lineWidth) {
                 view, values in

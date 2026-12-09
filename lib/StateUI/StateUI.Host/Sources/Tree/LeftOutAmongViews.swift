@@ -14,13 +14,14 @@
 
     /// What is said of a switch or a box among views given a box's look or a picture's placement.
     public static let toggleBox = "A Toggle among views stands in a box and places its picture only as a button "
-        + "(.kind(.button)): a switch's or a check box's stroke, lineWidth, shape, iconSide, iconSpacing and iconSize "
-        + "are left out - they draw their own control"
+        + "(.kind(.button)): a switch's or a check box's stroke, lineWidth, shape, padding, iconSide, iconSpacing and "
+        + "iconSize are left out - they draw their own control"
 
-    /// The members only a toggle's button wears among views: its box's outline and shape, its picture's placement.
+    /// The members only a toggle's button wears among views: its box's outline, shape and room, its picture's
+    /// placement.
     private static let buttonsOwn: [PropertyKey] = [
-        BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape, .iconSide, .iconSpacing,
-        .iconSize,
+        BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape, .padding, .iconSide,
+        .iconSpacing, .iconSize,
     ]
 
     /// Says what the tree under `root` leaves out once `patch` is taken, where `patch` writes a toggle's picture, its

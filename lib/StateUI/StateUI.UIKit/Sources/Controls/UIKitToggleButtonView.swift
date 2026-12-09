@@ -58,6 +58,14 @@ final class UIKitToggleButtonView: UIButton {
         if next != configuration { configuration = next }
     }
 
+    /// The room between its edge and what it shows, as a button's; nil the platform's.
+    func setPadding(_ insets: Insets?) {
+        let own = buttonFace.isPlatforms ? UIButton.Configuration.gray() : .plain()
+        configuration?.contentInsets = insets.map {
+            NSDirectionalEdgeInsets(top: $0.top, leading: $0.start, bottom: $0.bottom, trailing: $0.end)
+        } ?? own.contentInsets
+    }
+
     /// The side of its words its picture stands on, and the room between them; nil the platform's.
     func setPlacement(side: IconSide, spacing: Double?) {
         self.side = side
