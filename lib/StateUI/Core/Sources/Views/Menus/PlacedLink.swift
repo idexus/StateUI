@@ -17,9 +17,6 @@ public struct PlacedLink: VisualElement, TextualElement, ClickElement {
     /// Where it stands: its group of one, its placement written on it.
     var place = Node(contract: ToolbarGroupContract.self)
 
-    /// The look a bar's item wears, by its key, where one was said.
-    var barStyle: StyleKey<ToolbarButton>??
-
     /// `link`, placed.
     init(_ link: Link) {
         node = link.node
@@ -37,17 +34,14 @@ public struct PlacedLink: VisualElement, TextualElement, ClickElement {
     @MainActor
     var item: ToolbarButton {
         var item = ToolbarButton(projecting: link)
-        if let barStyle { item = item.style(barStyle) }
         item.alone.properties.merge(place.properties) { _, said in said }
         return item
     }
 
-    /// The look a bar's item wears, by its key; nil for the bar's own. Placed, its style is the bar's: a page's
-    /// links' key is said before its place, and a bar leaves it out.
-    public func style(_ key: StyleKey<ToolbarButton>?) -> PlacedLink {
-        var copy = self
-        copy.barStyle = .some(key)
-        return copy
+    /// The keyed style it wears, as `Link.style(_:)`: on a bar the one its key names, else the look of the bar's actions
+    /// (`.toolbarButton`); nil for theirs.
+    public func style(_ key: StyleKey<Link>?) -> PlacedLink {
+        with(link.style(key))
     }
 
     /// What changes while it is in a state, as `Link.controlState(_:_:)`.

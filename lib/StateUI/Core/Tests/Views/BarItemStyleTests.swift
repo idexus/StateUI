@@ -1,27 +1,37 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// An item on a bar is styled as a control is: a style for every one of its kind or by its key, its own values over
-// it, and its control states followed from the pointer and the press.
+// An item on a bar is styled by the kind of view its author wrote: its role's look at its bar's edge
+// (`.toolbarButton`, `.toolbarGroup`), a style its own key names in place of it, its own values over either, and its
+// control states followed from the pointer and the press.
 
 import XCTest
 @_spi(Host) @testable import StateUI
 
-extension StyleKey where Target == ToolbarButton {
+extension StyleKey where Target == Button {
     fileprivate static let outlined = StyleKey("Outlined")
+    fileprivate static let keyed = StyleKey("Keyed")
+    fileprivate static let unfiled = StyleKey("Unfiled")
 }
 
-extension StyleKey where Target == Button {
-    fileprivate static let keyed = StyleKey("Keyed")
+extension StyleKey where Target == Link {
+    fileprivate static let linked = StyleKey("Linked")
+}
+
+extension StyleKey where Target == Picker {
+    fileprivate static let picked = StyleKey("Picked")
 }
 
 @MainActor
 final class BarItemStyleTests: XCTestCase {
     private let green = Color(hex: 0x008000).memberValue
     private let blue = Color(hex: 0x0000FF).memberValue
+    private let gray = Color(hex: 0x808080).memberValue
+    private let red = Color(hex: 0xFF0000).memberValue
 
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
     }
 
     /// Renders `item` alone in a stack, as the element "c", under `styles`.
@@ -29,36 +39,60 @@ final class BarItemStyleTests: XCTestCase {
         renders.render(stack([item], id: "root"), styles: styles).child("c")
     }
 
-    /// Runs the handler the element answers `event` with, then walks what it wrote.
+    /// Every element of a page holding `items` on its bar at `edge`, rendered by `renders` under `styles`.
+    private func bar(
+        _ renders: Renders = Renders(), _ edge: ToolbarEdge = .top, styles: StyleSheet? = nil,
+        @ToolbarBuilder _ items: @escaping () -> ToolbarContent
+    ) -> [HostPatch] {
+        renders.render(VStack { Text("Page").toolbar(edge, items) }.node, styles: styles).subtree
+    }
+
+    /// The element saying `words`.
+    private func item(_ words: String, in patches: [HostPatch]) throws -> HostPatch {
+        try XCTUnwrap(patches.first { $0.properties[TextElementContract.text.token] == .string(words) }, words)
+    }
+
+    /// The group the element saying `words` stands in.
+    private func group(of words: String, in patches: [HostPatch]) throws -> HostPatch {
+        try XCTUnwrap(patches.first { patch in
+            patch.type == ToolbarGroupContract.nodeType
+                && patch.children.contains { $0.properties[TextElementContract.text.token] == .string(words) }
+        }, words)
+    }
+
+    /// Runs the handler the element answers `event` with, then walks what it wrote: the element again.
     private func fire(_ renders: Renders, _ patch: HostPatch, _ event: EventKey) -> HostPatch? {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(patch.events?[event] ?? -1, with: []), "\(event) is heard")
-        return renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
+        return renders.revisit(changed: Renderer.shared.pendingChanges).subtree.first { $0.id == patch.id }
     }
 
-    /// A style every item of a kind wears dresses each one, and a keyed one the item asking for it.
+    /// The look of a bar's actions dresses each one, and a style its own key names the one asking for it, in its
+    /// place.
     func testAStyleDressesTheItemsItIsFor() throws {
         let sheet = StyleSheet {
-            Style<ToolbarButton>().background(.green)
-            Style<ToolbarButton>(.outlined).stroke(.blue).lineWidth(1)
+            Style<Button>(.toolbarButton).background(.green)
+            Style<Button>(.outlined).stroke(.blue).lineWidth(1)
+        }
+        let patches = bar(styles: sheet) {
+            Button("Save") {}
+            Button("Sign out") {}.style(.outlined)
         }
 
-        let plain = try XCTUnwrap(render(Renders(), ToolbarButton("Save").id("c").node, styles: sheet))
-        let outlined = try XCTUnwrap(render(Renders(), ToolbarButton("Sign out").style(.outlined).id("c").node,
-                                            styles: sheet))
-
-        XCTAssertEqual(plain.properties["background"], Material.color(Color(hex: 0x008000)).memberValue)
+        XCTAssertEqual(try item("Save", in: patches).properties["background"], Material.color(Color(hex: 0x008000)).memberValue)
+        let outlined = try item("Sign out", in: patches)
         XCTAssertEqual(outlined.properties["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).memberValue)
-        XCTAssertNil(outlined.properties["background"], "a keyed style stands in place of the one every item wears")
+        XCTAssertNil(outlined.properties["background"], "a keyed style stands in place of the one every action wears")
     }
 
-    /// An item's own state is written on it: the pointer coming over it shows the state's values, and leaving gives
-    /// its own back.
+    /// An action's own state is written on it: the pointer coming over it shows the state's values, and leaving
+    /// gives its own back.
     func testAButtonsStateFollowsThePointer() throws {
         let renders = Renders()
-        let item = ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.id("c")
-        let button = try XCTUnwrap(render(renders, item.node))
-        XCTAssertEqual(button.eventNames, ["pointerEntered", "pointerExited"])
+        let button = try item("Share", in: bar(renders) {
+            Button("Share") {}.controlState(.hovered) { $0.textColor(.green) }
+        })
+        XCTAssertTrue(button.eventNames.isSuperset(of: ["pointerEntered", "pointerExited"]))
 
         XCTAssertEqual(fire(renders, button, "pointerEntered")?.properties["textColor"], green)
         XCTAssertEqual(fire(renders, button, "pointerExited")?.cleared, ["textColor"])
@@ -67,8 +101,9 @@ final class BarItemStyleTests: XCTestCase {
     /// A button on a bar is pressed as a button is.
     func testAButtonsPressShowsItsPressedLook() throws {
         let renders = Renders()
-        let item = ToolbarButton("Share").controlState(.pressed) { $0.textColor(.green) }.id("c")
-        let button = try XCTUnwrap(render(renders, item.node))
+        let button = try item("Share", in: bar(renders) {
+            Button("Share") {}.controlState(.pressed) { $0.textColor(.green) }
+        })
 
         XCTAssertEqual(fire(renders, button, "pressed")?.properties["textColor"], green)
         XCTAssertEqual(fire(renders, button, "released")?.cleared, ["textColor"])
@@ -77,12 +112,11 @@ final class BarItemStyleTests: XCTestCase {
     /// A group follows the pointer over it: its outline takes another color.
     func testAGroupsOutlineFollowsThePointer() throws {
         let renders = Renders()
-        var group = ToolbarGroup { ToolbarButton("Add") }
-            .stroke(.green)
-            .controlState(.hovered) { $0.stroke(.blue) }
-            .node
-        group.identify("c")
-        let shown = try XCTUnwrap(render(renders, group))
+        let shown = try group(of: "Add", in: bar(renders) {
+            ToolbarGroup { Button("Add") {} }
+                .stroke(.green)
+                .controlState(.hovered) { $0.stroke(.blue) }
+        })
 
         XCTAssertEqual(shown.properties["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x008000)).memberValue)
         XCTAssertEqual(fire(renders, shown, "pointerEntered")?.properties["BorderElement.stroke"], Brush.solidColor(Color(hex: 0x0000FF)).memberValue)
@@ -95,18 +129,16 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(render(Renders(), item.node)).properties["textColor"], blue)
     }
 
-    /// A group style dresses every group on a bar: one its author declared, and a lone item's own.
+    /// The look of a bar's groups dresses every group on a bar: one its author declared, and a lone item's own.
     func testAGroupStyleDressesEveryGroupOnABar() throws {
-        let sheet = StyleSheet { Style<ToolbarGroup>().background(.green) }
-        var declared = ToolbarGroup { ToolbarButton("Add") }.node
-        declared.identify("c")
-        var lone = try XCTUnwrap(ToolbarButton("Sort").standingAlone.first)
-        lone.identify("c")
+        let sheet = StyleSheet { Style<ToolbarGroup>(.toolbarGroup).background(.green) }
+        let patches = bar(styles: sheet) {
+            ToolbarGroup { Button("Add") {} }
+            Button("Sort") {}
+        }
 
-        XCTAssertEqual(try XCTUnwrap(render(Renders(), declared, styles: sheet)).properties["background"],
-                       Material.color(Color(hex: 0x008000)).memberValue)
-        XCTAssertEqual(try XCTUnwrap(render(Renders(), lone, styles: sheet)).properties["background"],
-                       Material.color(Color(hex: 0x008000)).memberValue)
+        XCTAssertEqual(try group(of: "Add", in: patches).properties["background"], Material.color(Color(hex: 0x008000)).memberValue)
+        XCTAssertEqual(try group(of: "Sort", in: patches).properties["background"], Material.color(Color(hex: 0x008000)).memberValue)
     }
 
     /// What a sheet dressing a bar's groups, actions and settings lands on a page's bar at either edge: each item's
@@ -158,22 +190,23 @@ final class BarItemStyleTests: XCTestCase {
         }
     }
 
-    /// THE BAR'S LOOK STANDS AS IT STOOD: a sheet saying every member and state of a bar's items lands the same on
-    /// either edge.
+    /// THE BAR'S LOOK STANDS AS IT STOOD: a sheet saying every member and state of a bar's items - written for the
+    /// kinds of view an author places there - lands as the bar's own kinds' did, on either edge; a page's key written
+    /// before its place names its look on the bar too.
     func testTheBarsLookLandsAsPinned() throws {
         let sheet = StyleSheet {
             Style<Button>().background(.red)
             Style<Button>(role: .destructive).textColor(.red)
             Style<Button>(.keyed).background(.blue)
-            Style<ToolbarGroup>()
+            Style<ToolbarGroup>(.toolbarGroup)
                 .background(.white).shape(.roundedRectangle(12)).stroke(.gray).lineWidth(1).padding(3).spacing(2)
                 .controlState(.hovered) { $0.stroke(.blue) }
-            Style<ToolbarButton>()
+            Style<Button>(.toolbarButton)
                 .fontWeight(.semibold).shape(.roundedRectangle(9)).padding(horizontal: 12, vertical: 0)
                 .textColor(.gray)
                 .controlState(.hovered) { $0.background(.gray) }
                 .controlState(.pressed) { $0.background(.green) }
-            Style<ToolbarButton>(.outlined).stroke(.blue).lineWidth(1)
+            Style<Button>(.outlined).stroke(.blue).lineWidth(1)
             Style<ToolbarToggle>()
                 .fontWeight(.semibold).shape(.roundedRectangle(9))
                 .controlState(.hovered) { $0.background(.gray) }
@@ -186,7 +219,8 @@ final class BarItemStyleTests: XCTestCase {
         let face = "fontWeight=e2 padding=[12.0,0.0,12.0,0.0]"
         let states = "Hovered{background=#808080ff} Pressed{background=#008000ff}"
         // Share's own color over the style's; Sign out's key standing in place of the one every action wears;
-        // Delete's role and every action's page style reaching none; a page's key written before its place left out.
+        // Delete's role and every action's page style reaching none; Keyed's key, written before its place, naming
+        // its look there.
         XCTAssertEqual(top, [
             "\(group) \(outline)",
             "Save \(face) shape=[e1,9.0] textColor=#808080ff \(states)",
@@ -198,7 +232,7 @@ final class BarItemStyleTests: XCTestCase {
             "\(group) standsAlone=true \(outline)",
             "Delete \(face) role=e1 shape=[e1,9.0] textColor=#808080ff \(states)",
             "\(group) standsAlone=true \(outline)",
-            "Keyed \(face) shape=[e1,9.0] textColor=#808080ff \(states)",
+            "Keyed background=#0000ffff",
         ])
         XCTAssertEqual(
             barLook(sheet, on: .bottom).map { $0.split(separator: " ").filter { $0 != "barEdge=e1" }.joined(separator: " ") }, top,
@@ -208,16 +242,135 @@ final class BarItemStyleTests: XCTestCase {
     /// A group's style says the room between its buttons and inside it, and a button's the room inside it.
     func testAStyleSaysTheRoomOfAGroupAndAButton() throws {
         let sheet = StyleSheet {
-            Style<ToolbarGroup>().spacing(2).padding(3)
-            Style<ToolbarButton>().padding(horizontal: 12, vertical: 0)
+            Style<ToolbarGroup>(.toolbarGroup).spacing(2).padding(3)
+            Style<Button>(.toolbarButton).padding(horizontal: 12, vertical: 0)
         }
-        var group = ToolbarGroup { ToolbarButton("Add") }.node
-        group.identify("c")
+        let patches = bar(styles: sheet) { ToolbarGroup { Button("Add") {} } }
 
-        let shown = try XCTUnwrap(render(Renders(), group, styles: sheet))
-        let button = try XCTUnwrap(render(Renders(), ToolbarButton("Save").id("c").node, styles: sheet))
+        let shown = try group(of: "Add", in: patches)
         XCTAssertEqual(shown.properties["ToolbarGroup.spacing"], .number(2))
         XCTAssertEqual(shown.properties["padding"], Insets(3).memberValue)
-        XCTAssertEqual(button.properties["padding"], Insets(horizontal: 12, vertical: 0).memberValue)
+        XCTAssertEqual(try item("Add", in: patches).properties["padding"], Insets(horizontal: 12, vertical: 0).memberValue)
+    }
+
+    /// AN EDGE'S LOOK STANDS OVER ITS ROLE ON EVERY ROAD TO A BAR: what the bottom's look says, the foot's actions
+    /// and groups wear - written in a group, alone, placed, a menu, a link, a picker - and the top's never; what it
+    /// leaves unsaid they wear as the role says.
+    func testAnEdgesLookStandsOverItsRoleOnEveryRoad() throws {
+        let chosen = State(wrappedValue: "Name")
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray).fontWeight(.semibold)
+            Style<Button>(.toolbarButton(.bottom)).textColor(.red)
+            Style<ToolbarGroup>(.toolbarGroup).background(.white).padding(3)
+            Style<ToolbarGroup>(.toolbarGroup(.bottom)).background(.red)
+        }
+        for edge in [ToolbarEdge.top, .bottom] {
+            let patches = bar(Renders(), edge, styles: sheet) {
+                ToolbarGroup { Button("Grouped") {} }
+                Button("Alone") {}
+                Button("Placed") {}.placement(at: .end)
+                Menu("Menu") { Button("A") {} }
+                Menu("Placed menu") { Button("B") {} }.placement(at: .end)
+                Link("Link", address: "https://example.com")
+                Link("Placed link", address: "https://example.com").placement(at: .end)
+                Picker(["Name", "Date"], selection: chosen.projectedValue)
+            }
+            let actions = patches.filter { $0.type == ToolbarButtonContract.nodeType }
+            let groups = patches.filter { $0.type == ToolbarGroupContract.nodeType }
+            XCTAssertEqual(actions.count, 8, "\(edge)")
+            XCTAssertEqual(groups.count, 8, "\(edge)")
+            for action in actions {
+                XCTAssertEqual(action.properties["textColor"], edge == .top ? gray : red, "\(edge) \(action.properties[TextElementContract.text.token] ?? MemberValue.nothing)")
+                XCTAssertEqual(action.properties[FontElementContract.fontWeight.token], FontWeight.semibold.memberValue, "the role under it")
+            }
+            for group in groups {
+                XCTAssertEqual(group.properties["background"], edge == .top ? Material.color(.white).memberValue : Material.color(Color(hex: 0xFF0000)).memberValue, "\(edge)")
+                XCTAssertEqual(group.properties["padding"], Insets(3).memberValue, "the role under it")
+            }
+        }
+    }
+
+    /// AN OWN KEY NAMES ITS LOOK FOR THE KIND OF VIEW ITS AUTHOR WROTE, in the role's place: a button's and a
+    /// menu's by a key of `Button`, a link's of `Link`, a picker's of `Picker`, before its place or after; a key no
+    /// style is filed under, or none, gives the role's back, and the platform's own look none.
+    func testAnOwnKeyNamesTheLookOfItsAuthorsKind() throws {
+        let chosen = State(wrappedValue: "Name")
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray)
+            Style<Button>(.keyed).textColor(.green)
+            Style<Link>(.linked).textColor(.green)
+            Style<Picker>(.picked).textColor(.green)
+        }
+        let patches = bar(styles: sheet) {
+            Button("Keyed") {}.style(.keyed)
+            Button("Placed keyed") {}.placement(at: .end).style(.keyed)
+            Menu("Menu keyed") { Button("A") {} }.style(.keyed)
+            Link("Linked", address: "https://example.com").style(.linked)
+            Picker(["Name", "Date"], selection: chosen.projectedValue).style(.picked)
+            Button("Unfiled") {}.style(.unfiled)
+            Button("Unkeyed") {}.style(.keyed).placement(at: .end).style(nil)
+            Button("Platform") {}.style(.platform)
+        }
+
+        for words in ["Keyed", "Placed keyed", "Menu keyed", "Linked", "Name"] {
+            XCTAssertEqual(try item(words, in: patches).properties["textColor"], green, words)
+        }
+        XCTAssertEqual(try item("Unfiled", in: patches).properties["textColor"], gray, "no style filed: the role's")
+        XCTAssertEqual(try item("Unkeyed", in: patches).properties["textColor"], gray, "no key: the role's")
+        XCTAssertNil(try item("Platform", in: patches).properties["textColor"], "the platform's own look")
+    }
+
+    /// A PANEL'S TOOL AND A BAR'S ACTION KEEP THEIR LOOKS APART: a page's button asking for a panel tool's look
+    /// wears none of the bar's actions', and a bar's action asking for it wears the bar's.
+    func testAPanelsToolAndABarsActionKeepTheirLooksApart() throws {
+        let sheet = StyleSheet { Style<Button>(.toolbarButton).textColor(.red) }
+        let tool = Renders().render(VStack { Button("Tool") {}.style(.panelTool) }.node, styles: sheet).subtree
+            .first { $0.type == ButtonContract.nodeType }
+        XCTAssertNotEqual(tool?.properties["textColor"], red, "a panel's tool")
+
+        let action = try item("Tool", in: bar(styles: sheet) { Button("Tool") {}.style(.panelTool) })
+        XCTAssertEqual(action.properties["textColor"], red, "a bar's action")
+    }
+
+    /// A page's button asking for the look of the bar's actions at an edge wears it over the role's.
+    func testAPagesButtonAskingForAnEdgesLookWearsItOverTheRoles() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray).fontWeight(.semibold)
+            Style<Button>(.toolbarButton(.bottom)).textColor(.red)
+        }
+        let button = Renders().render(VStack { Button("Save") {}.style(.toolbarButton(.bottom)) }.node, styles: sheet)
+            .subtree.first { $0.type == ButtonContract.nodeType }
+        XCTAssertEqual(button?.properties["textColor"], red)
+        XCTAssertEqual(button?.properties[FontElementContract.fontWeight.token], FontWeight.semibold.memberValue)
+    }
+
+    /// A group's style written with no key dresses no group, which is said: its look is its role's.
+    func testAGroupsStyleWithNoKeyDressesNoGroup() throws {
+        let sheet = StyleSheet { Style<ToolbarGroup>().background(.green) }
+        XCTAssertNil(try group(of: "Add", in: bar(styles: sheet) { ToolbarGroup { Button("Add") {} } }).properties["background"])
+        XCTAssertTrue(hasComplained(BarRole.groupWithNoRole))
+    }
+
+    /// A BAR MOVED TO ANOTHER EDGE, OR A SHEET WRITTEN ANEW, DRESSES ITS ITEMS AGAIN as they stand.
+    func testAnEdgeOrASheetWrittenAnewDressesTheItemsAgain() throws {
+        let sheet = StyleSheet {
+            Style<Button>(.toolbarButton).textColor(.gray)
+            Style<Button>(.toolbarButton(.bottom)).textColor(.red)
+        }
+        let foot = State(wrappedValue: false)
+        let renders = Renders()
+        let tree = { VStack { Text("Page").toolbar(foot.wrappedValue ? .bottom : .top) { Button("Save") {} } }.node }
+        XCTAssertEqual(try item("Save", in: renders.render(tree(), styles: sheet).subtree).properties["textColor"], gray)
+
+        Renderer.shared.clearInvalidation()
+        foot.wrappedValue = true
+        let moved = renders.settled(tree(), styles: sheet, changed: Renderer.shared.pendingChanges).subtree
+        XCTAssertEqual(moved.first { $0.type == ToolbarButtonContract.nodeType }?.properties["textColor"], red,
+                       "moved to the foot")
+
+        let anew = StyleSheet { Style<Button>(.toolbarButton(.bottom)).textColor(.green) }
+        let restyled = renders.settled(tree(), styles: anew).subtree
+        XCTAssertEqual(restyled.first { $0.type == ToolbarButtonContract.nodeType }?.properties["textColor"], green,
+                       "a sheet written anew")
     }
 }

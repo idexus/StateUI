@@ -333,7 +333,7 @@ enum AppStyles {
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ToolbarGroup>()
+        Style<ToolbarGroup>(.toolbarGroup)
             .background(Palette.barItem)
             .shape(.roundedRectangle(12))
             .stroke(Palette.barItemEdge)
@@ -342,7 +342,7 @@ enum AppStyles {
             .spacing(2)
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
-        Style<ToolbarButton>()
+        Style<Button>(.toolbarButton)
             .fontWeight(.semibold)
             .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }

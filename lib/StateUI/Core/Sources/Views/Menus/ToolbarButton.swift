@@ -35,13 +35,14 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
 
     /// An item captioned `text`, made by a host or a conformance case; an application writes a `Button` on its bar.
     @_spi(Host) public init(_ text: String) {
-        node = Node(contract: ToolbarButtonContract.self)
+        self.init()
         node.write(TextElementContract.text, text)
     }
 
     /// An item with no caption or action supplied, made by a host or a conformance case.
     @_spi(Host) public init() {
         node = Node(contract: ToolbarButtonContract.self)
+        node.barStanding = BarStanding(author: ButtonContract.nodeType)
     }
 
     /// Who this item is among the others of its declaration, so an item

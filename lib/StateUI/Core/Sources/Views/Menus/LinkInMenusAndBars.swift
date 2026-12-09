@@ -16,6 +16,8 @@ extension Link {
         command.properties[address] = nil
         command.driven[address] = nil
         var made = Button.entry(of: command, on: fresh)
+        // On a bar its own key is a link's, its look the bar's actions'.
+        made.made.barStanding?.author = LinkContract.nodeType
         // The address as it stands when chosen: the host is handed no state an entry cannot follow.
         let opened: (() -> String)?
         if let tie = link.driven[address] {

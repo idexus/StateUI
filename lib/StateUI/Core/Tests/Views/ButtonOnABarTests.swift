@@ -47,8 +47,6 @@ final class ButtonOnABarTests: XCTestCase {
              Button("Save") {}.menu { Button("Save as") }.showsMenuArrow(false)),
             (ToolbarButton("Share").background(.green).textColor(.blue).fontSize(15).padding(4),
              Button("Share").background(.green).textColor(.blue).fontSize(15).padding(4)),
-            (ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed),
-             Button("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed)),
         ]
     }
 
@@ -186,28 +184,29 @@ final class ButtonOnABarTests: XCTestCase {
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(names.map { Button($0).id($0) }) }.count, 2)
     }
 
-    /// A style of `Button` dresses a page's buttons and no bar's action; a style of `ToolbarButton` dresses the bar's,
-    /// every one or one asking for it by its key after it is placed.
-    func testABarsActionWearsTheStylesOfTheBarsElement() throws {
-        let outlined = StyleKey<ToolbarButton>("Outlined")
+    /// A style every button wears dresses a page's buttons and no bar's action; a key of `Button`, said before its
+    /// place or after, names the look of a bar's action and of a menu standing there.
+    func testABarsActionWearsTheStyleItsKeyNames() throws {
+        let outlined = StyleKey<Button>("Outlined")
         let sheet = StyleSheet {
             Style<Button>().background(.red)
-            Style<ToolbarButton>(outlined).background(.green)
+            Style<Button>(outlined).background(.green)
         }
         func item(_ content: @escaping () -> ToolbarContent) throws -> HostPatch {
             try XCTUnwrap(Renders().render(VStack { Text("Page").toolbar(.top, content) }.node, styles: sheet)
                 .subtree.first { $0.type == ToolbarButtonContract.nodeType })
         }
+        let green = Material.color(Color(hex: 0x008000)).memberValue
         XCTAssertNil(try item { ToolbarBuilder.buildExpression(Button("Save")) }.properties["background"],
                      "a page's buttons' style reaches no bar")
+        XCTAssertEqual(try item { ToolbarBuilder.buildExpression(Button("Save").style(outlined)) }.properties["background"],
+                       green, "the key, said before its place")
         XCTAssertEqual(
             try item { ToolbarBuilder.buildExpression(Button("Save").placement(at: .end).style(outlined)) }
-                .properties["background"],
-            Material.color(Color(hex: 0x008000)).memberValue, "the bar's key, said after its place")
+                .properties["background"], green, "the key, said after its place")
         XCTAssertEqual(
             try item { ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }.placement(at: .end)
-                .style(outlined)) }.properties["background"],
-            Material.color(Color(hex: 0x008000)).memberValue, "a placed menu's key, said after its place")
+                .style(outlined)) }.properties["background"], green, "a placed menu's key")
     }
 
     /// Words and being enabled from a state are read as the action is described - the host is handed values - and
@@ -255,12 +254,13 @@ final class ButtonOnABarTests: XCTestCase {
         XCTAssertTrue(Button.entry(of: unread, on: Node(contract: ToolbarButtonContract.self)).wordless)
     }
 
-    /// What a bar cannot show is left out by name - a page's width, a state a bar's action is never in, a style key
-    /// of `Button`, which names a page's buttons' look - and the action stays.
+    /// What a bar cannot show is left out by name - a page's width, a state a bar's action is never in - and the
+    /// action stays, its style key with it: a key of `Button` names its look there too.
     func testWhatABarCannotShowIsLeftOut() {
         let wide = made(Button("Save").width(120).controlState(.focused) { $0.textColor(.red) }
             .style(StyleKey<Button>("outlined")))
-        XCTAssertEqual(wide.leftOut, ["controlState", "style", "width"])
+        XCTAssertEqual(wide.leftOut, ["controlState", "width"])
+        XCTAssertEqual(wide.made.properties[StyledElementContract.style.token], .name("outlined"))
         XCTAssertFalse(wide.refused)
         XCTAssertEqual(made(Button("Save").controlState(.hovered) { $0.width(120) }).leftOut, ["width"],
                        "a state's setter the bar's action does not wear")

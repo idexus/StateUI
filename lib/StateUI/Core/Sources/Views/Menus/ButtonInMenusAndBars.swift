@@ -20,7 +20,8 @@ extension Button {
             readStates: [EnabledElementContract.isEnabled.token],
             carriedEvents: [ClickElementContract.clicked.token],
             passedChildren: onABar ? [ButtonMenuContract.nodeType, ContextMenuContract.nodeType] : [ButtonMenuContract.nodeType],
-            carriedControlStates: onABar ? barStates : []))
+            carriedControlStates: onABar ? BarRole.actionStates : [], carriesStyle: onABar))
+        if onABar { made.made.barStanding = BarStanding(author: ButtonContract.nodeType) }
         // A menu's entry is its words; a bar's action may be its picture alone.
         let spoken = made.carry(TextElementContract.text.token, of: button) == .carried
         made.wordless = !spoken && !(onABar && made.made.properties[IconElementContract.icon.token] != nil)
@@ -54,10 +55,6 @@ extension Button {
         return made
     }
 
-    /// The states a bar's action is in, as `ControlState<ToolbarButton>` names them.
-    static let barStates: Set<InternedName> = [
-        ControlStateName.normal, ControlStateName.disabled, ControlStateName.hovered, ControlStateName.pressed,
-    ]
 
     /// What `button`, written in a menu, is there - said where something written on it was left out or keeps it out.
     @MainActor
@@ -136,9 +133,9 @@ extension Button {
 
 extension ToolbarButton {
     /// The action a `Button` written on a bar is: its words, its picture, who it is, the look a bar's item wears, its
-    /// own menu and what it does.
+    /// own menu and what it does - made by a host or a conformance case as an application's bar makes it.
     @MainActor
-    init(projecting button: Button) {
+    @_spi(Host) public init(projecting button: Button) {
         let item = Button.barItem(button)
         self.init()
         node = item.made

@@ -7386,7 +7386,7 @@ swift.method PlacedButton.shape(_:): @MainActor func shape(_ value: BoxShape) ->
 swift.method PlacedButton.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method PlacedButton.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method PlacedButton.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedButton
+swift.method PlacedButton.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> PlacedButton
 swift.method PlacedButton.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -7460,7 +7460,7 @@ swift.method PlacedLink.samples(_:into:_:): @MainActor func samples<Value>(_ key
 swift.method PlacedLink.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedLink
+swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<Link>?) -> PlacedLink
 swift.method PlacedLink.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -7552,7 +7552,7 @@ swift.method PlacedMenu.shape(_:): @MainActor func shape(_ value: BoxShape) -> S
 swift.method PlacedMenu.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> PlacedMenu
 swift.method PlacedMenu.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method PlacedMenu.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedMenu
+swift.method PlacedMenu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> PlacedMenu
 swift.method PlacedMenu.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -12746,8 +12746,6 @@ swift.method ToolbarButton.accessibilityIdentifier(_:): @MainActor func accessib
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ToolbarButton.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarButton.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarButton.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarButton.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarButton.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -12764,9 +12762,6 @@ swift.method ToolbarButton.menu(_:): @MainActor func menu(@MenuBuilder _ entries
 swift.method ToolbarButton.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarButton.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarButton.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
-swift.method ToolbarButton.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
-swift.method ToolbarButton.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method ToolbarButton.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method ToolbarButton.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method ToolbarButton.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ToolbarButton.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
@@ -12777,7 +12772,6 @@ swift.method ToolbarButton.shows(_:): @MainActor func shows(_ value: TextAndIcon
 swift.method ToolbarButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
-swift.method ToolbarButton.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarButton.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
@@ -14421,6 +14415,8 @@ swift.type.method StyleBuilder.buildEither(second:): @MainActor static func buil
 swift.type.method StyleBuilder.buildExpression(_:): @MainActor static func buildExpression(_ styles: [AnyStyle]) -> [AnyStyle]
 swift.type.method StyleBuilder.buildExpression(_:): @MainActor static func buildExpression<Target>(_ style: Style<Target>) -> [AnyStyle] where Target : StyleTarget
 swift.type.method StyleBuilder.buildOptional(_:): @MainActor static func buildOptional(_ part: [AnyStyle]?) -> [AnyStyle]
+swift.type.method StyleKey.toolbarButton(_:): static func toolbarButton(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Button
+swift.type.method StyleKey.toolbarGroup(_:): static func toolbarGroup(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == ToolbarGroup
 swift.type.method TextSpanBuilder.buildBlock(_:): static func buildBlock(_ components: [TextSpan]...) -> [TextSpan]
 swift.type.method TextSpanBuilder.buildEither(first:): static func buildEither(first component: [TextSpan]) -> [TextSpan]
 swift.type.method TextSpanBuilder.buildEither(second:): static func buildEither(second component: [TextSpan]) -> [TextSpan]
@@ -14927,6 +14923,8 @@ swift.type.property StyleKey.panelTabTitle: static var panelTabTitle: StyleKey<T
 swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Toggle> { get } in extension where Target == Toggle
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
+swift.type.property StyleKey.toolbarButton: static var toolbarButton: StyleKey<Button> { get } in extension where Target == Button
+swift.type.property StyleKey.toolbarGroup: static var toolbarGroup: StyleKey<ToolbarGroup> { get } in extension where Target == ToolbarGroup
 swift.type.property StyledElementContract.name: static let name: String
 swift.type.property StyledElementContract.style: static let style: ElementProperty<StyledElementContract, Name>
 swift.type.property SubmitElementContract.name: static let name: String

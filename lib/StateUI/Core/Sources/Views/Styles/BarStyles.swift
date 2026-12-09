@@ -1,0 +1,94 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// The look of a bar's elements: written for the kind of view an author places there, by a key naming its role on a
+// bar, and resolved for the edge its bar stands at.
+// Design: docs/design/views/styles.md#a-bars-look
+
+extension StyleKey where Target == Button {
+    /// The look of every action on a bar - a button, a menu, a link or a picker standing there - at either edge. A
+    /// page's buttons wear it only where they ask for it by this key.
+    ///
+    ///     Style<Button>(.toolbarButton).fontWeight(.semibold)
+    public static var toolbarButton: Self { Self(BarRole.action.name) }
+
+    /// The look of the actions on the bar at `edge`, standing over `.toolbarButton` member by member.
+    ///
+    ///     Style<Button>(.toolbarButton(.bottom)).fontWeight(.regular)
+    public static func toolbarButton(_ edge: ToolbarEdge) -> Self { Self(BarRole.action.name(at: edge)) }
+}
+
+extension StyleKey where Target == ToolbarGroup {
+    /// The look of every group of a bar's actions at either edge - an action standing alone stands in a group of
+    /// its own.
+    ///
+    ///     Style<ToolbarGroup>(.toolbarGroup).background(.white).padding(3)
+    public static var toolbarGroup: Self { Self(BarRole.group.name) }
+
+    /// The look of the groups on the bar at `edge`, standing over `.toolbarGroup` member by member.
+    public static func toolbarGroup(_ edge: ToolbarEdge) -> Self { Self(BarRole.group.name(at: edge)) }
+}
+
+/// Where a bar's element stands: the kind of view its author wrote, whose keyed styles it asks for, and its bar's
+/// edge, which `.toolbar` writes on every group and item.
+struct BarStanding: Equatable {
+    var author: NodeType
+    var edge = ToolbarEdge.top
+}
+
+/// A role a bar's element plays - an action, a group - with the kind of view whose styles dress it there, and what of
+/// a style it wears.
+struct BarRole {
+    /// The bar's element playing it, and the kind of view its look is written for.
+    let element: NodeType
+    let target: NodeType
+
+    /// The role's key's name, at either edge.
+    let name: String
+
+    /// The members the element wears, and the states it is in; nil for every state.
+    let worn: Set<InternedName>
+    let states: Set<InternedName>?
+
+    /// The name of the role's key at `edge`.
+    func name(at edge: ToolbarEdge) -> String {
+        "\(name).\(edge == .top ? "top" : "bottom")"
+    }
+
+    /// `style` as the element wears it: its members and states the element has, the rest left out.
+    func dressing(_ style: AnyStyle) -> AnyStyle {
+        var dressed = style
+        dressed.properties = style.properties.filter { worn.contains($0.key.key) }
+        dressed.states = style.states.compactMap { state in
+            guard states?.contains(state.key) ?? true else { return nil }
+            var kept = state
+            kept.setters = state.setters.filter { worn.contains($0.key.key) }
+            return kept
+        }
+        return dressed
+    }
+
+    static let action = BarRole(
+        element: ToolbarButtonContract.nodeType, target: ButtonContract.nodeType, name: "toolbarButton",
+        worn: ProjectionRules.worn(by: ToolbarButtonContract.self), states: actionStates)
+    static let group = BarRole(
+        element: ToolbarGroupContract.nodeType, target: ToolbarGroupContract.nodeType, name: "toolbarGroup",
+        worn: ProjectionRules.worn(by: ToolbarGroupContract.self), states: nil)
+
+    /// Every role.
+    static let all = [action, group]
+
+    /// The states a bar's action is in, as `ControlState<Button>` names them.
+    static let actionStates: Set<InternedName> = [
+        ControlStateName.normal, ControlStateName.disabled, ControlStateName.hovered, ControlStateName.pressed,
+    ]
+
+    /// What is said of a group's style written with no key: a group stands on a bar alone, so its look is its role's.
+    static let groupWithNoRole = "A ToolbarGroup's look is its role's on a bar, Style<ToolbarGroup>(.toolbarGroup): "
+        + "a style written with no key dresses no group"
+
+    /// The role `element` plays; nil for an element that takes its look by its own type.
+    static func of(_ element: NodeType) -> BarRole? {
+        all.first { $0.element == element }
+    }
+}

@@ -28,7 +28,7 @@ final class PlacedShapesTests: XCTestCase {
 
     /// The bars every spelling stands in, by name.
     private var spellings: [(String, String)] {
-        let key = StyleKey<ToolbarButton>("barAction")
+        let key = StyleKey<Button>("barAction")
         return [
             ("a button, every kept member after its place", bar {
                 ToolbarBuilder.buildExpression(Button("Save") {}.placement(.sidebar, at: .end, order: 2).id("save")
@@ -54,7 +54,7 @@ final class PlacedShapesTests: XCTestCase {
             }),
             ("a link, every kept member after its place", bar {
                 ToolbarBuilder.buildExpression(Link("Swift", address: "https://www.swift.org").placement(.sidebar, at: .end, order: 2)
-                    .id("swift").style(key).hidesWithSidebar(true))
+                    .id("swift").style(StyleKey<Link>(key.name)).hidesWithSidebar(true))
             }),
             ("a link hiding with its sidebar first", bar {
                 ToolbarBuilder.buildExpression(Link("Blog", address: "https://www.swift.org/blog").hidesWithSidebar(false).placement(at: .start))
@@ -165,16 +165,17 @@ final class PlacedShapesTests: XCTestCase {
         XCTAssertEqual(written?.properties[EnabledElementContract.isEnabled.token], .bool(false))
     }
 
-    /// Placed, a button's and a menu's style is the bar's: its key, the platform's or none, each said plainly.
-    func testAPlacedItemsStyleIsTheBars() {
-        let key = StyleKey<ToolbarButton>("barAction")
+    /// Placed, a button's, a link's and a menu's style is its own kind's key, the platform's or none, each said
+    /// plainly.
+    func testAPlacedItemsStyleIsItsOwnKindsKey() {
+        let key = StyleKey<Button>("barAction"), linked = StyleKey<Link>("barAction")
         for written in [Button("Save") {}.placement(at: .end).style(nil), Button("Save") {}.placement(at: .end).style(.platform),
                         Button("Save") {}.placement(at: .end).style(key)] {
             XCTAssertFalse(bar { ToolbarBuilder.buildExpression(written) }.isEmpty)
         }
         for written in [Link("Swift", address: "a:").placement(at: .end).style(nil),
                         Link("Swift", address: "a:").placement(at: .end).style(.platform),
-                        Link("Swift", address: "a:").placement(at: .end).style(key)] {
+                        Link("Swift", address: "a:").placement(at: .end).style(linked)] {
             XCTAssertFalse(bar { ToolbarBuilder.buildExpression(written) }.isEmpty)
         }
         for written in [Menu("Sort") { Button("A") {} }.placement(at: .end).style(nil),

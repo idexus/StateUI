@@ -41,7 +41,7 @@ extension Node {
                 made.hidden = node.driven[shown] == nil && value == .bool(false)
             } else if rules.refusing.contains(key) {
                 made.refusing.append(Self.memberName(key.name))
-            } else if key != StyledElementContract.style.token, rules.carried.contains(key.key) {
+            } else if key != StyledElementContract.style.token || rules.carriesStyle, rules.carried.contains(key.key) {
                 made.made.properties[key] = value
             } else {
                 made.leftOut.append(Self.memberName(key.name))

@@ -304,16 +304,47 @@ itself - a view's `VisualElement` half, a bar item's `BarItemElement` and the
 tiers it shares with controls - and a state only what its target enters: a
 bar item is pointed at, a button on a bar is pressed, a setting is on or off.
 
+## A bar's look
+
+A bar's elements are styled by the kind of view an author places there,
+never by the kinds a bar makes of them: an action - a `Button`, a `Menu`, a
+`Link`, a `Picker` on a bar - wears the look of the bar's actions,
+`Style<Button>(.toolbarButton)`, and a group the look of the bar's groups,
+`Style<ToolbarGroup>(.toolbarGroup)`. A setting and words keep their bar
+kinds' styles (`Style<ToolbarToggle>`, `Style<ToolbarLabel>`) until their
+author kinds say all a bar shows of them - a toggle's words take no font. A
+role refined for one edge, `.toolbarButton(.bottom)`, stands over the role
+member by member, laid over it once as the sheet is made, as a variant stands
+over the implicit style. A keyless `Style<ToolbarGroup>()` dresses no group,
+which the sheet says once: a group stands on a bar alone, and its look is its
+role's. No type refuses it - an unavailable initializer constrained to the
+group loses to the available generic one, which Swift prefers.
+
+Every maker of a bar's element says the kind its author wrote
+(`Node.barStanding`) - a button and a menu `Button`, a link `Link`, a picker
+`Picker` - and `.toolbar` says its bar's edge on every group and item. The
+sheet resolves a bar's element apart from every other node
+(`StyleSheet.barStyle`): the platform's own look where it asks for it; else
+the style its own key names for its author's kind, said before its place or
+after - the projection carries the key (`ProjectionRules.carriesStyle`); else
+its role's look at its edge; else its role's. A page's style for a kind -
+`Style<Button>()`, a role's variant - never reaches a bar, and a library key
+asked there (`.panelTool`) gives the role's. Of a style, a bar's element wears
+the members and states its contract has, the rest left out silently
+(`BarRole.dressing`); written values left out are said, as a view's are. A
+page's button asking for `.toolbarButton` by its key wears it as any key of
+`Button` (`BarItemStyleTests`).
+
 ## A bar's own buttons
 
 The way back, a sidebar view's sidebar toggle, More and a sheet's close are
 buttons a host adds to its bar, no element of the tree. Where a host draws its
-bar itself each stands as a lone item does: in the box the style every
-`ToolbarGroup` wears gives it - its background and outline - under the style
-every `ToolbarButton` wears, states included. The host asks
-`BarOwnButtons.look` as the user moves over one or presses it, and the answer
-is the two styles laid out as the differ lays out an element's - the same
-order of states, the button's over the group's, the theme picked.
+bar itself each stands as a lone item does: in the box the look of its bar's
+groups gives it - its background and outline - under the look of its bar's
+actions, at its bar's edge, states included. The host asks
+`BarOwnButtons.look` with that edge as the user moves over one or presses it,
+and the answer is the two looks laid out as the differ lays out an element's -
+the same order of states, the button's over the group's, the theme picked.
 
 An ItemsView is styled as any control is, though it is generic: every list has
 one node type whatever its identities are, so `Style<ItemsView<String>>` is

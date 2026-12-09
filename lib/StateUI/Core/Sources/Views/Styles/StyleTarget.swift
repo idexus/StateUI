@@ -160,10 +160,6 @@ extension Map: StyleTarget {
     /// Map's node type.
     public static var nodeType: NodeType { MapContract.nodeType }
 }
-extension ToolbarButton: StyleTarget {
-    /// ToolbarButton's node type.
-    public static var nodeType: NodeType { ToolbarButtonContract.nodeType }
-}
 extension ToolbarToggle: StyleTarget {
     /// ToolbarToggle's node type.
     public static var nodeType: NodeType { ToolbarToggleContract.nodeType }

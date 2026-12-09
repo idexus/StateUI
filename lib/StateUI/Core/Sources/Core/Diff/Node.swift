@@ -361,6 +361,9 @@ public struct Node {
     var controlStates: [DeclaredState] = []
     var controlStateListeners: [ControlStateListener] = []
 
+    /// Where a bar's element stands, whose styles dress it; nil off a bar (BarStyles.swift).
+    var barStanding: BarStanding?
+
     /// The control states the element follows: those it declares, and those its listeners name.
     /// Design: docs/design/views/styles.md#arranging-states
     var declaredStates: Set<InternedName> {

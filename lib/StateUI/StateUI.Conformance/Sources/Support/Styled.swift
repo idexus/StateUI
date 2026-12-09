@@ -53,7 +53,7 @@ enum Styled {
             dimmed(Stack.self)
             dimmed(WebView.self)
             dimmed(ZStack.self)
-            onSteelBlue(ToolbarButton.self)
+            barActionOnSteelBlue()
             onSteelBlue(ToolbarToggle.self)
             onSteelBlue(ToolbarGroup.self)
             onSteelBlue(ToolbarLabel.self)
@@ -64,6 +64,14 @@ enum Styled {
     static func onSteelBlue<Target: StyleTarget & BarItemElement>(_ target: Target.Type) -> [AnyStyle] {
         StyleBuilder.buildExpression(
             Style(StyleKey<Target>(key(Target.nodeType.name))).setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
+    }
+
+    /// The style for a bar's action, on a background of steel blue: a key of `Button`, the kind of view an author
+    /// writes there.
+    static func barActionOnSteelBlue() -> [AnyStyle] {
+        StyleBuilder.buildExpression(
+            Style(StyleKey<Button>(key(ToolbarButtonContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
     }
 
     /// The style for `Target`, dimming it to half its opacity.

@@ -135,7 +135,7 @@ final class SeparatorInMenuTests: XCTestCase {
     /// Every field a node holds is weighed: who it is, or something said beside it. A field a node gains stands in
     /// neither list until its author says which it is.
     func testEveryFieldOfANodeIsWhoItIsOrSaidBesideIt() throws {
-        let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch"]
+        let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch", "barStanding"]
         let saidBeside: Set<String> = [
             "properties", "children", "producer", "split", "events", "driven", "motion", "motionDeclarations",
             "watches", "created", "destroying", "hostEvents", "engines", "programs", "control", "itemIdentities",

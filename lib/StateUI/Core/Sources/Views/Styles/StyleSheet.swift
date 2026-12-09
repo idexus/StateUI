@@ -42,6 +42,8 @@ public struct StyleSheet {
         for (index, style) in written.enumerated() {
             if let key = style.key {
                 keyed[Filed(target: style.target, name: key)] = index
+            } else if style.target == ToolbarGroupContract.nodeType, style.variant == nil {
+                complain(BarRole.groupWithNoRole)
             } else if let variant = style.variant {
                 if let filed = variants.firstIndex(where: { $0.variant == variant }) {
                     variants[filed].at = index
@@ -66,6 +68,15 @@ public struct StyleSheet {
             guard let base = implicit[written[index].target].map({ written[$0] }) else { continue }
             written[index].properties = base.properties.merging(written[index].properties) { _, mine in mine }
             written[index].states = merged(base.states, with: written[index].states)
+        }
+
+        // A bar's role at one edge stands over the role's own look, wherever either was written.
+        for role in BarRole.all {
+            guard let base = keyed[Filed(target: role.target, name: role.name)] else { continue }
+            for edge in [ToolbarEdge.top, .bottom] {
+                guard let at = keyed[Filed(target: role.target, name: role.name(at: edge))] else { continue }
+                written[at] = Self.layered(written[at], over: written[base]) ?? written[at]
+            }
         }
     }
 
@@ -103,6 +114,9 @@ public struct StyleSheet {
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
+        if let standing = node.barStanding, let role = BarRole.of(node.type) {
+            return barStyle(asked: key, standing, role)
+        }
         if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: node.type) }
         if let key, let at = keyed[Filed(target: node.type, name: key)] {
             return written[at]
@@ -112,6 +126,18 @@ public struct StyleSheet {
         }
 
         return implicit[node.type].map { written[$0] }
+    }
+
+    /// A bar's element's look: the style its own key names for the kind of view its author wrote, else its role's at
+    /// its bar's edge - never a page's look for that kind - as much of it as the element wears.
+    /// Design: docs/design/views/styles.md#a-bars-look
+    private func barStyle(asked key: String?, _ standing: BarStanding, _ role: BarRole) -> AnyStyle? {
+        let own = key.flatMap { key in
+            key == role.name || Self.libraryKeys.contains(key) ? nil : keyed[Filed(target: standing.author, name: key)]
+        }
+        let at = own ?? keyed[Filed(target: role.target, name: role.name(at: standing.edge))]
+            ?? keyed[Filed(target: role.target, name: role.name)]
+        return at.map { role.dressing(written[$0]) }
     }
 
     /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key

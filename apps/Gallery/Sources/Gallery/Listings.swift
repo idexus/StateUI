@@ -654,12 +654,12 @@ enum Listings {
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ToolbarGroup>()
+        Style<ToolbarGroup>(.toolbarGroup)
             .stroke(Palette.barItemEdge)
             .lineWidth(1)
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
-        Style<ToolbarButton>()
+        Style<Button>(.toolbarButton)
             .fontWeight(.semibold)
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }

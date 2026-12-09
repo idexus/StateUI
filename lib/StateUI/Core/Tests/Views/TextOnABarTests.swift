@@ -203,7 +203,8 @@ final class TextOnABarTests: XCTestCase {
             }
         }
         let source = try SourceTree.text(in: "Projection.swift")
-        let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch"]
+        // Where a bar's element stands is its maker's to say, as its type is.
+        let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch", "barStanding"]
         for field in Set(Mirror(reflecting: Text("Ready").node).children.compactMap(\.label)).subtracting(whoItIs) {
             XCTAssertTrue(source.contains("node.\(field)"), "barWords does not read \(field)")
         }

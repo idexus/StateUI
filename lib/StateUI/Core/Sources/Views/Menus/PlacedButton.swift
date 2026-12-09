@@ -21,9 +21,6 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
     /// Where it stands: its group of one, its placement written on it.
     var place = Node(contract: ToolbarGroupContract.self)
 
-    /// The look a bar's item wears, by its key, where one was said.
-    var barStyle: StyleKey<ToolbarButton>??
-
     /// `button`, placed.
     init(_ button: Button) {
         node = button.node
@@ -41,7 +38,6 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
     @MainActor
     var item: ToolbarButton {
         var item = ToolbarButton(projecting: button)
-        if let barStyle { item = item.style(barStyle) }
         item.alone.properties.merge(place.properties) { _, said in said }
         return item
     }
@@ -51,12 +47,10 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
         with(button.role(role))
     }
 
-    /// The look a bar's item wears, by its key; nil for the bar's own. Placed, its style is the bar's: a page's
-    /// buttons' key is said before its place, and a bar leaves it out.
-    public func style(_ key: StyleKey<ToolbarButton>?) -> PlacedButton {
-        var copy = self
-        copy.barStyle = .some(key)
-        return copy
+    /// The keyed style it wears, as `Button.style(_:)`: on a bar the one its key names, else the look of the bar's actions
+    /// (`.toolbarButton`); nil for theirs.
+    public func style(_ key: StyleKey<Button>?) -> PlacedButton {
+        with(button.style(key))
     }
 
     /// What changes while it is in a state, as `Button.controlState(_:_:)`.

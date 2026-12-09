@@ -47,6 +47,13 @@ extension View {
                 }
             }
         }
+        // Each group and item dressed for this bar's edge (BarStyles.swift).
+        for index in groups.indices {
+            groups[index].barStanding = BarStanding(author: ToolbarGroupContract.nodeType, edge: edge)
+            for item in groups[index].children.indices {
+                groups[index].children[item].barStanding?.edge = edge
+            }
+        }
         // After the element's own children; the host finds them by type.
         // Design: docs/design/views/modifiers.md#slot-children
         return modified { $0.children.append(contentsOf: groups) }

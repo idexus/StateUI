@@ -82,8 +82,8 @@ extension BarElement {
 
     /// How the bar's buttons stand where the host draws them itself - the
     /// Web: `.glass`, `.plain`, `.rounded`, or the platform's own,
-    /// `.automatic`, unless said - the look a `Style<ToolbarButton>` writes
-    /// over. Native bars keep their platform's buttons.
+    /// `.automatic`, unless said - the look the bar's actions' style
+    /// (`.toolbarButton`) writes over. Native bars keep their platform's buttons.
     ///
     ///     .barButtonStyle(.plain)
     public func barButtonStyle(_ value: BarButtonStyle) -> Modified {

@@ -33,7 +33,8 @@ extension Picker {
             own: [options, ChoiceElementContract.selectedIndex.token, PlaceholderElementContract.placeholder.token],
             carried: ProjectionRules.worn(by: ToolbarButtonContract.self),
             readStates: [EnabledElementContract.isEnabled.token],
-            carriedEvents: []))
+            carriedEvents: [], carriesStyle: true))
+        made.made.barStanding = BarStanding(author: PickerContract.nodeType)
         made.refusing = Array(Set(made.refusing + group.refusing)).sorted()
         made.leftOut = Array(Set(made.leftOut)).sorted()
         if !made.refusing.isEmpty {

@@ -865,22 +865,29 @@ as a control's is: an action, a setting and a `ToolbarGroup`
 say their `background`, their outline's `shape`, `stroke` and `lineWidth` and
 the room inside them, `padding` - a button its words' `textColor` and font, a
 group the room between its buttons, `spacing` - on the item itself, or in a
-`Style` for every item of its kind or by its key. `barGroupSpacing`, beside
+style. The look of every action on a bar - a button, a menu, a link or a
+picker standing there - is `Style<Button>(.toolbarButton)`, and of every
+group `Style<ToolbarGroup>(.toolbarGroup)`; `.toolbarButton(.bottom)` and
+`.toolbarGroup(.bottom)` say what changes at the page's foot, standing over
+them. A page's style for its buttons never reaches a bar; an action asking
+for a key of its own kind - `Button`'s for a button or a menu, `Link`'s for
+a link - wears that style in their place, said before its place or after. A
+setting's look is `Style<ToolbarToggle>`. `barGroupSpacing`, beside
 `barButtonStyle`, is the room between the bar's groups. What an item says stands
 over the `barButtonStyle`, and what it leaves unsaid stays as that look has it.
 Its control states follow the pointer over it - a group's too - and a button's
-the press; a setting has `.on` and `.off`. A group style dresses every group
-on the bar - an item standing alone stands in a group of its own - and the
-bar's own buttons - the way back, the sidebar's toggle, More - stand as an
-item alone does, in the group style's box under the style every
-`ToolbarButton` wears. Native bars keep their platform's look:
+the press; a setting has `.on` and `.off`. The groups' look dresses every
+group on the bar - an item standing alone stands in a group of its own - and
+the bar's own buttons - the way back, the sidebar's toggle, More - stand as an
+item alone does, in the groups' box under the actions' look at their bar's
+edge. Native bars keep their platform's look:
 
 ```swift
 @MainActor
 enum BarStyles {
     static var sheet: StyleSheet {
         StyleSheet {
-            Style<ToolbarGroup>()
+            Style<ToolbarGroup>(.toolbarGroup)
                 .background(.white)
                 .shape(.roundedRectangle(12))
                 .stroke(.gray)
@@ -889,7 +896,7 @@ enum BarStyles {
                 .spacing(2)
                 .controlState(.hovered) { $0.stroke(.cornflowerBlue) }
 
-            Style<ToolbarButton>()
+            Style<Button>(.toolbarButton)
                 .fontWeight(.semibold)
                 .shape(.roundedRectangle(9))
                 .padding(horizontal: 12, vertical: 0)

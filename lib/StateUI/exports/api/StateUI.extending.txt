@@ -1431,7 +1431,6 @@ swift.conformance ToolbarButton: StateUI.ItemElement
 swift.conformance ToolbarButton: StateUI.PaddingElement
 swift.conformance ToolbarButton: StateUI.PropertyContainer
 swift.conformance ToolbarButton: StateUI.ShortcutElement
-swift.conformance ToolbarButton: StateUI.StyleTarget
 swift.conformance ToolbarButton: StateUI.TextAndIconElement
 swift.conformance ToolbarButton: StateUI.TextColorElement
 swift.conformance ToolbarButtonContract: StateUI.Contract
@@ -3727,7 +3726,6 @@ swift.type.property ToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToggleContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToggleElementContract.members: static let members: [any ContractMember]
 swift.type.property ToggleElementContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property ToolbarButton.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarButtonContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarButtonContract.layer: static var layer: ElementLayer { get }
 swift.type.property ToolbarButtonContract.members: static let members: [any ContractMember]

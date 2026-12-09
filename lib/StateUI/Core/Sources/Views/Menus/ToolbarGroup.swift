@@ -74,7 +74,8 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
     }
 }
 
-/// What a group of a bar's actions says of itself - on the group, or in a `Style<ToolbarGroup>`.
+/// What a group of a bar's actions says of itself - on the group, or in the look of a bar's groups,
+/// `Style<ToolbarGroup>(.toolbarGroup)`.
 public protocol ToolbarGroupProperties: PropertyContainer {}
 
 extension ToolbarGroupProperties {

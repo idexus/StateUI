@@ -25,6 +25,9 @@ struct ProjectionRules {
     /// as a page's does - each with the setters of what the made node wears.
     var carriedControlStates: Set<InternedName> = []
 
+    /// Whether the made node takes the keyed style the view asks for, as a bar's action does.
+    var carriesStyle = false
+
     /// The members `contract` wears, by name: what a node made of it takes as written.
     static func worn(by contract: any ElementContract.Type) -> Set<InternedName> {
         var keys: Set<InternedName> = []

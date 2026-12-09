@@ -7,6 +7,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A bar's look is written for what stands there.** The look of every action on a bar - a button, a menu, a
+  link or a picker - is `Style<Button>(.toolbarButton)`, where it was `Style<ToolbarButton>()`, and of every group
+  `Style<ToolbarGroup>(.toolbarGroup)`, where it was `Style<ToolbarGroup>()`; `.toolbarButton(.bottom)` and
+  `.toolbarGroup(.bottom)` say what changes at the page's foot, standing over them member by member. A placed
+  button's or menu's key is a key of `Button`, a placed link's a key of `Link`, where each was a
+  `StyleKey<ToolbarButton>`, and a key said before an action's place names its look on the bar, where the bar left
+  it out. The bar's own buttons wear the look of their bar's edge. A setting's look stays `Style<ToolbarToggle>`.
+  [Navigation and presentation](docs/interface/navigation-and-presentation.md)
 - **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
   one dot.

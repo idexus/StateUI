@@ -821,7 +821,6 @@ final class StyleTests: XCTestCase {
             (TextField.nodeType, TextField().node.type), (Slider.nodeType, Slider().node.type),
             (Grid.nodeType, Grid().node.type), (Stack.nodeType, Stack(.vertical).node.type),
             (ZStack.nodeType, ZStack().node.type),
-            (ToolbarButton.nodeType, ToolbarButton().node.type),
             (ToolbarToggle.nodeType, ToolbarToggle("Grid", isOn: false).node.type),
             (ToolbarGroup.nodeType, ToolbarGroup { ToolbarButton("Add") }.node.type), (Rectangle.nodeType, Rectangle().node.type),
             (ItemsView<String>.nodeType, Renders().render(ItemsView(["one"]) { Text($0) }.node).type),

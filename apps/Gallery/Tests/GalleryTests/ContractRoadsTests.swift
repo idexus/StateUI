@@ -213,7 +213,7 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Button("Save") {}.controlState(.hovered) { $0.opacity(0.5) }"#),
         Road(
             name: "a dragging state on what the hand takes by no drag",
-            closed: #"_ = ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) }"#,
+            closed: #"_ = ToolbarToggle("Grid", isOn: false).controlState(.dragging) { $0.opacity(0.5) }"#,
             open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#, host: true),
         Road(
             name: "an action given a place on a bar standing in a stack",
@@ -258,7 +258,12 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a style written for a placed button",
             closed: #"_ = Style<PlacedButton>()"#,
-            open: #"_ = Style<ToolbarButton>()"#),
+            open: #"_ = Style<Button>(.toolbarButton)"#),
+        Road(
+            name: "a style written for the kind a bar makes of an action",
+            closed: #"_ = Style<ToolbarButton>()"#,
+            open: #"_ = Style<Button>(.toolbarButton(.bottom))"#),
+
         Road(
             name: "a placed button given a second action after its place",
             closed: #"_ = Text("Notes").toolbar { Button("Save") {}.placement(at: .end).onClicked {} }"#,
