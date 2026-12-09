@@ -460,7 +460,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
 - **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
   a text stands at is set by `.textRole(_:)`, where it was `.textStyle(_:)`. How a bar's buttons stand and the room
-  between its groups are `.barButtonStyle(_:)` and `.barItemSpacing(_:)`, where they were `.toolbarStyle(_:)` and
+  between its groups are `.barButtonStyle(_:)` and `.barGroupSpacing(_:)`, where they were `.toolbarStyle(_:)` and
   `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a `SplitPane`,
   where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
   `MenuItemElement`. For a host, the act showing the application in a theme is `ApplicationContract.useTheme`, where

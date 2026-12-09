@@ -450,6 +450,55 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(standing, on: 0), "folded, 2 groups", "let go empty, it folds again")
     }
 
+    /// THE ROOM BETWEEN A BAR'S GROUPS AND THE ROOM IN ONE ARE TWO: the page's room moves a group from the item
+    /// beside it and leaves the group's children as they stand; the group's own moves its children and leaves the
+    /// room beside it.
+    func testTheRoomBetweenGroupsIsNotTheRoomInOne() throws {
+        let measured = """
+            (() => {
+              const bar = document.querySelector('.stateui-window > .stateui-bar');
+              const button = (words) => [...bar.querySelectorAll('button')]
+                .find((b) => b.textContent.trim() === words || b.getAttribute('aria-label') === words);
+              const [save, add, share] = ['Save', 'Add', 'Share'].map(button);
+              if (!save || !add || !share) return 'unready';
+              const group = save.closest('.stateui-bar-group'), beside = share.closest('.stateui-bar-group') ?? share;
+              const r = (e) => e.getBoundingClientRect();
+              const apart = Math.max(r(beside).left - r(group).right, r(group).left - r(beside).right);
+              return Math.round(r(add).left - r(save).right) + ' ' + Math.round(apart);
+            })()
+            """
+        func rooms(bar: Double?, group: Double?) throws -> (inGroup: Int, between: Int) {
+            let host = WebRuntime.running {
+                let page = NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Root").pageTitle("Root").toolbar {
+                        if let group {
+                            ToolbarGroup { Button("Save") {}; Button("Add") {} }.spacing(group)
+                        } else {
+                            ToolbarGroup { Button("Save") {}; Button("Add") {} }
+                        }
+                        Button("Share") {}
+                    }
+                } destination: { _ in Text("Pushed") }
+                if let bar { page.barGroupSpacing(bar) } else { page }
+            }
+            defer { host.finish() }
+            host.settle { ((try? WebBrowser.evaluate(measured, on: 0)) ?? "unready") != "unready" }
+            let said = try XCTUnwrap(WebBrowser.evaluate(measured, on: 0)).split(separator: " ").compactMap { Int($0) }
+            return (said[0], said[1])
+        }
+
+        let plain = try rooms(bar: nil, group: nil)
+        let barRoom = try rooms(bar: 30, group: nil)
+        let groupRoom = try rooms(bar: nil, group: 20)
+        let both = try rooms(bar: 30, group: 20)
+
+        XCTAssertEqual(barRoom.between, 30, "the page's room between the group and the item beside it")
+        XCTAssertEqual(barRoom.inGroup, plain.inGroup, "and none in the group")
+        XCTAssertEqual(groupRoom.inGroup, 20, "the group's room between its children")
+        XCTAssertEqual(groupRoom.between, plain.between, "and none beside it")
+        XCTAssertEqual([both.inGroup, both.between], [20, 30], "each its own")
+    }
+
     /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,
     /// standing as they always did; words given a weight wear it.
     func testWordsOnABarWearOnlyTheLookTheySay() throws {

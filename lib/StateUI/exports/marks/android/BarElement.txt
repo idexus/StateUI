@@ -1,16 +1,16 @@
-# revision 16.2
+# revision 17.2
 NavigationStack.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
 NavigationStack.barButtonStyle: – The toolbar's actions keep Android's own look.
 NavigationStack.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.
-NavigationStack.barItemSpacing: – A toolbar's actions stand in Android's own look.
+NavigationStack.barGroupSpacing: – A toolbar's actions stand in Android's own look.
 NavigationStack.barScrollEdge: ✅
 SidebarView.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
 SidebarView.barButtonStyle: – The toolbar's actions keep Android's own look.
 SidebarView.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.
-SidebarView.barItemSpacing: – A toolbar's actions stand in Android's own look.
+SidebarView.barGroupSpacing: – A toolbar's actions stand in Android's own look.
 SidebarView.barScrollEdge: ✅
 TabView.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
 TabView.barButtonStyle: – The toolbar's actions keep Android's own look.
 TabView.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.
-TabView.barItemSpacing: – A toolbar's actions stand in Android's own look.
+TabView.barGroupSpacing: – A toolbar's actions stand in Android's own look.
 TabView.barScrollEdge: ✅

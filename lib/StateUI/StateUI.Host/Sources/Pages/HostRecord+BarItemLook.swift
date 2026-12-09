@@ -33,7 +33,7 @@ extension HostRecord {
         let pressed = PressElementContract.members.flatMap { member in buttons.map { item(member, $0) } }
         // Words nobody chooses take the look without the pointer's states.
         let label = StyledElementContract.members + BackgroundElementContract.members + box + words
-        return [tier(BarElementContract.barItemSpacing)] + pressed
+        return [tier(BarElementContract.barGroupSpacing)] + pressed
             + [item(ToolbarGroupContract.spacing, ToolbarGroupContract.self)]
             + items.flatMap { element in (own + box).map { item($0, element) } }
             + buttons.flatMap { element in words.map { item($0, element) } }

@@ -27,7 +27,7 @@
                     over: [Write(BarElementContract.barBackground, Material.color(.steelBlue))]),
                 holds(BarElementContract.barScrollEdge, on: element, .hard, then: ScrollEdgeTreatment.none),
                 holds(BarElementContract.barButtonStyle, on: element, .glass, then: .rounded),
-                holds(BarElementContract.barItemSpacing, on: element, 6, then: 14),
+                holds(BarElementContract.barGroupSpacing, on: element, 6, then: 14),
                 crossesASheet(on: element),
             ]
         }

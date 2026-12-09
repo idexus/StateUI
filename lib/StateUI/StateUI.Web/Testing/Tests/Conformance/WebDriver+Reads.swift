@@ -170,7 +170,7 @@ extension WebDriver {
             guard let view = (element.native as? WebElement)?.view else { return nil }
             return .some(try WebBrowser.evaluate("e.stateuiLongPress", on: view.node).flatMap(Double.init).map { .number($0) })
         case (_, .barBackground): return .some(try barMaterial(over: element))
-        case (_, .barItemSpacing):
+        case (_, .barGroupSpacing):
             // The room between the groups at the bar's end.
             return .some(try WebBrowser.number(
                 "parseFloat(getComputedStyle(e.querySelector('.stateui-bar-actions')).columnGap)",

@@ -198,7 +198,7 @@ final class WebWindowBar: WebDOMView {
             WebCSS.color(BandTextColor.color(on: chrome.background, written: chrome.foreground)))
         // The buttons on glass unless said otherwise: the Web's own look for them, `.automatic`, is plain.
         attribute("data-bar-button-style", Self.look(of: chrome.barButtonStyle))
-        style("--stateui-bar-spacing", WebCSS.pixels(chrome.barItemSpacing))
+        style("--stateui-bar-spacing", WebCSS.pixels(chrome.barGroupSpacing))
         for button in [toggle, back, closer, more, sideMore, searchButton] { showOwnLook(button) }
 
         // An item keeps its button wherever it stands, moving from one part to the other - from where it stood.

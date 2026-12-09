@@ -210,7 +210,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 .stateui-bar[data-clear][data-under][data-edge="hard"]::before { border-bottom: 0.5px solid var(--stateui-separator); }
-/* The room between the bar's parts, its own buttons and its groups: the application's (barItemSpacing), else these. */
+/* The room between the bar's parts, its own buttons and its groups: the application's (barGroupSpacing), else these. */
 .stateui-bar-lead, .stateui-bar-side, .stateui-bar-start {
   display: flex; align-items: center; gap: var(--stateui-bar-spacing, 10px); min-width: 0;
 }

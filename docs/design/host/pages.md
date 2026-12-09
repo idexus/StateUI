@@ -436,7 +436,7 @@ A bar's items - a `ToolbarButton`, a `ToolbarToggle`, a `ToolbarGroup` - wear
 the look of a control where a host draws its bar itself: a style, a
 background and the pointer over it (`StyledElement`, `BackgroundElement`,
 `HoverElement`), a press on a button (`PressElement`), the room between a group's buttons (`spacing`) and
-between the bar's groups (`barItemSpacing`), and the box and the words they
+between the bar's groups (`barGroupSpacing`), and the box and the words they
 share with controls - `BorderElement`, `PaddingElement`, `TextColorElement`
 and `FontElement`. Words on a bar nobody chooses (`ToolbarLabel`) wear the
 same look but the pointer's states and the press: a style, a background, the

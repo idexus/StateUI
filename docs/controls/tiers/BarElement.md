@@ -32,4 +32,4 @@ How each of them realizes these members is on its own page.
 | `barForegroundColor` | property | `Color` | adaptive |
 | `barScrollEdge` | property | `ScrollEdgeTreatment` | adaptive |
 | `barButtonStyle` | property | `BarButtonStyle` | adaptive |
-| `barItemSpacing` | property | `Double` | adaptive |
+| `barGroupSpacing` | property | `Double` | adaptive |

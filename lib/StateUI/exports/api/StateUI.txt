@@ -2392,8 +2392,8 @@ swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ sta
 swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method BarElement.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method BarElement.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
+swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method BarElement.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
@@ -6696,8 +6696,8 @@ swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(
 swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method NavigationStack.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
+swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method NavigationStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -9380,8 +9380,8 @@ swift.method SidebarView.barButtonStyle(_:): @MainActor func barButtonStyle(_ st
 swift.method SidebarView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method SidebarView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method SidebarView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method SidebarView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method SidebarView.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
+swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method SidebarView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -11401,8 +11401,8 @@ swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state:
 swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method TabView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.barItemSpacing(_:): @MainActor func barItemSpacing(_ value: Double) -> Self.Modified
+swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method TabView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -14518,7 +14518,7 @@ swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
 swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, BarButtonStyle>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
-swift.type.property BarElementContract.barItemSpacing: static let barItemSpacing: ElementProperty<BarElementContract, Double>
+swift.type.property BarElementContract.barGroupSpacing: static let barGroupSpacing: ElementProperty<BarElementContract, Double>
 swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdgeTreatment>
 swift.type.property BarElementContract.name: static let name: String
 swift.type.property Blur.regular: static let regular: Blur

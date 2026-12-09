@@ -130,7 +130,7 @@ extension NodeType {
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
     static let barButtonStyle = BarElementContract.barButtonStyle.token
-    static let barItemSpacing = BarElementContract.barItemSpacing.token
+    static let barGroupSpacing = BarElementContract.barGroupSpacing.token
     static let isDraggable = ViewContract.isDraggable.token
     static let letterSpacing = LetterSpacingElementContract.letterSpacing.token
     static let selectedItems = ItemsViewContract.selectedItems.token

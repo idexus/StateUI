@@ -65,9 +65,9 @@ extension BarElement {
         twin(BarElementContract.barButtonStyle, by: state)
     }
 
-    /// `barItemSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
-    public func barItemSpacing(_ state: Binding<Double>) -> Modified {
-        twin(BarElementContract.barItemSpacing, by: state)
+    /// `barGroupSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
+    public func barGroupSpacing(_ state: Binding<Double>) -> Modified {
+        twin(BarElementContract.barGroupSpacing, by: state)
     }
 
     /// `barScrollEdge` from a state, `$x`: the host shows each new edge as it stands.
@@ -94,9 +94,9 @@ extension BarElement {
     /// group of its own - and its own buttons, where the host draws the bar
     /// itself: the Web. Native bars keep their platform's room.
     ///
-    ///     .barItemSpacing(12)
-    public func barItemSpacing(_ value: Double) -> Modified {
-        setValue(BarElementContract.barItemSpacing, value)
+    ///     .barGroupSpacing(12)
+    public func barGroupSpacing(_ value: Double) -> Modified {
+        setValue(BarElementContract.barGroupSpacing, value)
     }
 
     /// How what scrolls under the bar shows at its edge: `.automatic` unless said - the platform's own, and where

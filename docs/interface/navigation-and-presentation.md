@@ -865,7 +865,7 @@ as a control's is: an action, a setting and a `ToolbarGroup`
 say their `background`, their outline's `shape`, `stroke` and `lineWidth` and
 the room inside them, `padding` - a button its words' `textColor` and font, a
 group the room between its buttons, `spacing` - on the item itself, or in a
-`Style` for every item of its kind or by its key. `barItemSpacing`, beside
+`Style` for every item of its kind or by its key. `barGroupSpacing`, beside
 `barButtonStyle`, is the room between the bar's groups. What an item says stands
 over the `barButtonStyle`, and what it leaves unsaid stays as that look has it.
 Its control states follow the pointer over it - a group's too - and a button's

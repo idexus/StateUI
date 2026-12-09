@@ -55,7 +55,7 @@
     public var barScrollEdge = ScrollEdgeTreatment.automatic
 
     /// The room between the bars' groups: the nearest declared on the visible page's path; nil for the host's own.
-    public var barItemSpacing: Double?
+    public var barGroupSpacing: Double?
 
     /// The menus the visible page's path declares, composed.
     public var menus = ChromeMenus()
@@ -86,7 +86,7 @@
         (background, foreground) = page?.barColors ?? (nil, nil)
         material = page?.barMaterial ?? HostMaterial(nil)
         barButtonStyle = page?.barButtonStyle ?? .automatic
-        barItemSpacing = page?.barItemSpacing
+        barGroupSpacing = page?.barGroupSpacing
         barScrollEdge = page?.barScrollEdge ?? .automatic
         if let page { menus = page.chromeMenus }
         sidebarView = arrangement?.type == .sidebarView ? arrangement : nil

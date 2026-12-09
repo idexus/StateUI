@@ -636,7 +636,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [KeyboardElement](controls/tiers/KeyboardElement.md) | `keyPressed`, `keysTaken` | 2 |
 | [FocusElement](controls/tiers/FocusElement.md) | `isFocusedChanged` | 1 |
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
-| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `barButtonStyle`, `barItemSpacing` | 5 |
+| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `barButtonStyle`, `barGroupSpacing` | 5 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
 | [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
 | [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `shows` | 1 |
@@ -726,7 +726,7 @@ realizes the element and each of its members.
 `accessibilityRole`, `accessibilityValue`, `address`, `adjustments`, `after`,
 `allowsDrop`, `area`, `arrangement`, `backButtonTitle`, `background`,
 `barBackground`, `barButtonStyle`, `barEdge`, `barForegroundColor`,
-`barItemSpacing`, `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`,
+`barGroupSpacing`, `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`,
 `columns`, `columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`,
 `dash`, `dashPhase`, `data`, `date`, `dividerStyle`, `dividerThickness`,
 `dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,

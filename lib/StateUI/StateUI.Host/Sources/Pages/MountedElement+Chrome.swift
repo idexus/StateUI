@@ -146,8 +146,8 @@ extension MountedElement {
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.
-    public var barItemSpacing: Double? {
-        barValue(.barItemSpacing)?.number
+    public var barGroupSpacing: Double? {
+        barValue(.barGroupSpacing)?.number
     }
 
 

@@ -76,7 +76,7 @@ words (`showBarLook`, the same box a control draws, `WebBox`, and the words a
 text draws, `WebCSS.font`), a group's box on its group's element
 (`WebBarGroup`), with the room between its buttons its `gap`. The room
 between the bar's groups and its own buttons is the bar's
-`--stateui-bar-spacing` (`barItemSpacing`), else the stylesheet's. What it leaves unsaid
+`--stateui-bar-spacing` (`barGroupSpacing`), else the stylesheet's. What it leaves unsaid
 stays as the stylesheet has it, so an outline alone keeps the stylesheet's
 fill and its light under the pointer; a background said replaces both, and
 the item's own `.hovered` state says how it lights. A button saying the
