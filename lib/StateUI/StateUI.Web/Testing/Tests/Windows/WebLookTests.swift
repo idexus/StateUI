@@ -525,6 +525,24 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(between(), 14, "\(edge): a write to it reaches the bar")
     }
 
+    /// THE BAR'S OWN BUTTONS WEAR THEIR EDGE'S LOOK: the foot's More the bottom's look of the bar's actions, the
+    /// window bar's More the top's.
+    func testTheOwnButtonsWearTheirEdgesLook() throws {
+        let host = WebRuntime.running { EdgeLookPage() }
+        defer { host.finish() }
+        let ground = { (bar: String) in
+            "(() => { const b = [...document.querySelectorAll('\(bar) button[aria-label=More]')]"
+                + ".find((b) => b.getClientRects().length > 0);"
+                + " if (!b) return 'none'; b.style.transition = 'none'; return getComputedStyle(b).backgroundColor; })()"
+        }
+        let (foot, top) = (ground(".stateui-bottom-toolbar"), ground(".stateui-window > .stateui-bar"))
+        host.settle { (try? WebBrowser.evaluate(foot, on: 0)) == "rgb(255, 0, 0)" }
+        host.settle { (try? WebBrowser.evaluate(top, on: 0)) == "rgb(0, 128, 0)" }
+
+        XCTAssertEqual(try WebBrowser.evaluate(foot, on: 0), "rgb(255, 0, 0)", "the foot's More")
+        XCTAssertEqual(try WebBrowser.evaluate(top, on: 0), "rgb(0, 128, 0)", "the window bar's More")
+    }
+
     /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,
     /// standing as they always did; words given a weight wear it.
     func testWordsOnABarWearOnlyTheLookTheySay() throws {
@@ -1132,5 +1150,25 @@ final class WebLookTests: XCTestCase {
     /// One computed style of the first element `selector` finds on the page.
     private func look(_ selector: String, _ property: String) throws -> String? {
         try WebBrowser.evaluate("getComputedStyle(document.querySelector('\(selector)')).\(property)", on: 0)
+    }
+}
+
+/// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the
+/// bar's actions one look at the top and another at the bottom.
+private struct EdgeLookPage: View {
+    @Environment(\.application) private var application
+
+    var body: some View {
+        NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+            Text("Root").pageTitle("Root")
+                .toolbar { Button("Top later") {}.placement(at: .overflow) }
+                .toolbar(.bottom) { Button("Foot later") {}.placement(at: .overflow) }
+        } destination: { _ in Text("Pushed") }
+        .onCreated {
+            application.styles = StyleSheet {
+                Style<Button>(.toolbarButton).background(.green)
+                Style<Button>(.toolbarButton(.bottom)).background(.red)
+            }
+        }
     }
 }

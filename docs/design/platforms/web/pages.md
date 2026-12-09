@@ -90,11 +90,12 @@ over nothing ([the host layer's rule](../../host/runtime.md#a-finger-hovers-over
 - where it declares a state that follows them, and the differ describes the
 item again in that state's values.
 
-A lone item's own group is a group like any other, and wears the group style.
-The bar's own buttons - the toggle, the way back, More, a sheet's close -
-stand as a lone item does, in the group style's box under the style every
-`ToolbarButton` wears, asked of StateUI in the state the user puts each in
-(`BarOwnButtons`). The words of the bar's
+A lone item's own group is a group like any other, and wears the groups' look.
+The bar's own buttons - the toggle, the way back, More, a sheet's close, and
+More at the page's foot - stand as a lone item does, in the box of the
+groups' look under the look of the bar's actions at their bar's edge, asked of
+StateUI in the state the user puts each in (`BarOwnButtons`); one
+`WebOwnButtons` follows each bar's (`WebLookTests`). The words of the bar's
 buttons stand at a size in `rem`, so the user's own text size scales them as
 it does every word the page shows.
 

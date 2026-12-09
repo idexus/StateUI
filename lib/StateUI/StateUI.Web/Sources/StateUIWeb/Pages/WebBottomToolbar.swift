@@ -15,6 +15,7 @@ final class WebBottomToolbar: WebDOMView {
 
     /// The button opening the actions behind the bar, shown where there are any.
     let more = WebDOMView(tag: "button")
+    private let own = WebOwnButtons(at: .bottom)
     private let glyph = WebDOMView(tag: "span")
     private var behind: [MenuEntry] = []
 
@@ -51,6 +52,7 @@ final class WebBottomToolbar: WebDOMView {
         glyph.attribute("class", "stateui-glyph")
         glyph.attribute("data-glyph", "more")
         WebRelay.insert(glyph.node, into: more.node, at: 0)
+        own.follow(more)
         more.listen("click") { [weak self] in
             guard let self else { return }
             WebMenu(behind).show(under: more)
@@ -69,6 +71,7 @@ final class WebBottomToolbar: WebDOMView {
         attribute("data-bar-button-style",
                   style == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.look(of: style))
         self.style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
+        own.show(more)
     }
 
     /// Whether it holds anything to show.

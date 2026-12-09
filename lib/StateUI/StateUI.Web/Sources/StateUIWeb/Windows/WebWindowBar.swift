@@ -84,8 +84,8 @@ final class WebWindowBar: WebDOMView {
     /// The items standing over the sidebar, by identity: one moving to the other part slides there.
     private var sideItems: Set<ObjectIdentifier> = []
 
-    /// What the user is doing to each of the bar's own buttons - a press, the pointer over it - by the button.
-    private var ownStates: [ObjectIdentifier: (pressed: Bool, over: Bool)] = [:]
+    /// The bar's own buttons in the look the application gives the top bar's actions.
+    private let own = WebOwnButtons(at: .top)
 
     /// The page under the bar and, over a sidebar, the sidebar's page; the scroller of each listened to, and the
     /// listener the bar hears it by, let go of as another scroller stands there; and whether each part shows its edge.
@@ -126,7 +126,7 @@ final class WebWindowBar: WebDOMView {
             WebMenu(sideBehind).show(under: sideMore)
         }
         closer.setShown(false)
-        for button in [toggle, back, closer, more, sideMore, searchButton] { followUser(button) }
+        for button in [toggle, back, closer, more, sideMore, searchButton] { own.follow(button) }
         toggle.listen("click") { [weak self] in self?.onToggle() }
         back.listen("click") { [weak self] in self?.onBack() }
         closer.listen("click") { [weak self] in self?.onClose?() }
@@ -199,7 +199,7 @@ final class WebWindowBar: WebDOMView {
         // The buttons on glass unless said otherwise: the Web's own look for them, `.automatic`, is plain.
         attribute("data-bar-button-style", Self.look(of: chrome.barButtonStyle))
         style("--stateui-bar-spacing", WebCSS.pixels(chrome.barGroupSpacing))
-        for button in [toggle, back, closer, more, sideMore, searchButton] { showOwnLook(button) }
+        for button in [toggle, back, closer, more, sideMore, searchButton] { own.show(button) }
 
         // An item keeps its button wherever it stands, moving from one part to the other - from where it stood.
         let stood = buttons.mapValues { WebRelay.box(of: $0.node) }
@@ -393,33 +393,6 @@ final class WebWindowBar: WebDOMView {
         title.setShown(view != nil || !shown.isEmpty)
         title.attribute("data-repeats", view == nil && shown == name ? "" : nil)
         title.attribute("data-holds-view", view == nil ? nil : "")
-    }
-
-    /// Follows what the user does to one of the bar's own buttons - the pointer over it, a press - and shows it
-    /// in the look the application's style for every toolbar button gives that state (`BarOwnButtons`). A finger
-    /// hovers over nothing.
-    /// Design: docs/design/platforms/web/pages.md#a-bars-items-in-the-applications-look
-    private func followUser(_ button: WebDOMView) {
-        let key = ObjectIdentifier(button)
-        let moves: [(String, (inout (pressed: Bool, over: Bool)) -> Void)] = [
-            ("pointerenter", { $0.over = true }), ("pointerleave", { $0 = (false, false) }),
-            ("pointerdown", { $0.pressed = true }), ("pointerup", { $0.pressed = false }),
-            ("pointercancel", { $0.pressed = false }),
-        ]
-        for (said, move) in moves {
-            button.listen(said) { [weak self, weak button] in
-                guard let self, let button, said != "pointerenter" || WebRelay.eventPointer.kind != .touch else { return }
-                move(&ownStates[key, default: (false, false)])
-                showOwnLook(button)
-            }
-        }
-    }
-
-    /// One of the bar's own buttons in the look its user's state gives it.
-    private func showOwnLook(_ button: WebDOMView) {
-        let state = ownStates[ObjectIdentifier(button)] ?? (false, false)
-        let look = BarOwnButtons.look(pressed: state.pressed, hovered: state.over, edge: .top)
-        button.showBarLook { look[$0] }
     }
 
     private func glyph(_ button: WebDOMView, _ glyph: String, label: String) {
