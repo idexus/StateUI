@@ -123,6 +123,18 @@ button at the end. The flexible space and the More button carry the same
 items. A bottom view (`.bottomView`) stands above the toolbar, as the safe
 area UIKit gives the page already ends at it.
 
+A bottom view coming to stand - from no height to a height, as when its
+page is laid out for the first time inside an animation: a sidebar's page
+as UIKit slides the sidebar in for the first time - stands at its place
+outside the animation, and so does everything its arrival changes in the
+page: what it shows, the room the scroller keeps clear of it, the
+scroller's indicator and the edge UIKit draws under it
+(`UIKitBottomView.arrives`, `UIKitPageController`). The trap: inside the
+animation UIKit moves each of them from where it stood before - a view with
+no frame stands at the column's top - so the bar and the edge under it
+travel down to the foot. Once it stands, it moves with its page as UIKit
+moves it - over the keyboard, with a column's slide.
+
 Words on a bar (`ToolbarLabel`) are a bar button holding a label - its
 picture before its words in the footnote's size, in the bar's words' color
 or the secondary one - off the shared background

@@ -225,8 +225,21 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
             edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
         page?.placedFrame = room
         let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
-        bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)
+        let standing = { [self] in
+            scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
+            bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)
+        }
+        if bottomView.arrives(at: bar) {
+            // A bar arriving, and what it changes in the page, stand at once: inside an animation - UIKit's slide of
+            // a sidebar, the page laid out for the first time - each travels from the column's top.
+            UIView.performWithoutAnimation {
+                standing()
+                UIKitBottomView.layOutWhole(bottomView)
+                if let scroller { UIKitBottomView.layOutWhole(scroller.scroller) }
+            }
+        } else {
+            standing()
+        }
         scroller?.scroller.topEdgeEffect.show(topEdge)
         page?.view?.layoutIfNeeded()
         // What reads a frame says where it stands within this pass, and what that moves is laid out again: a room

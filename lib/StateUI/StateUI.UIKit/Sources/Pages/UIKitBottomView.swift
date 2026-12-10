@@ -24,6 +24,23 @@ final class UIKitBottomView: UIKitLayoutView {
         return BottomViewPlace(height: measuredSize(width: safe.width).height, safe: safe, whole: whole)
     }
 
+    /// Whether the bar comes to stand at `place`: from no height to a height. What its arrival changes in its page
+    /// stands at once, outside any animation (`UIKitPageController`); a bar showing nothing arrives nowhere, and one
+    /// standing moves with its page.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
+    func arrives(at place: BottomViewPlace?) -> Bool {
+        frame.height == 0 && (place?.bar.height ?? 0) > 0
+    }
+
+    /// Lays out `view` and every view in it now, each in turn: one laid out later, inside an animation, would travel.
+    static func layOutWhole(_ view: UIView) {
+        var laying: [UIView] = [view]
+        while let each = laying.popLast() {
+            each.layoutIfNeeded()
+            laying += each.subviews
+        }
+    }
+
     /// Stands the bar at `place` and has `scroller` show `edge` under it; nowhere for no place.
     func stand(at place: BottomViewPlace?, edge: ScrollEdgeTreatment, scroller: UIScrollView?) {
         guard let bar = place?.bar else { return frame = .zero }

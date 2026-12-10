@@ -148,6 +148,67 @@ final class UIKitSidebarViewTests: XCTestCase {
         try assertStandsAtOnce(from: [1], to: [2])
     }
 
+    /// A PAGE'S FOOT STANDS AT ITS FOOT FROM ITS FIRST FRAME: a bottom view laid out for the first time inside an
+    /// animation - a sidebar's page as UIKit slides the sidebar in for the first time - is not carried down to its
+    /// place from the top, nor is what it shows grown from nothing.
+    @MainActor
+    func testAPagesFootStandsAtItsFootFromItsFirstFrame() throws {
+        let shows = State(wrappedValue: false)
+        let host = UIKitRuntime.running {
+            Grid { ScrollView { VStack { Text("Rows") } } }
+                .ignoresSafeArea(.all)
+                .pageTitle("Menu")
+                .bottomView {
+                    ZStack { if shows.wrappedValue { Text("Foot").padding(horizontal: 12, vertical: 8).background(.gray) } }
+                }
+        }
+        defer { host.finish() }
+        let controller = try XCTUnwrap(Self.controller(of: .page, in: host) as? UIKitPageController)
+        let page: UIView = controller.view
+        host.settle { page.window != nil }
+        // A bar showing nothing arrives nowhere, however often its page is laid out: what moves with the page moves.
+        let bar = try XCTUnwrap(page.subviews.compactMap { $0 as? UIKitBottomView }.first)
+        let empty = BottomViewPlace(
+            height: 0, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))
+        XCTAssertFalse(bar.arrives(at: empty), "no height, no arrival")
+        XCTAssertFalse(bar.arrives(at: nil))
+        XCTAssertTrue(bar.arrives(at: BottomViewPlace(
+            height: 36, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))))
+
+        UIView.animate(withDuration: 1) {
+            shows.wrappedValue = true
+            host.runtime.pump.turn()
+            page.setNeedsLayout()
+            page.layoutIfNeeded()
+        }
+
+        let foot: UIKitTextView = try XCTUnwrap(host.views(UIKitTextView.self).first { $0.attributedText?.string == "Foot" })
+        XCTAssertGreaterThan(foot.convert(foot.bounds, to: page).minY, page.bounds.height / 2, "at the page's foot")
+        var moved: [String] = []
+        var each: UIView? = foot
+        while let view = each, view !== page {
+            for key in ["position", "bounds.size", "bounds.origin", "bounds"] where view.layer.animation(forKey: key) != nil {
+                moved.append("\(type(of: view)).\(key)")
+            }
+            each = view.superview
+        }
+        XCTAssertEqual(moved, [], "the foot stands at its place from its first frame")
+        // Nor does what UIKit draws for it - the edge the scroller shows under the bar: nothing of the page travels down.
+        var travelling: [String] = []
+        var laying: [UIView] = [page]
+        while let view = laying.popLast() {
+            if let position = view.layer.animation(forKey: "position") as? CABasicAnimation, position.isAdditive,
+               let from = (position.fromValue as? NSValue)?.cgPointValue, abs(from.y) > 1 {
+                travelling.append("\(type(of: view)) from \(Int(from.y))")
+            }
+            laying += view.subviews
+        }
+        XCTAssertEqual(travelling, [], "nothing of the page travels to the foot")
+        XCTAssertFalse(bar.arrives(at: BottomViewPlace(
+            height: 36, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))),
+            "a bar standing has arrived")
+    }
+
     /// The stack's top page, its path moved from `before` to `after` as the sidebar goes, stands where it is laid
     /// out from its first frame - a page taking the top's place laid out as the slide begins - and fills its column
     /// once the slide ends.
