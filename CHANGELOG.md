@@ -1102,6 +1102,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **WinUI stands a foot's leading items at its start.** The items of `.toolbar(.bottom)` placed at `.start` stood
+  beside the trailing ones, at the bar's far end; they stand at its start, as on the other platforms.
 - **A tab view's selection follows the tab shown when its tab goes.** Where the tabs are described without the one
   the selection names, the platform shows another - the one at its place, else the last - and the selection now
   takes it, where it kept naming a tab that was gone; with no tabs it keeps its value. No observer of the user's

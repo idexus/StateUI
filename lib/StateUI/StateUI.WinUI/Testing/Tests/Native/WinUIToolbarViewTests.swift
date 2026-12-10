@@ -111,6 +111,26 @@ final class WinUIToolbarViewTests: XCTestCase {
         }
     }
 
+    /// ITS LEADING ACTION STANDS AT THE BAR'S START AND THE REST AT ITS END, as a page's foot stands them: a command
+    /// bar draws its commands from its far end, so the leading one hugs the start of its room.
+    func testItsLeadingActionStandsAtItsStart() throws {
+        try onUIThread {
+            let (holds, shown) = (State(wrappedValue: true), State(wrappedValue: true))
+            let host = WinUIRuntime.running { EditorPage(holds: holds, shown: shown) }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            // "room <width> L:<an item's far edge> T:<...>": where each edge's item ends in the bar's room.
+            let ends: @MainActor (String) -> Double = { edge in
+                Self.said(toolbar.bar, "fit").split(separator: " ").first { $0.hasPrefix(edge + ":") }
+                    .flatMap { Double($0.dropFirst(2)) } ?? -1
+            }
+            host.settle { toolbar.placedFrame.height > 30 && ends("L") > 0 && ends("T") > 0 }
+
+            XCTAssertEqual(toolbar.placedFrame.width, 400, accuracy: 1)
+            XCTAssertLessThan(ends("L"), 200, "the leading action at the start: \(Self.said(toolbar.bar, "fit"))")
+            XCTAssertGreaterThan(ends("T"), 300, "the rest at the end: \(Self.said(toolbar.bar, "fit"))")
+        }
+    }
+
     /// A BAR'S GROUND STANDS OVER ITS VIEW'S OWN BACKGROUND, which shows while the bar is given none - whichever
     /// was written last, and after its actions are drawn anew.
     func testABarsGroundStandsOverItsViewsBackground() throws {

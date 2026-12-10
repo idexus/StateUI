@@ -767,6 +767,8 @@ extern "C" StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view) {
         standApart(foot);
         foot.Padding({4, 0, 4, 0});
         auto leading = actionBar(), trailing = actionBar();
+        // A command bar draws its commands from its far end: the leading one hugs the start of its column.
+        leading.HorizontalAlignment(xaml::HorizontalAlignment::Left);
         controls::Grid::SetColumn(trailing, 1);
         foot.Children().Append(leading);
         foot.Children().Append(trailing);

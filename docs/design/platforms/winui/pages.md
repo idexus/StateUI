@@ -159,7 +159,10 @@ of WinUI's command bars beneath the page - its leading groups on one at its
 start, the rest and "more" on one at its end, as a sidebar view's pane's head
 holds them - drawn as the title bar's buttons are, but bare: no group stands
 on a capsule there (`CapsulePlace` at the foot), each button clear at rest and
-filled under the pointer, its groups told apart by room alone.
+filled under the pointer, its groups told apart by room alone. A command bar
+draws its commands from its far end, so the leading one is aligned to the
+start of its column: stretched across it, it stood its commands beside the
+trailing bar's (`WinUIToolbarViewTests`).
 The end stands as wide as what it holds and the start takes the rest, its
 command bar bounded there: what the start holds past its room - words longer
 than the window, many buttons - steps behind the start's own "more", so the
