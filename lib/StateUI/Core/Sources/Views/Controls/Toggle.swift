@@ -10,12 +10,17 @@
 /// Given a binding it shows the value and writes every flip back. Given a plain `Bool` it shows that and reports
 /// nothing, so `.onToggled` is how the flip gets anywhere.
 ///
-/// Its words are its own: a tap on them flips it, and a screen reader names the toggle by them. A `Picker` presented
-/// as radio buttons (`.kind(.radio)`) is what to reach for once there are more than two answers.
+/// Its words are its own: a screen reader names the toggle by them, and a tap on them flips it where the platform's
+/// own words do - a check box's everywhere, a switch's but on Windows, whose switch says its words over its track.
+/// `.content { }` stands views of the author's in their place, the switch or the box kept beside them. A `Picker`
+/// presented as radio buttons (`.kind(.radio)`) is what to reach for once there are more than two answers.
 public struct Toggle: ElementView, TextualElement, FontElement, TintElement, FocusElement, TextAndIconElement,
-    ShortcutElement, ToggleElement, BorderElement, IconPlacementElement, PaddingElement {
+    ShortcutElement, ToggleElement, BorderElement, IconPlacementElement, PaddingElement, ControlContentElement {
     /// The node this control describes.
     public var node: Node
+
+    /// A part's `of: Toggle.self` names the toggle holding it.
+    public static var contentOwner: NodeType { ToggleContract.nodeType }
 
     /// Empty, for an initializer to fill.
     init() {

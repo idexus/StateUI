@@ -10,10 +10,11 @@ extension GTKRegistrations {
     static func toggles(_ registry: Registry<GTKView>) {
         // Each form is another control: the toggle is made as the one it is made with, GNOME's own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> GTKToggleView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: GTKToggleView = switch ToggleForm(made: reports.made, platform: GTKRealization.platformToggle) {
-            case .switch: GTKSwitchView()
-            case .checkbox: GTKCheckBoxView()
-            case .button: GTKToggleButtonView()
+            case .switch: GTKSwitchView(holdsContent: holdsContent)
+            case .checkbox: GTKCheckBoxView(holdsContent: holdsContent)
+            case .button: GTKToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

@@ -715,7 +715,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   (`ControlContentElement.showsContent`). A `Menu` on a page - the button opening it - and a button with a `.menu`
   take content the same way, the arrow beside it; a part names a menu's button by `of: Menu.self` or
   `of: Button.self`. A control of your own that holds content says its `contentOwner`.
-  [Interaction and actions](docs/interface/interaction-and-actions.md#a-buttons-own-content)
+  [Interaction and actions](docs/interface/interaction-and-actions.md#a-controls-own-content)
+- **A toggle's own content.** `Toggle("Notifications", isOn: $on).content { … }` stands views of your own where the
+  toggle's words stand - its switch or its box beside them in every form, its button's face in `.kind(.button)` - on
+  every platform. A tap on the content does what a tap on the words does; a part follows the toggle's value with
+  `.controlState(.on, of: Toggle.self)` and `.off`; a toggle with no words is named by `.accessibilityLabel`, said once
+  where it has none. In a menu and on a bar the toggle shows its words.
 - **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
   building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)

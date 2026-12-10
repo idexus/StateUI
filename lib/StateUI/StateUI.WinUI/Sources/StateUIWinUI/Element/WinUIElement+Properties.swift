@@ -119,6 +119,7 @@ extension WinUIElement {
             (each.winUI.view as? WinUILayoutView)?.forgetMeasurements()
             // A button holding content keeps its content's size in a layout of its own, which is no element's view.
             (each.winUI.view as? WinUIButtonView)?.contentLayout?.forgetMeasurements()
+            (each.winUI.view as? WinUIToggleView)?.contentLayout?.forgetMeasurements()
         }
         if let entry = walk.entry { (entry.parent?.winUI.view as? WinUIItemsView)?.remeasure(entry) }
         (view ?? parent?.nearestView)?.invalidateMeasure()

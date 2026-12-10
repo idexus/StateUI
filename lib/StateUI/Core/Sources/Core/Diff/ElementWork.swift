@@ -35,7 +35,7 @@ final class ElementWork {
     /// Whether the element put an enablement on the walk - read in a frame of its own, not the walk's.
     var holdsEnablement: Bool { enablement != nil }
 
-    var branch: [Enablement.Key] = []
+    var branch: [BranchKey] = []
 
     var views: [BuiltView] = []
     var seen: [ObjectIdentifier: ObjectIdentifier] = [:]

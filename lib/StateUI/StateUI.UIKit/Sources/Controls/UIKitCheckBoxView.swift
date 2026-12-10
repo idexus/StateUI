@@ -16,8 +16,17 @@ final class UIKitCheckBoxView: UIButton {
     /// Whether it is ticked, as the tree last said or the user turned it.
     private(set) var isOn = false
 
-    init() {
+    /// The content standing in place of its words, after its box; nil for a box made for its words.
+    let content: UIKitToggleContent?
+
+    /// A check box; `holdsContent` makes it for the views it stands in place of its words, a tap on them its own.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? UIKitToggleContent(form: .checkbox, gap: 8) : nil
         super.init(frame: .zero)
+        if let content {
+            content.layout.isUserInteractionEnabled = false
+            addSubview(content.layout)
+        }
         var configuration = UIButton.Configuration.plain()
         configuration.imagePadding = 8
         configuration.contentInsets = .zero
@@ -43,7 +52,7 @@ final class UIKitCheckBoxView: UIButton {
     /// The words it says beside its box.
     func setText(_ text: String) {
         words = text
-        configuration?.title = text.isEmpty || !wordsShown ? nil : text
+        configuration?.title = text.isEmpty || !wordsShown || content != nil ? nil : text
     }
 
     /// Whether its words stand beside its box, as `face` shows them. Out of sight they name it still.
@@ -64,6 +73,33 @@ final class UIKitCheckBoxView: UIButton {
             attributes.foregroundColor = color
             return attributes
         }
+    }
+
+    /// Stands `item` as its content, laid out in `direction`; nil stands none.
+    func setContent(_ item: UIKitLayoutChild?, direction: LayoutDirection) {
+        guard let content else { return }
+        content.setItem(item, direction: direction)
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    /// The box alone, as its symbol stands.
+    private var box: CGSize {
+        configuration?.image?.size ?? .zero
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard let content else { return super.sizeThatFits(size) }
+        return content.size(mark: box, width: size.width < .greatestFiniteMagnitude ? size.width : nil)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        content?.size(mark: box, width: nil) ?? super.intrinsicContentSize
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        _ = content?.place(in: bounds, mark: box, rightToLeft: effectiveUserInterfaceLayoutDirection == .rightToLeft)
     }
 
     private func tapped() {

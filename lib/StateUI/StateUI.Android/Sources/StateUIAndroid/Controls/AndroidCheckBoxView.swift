@@ -10,8 +10,8 @@ import CStateUIAndroid
 final class AndroidCheckBoxView: AndroidToggleView {
     private var madeTint: JavaObject??
 
-    init() {
-        super.init(form: .checkbox) { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRuntime.context)) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .checkbox, holdsContent: holdsContent) { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRuntime.context)) }
     }
 
     /// The box's color; nil puts back the platform's.

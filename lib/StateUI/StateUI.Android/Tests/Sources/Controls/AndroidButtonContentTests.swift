@@ -59,7 +59,7 @@ private struct SortPage: View {
 
 /// A button holding content is placed as a layout holding Android's own button and, over it, the content inside the
 /// button's padding; the button under the content takes the hand.
-/// Design: docs/design/platforms/android/controls.md#a-buttons-content
+/// Design: docs/design/platforms/android/controls.md#a-controls-content
 final class AndroidButtonContentTests: XCTestCase {
     static var allTests: [(String, (AndroidButtonContentTests) -> () throws -> Void)] {
         [
@@ -213,7 +213,7 @@ final class AndroidButtonContentTests: XCTestCase {
             XCTAssertGreaterThan(white(), 20, "the content's white words over the fill")
             // As the theme's own animator raises a button standing in a window, and a pressed one higher: up to
             // the depth the content stands at.
-            let highest = Float(holder.pixels(AndroidButtonContent.depth)) - 1
+            let highest = Float(holder.pixels(AndroidControlContent.depth)) - 1
             for lift in [8, highest] {
                 Java.call(button.reference, TestJava.setTranslationZ, .float(lift))
                 XCTAssertGreaterThan(Java.callFloat(button.reference, TestJava.getZ), 0)

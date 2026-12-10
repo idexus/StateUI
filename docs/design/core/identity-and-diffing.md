@@ -386,7 +386,11 @@ one stateful list, gallery or layout - the views outside it stand as they
 were built, with their state, what they made and the environments they
 provided, and the walk builds from that view, from the node that held it.
 The outer body is built for a state it read, never for one only a view inside
-it read.
+it read. The controls holding a view are part of what it compares
+(`BranchKey`): one disabled by a stated value or enabled as a bound state
+says, and a toggle holding it in its content, on or off by a stated value or
+as a bound state says - another key describes the views in it again, a bound
+state's writes reaching its readers by their reads.
 
 ## What a view was built with
 

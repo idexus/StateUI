@@ -21,7 +21,9 @@ final class GTKSwitchView: GTKToggleView {
         didSet { name() }
     }
 
-    init() {
+    /// A switch; `holdsContent` makes it for the views it stands in place of its words, a click on them turning it as
+    /// a click on its words does.
+    init(holdsContent: Bool = false) {
         let row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12)!
         let control = gtk_switch_new()!
         caption = gtk_label_new(nil)!
@@ -34,12 +36,18 @@ final class GTKSwitchView: GTKToggleView {
         gtk_box_append(row.of(GtkBox.self), control)
         // The words name the switch, which assistive technology meets alone.
         GTKView.present(caption, as: GTK_ACCESSIBLE_ROLE_NONE)
-        super.init(row, form: .switch, control: control, turning: "active")
-        let click = gtk_gesture_click_new()!
-        connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSwitchView)?.clickWords() }
+        super.init(row, form: .switch, control: control, turning: "active", holdsContent: holdsContent)
+        if let contentLayout {
+            gtk_widget_set_hexpand(contentLayout.widget, 1)
+            gtk_box_insert_child_after(row.of(GtkBox.self), contentLayout.widget, caption)
         }
-        gtk_widget_add_controller(caption, click)
+        for words in [caption] + [contentLayout?.widget].compactMap({ $0 }) {
+            let click = gtk_gesture_click_new()!
+            connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSwitchView)?.clickWords() }
+            }
+            gtk_widget_add_controller(words, click)
+        }
     }
 
     override var isOn: Bool { gtk_switch_get_active(control.opaque) != 0 }
@@ -73,7 +81,7 @@ final class GTKSwitchView: GTKToggleView {
         self.look = look
         words = text
         gtk_label_set_text(caption.opaque, text)
-        gtk_widget_set_visible(caption, text.isEmpty || !wordsShown ? 0 : 1)
+        gtk_widget_set_visible(caption, text.isEmpty || !wordsShown || contentLayout != nil ? 0 : 1)
         let list = pango_attr_list_new()!
         look.insert(into: list)
         gtk_label_set_attributes(caption.opaque, list)

@@ -10,7 +10,39 @@ struct ControlOwner {
 
     /// Whether a drag may take it: it is dragged only then.
     let drags: Bool
+
+    /// A toggle's value its parts follow; nil for a control holding none.
+    let setting: Setting?
     var enablements: [Enablement] = []
+
+    /// A toggle's value as the host shows it - a bound state's first, else the one stated - read as its parts are
+    /// described.
+    struct Setting {
+        private let stated: Bool?
+        private let bound: StateAttachment?
+
+        /// What `node` says; nil where it says nothing of its value.
+        @MainActor
+        init?(_ node: Node) {
+            stated = node.properties[.isOn]?.bool
+            bound = node.driven[.isOn].flatMap { $0.direction == .in ? nil : $0 }
+            if stated == nil, bound == nil { return nil }
+        }
+
+        /// Whether it is on - reading a bound state, which makes the part its reader.
+        func isOn() -> Bool? {
+            bound?.current.flatMap { Bool(carried: $0()) } ?? stated
+        }
+
+        /// What a view carried whole in the content compares of it, for a toggle of `type`.
+        func key(of type: NodeType) -> BranchKey? {
+            if let bound { return .ownerTurnedBy(type, ObjectIdentifier(bound.state)) }
+            return stated.map { .ownerStated(type, on: $0) }
+        }
+    }
+
+    /// What a view carried whole in the content compares of the owner.
+    var key: BranchKey? { setting?.key(of: type) }
 }
 
 /// What a control's content may hold, one place.
@@ -39,11 +71,36 @@ enum ControlContentRules {
         return node.children.contains { $0.type == .contextMenu }
     }
 
+    /// Whether `node` has no words and no label to be named by: neither written nor carried by a state.
+    @MainActor
+    static func isUnnamed(_ node: Node) -> Bool {
+        func says(_ key: PropertyKey) -> Bool {
+            node.driven[key] != nil || node.properties[key]?.string.map { !$0.isEmpty } == true
+        }
+        return !says(TextElementContract.text.token) && !says(.accessibilityLabel)
+    }
+
     /// What the author is told once of a view left out of a control's content.
     static func leftOut(_ node: Node, of owner: NodeType) -> String {
         "A \(owner.name)'s content holds a \(node.type.name) that takes input itself, which a control's content "
             + "cannot: the \(node.type.name) is left out. Content holds words, pictures, shapes and the layouts "
             + "holding them."
+    }
+
+    /// What the author is told once of a control showing content with neither words nor a label to name it: a reader
+    /// meets the control alone, and the content says nothing to it.
+    static func unnamed(_ owner: NodeType) -> String {
+        "A \(owner.name) showing content has no words to name it to assistive technology, which meets it alone and "
+            + "not its content: give it words or `.accessibilityLabel`."
+    }
+
+    /// The states of a toggle no host reports: its press.
+    static let unheardOfAToggle: Set<InternedName> = [ControlStateName.pressed]
+
+    /// What the author is told once of a part following a state of its toggle that no host reports.
+    static func unheard(_ state: InternedName, of owner: NodeType) -> String {
+        "A view follows the \(state.name.lowercased()) state of the \(owner.name) holding it, which no host reports of a "
+            + "\(owner.name): the rule never holds. A part follows a toggle's value, its enablement and the pointer over it."
     }
 
     /// What the author is told once of a part's rule naming a control no one holds it in.
@@ -61,8 +118,10 @@ extension Differ {
         if let activity = work.activity, node.children.contains(where: { $0.type == .controlContent }) {
             node.properties[.showsContent] = .bool(true)
             pendingContent = ControlOwner(
-                type: node.type, activity: activity, drags: node.program(ViewContract.interaction)?.drag != nil)
+                type: node.type, activity: activity, drags: node.program(ViewContract.interaction)?.drag != nil,
+                setting: ControlOwner.Setting(node))
             work.pendsContent = true
+            if ControlContentRules.isUnnamed(node) { complain(ControlContentRules.unnamed(node.type)) }
         }
 
         guard node.type == .controlContent else { return }
@@ -91,12 +150,19 @@ extension Differ {
                 continue
             }
             let declared = Set(node.controlStates.filter { $0.owner == kind }.map(\.key))
+            if kind == ToggleContract.nodeType {
+                for state in declared.intersection(ControlContentRules.unheardOfAToggle).sorted() {
+                    complain(ControlContentRules.unheard(state, of: kind))
+                }
+            }
             let facts = ReadScope.collect(into: &reads) { () -> ControlStateRules.Facts in
                 let doing = owner.activity.read()
                 return ControlStateRules.Facts(
                     disabled: declared.contains(ControlStateName.disabled) && owner.enablements.contains { !$0.isEnabled() },
                     dragging: doing.held && owner.drags, pressed: doing.pressed, hovered: doing.hovered,
-                    focused: doing.focused)
+                    focused: doing.focused,
+                    isOn: declared.contains(ControlStateName.on) || declared.contains(ControlStateName.off)
+                        ? owner.setting?.isOn() : nil)
             }
             laid.merge(ControlStateRules.laid(node.controlStates, of: kind, facts: facts)) { _, setter in setter }
         }

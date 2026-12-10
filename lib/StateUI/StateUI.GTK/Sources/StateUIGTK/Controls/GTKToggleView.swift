@@ -17,10 +17,17 @@ class GTKToggleView: GTKView {
     /// The form it is made as.
     let form: ToggleForm
 
-    /// Makes the view of `widget` in `form`, whose `control` notifies `property` as it turns.
-    init(_ widget: GTKWidget, form: ToggleForm, control: GTKWidget, turning property: String) {
+    /// The layout its content stands in, where its words stand; nil for a toggle made for its words.
+    /// Design: docs/design/host/layout.md#a-toggles-content
+    let contentLayout: GTKSingleChildView?
+
+    /// Makes the view of `widget` in `form`, whose `control` notifies `property` as it turns; `holdsContent` makes it
+    /// for the views it stands in place of its words.
+    init(_ widget: GTKWidget, form: ToggleForm, control: GTKWidget, turning property: String, holdsContent: Bool = false) {
         self.control = control
         self.form = form
+        contentLayout = holdsContent ? GTKSingleChildView() : nil
+        if let contentLayout { gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent) }
         super.init { _ in widget }
         connectNotify(UnsafeMutableRawPointer(control), property, number: number) { _, _, data in
             MainActor.assumeIsolated {

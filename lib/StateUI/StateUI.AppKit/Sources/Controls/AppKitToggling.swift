@@ -22,6 +22,9 @@ protocol AppKitToggling: NSView {
 
     /// The form it is made as.
     var form: ToggleForm { get }
+
+    /// Stands `item` as its content, in place of its words; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?)
 }
 
 extension AppKitSwitchView: AppKitToggling {

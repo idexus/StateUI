@@ -64,6 +64,10 @@ extension AppKitElement {
             button.setContent(element.controlContent?.appKit.layoutItem)
             return
         }
+        if let toggle = view as? any AppKitToggling {
+            toggle.setContent(element.controlContent?.appKit.layoutItem)
+            return
+        }
         // A toolbar standing in content shows its own groups, by a bar's rules; what it asks of its layout follows.
         if let strip = view as? AppKitBottomToolbar {
             strip.show(element.toolbarActions)

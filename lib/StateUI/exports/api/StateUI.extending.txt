@@ -1411,6 +1411,7 @@ swift.conformance TitleViewContract: StateUI.Contract
 swift.conformance TitleViewContract: StateUI.ElementContract
 swift.conformance Toggle: StateUI.AutomationElement
 swift.conformance Toggle: StateUI.BorderElement
+swift.conformance Toggle: StateUI.ControlContentElement
 swift.conformance Toggle: StateUI.Element
 swift.conformance Toggle: StateUI.ElementView
 swift.conformance Toggle: StateUI.FocusElement

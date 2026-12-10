@@ -63,14 +63,14 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [TextEditor](TextEditor.md) | 112 | 68 ✅ · 4 ☑️ · 37 ✓ · 3 – | 68 ✅ · 3 ☑️ · 39 ✓ · 2 – | 90 ✅ · 6 ☑️ · 12 ✓ · 2 – | 74 ✅ · 4 ☑️ · 28 ✓ · 6 – | 72 ✅ · 5 ☑️ · 28 ✓ · 7 – | 86 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TextField](TextField.md) | 115 | 66 ✅ · 5 ☑️ · 37 ✓ · 4 – | 71 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 ✅ · 6 ☑️ · 12 ✓ · 3 – | 74 ✅ · 6 ☑️ · 28 ✓ · 6 – | 74 ✅ · 5 ☑️ · 28 ✓ · 8 – | 88 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TimePicker](TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
-| [Toggle](Toggle.md) | 112 | 59 ✅ · 11 ☑️ · 37 ✓ · 4 – | 55 ✅ · 12 ☑️ · 40 ✓ · 5 – | 76 ✅ · 17 ☑️ · 13 ✓ · 4 – | 66 ✅ · 12 ☑️ · 28 ✓ · 6 – | 67 ✅ · 12 ☑️ · 26 ✓ · 7 – | 77 ✅ · 11 ☑️ · 21 ✓ · 3 – |
+| [Toggle](Toggle.md) | 113 | 60 ✅ · 11 ☑️ · 37 ✓ · 4 – | 56 ✅ · 12 ☑️ · 40 ✓ · 5 – | 77 ✅ · 17 ☑️ · 13 ✓ · 4 – | 67 ✅ · 12 ☑️ · 28 ✓ · 6 – | 68 ✅ · 12 ☑️ · 26 ✓ · 7 – | 78 ✅ · 11 ☑️ · 21 ✓ · 3 – |
 | [Toolbar](Toolbar.md) | 87 | 41 ✅ · 4 ☑️ · 37 ✓ · 5 – | 43 ✅ · 3 ☑️ · 37 ✓ · 4 – | 64 ✅ · 6 ☑️ · 10 ✓ · 6 – | 46 ✅ · 4 ☑️ · 28 ✓ · 8 – | 52 ✅ · 4 ☑️ · 22 ✓ · 9 – | 60 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [WebView](WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 2 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1994 | 1944 | 2702 | 2118 | 2273 | 2546 |
+| ✅ |  | 1995 | 1945 | 2703 | 2119 | 2274 | 2547 |
 | ✓ |  | 1421 | 1465 | 411 | 1053 | 878 | 779 |
 | – |  | 98 | 106 | 200 | 257 | 283 | 147 |
-| **Met** | 3668 | **3513** | **3515** | **3313** | **3428** | **3434** | **3472** |
+| **Met** | 3669 | **3514** | **3516** | **3314** | **3429** | **3435** | **3473** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- controls:end -->
@@ -154,7 +154,7 @@ Members many elements share, declared once.
 - [SessionElement](tiers/SessionElement.md) - What a scene and a window report of the user's attention: coming to the front, leaving it, going out of sight.
 - [HoverElement](tiers/HoverElement.md) - What an element the pointer comes over and leaves reports: a view, an item on a bar.
 - [PressElement](tiers/PressElement.md) - What a control held down and let go of reports: a button, a slider, a bar's button.
-- [ControlContentElement](tiers/ControlContentElement.md) - What a control standing an author's views in place of its words and picture has - a button's.
+- [ControlContentElement](tiers/ControlContentElement.md) - What a control standing an author's views in place of its words and picture has - a button's, a toggle's.
 - [PresentedElement](tiers/PresentedElement.md) - What a page shown over the one beneath it holds and reports: a sheet, a popover.
 - [PopupElement](tiers/PopupElement.md) - What a control whose choices open over the page holds and reports - a picker, a date's and a time's: whether they show, and their opening and closing.
 - [ToggleElement](tiers/ToggleElement.md) - What a control turned on and off holds and reports: a check box, a switch, a menu's and a toolbar's toggle.

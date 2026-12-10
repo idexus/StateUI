@@ -9,8 +9,8 @@ import CStateUIWinUI
 /// its content, the picture of its state beside them or in their place as a button stands one, in a button's box.
 @MainActor
 final class WinUIToggleButtonView: WinUIToggleView {
-    init() {
-        super.init(form: .button) { number in stateui_winui_toggle_button_make(number) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .button, holdsContent: holdsContent) { number in stateui_winui_toggle_button_make(number) }
     }
 
     /// Its content, the picture with the words, as a button's; its words alone where it shows none, as written.

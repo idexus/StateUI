@@ -5,26 +5,27 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// What a button holding content is placed as: a layout holding Android's own button, the whole of it, and over
-/// that the content inside the button's padding - Android's `Button` draws words alone and holds no view. The
-/// button under the content stays the control: its face, its ripple, its focus and its name.
-/// Design: docs/design/platforms/android/controls.md#a-buttons-content
+/// What a control holding content is placed as: a layout holding Android's own control, the whole of it, and over
+/// that the content in the room the control keeps for its words - Android's `Button`, `Switch` and `CheckBox` draw
+/// words alone and hold no view. The control under the content stays the control: its face, its ripple, its turn,
+/// its focus and its name; a press on the content, which takes none, reaches it.
+/// Design: docs/design/platforms/android/controls.md#a-controls-content
 @MainActor
-final class AndroidButtonContent: AndroidSingleChildView {
-    private unowned let face: AndroidButtonView
+final class AndroidControlContent: AndroidSingleChildView {
+    private unowned let face: any AndroidContentFace
 
-    init(face: AndroidButtonView) {
+    init(face: any AndroidContentFace) {
         self.face = face
         super.init()
         holdChildren()
     }
 
-    /// How far over the button's face its content stands in Android's depth, in points: higher than a theme raises
+    /// How far over the control's face its content stands in Android's depth, in points: higher than a theme raises
     /// a button, a pressed one too.
-    /// Design: docs/design/platforms/android/controls.md#a-buttons-content
+    /// Design: docs/design/platforms/android/controls.md#a-controls-content
     static let depth = 64.0
 
-    /// The button first, under its content: Android draws a raised view over the flat ones beside it whatever their
+    /// The control first, under its content: Android draws a raised view over the flat ones beside it whatever their
     /// order, and the theme raises a button, so the content stands above it in depth and casts no shadow there.
     override func holdChildren() {
         let content = heldViews().map(\.outermost)
@@ -38,30 +39,23 @@ final class AndroidButtonContent: AndroidSingleChildView {
         Java.release(local: children)
     }
 
-    /// The room the button keeps between its edges and what it shows, in points.
-    private var room: (left: Double, top: Double, right: Double, bottom: Double) {
-        func points(_ method: jmethodID) -> Double { Double(Java.callInt(face.reference, method)) / density }
-        return (points(JavaAPI.getPaddingLeft), points(JavaAPI.getPaddingTop), points(JavaAPI.getPaddingRight),
-                points(JavaAPI.getPaddingBottom))
-    }
-
-    /// The content's size and the button's padding round it.
+    /// The content's size and the control's room round it.
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
-        let room = room
+        let room = face.contentRoom
         let (across, down) = (room.left + room.right, room.top + room.bottom)
         let content = SingleChildArithmetic.size(
             of: items.first, width: width.map { max(0, $0 - across) }, height: height.map { max(0, $0 - down) })
         return Size(width: content.width + across, height: content.height + down)
     }
 
-    /// The button the whole of the holder, the content inside its padding.
+    /// The control the whole of the holder, the content in the room it keeps for its words.
     override func arrange(in bounds: Rect) {
         let frame = AndroidPixels.frame(bounds, density: density)
         Java.callStatic(
             JavaAPI.views, JavaAPI.placeView, .object(face.reference),
             .int(frame.left), .int(frame.top), .int(frame.right), .int(frame.bottom))
         guard let item = items.first, item.isShown else { return }
-        let room = room
+        let room = face.contentRoom
         let inside = Rect(
             x: bounds.x + room.left, y: bounds.y + room.top,
             width: max(0, bounds.width - room.left - room.right),

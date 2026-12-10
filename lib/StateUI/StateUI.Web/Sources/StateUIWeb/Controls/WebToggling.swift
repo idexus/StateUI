@@ -8,6 +8,9 @@
 /// stays pressed: the turn it reports, and what the tree writes on it.
 @MainActor
 protocol WebToggling: WebDOMView {
+    /// The layout its content stands in, in place of its words; nil for a toggle made for its words.
+    var contentLayout: WebLayoutView? { get }
+
     /// The user turned it, to on or off.
     var onToggled: (Bool) -> Void { get set }
 

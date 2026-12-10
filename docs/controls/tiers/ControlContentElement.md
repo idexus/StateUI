@@ -2,7 +2,7 @@
 
 # ControlContentElement
 
-What a control standing an author's views in place of its words and picture has - a button's.
+What a control standing an author's views in place of its words and picture has - a button's, a toggle's.
 
 ```swift
 @State var opened = 0
@@ -17,7 +17,7 @@ Button("My account") { opened += 1 }
     }
 ```
 
-Worn by: [Button](../Button.md)
+Worn by: [Button](../Button.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ControlContentElementContract.swift`.
 

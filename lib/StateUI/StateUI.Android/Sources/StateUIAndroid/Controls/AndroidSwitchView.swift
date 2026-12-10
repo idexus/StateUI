@@ -8,7 +8,7 @@ import CStateUIAndroid
 /// A toggle as a switch: an `android.widget.Switch`, its words at its start and its thumb at its end.
 @MainActor
 final class AndroidSwitchView: AndroidToggleView {
-    init() {
-        super.init(form: .switch) { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRuntime.context)) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .switch, holdsContent: holdsContent) { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRuntime.context)) }
     }
 }

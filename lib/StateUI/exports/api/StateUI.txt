@@ -12650,6 +12650,7 @@ swift.method Toggle.background(_:): @MainActor func background(_ value: Color) -
 swift.method Toggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Toggle.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Toggle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Toggle.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Toggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
@@ -15308,6 +15309,7 @@ swift.type.property TimePickerContract.timeChanged: static let timeChanged: Elem
 swift.type.property TintElementContract.name: static let name: String
 swift.type.property TintElementContract.tint: static let tint: ElementProperty<TintElementContract, Color>
 swift.type.property TitleViewContract.name: static var name: String { get }
+swift.type.property Toggle.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property ToggleContract.kind: static let kind: ElementProperty<ToggleContract, ToggleKind>
 swift.type.property ToggleContract.name: static var name: String { get }
 swift.type.property ToggleElementContract.isOn: static let isOn: ElementProperty<ToggleElementContract, Bool>

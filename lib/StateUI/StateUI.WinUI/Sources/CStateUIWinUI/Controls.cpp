@@ -382,6 +382,19 @@ extern "C" void stateui_winui_button_set_view(StateUIObjectRef handle, StateUIOb
     }
 }
 
+extern "C" void stateui_winui_toggle_set_view(StateUIObjectRef handle, StateUIObjectRef content) {
+    try {
+        // A switch says its words over its track, its header; a box and a button hold theirs as their content.
+        if (auto toggle = as<xaml::DependencyObject>(handle).try_as<controls::ToggleSwitch>()) {
+            toggle.Header(as<xaml::UIElement>(content));
+            return;
+        }
+        stateui_winui_button_set_view(handle, content);
+    } catch (...) {
+        report("standing a toggle's content");
+    }
+}
+
 extern "C" void stateui_winui_button_set_room(StateUIObjectRef handle, double height) {
     try {
         auto button = as<controls::ContentControl>(handle);

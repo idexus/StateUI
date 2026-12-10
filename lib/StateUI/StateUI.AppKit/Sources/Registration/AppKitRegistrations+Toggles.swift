@@ -12,10 +12,11 @@ extension AppKitRegistrations {
     static func toggles(_ registry: Registry<NSView>) {
         // Each form is another control: the toggle is made as the one it is made with, the Mac's own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> NSView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: any AppKitToggling = switch ToggleForm(made: reports.made, platform: AppKitRealization.platformToggle) {
-            case .switch: AppKitSwitchView()
-            case .checkbox: AppKitCheckBoxView()
-            case .button: AppKitToggleButtonView()
+            case .switch: AppKitSwitchView(holdsContent: holdsContent)
+            case .checkbox: AppKitCheckBoxView(holdsContent: holdsContent)
+            case .button: AppKitToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in
                 reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled)

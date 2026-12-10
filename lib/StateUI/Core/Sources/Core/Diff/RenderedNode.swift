@@ -86,7 +86,7 @@ final class RenderedNode {
 
     /// What the elements holding it said of their enablement, by key, where its composed view was built - which a carry
     /// compares.
-    var branch: [Enablement.Key] = []
+    var branch: [BranchKey] = []
 
     /// The nearest provided object per type when the composed view here was built, which a carry compares.
     var seen: [ObjectIdentifier: ObjectIdentifier]

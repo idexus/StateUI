@@ -18,7 +18,7 @@ public enum ToggleContract: ElementContract {
         ViewContract.self, TextualElementContract.self, FontElementContract.self, TintElementContract.self,
         FocusElementContract.self, IconElementContract.self, TextAndIconElementContract.self, ShortcutElementContract.self,
         ToggleElementContract.self, BorderElementContract.self, IconPlacementElementContract.self,
-        PaddingElementContract.self,
+        PaddingElementContract.self, ControlContentElementContract.self,
     ]
 
     /// Its form: the platform's own, a switch, a box that is ticked or a button that stays pressed while it is on.

@@ -49,8 +49,8 @@ final class AndroidButtonView: AndroidTextualView {
     private var sideRoom: Int32 = 0
 
     /// The layout holding the button and, over it, its content; nil for a button made for its words.
-    /// Design: docs/design/platforms/android/controls.md#a-buttons-content
-    private(set) var contentHolder: AndroidButtonContent?
+    /// Design: docs/design/platforms/android/controls.md#a-controls-content
+    private(set) var contentHolder: AndroidControlContent?
 
     /// What a layout places: the holder of a button made for content, else the button.
     override var outermost: jobject { contentHolder?.reference ?? reference }
@@ -62,7 +62,7 @@ final class AndroidButtonView: AndroidTextualView {
         setLeastSize(width: 0, height: 0)
 
         listen(JavaAPI.setOnClickListener, JavaAPI.setOnTouchListener)
-        if holdsContent { contentHolder = AndroidButtonContent(face: self) }
+        if holdsContent { contentHolder = AndroidControlContent(face: self) }
     }
 
     /// The least pixels the button takes, in place of its theme's: a button is its words and its padding.
@@ -508,5 +508,14 @@ final class AndroidButtonView: AndroidTextualView {
             let outset: Int32
             let arrow: Bool
         }
+    }
+}
+
+extension AndroidButtonView: AndroidContentFace {
+    /// Its padding: a button holding content shows no picture and no words.
+    var contentRoom: (left: Double, top: Double, right: Double, bottom: Double) {
+        func points(_ method: jmethodID) -> Double { Double(Java.callInt(reference, method)) / density }
+        return (points(JavaAPI.getPaddingLeft), points(JavaAPI.getPaddingTop), points(JavaAPI.getPaddingRight),
+                points(JavaAPI.getPaddingBottom))
     }
 }

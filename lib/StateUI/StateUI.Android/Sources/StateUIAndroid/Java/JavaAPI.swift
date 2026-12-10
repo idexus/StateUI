@@ -37,6 +37,7 @@ enum JavaAPI {
     static let setPadding = Java.method(view, "setPadding", "(IIII)V")
     static let setClipToPadding = Java.method(viewGroup, "setClipToPadding", "(Z)V")
     static let getPaddingLeft = Java.method(view, "getPaddingLeft", "()I")
+    static let getLayoutDirection = Java.method(view, "getLayoutDirection", "()I")
     static let getPaddingTop = Java.method(view, "getPaddingTop", "()I")
     static let getPaddingRight = Java.method(view, "getPaddingRight", "()I")
     static let setTranslationZ = Java.method(view, "setTranslationZ", "(F)V")
@@ -322,6 +323,7 @@ enum JavaAPI {
 
     static let switchView = Java.findClass("android/widget/Switch")
     static let newSwitch = Java.method(switchView, "<init>", "(Landroid/content/Context;)V")
+    static let getSwitchPadding = Java.method(switchView, "getSwitchPadding", "()I")
 
     static let progressBar = Java.findClass("android/widget/ProgressBar")
     static let newProgressBar = Java.method(progressBar, "<init>", "(Landroid/content/Context;)V")

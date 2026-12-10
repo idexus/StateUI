@@ -25,6 +25,9 @@ extension UIKitElement {
         if let button = view as? UIKitButtonView {
             return button.setContent(element.controlContent?.uiKit.layoutItem, direction: element.layoutDirection)
         }
+        if let toggle = view as? any UIKitToggling {
+            return toggle.setContent(element.controlContent?.uiKit.layoutItem, direction: element.layoutDirection)
+        }
         // A toolbar standing in content shows its own groups, by a bar's rules.
         if let bar = view as? UIKitToolbarView { return bar.show(Self.toolbar(element.toolbarActions)) }
         guard let layout = view as? UIKitLayoutView else { return }

@@ -187,7 +187,7 @@ final class Catalog {
                 Sample(ButtonSample()),
                 Sample(ButtonRoleSample()),
                 Sample(ButtonMenuSample()),
-                Sample(ButtonContentSample()),
+                Sample(ControlContentSample()),
                 Sample(IconButtonSample()),
                 Sample(LinkSample()),
                 Sample(ToggleSample()),

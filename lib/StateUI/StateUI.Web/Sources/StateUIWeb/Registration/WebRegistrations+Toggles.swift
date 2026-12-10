@@ -10,10 +10,11 @@ extension WebRegistrations {
     static func toggles(_ registry: Registry<WebDOMView>) {
         // Each form is another control: the toggle is made as the one it is made with, the Web's own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> WebDOMView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: any WebToggling = switch ToggleForm(made: reports.made, platform: WebRealization.platformToggle) {
-            case .switch: WebToggleView(switch: true)
-            case .checkbox: WebToggleView(switch: false)
-            case .button: WebToggleButtonView()
+            case .switch: WebToggleView(switch: true, holdsContent: holdsContent)
+            case .checkbox: WebToggleView(switch: false, holdsContent: holdsContent)
+            case .button: WebToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

@@ -7,7 +7,7 @@ import CStateUIWinUI
 /// A toggle as a switch: a WinUI `ToggleSwitch`, its words its header.
 @MainActor
 final class WinUISwitchView: WinUIToggleView {
-    init() {
-        super.init(form: .switch) { number in stateui_winui_switch_make(number) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .switch, holdsContent: holdsContent) { number in stateui_winui_switch_make(number) }
     }
 }

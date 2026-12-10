@@ -10,9 +10,11 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/controls.md#on-or-off
 @MainActor
 final class GTKToggleButtonView: GTKToggleView {
-    init() {
+    /// A toggle's button; `holdsContent` makes it for the views it stands in place of its words and picture.
+    init(holdsContent: Bool = false) {
         let button = gtk_toggle_button_new()!
-        super.init(button, form: .button, control: button, turning: "active")
+        super.init(button, form: .button, control: button, turning: "active", holdsContent: holdsContent)
+        if let contentLayout { gtk_button_set_child(button.of(GtkButton.self), contentLayout.widget) }
     }
 
     override var isOn: Bool { gtk_toggle_button_get_active(widget.of(GtkToggleButton.self)) != 0 }
@@ -99,6 +101,8 @@ final class GTKToggleButtonView: GTKToggleView {
     /// Its words and the picture of the state it stands in, as its face says: a picture beside the words in a box of
     /// their own, or alone in their place - its words then its tooltip - libadwaita's image buttons both.
     override func showWords() {
+        // Holding content it shows that as its child, in place of its words and picture, which name it still.
+        guard contentLayout == nil else { return }
         var face = face
         face.hasText = !words.isEmpty
         let shown = face.shown(isOn: isOn)

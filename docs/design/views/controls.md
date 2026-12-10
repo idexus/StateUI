@@ -347,4 +347,12 @@ again - so a view carried whole reads the same owner it read.
 
 A part's own states lie over its owner's: where both set a value, its own
 wins. A disabled owner is what the control and everything holding it say of
-its enablement, read as the control's own state reads it.
+its enablement, read as the control's own state reads it. A toggle owner's `.on`
+and `.off` are its value as the host shows it - a state bound to it first,
+else the value stated (`ControlOwner.Setting`), the part that reads a bound
+state being its reader. A value stated anew by the body holding the toggle,
+or another state bound to it, is part of what a view carried whole in the
+content compares (`BranchKey`), so a part inside a carried view follows it
+too. No host reports a toggle's press: a part following it is said once,
+and never laid; the pointer over a toggle is reported on every host. A control showing content with
+neither words nor a label is said once: a reader meets the control alone.

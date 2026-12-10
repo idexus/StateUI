@@ -37,18 +37,21 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     /// The side of its words its picture stands on.
     private var side = NSControl.ImagePosition.imageLeading
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: AppKitSingleChildView?
+
+    /// A toggle's button; `holdsContent` makes it for the views it stands in place of its words and picture.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? AppKitSingleChildView() : nil
+        super.init(frame: .zero)
+        if let contentLayout { addSubview(contentLayout) }
         box.button = self
         setButtonType(.pushOnPushOff)
         bezelStyle = .push
         title = ""
         target = self
         action = #selector(changed(_:))
-    }
-
-    convenience init() {
-        self.init(frame: .zero)
     }
 
     @available(*, unavailable)
@@ -89,7 +92,8 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         let on = state == .on
         bezelColor = on && buttonFace.wearsAccentWhileOn ? tint : nil
         let shown = face.shown(isOn: on)
-        let title = shown.text ? words.text : ""
+        // Holding content it shows that in place of its words and picture, which name it still.
+        let title = shown.text && contentLayout == nil ? words.text : ""
         font = words.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         if words.color != nil || words.font != nil {
             attributedTitle = NSAttributedString(string: title, attributes: [
@@ -99,10 +103,10 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         } else {
             self.title = title
         }
-        image = shown.picture
+        image = contentLayout == nil ? shown.picture : nil
         contentTintColor = words.color
         imageScaling = .scaleProportionallyDown
-        imagePosition = shown.picture == nil ? .noImage : title.isEmpty ? .imageOnly : side
+        imagePosition = image == nil ? .noImage : title.isEmpty ? .imageOnly : side
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -113,6 +117,38 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
     override func layout() {
         super.layout()
         box.paint()
+        if let contentLayout, let cell = cell as? AppKitButtonCell {
+            contentLayout.frame = cell.clear(of: bounds).insetBy(dx: bezel.width, dy: bezel.height)
+        }
+    }
+
+    /// The room the bezel keeps round the content: a button drawing a box of its own takes no bezel.
+    private var bezel: NSSize {
+        isBordered ? AppKitButtonView.bezelRoom : .zero
+    }
+
+    override var intrinsicContentSize: NSSize {
+        guard let contentLayout else { return super.intrinsicContentSize }
+        let padding = (cell as? AppKitButtonCell)?.padding ?? NSEdgeInsetsZero
+        let content = contentLayout.fittingContentSize(width: nil)
+        return NSSize(
+            width: content.width + padding.left + padding.right + 2 * bezel.width,
+            height: content.height + padding.top + padding.bottom + 2 * bezel.height)
+    }
+
+    /// The hand on its content is the button's.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        guard let contentLayout, hit === contentLayout || hit.isDescendant(of: contentLayout) else { return hit }
+        return self
+    }
+
+    /// Stands `item` as its content; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?) {
+        guard let contentLayout else { return }
+        contentLayout.setItem(item)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
     }
 
     override func updateTrackingAreas() {

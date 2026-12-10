@@ -1,18 +1,19 @@
 import StateUI
 
-/// A button showing views of its own in place of its words, one of them following the button's press - and a
-/// menu's button showing what was chosen from it.
-struct ButtonContentSample: SampleContent, ExampleContent {
-    // listing: ButtonContentSample
+/// Controls showing views of their own in place of their words: a button, one part following its press; a menu's
+/// button showing what was chosen from it; a toggle, one part following its value.
+struct ControlContentSample: SampleContent, ExampleContent {
+    // listing: ControlContentSample
     @State private var opened = 0
     @State private var sorting = "Name"
+    @State private var notifications = true
     // listing: end
 
-    static let id = "buttonContent"
-    static let title = "Button content"
-    static let summary = "A button showing views of your own in place of its words, a part of them following its press."
+    static let id = "controlContent"
+    static let title = "Control content"
+    static let summary = "Controls showing views of your own in place of their words, a part of them following the control."
 
-    // listing: ButtonContentSample
+    // listing: ControlContentSample
     var body: some View {
         VStack {
             Text("Press the row and hold: its arrow dims while the press stands.")
@@ -64,6 +65,23 @@ struct ButtonContentSample: SampleContent, ExampleContent {
                 }
                 .spacing(12)
             }
+
+            Text("Turn the setting: its detail dims while it is off.")
+                .fontSize(14)
+
+            // A toggle shows content where its words stand, its switch or its box beside it.
+            Toggle("Notifications", isOn: $notifications)
+                .accessibilityIdentifier("content.setting")
+                .content {
+                    VStack {
+                        Text("Notifications")
+                        Text("Sound and badge")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
+                            .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
+                    }
+                    .spacing(2)
+                }
         }
         .spacing(16)
     }
@@ -74,9 +92,10 @@ struct ButtonContentSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("The button keeps its frame, its focus and its name - the words of its initializer. Content holds "
-            + "passive views; in a menu and on a bar the button shows its words and its icon. A menu's button "
-            + "keeps its menu and its arrow.")
+        Text("The control keeps its frame, its focus and its name - the words of its initializer. Content holds "
+            + "passive views; in a menu and on a bar the control shows its words and its icon. A menu's button "
+            + "keeps its menu and its arrow; a toggle its switch or its box, a tap on its content doing what a tap "
+            + "on its words does.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

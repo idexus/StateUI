@@ -46,6 +46,7 @@ enum UIKitRealization {
             missing: "UIKit's bar offers no arrow part: a split bar button opens its menu on a long press."),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ButtonContract.self),
         .complete(ControlContentElementContract.showsContent, on: ButtonContract.self),
+        .complete(ControlContentElementContract.showsContent, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ButtonContract.self),
         .notPlanned(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self,
             reason: "A UIKit bar button shows no arrow: its menu opens from its tap or its long press."),

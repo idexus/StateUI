@@ -22,8 +22,15 @@ final class WebToggleView: WebDOMView {
     /// The form it is made as: a switch, or a box that is ticked.
     let form: ToggleForm
 
-    init(switch isSwitch: Bool) {
+    /// The layout its content stands in, where its words stand; nil for a toggle made for its words.
+    /// Design: docs/design/host/layout.md#a-toggles-content
+    let contentLayout: WebLayoutView?
+
+    /// A switch, or a box; `holdsContent` makes it for the views it stands in place of its words, a click on them
+    /// the label's, which turns it.
+    init(switch isSwitch: Bool, holdsContent: Bool = false) {
         form = isSwitch ? .switch : .checkbox
+        contentLayout = holdsContent ? WebLayoutView(arrangement: .single) : nil
         super.init(tag: "label")
         attribute("class", "stateui-toggle")
         box.attribute("type", "checkbox")
@@ -33,6 +40,11 @@ final class WebToggleView: WebDOMView {
         }
         WebRelay.insert(box.node, into: node, at: 0)
         WebRelay.insert(caption.node, into: node, at: isSwitch ? 0 : 1)
+        if let contentLayout {
+            contentLayout.setIgnoresInput(true)
+            WebRelay.insert(contentLayout.node, into: node, at: isSwitch ? 0 : 2)
+            attribute("data-content", "")
+        }
         box.listen("change") { [weak self] in
             guard let self else { return }
             onToggled(WebRelay.flag(of: box.node, "checked"))
@@ -73,7 +85,7 @@ final class WebToggleView: WebDOMView {
     private var wordsShown = true
 
     private func showWords() {
-        caption.attribute("hidden", wordsShown ? nil : "")
+        caption.attribute("hidden", wordsShown && contentLayout == nil ? nil : "")
         attribute("data-words", words.isEmpty || !wordsShown ? nil : "")
     }
 
@@ -91,6 +103,7 @@ final class WebToggleView: WebDOMView {
     override func release() {
         box.release()
         caption.release()
+        contentLayout?.release()
         super.release()
     }
 }

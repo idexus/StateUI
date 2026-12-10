@@ -11,8 +11,8 @@ import CStateUIAndroid
 /// Design: docs/design/platforms/android/controls.md#a-toggle-buttons-words
 @MainActor
 final class AndroidToggleButtonView: AndroidToggleView {
-    init() {
-        super.init(form: .button) { _ in Java.new(JavaAPI.toggleButton, JavaAPI.newToggleButton, .object(AndroidRuntime.context)) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .button, holdsContent: holdsContent) { _ in Java.new(JavaAPI.toggleButton, JavaAPI.newToggleButton, .object(AndroidRuntime.context)) }
     }
 
     /// The picture it shows, as it holds it.

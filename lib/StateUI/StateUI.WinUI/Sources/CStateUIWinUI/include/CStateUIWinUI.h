@@ -813,6 +813,8 @@ void stateui_winui_button_set_room(StateUIObjectRef button, double height);
 /// Stands `content` as all a button shows, in place of its words and picture, the whole of the room inside its
 /// padding and its outline.
 void stateui_winui_button_set_view(StateUIObjectRef button, StateUIObjectRef content);
+/// Stands `content` where a toggle says its words: a switch's header, a box's or a button's content.
+void stateui_winui_toggle_set_view(StateUIObjectRef toggle, StateUIObjectRef content);
 /// Puts other words on a button that shows some, in the place they stand.
 void stateui_winui_button_set_words(StateUIObjectRef button, char const *words);
 

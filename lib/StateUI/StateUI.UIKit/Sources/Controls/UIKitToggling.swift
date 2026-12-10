@@ -3,6 +3,7 @@
 
 #if os(iOS)
 import UIKit
+@_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
 /// A toggle's control on iOS, whichever form it is made as - a switch, a check box or a button: the flip it reports,
@@ -32,6 +33,9 @@ protocol UIKitToggling: UIView {
 
     /// The form it is made as.
     var form: ToggleForm { get }
+
+    /// Stands `item` as its content, in place of its words, laid out in `direction`; nil stands none.
+    func setContent(_ item: UIKitLayoutChild?, direction: LayoutDirection)
 }
 
 extension UIKitSwitchView: UIKitToggling {

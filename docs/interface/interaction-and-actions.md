@@ -1015,7 +1015,7 @@ On a bar a button holds its menus the same way, one each: its context menu is
 the menu its held press opens
 ([Toolbars](navigation-and-presentation.md#toolbars)).
 
-### A button's own content
+### A control's own content
 
 A button shows its words, and a picture beside them. `.content { }` stands
 views of your own in their place - words, pictures, shapes and the layouts
@@ -1094,6 +1094,33 @@ struct Sorting: View {
 A part names the menu's button by either kind: `of: Menu.self` and
 `of: Button.self` are one owner there. On the menu bar, inside another menu
 and on a bar a menu shows its words, as a button does.
+
+A `Toggle` shows content where its words stand, its switch or its box kept
+beside it in every form, and its button's face in `.kind(.button)`. A tap on
+the content does what a tap on the toggle's words does on its platform - it
+turns a box everywhere, and a switch but on Windows, whose switch says its
+words over its track. A part follows the toggle's value with `.on` and
+`.off`, its `.disabled` state and the pointer over it, `.hovered`; no
+platform reports a toggle's press, so a part following it is said once.
+A toggle with no words names itself by `.accessibilityLabel`:
+
+```swift
+struct Notifications: View {
+    @State private var enabled = true
+
+    var body: some View {
+        Toggle("Notifications", isOn: $enabled)
+            .content {
+                VStack {
+                    Text("Notifications")
+                    Text("Sound and badge")
+                        .fontSize(12)
+                        .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
+                }
+            }
+    }
+}
+```
 
 ### A view's keys
 

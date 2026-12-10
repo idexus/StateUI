@@ -951,6 +951,14 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-toggle[data-words] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
 .stateui-toggle[data-words] > span { flex: 1; min-width: 0; }
 .stateui-toggle[aria-disabled] > span { opacity: 0.45; }
+/* A toggle's content stands where its words stand, beside its switch or its box, and takes the room the toggle is
+   given; a click on it is the label's, which turns the toggle. Its views wear the page's words' look. */
+.stateui-toggle[data-content] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
+.stateui-toggle[data-content] > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+}
 /* A picker's segments: a row of buttons in one rounded frame, the selected one in the accent; its radio buttons, a
    column. */
 /* Segments: one frame, rounded at its ends, split by lines - each segment a part of it, sharing the room it is

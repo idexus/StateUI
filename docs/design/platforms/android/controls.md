@@ -249,12 +249,15 @@ pixels where it scales and in density-independent points where not. A
 picker's rows take the unit too, at the theme's size of each row's layout
 where the tree gives none.
 
-## A button's content
+## A control's content
 
-Android's `Button` draws words alone and holds no view, so a button made for
-content is placed as a layout of the host's own (`AndroidButtonContent`): the
-button the whole of it and, over the button, the content inside the button's
-padding. That layout is what a parent measures, places, moves and fades
+Android's `Button`, `Switch`, `CheckBox` and `ToggleButton` draw words alone
+and hold no view, so a control made for content is placed as a layout of the
+host's own (`AndroidControlContent`): the control the whole of it and, over
+it, the content in the room the control keeps for its words - a button's
+padding; a toggle's compound padding, which holds its switch or its box, and
+a switch's gap beside its thumb, which Android keeps only where it draws
+words. A tap on a toggle's content turns it as a tap on its words does. That layout is what a parent measures, places, moves and fades
 (`outermost`), as large as the content and the padding ask; the button under
 the content stays the control - its face, its ripple, its focus, its menu and
 its name, the host layer's words for it - and writes no words of its own. The
@@ -268,7 +271,7 @@ the padding, keeps clear of it.
 Android draws a raised view over the flat ones beside it whatever their
 order, and hands them a touch in the same order; the theme raises a button
 standing in a window, a pressed one higher. So the content stands above the
-button's face in depth (`AndroidButtonContent.depth`, `translationZ`), higher
+button's face in depth (`AndroidControlContent.depth`, `translationZ`), higher
 than a theme raises a button, and casts no shadow there (its shadow colors
 clear): an opaque face never covers it, and - hearing nothing - it lets the
 touch through to the face. A test stands its views in no window, where

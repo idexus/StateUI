@@ -32,8 +32,18 @@ final class UIKitToggleButtonView: UIButton {
     private var side = IconSide.start
     private var spacing: Double?
 
-    init() {
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: UIKitSingleChildView?
+
+    /// A toggle's button; `holdsContent` makes it for the views it stands in place of its words and picture.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? UIKitSingleChildView() : nil
         super.init(frame: .zero)
+        if let contentLayout {
+            contentLayout.isUserInteractionEnabled = false
+            addSubview(contentLayout)
+        }
         configuration = .gray()
         changesSelectionAsPrimaryAction = true
         addAction(UIAction { [weak self] _ in
@@ -76,16 +86,49 @@ final class UIKitToggleButtonView: UIButton {
     /// Its words, its title where they stand in sight, naming it either way; the picture of the state it stands in.
     private func showFace() {
         let shown = face.shown(isOn: isSelected)
-        configuration?.title = words.isEmpty || !shown.text ? nil : words
-        configuration?.image = shown.picture
+        // Holding content it shows that in place of its words and picture, which name it still.
+        configuration?.title = words.isEmpty || !shown.text || contentLayout != nil ? nil : words
+        configuration?.image = contentLayout == nil ? shown.picture : nil
         configuration?.imagePlacement = UIKitButtonView.placement(of: side)
         configuration?.imagePadding = spacing ?? 8
         accessibilityLabel = words.isEmpty ? nil : words
     }
 
+    /// Stands `item` as its content, laid out in `direction`; nil stands none.
+    func setContent(_ item: UIKitLayoutChild?, direction: LayoutDirection) {
+        guard let contentLayout else { return }
+        contentLayout.direction = direction
+        contentLayout.setItems(item.map { [$0] } ?? [])
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    /// The room round its content: its configuration's insets.
+    private var contentInsets: UIEdgeInsets {
+        let insets = configuration?.contentInsets ?? .zero
+        let leftToRight = effectiveUserInterfaceLayoutDirection != .rightToLeft
+        return UIEdgeInsets(
+            top: insets.top, left: leftToRight ? insets.leading : insets.trailing, bottom: insets.bottom,
+            right: leftToRight ? insets.trailing : insets.leading)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard let contentLayout else { return super.sizeThatFits(size) }
+        let room = contentInsets
+        let width = size.width < .greatestFiniteMagnitude ? Double(max(0, size.width - room.left - room.right)) : nil
+        let content = contentLayout.measuredSize(width: width)
+        return CGSize(width: content.width + room.left + room.right, height: content.height + room.top + room.bottom)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        contentLayout == nil ? super.intrinsicContentSize
+            : sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: 0))
+    }
+
     /// Rounds the box's corners as its outline says in the button's bounds.
     override func layoutSubviews() {
         super.layoutSubviews()
+        contentLayout?.frame = bounds.inset(by: contentInsets)
         guard let radius = box.cornerRadius(in: bounds), configuration?.background.cornerRadius != radius else { return }
         configuration?.background.cornerRadius = radius
     }

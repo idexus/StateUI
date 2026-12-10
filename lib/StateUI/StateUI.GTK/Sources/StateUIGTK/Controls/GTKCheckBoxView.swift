@@ -12,9 +12,12 @@ final class GTKCheckBoxView: GTKToggleView {
     /// How the words look.
     private(set) var look = TextLook()
 
-    init() {
+    /// A check box; `holdsContent` makes it for the views it stands in place of its words - its child, a click on
+    /// which is its own.
+    init(holdsContent: Bool = false) {
         let button = gtk_check_button_new()!
-        super.init(button, form: .checkbox, control: button, turning: "active")
+        super.init(button, form: .checkbox, control: button, turning: "active", holdsContent: holdsContent)
+        if let contentLayout { gtk_check_button_set_child(button.of(GtkCheckButton.self), contentLayout.widget) }
     }
 
     override var isOn: Bool { gtk_check_button_get_active(widget.of(GtkCheckButton.self)) != 0 }
@@ -39,6 +42,8 @@ final class GTKCheckBoxView: GTKToggleView {
     override func setCaption(_ text: String, look: TextLook) {
         self.look = look
         words = text
+        // Holding content it shows that as its child, in place of its words, which name it still.
+        guard contentLayout == nil else { return }
         gtk_check_button_set_label(widget.of(GtkCheckButton.self), text.isEmpty || !wordsShown ? nil : text)
         var child = gtk_widget_get_first_child(widget)
         while let each = child, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_label_get_type()) == 0 {

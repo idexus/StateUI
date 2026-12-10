@@ -30,7 +30,7 @@ extension AndroidElement {
         }
         // A toolbar standing in content shows its own groups, by a bar's rules.
         if let bar = view as? AndroidBarView, bar.standsInContent { return showToolbar(on: bar) }
-        if let holder = (view as? AndroidButtonView)?.contentHolder {
+        if let holder = (view as? any AndroidContentFace)?.contentHolder {
             holder.direction = element.layoutDirection
             _ = holder.setItems(element.controlContent.flatMap { $0.android.layoutItem }.map { [$0] } ?? [])
             return

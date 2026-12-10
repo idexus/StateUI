@@ -309,7 +309,7 @@ What a control held down and let go of reports: a button, a slider, a bar's butt
 
 ## From [ControlContentElement](tiers/ControlContentElement.md)
 
-What a control standing an author's views in place of its words and picture has - a button's.
+What a control standing an author's views in place of its words and picture has - a button's, a toggle's.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

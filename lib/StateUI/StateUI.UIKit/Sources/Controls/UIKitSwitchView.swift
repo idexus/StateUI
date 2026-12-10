@@ -34,7 +34,13 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
         didSet { name() }
     }
 
-    init() {
+    /// The content standing in place of its words; nil for a switch made for its words.
+    let content: UIKitToggleContent?
+
+    /// A switch; `holdsContent` makes it for the views it stands in place of its words, a tap on them turning it as
+    /// a tap on its words does.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? UIKitToggleContent(form: .switch, gap: Self.gap) : nil
         super.init(frame: .zero)
         control.addAction(UIAction { [weak self] _ in
             guard let self else { return }
@@ -47,7 +53,19 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
         caption.isUserInteractionEnabled = true
         caption.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(captionTapped)))
         addSubview(caption)
+        if let content {
+            content.layout.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(captionTapped)))
+            addSubview(content.layout)
+        }
         addSubview(control)
+    }
+
+    /// Stands `item` as its content, laid out in `direction`; nil stands none.
+    func setContent(_ item: UIKitLayoutChild?, direction: LayoutDirection) {
+        guard let content else { return }
+        content.setItem(item, direction: direction)
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
     }
 
     @available(*, unavailable)
@@ -88,7 +106,7 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
     private var wordsShown = true
 
     private func showWords() {
-        caption.isHidden = (caption.text ?? "").isEmpty || !wordsShown
+        caption.isHidden = (caption.text ?? "").isEmpty || !wordsShown || content != nil
         name()
         invalidateIntrinsicContentSize()
         setNeedsLayout()
@@ -98,6 +116,9 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         let toggle = control.sizeThatFits(.zero)
+        if let content {
+            return content.size(mark: toggle, width: size.width < .greatestFiniteMagnitude ? size.width : nil)
+        }
         guard !caption.isHidden else { return toggle }
         let room = max(0, size.width - toggle.width - Self.gap)
         let words = caption.sizeThatFits(CGSize(width: room, height: .greatestFiniteMagnitude))
@@ -109,6 +130,10 @@ final class UIKitSwitchView: UIView, UIKitAccessibilityPresenting {
         super.layoutSubviews()
         let toggle = control.sizeThatFits(.zero)
         let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        if let content {
+            control.frame = content.place(in: bounds, mark: toggle, rightToLeft: rightToLeft)
+            return
+        }
         let room = max(0, bounds.width - toggle.width - Self.gap)
         control.frame = CGRect(
             x: rightToLeft ? 0 : bounds.width - toggle.width, y: (bounds.height - toggle.height) / 2,

@@ -921,6 +921,14 @@ final class ContractRoadsTests: XCTestCase {
                     .onSettled { _ in }
                 """),
         Road(
+            name: "a toggle's on and off named of a button holding a part",
+            closed: """
+                _ = Text(">").controlState(.on, of: Button.self) { $0.opacity(0.5) }
+                """,
+            open: """
+                _ = Text(">").controlState(.on, of: Toggle.self) { $0.opacity(0.5) }
+                """),
+        Road(
             name: "no parameters handed in a state",
             closed: """
                 @State var none = NoLayoutParameters()

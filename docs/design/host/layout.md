@@ -749,6 +749,19 @@ no width, and a field two points wide is never what an author meant. Where
 the layout gives the field a size - a width, a `.fill` column, an area -
 that size stands.
 
+## A toggle's content
+
+A toggle holding content stands it where its words stand: a switch at the
+row's end and the content in the rest from its start, a box at the start and
+the content after it - the start and the end as the row reads, so right to
+left mirrors both. The row measures the content, the gap and the mark side by
+side, as tall as the taller; the content is offered what the mark and the gap
+leave of the row's width, and its room is the row's whole height, the mark in
+the middle of it (`ToggleContentRow`). A host whose toolkit stands the mark
+beside a child of its own - a check button's child, a label's descendants -
+leaves the row to it; one that composes the row itself, or lays the content
+over the room its control keeps for its words, places it so.
+
 ## A button's picture and words
 
 A button's picture beside its words stands with them, the two together in the

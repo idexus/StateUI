@@ -17,9 +17,16 @@ class WinUIToggleView: WinUIView {
     /// The form it is made as.
     let form: ToggleForm
 
-    init(form: ToggleForm, _ make: (_ number: Int64) -> StateUIObjectRef?) {
+    /// The layout its content stands in, where its words stand - a switch's header, a box's or a button's content;
+    /// nil for a toggle made for its words.
+    /// Design: docs/design/host/layout.md#a-toggles-content
+    let contentLayout: WinUISingleChildView?
+
+    init(form: ToggleForm, holdsContent: Bool = false, _ make: (_ number: Int64) -> StateUIObjectRef?) {
+        contentLayout = holdsContent ? WinUISingleChildView() : nil
         self.form = form
         super.init(make)
+        if let contentLayout { stateui_winui_toggle_set_view(handle, contentLayout.handle) }
     }
 
     /// Whether the control stands on.
@@ -71,6 +78,8 @@ class WinUIToggleView: WinUIView {
         let next = (words: now.text ? words.text : "", argb: words.color?.argb, picture: now.picture)
         if let shown, shown.words == next.words, shown.argb == next.argb, shown.picture == next.picture { return }
         shown = next
+        // Holding content it shows that in place of its words and picture, which name it still.
+        guard contentLayout == nil else { return }
         stateui_winui_toggle_set_words(handle, next.words, next.argb != nil, next.argb ?? 0)
         if next.picture != nil || form == .button { show(picture: next.picture, words: next.words) }
     }

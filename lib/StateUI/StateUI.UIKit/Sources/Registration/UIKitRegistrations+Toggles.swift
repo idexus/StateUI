@@ -12,10 +12,11 @@ extension UIKitRegistrations {
     static func toggles(_ registry: Registry<UIView>) {
         // Each form is another control: the toggle is made as the one it is made with, iOS's own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> UIView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: any UIKitToggling = switch ToggleForm(made: reports.made, platform: UIKitRealization.platformToggle) {
-            case .switch: UIKitSwitchView()
-            case .checkbox: UIKitCheckBoxView()
-            case .button: UIKitToggleButtonView()
+            case .switch: UIKitSwitchView(holdsContent: holdsContent)
+            case .checkbox: UIKitCheckBoxView(holdsContent: holdsContent)
+            case .button: UIKitToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

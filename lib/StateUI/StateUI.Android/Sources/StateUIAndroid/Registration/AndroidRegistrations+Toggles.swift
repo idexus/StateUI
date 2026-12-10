@@ -10,10 +10,11 @@ extension AndroidRegistrations {
     static func toggles(_ registry: Registry<AndroidView>) {
         // Each form is another control: the toggle is made as the one it is made with, Android's own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> AndroidToggleView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: AndroidToggleView = switch ToggleForm(made: reports.made, platform: AndroidRealization.platformToggle) {
-            case .switch: AndroidSwitchView()
-            case .checkbox: AndroidCheckBoxView()
-            case .button: AndroidToggleButtonView()
+            case .switch: AndroidSwitchView(holdsContent: holdsContent)
+            case .checkbox: AndroidCheckBoxView(holdsContent: holdsContent)
+            case .button: AndroidToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

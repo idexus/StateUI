@@ -49,7 +49,13 @@ final class WebToggleButtonView: WebDOMView {
         attribute("data-boxed", face.wearsAccentWhileOn ? nil : "")
     }
 
-    init() {
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: WebLayoutView?
+
+    /// A toggle's button; `holdsContent` makes it for the views it stands in place of its words and picture.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? WebLayoutView(arrangement: .single) : nil
         super.init(tag: "button")
         attribute("type", "button")
         attribute("class", "stateui-button stateui-toggle-button")
@@ -57,6 +63,10 @@ final class WebToggleButtonView: WebDOMView {
         // A picture stands before the words as a button's does, 8 apart, till the tree says otherwise.
         WebButtonView.stand(in: self, side: .start, spacing: nil)
         WebRelay.insert(caption.node, into: node, at: 0)
+        if let contentLayout {
+            contentLayout.setIgnoresInput(true)
+            WebRelay.insert(contentLayout.node, into: node, at: 0)
+        }
         listen("click") { [weak self] in
             guard let self else { return }
             isOn.toggle()
@@ -80,9 +90,11 @@ final class WebToggleButtonView: WebDOMView {
         if let icon = face.icon, notFound.contains(icon) { face.icon = nil }
         if let off = face.offIcon, notFound.contains(off) { face.offIcon = nil }
         let shown = face.shown(isOn: isOn)
-        caption.attribute("hidden", shown.text ? nil : "")
-        attribute("aria-label", shown.text || words.isEmpty ? nil : words)
-        if let source = shown.picture {
+        // Holding content it shows that in place of its words and picture, which name it still.
+        let wordsShown = shown.text && contentLayout == nil
+        caption.attribute("hidden", wordsShown ? nil : "")
+        attribute("aria-label", wordsShown || words.isEmpty ? nil : words)
+        if let source = shown.picture, contentLayout == nil {
             let image = picture ?? WebImageView()
             if picture == nil { WebRelay.insert(image.node, into: node, at: 0) }
             picture = image

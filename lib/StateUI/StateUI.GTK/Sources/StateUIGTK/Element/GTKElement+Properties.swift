@@ -103,6 +103,7 @@ extension GTKElement {
             (each.gtk.view as? GTKLayoutView)?.forgetMeasurements()
             // A button holding content keeps its content's size in a layout of its own, which is no element's view.
             (each.gtk.view as? GTKButtonView)?.contentLayout?.forgetMeasurements()
+            (each.gtk.view as? GTKToggleView)?.contentLayout?.forgetMeasurements()
         }
         if let entry = walk.entry { (entry.parent?.gtk.view as? GTKItemsView)?.remeasure(entry) }
         (view ?? parent?.nearestView)?.invalidateMeasure()

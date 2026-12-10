@@ -11,10 +11,11 @@ extension WinUIRegistrations {
     static func toggles(_ registry: Registry<WinUIView>) {
         // Each form is another control: the toggle is made as the one it is made with, Windows' own where unsaid.
         registry.add(ToggleContract.self, create: { reports -> WinUIToggleView in
+            let holdsContent = ControlContent.shows(made: reports.made)
             let toggle: WinUIToggleView = switch ToggleForm(made: reports.made, platform: WinUIRealization.platformToggle) {
-            case .switch: WinUISwitchView()
-            case .checkbox: WinUICheckBoxView()
-            case .button: WinUIToggleButtonView()
+            case .switch: WinUISwitchView(holdsContent: holdsContent)
+            case .checkbox: WinUICheckBoxView(holdsContent: holdsContent)
+            case .button: WinUIToggleButtonView(holdsContent: holdsContent)
             }
             toggle.onToggled = { on in reports.report(ToggleElementContract.isOn, on, as: ToggleElementContract.toggled) }
             return toggle

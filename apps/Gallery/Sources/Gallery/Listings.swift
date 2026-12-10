@@ -1796,57 +1796,6 @@ enum Listings {
             }
         }
         """#,
-        "ButtonContentSample": #"""
-        // Sources/Samples/BasicInput/ButtonContentSample.swift
-        @State private var opened = 0
-        @State private var sorting = "Name"
-
-        var body: some View {
-            VStack {
-                Text("Press the row and hold: its arrow dims while the press stands.")
-
-                // One control: its words name it to a screen reader, and a press on its content is its own.
-                Button("My account", action: open)
-                    .content {
-                        HStack {
-                            VStack {
-                                Text("My account")
-                                Text("Manage your profile")
-                            }
-
-                            Spacer()
-
-                            // A part's look while the button holding it is pressed: no content is made again.
-                            Image(.platform(.forward))
-                                .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
-                        }
-                    }
-
-                Text("Opened \(opened) times")
-
-                Text("Choose a sorting: the row shows it.")
-
-                // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
-                // content, and a screen reader hears "Sort" with the value the row shows.
-                Menu("Sort") {
-                    Button("Name") { sorting = "Name" }
-                    Button("Date") { sorting = "Date" }
-                }
-                .accessibilityValue($sorting)
-                .content {
-                    HStack {
-                        Text("Sort")
-                        Spacer()
-                        Text($sorting)
-                    }
-                }
-            }
-        }
-
-        private func open() {
-            opened += 1
-        }
-        """#,
         "ButtonMenuSample": #"""
         // Sources/Samples/BasicInput/ButtonMenuSample.swift
         @State private var last = "nothing yet"
@@ -3087,6 +3036,70 @@ enum Listings {
             large = false
             removable = true
             offersRemove = true
+        }
+        """#,
+        "ControlContentSample": #"""
+        // Sources/Samples/BasicInput/ControlContentSample.swift
+        @State private var opened = 0
+        @State private var sorting = "Name"
+        @State private var notifications = true
+
+        var body: some View {
+            VStack {
+                Text("Press the row and hold: its arrow dims while the press stands.")
+
+                // One control: its words name it to a screen reader, and a press on its content is its own.
+                Button("My account", action: open)
+                    .content {
+                        HStack {
+                            VStack {
+                                Text("My account")
+                                Text("Manage your profile")
+                            }
+
+                            Spacer()
+
+                            // A part's look while the button holding it is pressed: no content is made again.
+                            Image(.platform(.forward))
+                                .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
+                        }
+                    }
+
+                Text("Opened \(opened) times")
+
+                Text("Choose a sorting: the row shows it.")
+
+                // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
+                // content, and a screen reader hears "Sort" with the value the row shows.
+                Menu("Sort") {
+                    Button("Name") { sorting = "Name" }
+                    Button("Date") { sorting = "Date" }
+                }
+                .accessibilityValue($sorting)
+                .content {
+                    HStack {
+                        Text("Sort")
+                        Spacer()
+                        Text($sorting)
+                    }
+                }
+
+                Text("Turn the setting: its detail dims while it is off.")
+
+                // A toggle shows content where its words stand, its switch or its box beside it.
+                Toggle("Notifications", isOn: $notifications)
+                    .content {
+                        VStack {
+                            Text("Notifications")
+                            Text("Sound and badge")
+                                .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
+                        }
+                    }
+            }
+        }
+
+        private func open() {
+            opened += 1
         }
         """#,
         "ControlStateSample": #"""

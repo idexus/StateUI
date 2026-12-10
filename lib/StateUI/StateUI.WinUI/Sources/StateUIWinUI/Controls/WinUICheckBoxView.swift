@@ -7,7 +7,7 @@ import CStateUIWinUI
 /// A toggle as a check box: a WinUI `CheckBox`, its words beside its box.
 @MainActor
 final class WinUICheckBoxView: WinUIToggleView {
-    init() {
-        super.init(form: .checkbox) { number in stateui_winui_check_box_make(number) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .checkbox, holdsContent: holdsContent) { number in stateui_winui_check_box_make(number) }
     }
 }

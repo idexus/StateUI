@@ -192,7 +192,7 @@ extension Differ {
                 // Design: docs/design/core/identity-and-diffing.md#carrying-a-view
                 if step == 0 {
                     work.seen = snapshot()
-                    work.branch = enablements.compactMap(\.key)
+                    work.branch = enablements.compactMap(\.key) + owners.compactMap(\.key)
 
                     if let rendered = rendered, !forced, !describeAll, !stylesMoved, !buildsEveryView,
                         let kept = rendered.views.first,

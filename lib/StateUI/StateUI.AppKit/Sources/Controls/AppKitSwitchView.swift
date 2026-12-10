@@ -30,9 +30,15 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
         didSet { name() }
     }
 
+    /// The content standing in place of its words; nil for a switch made for its words.
+    let content: AppKitToggleContent?
+
     override var isFlipped: Bool { true }
 
-    init() {
+    /// A switch; `holdsContent` makes it for the views it stands in place of its words, a click on them turning it
+    /// as a click on its words does.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? AppKitToggleContent(form: .switch, gap: Self.gap) : nil
         super.init(frame: .zero)
         control.target = self
         control.action = #selector(changed(_:))
@@ -41,6 +47,10 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
         caption.setAccessibilityElement(false)
         caption.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(captionClicked)))
         addSubview(caption)
+        if let content {
+            content.layout.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(captionClicked)))
+            addSubview(content.layout)
+        }
         addSubview(control)
     }
 
@@ -61,7 +71,7 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
         caption.stringValue = text
         caption.textColor = enabled ? textColor ?? .labelColor : .disabledControlTextColor
         caption.font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
-        caption.isHidden = text.isEmpty || !wordsShown
+        caption.isHidden = text.isEmpty || !wordsShown || content != nil
         name()
         invalidateIntrinsicContentSize()
         needsLayout = true
@@ -69,6 +79,7 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
 
     override var intrinsicContentSize: NSSize {
         let toggle = control.intrinsicContentSize
+        if let content { return content.size(mark: toggle, width: nil) }
         guard !caption.isHidden else { return toggle }
         let words = wordsSize
         return NSSize(width: words.width + Self.gap + toggle.width, height: max(words.height, toggle.height))
@@ -85,8 +96,12 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     override func layout() {
         super.layout()
         let toggle = control.intrinsicContentSize
-        let words = wordsSize
         let rightToLeft = userInterfaceLayoutDirection == .rightToLeft
+        if let content {
+            control.frame = content.place(in: bounds, mark: toggle, rightToLeft: rightToLeft)
+            return
+        }
+        let words = wordsSize
         let room = max(0, bounds.width - toggle.width - Self.gap)
         control.frame = NSRect(
             x: rightToLeft ? 0 : bounds.width - toggle.width, y: (bounds.height - toggle.height) / 2,
@@ -94,6 +109,14 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
         caption.frame = NSRect(
             x: rightToLeft ? bounds.width - room : 0, y: (bounds.height - words.height) / 2,
             width: room, height: words.height)
+    }
+
+    /// Stands `item` as its content; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?) {
+        guard let content else { return }
+        content.layout.setItem(item)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
     }
 
     /// The switch named for assistive technology by the author's label, else by its words, in sight or not.
@@ -131,16 +154,54 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
 final class AppKitCheckBoxView: NSButton {
     var onToggled: ((Bool) -> Void)?
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    /// The content standing in place of its words, after its box; nil for a box made for its words.
+    let content: AppKitToggleContent?
+
+    /// A check box; `holdsContent` makes it for the views it stands in place of its words, a click on them its own.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? AppKitToggleContent(form: .checkbox, gap: Self.gap) : nil
+        super.init(frame: .zero)
         setButtonType(.switch)
         title = ""
         target = self
         action = #selector(changed(_:))
+        if let content { addSubview(content.layout) }
     }
 
-    convenience init() {
-        self.init(frame: .zero)
+    /// The room between the box and its content.
+    private static let gap: CGFloat = 4
+
+    /// The box alone, as AppKit sizes it with no words.
+    private var box: NSSize {
+        let cell = NSButtonCell()
+        cell.setButtonType(.switch)
+        cell.title = ""
+        cell.controlSize = controlSize
+        return cell.cellSize
+    }
+
+    override var intrinsicContentSize: NSSize {
+        content?.size(mark: box, width: nil) ?? super.intrinsicContentSize
+    }
+
+    override func layout() {
+        super.layout()
+        _ = content?.place(in: bounds, mark: box, rightToLeft: userInterfaceLayoutDirection == .rightToLeft)
+    }
+
+    /// Stands `item` as its content; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?) {
+        guard let content else { return }
+        content.layout.setItem(item)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    /// The hand on its content is the box's own click.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        guard let content, content.holds(hit) else { return hit }
+        return self
     }
 
     @available(*, unavailable)
@@ -155,7 +216,7 @@ final class AppKitCheckBoxView: NSButton {
         checked: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont? = nil,
         wordsShown: Bool = true
     ) {
-        let words = wordsShown ? text : ""
+        let words = wordsShown && content == nil ? text : ""
         ProgramWrite.perform {
             state = checked ? .on : .off
             isEnabled = enabled
