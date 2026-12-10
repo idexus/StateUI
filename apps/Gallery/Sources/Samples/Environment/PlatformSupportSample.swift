@@ -26,12 +26,12 @@ struct PlatformSupportSample: SampleContent, ExampleContent {
     private func supported(_ words: String, _ honored: Bool) -> some View {
         HStack {
             Text(words)
-                .fontSize(15)
+                .font(.size(15))
 
             Spacer()
 
             Text(honored ? "honored" : "not here")
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(honored ? Palette.accent : Palette.subtle)
         }
     }
@@ -40,7 +40,7 @@ struct PlatformSupportSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("The answer is the platform contract's: where a member is not honored, writing it changes nothing, "
             + "so the Picker sample shows its \"Open the list\" button only where a list opens at the program's asking.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -474,7 +474,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Point` and `Rect`, where it was `LayoutSize`; `HostLocaleInfo` is `HostUserLocale`, and
   `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
 - **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
-  a text stands at is set by `.textRole(_:)`, where it was `.textStyle(_:)`. How a bar's buttons stand and the room
+  a text stands at is its font's role, `.font(.title)`, where it was `.textStyle(.title)`, and its member is
+  `FontElementContract.textRole`, where it was `textStyle`. How a bar's buttons stand and the room
   between its groups are `.barButtonStyle(_:)` and `.barGroupSpacing(_:)`, where they were `.toolbarStyle(_:)` and
   `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a `SplitPane`,
   where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
@@ -726,6 +727,36 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   Button("Share") { share() }.icon(.platform(.share))                // before
   Button("Share") { share() }.icon(.share)                           // now
   ```
+- **A font is one value.** `.font(_:)` takes a `Font` - its step of the platform's type ramp, its family, its
+  size, its weight, its slant and digits, each said or not - where `.textRole(_:)`, `.fontFamily(_:)`,
+  `.fontSize(_:)`, `.fontWeight(_:)` and `.fontAttributes(_:)` each took one: the five are gone from every
+  element in a font, a style and a control state. A font says only the parts written, so a part said stands over
+  the same part of a style and leaves the rest. A part that follows a state is named by its label -
+  `.font(size: $size)`, `.font(weight:)`, `.font(role:)`, `.font(attributes:)` - where the modifier took the
+  state. A family is a `FontFamily`: a name in quotes, or one of the platform's own two after a dot, `.system` and
+  `.monospaced`, which every platform answers with its own font - a name such as `"Menlo"` is found on one platform
+  and falls back on the others. An extension reading `FontElementContract.fontFamily` reads a `FontFamily`, where it
+  read a `Name`; the tier's five members are named as before. `.isFontAutoScalingEnabled(_:)` is written as before.
+  [A font](docs/interface/controls-and-input.md#a-font)
+
+  ```swift
+  Text("Inbox").textRole(.title)                                     // before
+  Text("Inbox").font(.title)                                         // now
+  Text("Total").fontSize(20).fontWeight(.bold)                       // before
+  Text("Total").font(.size(20).weight(.bold))                        // now
+  Text("A quieter title").textRole(.title).fontWeight(.regular)      // before
+  Text("A quieter title").font(.title.weight(.regular))              // now
+  Text("let total = 3").fontFamily("Menlo").fontSize(13)             // before
+  Text("let total = 3").font(.monospaced.size(13))                   // now, each platform's own
+  Text("Welcome").fontFamily("Inter")                                // before
+  Text("Welcome").font(.family("Inter"))                             // now
+  Text("59 s left").fontAttributes(.monospacedDigits)                // before
+  Text("59 s left").font(.attributes(.monospacedDigits))             // now
+  Text("Preview").fontSize($size)                                    // before
+  Text("Preview").font(size: $size)                                  // now
+  Style<Text>().fontSize(15)                                         // before
+  Style<Text>().font(.size(15))                                      // now
+  ```
 
 ### New
 
@@ -760,9 +791,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the application assigning the selection, or the user choosing the tab already shown, is heard by none. The tab
   the user chose lands on the selection as the user's, so a converted state takes it by its way back as a gesture.
   [Tabs](docs/interface/navigation-and-presentation.md#tabs)
-- **A toggle's words take a font.** A switch's, a check box's and a toggle button's words take `textRole`,
-  `fontSize`, `fontWeight`, `fontAttributes`, `fontFamily` and `isFontAutoScalingEnabled`, as a text's do, and
-  stand in the platform's own font where the toggle says none.
+- **A toggle's words take a font.** A switch's, a check box's and a toggle button's words take `font` and
+  `isFontAutoScalingEnabled`, as a text's do, and stand in the platform's own font where the toggle says none.
   [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
 - **The room between a row's dots is its own.** `PositionDots.spacing(_:)`, a value or a state, sets how far apart
   the marks stand whatever size `.dotSize(_:)` gives the dots; until it is said, their size is that room too.

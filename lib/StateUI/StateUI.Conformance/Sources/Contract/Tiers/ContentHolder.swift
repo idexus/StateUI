@@ -74,7 +74,7 @@ enum ContentHolder: CaseIterable {
     ) -> AnyView {
         var control = control.content(content)
         if let width { control = control.width(width) }
-        if lettered { control = control.fontSize(22).fontWeight(.bold).letterSpacing(2) }
+        if lettered { control = control.font(.size(22).weight(.bold)).letterSpacing(2) }
         if let pressed { control = control.onPressed(pressed) }
         return AnyView(control)
     }

@@ -76,8 +76,7 @@ private struct WebBrowserPart: ExampleContent {
                 .gridRow(1)
 
             Text(status)
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.accent)
                 .gridRow(2)
 
@@ -86,7 +85,7 @@ private struct WebBrowserPart: ExampleContent {
                 .gridRow(3)
 
             Text(answer)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .gridRow(4)
         }
@@ -101,14 +100,14 @@ private struct WebBrowserPart: ExampleContent {
                 + "`canGoForward` are reported into bindings after every navigation. "
                 + "Back, Forward, Reload and the title question are acts called through "
                 + "the view's handle.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.onProcessTerminated` reports what no button here can provoke: the "
                 + "platform runs web content in a process of its own and ends it when "
                 + "memory runs short, which leaves the view blank. `reload()` brings the "
                 + "page back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -129,7 +128,7 @@ private struct WrittenInPlacePart: ExampleContent {
         Text("`WebView(html:)` shows HTML written in place, without the network. Web "
             + "content scrolls itself, which is why this page holds still and the view "
             + "fills the height the window gives it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

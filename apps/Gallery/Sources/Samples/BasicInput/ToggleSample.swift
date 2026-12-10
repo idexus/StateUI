@@ -42,7 +42,7 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // Its control alone, its words out of sight still naming it.
                 .shows(showsWords ? .automatic : .iconOnly)
                 // Its words take a text's look in every form.
-                .fontWeight(boldWords ? .semibold : .regular)
+                .font(.weight(boldWords ? .semibold : .regular))
                 // Runs after the binding's write-back, carrying what the
                 // toggle NOW is.
                 .onToggled { on in said = on ? "flipped on" : "flipped off" }
@@ -67,11 +67,11 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .kind(.segmented)
 
             Text(soundOn ? "on" : "off")
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
 
             Text(said)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -126,7 +126,7 @@ struct ToggleSample: SampleContent, ExampleContent {
             }
 
             Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
-                .fontSize(15)
+                .font(.size(15))
         }
         .spacing(12)
     }
@@ -138,7 +138,7 @@ struct ToggleSample: SampleContent, ExampleContent {
             + "they belong to the toggle, so they flip it, and a screen reader calls it by them. Command-Shift-L - "
             + "Ctrl+Shift+L off Apple's platforms - turns Sound from the keyboard. One choice of several is a "
             + "`Picker` offered as radio buttons.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 

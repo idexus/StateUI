@@ -23,7 +23,7 @@ struct TapSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Tap anywhere on this box")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(24)
                     .horizontalTextAlignment(.center)
             }
@@ -35,7 +35,7 @@ struct TapSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Double-tap this one to reset")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(24)
                     .horizontalTextAlignment(.center)
             }
@@ -46,7 +46,7 @@ struct TapSample: SampleContent, ExampleContent {
             .onTapped(count: 2) { taps = 0 }
 
             Text("Tapped \(taps) time(s)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -56,7 +56,7 @@ struct TapSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Any view answers a tap: every row on a group's page is a view with "
             + "`.onTapped` on it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

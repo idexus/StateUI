@@ -83,7 +83,7 @@ public final class ApplicationSession {
     ///
     ///     init() {
     ///         application.styles = StyleSheet {
-    ///             Style<Text>().fontSize(14)
+    ///             Style<Text>().font(.size(14))
     ///         }
     ///     }
     ///

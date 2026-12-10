@@ -40,7 +40,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                 ForEach(cards) { number in
                     ZStack {
                         Text("Note \(number)")
-                            .fontSize(15)
+                            .font(.size(15))
                             .verticalAlignment(.center)
                     }
                     .style(.card)
@@ -96,7 +96,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                 // the line neither stands twice nor jumps. It is another
                 // view all the same - its state starts anew.
                 Text("A named line, here while the switch is on.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .id("details")
                     .transition(Transition(
                         enter: .opacity.combined(with: .translation(y: -12)),
@@ -131,18 +131,18 @@ struct TransitionSample: SampleContent, ExampleContent {
             Text("Add a note. It comes from where its transition says - lower, "
                 + "smaller, or from out of sight - on a spring of its own, "
                 + "while the notes under it make room.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The second button chooses what the NEXT note comes from. The "
                 + "notes already standing are given the new transition too, and "
                 + "do not move for it: a transition is how a view comes and goes.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turn Details off, and on again before the line has gone: it "
                 + "comes back from where it is, not from where it enters.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Remove takes the top note away. It goes where its transition "
@@ -150,7 +150,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                 + "platform keeps no leaving view, it is gone at once. Put back "
                 + "returns it: pressed before the note has gone, it comes back "
                 + "from where it is.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -211,7 +211,7 @@ struct SharedPictures: ExampleContent {
         Text("Press a thumbnail: its picture grows from it. Press the picture: the thumbnail comes back "
             + "from it - press it before the picture has finished growing, and it sets out from where "
             + "the picture has got to.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -281,7 +281,7 @@ struct SharedTiles: ExampleContent {
         Text("Switch between the row and the grid: each tile goes from where it is onto its place in the other, "
             + "its corner with it. Switch back before the tiles have landed: they turn from where they are, "
             + "as fast as they were going.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

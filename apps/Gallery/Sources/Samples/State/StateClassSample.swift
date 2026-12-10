@@ -44,7 +44,7 @@ private struct NoteRow: View {
                 .placeholder("A note on the basket")
 
             Text(basket.note.isEmpty ? "No note yet" : "Note: \(basket.note)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(14)
@@ -70,11 +70,11 @@ struct StateClassSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(basket.items.count) item(s)")
-                .fontSize(22)
+                .font(.size(22))
                 .horizontalTextAlignment(.center)
 
             Text(basket.summary)
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -103,21 +103,21 @@ struct StateClassSample: SampleContent, ExampleContent {
                 + "write lands on the property's own @State, and that is what asks for the "
                 + "render. Both are needed: @State on the properties makes the writes "
                 + "visible, @State on the view keeps the instance across the rebuild.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The note is written by a child row the basket was lent to - @Binding, "
                 + "the same wrapper an Int is borrowed with. `basket.$note` is the note's "
                 + "own state, handed to the field whole, and it works the same off the "
                 + "view's own @State. No handler either way.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The plain property's count really is going up - press Add afterwards "
                 + "and it jumps to where it got to. A plain `var` is stored and nothing "
                 + "more: a cache, a scratch value, anything the interface does not draw - "
                 + "and writing it asks for nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Swift's own @Observable is heard through a binding: a model marked "
@@ -125,7 +125,7 @@ struct StateClassSample: SampleContent, ExampleContent {
                 + "control shown it follows the model's own writes. A property read in a "
                 + "body is not heard - its writes redraw nothing. What this library hears "
                 + "in a body is @State - in a view or in a class alike.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

@@ -105,7 +105,7 @@ struct PanSample: SampleContent, ExampleContent {
             // it is handed where the box HAS GOT TO - both samples of that
             // one frame - and writes the words.
             Text($moved)
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
                 .engine(sampling: $liveX, $liveY) { _, x, y in
                     moved = "Moved \(Int(x.value)), \(Int(y.value))"
@@ -113,7 +113,7 @@ struct PanSample: SampleContent, ExampleContent {
                 }
 
             Text($held)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
                 .accessibilityIdentifier("pan.held")
@@ -166,7 +166,7 @@ struct PanSample: SampleContent, ExampleContent {
                 + "the last report - which is why the changed case adds them to "
                 + "where the view was, and the ended case is what commits "
                 + "the move.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Each report says how fast the hand goes, `velocity`, "
@@ -174,7 +174,7 @@ struct PanSample: SampleContent, ExampleContent {
                 + "box back on a spring. `Glides on` sends it a third of that speed's way "
                 + "on, on a cubic-out movement, which sets out at the hand's speed and "
                 + "slows to rest.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`The drag snaps` is the whole lesson, and on an animated state it is "
@@ -183,13 +183,13 @@ struct PanSample: SampleContent, ExampleContent {
                 + "itself is where it is GOING, so writing that on every report starts "
                 + "a movement the next report interrupts - turn the switch off and the "
                 + "box trails the hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Put it back` writes the states instead, which is the same two "
                 + "states written the other way: the box travels home rather than "
                 + "jumping there.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Nothing on this page is described while the box moves. The "
@@ -197,7 +197,7 @@ struct PanSample: SampleContent, ExampleContent {
                 + "converted text over the same two states - so a drag of a hundred "
                 + "reports costs "
                 + "a hundred pieces of arithmetic and no renders.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

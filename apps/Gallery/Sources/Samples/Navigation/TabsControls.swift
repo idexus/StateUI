@@ -27,21 +27,19 @@ struct TabsControls: View {
             .spacing(4)
 
             Text("selectedTab sent to the host · \(sentToTheHost)")
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
 
             if agrees {
                 Text(verdict)
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
             } else {
                 HStack {
                     WarningMark()
 
                     Text(verdict)
-                        .fontSize(12)
-                        .fontWeight(.bold)
+                        .font(.size(12).weight(.bold))
                         .textColor(Palette.accent)
                 }
                 .spacing(6)
@@ -60,8 +58,7 @@ struct TabsControls: View {
             move("Reset") { nav.resetTabs() }
 
             Text("last move · \(nav.tabsNote)")
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -75,18 +72,17 @@ struct TabsControls: View {
     private func row(index: Int, tab: DemoTab) -> some View {
         HStack {
             Text("\(index)")
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.subtle)
                 .width(24)
 
             Text(tab.caption)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(tab == nav.tab ? Palette.accent : Palette.text)
                 .width(90)
 
             Text(tab == nav.tab ? "◀ selected" : " ")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.accent)
                 .width(80)
 

@@ -23,7 +23,7 @@ private struct PickList: ExampleContent {
             // A Set binding: as many selected as the user likes.
             ItemsView(0..<1_000) { number in
                 Text("Row \(number)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             .selection($selectedRowIDs)
@@ -34,7 +34,7 @@ private struct PickList: ExampleContent {
                 .gridRow(2)
 
             Text("\(selectedRowIDs.count) selected")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(2)
         }
@@ -45,7 +45,7 @@ private struct PickList: ExampleContent {
 
     var notes: (any View)? {
         Text("Select several rows; Row 500 scrolls there.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -83,7 +83,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             Text("entered \(entered) · pressed \(presses) times")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -94,7 +94,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Hold each button down: the left shrinks and crosses to its pressed color, the right arrives at "
             + "it; the hint pulses once a press. Turn Enabled off for the disabled look.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

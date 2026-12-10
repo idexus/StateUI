@@ -389,7 +389,7 @@ are modifiers:
 
 VStack {
     Text("Playback")
-        .fontSize(24)
+        .font(.size(24))
 
     Slider($volume)
         .minimum(0)

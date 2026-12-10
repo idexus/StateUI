@@ -32,7 +32,7 @@ struct ComplaintsSample: SampleContent, ExampleContent {
 
             ForEach(Array(heard.enumerated()), id: \.offset) { item in
                 Text(item.element)
-                    .fontSize(12)
+                    .font(.size(12))
             }
         }
         .spacing(10)
@@ -58,7 +58,7 @@ struct ComplaintsSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Each is said once a process; the Inspector's Complaints list them all.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

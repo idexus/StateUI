@@ -30,21 +30,20 @@ struct HostTimeSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Here: \(locale.timeZone?.identifier ?? "…") \(today)")
-                .fontSize(17)
-                .fontWeight(.bold)
+                .font(.size(17).weight(.bold))
 
             Text(season)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
 
             ForEach(clocks, id: \.0) { clock in
                 HStack {
                     Text(clock.0)
-                        .fontSize(14)
+                        .font(.size(14))
                         .horizontalAlignment(.start)
 
                     Text(clock.1)
-                        .fontSize(14)
+                        .font(.size(14))
                         .textColor(Palette.accent)
                         .horizontalAlignment(.end)
                         .horizontalTextAlignment(.end)
@@ -66,13 +65,13 @@ struct HostTimeSample: SampleContent, ExampleContent {
                 + "the platform's clock answering - `application.clock.now()`, `.today()`, "
                 + "`.utcOffset(of:on:)` - as a `ClockTime`, a `CalendarDate` and a `Duration`, "
                 + "the same way on every platform.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An offset crosses as a whole number of minutes, so +05:30 is not a special case, "
                 + "and it is asked for a DAY - which is how the same zone answers "
                 + "differently in January than it does in August.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

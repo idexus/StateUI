@@ -55,8 +55,7 @@ private struct EngineClock: ExampleContent {
             ZStack {
                 // Off a driven state: written ten times a second, never described.
                 Text($reading)
-                    .fontSize(44)
-                    .fontWeight(.bold)
+                    .font(.size(44).weight(.bold))
                     .horizontalTextAlignment(.center)
                     .horizontalAlignment(.center)
             }
@@ -69,7 +68,7 @@ private struct EngineClock: ExampleContent {
 
             // Off state: the same reading, described every time it lands.
             Text("Lap: \(lap)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
@@ -116,7 +115,7 @@ private struct EngineClock: ExampleContent {
                 + "cannot be one: what it shows is worked out from how long it has been "
                 + "running, which is not a function of any state on the page. A state of "
                 + "the engine's own holds that, which makes this an engine written by hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The two readings are the same reading. The clock is driven; Lap puts "
@@ -124,7 +123,7 @@ private struct EngineClock: ExampleContent {
                 + "how many times this closure has been described and which value for. "
                 + "Start the clock and let it run for a minute: the count does not move. "
                 + "Press Lap once, and it goes up by one and says `for lap`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Text($reading)` takes its words off a driven state the engine writes "
@@ -134,7 +133,7 @@ private struct EngineClock: ExampleContent {
                 + "the control only when its bytes change, so a reading that lands on the "
                 + "same tenth writes nothing - which matters because setting a label's "
                 + "text measures it again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`running` and `elapsed` are ordinary `@State` that no view reads, so "
@@ -145,7 +144,7 @@ private struct EngineClock: ExampleContent {
                 + "`.again` holds the frame clock, because a clock is moved by time rather "
                 + "than by anything being written; `.wait` lets the display go back to "
                 + "sleep until Start is tapped again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -209,7 +208,7 @@ struct EngineOrder: ExampleContent {
             + "before the tap. Engines woken by one write run in ascending priority, ties in "
             + "the order they first stood; one reading what another writes sees it only "
             + "running after it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

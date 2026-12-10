@@ -98,8 +98,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
         switch part {
         case .words(let strip):
             Text(Self.declarations[strip])
-                .fontFamily("Menlo")
-                .fontSize(11)
+                .font(.monospaced.size(11))
                 .textColor(Palette.subtle)
         case .frame:
             Rectangle()
@@ -144,7 +143,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Drag across: one hand moves all five strips, and let go, each comes to rest the way its axis says - "
             + "a card in the middle frame, or anywhere.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

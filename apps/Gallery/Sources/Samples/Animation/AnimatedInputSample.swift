@@ -42,7 +42,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
         VStack {
             VStack {
                 Text("A get")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 // A GET. The label below prints `volume`, which makes THIS
@@ -51,7 +51,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("volume · \(percent(volume))")
-                    .fontSize(15)
+                    .font(.size(15))
 
                 Slider($volume)
                     .accessibilityIdentifier("animatedInput.volume")
@@ -71,7 +71,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
 
             VStack {
                 Text("A binding")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 DebugInfoLabel()
@@ -80,7 +80,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 // handed on, so the words keep up with the thumb and cost no
                 // render.
                 Text($levelWords)
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.accent)
 
                 // THE SAME DECLARATION as above, and the same spelling: what
@@ -114,7 +114,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text($countWords)
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.accent)
 
                 Stepper($count)
@@ -147,7 +147,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "and nothing around it. `level` is handed on as `$level` to the "
                 + "slider, and a binding makes no reader: a drag and a movement leave "
                 + "the count where it was.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("THAT IS THE WHOLE RULE. A value read in a body - a get - makes the "
@@ -158,7 +158,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "per report, or `.samples(\\.value, into:, .every(.milliseconds(100)))` holds a "
                 + "reading to ten a second; where it need not, words a reading writes show it "
                 + "for nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("AND A READING THAT MUST KEEP UP READS THE CONTROL. `level` is where "
@@ -169,7 +169,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "destination at once. What steers the value is its channel, there "
                 + "while a view shows it: `try $level.motionChannel?.move(to:)` and "
                 + "`.stop()`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Both captions are written by A READING OF WHAT THE CONTROL SHOWS - "
@@ -179,7 +179,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "renders. The stepper needs its caption more than "
                 + "the slider does: on some platforms a Stepper draws two buttons and "
                 + "no number, and there the caption is what shows the value.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

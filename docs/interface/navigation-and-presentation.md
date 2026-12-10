@@ -918,7 +918,7 @@ enum BarStyles {
                 .controlState(.hovered) { $0.stroke(.cornflowerBlue) }
 
             Style<Button>(.toolbarButton)
-                .fontWeight(.semibold)
+                .font(.weight(.semibold))
                 .shape(.roundedRectangle(9))
                 .padding(horizontal: 12, vertical: 0)
                 .controlState(.hovered) { $0.background(Color(hex: 0xEEF1F4)) }

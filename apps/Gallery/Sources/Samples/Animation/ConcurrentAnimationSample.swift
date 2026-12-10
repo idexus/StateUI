@@ -53,7 +53,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
 
                     Text("in concert")
                         .opacity($breath)
-                        .fontSize(15)
+                        .font(.size(15))
                         .textColor(Palette.onAccent)
                         .horizontalTextAlignment(.center)
                 }
@@ -123,21 +123,21 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 + "`move(to:)` answers it, and its `result()` waits - which is why the "
                 + "wash, the breath and the hop of the moment are three in the air "
                 + "together.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The four bars are four states here, one each - a choice of this "
                 + "example: one array of four numbers would do as well, `$hops[2]` "
                 + "driving a bar as a state of its own does. The list of bindings is what "
                 + "keeps the loop short.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Where it is going and where it has got to are two readings: `breath` is "
                 + "0.25 from the moment the movement is sent, while a reading of the view, "
                 + "`samples(…)`, says what is on the screen. That is what lets one movement follow another with "
                 + "nothing to put back afterwards.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Awaiting the two long ones at the BOTTOM is what keeps this a loop "
@@ -145,7 +145,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 + "over, so the next color never starts over the one before it. Stop is "
                 + "stop() on each state, and each leaves its value where it stood - "
                 + "which is what the bars then come home from.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

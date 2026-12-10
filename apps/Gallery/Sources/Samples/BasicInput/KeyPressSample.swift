@@ -15,7 +15,7 @@ struct KeyPressSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Type in the field: the arrows move through the list, and Escape empties the field.")
-                .fontSize(14)
+                .font(.size(14))
 
             VStack {
                 TextField($query)
@@ -44,7 +44,7 @@ struct KeyPressSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("The field never sees the keys the stack takes; every other key types as before.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -19,15 +19,14 @@ struct ToolbarLayerPage: View {
     var body: some View {
         VStack {
             Text("Layer \(depth)")
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
 
             Text("Shared \(shared) time(s)")
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.subtle)
 
             Text("Go back and this page's actions leave with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

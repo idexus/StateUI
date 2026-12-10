@@ -55,7 +55,7 @@ private struct OpeningAtTheEnd: View {
     @State private var list = Control<ItemsView<Int>>()
 
     var body: some View {
-        ItemsView(0..<100) { Text("Row \($0)").fontSize(14).padding(10) }
+        ItemsView(0..<100) { Text("Row \($0)").font(.size(14)).padding(10) }
             .control(list)
             .onCreated { try await list.scroll(to: 99, alignment: .end) }
             .width(300).height(400)
@@ -159,7 +159,7 @@ final class UIKitItemsViewTests: XCTestCase {
     func testEntriesChangedWhileTheCollectionAsksForACellWaitForTheCell() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
         let host = UIKitRuntime.running {
-            ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
+            ItemsView(numbers.wrappedValue) { Text("Row \($0)").font(.size(14)).padding(10) }
                 .width(300).height(500)
         }
         defer { host.finish() }
@@ -197,7 +197,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 Text("Rows")
-                ItemsView(0..<100) { Text("Row \($0)").fontSize(14).padding(10) }
+                ItemsView(0..<100) { Text("Row \($0)").font(.size(14)).padding(10) }
                     .width(300).height(400)
             }
         }
@@ -237,7 +237,7 @@ final class UIKitItemsViewTests: XCTestCase {
     func testAnItemScrolledToStandsAgainAsTheListsRoomChanges() throws {
         let tall = State(wrappedValue: 1_000.0)
         let host = UIKitRuntime.running {
-            ItemsView(0..<15) { Text("Row \($0)").fontSize(14).padding(10) }
+            ItemsView(0..<15) { Text("Row \($0)").font(.size(14)).padding(10) }
                 .width(300).height(tall.wrappedValue)
         }
         defer { host.finish() }
@@ -263,7 +263,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 Text("Rows")
-                ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
+                ItemsView(numbers.wrappedValue) { Text("Row \($0)").font(.size(14)).padding(10) }
                     .width(300).height(400)
             }
         }
@@ -292,8 +292,8 @@ final class UIKitItemsViewTests: XCTestCase {
     func testRowsMovedOnePlaceDownTravelStraightUnderTheirHeader() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
         let host = UIKitRuntime.running {
-            ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
-                .header { Text("Rows").fontSize(11).padding(8) }
+            ItemsView(numbers.wrappedValue) { Text("Row \($0)").font(.size(14)).padding(10) }
+                .header { Text("Rows").font(.size(11)).padding(8) }
                 .width(300).height(500)
         }
         defer { host.finish() }

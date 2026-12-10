@@ -65,7 +65,7 @@ struct ConverterSample: SampleContent, ExampleContent {
             row("3 · a caption from the conversion") {
                 // A caption from the conversion: words the host writes.
                 Text($volume.convert { "\(Int(($0 * 100).rounded()))%" })
-                    .fontSize(17)
+                    .font(.size(17))
                 DebugInfoLabel()
             }
 
@@ -84,7 +84,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                         .minimum(-20)
                         .maximum(60)
                     Text($celsius.convert { "\(Int($0)) °C" })
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(10)
                 HStack {
@@ -95,7 +95,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                         .minimum(-4)
                         .maximum(140)
                     Text($celsius.convert { "\(Int($0 * 9 / 5 + 32)) °F" })
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(10)
                 DebugInfoLabel()
@@ -119,7 +119,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                     let (across, down) = (Int(w.rounded()), Int(h.rounded()))
                     return "\(across) × \(down) = \(across * down)"
                 })
-                    .fontSize(17)
+                    .font(.size(17))
                 DebugInfoLabel()
             }
 
@@ -142,7 +142,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                 // building it.
                 Text(.multi($named, $width, $height)
                         .convert { "\($0): \(Int($1.rounded())) × \(Int($2.rounded()))" })
-                    .fontSize(17)
+                    .font(.size(17))
                 DebugInfoLabel()
             }
 
@@ -163,7 +163,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                 // The same result with no motion: the destination, at once.
                 Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
                     .accessibilityIdentifier("converters.going")
-                    .fontSize(15)
+                    .font(.size(15))
                 // One handler, two writes: the result is worked out once, from both.
                 Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
                     .accessibilityIdentifier("converters.both")
@@ -181,7 +181,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                 + "slider and the other follows, because `back` lands what the user did to "
                 + "the result on the source, in the source's own terms. "
                 + "The caption under them is words converted from the same state.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Two steppers on one Celsius state, one of them converted to Fahrenheit "
@@ -193,7 +193,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                 + "caption does, so what is typed lands on `named` with no render - type "
                 + "in the field and watch the `.multi` caption in the next row follow "
                 + "while every count stands still.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The temperature steps by 5 and by 9 on purpose, and it is the one "
@@ -205,14 +205,14 @@ struct ConverterSample: SampleContent, ExampleContent {
                 + "stepper can reach is whole in both. Where no such step exists, show "
                 + "the value with enough figures to be true rather than rounding it "
                 + "twice.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`back` is meant to be the inverse of the conversion. What the user does "
                 + "to a control lands on the source through it, once, and the control then "
                 + "shows what the conversion makes of that source; a frame of an animation "
                 + "never goes back. A conversion with no `back` is read-only.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The last row's bar is a result too: its width is where both sources are "
@@ -222,7 +222,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                 + "says where it is going at once. A conversion never follows a source "
                 + "frame by frame; a value that must is written by an engine sampling the "
                 + "source, as Reading a driven state shows.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -235,7 +235,7 @@ struct ConverterSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)

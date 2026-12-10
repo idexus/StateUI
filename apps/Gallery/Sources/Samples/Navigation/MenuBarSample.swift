@@ -35,10 +35,10 @@ struct MenuBarSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
-                .fontSize(17)
+                .font(.size(17))
 
             Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
@@ -46,7 +46,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
             switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
             Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             TextField($note)
@@ -113,26 +113,26 @@ struct MenuBarSample: SampleContent, ExampleContent {
                 + "one checked - with Keep documents at home on, a choice of another is taken back and the check "
                 + "stays on Home. On the Mac it joins the system's own File menu, its entries a section after a "
                 + "line. Going to another page takes them away.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A menu of its own stands after File, before the platform's Window and "
                 + "Help. File is joined by `.joins(.file)`, never by its caption. Android "
                 + "puts the menus behind the bar's overflow, GNOME in the bar's main menu; an "
                 + "iPhone shows none.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Edit, joined by `.joins(.edit)`, holds the platform's own Undo, Redo, Cut, "
                 + "Copy, Paste, Delete and Select All before this page's Clear - on the Mac and the iPad "
                 + "the system's own, on Windows, GNOME and the Web the same entries StateUI keeps. They "
                 + "act on the field you typed into, though opening the menu took the focus.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Help, joined by `.joins(.help)`, holds a `Link`: choosing it opens its address in the "
                 + "browser, as a link on a page does.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

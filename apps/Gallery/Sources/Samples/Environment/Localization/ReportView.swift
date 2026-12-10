@@ -18,14 +18,14 @@ struct ReportView: View {
     var body: some View {
         VStack {
             Text(res.heading)
-                .fontSize(res.headingStyle.size)
+                .font(.size(res.headingStyle.size))
                 .lineHeight(res.headingStyle.lineHeight)
-                .fontWeight(.bold)
+                .font(.weight(.bold))
             Text(localization.text(res.prepared, prepared))
             Text(localization.text(res.fileCount, fileCount))
 
             Text(res.recent)
-                .fontWeight(.bold)
+                .font(.weight(.bold))
             ForEach(recent) { file in
                 VStack {
                     Text(file.name)
@@ -35,7 +35,7 @@ struct ReportView: View {
             }
 
             Text(res.footer)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(6)

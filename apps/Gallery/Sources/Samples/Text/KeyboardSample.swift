@@ -19,7 +19,7 @@ struct KeyboardSample: SampleContent, ExampleContent {
         Text("`focus()` and `unfocus()` are acts called through one field's handle. "
             + "`window.hideOnScreenKeyboard()` releases whichever input holds the focus, and answers "
             + "whether anything did.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
@@ -56,7 +56,7 @@ struct KeyboardSample: SampleContent, ExampleContent {
             }
 
             Text(said.isEmpty ? "Nothing said yet." : said)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

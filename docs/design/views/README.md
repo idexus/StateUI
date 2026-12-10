@@ -72,7 +72,7 @@ Everything a view builder collects is `Views`: something that answers
                            `body` into it, keeping the view's @State - or
                            carries the view whole
 
-  a modifier             .fontSize(20)        properties[fontSize] = 20
+  a modifier             .font(.size(20))     properties[fontSize] = 20
   (a modified copy)      .onTapped { … }      events[tapped] gains a handler
                          .opacity($fade)      driven[opacity] = the state's registration
                          .id("total")         the node's key

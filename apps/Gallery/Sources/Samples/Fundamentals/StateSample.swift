@@ -22,7 +22,7 @@ struct StateSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text("This closure reads `counter`")
-                    .fontSize(11)
+                    .font(.size(11))
                     .letterSpacing(1)
                     .textColor(Palette.accent)
 
@@ -31,7 +31,7 @@ struct StateSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("Count: \(counter)")
-                    .fontSize(22)
+                    .font(.size(22))
                     .horizontalTextAlignment(.center)
 
                 HStack {
@@ -46,7 +46,7 @@ struct StateSample: SampleContent, ExampleContent {
                 ZStack {
                     VStack {
                         Text("And this one reads `name`")
-                            .fontSize(11)
+                            .font(.size(11))
                             .letterSpacing(1)
                             .textColor(Palette.accent)
 
@@ -58,7 +58,7 @@ struct StateSample: SampleContent, ExampleContent {
                             .placeholder("And the same for text")
 
                         Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
-                            .fontSize(17)
+                            .font(.size(17))
                             .horizontalTextAlignment(.center)
                     }
                     .spacing(14)
@@ -84,14 +84,14 @@ struct StateSample: SampleContent, ExampleContent {
             Text("This view is a value, made afresh whenever the closure around it runs, "
                 + "and its @State is declared right on it. The same view at the same place "
                 + "keeps its state through every build; nothing is invalidated by hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A child view borrows a value with @Binding - `$name` lends it - and "
                 + "writes through it reach the owner. Lending makes no reader: what makes "
                 + "a reader is reading the value inside a closure, and only that closure "
                 + "is rebuilt when the value is written.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The two rectangles are those two closures drawn. The outlines are "
@@ -99,13 +99,13 @@ struct StateSample: SampleContent, ExampleContent {
                 + "Increment rebuilds the outer closure and the inner one goes with it, "
                 + "which is what `with its parent` means; typing rebuilds the inner "
                 + "closure alone and leaves the one around it standing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("State lives as long as its owner is held - by the tree, or here by the "
                 + "catalog each gallery window keeps, so the count is still here when you "
                 + "come back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

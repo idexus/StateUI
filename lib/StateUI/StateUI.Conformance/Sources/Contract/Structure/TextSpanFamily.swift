@@ -63,11 +63,11 @@
                 s.start {
                     VStack {
                         Text {
-                            TextSpan("📌").fontWeight(.regular)
+                            TextSpan("📌").font(.weight(.regular))
                             if shows.wrappedValue {
-                                TextSpan(second.projectedValue).fontWeight(.bold)
+                                TextSpan(second.projectedValue).font(.weight(.bold))
                             }
-                            TextSpan("!").fontWeight(.regular)
+                            TextSpan("!").font(.weight(.regular))
                         }.id("label")
                         Button("Change") { second.wrappedValue = "e\u{301}📌" }.id("change")
                         Button("Remove") { shows.wrappedValue = false }.id("remove")

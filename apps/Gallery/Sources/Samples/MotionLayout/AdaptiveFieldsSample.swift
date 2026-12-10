@@ -81,7 +81,7 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
         Text("Drag the slider to narrow the fields' room: where they no longer fit side by side they stand one "
             + "under the other, and the layout grows as tall as both. Type in a field first - what you typed, and "
             + "the cursor, stay where they are.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

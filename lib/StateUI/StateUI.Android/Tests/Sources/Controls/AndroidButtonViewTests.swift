@@ -250,7 +250,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Button("Plain")
-                    Button("Fixed").fontFamily("monospace")
+                    Button("Fixed").font(.family("monospace"))
                 }
             }
             let buttons = host.views(AndroidButtonView.self)

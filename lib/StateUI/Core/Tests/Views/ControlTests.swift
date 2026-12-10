@@ -21,7 +21,7 @@
 //   testEveryControlHasACase        a new control with no case fails HERE
 //   testTheSharedTierIsCoveredOnce  the protocol tiers, on one tree
 //
-// The tier modifiers - padding, margin, fontSize, horizontalAlignment - are
+// The tier modifiers - padding, margin, font, horizontalAlignment - are
 // deliberately NOT repeated per control. They live on protocols and are applied
 // by one shared host path, so covering them once per control would prove one
 // rule two dozen times. That is what the protocol tiers are for; the `Elements`
@@ -126,9 +126,7 @@ final class ControlTests: XCTestCase {
                     TextSpan("let ")
                         .textColor(.purple)
                         .background(.whiteSmoke)
-                        .fontSize(13)
-                        .fontFamily("Menlo")
-                        .fontWeight(.bold)
+                        .font(.family("Menlo").size(13).weight(.bold))
                         .isFontAutoScalingEnabled(false)
                         .letterSpacing(0.5)
                         .textDecorations(.underline)
@@ -586,10 +584,7 @@ final class ControlTests: XCTestCase {
                         .textColor(.firebrick)
                         .letterSpacing(1.5)
                         .textCase(.uppercase)
-                        .textRole(.subtitle)
-                        .fontSize(20)
-                        .fontFamily("OpenSansRegular")
-                        .fontWeight(.bold)
+                        .font(.subtitle.family("OpenSansRegular").size(20).weight(.bold))
                         .isFontAutoScalingEnabled(false)
                         .horizontalTextAlignment(.center)
                         // What the view says about itself: a handle for a
@@ -862,7 +857,7 @@ final class ControlTests: XCTestCase {
     }
 
     /// EVERY PROPERTY CAN BE HANDED A BINDING: for every value modifier -
-    /// `fontSize(_ value: Double)`, `isVisible(_ value: Bool)`,
+    /// `opacity(_ value: Double)`, `isVisible(_ value: Bool)`,
     /// `horizontalAlignment(_ value: Alignment)` - there is a twin taking
     /// `Binding<T>`, so a property whose value is decided somewhere else is
     /// never a reason to build the view again. Each twin stands beside its
@@ -872,11 +867,12 @@ final class ControlTests: XCTestCase {
     /// WHAT IS ALLOWED OUT is named one by one, and each for a reason the host
     /// gives: a value it cannot be handed whole (a brush, a picture, a
     /// shape, a transform, a law, a run of numbers), a NAME rather than a
-    /// value (a style key, a font family, a radio group), a rectangle - four
+    /// value (a style key, a radio group), a rectangle - four
     /// lanes where a plain value is one - the tiers no view wears: a bar's
     /// item, a run of text, a map's marker - a button's role, said where it
     /// is written - and a value that makes its element anew, which a state
-    /// the host carries past the tree cannot.
+    /// the host carries past the tree cannot. A BUNDLE of members - a font - is handed whole only as a value: its
+    /// twins are the labeled forms beside it, one for each member a state drives.
     func testEveryValueModifierHasABindingTwin() throws {
         // A key is its owner's, as the modifier's file is: `Picker.kind` remakes a picker and spares no other `kind`.
         let remaking = Set(LibraryContracts.remaking.map(\.name))
@@ -884,7 +880,7 @@ final class ControlTests: XCTestCase {
             // A button's purpose in its window, said where it is written.
             "role",
             // Named rather than valued.
-            "style", "fontFamily", "source", "userAgent", "data", "content",
+            "style", "source", "userAgent", "data", "content",
             // A value the host cannot be handed whole - a gradient among them.
             "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
             "shape", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",

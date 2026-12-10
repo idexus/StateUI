@@ -24,7 +24,7 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 .format(.short)
 
             Text("Alarm at \(alarm.text)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             HStack {
@@ -53,7 +53,7 @@ struct TimePickerSample: SampleContent, ExampleContent {
             Text(picks == 0
                 ? "onTimeChanged has not fired"
                 : "onTimeChanged: \(alarm.text), \(picks) so far")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -67,19 +67,19 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 + "the dependency this library cannot take. It crosses as three numbers - "
                 + "hour, minute, second - and whether the user sees 21:05 or 9:05 PM is the "
                 + "host's to decide, from the user's locale and the `.format`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`TimePicker(alarm)` takes the time as a plain value, so it only shows "
                 + "it, and nothing comes back on its own: the `alarm = time` in "
                 + "`onTimeChanged` is exactly the write `TimePicker($alarm)` above makes "
                 + "for you, which is why both fields move together.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The count answers the USER: the three buttons write `alarm` from the "
                 + "tree, both fields follow, and no event fires.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

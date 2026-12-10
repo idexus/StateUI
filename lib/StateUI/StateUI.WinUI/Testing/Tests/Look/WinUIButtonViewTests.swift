@@ -191,7 +191,7 @@ final class WinUIButtonViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Go").icon("test_wide.png").fontSize(6).padding(horizontal: 4, vertical: 0).height(12).horizontalAlignment(.start)
+                    Button("Go").icon("test_wide.png").font(.size(6)).padding(horizontal: 4, vertical: 0).height(12).horizontalAlignment(.start)
                 }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)

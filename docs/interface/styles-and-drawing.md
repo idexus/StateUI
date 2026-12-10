@@ -30,7 +30,7 @@ enum HandbookStyles {
     static var sheet: StyleSheet {
         StyleSheet {
             Style<Text>()
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(Color(light: .black, dark: .white))
 
             Style<Button>(.primary)
@@ -53,7 +53,7 @@ Install the sheet on `ApplicationSession` when the application is made:
 enum HandbookStyles {
     static var sheet: StyleSheet {
         StyleSheet {
-            Style<Text>().fontSize(15)
+            Style<Text>().font(.size(15))
         }
     }
 }
@@ -145,7 +145,7 @@ enum PickerStyles {
     static var sheet: StyleSheet {
         StyleSheet {
             Style<Picker>()
-                .fontSize(15)
+                .font(.size(15))
 
             Style<Picker>(kind: .segmented)
                 .tint(.cornflowerBlue)

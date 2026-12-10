@@ -237,8 +237,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
                 Text(card.name)
-                    .fontSize(large ? 21 : 18)
-                    .fontWeight(.bold)
+                    .font(.size(large ? 21 : 18).weight(.bold))
                     .textColor(Palette.onBrand)
                     .horizontalAlignment(.center)
             }
@@ -259,20 +258,20 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                 + "each card goes from where it was shown to where the new arithmetic puts it on the "
                 + "spring `.layoutBodies` names, while the law declared for the turn - `.motionLaw(_:for:)` - moves the "
                 + "parameters, the turn between cards.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Slow turn changes the turn's motion alone: swipe or remove the front card and the turn "
                 + "takes longer, while a card added or the order reversed moves as before. Bouncy cards "
                 + "changes `.layoutBodies` alone: the cards overshoot their new places, and the turn is as it was.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("In the pile, swipe the front card either way - one card a swipe: it goes out under "
                 + "your finger and under the next. The arithmetic is handed `segmentStart`, the card the "
                 + "swipe set out from, and the way it goes is the parameters' side of it. Pull a card up "
                 + "and let go to send it out of the deck.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

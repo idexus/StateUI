@@ -49,17 +49,16 @@ struct LevelPage: View {
             SectionTitle("Pushed page")
 
             Text("Level \(level)")
-                .fontSize(32)
-                .fontWeight(.bold)
+                .font(.size(32).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("appeared \(arrivals)× · disappeared \(departures)×")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
             Text("navigated to \(navigatedTo)× · leaving \(leaving)× · left \(left)×")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -73,7 +72,7 @@ struct LevelPage: View {
             SwitchRow("Way back", $offersBack)
 
             Text("Go deeper and come back: the same page counts a second arrival.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }

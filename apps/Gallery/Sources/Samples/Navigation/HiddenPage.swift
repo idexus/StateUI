@@ -19,12 +19,11 @@ struct HiddenPage: View {
                 SectionTitle("A row that is not there")
 
                 Text("Not in the list")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Text("The menu lists this page only when the Sidebar view sample's "
                     + "switch says so.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Button("Back to the Navigation samples") { nav.openGroup("navigation") }

@@ -45,7 +45,7 @@ struct ImageSample: SampleContent, ExampleContent {
                         .background(Palette.well)
 
                     Text(".contentMode(.fit)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -59,7 +59,7 @@ struct ImageSample: SampleContent, ExampleContent {
                         .background(Palette.well)
 
                     Text(".contentMode(.fill)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -73,7 +73,7 @@ struct ImageSample: SampleContent, ExampleContent {
                         .background(Palette.well)
 
                     Text(".contentMode(.stretch)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -94,7 +94,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(32)
 
                 Text("a dark file beside it - switch the system between light and dark")
-                    .fontSize(13)
+                    .font(.size(13))
                     .verticalAlignment(.center)
             }
             .spacing(12)
@@ -105,7 +105,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(32)
 
                 Text("one file, the same in both themes")
-                    .fontSize(13)
+                    .font(.size(13))
                     .verticalAlignment(.center)
             }
             .spacing(12)
@@ -137,21 +137,21 @@ struct ImageSample: SampleContent, ExampleContent {
                 + "each asked for by its `.png` name. Where the build makes no PNG of that "
                 + "name, a host that draws vector pictures loads the SVG of the same name; "
                 + "UIKit and Android load the PNG the build draws from it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.contentMode` is the choice between showing all of the picture and filling "
                 + "every corner: `.fit` keeps the whole picture and leaves room on "
                 + "two sides, `.fill` covers the box and crops what will not fit, `.stretch` "
                 + "covers it whole and gives up the picture's proportions.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An `Image` has no tint, so a picture that has to read on both themes is "
                 + "two files: `name_dark.png` beside `name.png` is drawn in its place while "
                 + "the theme is dark, picked as the view is built - so a change of theme "
                 + "builds the views showing one again. No code names the dark file.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.isAnimating(true)` runs a picture that HAS frames - a GIF, an "
@@ -160,7 +160,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 + "and a rebuild cannot lose. A host that cannot start and stop a picture's "
                 + "frames shows the GIF as its platform shows one - still, or running whatever "
                 + "the switch says - and the platform contract marks where.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -120,28 +120,28 @@ struct AppearanceSample: SampleContent, ExampleContent {
                 + "and theme. A color, or the gradient the bars offer, paints the bars alone; "
                 + "what the window shows behind the pages is its background. The sidebar stands on one material beside "
                 + "the page and on another as it slides over it - a phone's drawer.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Clear lets the desktop through the window sharp, a blur blurred - "
                 + "where the platform can show it. The theme is the whole application's.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("\"The system's accent\" is the one the user chose, as `app.info.accentColor` "
                 + "reports it - a change in the system's settings repaints the gallery.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An accent of the application's own draws the controls where the user chooses none for the "
                 + "system - the Web, the iPhone and the iPad, GNOME before 47; elsewhere the user's stands. "
                 + "The bars' buttons - on glass, plain or rounded - are the Web's own to draw.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Color.text` is the color the platform writes words in, in the theme in force: a button "
                 + "wearing it reads as the platform's own words, where it would otherwise wear the tint.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -218,7 +218,7 @@ private struct SurfacePickers: View {
 
         return VStack {
             Text(title)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
             Picker(SurfaceMaterial.offered(on: part), selection: material) {
                 $0.name

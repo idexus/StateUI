@@ -163,8 +163,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
                         .width(28)
                         .height(28)
                     Text(app.name)
-                        .fontSize(17)
-                        .fontWeight(.semibold)
+                        .font(.size(17).weight(.semibold))
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
                         .opacity($named)
@@ -199,7 +198,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Scroll the cards sideways. Pull one up and let go high, or flick it, to close the app; "
             + "short of that it goes back.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

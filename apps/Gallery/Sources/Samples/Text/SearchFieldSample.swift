@@ -35,7 +35,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
             VStack {
                 ForEach(matches) { item in
                     Text(item)
-                        .fontSize(15)
+                        .font(.size(15))
                         .padding(horizontal: 8, vertical: 4)
                         .id(item)
                 }
@@ -45,7 +45,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
             Text(searched.isEmpty
                 ? "Type to narrow the list, then press the keyboard's search key."
                 : "Searched for: \(searched)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -56,24 +56,24 @@ struct SearchFieldSample: SampleContent, ExampleContent {
         VStack {
             Text("Every edit lands on `query`, and `.onSubmitted` hears the user say "
                 + "they mean it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Type something: where the platform draws a clear button, it appears once "
                 + "there is text to clear; the switch drops it where the platform's search field "
                 + "lets it go.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The icons are the platform's, and a `SearchField` has no picture to put "
                 + "in their place.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("This is the box that lives IN a page. The same control goes ON the "
                 + "navigation bar as a page's title view - see Search, in the Navigation "
                 + "group.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

@@ -24,8 +24,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(remaining)")
-                .fontSize(64)
-                .fontWeight(.bold)
+                .font(.size(64).weight(.bold))
                 .textColor(remaining == 0 ? Palette.subtle : Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -91,7 +90,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 + "Android or Windows - so a timer here is a loop that sleeps. The "
                 + "handler resumes on the thread the host draws on, which is what makes "
                 + "writing state from it ordinary.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Start and Stop are one button whose action passes through `.cancelPrevious`: a "
@@ -99,7 +98,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 + "never leave a sleeping loop to wake and count beside the new one, twice "
                 + "as fast. Leaving the page cancels it the same way, and .onDestroying "
                 + "clears the flag.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A sleep of one second costs slightly MORE than one second, and a loop "
@@ -108,7 +107,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 + "avoids it. The Ticker sample beside this one is the same countdown "
                 + "with that fixed; the Analog clock takes the other route, asking the "
                 + "host the time each lap.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

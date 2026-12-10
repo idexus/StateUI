@@ -15,9 +15,9 @@ struct OutlineSample: SampleContent, ExampleContent {
         VStack {
             VStack {
                 Text("A column")
-                    .fontSize(15)
+                    .font(.size(15))
                 Text("rounded, with a hairline")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
             }
             .spacing(2)
@@ -28,9 +28,9 @@ struct OutlineSample: SampleContent, ExampleContent {
 
             HStack {
                 Text("A row,")
-                    .fontSize(15)
+                    .font(.size(15))
                 Text("square and thicker")
-                    .fontSize(15)
+                    .font(.size(15))
             }
             .spacing(6)
             .padding(16)
@@ -41,7 +41,7 @@ struct OutlineSample: SampleContent, ExampleContent {
             // Its ends round whole however wide it stands.
             HStack {
                 Text("A capsule, as wide as its row")
-                    .fontSize(15)
+                    .font(.size(15))
             }
             .padding(horizontal: 20, vertical: 10)
             .stroke(Palette.accent)
@@ -50,7 +50,7 @@ struct OutlineSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("An ellipse")
-                    .fontSize(15)
+                    .font(.size(15))
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
             }
@@ -77,7 +77,7 @@ struct OutlineSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("The shape is `.rectangle`, `.roundedRectangle(radius)`, `.capsule` or `.ellipse`: the layout's background is "
             + "painted to it and its outline follows it. `.clipsContent(true)` cuts what the layout holds to it too.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

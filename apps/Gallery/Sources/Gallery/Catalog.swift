@@ -227,7 +227,7 @@ final class Catalog {
             card: "cat_text.png",
             samples: [
                 Sample(TextSample()),
-                Sample(TextRoleSample()),
+                Sample(FontSample()),
                 Sample(LabelSample()),
                 Sample(SelectableTextSample()),
                 Sample(TextSpanSample()),

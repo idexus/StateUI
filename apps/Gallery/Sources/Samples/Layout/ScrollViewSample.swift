@@ -10,7 +10,7 @@ private func tileStrip() -> ScrollView {
         HStack {
             ForEach(1...40) { tile in
                 Text("Tile \(tile)")
-                    .fontSize(13)
+                    .font(.size(13))
                     .horizontalTextAlignment(.center)
                     .verticalAlignment(.center)
                     .width(140)
@@ -34,7 +34,7 @@ private func numberedLines() -> ScrollView {
         VStack {
             ForEach(1...40) { line in
                 Text("Line \(line)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 8, vertical: 6)
             }
         }
@@ -50,8 +50,7 @@ private func numberedLines() -> ScrollView {
 @MainActor
 private func columnTitle(_ text: String) -> Text {
     Text(text)
-        .fontSize(12)
-        .fontWeight(.bold)
+        .font(.size(12).weight(.bold))
         .textColor(Palette.subtle)
         .horizontalTextAlignment(.center)
 }
@@ -65,8 +64,7 @@ private func columnTitle(_ text: String) -> Text {
 @MainActor
 private func spelling(_ text: String) -> Text {
     Text(text)
-        .fontSize(11)
-        .fontFamily("Menlo")
+        .font(.monospaced.size(11))
         .textColor(Palette.subtle)
         .horizontalTextAlignment(.center)
 }
@@ -93,7 +91,7 @@ private struct DescribedOffset: View {
             // reader - every report of the strip's writes it - and a render is
             // what every single report then costs.
             Text("\(Int(offset.y)) down")
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
 
@@ -141,7 +139,7 @@ private struct PacedOffset: View {
             // the reading was taken; what the window holds back is how often
             // one is taken.
             Text("\(Int(shown.y)) down")
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
 
@@ -184,7 +182,7 @@ private struct DrivenOffset: View {
             // frame rather than jumping to where it is going, and its
             // `velocity`, a point a second, which no body could read.
             Text($down)
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
                 .engine(sampling: $offset) { _, offset in
@@ -277,7 +275,7 @@ private struct OffsetStrips: ExampleContent {
             Text("Three strips, three states. `.scrollOffset($offset)` hands the state over, "
                 + "so the scroller is no reader of it: what the offset costs is decided "
                 + "by who reads it, and each column reads it differently.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Described reads the offset in its own braces, so the column is built "
@@ -286,14 +284,14 @@ private struct OffsetStrips: ExampleContent {
                 + "ten times a second, so its count climbs no faster. A channel reads nothing: "
                 + "`.engine(sampling: $offset) { _, offset in … }` writes the words on the host's "
                 + "own frames - where the offset stands and how fast it goes - and the count stays at one.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Hand the value on where it moves with a finger, read it where "
                 + "something decides by it, and put a cadence on the read where the "
                 + "difference cannot be seen. `A state on a cadence`, under Using state, "
                 + "shows the cadence on its own.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.scrollOffset($offset)` goes both ways: scrolling writes the state, and a "
@@ -301,11 +299,11 @@ private struct OffsetStrips: ExampleContent {
                 + "`try await $offset.motionChannel?.move(to:).result()` - which moves every "
                 + "strip showing it and returns when the glide finishes: that is why Top moves "
                 + "the strips one after another. Sent with `.none`, the strip is put there at once.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A ScrollView holds one view; several children are wrapped in a stack.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -340,14 +338,13 @@ private struct RestStrips: ExampleContent {
                 .gridRow(0)
 
             Text("at rest on tile \(rested)")
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
                 .gridRow(1)
 
             Text("`.onScrollStopped` + a write to `.scrollOffset`")
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
                 .gridRow(2)
@@ -358,7 +355,7 @@ private struct RestStrips: ExampleContent {
                 .gridRow(3)
 
             Text("the platform's own rest")
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
                 .gridRow(4)
@@ -376,14 +373,14 @@ private struct RestStrips: ExampleContent {
             Text("Drag the first strip and let go: the throw stops where the platform "
                 + "stops it, and the strip then glides on to the tile it is nearest. The "
                 + "strip under it stays wherever the throw ends.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.onScrollStopped` runs once a movement of the user's has ended - "
                 + "a drag, a throw, a wheel - and not after the glide it asked for itself. "
                 + "That is the moment work no longer shows as a hitch, so it is also where "
                 + "a list builds the rows the next swipe needs.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -417,7 +414,7 @@ private struct BarStrips: ExampleContent {
                 VStack {
                     ForEach(1...40) { line in
                         Text("Line \(line)")
-                            .fontSize(13)
+                            .font(.size(13))
                             .padding(horizontal: 6, vertical: 4)
                     }
                 }
@@ -426,7 +423,7 @@ private struct BarStrips: ExampleContent {
             .gridRow(0)
 
             Text(caption)
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
                 .gridRow(1)
@@ -441,7 +438,7 @@ private struct BarStrips: ExampleContent {
             + "one that stays whether or not a drag is under way. Where the platform draws "
             + "an overlay bar that fades on its own, the two look alike until the scroller "
             + "is dragged.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

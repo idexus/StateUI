@@ -138,8 +138,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
                 Text(card.name)
-                    .fontSize(18)
-                    .fontWeight(.bold)
+                    .font(.size(18).weight(.bold))
                     .textColor(Palette.onBrand)
                     .horizontalAlignment(.center)
             }
@@ -155,13 +154,13 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                 + "`spread`, how far the pile is fanned out. Swipe to turn the cards, and switch "
                 + "`Fan out` while they still move: each axis travels on its own under the law declared "
                 + "for the parameters, `.motionLaw(_:for:)`, so neither cuts the other short.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.interaction(.value($deal.turn, gesture:))` gives the hand the turn alone and rests it "
                 + "on a card whatever the spread does. The switch writes one axis, `deal.spread`; the "
                 + "arithmetic is handed both as they stand each frame.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

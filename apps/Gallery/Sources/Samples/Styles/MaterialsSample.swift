@@ -113,8 +113,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
     private func words(_ name: String) -> ZStack {
         ZStack {
             Text(name)
-                .fontSize(13)
-                .fontWeight(.bold)
+                .font(.size(13).weight(.bold))
                 .horizontalAlignment(.center)
                 .verticalAlignment(.center)
         }
@@ -126,25 +125,25 @@ struct MaterialsSample: SampleContent, ExampleContent {
             Text("A background is a material: a color, a gradient, a blur of what lies behind the view, "
                 + "or the platform's glass, each cut to the view's shape. A tint lies over a blur or "
                 + "glass alike; this glass wears none, so the platform's own shows.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Material(light:dark:)` gives each theme its own; one with no pair is the same in "
                 + "both, the blur and glass following the theme as the platform draws them. A platform "
                 + "with no glass draws the blur as clear as the glass, one that blurs nothing a color "
                 + "of the theme in its place.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.background($wash)` hands the color to the host as a channel: it animates the color "
                 + "to each new one, and nothing here is built again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Blur, color, none turns the last panel's ground from one kind to the next: the blur "
                 + "goes with the blur, and what stands behind shows plain through the color and then "
                 + "through nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

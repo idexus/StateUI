@@ -57,7 +57,7 @@ exactly the setters its target can carry, and an event, a gesture or an
 
 Every modifier returns a modified copy. Nothing mutates in place, so a view is
 a value all the way down and a chain reads in one direction:
-`Text("Total").fontSize(20).textColor(.gray).margin(horizontal: 0, vertical: 8)`.
+`Text("Total").font(.size(20)).textColor(.gray).margin(horizontal: 0, vertical: 8)`.
 
 ## Why events live on the element side
 

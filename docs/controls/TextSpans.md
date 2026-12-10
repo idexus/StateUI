@@ -7,7 +7,7 @@ The runs a text is made of, in order.
 ```swift
 Text {
         TextSpan("let ").textColor(.purple)
-        TextSpan("count").fontWeight(.bold)
+        TextSpan("count").font(.weight(.bold))
         TextSpan(" = 0")
     }
 ```

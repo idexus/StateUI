@@ -84,7 +84,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// An editor's font family reaches its native text view.
     @MainActor
     func testATextEditorsFontFamilyComesThroughTheHost() throws {
-        let host = AppKitRuntime.running { TextEditor("Ada").fontFamily("Menlo") }
+        let host = AppKitRuntime.running { TextEditor("Ada").font(.family("Menlo")) }
         defer { host.finish() }
         let editor = try XCTUnwrap(host.nativeViews(AppKitTextEditorView.self).first)
 

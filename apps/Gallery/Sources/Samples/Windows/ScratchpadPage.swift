@@ -19,7 +19,7 @@ struct ScratchpadPage: View {
     var body: some View {
         VStack {
             Text("Write anything: every scratchpad window shows this one text, and keeps it.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
 
             TextEditor($text)
@@ -27,7 +27,7 @@ struct ScratchpadPage: View {
                 .accessibilityIdentifier("scratchpad.text")
 
             Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
 
             HStack {

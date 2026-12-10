@@ -184,8 +184,8 @@ func panelLook() -> StyleSheet {
         Style<Surface>(.panel).background(.white).stroke(.lightGray).lineWidth(1)
         Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
         Style<Stack>(.panelSelectedTab).padding(horizontal: 10, vertical: 4).background(.purple).shape(.capsule)
-        Style<Text>(.panelTabTitle).fontSize(13).textColor(.gray)
-        Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(.white)
+        Style<Text>(.panelTabTitle).font(.size(13)).textColor(.gray)
+        Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.semibold)).textColor(.white)
         Style<Image>(.panelTabIcon).width(14).height(14)
     }
 }

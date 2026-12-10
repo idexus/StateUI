@@ -66,7 +66,7 @@ final class LabelTests: XCTestCase {
     /// The words wear their look; a padding, a background and a border stand around the whole row.
     func testTheWordsWearTheirLookAndTheRowTheRest() throws {
         let row = row(Label("Home", icon: .home)
-            .textColor(.red).fontWeight(.bold).padding(4).background(Color.yellow).lineWidth(1))
+            .textColor(.red).font(.weight(.bold)).padding(4).background(Color.yellow).lineWidth(1))
         let (picture, words) = (row.children[0], row.children[1])
 
         XCTAssertEqual(words.properties[TextColorElementContract.textColor.token], Color.red.memberValue)

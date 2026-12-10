@@ -141,7 +141,7 @@ final class BarItemStyleTests: XCTestCase {
     func testTheSettingsLookIsWrittenForAToggle() throws {
         let sheet = StyleSheet {
             Style<Toggle>().textColor(.green).background(.green)
-            Style<Toggle>(.toolbarToggle).textColor(.gray).fontWeight(.semibold)
+            Style<Toggle>(.toolbarToggle).textColor(.gray).font(.weight(.semibold))
             Style<Toggle>(.toolbarToggle(.bottom)).textColor(.red)
             Style<Toggle>(.ruled).textColor(.blue)
         }
@@ -234,13 +234,13 @@ final class BarItemStyleTests: XCTestCase {
                 .background(.white).shape(.roundedRectangle(12)).stroke(.gray).lineWidth(1).padding(3).spacing(2)
                 .controlState(.hovered) { $0.stroke(.blue) }
             Style<Button>(.toolbarButton)
-                .fontWeight(.semibold).shape(.roundedRectangle(9)).padding(horizontal: 12, vertical: 0)
+                .font(.weight(.semibold)).shape(.roundedRectangle(9)).padding(horizontal: 12, vertical: 0)
                 .textColor(.gray)
                 .controlState(.hovered) { $0.background(.gray) }
                 .controlState(.pressed) { $0.background(.green) }
             Style<Button>(.outlined).stroke(.blue).lineWidth(1)
             Style<Toggle>(.toolbarToggle)
-                .fontWeight(.semibold).shape(.roundedRectangle(9))
+                .font(.weight(.semibold)).shape(.roundedRectangle(9))
                 .controlState(.hovered) { $0.background(.gray) }
                 .controlState(.on) { $0.textColor(.blue) }
         }
@@ -291,7 +291,7 @@ final class BarItemStyleTests: XCTestCase {
     func testAnEdgesLookStandsOverItsRoleOnEveryRoad() throws {
         let chosen = State(wrappedValue: "Name")
         let sheet = StyleSheet {
-            Style<Button>(.toolbarButton).textColor(.gray).fontWeight(.semibold)
+            Style<Button>(.toolbarButton).textColor(.gray).font(.weight(.semibold))
             Style<Button>(.toolbarButton(.bottom)).textColor(.red)
             Style<ToolbarGroup>(.toolbarGroup).background(.white).padding(3)
             Style<ToolbarGroup>(.toolbarGroup(.bottom)).background(.red)
@@ -412,7 +412,7 @@ final class BarItemStyleTests: XCTestCase {
     /// A page's button asking for the look of the bar's actions at an edge wears it over the role's.
     func testAPagesButtonAskingForAnEdgesLookWearsItOverTheRoles() throws {
         let sheet = StyleSheet {
-            Style<Button>(.toolbarButton).textColor(.gray).fontWeight(.semibold)
+            Style<Button>(.toolbarButton).textColor(.gray).font(.weight(.semibold))
             Style<Button>(.toolbarButton(.bottom)).textColor(.red)
         }
         let button = Renders().render(VStack { Button("Save") {}.style(.toolbarButton(.bottom)) }.node, styles: sheet)

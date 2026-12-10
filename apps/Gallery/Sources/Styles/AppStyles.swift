@@ -83,8 +83,7 @@ enum AppStyles {
             // A page's own name for itself. Tight tracking, because a large
             // size at the default spacing reads loose.
             Style<Text>(.headline)
-                .fontSize(32)
-                .fontWeight(.bold)
+                .font(.size(32).weight(.bold))
                 .letterSpacing(-0.5)
                 .horizontalAlignment(.center)
                 .horizontalTextAlignment(.center)
@@ -95,8 +94,7 @@ enum AppStyles {
             // sample draws both, one under the other.
             Style<Text>(.quote)
                 .textColor(Palette.subtle)
-                .fontSize(17)
-                .fontAttributes(.italic)
+                .font(.size(17).attributes(.italic))
                 .letterSpacing(0.3)
                 .horizontalTextAlignment(.center)
 
@@ -172,7 +170,7 @@ enum AppStyles {
                 .stroke(barsInOwnLook ? Palette.barItemEdge : Palette.edge)
                 .lineWidth(1)
                 .shape(Self.tabShape)
-            Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
+            Style<Text>(.panelTabTitle).font(.size(13)).textColor(Palette.subtle)
             #if APPKIT
             // On the Mac a panel's tools, its `…` and its picker keep the
             // library's plain look with a little room round each glyph, so the
@@ -182,7 +180,7 @@ enum AppStyles {
             plainTool(.panelMenu)
             plainTool(.panelPicker)
             #endif
-            Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold)
+            Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.semibold))
             Style<Image>(.panelTabIcon).width(14).height(14)
 
             // A button's role chooses a style over the one above: it says
@@ -349,17 +347,17 @@ enum AppStyles {
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
         Style<Button>(.toolbarButton)
-            .fontWeight(.semibold)
+            .font(.weight(.semibold))
             .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
         // At a page's foot the actions' words stand regular, the rest as above.
         Style<Button>(.toolbarButton(.bottom))
-            .fontWeight(.regular)
+            .font(.weight(.regular))
 
         Style<Toggle>(.toolbarToggle)
-            .fontWeight(.semibold)
+            .font(.weight(.semibold))
             .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         // listing: end

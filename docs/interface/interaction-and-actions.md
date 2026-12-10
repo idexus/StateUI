@@ -1033,7 +1033,7 @@ struct Settings: View {
                 HStack {
                     VStack {
                         Text("My account")
-                        Text("Opened \(opened) times").fontSize(12)
+                        Text("Opened \(opened) times").font(.size(12))
                     }
                     Spacer()
                     Image(.forward)
@@ -1115,7 +1115,7 @@ struct Notifications: View {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
-                        .fontSize(12)
+                        .font(.size(12))
                         .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
                 }
             }

@@ -135,7 +135,7 @@ struct LightTableSample: SampleContent, ExampleContent {
             + "Switch Snap off, and the table and the photos rest wherever you leave them; on again, the next move "
             + "comes to rest on a photo. The slider is the table's zoom itself: it follows a pinch as you make it, "
             + "and dragging it zooms the table where it stands.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

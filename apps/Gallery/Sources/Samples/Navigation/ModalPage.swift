@@ -26,12 +26,11 @@ struct ModalPage: View {
             SectionTitle("Over everything")
 
             Text("Native modal page")
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("Present a stack: its bar comes with it.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -41,7 +40,7 @@ struct ModalPage: View {
                     .placeholder("Type here: Up and Down move the mark")
 
                 Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
-                    .fontSize(13)
+                    .font(.size(13))
                     .horizontalTextAlignment(.center)
             }
             .spacing(6)
@@ -63,8 +62,7 @@ struct ModalPage: View {
                 }
 
             Text("Depth: \(depth)")
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }

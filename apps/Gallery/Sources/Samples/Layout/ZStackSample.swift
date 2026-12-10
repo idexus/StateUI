@@ -66,7 +66,7 @@ private struct Areas: ExampleContent {
         Text("Resize the window: a proportional area follows the room, an absolute one stays put. A child in "
             + "an area stands there at its own size where its alignments say; right to left, the areas turn "
             + "about the room's middle.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -118,7 +118,7 @@ private struct Badge: View {
 
     var body: some View {
         Text(text)
-            .fontSize(12)
+            .font(.size(12))
             .textColor(.white)
             .background(color)
             .padding(horizontal: 10, vertical: 6)

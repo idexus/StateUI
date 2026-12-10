@@ -21,7 +21,7 @@ struct IconSample: SampleContent, ExampleContent {
                             .horizontalAlignment(.center)
 
                         Text("\(icon)")
-                            .textRole(.caption)
+                            .font(.caption)
                             .horizontalTextAlignment(.center)
                     }
                     .spacing(4)
@@ -78,7 +78,7 @@ struct IconSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Each icon is the platform's own, in the color of what holds it or its tint; press Make another for new bytes.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

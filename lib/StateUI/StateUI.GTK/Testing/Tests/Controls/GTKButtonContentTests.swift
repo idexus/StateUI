@@ -150,7 +150,7 @@ final class GTKButtonContentTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("My account") {}
-                        .fontSize(22).fontWeight(.bold).letterSpacing(2).textColor(.red)
+                        .font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                     Menu("Sort") { Button("By name") {} }
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }

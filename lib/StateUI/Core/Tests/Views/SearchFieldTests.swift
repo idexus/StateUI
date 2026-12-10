@@ -105,7 +105,7 @@ final class SearchFieldTests: XCTestCase {
     func testEachControlWearsItsOwnStyle() {
         let sheet = StyleSheet {
             Style<SearchField>().textColor(.red)
-            Style<TextField>().fontSize(14).textColor(.black)
+            Style<TextField>().font(.size(14)).textColor(.black)
         }
 
         let search = Renders().render(SearchField("tea").node, styles: sheet)
@@ -119,7 +119,7 @@ final class SearchFieldTests: XCTestCase {
     func testAKeyedStyleIsWornAndThePlatformsLookWearsNone() {
         let sheet = StyleSheet {
             Style<SearchField>().textColor(.red)
-            Style<SearchField>(.quiet).fontSize(20)
+            Style<SearchField>(.quiet).font(.size(20))
         }
 
         let keyed = Renders().render(SearchField("tea").style(.quiet).node, styles: sheet)

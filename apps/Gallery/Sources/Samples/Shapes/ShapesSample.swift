@@ -243,14 +243,14 @@ struct ShapesSample: SampleContent, ExampleContent {
                 + "`Rectangle().fill(Palette.accent)`. A `Rectangle` rounds its corners with "
                 + "`cornerRadius`: one number for all four, or each corner by name; a "
                 + "`Capsule`'s ends are always half its shorter side.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A `Path` is whatever you can write down: `M` moves the pen, `L` draws a "
                 + "line to a point, `Z` closes the figure back to where it started - the "
                 + "same SVG path vocabulary on every StateUI host. A `Polygon` closes its "
                 + "figure for you and a `Polyline` leaves it open.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Dashes and their offset are counted in stroke widths: `[3, 2]` at "
@@ -260,7 +260,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                 + "miter limit is how long that join may be, in the same units. The Vs' "
                 + "corner asks for about 2.6: the left V is allowed 10 and keeps its point, "
                 + "the right one is allowed 1 and is cut off flat - a bevel.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The star is five points, each joined to the one two along, so its outline "
@@ -268,7 +268,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                 + "anything there: `.evenOdd` counts that middle as outside and empties it, "
                 + "`.nonzero` counts it as inside and fills it. Everywhere else the two "
                 + "rules agree.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

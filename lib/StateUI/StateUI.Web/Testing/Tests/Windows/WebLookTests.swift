@@ -549,7 +549,7 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Toggle("Plain", isOn: false)
-                Toggle("Large", isOn: false).fontSize(28)
+                Toggle("Large", isOn: false).font(.size(28))
             }
         }
         defer { host.finish() }
@@ -570,7 +570,7 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar(.bottom) {
                     Text("Plain").id("plain")
-                    Text("Bold").fontWeight(.bold).id("bold")
+                    Text("Bold").font(.weight(.bold)).id("bold")
                 }
             } destination: { _ in Text("Pushed") }
         }

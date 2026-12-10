@@ -61,7 +61,7 @@ extension StyleKey where Target == Text {
 
     /// The words of the tab a panel shows: semibold, a style filed under this key standing over it.
     ///
-    ///     Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
+    ///     Style<Text>(.panelSelectedTabTitle).textColor(.white).font(.size(13))
     public static var panelSelectedTabTitle: Self { Self("WorkspaceSelectedTabTitle") }
 }
 
@@ -94,8 +94,8 @@ enum LibraryStyles {
             .padding(horizontal: 10, vertical: 5)
             .background(Color(light: Color(hex: 0x000000, opacity: 0.07), dark: Color(hex: 0xFFFFFF, opacity: 0.1)))
             .shape(.roundedRectangle(6))
-        Style<Text>(.panelTabTitle).fontWeight(.regular).textColor(.text.opacity(0.65))
-        Style<Text>(.panelSelectedTabTitle).fontWeight(.semibold).opacity(1)
+        Style<Text>(.panelTabTitle).font(.weight(.regular)).textColor(.text.opacity(0.65))
+        Style<Text>(.panelSelectedTabTitle).font(.weight(.semibold)).opacity(1)
         Style<Image>(.panelTabIcon).width(16).height(16)
     }
 

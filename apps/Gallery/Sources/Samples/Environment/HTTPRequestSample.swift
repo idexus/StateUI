@@ -23,7 +23,7 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
 
             Text(said)
                 .accessibilityIdentifier("httpRequest.said")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -59,7 +59,7 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("The request goes through the platform's own networking - its certificates, proxy and cookies. "
             + "Open-Meteo answers without a key.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

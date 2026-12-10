@@ -33,17 +33,15 @@ struct TextSpanSample: SampleContent, ExampleContent {
                     TextSpan("counter").textColor(Palette.accent)
                     TextSpan(" = 0")
                 }
-                .fontSize(17)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(17))
 
             Text {
                     TextSpan("Sold ")
-                        .fontSize(17)
+                        .font(.size(17))
                         .textColor(Palette.text)
 
                     TextSpan("out")
-                        .fontSize(17)
-                        .fontWeight(.bold)
+                        .font(.size(17).weight(.bold))
                         .textColor(Palette.onAccent)
                         .background(Palette.accent)
                 }
@@ -51,9 +49,9 @@ struct TextSpanSample: SampleContent, ExampleContent {
             Text {
                     words.enumerated().map { index, word in
                         TextSpan(word + " ")
-                            .fontSize(17)
+                            .font(.size(17))
                             .textColor(index == highlighted ? Palette.accent : Palette.text)
-                            .fontWeight(index == highlighted ? .bold : .regular)
+                            .font(.weight(index == highlighted ? .bold : .regular))
                     }
                 }
 
@@ -66,12 +64,12 @@ struct TextSpanSample: SampleContent, ExampleContent {
                     TextSpan("📌").textColor(Palette.brand)
                     if showsSecond {
                         TextSpan($second)
-                            .fontWeight(.bold)
+                            .font(.weight(.bold))
                             .textColor(Palette.accent)
                     }
                     TextSpan(" pinned")
                 }
-                .fontSize(17)
+                .font(.size(17))
 
             Button("Change the second run") { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
@@ -101,37 +99,37 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 + "so text in two colors is two runs. A run carries font and text properties "
                 + "of its own - size, family, weight, a background behind those words alone. "
                 + "It is not a view, so it has no margin, width or height.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A list is the usual way, one run per token - which is how the code block "
                 + "under every example here is drawn. Moving the highlight sends the two runs "
                 + "that changed and nothing else; the host keeps the rest of the line, the "
                 + "same way it keeps a list of rows.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The pin line's second run reads its words from a state: Change writes them - a letter "
                 + "with a combining mark, then an emoji - and nothing is built again: the count stays. The "
                 + "switch takes the run away, and the runs around it keep their looks.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A run takes its label's underline and spacing unless it says its own: "
                 + "`.textDecorations([])` and `.letterSpacing(0)` are said, and stand against the "
                 + "label's, where a run saying nothing wears them.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A text is made of its words or of its runs, never both: `Text(\"Total\")` "
                 + "or `Text { … }`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The type is `TextSpan`, not `Span`: Swift's own standard library has "
                 + "a `Span` in scope in every file, and it wins - `Span(\"…\")` does not "
                 + "compile.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

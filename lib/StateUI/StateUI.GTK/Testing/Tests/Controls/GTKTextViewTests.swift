@@ -45,16 +45,14 @@ final class GTKTextViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Text("words")
-                        .fontSize(20)
-                        .fontWeight(.bold).fontAttributes(.italic)
-                        .fontFamily("monospace")
+                        .font(.family("monospace").size(20).weight(.bold).attributes(.italic))
                         .textColor(Color(hex: 0xFF0000))
                         .letterSpacing(2)
                         .lineHeight(1.5)
                         .textDecorations(.underline)
                         .maximumLines(2)
                         .horizontalTextAlignment(.center)
-                    Text("fixed").fontSize(20).isFontAutoScalingEnabled(false)
+                    Text("fixed").font(.size(20)).isFontAutoScalingEnabled(false)
                 }
             }
             let labels = host.views(GTKTextView.self)
@@ -189,7 +187,7 @@ final class GTKTextViewTests: XCTestCase {
                 VStack {
                     Text {
                             TextSpan("let ").textColor(Color(hex: 0xFF0000))
-                            TextSpan("x").fontSize(20).fontWeight(.bold).fontAttributes([.italic, .monospacedDigits])
+                            TextSpan("x").font(.size(20).weight(.bold).attributes([.italic, .monospacedDigits]))
                             TextSpan(" = 1").textDecorations(.underline).background(Color(hex: 0xFFFF00))
                         }
                 }

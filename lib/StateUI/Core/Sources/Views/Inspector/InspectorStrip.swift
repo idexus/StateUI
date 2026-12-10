@@ -23,7 +23,7 @@ struct InspectorStrip: View {
                     Row(pass: last, scene: element, index: OpenScenes.shared.index(of: scene), selected: false)
                 } else {
                     Text(InspectorView.waiting(all.count))
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Look.subtle)
                         .lineBreak(.tailTruncation)
                         .margin(horizontal: 8, vertical: 4)

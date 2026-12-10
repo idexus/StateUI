@@ -60,7 +60,7 @@ final class WinUITextViewTests: XCTestCase {
             let words = Array(sizes.flatMap { size in sentences.map { ($0, size) } }.enumerated())
             let host = WinUIRuntime.running {
                 VStack {
-                    ForEach(words, id: \.offset) { Text($0.element.0).fontSize($0.element.1) }
+                    ForEach(words, id: \.offset) { Text($0.element.0).font(.size($0.element.1)) }
                 }
             }
             host.layOut()

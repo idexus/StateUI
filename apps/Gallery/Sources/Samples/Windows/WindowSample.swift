@@ -25,7 +25,7 @@ struct WindowSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("On GNOME the place, maximizing, minimizing and the bound do nothing. What the window is made "
             + "of - its background - is the gallery's look, which the Appearance sample chooses.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
@@ -35,8 +35,7 @@ struct WindowSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(window.title ?? "Platform title")
-                .fontSize(15)
-                .fontWeight(.bold)
+                .font(.size(15).weight(.bold))
 
             HStack {
                 action("Rename") {
@@ -87,7 +86,7 @@ struct WindowSample: SampleContent, ExampleContent {
                 }
 
             Text("Sample frame: \(Int(width)) × \(Int(height))")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)

@@ -72,10 +72,10 @@ final class TextOnABarTests: XCTestCase {
     /// label's, the same before and after the words are given a place.
     func testTheLookWrittenOnTheWordsIsTheLabels() throws {
         let before = try XCTUnwrap(bar(Text("Page").toolbar {
-            Text("Ready").textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4).placement(at: .start)
+            Text("Ready").textColor(.red).font(.weight(.bold)).background(Color.yellow).padding(4).placement(at: .start)
         }).first?.children.first)
         let after = try XCTUnwrap(bar(Text("Page").toolbar {
-            Text("Ready").placement(at: .start).textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4)
+            Text("Ready").placement(at: .start).textColor(.red).font(.weight(.bold)).background(Color.yellow).padding(4)
         }).first?.children.first)
 
         XCTAssertEqual(before.properties, after.properties, "one look, either side of its place")
@@ -158,7 +158,7 @@ final class TextOnABarTests: XCTestCase {
 
     /// A style of the bar's words dresses words written as a `Text`, and what is written on the text stands over it.
     func testAStyleOfTheBarsWordsDressesATextAndItsOwnLookWins() throws {
-        let sheet = StyleSheet { Style<ToolbarLabel>().fontWeight(.bold).textColor(.red) }
+        let sheet = StyleSheet { Style<ToolbarLabel>().font(.weight(.bold)).textColor(.red) }
         let patch = Renders().render(Text("Page").toolbar { Text("Ready").textColor(.blue) }.node, styles: sheet)
         let label = try XCTUnwrap(patch.subtree.first { $0.type == ToolbarLabelContract.nodeType })
         XCTAssertEqual(label.properties[FontElementContract.fontWeight.token], FontWeight.bold.memberValue, "the style's")
@@ -235,7 +235,7 @@ final class TextOnABarTests: XCTestCase {
 
     /// A style of `Text` styles a page's words, not a bar's label.
     func testAStyleOfTextReachesNoLabel() throws {
-        let sheet = StyleSheet { Style<Text>().fontSize(30) }
+        let sheet = StyleSheet { Style<Text>().font(.size(30)) }
         let page = Text("Page").toolbar { Text("Ready").id("status") }
         let patch = Renders().render(page.node, styles: sheet)
         let label = try XCTUnwrap(patch.subtree.first { $0.type == ToolbarLabelContract.nodeType })

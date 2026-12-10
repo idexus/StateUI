@@ -17,7 +17,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Press the row and hold: its arrow dims while the press stands.")
-                .fontSize(14)
+                .font(.size(14))
 
             // One control: its words name it to a screen reader, and a press on its content is its own.
             Button("My account", action: open)
@@ -27,7 +27,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                         VStack {
                             Text("My account")
                             Text("Manage your profile")
-                                .fontSize(12)
+                                .font(.size(12))
                                 .textColor(Palette.subtle)
                         }
                         .spacing(2)
@@ -42,11 +42,11 @@ struct ControlContentSample: SampleContent, ExampleContent {
                 }
 
             Text("Opened \(opened) times")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
 
             Text("Choose a sorting: the row shows it.")
-                .fontSize(14)
+                .font(.size(14))
 
             // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
             // content, and a screen reader hears "Sort" with the value the row shows.
@@ -67,7 +67,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
             }
 
             Text("Turn the setting: its detail dims while it is off.")
-                .fontSize(14)
+                .font(.size(14))
 
             // A toggle shows content where its words stand, its switch or its box beside it.
             Toggle("Notifications", isOn: $notifications)
@@ -76,7 +76,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                     VStack {
                         Text("Notifications")
                         Text("Sound and badge")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                             .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
                     }
@@ -93,7 +93,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                             Text("Documentation")
                                 .textColor(Palette.accent)
                             Text("stateui.dev")
-                                .fontSize(12)
+                                .font(.size(12))
                                 .textColor(Palette.subtle)
                         }
                         .spacing(2)
@@ -114,7 +114,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
             + "passive views; in a menu and on a bar the control shows its words and its icon. A menu's button "
             + "keeps its menu and its arrow; a toggle its switch or its box, a tap on its content doing what a tap "
             + "on its words does; a link its address, opened once.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

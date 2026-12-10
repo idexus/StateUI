@@ -20,13 +20,12 @@ struct Row: View {
         return VStack {
             Text("#\(pass.number)  \(Look.road(pass.road))  "
                 + (pass.causes.isEmpty ? "" : "for " + pass.causes.joined(separator: ", ")))
-                .fontSize(12)
-                .fontWeight(.bold)
+                .font(.size(12).weight(.bold))
                 .textColor(Look.ink)
                 .lineBreak(.tailTruncation)
 
             Text("Swift \(swift) · host \(host) · \(built) built · \(carried) carried")
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Look.subtle)
                 .lineBreak(.tailTruncation)
         }

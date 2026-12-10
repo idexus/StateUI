@@ -87,7 +87,7 @@ final class GTKMotionTests: XCTestCase {
             let size = State(wrappedValue: 12.0)
             let host = GTKRuntime.running(clock: clock) {
                 VStack {
-                    Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
+                    Text("moving").background(fill.projectedValue).padding(room.projectedValue).font(size: size.projectedValue)
                     Button("Go") {
                         let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
                         _ = try XCTUnwrap(fill.projectedValue.motionChannel).move(to: Color(red: 0, green: 0, blue: 255), motion)

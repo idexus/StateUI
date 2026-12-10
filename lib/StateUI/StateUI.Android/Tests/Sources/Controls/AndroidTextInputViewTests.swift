@@ -143,7 +143,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let hidden = State(wrappedValue: false)
             let host = AndroidRuntime.running {
                 VStack {
-                    TextField(name.projectedValue).isPassword(hidden.wrappedValue).fontWeight(.bold)
+                    TextField(name.projectedValue).isPassword(hidden.wrappedValue).font(.weight(.bold))
                     Button("Hide") { hidden.wrappedValue = true }
                 }
             }
@@ -169,7 +169,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let readOnly = State(wrappedValue: false)
             let host = AndroidRuntime.running {
                 VStack {
-                    TextField(name.projectedValue).isPassword(true).isReadOnly(readOnly.wrappedValue).fontWeight(.bold)
+                    TextField(name.projectedValue).isPassword(true).isReadOnly(readOnly.wrappedValue).font(.weight(.bold))
                     Button("Lock") { readOnly.wrappedValue.toggle() }
                 }
             }

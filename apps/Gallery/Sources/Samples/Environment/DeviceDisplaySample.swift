@@ -23,22 +23,21 @@ struct DeviceDisplaySample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(Int(device.display.width ?? 0)) × \(Int(device.display.height ?? 0)) px")
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text(device.display.density.map { density in
                 "\(Int((device.display.width ?? 0) / density)) × "
                     + "\(Int((device.display.height ?? 0) / density)) pt at \(density)x"
             } ?? "density not said")
-                .fontSize(15)
+                .font(.size(15))
 
             Text("orientation · \(device.display.orientation)")
-                .fontSize(15)
+                .font(.size(15))
             Text("rotation · \(device.display.rotation)")
-                .fontSize(15)
+                .font(.size(15))
             Text(device.display.refreshRate.map { "refresh · \(Int($0)) Hz" } ?? "refresh · not said")
-                .fontSize(15)
+                .font(.size(15))
         }
         .spacing(10)
     }
@@ -51,7 +50,7 @@ struct DeviceDisplaySample: SampleContent, ExampleContent {
             + "rotation, and the width and height swapping places. A "
             + "desktop answers by its screen's shape: landscape unless it "
             + "is taller than wide.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

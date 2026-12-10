@@ -34,7 +34,7 @@ final class WearingTests: XCTestCase {
     }
 
     func testATierProtocolTheContractDoesNotListIsSaid() {
-        _ = Beacon().fontSize(12)
+        _ = Beacon().font(.size(12))
 
         XCTAssertTrue(hasComplained("Test.Beacon was handed `FontElement.fontSize`"))
     }

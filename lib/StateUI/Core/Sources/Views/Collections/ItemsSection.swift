@@ -7,7 +7,7 @@
 ///     ItemsView(sections: shelves.map { shelf in
 ///         ItemsSection(shelf.items) { Text($0) }
 ///             .id(shelf.name)
-///             .header { Text(shelf.name).fontWeight(.bold) }
+///             .header { Text(shelf.name).font(.weight(.bold)) }
 ///     })
 ///
 /// A section is known by the value `.id` gives it, as an item is by its own;

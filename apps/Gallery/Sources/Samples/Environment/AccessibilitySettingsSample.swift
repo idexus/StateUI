@@ -21,13 +21,13 @@ struct AccessibilitySettingsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("less motion · \(settings.reducesMotion ? "on" : "off")")
-                .fontSize(15)
+                .font(.size(15))
             Text("more contrast · \(settings.prefersHigherContrast ? "on" : "off")")
-                .fontSize(15)
+                .font(.size(15))
             Text("screen reader · \(settings.isScreenReaderOn ? "on" : "off")")
-                .fontSize(15)
+                .font(.size(15))
             Text("words · \(Int((settings.textScale * 100).rounded())) %")
-                .fontSize(15)
+                .font(.size(15))
 
             // A rule drawn stronger where the user asked for more contrast.
             Rectangle()
@@ -42,7 +42,7 @@ struct AccessibilitySettingsSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Turn on less motion, more contrast, a screen reader or larger text in the system's settings, "
             + "and the page follows. A setting a platform does not tell stays off, and the words at 100 %.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

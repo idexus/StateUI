@@ -188,7 +188,7 @@ struct FilesPage: View {
     var body: some View {
         VStack {
             Text(res.title)
-                .fontSize(res.heading.size)
+                .font(.size(res.heading.size))
                 .lineHeight(res.heading.lineHeight)
 
             SearchField($query)

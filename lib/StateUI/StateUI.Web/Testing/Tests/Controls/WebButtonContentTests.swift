@@ -50,8 +50,7 @@ private struct LookPage: View {
     var body: some View {
         VStack {
             Button("My account") {}
-                .fontSize(22)
-                .fontWeight(.bold)
+                .font(.size(22).weight(.bold))
                 .textColor(.red)
                 .letterSpacing(2)
                 .content { Text("Inside") }

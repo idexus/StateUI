@@ -91,11 +91,11 @@ final class AndroidTextViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Text {
-                            TextSpan("small ").textColor(.red).fontSize(12)
-                            TextSpan("large").fontSize(36).fontWeight(.bold)
+                            TextSpan("small ").textColor(.red).font(.size(12))
+                            TextSpan("large").font(.size(36).weight(.bold))
                         }
                         .horizontalAlignment(.start)
-                    Text("small large").fontSize(12).horizontalAlignment(.start)
+                    Text("small large").font(.size(12)).horizontalAlignment(.start)
                 }
             }
             host.layOut()
@@ -156,7 +156,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testATextsCaseAndLetterSpacingAreItsOwn() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Text("Hello").textCase(.uppercase).fontSize(20).letterSpacing(2)
+                Text("Hello").textCase(.uppercase).font(.size(20)).letterSpacing(2)
             }
 
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)

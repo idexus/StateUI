@@ -28,12 +28,11 @@ struct MissingPage: View {
     var body: some View {
         VStack {
             Text("Nothing called \"\(id)\"")
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("The route asked for a page the catalog does not have.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 

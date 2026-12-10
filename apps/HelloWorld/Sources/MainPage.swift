@@ -17,8 +17,7 @@ struct MainPage: View {
                 .horizontalAlignment(.center)
 
             Text(name.isEmpty ? "Hello, StateUI!" : "Hello, \(name)!")
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
                 .horizontalAlignment(.center)
 
             TextField($name)

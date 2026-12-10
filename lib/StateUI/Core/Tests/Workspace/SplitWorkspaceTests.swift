@@ -391,7 +391,7 @@ final class SplitWorkspaceTests: XCTestCase {
                        "the library's panel where the application files no sheet")
         XCTAssertEqual(unstyled.other.properties["background"], Color.transparent.memberValue, "and its tabs")
 
-        let plain = try parts(StyleSheet { Style<Text>().fontSize(40); Style<Stack>().background(.red) })
+        let plain = try parts(StyleSheet { Style<Text>().font(.size(40)); Style<Stack>().background(.red) })
         XCTAssertEqual(plain.panel.properties[BorderElementContract.lineWidth.token], .number(1), "the library's panel")
         XCTAssertNotEqual(plain.shown.properties["background"], Color.red.memberValue, "no implicit Stack style")
         XCTAssertEqual(plain.other.properties["background"], Color.transparent.memberValue, "a tab not shown is clear")
@@ -402,7 +402,7 @@ final class SplitWorkspaceTests: XCTestCase {
         let filed = try parts(StyleSheet {
             Style<Surface>(.panel).background(.white).lineWidth(2)
             Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
-            Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
+            Style<Text>(.panelSelectedTabTitle).textColor(.white).font(.size(13))
         })
         XCTAssertEqual(filed.panel.properties["background"], Color.white.memberValue)
         XCTAssertEqual(filed.panel.properties[BorderElementContract.lineWidth.token], .number(2))

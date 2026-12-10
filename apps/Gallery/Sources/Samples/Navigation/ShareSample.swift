@@ -26,7 +26,7 @@ struct ShareSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("share.share")
 
             Text(answer)
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
         }
         .spacing(10)
@@ -44,7 +44,7 @@ struct ShareSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Pick a place the platform offers - or cancel the sheet.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -41,7 +41,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("drawnAway.grown")
 
             Text("Turned \(turned), moved \(moved), grown \(grown)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
                 .accessibilityIdentifier("drawnAway.counts")
         }
@@ -51,7 +51,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
     private func card(_ words: String) -> some View {
         ZStack {
             Text(words)
-                .fontSize(15)
+                .font(.size(15))
                 .padding(20)
                 .horizontalTextAlignment(.center)
         }
@@ -66,7 +66,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Every view of StateUI's own takes a press where it is drawn. A control the platform tracks itself - "
             + "a button of the Mac's - is found where it is drawn and follows its click by the frame it was laid out in.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

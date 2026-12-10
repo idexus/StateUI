@@ -50,7 +50,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
             Text("Close the app completely and open it again: the count, the name and "
                 + "the note are where you left them - the note's lines, its accent laid "
                 + "over a letter and its family of three joined into one picture as well.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The value written beside the state - `= 0` - is what it holds when "
@@ -58,7 +58,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 + "it can be seen. Reading and writing are exactly what they are on any "
                 + "other @State: nothing is awaited, and a write reaches the store by "
                 + "itself.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("They are kept in the platform's own settings store where it has one - "
@@ -66,7 +66,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 + "there, and in a file of the host's where it has none. So a key holds "
                 + "only what such a store holds: a whole number, a number, true or false, "
                 + "or text. An enum over one of those is one line, as Shade is here.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -80,7 +80,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Pressed \(visits) times, ever")
-                .fontSize(22)
+                .font(.size(22))
                 .horizontalTextAlignment(.center)
 
             HStack {
@@ -98,7 +98,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 .placeholder("Your name")
 
             Text(who.isEmpty ? "Welcome back" : "Welcome back, \(who)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             // A key whose value is an enum - kept as the word it is spelled

@@ -164,7 +164,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
 
             // WHERE THE RING CAME TO REST, told once it is still.
             Text("At rest on \(Self.cards[rested].name)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
                 .gridRow(1)
@@ -312,15 +312,14 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                     // ONE LINE, whatever the card's width: a caption that
                     // wrapped would change the picture's height with it.
                     Text(card.name)
-                        .fontSize(phone ? 14 : 18)
-                        .fontWeight(.bold)
+                        .font(.size(phone ? 14 : 18).weight(.bold))
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
 
                     // A phone's small card carries its name alone.
                     if !phone {
                         Text("Placed by arithmetic")
-                            .fontSize(10)
+                            .font(.size(10))
                             .textColor(Palette.onBrand)
                             .opacity(0.8)
                             .lineBreak(.tailTruncation)
@@ -441,7 +440,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "nearest - and its dots are a few lines of arithmetic. `GalleryView`, under "
                 + "Items and Cards, is the same "
                 + "layout with the arithmetic for a wheel, a fan, a row and a deck already written.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Swipe, drag or scroll left or right to turn the ring - a finger, the "
@@ -460,7 +459,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "the program turn the ring a card every two seconds: hold the ring as a card is due. With `Waits "
                 + "for the hand` - `.programWrites(.deferLatest)` - it stays under the hand and goes there once let "
                 + "go; without, the write takes it from the hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Nothing that turns the ring is read in the body. The arithmetic runs on "
@@ -469,7 +468,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "no view built. Flung outward, an engine is handed how fast the parameters "
                 + "travel - `.engine(sampling: $turn)`, its sample's `velocity` - and writes how far "
                 + "the ring is flung, which the arithmetic follows on the same frame.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

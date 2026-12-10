@@ -17,7 +17,7 @@ struct StepperSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Servings: \(Int(servings))")
-                .fontSize(22)
+                .font(.size(22))
                 .horizontalTextAlignment(.center)
 
             Stepper($servings)
@@ -55,18 +55,18 @@ struct StepperSample: SampleContent, ExampleContent {
             Text("A `Stepper` is a `Slider` for a value with few enough steps to name. This "
                 + "one goes from 1 to 12 and never lands between two servings - which is "
                 + "what a stepper is for.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The second holds the same value, stepped by five: `step` is how far "
                 + "one tap goes, and `minimum` and `maximum` are where the buttons stop.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Send it far: the value is the new one at once and moves smoothly "
                 + "underneath, and a stepper shows only its steps on the way - never a "
                 + "number between two.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

@@ -54,14 +54,14 @@ struct IdentitySample: SampleContent, ExampleContent {
         VStack {
             Text("Type in a field, then insert a row above it: the text stays with its "
                 + "row, because the row - its field and its state - does.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A row is identified by its item, which is `ForEach`'s rule. Known by "
                 + "position, an inserted row would rewrite every row into the one below "
                 + "it, which is why a plain `for` does not compile here. A row may still "
                 + "write an `.id()` of its own, and the author's wins.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -81,7 +81,7 @@ private struct IdentityRow: View {
         // The field takes what the name and the button leave.
         Grid {
             Text(item)
-                .fontSize(15)
+                .font(.size(15))
                 .verticalAlignment(.center)
 
             TextField($typed)

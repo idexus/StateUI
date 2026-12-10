@@ -298,7 +298,7 @@ final class UIKitMotionTests: XCTestCase {
         let open = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
-                Text(open.wrappedValue ? "The popover shows" : "The popover is closed").fontSize(13).id("said")
+                Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

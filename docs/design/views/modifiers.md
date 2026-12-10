@@ -16,7 +16,7 @@ among them - do the same thing by hand.
 
 ```text
   Text("Total")           Node(Text, properties: [text: "Total"])
-    .fontSize(20)          copy, properties[fontSize] = 20
+    .font(.size(20))       copy, properties[fontSize] = 20
     .onTapped { … }        copy, events[tapped] += handler
     .id("total")           copy, id = "total"
     .contextMenu { … }     copy, children += ContextMenu(...)

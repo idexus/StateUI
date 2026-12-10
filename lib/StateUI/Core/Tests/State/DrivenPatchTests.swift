@@ -117,7 +117,7 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: an animated value
-    /// from a plain number (`fontSize($size)`), a plain flag the host sets
+    /// from a plain number (`font(size: $size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the
     /// host sets and reports (`isOn($on)`), and a
     /// MEMBER (`horizontalAlignment($side)`), which crosses as its number and is
@@ -133,7 +133,7 @@ final class DrivenPatchTests: XCTestCase {
         let page = try page(
             VStack {
                 Text("bound")
-                    .fontSize(size.projectedValue)
+                    .font(size: size.projectedValue)
                     .isVisible(shown.projectedValue)
                     .horizontalAlignment(side.projectedValue)
                 TextField()
@@ -162,7 +162,7 @@ final class DrivenPatchTests: XCTestCase {
 
         let card = ZStack {
             Text("words")
-                .fontSize(number.projectedValue)
+                .font(size: number.projectedValue)
                 .textColor(color.projectedValue)
                 .letterSpacing(number.projectedValue)
         }

@@ -47,7 +47,7 @@ private struct Counter: View {
 
     var body: some View {
         VStack {
-            Text("\(count)").fontSize(24)
+            Text("\(count)").font(.size(24))
             Button("Add") { count += 1 }
         }
     }

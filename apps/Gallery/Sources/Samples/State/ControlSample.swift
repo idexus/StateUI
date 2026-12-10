@@ -42,7 +42,7 @@ private struct SharedTextRows: ExampleContent {
 
             Text(says)
                 .accessibilityIdentifier("control.rows.says")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -54,7 +54,7 @@ private struct SharedTextRows: ExampleContent {
         Text("Every row's field shows the same words and is named `editor`, and each row keeps a handle of its "
             + "own: the text is shared, the handles are not. A row's button reaches its own row's field however "
             + "the rows stand, and a row that leaves takes its handle with it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -124,7 +124,7 @@ private struct RowsHandedTheirHandles: ExampleContent {
 
             Text(says)
                 .accessibilityIdentifier("control.handed.says")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -154,7 +154,7 @@ private struct RowsHandedTheirHandles: ExampleContent {
         Text("The page keeps the handles and hands each row its own, so the page's button and the bar's reach the "
             + "chosen row's field wherever the row stands. A row holds nothing that changes as the page says what "
             + "happened, so it is carried - and its field keeps its handle.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -231,7 +231,7 @@ private struct OneHandleTwoFields: ExampleContent {
 
             Text(says)
                 .accessibilityIdentifier("control.fields.says")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -251,7 +251,7 @@ private struct OneHandleTwoFields: ExampleContent {
         Text("A handle is for one control. With one field shown, Focus puts the keyboard on it. With none, the "
             + "call says the handle is on no view; with both, that it is on several - both fields stay as they "
             + "are, and with one of them hidden again the other answers.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -281,7 +281,7 @@ private struct FormKeepingItsHandle: ExampleContent {
 
             Text(says)
                 .accessibilityIdentifier("control.form.says")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -301,7 +301,7 @@ private struct FormKeepingItsHandle: ExampleContent {
         Text("The form keeps its words and the handle of the field that shows them. The view pins the handle; "
             + "the form begins editing by itself. With the field hidden the handle is on no view, and the call "
             + "says so.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

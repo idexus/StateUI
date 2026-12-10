@@ -185,8 +185,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("Save")
-                        .fontSize(20)
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
                         .textColor(Color(hex: 0xFFFFFF))
                         .background(Color(hex: 0x0000FF))
                         .stroke(Color(hex: 0xFF0000))

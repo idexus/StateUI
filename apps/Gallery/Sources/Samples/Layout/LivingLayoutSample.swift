@@ -36,7 +36,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("A stack")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
@@ -49,7 +49,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 ForEach(rows) { number in
                     ZStack {
                         Text(Self.name(of: number))
-                            .fontSize(15)
+                            .font(.size(15))
                             .verticalAlignment(.center)
                     }
                     .style(.card)
@@ -82,7 +82,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             .spacing(8)
 
             Text("A grid, its columns changing width")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
@@ -116,7 +116,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
     ) -> some View {
         ZStack {
             Text(text)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.onBrand)
                 .horizontalAlignment(.center)
                 .verticalAlignment(.center)
@@ -136,12 +136,12 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 + "example says nothing about animation: it writes "
                 + "`rows.insert(…)`, and the layout works out where everything "
                 + "belongs the same way it would if nothing moved.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Springy rows gives every row of the stack a body: it comes onto its new place on a spring, a "
                 + "little past it and back, where the rows otherwise slide under the layout's own motion.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The grid is the same thing one level up. Its columns change "
@@ -149,14 +149,14 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 + "is given is somewhere it travels to. A view that ARRIVES "
                 + "fades in; one that leaves goes at once and the gap closes "
                 + "behind it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A layout's own SIZE changing is different, and deliberately: "
                 + "drag the window and the children track it exactly, because a "
                 + "resize is something a user is doing rather than something "
                 + "the interface decided.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -185,7 +185,7 @@ private struct GrowingWords: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the switch on: the button grows, and its longer words show once its box holds them.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -69,8 +69,7 @@ struct DrivenSample: SampleContent, ExampleContent {
             // frame is shown it is handed where the marker HAS GOT TO and
             // writes the percentage, and nothing here reads anything.
             Text($percent)
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
                 .horizontalAlignment(.center)
                 .engine(sampling: $offset) { _, offset in
                     percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
@@ -80,7 +79,7 @@ struct DrivenSample: SampleContent, ExampleContent {
             // Off ordinary state: described again each time the switch is
             // thrown.
             Text("Sent under \(law)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
@@ -111,7 +110,7 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "by one and says `for slowly`. The percentage is written by an engine "
                 + "sampling a driven value; the caption under it is described "
                 + "from `slowly`, which is ordinary `@State`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A value the host holds is worn by a property the way a plain value is: "
@@ -122,7 +121,7 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "does not have. Every `@State` the host can animate has a channel while a view "
                 + "shows it, so both values here are ordinary `@State`; nothing reads either in a "
                 + "body, and the run costs no render at all.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`offset` itself is where the value is going. Where the host shows it is "
@@ -133,7 +132,7 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "every frame the marker moves, handed that frame's sample, and writes "
                 + "the percentage; words that come out the same are no write, so a reading that "
                 + "rounds to the same number costs nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A conversion rewrites where one value is going as another; an engine "
@@ -142,7 +141,7 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "marker moves rather than resizing: a translation is a drawing field and "
                 + "costs no layout, while a width written per frame measures the layout again "
                 + "every time. Wherever a value moves quickly, reach for the transform.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

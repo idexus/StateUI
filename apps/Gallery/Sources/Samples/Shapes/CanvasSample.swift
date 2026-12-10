@@ -56,7 +56,7 @@ private struct FollowsState: ExampleContent {
         Text("The drawing is a list of instructions described in Swift. They travel to "
             + "the host, which draws them on the platform's canvas. The bars are read "
             + "inside the drawing, so new numbers draw it again.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -104,7 +104,7 @@ private struct FollowsAFinger: ExampleContent {
     var notes: (any View)? {
         Text("Every point the finger reports is a write: the trail changes, the "
             + "drawing is described again, and the new instructions travel.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

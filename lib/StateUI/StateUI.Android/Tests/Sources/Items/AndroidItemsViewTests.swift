@@ -62,7 +62,7 @@ final class AndroidItemsViewTests: XCTestCase {
             _ = driver.start(clock: nil, reducesMotion: false) {
                 VStack {
                     Text("Rows")
-                    ItemsView(numbers.wrappedValue) { Text("Row \($0)").fontSize(14).padding(10) }
+                    ItemsView(numbers.wrappedValue) { Text("Row \($0)").font(.size(14)).padding(10) }
                         .width(300).height(400)
                 }
             }

@@ -37,13 +37,12 @@ struct ScenesSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text(said)
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
                     .horizontalTextAlignment(.center)
 
                 Text("Scenes open: \(application.scenes.count)")
-                    .fontSize(13)
+                    .font(.size(13))
                     .horizontalTextAlignment(.center)
             }
             .spacing(4)

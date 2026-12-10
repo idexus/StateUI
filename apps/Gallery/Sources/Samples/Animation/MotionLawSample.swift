@@ -38,21 +38,21 @@ struct MotionLawSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("A change that travels")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
             panel(travels: true)
 
             Text("The same, told to stay still")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
             panel(travels: false)
 
             Text("The same, holding only its size still")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
@@ -66,7 +66,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
             .spacing(8)
 
             Text("A move's own law, then the one declared for the value")
-                .fontSize(11)
+                .font(.size(11))
                 .letterSpacing(1)
                 .textColor(Palette.subtle)
 
@@ -124,17 +124,17 @@ struct MotionLawSample: SampleContent, ExampleContent {
         VStack {
             Text("Press Size or Color. The first panel travels, the second "
                 + "arrives immediately, and the third holds only its size still.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Change the law to compare eased, spring, slow and immediate "
                 + "motion. StateUI sends destinations; the host supplies the frames.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Press Slow move, then Back: the move takes two seconds, and Back "
                 + "springs, because a law given to a move is that move's alone.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -158,13 +158,13 @@ struct ChangeAwaited: ExampleContent {
         VStack {
             VStack {
                 Text("Saved to the drafts")
-                    .fontSize(15)
+                    .font(.size(15))
                     // DRIVEN: the host carries `shift` there, and the change
                     // that wrote it waits for the state to arrive.
                     .translationX($shift)
 
                 Text("A moment ago")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
                     // A LINE OF ITS OWN PACE, inside the panel: the change
                     // waits for it as it does for the panel.
@@ -198,7 +198,7 @@ struct ChangeAwaited: ExampleContent {
 
             Text("the change · \(said)")
                 .accessibilityIdentifier("change.said")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -233,7 +233,7 @@ struct ChangeAwaited: ExampleContent {
             + "`settled`. Press again before that: the first change says `interrupted`, and the second "
             + "goes on to `settled`. Move sends the small line across the panel, and the change waits "
             + "for it to arrive. Slide writes a state the host carries the first line by.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

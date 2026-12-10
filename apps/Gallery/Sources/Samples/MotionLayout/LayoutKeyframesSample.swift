@@ -182,8 +182,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
                 Text(card.name)
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(Palette.onBrand)
                     .horizontalAlignment(.center)
             }
@@ -197,7 +196,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
         Text("Drag across, or tap Ring, Grid or Pile: the arithmetic is asked at 0, 1 and 2 alone, and every card goes "
             + "from its place in one layout to its place in the next. Turn the hand off and the axis is keyframes "
             + "alone - no gesture - so only the buttons move it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

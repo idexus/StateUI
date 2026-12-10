@@ -39,7 +39,7 @@ private enum Route: Hashable { case detail(String) }
 private struct Counter: View {
     @Binding var count: Int
 
-    var body: some View { Text("Count: \(count)").fontSize(20) }
+    var body: some View { Text("Count: \(count)").font(.size(20)) }
 }
 
 /// The stack's root. Every page's view names its page, in the message that
@@ -70,7 +70,7 @@ private struct DetailPage: View {
 private struct SettingsPage: View {
     var body: some View {
         VStack {
-            Text("Settings").fontWeight(.bold)
+            Text("Settings").font(.weight(.bold))
             Toggle(true).kind(.switch).onToggled { _ in }
         }
         .pageTitle("Settings")
@@ -142,7 +142,7 @@ final class DeterminismTests: XCTestCase {
         let session = WindowSession()
 
         let styles = StyleSheet {
-            Style<Text>().fontSize(14).textColor(Color(light: .black, dark: .white))
+            Style<Text>().font(.size(14)).textColor(Color(light: .black, dark: .white))
             Style<Button>().background(Color(hex: 0x512BD4)).textColor(.white)
         }
 

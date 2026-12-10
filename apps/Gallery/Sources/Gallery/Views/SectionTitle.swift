@@ -19,8 +19,7 @@ struct SectionTitle: View {
             // a user moving through a long sample page by its headings
             // lands on these, and on nothing that merely looks bold.
             .accessibilityHeading(.h2)
-            .fontSize(13)
-            .fontWeight(.bold)
+            .font(.size(13).weight(.bold))
             .textColor(Palette.subtle)
             .verticalAlignment(.center)
     }
@@ -40,8 +39,7 @@ struct ExampleTitle: View {
     var body: some View {
         Text(text)
             .accessibilityHeading(.h2)
-            .fontSize(17)
-            .fontWeight(.bold)
+            .font(.size(17).weight(.bold))
             .verticalAlignment(.center)
     }
 }

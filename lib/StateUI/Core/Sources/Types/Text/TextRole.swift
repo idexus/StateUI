@@ -7,7 +7,7 @@
 /// A step of the platform's own type ramp, from the largest to the smallest: each platform gives its own size and
 /// weight to each, and the size grows with the user's text size.
 ///
-///     Text("Inbox").textRole(.title)
+///     Text("Inbox").font(.title)
 ///
 /// A size or a weight the view gives itself stands over its role's.
 public enum TextRole: Int32, Sendable, CaseIterable {

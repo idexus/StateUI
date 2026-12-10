@@ -32,7 +32,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
             ZStack {
                 Grid {
                     Text("A property, carried")
-                        .fontSize($look.fontSize)
+                        .font(size: $look.fontSize)
                         .textColor($look.textColor)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
@@ -106,12 +106,12 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
         VStack {
             Text("Each button moves one field of the state behind the panel and its caption, "
                 + "through that field's channel. The build counter stays still while they move.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Size takes the panel's height to 160 slowly enough to press Stop "
                 + "half way. Back restores what the other buttons leave changed.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

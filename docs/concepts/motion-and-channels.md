@@ -160,7 +160,7 @@ struct PanelExample: View {
         VStack {
             VStack {
                 Text("A property, carried")
-                    .fontSize($look.fontSize)
+                    .font(size: $look.fontSize)
             }
             .width($look.width)
             .background($look.background)
@@ -706,7 +706,7 @@ struct CardTitle: View {
 
     var body: some View {
         Text("Card \(card)")
-            .fontSize(large ? 28 : 15)
+            .font(.size(large ? 28 : 15))
             .transitionID("title")
             .transitionScope(card)
     }

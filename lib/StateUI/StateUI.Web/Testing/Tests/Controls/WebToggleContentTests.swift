@@ -34,7 +34,7 @@ private struct ContentLookPage: View {
         VStack {
             if let kind {
                 Toggle("Notifications", isOn: false).kind(kind)
-                    .fontSize(22).fontWeight(.bold).textColor(.red)
+                    .font(.size(22).weight(.bold)).textColor(.red)
                     .content { VStack { Text("Inside").horizontalAlignment(.start) } }
             } else {
                 Link("Documentation", address: "https://example.com")

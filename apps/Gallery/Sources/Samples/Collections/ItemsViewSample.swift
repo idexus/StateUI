@@ -24,12 +24,12 @@ private struct LongList: ExampleContent {
             ItemsView(numbers) { number in
                 HStack {
                     Text("\(number)")
-                        .fontSize(14)
+                        .font(.size(14))
                         .width(90)
                         .verticalAlignment(.center)
 
                     Text("\(number * number)")
-                        .fontSize(13)
+                        .font(.size(13))
                         .textColor(Palette.subtle)
                         .verticalAlignment(.center)
                 }
@@ -38,15 +38,14 @@ private struct LongList: ExampleContent {
             }
             .header {
                 Text("N and N², a thousand times")
-                    .fontSize(11)
-                    .fontWeight(.bold)
+                    .font(.size(11).weight(.bold))
                     .textColor(Palette.subtle)
                     .padding(horizontal: 14, vertical: 8)
                     .background(Palette.raised)
             }
             .footer {
                 Text("That is all of them.")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
                     .padding(horizontal: 14, vertical: 8)
             }
@@ -59,7 +58,7 @@ private struct LongList: ExampleContent {
                 .gridRow(2)
 
             Text(selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(2)
         }
@@ -70,7 +69,7 @@ private struct LongList: ExampleContent {
 
     var notes: (any View)? {
         Text("Scroll to the end, tap a row to select it, and rotate the rows one place either way.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -91,7 +90,7 @@ private struct AcrossList: ExampleContent {
             // A row: one card beside another, each as wide as it says.
             ItemsView(1...200) { number in
                 Text("Card \(number)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .horizontalTextAlignment(.center)
                     .verticalTextAlignment(.center)
                     .width(120)
@@ -103,7 +102,7 @@ private struct AcrossList: ExampleContent {
             // Each tag as wide as its word.
             ItemsView(Self.tags) { tag in
                 Text(tag)
-                    .fontSize(13)
+                    .font(.size(13))
                     .padding(horizontal: 14, vertical: 0)
                     .verticalTextAlignment(.center)
                     .background(Palette.raised)
@@ -117,7 +116,7 @@ private struct AcrossList: ExampleContent {
 
     var notes: (any View)? {
         Text("Swipe both strips: the cards share one width, and every tag is as wide as its word.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -134,8 +133,7 @@ private struct GridList: ExampleContent {
             // Columns at least 100 wide: as many as the width holds.
             ItemsView(0..<120) { number in
                 Text("\(number)")
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(.white)
                     .horizontalTextAlignment(.center)
                     .verticalTextAlignment(.center)
@@ -150,7 +148,7 @@ private struct GridList: ExampleContent {
                 .gridRow(1)
 
             Text(opened.map { "Tile \($0) opened." } ?? "Open a tile.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(1)
         }
@@ -161,7 +159,7 @@ private struct GridList: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the device or widen the window: the columns follow the width.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -194,14 +192,13 @@ private struct GroupedList: ExampleContent {
             ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
                 let section = ItemsSection(shelf.items) { item in
                     Text(item)
-                        .fontSize(14)
+                        .font(.size(14))
                         .padding(horizontal: 14, vertical: 10)
                 }
                 .id(shelf.name)
                 .header {
                     Text(shelf.name)
-                        .fontSize(12)
-                        .fontWeight(.bold)
+                        .font(.size(12).weight(.bold))
                         .textColor(Palette.subtle)
                         .padding(horizontal: 14, vertical: 8)
                         .background(Palette.raised)
@@ -210,7 +207,7 @@ private struct GroupedList: ExampleContent {
                 return counts
                     ? section.footer {
                         Text("\(shelf.items.count) items")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                             .padding(horizontal: 14, vertical: 6)
                     }
@@ -229,7 +226,7 @@ private struct GroupedList: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn Counts off: the sections close up where their footers stood.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

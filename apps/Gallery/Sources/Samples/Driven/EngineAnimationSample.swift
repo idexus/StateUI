@@ -57,7 +57,7 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
         Text("A button writes where the dot goes; the engine animates it there with a spring of its own, "
             + "and the host draws each frame it says. Where less motion is asked for the dot is "
             + "landed for it, and its arithmetic is not run.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

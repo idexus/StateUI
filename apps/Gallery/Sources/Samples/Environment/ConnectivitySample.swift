@@ -31,14 +31,13 @@ struct ConnectivitySample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(device.connectivity.networkAccess == .internet ? "online" : "offline")
-                .fontSize(34)
-                .fontWeight(.bold)
+                .font(.size(34).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("access · \(device.connectivity.networkAccess)")
-                .fontSize(15)
+                .font(.size(15))
             Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
-                .fontSize(15)
+                .font(.size(15))
 
             Button("Save to the cloud") {}
                 .isEnabled(device.connectivity.networkAccess == .internet)
@@ -55,14 +54,14 @@ struct ConnectivitySample: SampleContent, ExampleContent {
                 + "network with no handler anywhere. On a phone, turn airplane "
                 + "mode on and off and watch this page follow; on Android, "
                 + "`adb shell svc wifi disable` takes the Wi-Fi away.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A desktop wired to Ethernet may never CHANGE, but the "
                 + "values here are still the host's answer. A host that "
                 + "cannot observe reachability reports `.unknown` and no "
                 + "transports.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

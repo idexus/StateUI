@@ -115,7 +115,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                     .horizontalAlignment(.center)
 
                 Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
             }
@@ -224,8 +224,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                     .contentMode(.fill)
 
                 Text(card.name)
-                    .fontSize(18)
-                    .fontWeight(.bold)
+                    .font(.size(18).weight(.bold))
                     .textColor(Palette.onBrand)
                     .lineBreak(.tailTruncation)
                     .padding(horizontal: 12, vertical: 10)
@@ -248,7 +247,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                 + "card at a time. The cards TRAVEL between the shapes; a card added or "
                 + "inserted fades in where the shape puts it, and a card removed leaves at "
                 + "once while the others close up.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Swipe, drag with the mouse or turn a wheel: the run settles on the "
@@ -257,14 +256,14 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                 + "as the user moves and glided to when it is assigned - which is what "
                 + "Back and Next do. The dots are a `PositionDots` reading the same "
                 + "`@State`: one number joins the two controls.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Shaded` is `.shade { Rectangle().fill(Color(hex: 0x000000)).cornerRadius(16) }`: "
                 + "the cards away from the middle are DARKENED by a view drawn over them "
                 + "rather than faded, so what is behind a far card stays hidden. "
                 + "`.onItemActivated` is handed the card in the MIDDLE.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

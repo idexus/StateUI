@@ -94,24 +94,24 @@ struct StyleSample: SampleContent, ExampleContent {
         VStack {
             Text("\"Save\" and \"Cancel\" say nothing of their look: both wear the gallery's "
                 + "`Style<Button>()`, which every button wears. Platform look shows them in the platform's own.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("\"Keep\" and \"Delete\" wear `Style<Button>(role:)`, the style of their role, standing over "
                 + "`Style<Button>()`: each says only what its role changes.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The segments wear `Style<Picker>(kind: .segmented)` the same way, the style of their "
                 + "kind over `Style<Picker>()`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A style with no key is implicit: every control of its type wears it, "
                 + "as every button here wears `Style<Button>()`. `Headline` has a key "
                 + "and is asked for by name, and a keyed style REPLACES the implicit one, "
                 + "so it says everything it needs.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Both quotes are italic, both are 17 point, both are centered, both "
@@ -119,14 +119,14 @@ struct StyleSample: SampleContent, ExampleContent {
                 + "`QuoteLoud` is `.basedOn(.quote)` and a text color, which "
                 + "is the whole of its declaration. A property the child states "
                 + "wins; every property it leaves out comes from the parent.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Every color these styles use is one `Color(light:dark:)`, a value "
                 + "for each theme. None of this crosses the boundary: the styles are "
                 + "resolved in Swift, into the controls, so what the host receives is "
                 + "a button with its colors already on it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

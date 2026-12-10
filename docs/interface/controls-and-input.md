@@ -364,7 +364,7 @@ at the platform's own size and a file at its own pixels, unless `iconSize`
 writes the square the picture is fitted in - a row of pictures from files
 wants one; the two stand in the row's middle, 6 points apart unless
 `iconSpacing` says otherwise.
-Its words take a text's look - `textColor`, `fontWeight`, `textRole` - and a
+Its words take a text's look - `textColor`, `font` - and a
 padding, a border or a background stand around the whole label. On a page's
 bar it is the bar's own words with their picture
 ([toolbars](navigation-and-presentation.md#toolbars)). A `Text` has no picture,
@@ -565,8 +565,7 @@ turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words
 stand after its box; a switch's stand at its start and the switch at its end,
 mirrored right to left. They take a text's look in every form - `textColor`,
-`fontWeight`, `fontSize`, `textRole` - and stand in the platform's own font
-where the toggle says none. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
+`font` - and stand in the platform's own font where the toggle says none. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
 stands on its button, in a menu's entry and on a bar's item: the button shows
 the picture of the state it stands in, beside its words or, said
 `.shows(.iconOnly)`, alone. A switch and a check box show their words alone,
@@ -1043,7 +1042,7 @@ struct ContactsPage: View {
         Grid {
             ItemsView(contacts, id: \.name) { contact in
                 VStack {
-                    Text(contact.name).fontWeight(.bold)
+                    Text(contact.name).font(.weight(.bold))
                     Text(contact.phone)
                 }
                 .padding(horizontal: 14, vertical: 10)

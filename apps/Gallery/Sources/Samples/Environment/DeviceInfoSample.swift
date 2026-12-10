@@ -24,23 +24,22 @@ struct DeviceInfoSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(app.info.name) \(app.info.version) (\(app.info.build))")
-                .fontSize(22)
-                .fontWeight(.bold)
+                .font(.size(22).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text(app.info.packageName)
-                .fontSize(15)
+                .font(.size(15))
 
             Text("device · \(device.info.manufacturer) \(device.info.model)")
-                .fontSize(15)
+                .font(.size(15))
             Text("system · \(device.info.platform) \(device.info.platformVersion)")
-                .fontSize(15)
+                .font(.size(15))
             Text("formFactor · \(device.info.formFactor)")
-                .fontSize(15)
+                .font(.size(15))
             Text("virtual · \(device.info.isVirtual.map { $0 ? "yes" : "no" } ?? "not said")")
-                .fontSize(15)
+                .font(.size(15))
             Text("name · \(device.info.name.isEmpty ? "not said" : device.info.name)")
-                .fontSize(15)
+                .font(.size(15))
         }
         .spacing(10)
     }
@@ -53,13 +52,13 @@ struct DeviceInfoSample: SampleContent, ExampleContent {
                 + "It is known "
                 + "BEFORE the first render, so the first tree already has it - which "
                 + "pages exist is decided while the tree is built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Headless - a test, a host that could not say - everything "
                 + "here answers its default, .unknown included, which the "
                 + "catalog reads as \"show everything\".")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

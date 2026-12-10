@@ -45,8 +45,8 @@ final class ButtonOnABarTests: XCTestCase {
             (ToolbarButton("Sort").menu { Button("By name") }, Button("Sort").menu { Button("By name") }),
             (ToolbarButton("Save").onClicked {}.menu { Button("Save as") }.showsMenuArrow(false),
              Button("Save") {}.menu { Button("Save as") }.showsMenuArrow(false)),
-            (ToolbarButton("Share").background(.green).textColor(.blue).fontSize(15).padding(4),
-             Button("Share").background(.green).textColor(.blue).fontSize(15).padding(4)),
+            (ToolbarButton("Share").background(.green).textColor(.blue).font(.size(15)).padding(4),
+             Button("Share").background(.green).textColor(.blue).font(.size(15)).padding(4)),
         ]
     }
 

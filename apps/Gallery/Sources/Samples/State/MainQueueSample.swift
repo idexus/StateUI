@@ -13,7 +13,7 @@ private struct SummedOffTheUIThread: ExampleContent {
     var body: some View {
         VStack {
             Text(result)
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(Palette.accent)
 
             Button("Sum a million on another thread") {
@@ -37,7 +37,7 @@ private struct SummedOffTheUIThread: ExampleContent {
 
     var notes: (any View)? {
         Text("Press the button: the sum comes back through DispatchQueue.main on every host but the Web.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

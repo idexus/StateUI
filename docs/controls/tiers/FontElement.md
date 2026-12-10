@@ -6,8 +6,7 @@ The font text is drawn in: its step of the platform's type ramp, its family, its
 
 ```swift
 Text("Total")
-    .fontSize(20)
-    .fontWeight(.bold)
+    .font(.size(20).weight(.bold))
 ```
 
 Worn by: [Button](../Button.md) · [DatePicker](../DatePicker.md) · [Picker](../Picker.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [TimePicker](../TimePicker.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)

@@ -50,7 +50,7 @@ file - a twin stands beside its value form, so one control's twin never hides
 another's missing one: a value modifier added without its twin is named there. The few allowed out are listed
 with their reason - a value the host cannot be handed whole (a brush, a
 picture, a date, a shape, a transform, a law, a run of numbers), a name rather
-than a value (a style key, a font family), a rectangle, and the
+than a value (a style key), a rectangle, and the
 tiers no view wears.
 
 A bundle of several members has no twin of the whole: a font is handed

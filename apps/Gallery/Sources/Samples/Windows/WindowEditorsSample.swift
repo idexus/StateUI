@@ -49,7 +49,7 @@ struct WindowEditorsSample: SampleContent, ExampleContent {
 
             Text(said)
                 .accessibilityIdentifier("windows.said")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -76,7 +76,7 @@ struct WindowEditorsSample: SampleContent, ExampleContent {
             + "and a window not showing this page has no editor. A window behind takes the focus as its own - "
             + "where it stands, or coming forward, as its platform has it. Close a window, and the others "
             + "answer as before.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

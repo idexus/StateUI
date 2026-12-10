@@ -38,7 +38,7 @@
                         Text("Sold out").id("plain")
                         Text {
                             TextSpan("Sold ")
-                            TextSpan("out").fontWeight(.bold)
+                            TextSpan("out").font(.weight(.bold))
                         }
                         .id("runs")
                     }

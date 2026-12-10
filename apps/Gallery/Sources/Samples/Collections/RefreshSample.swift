@@ -17,7 +17,7 @@ private struct RefreshingList: ExampleContent {
                 Button("Clear") { items = [] }
 
                 Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
                     .verticalAlignment(.center)
             }
@@ -26,7 +26,7 @@ private struct RefreshingList: ExampleContent {
 
             ItemsView(items) { item in
                 Text(item)
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             // An empty list keeps its pull.
@@ -51,7 +51,7 @@ private struct RefreshingList: ExampleContent {
 
     var notes: (any View)? {
         Text("Pull the list down - or press Refresh: what is new arrives at its top.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

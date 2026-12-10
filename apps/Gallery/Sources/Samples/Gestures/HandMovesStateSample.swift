@@ -67,7 +67,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
             + "buttons send it by writing the same state - catch it on its way. `.interaction(.value($offset, "
             + "gesture: .translation(.horizontal)).range(0...240).snaps([120]))` gives the state to "
             + "the hand; no handler runs and no view is built.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

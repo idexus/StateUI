@@ -198,8 +198,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 // ITS NAME comes in as the card grows; going back, it stays
                 // where it stands and fades as the card leaves.
                 Text(card.name)
-                    .fontSize(20)
-                    .fontWeight(.semibold)
+                    .font(.size(20).weight(.semibold))
                     .horizontalAlignment(.center)
                     .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                     .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
@@ -335,8 +334,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     .fill(card.color)
                     .cornerRadius(14)
                 Text(card.name)
-                    .fontSize(17)
-                    .fontWeight(.semibold)
+                    .font(.size(17).weight(.semibold))
                     .textColor(.white)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
@@ -359,7 +357,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
         Text("Throw the cards sideways and catch them on the way. Hold one still until it lifts, then move it over "
             + "another. Close the card in front and bring it back. Turn the grid on, open a card, and pull it down "
             + "to go back - type in the field first: what you typed stays.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

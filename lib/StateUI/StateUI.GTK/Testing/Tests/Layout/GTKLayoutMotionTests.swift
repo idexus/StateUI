@@ -46,7 +46,7 @@ private struct SaidPage: View {
     var body: some View {
         VStack {
             VStack {
-                Text(open.wrappedValue ? "The popover shows" : "The popover is closed").fontSize(13).id("said")
+                Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
             .horizontalAlignment(.start)
             .id("stack")

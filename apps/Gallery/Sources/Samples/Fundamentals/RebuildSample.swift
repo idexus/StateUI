@@ -39,24 +39,24 @@ struct RebuildSample: SampleContent, ExampleContent {
                 + "answers the view's own name, how many times it has been "
                 + "described, and which piece of state THIS description is "
                 + "for - named by the property the author declared it as.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Change one of the two values. The panel that borrowed it "
                 + "names it and its count climbs; the other panel stands still, "
                 + "because a render rebuilds only the views whose reads moved.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The small line inside each panel reads nothing and is "
                 + "built with nothing: it is carried through every rebuild "
                 + "and keeps saying `1 build, first time`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Put it in a `Text` on the screen being worked on. Reading "
                 + "it causes no render of its own.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -74,15 +74,14 @@ private struct RebuildPanel: View {
         ZStack {
             VStack {
                 Text("\(name) is \(value)")
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(Palette.text)
 
                 // WHY THIS VIEW IS BEING DESCRIBED, on the screen it is
                 // about: the view's name, how many times, and the state
                 // this one is for.
                 Text(debugInfo())
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
 
                 RebuildPassenger()
@@ -104,7 +103,7 @@ private struct RebuildPanel: View {
 private struct RebuildPassenger: View {
     var body: some View {
         Text(debugInfo())
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

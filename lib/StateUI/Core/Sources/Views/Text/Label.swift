@@ -191,33 +191,6 @@ extension Label {
     /// Its words' slant and digits from a state, `$x`.
     public func font(attributes state: Binding<FontAttributes>) -> Self { words { $0.font(attributes: state) } }
 
-    /// The size of its words, in points.
-    public func fontSize(_ value: Double) -> Self { words { $0.fontSize(value) } }
-
-    /// The size of its words from a state, `$x`.
-    public func fontSize(_ state: Binding<Double>) -> Self { words { $0.fontSize(state) } }
-
-    /// The family its words are drawn in, by name.
-    public func fontFamily(_ value: String) -> Self { words { $0.fontFamily(value) } }
-
-    /// Its words italic, condensed or the like.
-    public func fontAttributes(_ value: FontAttributes) -> Self { words { $0.fontAttributes(value) } }
-
-    /// The same from a state, `$x`.
-    public func fontAttributes(_ state: Binding<FontAttributes>) -> Self { words { $0.fontAttributes(state) } }
-
-    /// How heavy its words are drawn.
-    public func fontWeight(_ value: FontWeight) -> Self { words { $0.fontWeight(value) } }
-
-    /// The same from a state, `$x`.
-    public func fontWeight(_ state: Binding<FontWeight>) -> Self { words { $0.fontWeight(state) } }
-
-    /// The part its words play - a title, a caption - which the platform sizes them for.
-    public func textRole(_ value: TextRole) -> Self { words { $0.textRole(value) } }
-
-    /// The same from a state, `$x`.
-    public func textRole(_ state: Binding<TextRole>) -> Self { words { $0.textRole(state) } }
-
     /// Whether its words grow and shrink with the size the user reads at.
     public func isFontAutoScalingEnabled(_ value: Bool) -> Self { words { $0.isFontAutoScalingEnabled(value) } }
 

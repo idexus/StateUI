@@ -90,7 +90,7 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertEqual(entries.map(\.type), [MenuItemContract.nodeType], "the command stays")
         XCTAssertEqual(entries.first?.children.count, 0, "opening no menu of its own")
 
-        let wide = Button.entry(of: Button("Save").width(120).fontSize(20).node, on: Node(contract: MenuItemContract.self))
+        let wide = Button.entry(of: Button("Save").width(120).font(.size(20)).node, on: Node(contract: MenuItemContract.self))
         XCTAssertEqual(wide.leftOut, ["fontSize", "width"])
         XCTAssertFalse(wide.refused)
     }

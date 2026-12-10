@@ -18,7 +18,7 @@ struct SidebarViewSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
-                .fontSize(14)
+                .font(.size(14))
 
             SwitchRow("Menu open", nav.$menuOpen)
                 .horizontalAlignment(.center)
@@ -29,7 +29,7 @@ struct SidebarViewSample: SampleContent, ExampleContent {
             // Where the platform places the menu for the room, as the split
             // view writes it.
             Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalAlignment(.center)
 
             HStack {
@@ -40,7 +40,7 @@ struct SidebarViewSample: SampleContent, ExampleContent {
                 Text(nav.listsHiddenRow
                     ? "The menu lists \"Not in the list\""
                     : "The menu does not list it")
-                    .fontSize(14)
+                    .font(.size(14))
                     .verticalAlignment(.center)
             }
             .spacing(10)
@@ -58,24 +58,24 @@ struct SidebarViewSample: SampleContent, ExampleContent {
                 + "where the gallery goes - closing the menu where it lies over the page, "
                 + "which `.sidebarOverlays(into: $menuOverlays)` says - and a row the app does not "
                 + "want is an `if` around it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.showsSidebar($menuOpen)` is two-way. The native host adapts the pane; "
                 + "when it keeps both sides visible, the binding settles on `true`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.showsSidebarToggle` takes the menu's button off the bar - a value from "
                 + "the path, `path.isEmpty`, keeps it to the root. Without it, where no swipe "
                 + "opens the menu, the switch above is the way in.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("What the pane stands on beside the page, and while it slides over it, "
                 + "is the sidebar view's: `.sidebarBackground` and `.sidebarOverlayBackground`, "
                 + "which the Appearance sample chooses.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

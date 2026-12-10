@@ -37,15 +37,13 @@ private struct LayerRows: ExampleContent {
 
             boxed("Layer one · a get") {
                 Text("Counter \(counter)")
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
                 DebugInfoLabel()   // climbs, "for counter"
             }
 
             boxed("Layer two · a channel") {
                 Text($counter.convert { "Counter \($0)" })
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
                 DebugInfoLabel()   // stays: "1 build, first time"
             }
         }
@@ -59,13 +57,13 @@ private struct LayerRows: ExampleContent {
                 + "builds that row again, compares it and sends what changed. The second "
                 + "hands the state on and the host writes the words itself, so the row "
                 + "is built once.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`$counter.convert { \"Counter \\($0)\" }` is what the channel says: a "
                 + "second value the host carries, worked out from the first. Press +1 "
                 + "and watch the two build counts part.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -78,7 +76,7 @@ private struct LayerRows: ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)
@@ -124,13 +122,13 @@ private struct LayerCost: ExampleContent {
             .horizontalAlignment(.center)
 
             Text("Layer one · a get")
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
 
             ReaderBlock(counter: $counter, leaves: leaves)
 
             Text("Layer two · a channel")
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
 
             ChannelBlock(counter: $counter, leaves: leaves)
@@ -144,19 +142,19 @@ private struct LayerCost: ExampleContent {
             Text("Two blocks of the same views, one number shown two ways. Each block "
                 + "reads the clock at the top of its closure and again in a view standing "
                 + "after its views, so what it prints is what describing them cost.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Press +1: the first block is described again - every view in it - so "
                 + "its build count climbs and its microseconds are taken afresh. The "
                 + "second is not described at all, and its count stays at one. Raise the "
                 + "views to 400 and the difference grows with them.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Reading is what a view that decides by a value needs; a channel is for "
                 + "a value that only moves.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -197,8 +195,7 @@ private struct ReaderBlock: View {
 
             HStack {
                 Text("Counter \(shown)")
-                    .fontSize(13)
-                    .fontWeight(.bold)
+                    .font(.size(13).weight(.bold))
                     .margin(horizontal: 6, vertical: 0)
 
                 // Built when the differ reaches it - after every leaf above,
@@ -245,8 +242,7 @@ private struct ChannelBlock: View {
 
             HStack {
                 Text($counter.convert { "Counter \($0)" })
-                    .fontSize(13)
-                    .fontWeight(.bold)
+                    .font(.size(13).weight(.bold))
                     .margin(horizontal: 6, vertical: 0)
 
                 // Built after every leaf above, as in the first block.
@@ -283,7 +279,7 @@ private struct Spent: View {
 
     var body: some View {
         Text(took(began, views))
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.accent)
             .height(15)
             .accessibilityIdentifier(name)

@@ -98,7 +98,7 @@ private struct OwnGates: ExampleContent {
                 + "a queue: each runs after the one before. Run concurrently runs every press "
                 + "beside the others: every one of them finishes. Each of these gates is the "
                 + "button's own: a policy given alone.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A cancelled run changes nothing afterwards: its task is cancelled, so "
@@ -107,7 +107,7 @@ private struct OwnGates: ExampleContent {
                 + "work swallows the cancel and runs on to its end, and its tally still "
                 + "finishes once. An action with no `await` runs whole inside the press and "
                 + "needs no policy.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -166,7 +166,7 @@ private struct SaveAndDelete: ExampleContent {
         Text("A Gate kept in a state is shared by every handler written with it: Save "
             + "and Delete pass through one, so neither runs while the other does, and "
             + "its isBusy dims both and turns the indicator meanwhile.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -222,7 +222,7 @@ private struct WorkFromCode: ExampleContent {
             + "as a handler written with the gate would, so the autosave and the button "
             + "never save at once, and isBusy dims Save while either does. The task "
             + "belongs to the gate: no element leaving ends it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -268,7 +268,7 @@ private struct AwaitingEvents: ExampleContent {
             + "a click, the words typed, a change - on every event but `.onCreated` and "
             + "`.onDestroying`, which come once: a handler that awaits without one does not "
             + "compile, and the compiler says what to write.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -304,7 +304,7 @@ private struct Uploads: ExampleContent {
     var notes: (any View)? {
         Text("A shared gate that holds nothing back still says when it is busy: "
             + "the uploads run side by side, and the line under them waits for the last.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

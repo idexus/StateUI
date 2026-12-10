@@ -18,8 +18,7 @@ struct SecondTabPage: View {
                 SectionTitle("The other tab")
 
                 Text("Second")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Button("Show the first tab") { nav.tab = .stack }
                     .horizontalAlignment(.center)

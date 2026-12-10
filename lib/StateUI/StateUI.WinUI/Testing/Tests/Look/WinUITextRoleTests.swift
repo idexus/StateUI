@@ -14,7 +14,7 @@ final class WinUITextRoleTests: XCTestCase {
         onUIThread {
             let roles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
             let host = WinUIRuntime.running {
-                VStack { ForEach(Array(roles.enumerated()), id: \.offset) { Text("Words").textRole($0.element) } }
+                VStack { ForEach(Array(roles.enumerated()), id: \.offset) { Text("Words").font(.role($0.element)) } }
             }
             let words = host.views(WinUITextView.self)
             host.settle { words.count == roles.count }

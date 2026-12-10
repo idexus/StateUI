@@ -35,7 +35,7 @@ private struct StyledApp: Application {
 
     init() {
         application.styles = StyleSheet {
-            Style<Text>().fontSize(14)
+            Style<Text>().font(.size(14))
         }
     }
 
@@ -55,7 +55,7 @@ final class StyleTests: XCTestCase {
     func testAStyleNamesTheTypeItsSettersWereWrittenAgainst() {
         let style = Style<Text>()
             .textColor(.black)
-            .fontSize(14)
+            .font(.size(14))
             .erased
 
         XCTAssertEqual(style.target, "Text")
@@ -67,8 +67,8 @@ final class StyleTests: XCTestCase {
     /// The two namespaces, as everywhere else: a string identity is one somebody
     /// wrote, and here that is the key a style is asked for by.
     func testAKeyedStyleCarriesItsKeyAndAnImplicitOneCarriesNone() {
-        XCTAssertEqual(Style<Text>(.headline).fontSize(32).erased.key, "Headline")
-        XCTAssertNil(Style<Text>().fontSize(14).erased.key)
+        XCTAssertEqual(Style<Text>(.headline).font(.size(32)).erased.key, "Headline")
+        XCTAssertNil(Style<Text>().font(.size(14)).erased.key)
     }
 
     /// A style can only set properties, and that is the COMPILER's promise
@@ -94,10 +94,10 @@ final class StyleTests: XCTestCase {
     /// that a dictionary would swallow.
     func testTheLastStyleFiledUnderANameIsTheOneThatAnswers() {
         let sheet = StyleSheet {
-            Style<Text>().fontSize(10)
-            Style<Text>().fontSize(20)
-            Style<Text>(.big).fontSize(30)
-            Style<Text>(.big).fontSize(40)
+            Style<Text>().font(.size(10))
+            Style<Text>().font(.size(20))
+            Style<Text>(.big).font(.size(30))
+            Style<Text>(.big).font(.size(40))
         }
 
         XCTAssertEqual(sheet.written.count, 4, "what was written is kept, mistakes included")
@@ -112,8 +112,8 @@ final class StyleTests: XCTestCase {
     /// honest answer. A key typed for another control does not compile at all.
     func testANameFiledForAnotherControlFallsThroughToTheImplicit() {
         let sheet = StyleSheet {
-            Style<Button>(.cta).fontSize(20)
-            Style<Text>().fontSize(14)
+            Style<Button>(.cta).font(.size(20))
+            Style<Text>().font(.size(14))
         }
 
         let worn = sheet.style(for: Text("x").style(.ctaOfAText).node)
@@ -128,8 +128,8 @@ final class StyleTests: XCTestCase {
     /// a chain.
     func testAStyleBasedOnAnotherCarriesItsValuesUnderneath() throws {
         let sheet = StyleSheet {
-            Style<Text>(.body).fontSize(16).textColor(.black)
-            Style<Text>(.headline).fontSize(32).basedOn(.body)
+            Style<Text>(.body).font(.size(16)).textColor(.black)
+            Style<Text>(.headline).font(.size(32)).basedOn(.body)
         }
 
         let headline = try XCTUnwrap(sheet.style(for: Text("x").style(.headline).node))
@@ -142,7 +142,7 @@ final class StyleTests: XCTestCase {
     /// it is flattened.
     func testAStyleMayBeBasedOnOneWrittenAfterIt() {
         let sheet = StyleSheet {
-            Style<Text>(.headline).fontSize(32).basedOn(.body)
+            Style<Text>(.headline).font(.size(32)).basedOn(.body)
             Style<Text>(.body).textColor(.black)
         }
 
@@ -156,7 +156,7 @@ final class StyleTests: XCTestCase {
     /// the worst way to find out about one.
     func testAChainOfStylesThatCirclesBackStops() {
         let sheet = StyleSheet {
-            Style<Text>(.one).fontSize(10).basedOn(.two)
+            Style<Text>(.one).font(.size(10)).basedOn(.two)
             Style<Text>(.two).textColor(.black).basedOn(.one)
         }
 
@@ -167,9 +167,9 @@ final class StyleTests: XCTestCase {
     /// A key is typed by its control: two controls' keys spelled alike are two keys, each filing its own style.
     func testTwoControlsKeysSpelledAlikeAreTwoKeys() {
         let sheet = StyleSheet {
-            Style<Button>(.cta).fontSize(20)
-            Style<Text>(.ctaOfAText).fontSize(12)
-            Style<Text>(.two).fontSize(30).basedOn(.ctaOfAText)
+            Style<Button>(.cta).font(.size(20))
+            Style<Text>(.ctaOfAText).font(.size(12))
+            Style<Text>(.two).font(.size(30)).basedOn(.ctaOfAText)
         }
 
         XCTAssertEqual(sheet.style(for: Button("Go").style(.cta).node)?.properties["fontSize"], .number(20))
@@ -180,7 +180,7 @@ final class StyleTests: XCTestCase {
     /// A key naming nothing falls through to the implicit style: an unresolved
     /// style is no style, and no style is what makes an implicit one apply.
     func testAKeyNobodyFiledFallsThroughToTheImplicitStyle() {
-        let sheet = StyleSheet { Style<Text>().fontSize(14) }
+        let sheet = StyleSheet { Style<Text>().font(.size(14)) }
 
         XCTAssertEqual(
             sheet.style(for: Text("x").style(.nothing).node)?.properties["fontSize"], .number(14))
@@ -193,11 +193,11 @@ final class StyleTests: XCTestCase {
     /// everywhere.
     func testAControlWearsItsStyleAndItsOwnValuesWin() {
         let sheet = StyleSheet {
-            Style<Text>().fontSize(14).textColor(.black)
+            Style<Text>().font(.size(14)).textColor(.black)
         }
 
         let patch = Renders().render(
-            Text("Hi").fontSize(20).node, styles: sheet)
+            Text("Hi").font(.size(20)).node, styles: sheet)
 
         XCTAssertEqual(patch.properties["fontSize"], .number(20), "the control's own")
         XCTAssertEqual(patch.properties["textColor"], Color(hex: 0x000000).memberValue, "and the style's rest")
@@ -207,8 +207,8 @@ final class StyleTests: XCTestCase {
     /// so it says everything it needs.
     func testAKeyedStyleReplacesTheImplicitOne() {
         let sheet = StyleSheet {
-            Style<Text>().fontSize(14).textColor(.black)
-            Style<Text>(.headline).fontSize(32)
+            Style<Text>().font(.size(14)).textColor(.black)
+            Style<Text>(.headline).font(.size(32))
         }
 
         let patch = Renders().render(Text("Hi").style(.headline).node, styles: sheet)
@@ -220,7 +220,7 @@ final class StyleTests: XCTestCase {
     /// And the key itself never travels: the host has no dictionary to look one
     /// up in, and nothing on that side knows what a style is.
     func testTheKeyIsConsumedRatherThanSent() {
-        let sheet = StyleSheet { Style<Text>(.headline).fontSize(32) }
+        let sheet = StyleSheet { Style<Text>(.headline).font(.size(32)) }
         let renders = Renders()
 
         XCTAssertNil(renders.render(Text("Hi").style(.headline).node, styles: sheet).properties["style"])
@@ -232,7 +232,7 @@ final class StyleTests: XCTestCase {
 
     /// A control with no style of its own sends what it always sent.
     func testAControlNoStyleReachesIsUntouched() {
-        let sheet = StyleSheet { Style<Button>().fontSize(14) }
+        let sheet = StyleSheet { Style<Button>().font(.size(14)) }
         let patch = Renders().render(Text("Hi").node, styles: sheet)
 
         XCTAssertEqual(patch.properties["text"], .string("Hi"))
@@ -249,8 +249,8 @@ final class StyleTests: XCTestCase {
 
         let renders = Renders()
         let tree = Node(type: "Stack", children: [Card().node])
-        renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(14) })
-        let patch = renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(20) })
+        renders.render(tree, styles: StyleSheet { Style<Text>().font(.size(14)) })
+        let patch = renders.render(tree, styles: StyleSheet { Style<Text>().font(.size(20)) })
         XCTAssertEqual(patch.children.first?.properties["fontSize"], .number(20))
     }
 
@@ -263,7 +263,7 @@ final class StyleTests: XCTestCase {
 
         let renders = Renders()
         let tree = Node(type: "Stack", children: [Card().node])
-        let sheet = { StyleSheet { Style<Text>().fontSize(14) } }
+        let sheet = { StyleSheet { Style<Text>().font(.size(14)) } }
         renders.render(tree, styles: sheet())
         XCTAssertTrue(renders.render(tree, styles: sheet()).isEmpty)
     }
@@ -596,9 +596,9 @@ final class StyleTests: XCTestCase {
     /// for every control a style reaches.
     func testThePlatformsLookWearsNoStyleOfTheSheet() {
         let sheet = StyleSheet {
-            Style<Button>().fontSize(14)
-            Style<Button>(.platform).fontSize(32)
-            Style<Text>().fontSize(15)
+            Style<Button>().font(.size(14))
+            Style<Button>(.platform).font(.size(32))
+            Style<Text>().font(.size(15))
             Style<ZStack>().opacity(0.5)
         }
 
@@ -615,7 +615,7 @@ final class StyleTests: XCTestCase {
     /// A key the library's own controls ask by wears the library's plain look until a style is filed under it -
     /// never the one every control of its type wears.
     func testALibraryKeyWithNothingFiledWearsTheLibrarysPlainLook() {
-        let implicit = StyleSheet { Style<Button>().fontSize(14) }
+        let implicit = StyleSheet { Style<Button>().font(.size(14)) }
         for key in [StyleKey<Button>.panelMenu, .panelPicker, .panelTool, .panelTabPicker] {
             let style = implicit.style(for: Button("…").style(key).node)
             XCTAssertEqual(style?.properties["background"], Color.transparent.memberValue, key.name)
@@ -623,8 +623,8 @@ final class StyleTests: XCTestCase {
             XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "\(key.name): lit under the pointer")
         }
         let filed = StyleSheet {
-            Style<Button>().fontSize(14)
-            Style<Button>(.panelMenu).fontSize(20)
+            Style<Button>().font(.size(14))
+            Style<Button>(.panelMenu).font(.size(20))
         }
         XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
         XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool", "PanelTabPicker", "WorkspacePanel",
@@ -635,7 +635,7 @@ final class StyleTests: XCTestCase {
     /// A style filed under a library key stands over the library's own look, member by member: what it writes
     /// wins, what it leaves is the library's - the panel's buttons stay plain, in the platform's words color.
     func testAStyleUnderALibraryKeyStandsOverTheLibrarysLook() {
-        let sheet = StyleSheet { Style<Button>(.panelTool).fontSize(20).background(.red) }
+        let sheet = StyleSheet { Style<Button>(.panelTool).font(.size(20)).background(.red) }
         let style = sheet.style(for: Button("Save").style(.panelTool).node)
         XCTAssertEqual(style?.properties["fontSize"], .number(20), "its own")
         XCTAssertEqual(style?.properties["background"], Color.red.memberValue, "its own over the library's")
@@ -650,7 +650,7 @@ final class StyleTests: XCTestCase {
         let title = Text("TODO.md").style(.panelTabTitle).node
         let library = StyleSheet.empty.style(for: title)
         XCTAssertEqual(library?.properties["textColor"], Color.text.opacity(0.65).memberValue, "dimmed by its color")
-        let colored = StyleSheet { Style<Text>(.panelTabTitle).textColor(.red).fontSize(13) }.style(for: title)
+        let colored = StyleSheet { Style<Text>(.panelTabTitle).textColor(.red).font(.size(13)) }.style(for: title)
         XCTAssertEqual(colored?.properties["textColor"], Color.red.memberValue)
         XCTAssertNil(colored?.properties["opacity"], "no dimming over the application's color")
     }
@@ -662,7 +662,7 @@ final class StyleTests: XCTestCase {
         let library = StyleSheet.empty.style(for: picker)
         XCTAssertEqual(library?.properties["fontWeight"], FontWeight.semibold.memberValue, "the library's shown tab")
 
-        let tabs = StyleSheet { Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.bold).fontFamily("Inter") }
+        let tabs = StyleSheet { Style<Text>(.panelSelectedTabTitle).font(.family("Inter").size(13).weight(.bold)) }
         let shown = tabs.style(for: picker)
         XCTAssertEqual(shown?.properties["fontSize"], .number(13))
         XCTAssertEqual(shown?.properties["fontWeight"], FontWeight.bold.memberValue)
@@ -670,8 +670,8 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(shown?.properties["background"], Color.transparent.memberValue, "still plain")
 
         let own = StyleSheet {
-            Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.bold)
-            Style<Button>(.panelTabPicker).fontSize(17)
+            Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.bold))
+            Style<Button>(.panelTabPicker).font(.size(17))
         }.style(for: picker)
         XCTAssertEqual(own?.properties["fontSize"], .number(17), "its own size")
         XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
@@ -700,8 +700,8 @@ final class StyleTests: XCTestCase {
     /// written before it.
     func testNoKeyWearsTheImplicitStyle() {
         let sheet = StyleSheet {
-            Style<Text>().fontSize(14)
-            Style<Text>(.headline).fontSize(32)
+            Style<Text>().font(.size(14))
+            Style<Text>(.headline).font(.size(32))
         }
         for (plain, size) in [(true, 14.0), (false, 32.0)] {
             let patch = Renders().render(Text("Hi").style(.headline).style(plain ? nil : .headline).node, styles: sheet)
@@ -715,7 +715,7 @@ final class StyleTests: XCTestCase {
     func testAStyleForARoleStandsOverTheOneEveryButtonWears() {
         let sheet = StyleSheet {
             Style<Button>(role: .destructive).textColor(.red).controlState(.disabled) { $0.opacity(0.4) }
-            Style<Button>().fontSize(14).textColor(.black).controlState(.pressed) { $0.opacity(0.8) }
+            Style<Button>().font(.size(14)).textColor(.black).controlState(.pressed) { $0.opacity(0.8) }
         }
 
         let delete = Renders().render(Button("Delete").role(.destructive).node, styles: sheet)
@@ -753,7 +753,7 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet {
             Style<Picker>(kind: .segmented).tint(.red)
             Style<Picker>(kind: .menu).textColor(.blue)
-            Style<Picker>().fontSize(14).tint(.black)
+            Style<Picker>().font(.size(14)).tint(.black)
         }
         let picker = { Picker(["A", "B"], selection: State(wrappedValue: "A").projectedValue) { $0 } }
 
@@ -771,9 +771,9 @@ final class StyleTests: XCTestCase {
     /// A style asked for by its key replaces the role's too, and the platform's look wears neither.
     func testAKeyedStyleOrThePlatformsLookTakesNoRoleStyle() {
         let sheet = StyleSheet {
-            Style<Button>().fontSize(14)
+            Style<Button>().font(.size(14))
             Style<Button>(role: .destructive).textColor(.red)
-            Style<Button>(.cta).fontSize(20)
+            Style<Button>(.cta).font(.size(20))
         }
 
         let keyed = Renders().render(Button("Delete").role(.destructive).style(.cta).node, styles: sheet)
@@ -988,13 +988,12 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet {
             Style<Text>()
                 .textColor(Color(light: Color(hex: 0x212121), dark: .white))
-                .fontSize(14)
+                .font(.size(14))
 
-            Style<Text>(.body).fontSize(16)
+            Style<Text>(.body).font(.size(16))
 
             Style<Text>(.headline)
-                .fontSize(32)
-                .fontWeight(.bold)
+                .font(.size(32).weight(.bold))
                 .horizontalTextAlignment(.center)
                 .basedOn(.body)
 

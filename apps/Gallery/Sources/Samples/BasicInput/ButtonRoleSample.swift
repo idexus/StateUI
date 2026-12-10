@@ -20,7 +20,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
         return VStack {
             Text("Press Return or Escape; in the field, Return ends the name instead.")
-                .fontSize(14)
+                .font(.size(14))
 
             TextField($name)
                 .placeholder("Name")
@@ -49,7 +49,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
             Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
             Text("Last: \(last)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(16)
@@ -60,7 +60,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
         Text("A shortcut the button states takes the place of its role's key. The gallery styles each role over "
             + "its every button's style; Platform look shows the platform's own, and where it has no look for a "
             + "role, the button keeps its plain one.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

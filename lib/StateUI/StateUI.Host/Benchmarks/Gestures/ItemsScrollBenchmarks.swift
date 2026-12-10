@@ -51,10 +51,10 @@ private struct NumbersPage: View {
         ItemsView(1...1_000) { number in
             HStack {
                 Text("\(number)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .width(90)
                 Text("\(number * number)")
-                    .fontSize(13)
+                    .font(.size(13))
             }
             .spacing(12)
             .padding(horizontal: 14, vertical: 10)

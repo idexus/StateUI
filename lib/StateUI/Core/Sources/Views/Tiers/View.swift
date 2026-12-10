@@ -21,7 +21,7 @@ public protocol ViewProperties: VisualElementProperties {}
 ///         }
 ///
 ///         var body: some View {
-///             Text(title).fontSize(28).fontWeight(.bold)
+///             Text(title).font(.size(28).weight(.bold))
 ///         }
 ///     }
 ///

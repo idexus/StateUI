@@ -16,7 +16,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Add bread, lock the list, clear it from More. Turn the tools off: the bar takes no room.")
-                .fontSize(14)
+                .font(.size(14))
 
             Toggle("Tools", isOn: $tools).kind(.switch)
                 .accessibilityIdentifier("toolbarView.tools")
@@ -39,10 +39,10 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
 
             Text(list.isEmpty ? "Nothing to buy" : list)
                 .accessibilityIdentifier("toolbarView.list")
-                .fontSize(17)
+                .font(.size(17))
 
             Text(locked ? "Locked" : "Open")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
         }
         .spacing(16)
@@ -60,7 +60,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("A page says its own actions with `.toolbar { }`. A `Toolbar` is a view: it stands in the layout "
             + "holding it, wears a bar's look, and its items wear the styles of a bar at a page's foot.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

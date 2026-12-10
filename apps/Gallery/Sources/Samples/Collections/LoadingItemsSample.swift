@@ -17,7 +17,7 @@ private struct LoadingList: ExampleContent {
                 Button("Other items") { first += 1000 }
 
                 Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
                     .verticalAlignment(.center)
             }
@@ -29,7 +29,7 @@ private struct LoadingList: ExampleContent {
 
             ItemsView(first..<first + count) { number in
                 Text("Item \(number + 1)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             // Within five items of the end, thirty more - one load at a time:
@@ -59,7 +59,7 @@ private struct LoadingList: ExampleContent {
 
     var notes: (any View)? {
         Text("Scroll towards the end: thirty more arrive, up to three hundred. Other items swaps them, and the end asks again.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -77,7 +77,7 @@ private struct ShortList: ExampleContent {
                     .accessibilityIdentifier("loading.short.shown")
 
                 Text("asked \(asked) times")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
                     .accessibilityIdentifier("loading.short.asked")
                     .verticalAlignment(.center)
@@ -88,7 +88,7 @@ private struct ShortList: ExampleContent {
             // has no room, it shows none of them, and no end is reached.
             ItemsView(0..<3) { number in
                 Text("Item \(number + 1)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             .onEndReached(within: 5) { asked += 1 }
@@ -101,7 +101,7 @@ private struct ShortList: ExampleContent {
     var notes: (any View)? {
         Text("The list stands with no room until the switch shows it: three items, every one within five of the "
             + "end, and still no end is reached while none of them shows - the end comes once the rows do.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

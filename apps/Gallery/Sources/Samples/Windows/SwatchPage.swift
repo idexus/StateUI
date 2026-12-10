@@ -21,8 +21,7 @@ struct SwatchPage: View {
                 .cornerRadius(12)
 
             Text("Swatch \(number)")
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
                 .horizontalAlignment(.center)
 
             // The number through a conversion: a step onto a swatch another

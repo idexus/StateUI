@@ -186,7 +186,7 @@ final class SearchFieldOnABarTests: XCTestCase {
     func testWhatTheBarsSearchCannotShowIsLeftOutByName() throws {
         let query = State(wrappedValue: "")
         let looked = Renders().render(page {
-            SearchField(query.projectedValue).fontSize(20).showsClearButton(false).id("search")
+            SearchField(query.projectedValue).font(.size(20)).showsClearButton(false).id("search")
         })
         XCTAssertEqual(try search(in: looked).type, ToolbarSearchFieldContract.nodeType, "it stands")
         XCTAssertTrue(hasComplained(SearchField.leftOutOfABar(["fontSize", "showsClearButton"])))

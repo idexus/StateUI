@@ -22,7 +22,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
             // Its sizes, each axis's, kept across launches.
             SplitView(vertical ? .vertical : .horizontal, layout: $comparison) {
                 Text("let value = 1")
-                    .fontSize(15)
+                    .font(.size(15))
                     .accessibilityLabel("Original")
                     .id("original")
                 TextEditor($draft)

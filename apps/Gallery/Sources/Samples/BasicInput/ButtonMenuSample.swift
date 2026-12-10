@@ -20,7 +20,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
 
         return VStack {
             Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
-                .fontSize(14)
+                .font(.size(14))
 
             HStack {
                 Menu("Share") {
@@ -85,7 +85,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
             Text("Last: \(last)")
-                .fontSize(14)
+                .font(.size(14))
         }
         .spacing(16)
     }
@@ -97,7 +97,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             + "Open's menu is its context menu: a finger held opens it, and the other mouse button; "
             + "on a Mac and GNOME a held mouse too. Export holds both: its arrow opens its menu, a press held its "
             + "context menu, and a screen reader meets its arrow on its own.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -36,7 +36,7 @@ struct InspectorView: View {
                 .gridRow(0)
 
             Text(summary(passes, all: all.count, at: index))
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Look.subtle)
                 .lineBreak(.tailTruncation)
                 .gridRow(1)
@@ -108,8 +108,7 @@ struct InspectorView: View {
         let actions = ScrollView {
             HStack {
                 Text("Inspector")
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(Look.ink)
                     .margin(start: 0, top: 0, end: 10, bottom: 4)
 
@@ -215,7 +214,7 @@ struct InspectorView: View {
 
                 ForEach(Array(said.enumerated().reversed()), id: \.offset) { item in
                     Text(item.element)
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Look.ink)
                         .padding(horizontal: 8, vertical: 4)
                 }
@@ -239,8 +238,7 @@ struct InspectorView: View {
                         }
 
                         Text("Render #\(pass.number) · \(Look.road(pass.road))")
-                            .fontSize(13)
-                            .fontWeight(.bold)
+                            .font(.size(13).weight(.bold))
                             .textColor(Look.ink)
                             .verticalAlignment(.center)
                     }
@@ -278,7 +276,7 @@ struct InspectorView: View {
             .rowSpacing(8)
         } else {
             Text("Select a render to see what it built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Look.subtle)
                 .verticalAlignment(.start)
         }
@@ -310,7 +308,7 @@ private struct Branch: View {
         }()
 
         return Text("\(mark) \(entry.view) — \(said)")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(color)
             .lineBreak(.tailTruncation)
             .padding(horizontal: Double(entry.depth) * 12 + 6, vertical: 2)

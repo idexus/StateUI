@@ -258,8 +258,8 @@
             s.start {
                 VStack {
                     HStack {
-                        Text("Total").fontSize(12).verticalAlignment(.firstBaseline).id("small")
-                        Text("120").fontSize(40).verticalAlignment(.firstBaseline).id("large")
+                        Text("Total").font(.size(12)).verticalAlignment(.firstBaseline).id("small")
+                        Text("120").font(.size(40)).verticalAlignment(.firstBaseline).id("large")
                     }
                     .spacing(8)
                 }

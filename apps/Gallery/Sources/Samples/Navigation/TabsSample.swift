@@ -32,13 +32,13 @@ struct TabsSample: SampleContent, ExampleContent {
                 + "button opens a section arranged as tabs rather than as a stack. The "
                 + "tabs are an array of your own type and the selection is a binding of "
                 + "it, so moving between them from code is an assignment.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The binding is two-way: tapping a tab writes it. Each tab keeps its own "
                 + "place because each stack is its own array - push a page on the first "
                 + "tab, change tabs and come back, and the page is still on top.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Every tab page carries a panel that adds, inserts, closes and reverses "
@@ -46,14 +46,14 @@ struct TabsSample: SampleContent, ExampleContent {
                 + "so rearranging the list leaves it alone, and the panel warns the moment "
                 + "the binding and the tab on screen disagree. `Reverse the tabs` from the "
                 + "middle of three rebuilds the whole bar and leaves you on the same page.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Closing the tab you are on is the one move with nothing left to keep "
                 + "showing: the tab that takes its place shows instead, or the last one "
                 + "where none does. The menu draws no row for this section, so every tab "
                 + "page carries a button back to the samples.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

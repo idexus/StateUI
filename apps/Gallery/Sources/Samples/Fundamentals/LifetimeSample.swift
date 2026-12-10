@@ -34,11 +34,11 @@ struct LifetimeSample: SampleContent, ExampleContent {
 
             HStack {
                 Button("A new card") { identity += 1 }
-                    .fontSize(13)
+                    .font(.size(13))
                     .padding(horizontal: 16, vertical: 6)
 
                 Button("Build this again · \(builds)") { builds += 1 }
-                    .fontSize(13)
+                    .font(.size(13))
                     .padding(horizontal: 16, vertical: 6)
             }
             .spacing(10)
@@ -53,14 +53,13 @@ struct LifetimeSample: SampleContent, ExampleContent {
             VStack {
                 if log.isEmpty {
                     Text("nothing yet")
-                        .fontSize(14)
+                        .font(.size(14))
                         .textColor(Palette.subtle)
                 }
 
                 ForEach(Array(log.suffix(6))) { line in
                     Text(line)
-                        .fontSize(14)
-                        .fontFamily("Menlo")
+                        .font(.monospaced.size(14))
                 }
             }
             .spacing(4)
@@ -77,7 +76,7 @@ struct LifetimeSample: SampleContent, ExampleContent {
                 + "once more, which carries the card, built with the same inputs, and "
                 + "creates nothing: an element is created once, however many times the "
                 + "view around it is built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Tap the card before it goes: what it says as it is destroyed is its "
@@ -85,7 +84,7 @@ struct LifetimeSample: SampleContent, ExampleContent {
                 + "holds. Both are on every view and control, and both run in the render "
                 + "that made the change, once it has walked the tree and before its message "
                 + "leaves - so what they write goes with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -102,7 +101,7 @@ private struct LifetimeCard: View {
     var body: some View {
         // A card, not one more button: taller, and an outline alone.
         Button("Card \(number) · tapped \(taps)") { taps += 1 }
-            .fontSize(15)
+            .font(.size(15))
             .textColor(Palette.accent)
             .background(.transparent)
             .stroke(Palette.accent)

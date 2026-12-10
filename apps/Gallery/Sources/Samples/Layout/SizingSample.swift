@@ -87,7 +87,7 @@ struct SizingSample: SampleContent, ExampleContent {
             Text("Every one of these is a REQUEST. The layout decides, and a stack that "
                 + "has no room to spare will ignore a width it cannot give - which is why "
                 + "the bounds are worth saying separately from the size.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`maximumWidth` and `maximumHeight` are the ceiling: a "
@@ -96,13 +96,13 @@ struct SizingSample: SampleContent, ExampleContent {
                 + "and stop it being squeezed. A floor above the ceiling wins: the words "
                 + "stand at the floor, measured there, so their lines and height are the "
                 + "ones they show.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`clipsContent` is the LAYOUT's edge, and cuts off a child drawn "
                 + "past it - here by a translation. It is not the same as a shape given "
                 + "to one view.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -114,7 +114,7 @@ struct SizingSample: SampleContent, ExampleContent {
     private func row<Shown: View>(_ caption: String, _ view: Shown) -> some View {
         VStack {
             Text(caption)
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Palette.subtle)
 
             view

@@ -27,8 +27,8 @@ struct Total: View {
 
     var body: some View {
         VStack {
-            Text("Total").fontWeight(.bold)
-            Text("Total").fontWeight($weight)
+            Text("Total").font(.weight(.bold))
+            Text("Total").font(weight: $weight)
             Text("Total").horizontalAlignment($alignment)
             Text("Total").opacity($fade)
         }
@@ -71,7 +71,7 @@ like.
   the native control is made again, its focus, caret and selection go with
   it, and nothing moves from one look to the other.
 - It cannot say no. Removing `.bold()` is the only way back, while
-  `.fontWeight(.regular)` is one more value of the same member.
+  `.font(.weight(.regular))` is one more value of the same member.
 - It is a second spelling of one member. The contract, the hosts, the
   conformance cases and the [platform matrix](../platform-contract.md) all
   speak member by member; one member reached by several modifiers, each

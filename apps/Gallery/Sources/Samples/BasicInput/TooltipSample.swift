@@ -17,7 +17,7 @@ struct TooltipSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Rest the pointer on a button or on the swatch.")
-                .fontSize(14)
+                .font(.size(14))
 
             HStack {
                 // A button that is only a picture says what it does
@@ -60,7 +60,7 @@ struct TooltipSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Android shows one after a long press too.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

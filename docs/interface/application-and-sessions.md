@@ -96,7 +96,7 @@ application's initializer:
 enum AppStyles {
     static var sheet: StyleSheet {
         StyleSheet {
-            Style<Text>().fontSize(15)
+            Style<Text>().font(.size(15))
         }
     }
 }

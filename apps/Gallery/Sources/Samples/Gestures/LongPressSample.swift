@@ -24,7 +24,7 @@ struct LongPressSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Tap or long press this box")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(24)
                     .horizontalTextAlignment(.center)
             }
@@ -37,7 +37,7 @@ struct LongPressSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Press this one for a second")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(24)
                     .horizontalTextAlignment(.center)
             }
@@ -48,7 +48,7 @@ struct LongPressSample: SampleContent, ExampleContent {
             .onLongPressed(minimum: .seconds(1)) { longer += 1 }
 
             Text("Tapped \(taps), long pressed \(presses), for a second \(longer)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -58,7 +58,7 @@ struct LongPressSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Android and Windows wait the system's own time for both boxes; "
             + "Windows tells a long press of a finger or a pen, not the mouse.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

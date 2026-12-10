@@ -22,9 +22,9 @@ struct FontsPage: View {
 
             ForEach(FontsPage.families) { family in
                 let name = family.isEmpty ? "The platform's own" : family
-                let button = Button(style.font == family ? "✓  \(name)" : name) { style.font = family }
 
-                return family.isEmpty ? button : button.fontFamily(family)
+                return Button(style.font == family ? "✓  \(name)" : name) { style.font = family }
+                    .font(.family(family.isEmpty ? .system : "\(family)"))
             }
 
             // The window closes itself, through its own session.

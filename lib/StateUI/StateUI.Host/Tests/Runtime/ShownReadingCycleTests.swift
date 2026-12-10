@@ -297,7 +297,7 @@ private struct ReadPage: View {
             Slider(0.4).samples(\.value) { model.own.append($0) }.id("own")
             // A text is made anew as it turns selectable.
             Text("Remade")
-                .fontSize(model.big ? 16 : 12)
+                .font(.size(model.big ? 16 : 12))
                 .isSelectable(model.selectable)
                 .motionLaw(.none)
                 .samples(\.fontSize) { model.sizes.append($0) }

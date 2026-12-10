@@ -16,13 +16,12 @@ enum AppStyles {
             // with nothing else to write.
             Style<Text>()
                 .textColor(Color(light: .black, dark: .white))
-                .fontSize(15)
+                .font(.size(15))
 
             Style<Button>()
                 .textColor(.white)
                 .background(Color(light: Color(hex: 0x512BD4), dark: Color(hex: 0x7B5CE0)))
-                .fontSize(14)
-                .fontWeight(.bold)
+                .font(.size(14).weight(.bold))
                 .shape(.roundedRectangle(10))
                 .padding(horizontal: 16, vertical: 11)
         }

@@ -135,7 +135,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
         Text("Choose how the rows show at the edges, open the conversation and scroll; at its end write a few "
             + "lines: the bottom view grows with them, and the last message stays in sight. Send adds yours on the "
             + "right and takes the conversation to its end.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

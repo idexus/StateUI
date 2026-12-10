@@ -154,14 +154,14 @@ struct RecordEditingSample: SampleContent, ExampleContent {
         VStack {
             Text("Type a title or drag a slider, start over, let the model play on: no counter moves. Type in a "
                 + "todo: its counter stands too.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A record's field is lent as the record is - `$draft.title` - and a control writes it into the "
                 + "record, which is written once and keeps its other fields. An `@Observable` model's property "
                 + "is lent the same way, `$player.title`, and heard when the model writes it. A todo's fields "
                 + "are states of their own, handed over as `todo.$title`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

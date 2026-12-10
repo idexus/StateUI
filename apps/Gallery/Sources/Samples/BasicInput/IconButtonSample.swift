@@ -57,7 +57,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             Text(pressed ? "Held down" : "Tapped \(taps) time\(taps == 1 ? "" : "s")")
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalAlignment(.center)
 
             // Words and a picture: the picture on the side chosen, the gap
@@ -105,18 +105,18 @@ struct IconButtonSample: SampleContent, ExampleContent {
             Text("A button standing for its picture keeps its words: `.shows(.iconOnly)` leaves "
                 + "them out of sight, and they still name it to a screen reader. Its picture can "
                 + "be drawn once per theme, like any other, which is what these two are.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("It is a button, not an `Image` that hears taps: a tapped image is pressed as a "
                 + "button is, lighting its `.pressed` state, but it has no button's look, outline "
                 + "or shape.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The row of tools writes `.iconSize`: each glyph stands in a square that many points "
                 + "across on every platform, whatever room its button is given.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

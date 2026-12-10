@@ -142,7 +142,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// A search field's font family reaches its native field.
     @MainActor
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
-        let host = AppKitRuntime.running { SearchField("Ada").fontFamily("Menlo") }
+        let host = AppKitRuntime.running { SearchField("Ada").font(.family("Menlo")) }
         defer { host.finish() }
         let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 

@@ -30,8 +30,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(total)")
-                .fontSize(56)
-                .fontWeight(.bold)
+                .font(.size(56).weight(.bold))
                 .textColor(total == 0 ? Palette.subtle : Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -41,7 +40,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
                 : (expected == 0
                     ? "Press to count 200 × 100 on 200 concurrent tasks"
                     : "\(total) of \(expected) landed - none lost"))
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(total == expected && expected != 0 ? Palette.accent : Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -93,14 +92,14 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
                 + "group - cannot write it, and the compiler says so. It POSTS: "
                 + "`$total.post(value)` or `$total.post { $0 + n }` lands in one job "
                 + "on the UI thread soon after, whole.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A handler already runs on `MainActor`, the UI thread: you do not "
                 + "move yourself there, and you do not need to. `DispatchQueue.main` "
                 + "reaches the UI thread too, on every host but the Web, which has "
                 + "none - Main queue shows it; a post reaches it everywhere.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The cheap way to count from many tasks: count on each, and post "
@@ -108,7 +107,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
                 + "before, in the order posted, so none is lost - 20,000 counts in "
                 + "200 posts. Posting every count works too, and costs a hundred "
                 + "times the posts.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

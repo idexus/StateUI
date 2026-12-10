@@ -70,18 +70,18 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("Saved \(saved) time(s)")
-                    .fontSize(17)
+                    .font(.size(17))
 
                 Text(recent.isEmpty ? "No recent files" : recent.joined(separator: ", "))
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Text(favorite ? "A favorite" : "Not a favorite")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Text("Press Save, Add and the star; Sort and Save's arrow open menus; More holds two sections.")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 SectionTitle("Where the actions stand")
@@ -206,7 +206,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     // in the application's look. One, so a phone's bar keeps
                     // room for Save.
                     Label($footWords, icon: "menu_duplicate.png")
-                        .fontWeight(.semibold)
+                        .font(.weight(.semibold))
                         .id("foot.words")
                         .placement(at: .start)
 
@@ -341,53 +341,53 @@ struct ToolbarSample: SampleContent, ExampleContent {
             Text("Save and Add are on the page's bar. Clear is a destructive item in the "
                 + "native overflow, enabled once something is saved; the count of saves stands there too, "
                 + "a `Text` nobody chooses, and a `Link` placed there opens its address in the browser.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The gallery's own actions stand at the edge on every page; the sample's "
                 + "group comes in from the title's side. `order: 1` moves it after them, "
                 + "`.start` takes it to the other edge.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("At the foot, a `Spacer` is the bar's room between Clear and Save, where the platform's bar keeps "
                 + "room among its items.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Over the sidebar, the group stands in the sidebar's part of the bar; "
                 + "with the sidebar hidden it moves to the detail's start, or hides with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Add shows its picture alone, its words in its tip; `.shows(.textAndIcon)` "
                 + "puts them beside it where the platform's bar can.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Sort is a menu its click opens, an arrow saying so where the platform's bar "
                 + "draws one. Save splits: its click saves, and Save a copy opens from its arrow "
                 + "- or, with the switch on, on a long press of the button.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A group of one is a `ToolbarGroup` holding one item. Where the platform draws a group's "
                 + "ground, Sort stands on it with the switch on, and bare with it off. The bar at the foot draws "
                 + "none on a desktop: its buttons stand bare, lit under the pointer.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The star is a `Toggle`: on the bar the platform's two-state button, its filled "
                 + "picture while on; in the File menu an entry checked as the same state is, its pictures "
                 + "beside it where the menu draws them.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Recent files live in the desktop File menu, after Save and a `Separator`, the menu's "
                 + "own line: Add puts one there, choosing one removes it, and the submenu is disabled "
                 + "while it is empty. Its own line parts the files from Forget all, and has an id, as "
                 + "the files before it come and go.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
@@ -396,13 +396,13 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 + "bar is the application's own and in the platform's look elsewhere - one, so a phone's bar "
                 + "keeps room for Save. Its Save saves as the top one does: a click its own, its arrow a menu holding "
                 + "Save as, a submenu. Export stands in the bar's overflow, its menu a submenu there.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Lock disables the view declaring the actions: its switches go out of reach, "
                 + "and Save, Add, Sort, the star, Clear and the File menu's items with them. The gallery's own "
                 + "actions, declared around it, stay.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

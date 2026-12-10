@@ -173,14 +173,14 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 + "sleeps to the NEXT whole second rather than for a fixed while - the "
                 + "reading carries milliseconds, so each tick lands just past a "
                 + "boundary instead of drifting across one.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Each hand is a box whose bottom sits at the face's center - "
                 + "the bottom margin equals its length, so centering the margin "
                 + "box puts the foot on the middle - and pivotY(1) makes that "
                 + "foot the pivot.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A hand's rotation is DRIVEN - .rotation($sAngle) over a state "
@@ -190,7 +190,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 + "the hand is GOING, which is what the next tick's arithmetic "
                 + "wants - it adds the FORWARD distance to the time, so the "
                 + "angles only grow and the hands never spin back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Leaving this page stops the loop, and coming back starts a "
@@ -200,7 +200,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 + "its channel with `.none`, the state to match, so nothing travels - and "
                 + "the clock is right at once, with no winding through what "
                 + "passed.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

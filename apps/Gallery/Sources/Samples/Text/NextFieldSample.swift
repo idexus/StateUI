@@ -17,7 +17,7 @@ struct NextFieldSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Type a name and press Return: each field hands the keyboard to the next.")
-                .fontSize(14)
+                .font(.size(14))
 
             TextField($name)
                 .placeholder("Name")
@@ -38,7 +38,7 @@ struct NextFieldSample: SampleContent, ExampleContent {
             .columnSpacing(8)
 
             Text(sent ? "Sent to \(name), \(street), \(city)" : "Not sent yet")
-                .fontSize(14)
+                .font(.size(14))
         }
         .spacing(12)
     }
@@ -47,7 +47,7 @@ struct NextFieldSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("The page is read in the order it is written - across the row, then down - and a field "
             + "hidden or disabled is passed by. The last field's return says Send: it submits, and hands nothing on.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

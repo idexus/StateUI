@@ -174,7 +174,7 @@ final class WinUIButtonContentTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("My account") {}
-                        .role(.destructive).fontSize(22).fontWeight(.bold).letterSpacing(2).textColor(.red)
+                        .role(.destructive).font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
                         .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                     Text("Manage your profile").horizontalAlignment(.start)
                     Text("Manage your profile").horizontalAlignment(.start).textColor(.red)

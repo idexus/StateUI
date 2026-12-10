@@ -9,12 +9,12 @@ extension StyleKey where Target == Button {
     /// The look of every action on a bar - a button, a menu, a link or a picker standing there - at either edge. A
     /// page's buttons wear it only where they ask for it by this key.
     ///
-    ///     Style<Button>(.toolbarButton).fontWeight(.semibold)
+    ///     Style<Button>(.toolbarButton).font(.weight(.semibold))
     public static var toolbarButton: Self { Self(BarRole.action.name) }
 
     /// The look of the actions on the bar at `edge`, standing over `.toolbarButton` member by member.
     ///
-    ///     Style<Button>(.toolbarButton(.bottom)).fontWeight(.regular)
+    ///     Style<Button>(.toolbarButton(.bottom)).font(.weight(.regular))
     public static func toolbarButton(_ edge: ToolbarEdge) -> Self { Self(BarRole.action.name(at: edge)) }
 }
 
@@ -22,7 +22,7 @@ extension StyleKey where Target == Toggle {
     /// The look of every setting on a bar - a toggle standing there - at either edge. A page's toggles wear it only
     /// where they ask for it by this key.
     ///
-    ///     Style<Toggle>(.toolbarToggle).fontWeight(.semibold)
+    ///     Style<Toggle>(.toolbarToggle).font(.weight(.semibold))
     public static var toolbarToggle: Self { Self(BarRole.setting.name) }
 
     /// The look of the settings on the bar at `edge`, standing over `.toolbarToggle` member by member.

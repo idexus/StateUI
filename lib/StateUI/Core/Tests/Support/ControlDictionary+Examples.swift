@@ -538,7 +538,7 @@ extension ControlDictionary {
         (TextSpansContract.self, #"""
             Text {
                     TextSpan("let ").textColor(.purple)
-                    TextSpan("count").fontWeight(.bold)
+                    TextSpan("count").font(.weight(.bold))
                     TextSpan(" = 0")
                 }
             """#),
@@ -843,8 +843,7 @@ extension ControlDictionary {
 
         (FontElementContract.self, #"""
             Text("Total")
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
             """#),
 
         (TextAlignmentElementContract.self, #"""

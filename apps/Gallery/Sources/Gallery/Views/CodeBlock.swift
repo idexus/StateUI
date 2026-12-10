@@ -60,7 +60,7 @@ struct CodeBlock: View {
                     CodeHighlight.runs(in: code, language: spoken).map { run in
                         TextSpan(run.text)
                             .textColor(run.color)
-                            .fontSize(size)
+                            .font(.size(size))
                     }
                 }
                 .padding(14)

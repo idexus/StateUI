@@ -6,7 +6,7 @@ import StateUI
 /// cost is on the screen: a write renders nobody, unless somebody reads.
 struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: BoundPropertiesSample
-    /// A number the host ANIMATES: handed to `fontSize`, an assignment travels
+    /// A number the host ANIMATES: handed to `font(size:)`, an assignment travels
     /// there under the law declared for the binding, else the application's.
     @State private var size = 18.0   // a number: the host animates it
 
@@ -48,9 +48,9 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
             // A CHANNEL. `size = 30` sends the font size there under the
             // application's law - none is declared for `$size` - and the row
             // is never built again.
-            row("1 · a number the host animates - fontSize($size)") {
+            row("1 · a number the host animates - font(size: $size)") {
                 Text("The quick brown fox")
-                    .fontSize($size)
+                    .font(size: $size)
                 DebugInfoLabel()   // stays at one
             }
 
@@ -63,7 +63,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             row("2 · a color the host animates - textColor($tint)") {
                 Text("Tinted words")
-                    .fontSize(17)
+                    .font(.size(17))
                     .textColor($tint)
                 DebugInfoLabel()   // stays at one
             }
@@ -75,7 +75,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             row("3 · a flag the host sets - isVisible($shown)") {
                 Text("Now you see me")
-                    .fontSize(15)
+                    .font(.size(15))
                     .isVisible($shown)
                 DebugInfoLabel()
             }
@@ -103,7 +103,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             row("6 · a member the host sets - horizontalAlignment($side)") {
                 Text("Where am I?")
-                    .fontSize(15)
+                    .font(.size(15))
                     .horizontalAlignment($side)
                 DebugInfoLabel()
             }
@@ -118,7 +118,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                     .accessibilityLabel("On")
                     .horizontalAlignment(.start)
                 Text(on ? "on" : "off")
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()   // climbs on every flip
             }
         }
@@ -137,7 +137,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 + "crosses as its number and the host resolves it. "
                 + "Every row wears its own build count, and only row 7 climbs: it is the "
                 + "one whose braces read the value.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The rule is the same one everywhere: a get makes the closure it sits "
@@ -145,7 +145,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 + "taking `Binding<T>` beside the value form - a number, a color, "
                 + "insets, a flag, a count, a string - so a value that moves is no "
                 + "reason to build the view again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -158,7 +158,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)

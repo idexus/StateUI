@@ -25,7 +25,7 @@ struct SwipeSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Swipe across this box")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(32)
                     .horizontalTextAlignment(.center)
             }
@@ -40,12 +40,12 @@ struct SwipeSample: SampleContent, ExampleContent {
             }
 
             Text(swipe.isEmpty ? "nothing yet" : "Swiped \(swipe)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             ZStack {
                 Text("Left or right, and a long way")
-                    .fontSize(15)
+                    .font(.size(15))
                     .padding(32)
                     .horizontalTextAlignment(.center)
             }
@@ -60,7 +60,7 @@ struct SwipeSample: SampleContent, ExampleContent {
             }
 
             Text(narrowed.isEmpty ? "nothing yet" : "Swiped \(narrowed)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -73,7 +73,7 @@ struct SwipeSample: SampleContent, ExampleContent {
             + "second is narrowed to `.left` and `.right` with the threshold raised "
             + "to 150 device units: swipe up on it, or flick it short, and nothing "
             + "fires.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 

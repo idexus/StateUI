@@ -56,7 +56,7 @@ final class UIKitAccessibilityTests: XCTestCase {
             VStack {
                 Text {
                     TextSpan("Sold ")
-                    TextSpan("out").fontWeight(.bold)
+                    TextSpan("out").font(.weight(.bold))
                 }
             }
         }

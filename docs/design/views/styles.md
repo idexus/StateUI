@@ -8,8 +8,8 @@ leaves.
 
 ```text
   application.styles = StyleSheet {             a value in the application session
-      Style<Text>().fontSize(14)               implicit: every Text
-      Style<Text>(.headline).fontSize(32)     keyed: asked for with .style(.headline)
+      Style<Text>().font(.size(14))            implicit: every Text
+      Style<Text>(.headline).font(.size(32))  keyed: asked for with .style(.headline)
   }
 
   Text("Welcome").style(.headline)

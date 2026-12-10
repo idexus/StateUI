@@ -22,7 +22,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
             Grid {
                 VStack {
                     Text("a stated height")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
 
                     TextEditor($draft)
@@ -35,7 +35,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
 
                 VStack {
                     Text(".growsWithText(true)")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
 
                     TextEditor($draft)
@@ -52,7 +52,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
             .columnSpacing(12)
 
             Text(draft.isEmpty ? "nothing written yet" : "\(draft.count) character(s)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 

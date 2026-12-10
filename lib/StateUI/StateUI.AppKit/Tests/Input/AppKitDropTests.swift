@@ -36,7 +36,7 @@ final class AppKitDropTests: XCTestCase {
     /// of the view itself cannot hold the glass, which it drew as nothing - white, the words lost on it.
     func testAViewDraggedOffGlassIsPicturedOnTheWindowsGround() throws {
         let host = AppKitRuntime.running {
-            HStack { Text("Tab").textColor(Color(hex: 0xFF0000)).fontSize(20) }
+            HStack { Text("Tab").textColor(Color(hex: 0xFF0000)).font(.size(20)) }
                 .padding(horizontal: 30, vertical: 10)
                 .background(.glass(.regular))
                 .shape(.capsule)

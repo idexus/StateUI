@@ -499,7 +499,7 @@ let workspaceLook = StyleSheet {
     Style<Stack>(.panelTab).padding(horizontal: 8, vertical: 4)
     Style<Stack>(.panelSelectedTab).background(.accent).shape(.capsule)
     Style<Text>(.panelTabTitle).textColor(.gray)
-    Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
+    Style<Text>(.panelSelectedTabTitle).textColor(.white).font(.size(13))
     Style<Image>(.panelTabIcon).width(14).height(14)
     Style<Button>(.panelMenu).textColor(.white)
     Style<Button>(.panelPicker).textColor(.white)

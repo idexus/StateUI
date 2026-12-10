@@ -57,11 +57,11 @@ struct PickerSample: SampleContent, ExampleContent {
                 .kind(.radio)
 
             Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             Text("Opened \(opened)x")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -72,24 +72,24 @@ struct PickerSample: SampleContent, ExampleContent {
         VStack {
             Text("The selection is one of the values, not a place in the list: "
                 + "nil while nothing is selected, and the same value however the list is ordered.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The three pickers share one state: select in any and the others follow.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`isOpen($showing)` goes both ways: the button opens the list without "
                 + "touching it, and when the platform closes it on its own - a tap outside, "
                 + "a selection made - the state is written back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("THE COUNT ONLY MOVES FOR A USER. Opening the list with the button "
                 + "leaves `opened` where it was: that open is this side's own write, and "
                 + "a write made here never comes back as an event. Tap the field itself "
                 + "and the count goes up.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

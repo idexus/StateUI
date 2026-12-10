@@ -261,9 +261,8 @@ final class GTKTextInputViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    TextField("").placeholder("MMM").placeholderColor(Color(hex: 0xFF0000)).fontSize(40)
-                        .fontWeight(.bold).width(200)
-                    TextField("MMM").textColor(Color(hex: 0x0000FF)).fontSize(40).fontWeight(.bold).width(200)
+                    TextField("").placeholder("MMM").placeholderColor(Color(hex: 0xFF0000)).font(.size(40).weight(.bold)).width(200)
+                    TextField("MMM").textColor(Color(hex: 0x0000FF)).font(.size(40).weight(.bold)).width(200)
                     TextField("MMM").width(200)
                 }
                 .horizontalAlignment(.start)

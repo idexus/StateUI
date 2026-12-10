@@ -78,7 +78,7 @@ struct SampleTabPage: View {
     private var held: Grid {
         Grid {
             Text(sample.summary)
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(Palette.subtle)
 
             if case .example(let index) = tab {

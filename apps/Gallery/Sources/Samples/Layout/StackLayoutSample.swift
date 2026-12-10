@@ -69,11 +69,10 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // rests its first line of words on the row's baseline.
             HStack {
                 Text("Total")
-                    .fontSize(13)
+                    .font(.size(13))
                     .verticalAlignment(onBaseline ? .firstBaseline : .center)
                 Text("€120")
-                    .fontSize(34)
-                    .fontWeight(.bold)
+                    .font(.size(34).weight(.bold))
                     .verticalAlignment(onBaseline ? .firstBaseline : .center)
             }
             .spacing(8)
@@ -161,15 +160,15 @@ struct StackLayoutSample: SampleContent, ExampleContent {
 
             Text("Opened \(opened)")
                 .accessibilityIdentifier("stackLayout.opened")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
 
             HStack {
                 Text("Bold")
-                    .fontWeight(.bold)
+                    .font(.weight(.bold))
                 Separator()
                 Text("Italic")
-                    .fontAttributes(.italic)
+                    .font(.attributes(.italic))
             }
             .spacing(8)
         }
@@ -198,7 +197,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             + "asks while there is room; a row short of room takes it from its spacers, then its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
             + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack, "
             + "between Inbox and Archive, which both open.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -210,7 +209,7 @@ private struct StackCell: View {
 
     var body: some View {
         Text(text)
-            .fontSize(13)
+            .font(.size(13))
             .textColor(.white)
             .background(Palette.accent)
             .padding(horizontal: 14, vertical: 8)

@@ -30,8 +30,7 @@ extension TextProperties {
 /// A read-only piece of text.
 ///
 ///     Text("Total")
-///         .fontSize(20)
-///         .fontWeight(.bold)
+///         .font(.size(20).weight(.bold))
 ///         .horizontalTextAlignment(.center)
 public struct Text: ElementView, TextualElement, FontElement, TextAlignmentElement,
     PaddingElement, LineHeightElement, LetterSpacingElement, TextDecorationsElement, TextProperties, LineBreakElement {
@@ -85,7 +84,7 @@ public struct Text: ElementView, TextualElement, FontElement, TextAlignmentEleme
 ///
 ///     TextSpan("Sold out")
 ///         .textColor(.firebrick)
-///         .fontWeight(.bold)
+///         .font(.weight(.bold))
 ///
 /// Not a view: a run has text and font properties and nothing else, and it
 /// goes only in a Text's `spans`.
@@ -106,7 +105,7 @@ public struct TextSpan: ModifiableElement, TextualElement, FontElement, LetterSp
     ///
     ///     Text {
     ///         TextSpan("Status: ")
-    ///         TextSpan($status).fontWeight(.semibold)
+    ///         TextSpan($status).font(.weight(.semibold))
     ///     }
     ///
     /// - Parameter state: the state the words are read from.

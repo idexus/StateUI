@@ -24,8 +24,7 @@ struct ModalSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             Text(nav.presentsPage ? "Presented" : "Nothing presented")
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)

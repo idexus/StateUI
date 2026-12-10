@@ -23,7 +23,7 @@ private struct VisitBadge: View {
             DebugInfoLabel()
 
             Text("\(session.name) - \(session.visits) visit(s)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(2)
@@ -90,7 +90,7 @@ struct EnvironmentSample: SampleContent, ExampleContent {
             Text("The badge and the editor say `@Environment var session: Session` and "
                 + "nothing is passed to them - the type is the key, and they resolve the "
                 + "nearest Session provided above.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Press the button and watch the two readings: the badge is built "
@@ -98,12 +98,12 @@ struct EnvironmentSample: SampleContent, ExampleContent {
                 + "no property, so a write in the object is none of its business. Typing "
                 + "in the TextField lands on `session.$name`, the provided object's own state "
                 + "for the name.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The last badge sits under its OWN `.environment` - a different "
                 + "Session, which its branch resolves, so the button moves nothing there.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

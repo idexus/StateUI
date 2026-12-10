@@ -43,7 +43,7 @@ struct BindingReaderSample: SampleContent, ExampleContent {
                 + "same `$level` and CONVERTS it - `$level.convert { … }`, words worked "
                 + "out from where `level` is going, with no body built - and its count "
                 + "stays at one.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`@Binding` is the same spelling at every depth: in a child, `level` "
@@ -53,14 +53,14 @@ struct BindingReaderSample: SampleContent, ExampleContent {
                 + "level under the law the knob declares for the binding, "
                 + "`.motionLaw(_:for: $level)`, while both meters show where `level` is "
                 + "going at once - the first reads it, the second converts it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A read in a body is the ONE thing that makes a reader, whether the "
                 + "state is the view's own or borrowed. So a value a view must show is "
                 + "read where it is shown and costs that view's renders alone, and a "
                 + "value that only has to move is handed on and costs none.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -107,7 +107,7 @@ private struct ReadingMeter: View {
                 .tint(Palette.accent)
 
             Text("a bar that reads the value — \(count)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -128,10 +128,10 @@ private struct ConvertedMeter: View {
             // The words are worked out from where `level` is going, as it is
             // written - handing a conversion on reads nothing here.
             Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
-                .fontSize(17)
+                .font(.size(17))
 
             Text("a conversion of the same state — \(count)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -55,12 +55,12 @@ struct SemanticsSample: SampleContent, ExampleContent {
                         .shape(.roundedRectangle(12))
 
                     Text("A user hears")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
                     Text("Media")
-                        .fontSize(13)
+                        .font(.size(13))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -75,12 +75,12 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     describedButton
 
                     Text("A user hears")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
                     Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
-                        .fontSize(13)
+                        .font(.size(13))
                         .textColor(described ? Palette.accent : Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -91,7 +91,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
 
             SwitchRow("Describe the second button", $described)
@@ -103,15 +103,13 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // user jumping through the page can land.
             VStack {
                 Text("Drawn large")
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
                     .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                 // Read as a heading: somewhere a user jumping through the page
                 // can land.
                 Text("A heading, and drawn the same")
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
                     .accessibilityHeading(.h1)
             }
             .spacing(4)
@@ -127,7 +125,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             HStack {
                 ForEach(1...5) { star in
                     Text(star <= rating ? "★" : "☆")
-                        .fontSize(28)
+                        .font(.size(28))
                         .textColor(Palette.accent)
                         .onTapped { rating = star }
                 }
@@ -144,7 +142,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .accessibilityAction("Clear") { rating = 0 }
 
             Text("A user hears: Rating, \(rating) of 5")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -160,7 +158,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // Shown as well as said: with no screen reader running there is
             // nothing to see otherwise, and what was said is the point.
             Text(said.isEmpty ? "nothing said yet" : "said: \(said)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(said.isEmpty ? Palette.subtle : Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -172,11 +170,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 ZStack {
                     VStack {
                         Text("Walked")
-                            .fontSize(15)
-                            .fontWeight(.bold)
+                            .font(.size(15).weight(.bold))
 
                         Text("Both lines are read")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                     }
                     .spacing(2)
@@ -189,11 +186,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 ZStack {
                     VStack {
                         Text("Skipped")
-                            .fontSize(15)
-                            .fontWeight(.bold)
+                            .font(.size(15).weight(.bold))
 
                         Text("Neither line is read")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                     }
                     .spacing(2)
@@ -271,7 +267,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 + "user moves through a long page. `.accessibilityIdentifier` is a handle nobody "
                 + "hears - it is what a UI test, a script or an agent driving the "
                 + "application asks the platform to find.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Every control on this page carries one: the two buttons answer to "
@@ -279,7 +275,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 + "wherever something outside the application has to find a control, and "
                 + "it has to stay the same between renders - one that moves with the "
                 + "state is one nothing can wait for.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turn the first switch off and the description is taken off the control it "
@@ -288,13 +284,13 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 + "the platform's screen reader - VoiceOver on Apple, TalkBack on "
                 + "Android, Narrator on Windows, Orca on GNOME - and touch the two "
                 + "buttons in turn.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The other two switches say a heading and a picture's presence again while "
                 + "the page shows: the screen reader meets the title as a heading, and the "
                 + "Home picture, as they turn.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

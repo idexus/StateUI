@@ -22,7 +22,7 @@ private struct ShortcutKeys: ExampleContent {
     var body: some View {
         VStack {
             Text("Press Command or Control with S, with Shift and S, with Shift and E, then 1 or 2 alone.")
-                .fontSize(14)
+                .font(.size(14))
 
             HStack {
                 // Command on Apple's platforms, Control elsewhere.
@@ -43,7 +43,7 @@ private struct ShortcutKeys: ExampleContent {
                 .placeholder("Type here")
 
             Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 // A context menu shows the shortcut; the menu bar's entry acts on it.
                 .contextMenu {
@@ -74,7 +74,7 @@ private struct ShortcutKeys: ExampleContent {
     var notes: (any View)? {
         Text("A phone without a keyboard has no shortcuts; a button keeps its click. A context menu's entry only "
             + "shows its shortcut.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -89,13 +89,13 @@ private struct SidebarShortcut: ExampleContent {
     var body: some View {
         VStack {
             Text("Open the sidebar view, hide its sidebar and press 3.")
-                .fontSize(14)
+                .font(.size(14))
 
             Button("Open the sidebar view") { open = true }
                 .accessibilityIdentifier("shortcut.split.open")
 
             Text("Last pressed: \(last)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -133,7 +133,7 @@ private struct SidebarShortcut: ExampleContent {
         Text("A shortcut acts from the views in sight. With the sidebar hidden only the detail's 3 stands in "
             + "sight, and takes the key; shown beside it, the key is stated twice in one window - StateUI says "
             + "so, and one of the two acts.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

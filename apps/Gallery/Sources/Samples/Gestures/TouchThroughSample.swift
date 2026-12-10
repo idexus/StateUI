@@ -52,7 +52,7 @@ struct TouchThroughSample: SampleContent, ExampleContent {
             }
 
             Text("below \(below)   child \(child)")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalAlignment(.center)
 
             HStack {
@@ -75,17 +75,17 @@ struct TouchThroughSample: SampleContent, ExampleContent {
             Text("`letsInputThrough(true)` takes only a layout's own empty area out of "
                 + "hit testing: a tap there reaches the box below, and the label inside "
                 + "still counts. It is what an overlay over a page wants.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`ignoresInput(true)` takes the view and everything in it out - with "
                 + "Children too on, the label stops counting too and every tap reaches the box.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Neither is the same as disabled: with Disabled on, the label still takes "
                 + "the tap and does nothing with it, and nothing in the layout answers.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

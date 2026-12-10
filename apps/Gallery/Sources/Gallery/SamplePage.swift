@@ -53,7 +53,7 @@ struct SamplePage: View {
         ScrollView {
             VStack {
                 Text(sample.summary)
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.subtle)
 
                 // By OFFSET: the examples never change.

@@ -23,10 +23,10 @@ struct ToolbarLayersSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Refreshed \(refreshed) time(s)")
-                .fontSize(17)
+                .font(.size(17))
 
             Text("Open a page, look at the bar, then go back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Button("Open a page with its own actions") { nav.push(.layer(1)) }
@@ -45,12 +45,12 @@ struct ToolbarLayersSample: SampleContent, ExampleContent {
         VStack {
             Text("Every page declares its own actions where their state lives; the gallery's "
                 + "sidebar view declares Inspector and Home once, over every page of its detail.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A pushed page shows its own actions, none of the page under it, nearer the "
                 + "title than the gallery's at the edge; going back takes them away with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

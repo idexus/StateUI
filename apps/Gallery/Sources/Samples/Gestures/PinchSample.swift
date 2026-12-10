@@ -68,7 +68,7 @@ struct PinchSample: SampleContent, ExampleContent {
             // The count is here on purpose: a pinch that reports once is a pinch
             // that has been interrupted, and the number says so at a glance.
             Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
 
             Button("Back as it was", action: backAsItWas)
@@ -92,19 +92,19 @@ struct PinchSample: SampleContent, ExampleContent {
                 + "says where the pinch is centered, as a fraction of the view; each "
                 + "report's `velocity` how fast it goes. On a desktop, drag with ⌥ (Alt) "
                 + "held for two fingers.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Each begins with .began, goes on with .changed and ends with .ended "
                 + "or .cancelled, on every host - fingers and a trackpad alike - and its "
                 + "end carries where it reached.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The fingers are heard on the ZStack, and the rectangle inside it is "
                 + "what moves: a view that transforms itself while a gesture runs can "
                 + "cancel its own recognizer, and the gesture stops after its first report.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -22,26 +22,25 @@ struct UserLocaleSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(locale.language?.identifier ?? "the host has not said")
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("language · \(locale.language?.language ?? "not said")")
-                .fontSize(15)
+                .font(.size(15))
             Text("region · \(locale.language?.region ?? "none")")
-                .fontSize(15)
+                .font(.size(15))
             // The user's languages, most wanted first - what a
             // localization following the system chooses from.
             Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
-                .fontSize(15)
+                .font(.size(15))
             Text("zone · \(locale.timeZone?.identifier ?? "not said")")
-                .fontSize(15)
+                .font(.size(15))
             Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
-                .fontSize(15)
+                .font(.size(15))
             Text("week starts · \(locale.firstDayOfWeek)")
-                .fontSize(15)
+                .font(.size(15))
             Text(locale.isMetric ? "metric" : "not metric")
-                .fontSize(15)
+                .font(.size(15))
         }
         .spacing(10)
     }
@@ -51,7 +50,7 @@ struct UserLocaleSample: SampleContent, ExampleContent {
         Text("This is the host's answer on every platform, the zone an "
             + "IANA name everywhere. It is for LOGIC - a first weekday, a "
             + "24-hour clock, a unit - not for formatting.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

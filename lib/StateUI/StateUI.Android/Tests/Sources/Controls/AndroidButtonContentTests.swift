@@ -195,7 +195,7 @@ final class AndroidButtonContentTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("My account") {}.background(.firebrick).content {
-                        Text("My account").textColor(.white).fontSize(24)
+                        Text("My account").textColor(.white).font(.size(24))
                     }
                 }
                 .horizontalAlignment(.start)
@@ -228,7 +228,7 @@ final class AndroidButtonContentTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("My account") {}.background(.firebrick).padding(12).content {
-                        HStack { Text("My account").textColor(.white).fontSize(24) }.background(.navy)
+                        HStack { Text("My account").textColor(.white).font(.size(24)) }.background(.navy)
                     }
                 }
                 .horizontalAlignment(.start)

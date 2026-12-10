@@ -44,7 +44,7 @@ struct LocalizationSample: SampleContent, ExampleContent {
                 .environment(localization)
 
             Text("Side by side")
-                .fontWeight(.bold)
+                .font(.weight(.bold))
             Grid {
                 ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
                     .environment(localization.speaking(.english))
@@ -64,29 +64,29 @@ struct LocalizationSample: SampleContent, ExampleContent {
             Text("The report has its own localization, held in this view's state and given with "
                 + "`.environment(localization)`. Its words come from `ReportResources`, one file for "
                 + "each language, read with `@Environment private var res: ReportResources`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Choose the language and the formats apart - English words in Polish formats - each "
                 + "through its binding, `localization.$language` and `localization.$formatLocale`; nil "
                 + "follows the system.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Step the count: Polish says 2 pliki, 5 plików, 22 pliki - the plural rule is "
                 + "StateUI's, written in Swift. The dates follow the report's formats.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The pair below speaks one language each with `localization.speaking(_:)` and "
                 + "keeps the report's formats: with Polish ones the English copy says \"Prepared on "
                 + "11 October 2026\" - English words in Polish order.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turn on a screen reader that follows a text's language: each copy is read in the language "
                 + "its localization speaks, the page around it in the system's.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

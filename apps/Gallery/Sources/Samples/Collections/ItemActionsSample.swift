@@ -9,13 +9,13 @@ private struct MailList: ExampleContent {
     var body: some View {
         Grid {
             Text("\(archived) archived")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(0)
 
             ItemsView(mail) { message in
                 Text(message)
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 12)
                     // The item's actions, written once: a swipe where the platform swipes a list's items.
                     .contextMenu {
@@ -35,7 +35,7 @@ private struct MailList: ExampleContent {
 
     var notes: (any View)? {
         Text("Swipe an item left, or open its context menu.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -36,7 +36,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
                 ForEach(items) { item in
                     ZStack {
                         Text(item)
-                            .fontSize(14)
+                            .font(.size(14))
                             .padding(horizontal: 12, vertical: 8)
                     }
                     .style(.card)
@@ -55,7 +55,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             .spacing(8)
 
             Text(finished)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -64,19 +64,19 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             ZStack {
                 VStack {
                     Text("Basket \(basketNumber)")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
                     Text(over
                         ? "let go to drop it"
                         : (basket.isEmpty ? "nothing yet" : "\(basket.count) dropped"))
-                        .fontSize(15)
+                        .font(.size(15))
                         .horizontalTextAlignment(.center)
 
                     ForEach(Array(basket.enumerated()), id: \.offset) { pair in
                         Text(pair.element)
-                            .fontSize(13)
+                            .font(.size(13))
                             .textColor(Palette.subtle)
                             .horizontalTextAlignment(.center)
                     }
@@ -125,31 +125,31 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             Text("What travels is a STRING, decided before the drag starts: a native "
                 + "drag session needs its payload at once, so `dragText(_:)` says it "
                 + "up front.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("On a touch screen, hold a word a moment before you drag it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`onDropped` is what makes a view accept a drop. `onDragEntered` puts the "
                 + "basket's light up while a drag is over it, and `onDragExited` takes it "
                 + "down when the drag goes away without being let go. A drop is not a "
                 + "leave, so `onDropped` takes the light down as well.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`onDragEnded` is the other end: it belongs to the view that was "
                 + "dragged, beside its `dragText(_:)`, and runs when that drag ends "
                 + "wherever it ended - over the basket, or over nothing at all.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turn on Swap and hold a word over the basket for a second: a new "
                 + "basket takes its place while the drag goes on. The old one leaves "
                 + "the drag with it, and the new one hears the drag come over it as the "
                 + "pointer next moves; let go there and the word lands in it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

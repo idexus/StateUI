@@ -30,7 +30,7 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                 ForEach(Self.rows) { row in
                     Grid {
                         Text(row)
-                            .fontSize(15)
+                            .font(.size(15))
                             .verticalAlignment(.center)
                             .gridColumn(0)
 
@@ -75,20 +75,20 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                 + "then close over the gap - a plain `VStack`, and not a line in "
                 + "the example ASKING for animation: the row is hidden, and the "
                 + "ones below it are given new places.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`The row fades first` chooses how the row itself leaves. "
                 + "Turned off, the row is told `.motionLaw(.none)` and goes at "
                 + "once - the stack still closes over it, because where a "
                 + "child sits is always somewhere it travels to.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Bring them back` is the same thing the other way round: the "
                 + "rows appear at nothing and come up while everything below "
                 + "them moves down to make room.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

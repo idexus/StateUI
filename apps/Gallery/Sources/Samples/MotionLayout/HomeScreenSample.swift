@@ -298,8 +298,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                         .horizontalAlignment(.center)
 
                         Text(icon.name)
-                            .fontSize(24)
-                            .fontWeight(.semibold)
+                            .font(.size(24).weight(.semibold))
                             .textColor(.white)
                             .horizontalAlignment(.center)
                     }
@@ -416,7 +415,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 }
 
                 Text(icon.name)
-                    .fontSize(12)
+                    .font(.size(12))
                     .horizontalAlignment(.center)
             }
             .spacing(6)
@@ -443,7 +442,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             + "push it there fast, to turn the board. Press an icon: its app grows out of it; pull the bar at the "
             + "app's foot up, or press it, to close it. "
             + "Turn the phone or resize the window: the boards hold as many icons as fit, six by six at most.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

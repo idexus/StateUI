@@ -6,12 +6,11 @@
 
 /// How text is drawn within its font: italic, and with digits of one width.
 ///
-///     Text("Total").fontAttributes(.italic)
-///     Text("\(seconds) s").fontAttributes(.monospacedDigits)
+///     Text("Total").font(.attributes(.italic))
+///     Text("\(seconds) s").font(.attributes(.monospacedDigits))
 ///
-/// `[]` is upright, with digits as the font draws them. The weight is
-/// `.fontWeight`, the family `.fontFamily` and the size `.fontSize`, each its
-/// own modifier as it is its own property.
+/// `[]` is upright, with digits as the font draws them. The weight, the
+/// family and the size are a font's other parts (`Font`).
 public struct FontAttributes: OptionSet, Hashable, Sendable {
     /// The flag bits.
     public let rawValue: Int32

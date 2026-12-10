@@ -30,7 +30,7 @@ struct ColorPickerSample: SampleContent, ExampleContent {
                 .height(80)
 
             Text("Changed \(changes) time\(changes == 1 ? "" : "s")")
-                .fontSize(14)
+                .font(.size(14))
                 .horizontalTextAlignment(.center)
 
             SwitchRow("Chooses opacity", $seeThrough)

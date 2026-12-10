@@ -14,7 +14,7 @@ struct LabelSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Label("Home", icon: .home)
-            Label("Favorites", icon: .star).textColor(.orange).fontWeight(.semibold)
+            Label("Favorites", icon: .star).textColor(.orange).font(.weight(.semibold))
 
             // Words from a state: the label shows each new text, and nothing is built again.
             HStack {
@@ -43,7 +43,7 @@ struct LabelSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Press Sync to change the status line's words; turn on Larger pictures to resize the rows' pictures. "
             + "The bar's Favorites wears its color where the platform's bar draws words in one.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

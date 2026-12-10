@@ -33,7 +33,7 @@ struct AnimationSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("Animate me")
-                    .fontSize(17)
+                    .font(.size(17))
                     .textColor(Palette.onBrand)
                     .padding(horizontal: 24, vertical: 16)
             }
@@ -121,7 +121,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 + "everything driven by `fade` to 0.1 at once. `result()` waits until "
                 + "the movement is over and answers how it ended - reached, stopped, "
                 + "superseded - which is what lets one follow another without a callback.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Where it is going and where it has got to are two readings: `fade` is "
@@ -129,14 +129,14 @@ struct AnimationSample: SampleContent, ExampleContent {
                 + "`.samples(\\.opacity, into: …)`, says where the host has got it to. Nothing is described "
                 + "in between, so the whole 400ms costs no renders - and `move(to: 0.5, .none)` "
                 + "through the channel puts the card there at once, with no movement.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("There is no relative turn and no two-axis move. Spin adds 360 "
                 + "to where the angle was headed and goes to the sum, so each "
                 + "press carries on from the last; Move is a single movement on "
                 + "translationX, the only axis this card uses.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Move comes back because the sample says so, not because it "
@@ -144,7 +144,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 + "no render being needed to say so. Stop is the other half - it "
                 + "leaves the value exactly where it stood, so a movement broken "
                 + "off halfway leaves the card where the user saw it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

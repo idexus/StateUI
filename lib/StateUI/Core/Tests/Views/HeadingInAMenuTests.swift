@@ -22,7 +22,7 @@ final class HeadingInAMenuTests: XCTestCase {
 
     func testAHeadingsLookIsLeftOutByName() throws {
         let patch = Renders().render(Text("Row").contextMenu {
-            Text("Size").fontWeight(.bold)
+            Text("Size").font(.weight(.bold))
         }.node)
         let heading = try XCTUnwrap(patch.subtree.first { $0.type == MenuHeadingContract.nodeType })
 

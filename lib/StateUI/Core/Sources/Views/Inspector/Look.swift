@@ -22,7 +22,7 @@ enum Look {
     /// One of the inspector's buttons.
     static func action(_ caption: String, _ run: @escaping () -> Void) -> some View {
         Button(caption) { run() }
-            .fontSize(12)
+            .font(.size(12))
             .textColor(ink)
             .background(.transparent)
             .stroke(edge)
@@ -74,7 +74,7 @@ enum Look {
     /// One line of the selected render's numbers.
     static func line(_ text: String) -> some View {
         Text(text)
-            .fontSize(11)
+            .font(.size(11))
             .textColor(subtle)
             .lineBreak(.tailTruncation)
     }

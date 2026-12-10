@@ -17,7 +17,7 @@ struct ProgressBarSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Step \(Int(done)) of \(Int(steps))")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             // A FRACTION, not a count: the division happens here, in Swift,
@@ -52,14 +52,14 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 + "way through, whatever the work is measured in. The step count is divided "
                 + "in Swift, because that is where the numbers are. A value outside 0 to 1 "
                 + "is clamped, so a bar is never drawn more than full.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A control's purpose is given in its initializer alone - the fraction here, "
                 + "`Toggle($on).kind(.switch)`, `Path(\"M 28,0 ...\")`, `Polygon(points)` - as a value or "
                 + "as a state, and no modifier or style gives it again. The second bar shows "
                 + "what is LEFT, so the two move opposite ways as the stepper is tapped.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

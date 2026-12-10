@@ -34,7 +34,7 @@ struct SameInputsSample: SampleContent, ExampleContent {
             Reads(count: $counter, tint: Palette.brand)
 
             Text("Rows built with their item")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -58,14 +58,14 @@ struct SameInputsSample: SampleContent, ExampleContent {
                 + "still and the other two move, each for a reason of its own. The rows "
                 + "under them are built with their item alone, so the button builds none "
                 + "of them.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A composed view - a View of your own - is built again when what it "
                 + "was built with changed, or when a state it read changed. Otherwise it "
                 + "is carried whole, with its state, its handlers and everything under it, "
                 + "however often the view around it is built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("What it was built with is its stored properties - and what its parent "
@@ -75,14 +75,14 @@ struct SameInputsSample: SampleContent, ExampleContent {
                 + "the same state, whatever the value in it; an object when it is the same "
                 + "object. A closure handed to a view always counts as changed: nothing "
                 + "can compare two closures, so the view is built to be safe.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The third block shows the other half of the rule. It is lent the same "
                 + "state every time, so by its inputs alone it would be carried - but it "
                 + "READS that state, and whoever reads a value is built again when it "
                 + "changes.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -100,13 +100,11 @@ private struct Block: View {
     var body: some View {
         VStack {
             Text("Built with \(caption)")
-                .fontSize(12)
-                .fontWeight(.bold)
+                .font(.size(12).weight(.bold))
                 .textColor(tint)
 
             Text(value)
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
 
             DebugInfoLabel()
         }
@@ -125,13 +123,11 @@ private struct Reads: View {
     var body: some View {
         VStack {
             Text("Reads the count")
-                .fontSize(12)
-                .fontWeight(.bold)
+                .font(.size(12).weight(.bold))
                 .textColor(tint)
 
             Text("\(count)")
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
 
             DebugInfoLabel()
         }
@@ -149,7 +145,7 @@ private struct Row: View {
     var body: some View {
         VStack {
             Text(item)
-                .fontSize(15)
+                .font(.size(15))
 
             DebugInfoLabel()
         }

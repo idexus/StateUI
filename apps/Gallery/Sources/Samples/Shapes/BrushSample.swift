@@ -55,7 +55,7 @@ struct BrushSample: SampleContent, ExampleContent {
 
             ZStack {
                 Text("A stroke is a brush too")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 16, vertical: 10)
             }
             .style(.card)
@@ -67,7 +67,7 @@ struct BrushSample: SampleContent, ExampleContent {
             // carry one.
             VStack {
                 Text("A whole stack, behind a gradient")
-                    .fontSize(14)
+                    .font(.size(14))
                     .textColor(Palette.onAccent)
                     .horizontalTextAlignment(.center)
             }
@@ -84,18 +84,18 @@ struct BrushSample: SampleContent, ExampleContent {
                 + "units: `Point(x: 0, y: 0)` is its top left corner and `Point(x: 1, y: 1)` its bottom "
                 + "right. So the axis follows the box's own corners rather than a fixed "
                 + "angle, whatever the box's size.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.background` takes one color or a brush; it is one property, so a "
                 + "view given both draws the one it was given last.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A stop's color may be written `Color(light:dark:)`, and it picks its half "
                 + "as the view wearing the gradient is built - the first stop above is "
                 + "the gallery's orange, which is brighter in the dark.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

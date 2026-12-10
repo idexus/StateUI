@@ -27,7 +27,7 @@ struct ClipboardSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("clipboard.paste")
 
             Text(answer)
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
         }
         .spacing(10)
@@ -48,7 +48,7 @@ struct ClipboardSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Copy here, paste in another application - or copy there and paste here. A platform may ask before "
             + "the application reads what another put on the clipboard.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

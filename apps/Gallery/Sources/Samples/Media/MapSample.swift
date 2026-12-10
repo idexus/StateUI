@@ -110,8 +110,7 @@ struct MapSample: SampleContent, ExampleContent {
                 .height(300)
 
             Text(said)
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -125,7 +124,7 @@ struct MapSample: SampleContent, ExampleContent {
                 + "registers its own map with the host, the markers as its children - this "
                 + "gallery registers Google's on Android and on the Web; where none is "
                 + "registered, the host shows the map's name in its place.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Google's map draws its tiles with a key of the application's own, which "
@@ -135,7 +134,7 @@ struct MapSample: SampleContent, ExampleContent {
                 + "apps/Gallery/Platforms/Android/google-maps-key.properties, beside "
                 + "build.gradle.kts, says `key=your key` - a key for Android apps, allowed "
                 + "for dev.stateui.gallery - and the next build hands it to the map.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Where the map opens is the initializer's: that region is kept until the "
@@ -143,7 +142,7 @@ struct MapSample: SampleContent, ExampleContent {
                 + "land an instant too early and be overwritten. Moving later is the act "
                 + "the buttons perform - `show(_:)` through the map's handle, with the "
                 + "radius in meters.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

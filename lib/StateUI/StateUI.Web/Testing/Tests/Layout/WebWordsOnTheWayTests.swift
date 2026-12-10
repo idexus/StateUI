@@ -45,7 +45,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
                 ForEach(names.indices) { index in
                     HStack {
                         Rectangle().width(20).height(20)
-                        Text(names[index]).fontSize(14).fontWeight(chosen.wrappedValue == index ? .bold : .regular)
+                        Text(names[index]).font(.size(14).weight(chosen.wrappedValue == index ? .bold : .regular))
                             .id("words\(index)")
                     }
                     .spacing(10)

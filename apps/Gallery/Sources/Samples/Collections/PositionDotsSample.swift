@@ -22,8 +22,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(Self.steps[step])
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             PositionDots(count: Self.steps.count, position: step)
@@ -62,8 +61,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             // itself: the row is built again as it moves.
             PositionDots(Self.steps, position: $step) { step in
                 Text(String(step.prefix(1)))
-                    .fontSize(13)
-                    .fontWeight(.bold)
+                    .font(.size(13).weight(.bold))
             }
             .horizontalAlignment(.center)
 
@@ -89,7 +87,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             // rows, and the stepper takes the second row's dots away one at a
             // time.
             Text("Twelve items, maximumVisible(12)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
@@ -100,7 +98,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             Text("The same twelve, maximumVisible(\(Int(cap)))")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
@@ -124,7 +122,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             HStack {
                 VStack {
                     Text("hidesForSingleItem(true)")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
@@ -138,7 +136,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
 
                 VStack {
                     Text("hidesForSingleItem(false)")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
@@ -162,37 +160,37 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             Text("The usual home for one is under a GalleryView. Both take a `position`, so "
                 + "one @State joins them - which is also what makes a PositionDots useful "
                 + "on its own, as above.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Nothing about it is the user's to change: `position` is told to it, as a "
                 + "value or as a state's binding, `$page`, which the row only reads - built "
                 + "again as it changes.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Given the items, a row draws each one's own mark - a letter, a picture - "
                 + "in place of a dot, and takes its count from them: the current mark stands "
                 + "whole, the others faded.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`spacing` is the room between the marks, whatever size they are; "
                 + "until it is said, the dots' size is that room too.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`maximumVisible` is a ceiling on the DOTS: both rows above say "
                 + "`count(12)`, and only the number drawn moves as the stepper does - "
                 + "which is what keeps a long sequence's dots a readable width.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`hidesForSingleItem` is true by default, which is why the dots over a "
                 + "ONE-item list draws nothing at all: a lone dot says nothing about where "
                 + "the user is. The two columns above are those same one-item dots, "
                 + "both ways round.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

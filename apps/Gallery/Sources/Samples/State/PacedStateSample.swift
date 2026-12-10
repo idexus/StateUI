@@ -35,7 +35,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier("paced.converted.builds")
 
                 Text($fade.convert { "going to \(Int($0 * 100))%" })
-                    .fontSize(17)
+                    .font(.size(17))
             }
             .spacing(4)
             .padding(14)
@@ -50,7 +50,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("at \(Int(atFrame * 100))%")
-                    .fontSize(17)
+                    .font(.size(17))
 
                 swatch.samples(\.opacity, into: $atFrame)
             }
@@ -66,7 +66,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                     DebugInfoLabel()
 
                     Text("at \(Int(shown * 100))%")
-                        .fontSize(17)
+                        .font(.size(17))
 
                     swatch.samples(\.opacity, into: $shown, .every(.milliseconds(100)))
                 }
@@ -122,14 +122,14 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 + "whole two seconds, the second counts up once a frame, the third about "
                 + "ten times a second. One value, three ways of showing it, and the "
                 + "difference between them is the whole of what this page is about.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Press Fade and turn Sample off before the box lands: the samples taken "
                 + "stop at once. A reading belongs to the view asking for it, and one "
                 + "already booked for the next tenth of a second never comes once that "
                 + "view has gone.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A state is at its value the moment it is written. `move(to:)` puts "
@@ -137,7 +137,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 + "there - which is what lets the box travel without a single render. "
                 + "`fade` is that destination; a reading of a view showing it - "
                 + "`.samples(\\.opacity, into: $shown)` - says where it has got to.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A reading on every frame is a build per frame. The host says where the "
@@ -145,7 +145,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 + "see every one of them. A closure that prints `fade` alone is built once "
                 + "per write, the destination never moving in between. That is the honest "
                 + "cost of a moving number, and why the first block is a converter.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A reading is the middle road: where the value had got to when the "
@@ -155,7 +155,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 + "only shown, since it costs no render at all; a reading where it decides "
                 + "which views there are while it travels; an engine sampling the state "
                 + "where every frame matters and no body need be built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

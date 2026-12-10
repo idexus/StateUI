@@ -45,7 +45,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             // where it has got to, both of the same frame. The distance
             // between them is written as it is, and shown on that frame.
             Text($readings)
-                .fontSize(17)
+                .font(.size(17))
                 .engine(sampling: $width) { _, width in
                     readings = "going to \(Int(width.destination)) — showing \(Int(width.value))"
                     apart = abs(width.destination - width.value)
@@ -53,7 +53,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 }
 
             Text("how far apart the two readings are")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             // The SAME arithmetic drawn: the distance between where the value
@@ -99,7 +99,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 + "pressed; the sample the engine is handed is what the bar is actually showing this "
                 + "frame. The gray bar under the caption is the distance between them, "
                 + "widest at the start and nought on arrival.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Both numbers, and the gray bar's width, are written by one ENGINE "
@@ -109,14 +109,14 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 + "so a 1600ms movement costs no renders at all: a body printing `width` "
                 + "would be built once per press, and one printing a reading of the bar's "
                 + "`\\.width` once per frame.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Stop leaves the value where it stands and brings the destination to "
                 + "meet it, so the two readings agree again and the gray bar closes. "
                 + "Press Grow and then Stop half way: the caption's first number "
                 + "becomes the second.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("There is no cadence to choose. The engine runs on every frame the "
@@ -124,7 +124,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
                 + "the readings change, they cost no render. A conversion, "
                 + "`$width.convert { … }`, is another thing: it is worked out from where "
                 + "the value is GOING, once a write.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

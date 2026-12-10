@@ -43,7 +43,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             // in towards the middle.
             VStack {
                 Text("the parent")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.brand)
 
                 // The reader's content is built FROM the measurement, which
@@ -52,8 +52,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 // them - so a settled frame builds the reader AND the page.
                 GeometryReader { frame in
                     Text("\(Int(frame.width)) × \(Int(frame.height))")
-                        .fontSize(22)
-                        .fontWeight(.bold)
+                        .font(.size(22).weight(.bold))
                         .textColor(Palette.onAccent)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
@@ -95,26 +94,26 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("frameReader.second")
 
             Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             Text($widthWords)
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             // Where the panel sits, in three spaces. The first is against the
             // tinted box above, which is why that box is drawn at all.
             Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.brand)
                 .horizontalTextAlignment(.center)
 
             Text("in the window · \(Int(window.x)), \(Int(window.y))")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             // A plain write: the host carries the panel's width and the
@@ -136,7 +135,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 + "against it: `in its parent` is where the panel sits inside that box. "
                 + "Narrowing the panel moves its x in towards the middle, while the window "
                 + "and safe-area readings move by the same amount from wherever the page is.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A frame costs nothing until something asks for it: an `.onFrameChanged` "
@@ -144,7 +143,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 + "view with none of them is not even subscribed. A report comes when the frame "
                 + "settles somewhere new, so dragging the slider re-lays the panel out and "
                 + "the button reports every step of its way.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The panel's width and the slider's thumb are one driven state - "
@@ -152,17 +151,17 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 + "resizes the panel without the page being described for it, and the "
                 + "button writes that same state: both go together, under the motion "
                 + "`.motionLaw(_:for: $width)` declares for it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A state named by `.samples(\\.layoutFrame, into:)` is handed the rectangle as it is named: "
                 + "turn the switch while nothing moves, and the second state says the panel's size at once.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("One number of a frame is a key of its own: `.samples(\\.layoutFrame.width)` writes the last "
                 + "line as the width changes, and builds nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The width costs no build - a driven state describes nothing by itself - "
@@ -170,7 +169,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 + "it was given, and the three handlers beside it write the page's own "
                 + "states, which the lines under the panel print. So the page is a reader "
                 + "too, and the count at the top moves for the frame reports and nothing else.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -221,12 +220,12 @@ struct FrameStages: ExampleContent {
 
             Text("layout · \(Self.words(placed))")
                 .accessibilityIdentifier("stages.layout")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             Text("drawn · \(Self.words(drawn))")
                 .accessibilityIdentifier("stages.drawn")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.brand)
                 .horizontalTextAlignment(.center)
 
@@ -237,7 +236,7 @@ struct FrameStages: ExampleContent {
 
             Text(asked)
                 .accessibilityIdentifier("stages.asked")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -258,7 +257,7 @@ struct FrameStages: ExampleContent {
         Text("Turn Larger on: the card grows and `drawn` grows with it, while `layout` stands. Turn At the far "
             + "end on: `layout` says the far end at once, and `drawn` counts the way there. Ask once reads "
             + "the card through its handle, at the moment it is pressed.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

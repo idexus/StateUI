@@ -48,7 +48,7 @@ private struct CardsPage: View {
                     .fill(Color(hex: 0x0D9488))
                     .cornerRadius(16)
                 Text(name)
-                    .fontSize(18)
+                    .font(.size(18))
                     .padding(horizontal: 12, vertical: 10)
             }
         }

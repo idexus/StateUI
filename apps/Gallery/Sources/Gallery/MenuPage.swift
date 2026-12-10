@@ -112,7 +112,7 @@ struct MenuPage: View {
         Text(
             "native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)"
                 + "\nStateUI \(application.info.libraryVersion)")
-            .fontSize(11)
+            .font(.size(11))
             .textColor(Palette.subtle)
             .horizontalTextAlignment(.center)
             #if UIKIT

@@ -19,7 +19,7 @@ private struct StackInASheet: ExampleContent {
     var body: some View {
         VStack {
             Text("Present the sheet, press its actions and push a page.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Button("Present the stack") { presented = true }
@@ -30,8 +30,7 @@ private struct StackInASheet: ExampleContent {
                 }
 
             Text(said)
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -43,7 +42,7 @@ private struct StackInASheet: ExampleContent {
             + "Undo at the start, Save and Add as one group at the end, the pin a setting, Delete in the "
             + "overflow, beside the sheet's close button. A pushed page brings its own; Help, the stack's own, "
             + "stands on every page.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -124,7 +123,7 @@ private struct TabsInASheet: ExampleContent {
     var body: some View {
         VStack {
             Text("Present the tabs, change tabs, press each tab's actions and close Drafts while it shows.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Button("Present the tabs") { presented = true }
@@ -135,8 +134,7 @@ private struct TabsInASheet: ExampleContent {
                 }
 
             Text(said)
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -147,7 +145,7 @@ private struct TabsInASheet: ExampleContent {
         Text("Each tab is a stack of its own: its bar, its actions and its pushed pages stay with it as the tabs "
             + "change, and the sheet's close button stands on every tab's bar. A tab closed while it shows leaves "
             + "the other shown, and the selection follows it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

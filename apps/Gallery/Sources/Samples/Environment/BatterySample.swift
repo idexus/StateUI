@@ -24,16 +24,15 @@ struct BatterySample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(device.battery.chargeLevel.map { "\(Int($0 * 100))%" } ?? "the host has not said")
-                .fontSize(34)
-                .fontWeight(.bold)
+                .font(.size(34).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("state · \(device.battery.state)")
-                .fontSize(15)
+                .font(.size(15))
             Text("source · \(device.battery.powerSource)")
-                .fontSize(15)
+                .font(.size(15))
             Text("saver · \(device.battery.energySaver)")
-                .fontSize(15)
+                .font(.size(15))
         }
         .spacing(10)
     }
@@ -45,13 +44,13 @@ struct BatterySample: SampleContent, ExampleContent {
                 + "pushes each change the platform reports, and exactly the "
                 + "views that read the battery are rebuilt. On Android, try "
                 + "`adb shell dumpsys battery set level 50`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A host that cannot observe a battery leaves the level nil - "
                 + "as a machine with no battery does - read here as \"the host "
                 + "has not said\", and the other values at `.unknown`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

@@ -41,7 +41,7 @@ struct SafeAreaSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Open the page and scroll: its rows pass under the bars, or stop at them with the switch off.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

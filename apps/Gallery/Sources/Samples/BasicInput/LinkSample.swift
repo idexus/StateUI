@@ -36,7 +36,7 @@ struct LinkSample: SampleContent, ExampleContent {
                 .placeholder("Page")
 
             Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
-                .fontSize(14)
+                .font(.size(14))
 
             SwitchRow("Enabled", $enabled)
         }

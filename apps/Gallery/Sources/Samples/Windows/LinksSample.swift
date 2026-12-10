@@ -15,7 +15,7 @@ struct LinksSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Open the link here, or from another application: the system hands it to the Gallery.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
@@ -34,12 +34,12 @@ struct LinksSample: SampleContent, ExampleContent {
             SectionTitle("Given to this window")
             if given.isEmpty {
                 Text("No link yet.")
-                    .fontSize(14)
+                    .font(.size(14))
                     .textColor(Palette.subtle)
             }
             ForEach(Array(given.suffix(5).enumerated()), id: \.offset) { item in
                 Text(item.element)
-                    .fontSize(14)
+                    .font(.size(14))
             }
         }
         .spacing(10)

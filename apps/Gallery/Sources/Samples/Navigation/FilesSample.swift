@@ -49,7 +49,7 @@ struct FilesSample: SampleContent, ExampleContent {
             // A text file dragged from the system onto it is read into the editor.
             ZStack {
                 Text(dropping ? "let go to read it" : "Drop a text file here")
-                    .fontSize(15)
+                    .font(.size(15))
                     .horizontalTextAlignment(.center)
                     .padding(20)
             }
@@ -67,7 +67,7 @@ struct FilesSample: SampleContent, ExampleContent {
             }
 
             Text(answer)
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
         }
         .spacing(12)
@@ -78,7 +78,7 @@ struct FilesSample: SampleContent, ExampleContent {
         Text("A dialog or a drop answers a file whose name the application reads; where it stands is the "
             + "platform's own, so the host reads it and launches it. A file of 1 KB at most is read: "
             + "`read(atMost:)` takes one byte more and stops, so a longer one is never read whole.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

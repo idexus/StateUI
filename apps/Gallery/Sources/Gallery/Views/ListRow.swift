@@ -88,11 +88,11 @@ struct ListRow: View {
                             // own steps, so the name stands as large as the page's
                             // words and clear of the line under it.
                             Text(title)
-                                .textRole(.body)
+                                .font(.body)
                                 .textColor(Palette.text)
 
                             Text(summary)
-                                .textRole(.caption)
+                                .font(.caption)
                                 .textColor(Palette.subtle)
                                 .maximumLines(2)
                         }
@@ -103,7 +103,7 @@ struct ListRow: View {
 
                         Text("›")
                             .gridColumn(2)
-                            .fontSize(20)
+                            .font(.size(20))
                             .textColor(Palette.disabled)
                             .verticalAlignment(.center)
                     }

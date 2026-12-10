@@ -13,14 +13,14 @@ struct SelectableTextSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("221B Baker Street, London NW1 6XE")
-                .textRole(.headline)
+                .font(.headline)
                 .isSelectable(selectable)
 
             Text("Order 7F3K-92QX-L0MA")
                 .isSelectable(selectable)
 
             Text("A caption the user only reads.")
-                .textRole(.caption)
+                .font(.caption)
 
             Toggle("Selectable", isOn: $selectable).kind(.switch)
                 .accessibilityIdentifier("selectable.on")
@@ -31,7 +31,7 @@ struct SelectableTextSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Select the address or the code and copy it; turn the switch off and they no longer select.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

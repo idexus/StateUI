@@ -69,7 +69,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             Slider($size)
@@ -137,7 +137,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text(Self.drawnBy)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The edge is HANDED OVER: `.size($size)` gives the host the state "
@@ -147,25 +147,25 @@ struct Cube3DSample: SampleContent, ExampleContent {
                 + "handed over too, a flag the host sets as it stands, so a flip builds "
                 + "nothing either; the color is a plain value, described again on the "
                 + "one build a pick costs.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Nothing about the drawing crosses. What travels is a number, a "
                 + "vocabulary member and a flag; the corners, the matrix and the frames "
                 + "are the host's own, and this side never learns they exist.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turning the spin off stops the host's render loop rather than hiding "
                 + "it: the cube holds the angle it had, and a changed size or color "
                 + "still draws the one frame it needs. " + Self.stopsWith)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("One `Cube3D` on this side, which every host draws in its own way; a "
                 + "build for no host - the gallery's own tests - has nothing to draw it "
                 + "with, so it declares no cube.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

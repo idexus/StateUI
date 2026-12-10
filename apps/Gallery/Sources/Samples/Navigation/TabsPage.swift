@@ -22,19 +22,17 @@ struct TabsPage: View {
                 SectionTitle("A section arranged as tabs")
 
                 Text("A TabView whose tabs come and go")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Text("Push a page, change tabs, come back: it is still on top.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Button("Push a page onto this tab") { path.append(.level(1)) }
                     .horizontalAlignment(.center)
 
                 Text("Depth here: \(path.count)")
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
                     .horizontalTextAlignment(.center)
 

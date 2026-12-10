@@ -147,13 +147,12 @@ struct HomePage: View {
                             .horizontalAlignment(.start)
 
                         Text("StateUI Gallery")
-                            .fontSize(34)
-                            .fontWeight(.bold)
+                            .font(.size(34).weight(.bold))
                             .letterSpacing(-0.5)
                             .textColor(Palette.onBrand)
 
                         Text("Native interfaces, written in Swift")
-                            .fontSize(15)
+                            .font(.size(15))
                             .textColor(Palette.onBrand)
                             .opacity(0.85)
                     }
@@ -163,7 +162,7 @@ struct HomePage: View {
                     // The library's home, at the panel's top right; the whole panel opens it too.
                     VStack {
                         Button("Open on GitHub", gate: opening) { try await application.launch(Self.repository) }
-                            .fontSize(13)
+                            .font(.size(13))
                             .textColor(Palette.onBrand)
                             .background(Color(hex: 0xFFFFFF, opacity: 0.2))
                             .stroke(.transparent)
@@ -269,19 +268,19 @@ struct HomePage: View {
                 #if WEB
                 Text {
                         TextSpan("Copyright © 2026 Paweł Krzywdziński and Contributors · ")
-                            .fontSize(11).textColor(Palette.subtle)
-                        TextSpan("StateUI").fontWeight(.bold).fontSize(11).textColor(Palette.subtle)
-                        TextSpan(" is a trademark of Paweł Krzywdziński. ").fontSize(11).textColor(Palette.subtle)
-                        TextSpan("Swift").fontWeight(.bold).fontSize(11).textColor(Palette.subtle)
-                        TextSpan(" is a trademark of Apple Inc.").fontSize(11).textColor(Palette.subtle)
+                            .font(.size(11)).textColor(Palette.subtle)
+                        TextSpan("StateUI").font(.weight(.bold).size(11)).textColor(Palette.subtle)
+                        TextSpan(" is a trademark of Paweł Krzywdziński. ").font(.size(11)).textColor(Palette.subtle)
+                        TextSpan("Swift").font(.weight(.bold).size(11)).textColor(Palette.subtle)
+                        TextSpan(" is a trademark of Apple Inc.").font(.size(11)).textColor(Palette.subtle)
                     }
-                    .fontSize(11)
+                    .font(.size(11))
                     .lineBreak(.wordWrap)
                     .horizontalTextAlignment(.center)
                 #else
                 Text("Every example here is described in Swift and rendered as real "
                     + "native controls.")
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
 
@@ -289,7 +288,7 @@ struct HomePage: View {
                 // desktop - are the host's answer, which is what lets the
                 // catalog list desktop chrome only where it draws.
                 Text("native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
                 #endif
@@ -612,12 +611,12 @@ private struct Caption: View {
         // a card's width below reads as two things rather than one.
         return VStack {
             Text("\(group.shown(on: device).count) samples · tap the card to open")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
 
             Text(group.summary)
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -674,8 +673,7 @@ private struct GroupFace: View {
 
                 Grid {
                     Text(title)
-                        .fontSize(18)
-                        .fontWeight(.bold)
+                        .font(.size(18).weight(.bold))
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
                         .padding(horizontal: 12, vertical: 10)

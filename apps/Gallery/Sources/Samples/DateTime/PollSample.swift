@@ -26,12 +26,11 @@ struct PollSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(status)
-                .fontSize(20)
-                .fontWeight(.bold)
+                .font(.size(20).weight(.bold))
                 .horizontalTextAlignment(.center)
 
             Text("\(rounds) round(s)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -98,7 +97,7 @@ struct PollSample: SampleContent, ExampleContent {
                 + "once, the tick does the work, and the tick starts the next round when "
                 + "that work is done - so the gap is measured from the END of the work "
                 + "rather than from the start.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The last tick of a run stops the ticker BEFORE running its closure, "
@@ -106,13 +105,13 @@ struct PollSample: SampleContent, ExampleContent {
                 + "running does nothing, so the round would be lost in silence. Reading "
                 + "isRunning therefore says whether another tick is coming, not whether "
                 + "the work has finished - which is why the button above asks about both.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The work runs on a detached task of its own. The tick is `@MainActor`, "
                 + "so it resumes on the thread the host draws on to write state and "
                 + "start the next round.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

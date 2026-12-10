@@ -47,7 +47,7 @@ struct ReaderSample: SampleContent, ExampleContent {
 
             row("2 · a get in this row's braces") {
                 Text("value · \(percent(value))")
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()   // climbs: "N builds, for value"
             }
 
@@ -63,18 +63,18 @@ struct ReaderSample: SampleContent, ExampleContent {
 
             row("4 · a converted text") {
                 Text($value.convert { percent($0) })
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()
             }
 
             row("5 · a get in a nested container") {
                 Text("outside the braces: " + BuildCount.of(debugInfo()))
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.accent)
                 ZStack {
                     VStack {
                         Text("inside: \(percent(value))")
-                            .fontSize(15)
+                            .font(.size(15))
                         DebugInfoLabel()
                     }
                     .spacing(4)
@@ -103,14 +103,14 @@ struct ReaderSample: SampleContent, ExampleContent {
                 + "what a write costs is on the screen. `DebugInfoLabel` is this "
                 + "gallery's one-liner over the library's own `debugInfo()`, and where "
                 + "it is written is what it measures.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A get makes the closure it sits in a reader, and a write builds exactly "
                 + "that closure again: row 2, the inner stack in row 5 and not the row "
                 + "around it, and the child in row 6, which reads the value it borrowed. "
                 + "A handler is not a reader: it reads when it fires, not at build.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A binding makes no reader: handing `$value` to a control, a child or an "
@@ -119,7 +119,7 @@ struct ReaderSample: SampleContent, ExampleContent {
                 + "and the host moves both thumbs; row 4 shows the value through a "
                 + "conversion without reading it; the child in row 7 only hands the "
                 + "binding on. None of them is built again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Pulse writes a state no view reads, lent to the first row by `$pulses`. "
@@ -127,7 +127,7 @@ struct ReaderSample: SampleContent, ExampleContent {
                 + "engine follow it: the write wakes the engine, the engine writes a "
                 + "driven text, and neither side renders - the count stays at one while "
                 + "the number climbs.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -141,7 +141,7 @@ struct ReaderSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)
@@ -177,10 +177,10 @@ private struct Reading: View {
         ZStack {
             VStack {
                 Text("6 · a child that reads the value it borrowed")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
                 Text("value · \(percent(value))")
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()
             }
             .spacing(4)
@@ -206,7 +206,7 @@ private struct Holding: View {
         ZStack {
             VStack {
                 Text("7 · a child that only hands the binding on")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
                 Slider($value)
                     .accessibilityIdentifier("reader.value.handedOn")
@@ -238,10 +238,10 @@ private struct Pulsed: View {
         ZStack {
             VStack {
                 Text("1 · a state by binding")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
                 Text($said)
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()
             }
             .spacing(4)

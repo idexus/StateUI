@@ -25,7 +25,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                 ForEach(Array(items.enumerated()), id: \.offset) { pair in
                     let (index, item) = pair
                     return Text(item)
-                        .fontSize(large ? 20 : 16)
+                        .font(.size(large ? 20 : 16))
                         .padding(horizontal: 14, vertical: 10)
                         .background(Palette.raised)
                         .contextMenu {
@@ -66,7 +66,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("switch.remove.in.the.menu")
 
             Text("Last: \(chosen)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
 
             Button("Start again", action: startAgain)
@@ -105,18 +105,18 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                 + "an item, a heading's words, a setting's toggle, a submenu and a separator - attached "
                 + "to a view instead of to a page. A `Toggle` shows a check and turns its state when "
                 + "chosen, and Remove is enabled by a state: turn the switch off and it dims.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Context menus are optional platform furniture. Never put the only "
                 + "way to perform an essential action behind one.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The menu is a slot on the view rather than one of its children: it is "
                 + "written with a modifier, so a Text, a button or a stack all take one, and "
                 + "whatever arranges that control's children leaves it alone.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

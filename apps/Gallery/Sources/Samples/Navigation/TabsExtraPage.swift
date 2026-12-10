@@ -25,11 +25,10 @@ struct TabsExtraPage: View {
                 SectionTitle("A tab the user added")
 
                 Text("Extra \(number)")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Text("This tab is `.extra(\(number))`, one value in the tabs array.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 TabsControls(nav: nav, thisTab: .extra(number))

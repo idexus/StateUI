@@ -109,7 +109,7 @@ private struct HomeTile: View {
             .width(60)
             .height(60)
             Text(name)
-                .fontSize(12)
+                .font(.size(12))
         }
         .spacing(6)
         .controlState(.dragging) { $0.scale(1.18) }

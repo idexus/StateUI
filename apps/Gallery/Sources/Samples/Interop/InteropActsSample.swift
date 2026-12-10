@@ -83,7 +83,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
             }
 
             Text(status)
-                .fontSize(15)
+                .font(.size(15))
                 .horizontalTextAlignment(.center)
         }
         .spacing(8)
@@ -96,27 +96,27 @@ struct InteropActsSample: SampleContent, ExampleContent {
                 + "application's contract declares, with what it takes and answers. "
                 + "`application.call` calls it from any handler: typed arguments in, typed "
                 + "values back, and the compiler refuses a performer of another shape." + InteropHost.awaiting)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A performer that throws, a name nothing registered, and an answer of "
                 + "another shape than the contract's resume the handler by throwing "
                 + "`StateUIError` with the reason. An act crosses under its contract's name "
                 + "and its own - `Gallery.log` - so it never meets the library's.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A control taking two values together names them in `applies`, and is handed "
                 + "both whenever either changes: the bar takes its stars with its rating, so a "
                 + "rating always stands within its stars.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An act of a control's own is declared in the control's contract and "
                 + "called through its handle: `call` puts where the control stands in argument "
                 + "0, and the host turns it back into the \(InteropHost.made) it made - so the performer "
                 + "is handed that \(InteropHost.made) itself.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

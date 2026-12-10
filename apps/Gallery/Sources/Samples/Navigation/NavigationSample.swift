@@ -28,8 +28,7 @@ struct NavigationSample: SampleContent, ExampleContent {
             // No act, no await, no question asked of the host: the answer is
             // the state this page is reading.
             Text(here)
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -37,7 +36,7 @@ struct NavigationSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             Text("Arrived home \(arrivals) time(s)")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             Button("Empty the stack") { nav.path = [] }
@@ -57,13 +56,13 @@ struct NavigationSample: SampleContent, ExampleContent {
             Text("The stack is this array, so where the gallery is can be read, written "
                 + "and tested in Swift - and the platform's own back gesture writes it "
                 + "too, so the array is still the answer after a swipe.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Identity on a stack is the depth together with the route, so a route "
                 + "may stand on it twice: `[.level(1), .level(2), .level(2)]` is two "
                 + "`.level(2)` pages, each with `@State` of its own.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`home()` is plain assignments - the section, the empty path and, where "
@@ -71,7 +70,7 @@ struct NavigationSample: SampleContent, ExampleContent {
                 + "`path = []` takes everything off, this page and the group page under it "
                 + "included, so you land on the home page. Assigning the state you want is "
                 + "the navigation, and the host brings the native stack to it in one move.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

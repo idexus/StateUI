@@ -18,17 +18,17 @@ struct BarSearchSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Search from the bar; these rows follow it.")
-                .fontSize(14)
+                .font(.size(14))
 
             VStack {
                 ForEach(matches) { item in
-                    Text(item).fontSize(15)
+                    Text(item).font(.size(15))
                 }
             }
             .spacing(6)
 
             Text(matches.isEmpty ? "Nothing matches \"\(query)\"" : "\(matches.count) of \(items.count) shown")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Button("Clear the search") { query = "" }
@@ -57,12 +57,12 @@ struct BarSearchSample: SampleContent, ExampleContent {
             Text("The field is a `SearchField` written in `.toolbar { }`: the bar makes it the page's search, which "
                 + "each platform stands where its own applications stand one. What is typed lands on the state; "
                 + "the button writes the state, and the field shows it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A bar holds one search, and keeps it within reach where it has little room: a Mac keeps it in "
                 + "sight as other items give way, a browser folds it into its magnifier.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -33,7 +33,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Pick None, then open another sample: only what has a motion of its own still travels.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -62,12 +62,12 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
             Text("The application's session holds what is the whole process's: its phase, its open "
                 + "scenes, its styles, its motion and the keys it keeps. The scene's and the window's "
                 + "sessions are under Scene.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A view nearer the value still answers first: `.motionLaw(_:)` on a view, "
                 + "`.motionLaw(_:for:)` on a binding, a law given to one movement through its channel.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

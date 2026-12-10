@@ -82,11 +82,11 @@ struct DialogsSample: SampleContent, ExampleContent {
             }
 
             Text(answer)
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             Text("the draft is called '\(name)', marked '\(mark)'")
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
         }
@@ -99,19 +99,19 @@ struct DialogsSample: SampleContent, ExampleContent {
             Text("A dialog is an act of the window that asks, not a view: it stands over "
                 + "that window, and the handler resumes with the native answer after "
                 + "the dialog closes.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A choice of actions answers with the action chosen, or nil for its "
                 + "cancel. A prompt answers nil when cancelled - an accepted empty answer "
                 + "is \"\", which is not the same thing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A prompt's `maximumLength` counts characters as the user sees them: the "
                 + "mark's family of three, joined into one picture, is one, and a second "
                 + "character typed after it is cut.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

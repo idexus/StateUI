@@ -23,12 +23,11 @@ struct ItemPage: View {
                 SectionTitle("Pushed page")
 
                 Text(item.isEmpty ? "Nothing selected" : item)
-                    .fontSize(28)
-                    .fontWeight(.bold)
+                    .font(.size(28).weight(.bold))
                     .horizontalTextAlignment(.center)
 
                 Text("Pushed by `path.append(.item(\"\(item)\"))`.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
 

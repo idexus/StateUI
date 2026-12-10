@@ -83,13 +83,13 @@ struct RowEditingSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Choose a chore, then type in it or tick it: the counter moves, and the list shows the change.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A position in a list is a place, not a row - `$chores[1]` is whatever stands second. A row "
                 + "edited while its list may reorder is given each control's value, and the control's event "
                 + "writes the change into the row of that identity.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

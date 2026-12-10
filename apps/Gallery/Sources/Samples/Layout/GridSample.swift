@@ -59,19 +59,19 @@ private struct GridPlacement: ExampleContent {
             Text("Where a view sits is written on the view - `.gridRow(1)`, "
                 + "`.gridColumn(1)` - and those modifiers are on every view, because any "
                 + "view can be a grid child.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A span counts from the view's own cell: `.gridRowSpan(2)` on the red "
                 + "cell covers rows 0 and 1 and the spacing between them, and "
                 + "`.gridColumnSpan(2)` does the same across. A cell nothing is placed in "
                 + "stays empty.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A row or column is `.fixed(64)`, `.automatic`, `.fill` or `.proportional(2)`; "
                 + "`count` repeats it - `.fixed(64, count: 2)` is two rows 64 points tall.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -87,7 +87,7 @@ private struct GridCell: View {
 
     var body: some View {
         Text(text)
-            .fontSize(12)
+            .font(.size(12))
             .textColor(.white)
             .background(color)
             .padding(8)
@@ -128,7 +128,7 @@ private struct ButtonRow: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the second button off: the first spans both columns at a button's height.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

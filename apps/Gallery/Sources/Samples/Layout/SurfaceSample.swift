@@ -49,7 +49,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
                 Surface(Palette.accent)
                     .width(4)
                 Text("Take the room you are given.")
-                    .fontAttributes(.italic)
+                    .font(.attributes(.italic))
                     .padding(horizontal: 0, vertical: 8)
             }
             .spacing(10)
@@ -95,8 +95,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
                 .shape(.roundedRectangle(10))
                 .margin(12)
             Text(name)
-                .fontSize(12)
-                .fontWeight(.bold)
+                .font(.size(12).weight(.bold))
                 .horizontalAlignment(.center)
                 .verticalAlignment(.center)
         }
@@ -107,7 +106,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
         Text("A `Surface` is made of what it is given - a color, a gradient, a blur or glass - in its box's "
             + "shape, outlined where it says so, and takes the room it is offered. A `Spacer` pushes: in a "
             + "stack it takes the room the others leave, and it may be drawn alike.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

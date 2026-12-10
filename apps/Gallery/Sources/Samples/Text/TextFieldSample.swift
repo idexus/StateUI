@@ -38,16 +38,16 @@ struct TextFieldSample: SampleContent, ExampleContent {
                 .isFocused(into: $editing)
 
             Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             Text(editing ? "the field has the focus" : "the field does not have the focus")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
             Text("return pressed \(done)x")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
@@ -138,7 +138,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("The binding IS the two-way part: `TextField($name)` hands the state to the "
             + "host, which shows it in the field and lands every edit back on it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

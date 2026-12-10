@@ -75,20 +75,19 @@ final class LabelShapesTests: XCTestCase {
             ("in a group", page { ToolbarGroup { Button("Save") {}; saved() } }),
             ("from a state", page { Label(caption, icon: "saved.png") }),
             ("look", page {
-                saved().textColor(.red).fontWeight(.bold).fontSize(13).fontFamily("Menlo")
-                    .fontAttributes(.italic).textRole(.title).isFontAutoScalingEnabled(false)
+                saved().textColor(.red).font(.title.family("Menlo").weight(.bold).size(13).attributes(.italic)).isFontAutoScalingEnabled(false)
                     .background(Color.yellow).padding(4)
             }),
             ("look placed", page {
                 saved().placement(at: .start)
-                    .textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4)
+                    .textColor(.red).font(.weight(.bold)).background(Color.yellow).padding(4)
                     .shape(.capsule).stroke(Color.gray).lineWidth(1)
             }),
             ("look placed", page {
-                saved().textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4)
+                saved().textColor(.red).font(.weight(.bold)).background(Color.yellow).padding(4)
                     .shape(.capsule).stroke(Color.gray).lineWidth(1).placement(at: .start)
             }),
-            ("styled", page(styles: StyleSheet { Style<ToolbarLabel>().fontWeight(.bold).textColor(.red) }) {
+            ("styled", page(styles: StyleSheet { Style<ToolbarLabel>().font(.weight(.bold)).textColor(.red) }) {
                 saved().textColor(.blue)
             }),
             ("left out", page { saved().margin(Insets(horizontal: 4, vertical: 0)).width(120) }),

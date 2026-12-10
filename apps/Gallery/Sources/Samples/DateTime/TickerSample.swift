@@ -22,8 +22,7 @@ struct TickerSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\((ticker.limit ?? 0) - ticker.ticks)")
-                .fontSize(64)
-                .fontWeight(.bold)
+                .font(.size(64).weight(.bold))
                 .textColor(ticker.isFinished ? Palette.subtle : Palette.accent)
                 .horizontalTextAlignment(.center)
 
@@ -59,13 +58,13 @@ struct TickerSample: SampleContent, ExampleContent {
                 + "the library. What is left here is a value to read: no flag, no visit "
                 + "token, no while - a tick writes what the interface reads and asks "
                 + "for the render itself.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("It sleeps to a DEADLINE rather than for a length, so the lateness of "
                 + "each lap is spent instead of added up - where the Task.sleep sample's "
                 + "loop adds every one of them.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Starting twice is safe - each run takes a token, and a loop that wakes "
@@ -73,7 +72,7 @@ struct TickerSample: SampleContent, ExampleContent {
                 + "here the gallery's catalog, which keeps this sample's @State while its "
                 + "window stands, so the countdown goes on behind a page you have left. "
                 + "Stop it in `.onDestroying` where it should not.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

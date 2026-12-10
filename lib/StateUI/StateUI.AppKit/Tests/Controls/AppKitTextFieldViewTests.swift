@@ -210,7 +210,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// A field's font family reaches its native field.
     @MainActor
     func testATextFieldsFontFamilyComesThroughTheHost() throws {
-        let host = AppKitRuntime.running { TextField("Ada").fontFamily("Menlo") }
+        let host = AppKitRuntime.running { TextField("Ada").font(.family("Menlo")) }
         defer { host.finish() }
         let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 

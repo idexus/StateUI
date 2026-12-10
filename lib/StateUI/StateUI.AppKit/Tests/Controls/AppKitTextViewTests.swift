@@ -332,7 +332,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// A text's font family reaches its native text.
     @MainActor
     func testATextsFontFamilyComesThroughTheHost() throws {
-        let host = AppKitRuntime.running { Text("Ada").fontFamily("Menlo") }
+        let host = AppKitRuntime.running { Text("Ada").font(.family("Menlo")) }
         defer { host.finish() }
         let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
 

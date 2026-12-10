@@ -50,10 +50,10 @@ first child's line. Anywhere else - across a column, and as a
 ```swift
 HStack {
     Text("Total")
-        .fontSize(13)
+        .font(.size(13))
         .verticalAlignment(.firstBaseline)
     Text("€120")
-        .fontSize(34)
+        .font(.size(34))
         .verticalAlignment(.firstBaseline)
 }
 .spacing(8)

@@ -54,17 +54,16 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text(said)
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
                     .horizontalTextAlignment(.center)
 
                 Text("Windows in this scene: \(scene.windows.count)")
-                    .fontSize(13)
+                    .font(.size(13))
                     .horizontalTextAlignment(.center)
 
                 Text(scene.windows.map { $0.title ?? "untitled" }.joined(separator: " · "))
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
             }
@@ -107,19 +106,17 @@ struct MultiWindowSample: SampleContent, ExampleContent {
             + "Swatch 1 and Swatch 2, and Next or a step in Swatch 1 is refused, as "
             + "Swatch 2 shows that number. Another gallery window has a place of its "
             + "own and the scene's look.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
     // listing: MultiWindowSample
     /// A line in the scene's font and accent - what its two windows change.
     private var preview: some View {
-        let line = Text("The quick brown fox jumps over the lazy dog.")
-            .fontSize(20)
+        Text("The quick brown fox jumps over the lazy dog.")
+            .font(.family(style.font.isEmpty ? .system : "\(style.font)").size(20))
             .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
             .horizontalTextAlignment(.center)
-
-        return style.font.isEmpty ? line : line.fontFamily(style.font)
     }
 
     /// The button that opens one of the scene's windows.

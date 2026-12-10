@@ -27,7 +27,7 @@ struct HandOnViewSample: SampleContent, ExampleContent {
                     .fill(Palette.accent)
                     .cornerRadius(16)
                 Text("Press me")
-                    .fontWeight(.semibold)
+                    .font(.weight(.semibold))
                     .textColor(Palette.onBrand)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
@@ -83,7 +83,7 @@ struct HandOnViewSample: SampleContent, ExampleContent {
             + "`.interaction(.elasticPress())` and `.interaction(.drag(.all))` are the whole of it; the chip's "
             + "`.layoutBody` is the spring it comes back on. Throw the ticket up: past eighty points, or thrown "
             + "that far, it leaves the stack and is counted - and, removed by nobody, comes back.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

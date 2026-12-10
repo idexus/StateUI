@@ -31,13 +31,13 @@ struct DatePickerSample: SampleContent, ExampleContent {
                 }
 
             Text("Due \(due.text)")
-                .fontSize(17)
+                .font(.size(17))
                 .horizontalTextAlignment(.center)
 
             Text(picks == 0
                 ? "onDateChanged has not fired"
                 : "onDateChanged: \(chosen), \(picks) so far")
-                .fontSize(13)
+                .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             // A day written from the TREE is not a pick: the field moves and
@@ -57,7 +57,7 @@ struct DatePickerSample: SampleContent, ExampleContent {
                 + "belongs. The button writes `due` from the tree instead, and the count "
                 + "stays put: the event answers the USER picking a day and nothing "
                 + "else.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A CalendarDate rather than a Date: formatting a Date needs a "
@@ -65,12 +65,12 @@ struct DatePickerSample: SampleContent, ExampleContent {
                 + "library cannot take. It is three numbers both "
                 + "ways - into the picker, and back out of it when a day is picked "
                 + "on screen.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The text in the field is the host's to write, in the user's locale; "
                 + "`.format(.long)` asks for the long form.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

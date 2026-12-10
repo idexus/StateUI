@@ -58,7 +58,7 @@ extension VisualElementProperties {
 
     /// That this view is a heading, and how deep.
     ///
-    ///     Text("Settings").fontSize(24).accessibilityHeading(.h1)
+    ///     Text("Settings").font(.size(24)).accessibilityHeading(.h1)
     ///
     /// A screen-reader user moves through a long page by its headings; a Text
     /// drawn big is not one until this says so.
