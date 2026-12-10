@@ -91,7 +91,7 @@ struct MainPage: View {
         .toolbar {
             ToolbarGroup {
                 Button("Inspector") { window.toggleDebugInspector() }
-                    .icon(.platform(.info))
+                    .icon(.info)
                     .id("stateui.inspector")
                     .accessibilityIdentifier("stateui.inspector")
 

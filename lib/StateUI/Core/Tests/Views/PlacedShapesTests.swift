@@ -99,7 +99,7 @@ final class PlacedShapesTests: XCTestCase {
         let buttons: [(String, (Button) -> Button, (PlacedButton) -> PlacedButton)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
-            ("icon", { $0.icon(.platform(.delete)) }, { $0.icon(.platform(.delete)) }),
+            ("icon", { $0.icon(.delete) }, { $0.icon(.delete) }),
             ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("keyboardShortcut", { $0.keyboardShortcut("s") }, { $0.keyboardShortcut("s") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Clear all") }, { $0.accessibilityLabel("Clear all") }),

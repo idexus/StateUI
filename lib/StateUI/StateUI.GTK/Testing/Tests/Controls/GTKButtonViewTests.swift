@@ -44,7 +44,7 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                    Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                         .textColor(Color(hex: 0xFF0000)).background(.transparent)
                 }
                 .horizontalAlignment(.start)
@@ -404,9 +404,9 @@ final class GTKButtonViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                         .horizontalAlignment(.start)
-                    Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
+                    Image(.info).width(14).height(14).horizontalAlignment(.start)
                 }
             }
             host.layOut()

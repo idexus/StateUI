@@ -15,7 +15,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
     struct Card {
         let name: String
         let color: Color
-        let icon: PlatformIcon
+        let icon: ImageSource
     }
 
     /// The cards, dealt in this order.
@@ -171,7 +171,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
                         .cornerRadius(22)
                         .opacity(0.3)
 
-                    Image(.platform(card.icon))
+                    Image(card.icon)
                         .width(24)
                         .height(24)
                         .horizontalAlignment(.center)

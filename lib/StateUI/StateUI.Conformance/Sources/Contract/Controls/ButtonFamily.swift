@@ -25,7 +25,7 @@
             // A platform's glyph alone, in a button taller than either size: the icon stands in the size written,
             // not in the button's room.
             MemberCases.holds(IconPlacementElementContract.iconSize, on: "Button", 14, then: 22, with: [
-                Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, ImageSource.platform(.info)),
+                Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, ImageSource.info),
                 Write(TextAndIconElementContract.shows, TextAndIconShown.iconOnly), Write(VisualElementContract.height, 60.0),
             ]),
             MemberCases.holds(ButtonContract.role, on: "Button", .primary, then: .destructive,

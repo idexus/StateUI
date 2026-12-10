@@ -12,7 +12,7 @@ Button("My account") { opened += 1 }
         HStack {
             Text("My account")
             Spacer()
-            Image(.platform(.forward))
+            Image(.forward)
         }
     }
 ```

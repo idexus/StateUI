@@ -376,8 +376,8 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
-                        Button("Save") {}.icon(.platform(.download)).shows(.textOnly).accessibilityIdentifier("save")
-                        Button("Share") {}.icon(.platform(.add)).shows(.textOnly).placement(at: .overflow)
+                        Button("Save") {}.icon(.download).shows(.textOnly).accessibilityIdentifier("save")
+                        Button("Share") {}.icon(.add).shows(.textOnly).placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -460,7 +460,7 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar(.bottom) {
                     ToolbarGroup {
-                        Button("Bold").icon(.platform(.share))
+                        Button("Bold").icon(.share)
                         Button("Italic")
                     }
                     Button("Save") {}.menu { Button("Save as") }

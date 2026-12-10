@@ -36,7 +36,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                 Button("To the top") { moveToTop(at: index) }
                                     .isEnabled(index > 0)
                             }
-                            .icon(.platform(.up))
+                            .icon(.up)
 
                             // Words heading the section they start, and a
                             // setting under them: its check follows the

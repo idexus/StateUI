@@ -4,14 +4,12 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// A picture from the platform's own icons: each platform draws its own for each - SF Symbols on Apple platforms,
-/// Segoe Fluent Icons on Windows, the icon theme on GNOME, Android's own drawables, and StateUI's on the Web.
-///
-///     Image(.platform(.share))
-///     Button("Delete") { delete() }.icon(.platform(.delete))
+/// The platform's own icons as a host reads them: each platform draws its own for each - SF Symbols on Apple
+/// platforms, Segoe Fluent Icons on Windows, the icon theme on GNOME, Android's own drawables, and StateUI's on the
+/// Web. An application writes each as a picture, `ImageSource.share`.
 ///
 /// An icon a platform has none of shows nothing there, as its platform's marks say.
-public enum PlatformIcon: Int32, Sendable, CaseIterable {
+@_spi(Host) public enum PlatformIcon: Int32, Sendable, CaseIterable {
     /// Adds something: a plus.
     case add = 0
 

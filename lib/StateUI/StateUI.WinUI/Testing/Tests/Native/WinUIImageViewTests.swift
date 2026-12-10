@@ -234,7 +234,7 @@ extension WinUIImageViewTests {
             let icon = State(wrappedValue: true)
             let host = WinUIRuntime.running {
                 VStack {
-                    Image(icon.wrappedValue ? .platform(.add) : "test_dot.png").accessibilityLabel("Add")
+                    Image(icon.wrappedValue ? .add : "test_dot.png").accessibilityLabel("Add")
                     Button("Flip") { icon.wrappedValue.toggle() }
                 }
             }
@@ -262,7 +262,7 @@ extension WinUIImageViewTests {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
             let host = WinUIRuntime.running {
                 VStack {
-                    Image(other.wrappedValue ? .platform(.share) : .platform(.add))
+                    Image(other.wrappedValue ? .share : .add)
                         .contentMode(filled.wrappedValue ? .fill : .fit)
                         .accessibilityLabel("Add")
                     Button("Other") { other.wrappedValue.toggle() }
@@ -291,7 +291,7 @@ extension WinUIImageViewTests {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
             let host = WinUIRuntime.running {
                 VStack {
-                    Image(other.wrappedValue ? .platform(.share) : .platform(.add))
+                    Image(other.wrappedValue ? .share : .add)
                         .contentMode(filled.wrappedValue ? .fill : .fit)
                         .accessibilityLabel("Add")
                         .accessibilityHint("Adds a row")
@@ -331,7 +331,7 @@ extension WinUIImageViewTests {
             let tinted = State(wrappedValue: false)
             let host = WinUIRuntime.running {
                 VStack {
-                    let icon = Image(.platform(.add))
+                    let icon = Image(.add)
                     (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
                 }
                 .horizontalAlignment(.start)

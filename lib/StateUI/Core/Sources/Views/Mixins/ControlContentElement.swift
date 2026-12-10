@@ -9,7 +9,7 @@
 ///             HStack {
 ///                 Text("My account")
 ///                 Spacer()
-///                 Image(.platform(.forward))
+///                 Image(.forward)
 ///             }
 ///         }
 public protocol ControlContentElement: ModifiableElement {

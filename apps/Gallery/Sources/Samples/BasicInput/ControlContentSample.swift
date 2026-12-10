@@ -35,7 +35,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                         Spacer()
 
                         // A part's look while the button holding it is pressed: no content is made again.
-                        Image(.platform(.forward))
+                        Image(.forward)
                             .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
                     }
                     .spacing(12)
@@ -88,7 +88,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("content.link")
                 .content {
                     HStack {
-                        Image(.platform(.link))
+                        Image(.link)
                         VStack {
                             Text("Documentation")
                                 .textColor(Palette.accent)

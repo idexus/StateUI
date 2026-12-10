@@ -24,7 +24,7 @@ final class AndroidBarLabelTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root")
                         .toolbar {
-                            Label("First words", icon: .platform(.share))
+                            Label("First words", icon: .share)
                             Text("Second words")
                             Text("Third words")
                             Text("Fourth words")

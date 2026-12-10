@@ -96,7 +96,7 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     /// Its picture: beside its words on the button opening it in content and on a bar, beside a submenu's words
     /// where the platform's menus show one; a menu on the menu bar shows its words alone.
     ///
-    ///     Menu("More") { … }.icon(.platform(.more)).shows(.iconOnly)
+    ///     Menu("More") { … }.icon(.more).shows(.iconOnly)
     public func icon(_ value: ImageSource) -> Self {
         setValue(IconElementContract.icon, value)
     }

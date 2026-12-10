@@ -13,20 +13,20 @@ struct LabelSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            Label("Home", icon: .platform(.home))
-            Label("Favorites", icon: .platform(.star)).textColor(.orange).fontWeight(.semibold)
+            Label("Home", icon: .home)
+            Label("Favorites", icon: .star).textColor(.orange).fontWeight(.semibold)
 
             // Words from a state: the label shows each new text, and nothing is built again.
             HStack {
-                Label($status, icon: .platform(.refresh))
+                Label($status, icon: .refresh)
                 Button("Sync") { status = status == "Synced" ? "Syncing…" : "Synced" }
             }
             .spacing(12)
 
             // A sidebar's rows: every picture in one square, as far from its words.
             VStack {
-                Label("Inbox", icon: .platform(.mail)).iconSize(large ? 28 : 20).iconSpacing(12)
-                Label("Calendar", icon: .platform(.calendar)).iconSize(large ? 28 : 20).iconSpacing(12)
+                Label("Inbox", icon: .mail).iconSize(large ? 28 : 20).iconSpacing(12)
+                Label("Calendar", icon: .calendar).iconSize(large ? 28 : 20).iconSpacing(12)
                 Label("Gallery", icon: "nav_home.png")
                     .iconSize(large ? 28 : 20).iconSpacing(12)
             }
@@ -36,7 +36,7 @@ struct LabelSample: SampleContent, ExampleContent {
         }
         .spacing(12)
         // On the page's bar: words nobody chooses, in their color where the bar draws one.
-        .toolbar { Label("Favorites", icon: .platform(.star)).textColor(.orange) }
+        .toolbar { Label("Favorites", icon: .star).textColor(.orange) }
     }
     // listing: end
 

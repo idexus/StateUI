@@ -18,14 +18,14 @@ final class LabelTests: XCTestCase {
     private func row(_ label: Label) -> Node { label.node.built }
 
     func testALabelIsItsPictureBeforeItsWordsInARow() throws {
-        let row = row(Label("Home", icon: .platform(.home)))
+        let row = row(Label("Home", icon: .home))
 
         XCTAssertEqual(row.type, StackContract.nodeType)
         XCTAssertEqual(row.properties[StackContract.orientation.token], Orientation.horizontal.memberValue)
         XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(6), "6 points apart")
         XCTAssertEqual(row.children.map(\.type), [ImageContract.nodeType, TextContract.nodeType])
         let picture = row.children[0]
-        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.platform(.home).memberValue)
+        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.home.memberValue)
         XCTAssertEqual(picture.properties[VisualElementContract.accessibilityPresence.token],
                        AccessibilityPresence.hidden.memberValue, "left to the words for a screen reader")
         XCTAssertNil(picture.properties[VisualElementContract.width.token], "at its own size")
@@ -35,7 +35,7 @@ final class LabelTests: XCTestCase {
 
     /// The picture and the words stand in the middle of the row, however tall the row is made.
     func testItsPictureAndItsWordsStandInTheRowsMiddle() throws {
-        let row = row(Label("Home", icon: .platform(.home)))
+        let row = row(Label("Home", icon: .home))
         for child in row.children {
             XCTAssertEqual(child.properties[ViewContract.verticalAlignment.token], Alignment.center.memberValue,
                            "\(child.type)")
@@ -65,7 +65,7 @@ final class LabelTests: XCTestCase {
 
     /// The words wear their look; a padding, a background and a border stand around the whole row.
     func testTheWordsWearTheirLookAndTheRowTheRest() throws {
-        let row = row(Label("Home", icon: .platform(.home))
+        let row = row(Label("Home", icon: .home)
             .textColor(.red).fontWeight(.bold).padding(4).background(Color.yellow).lineWidth(1))
         let (picture, words) = (row.children[0], row.children[1])
 
@@ -82,15 +82,15 @@ final class LabelTests: XCTestCase {
     /// the host.
     func testALabelWrittenAnewIsBuiltAnew() throws {
         let renders = Renders()
-        _ = renders.render(VStack { Label("Home", icon: .platform(.home)) }.node)
-        let patch = renders.render(VStack { Label("Away", icon: .platform(.star)).iconSize(20).iconSpacing(4) }.node)
+        _ = renders.render(VStack { Label("Home", icon: .home) }.node)
+        let patch = renders.render(VStack { Label("Away", icon: .star).iconSize(20).iconSpacing(4) }.node)
         let elements = patch.subtree
 
         let words = try XCTUnwrap(elements.first { $0.type == TextContract.nodeType })
         let picture = try XCTUnwrap(elements.first { $0.type == ImageContract.nodeType })
         let row = try XCTUnwrap(elements.first { $0.type == StackContract.nodeType && $0.properties[StackElementContract.spacing.token] != nil })
         XCTAssertEqual(words.properties[TextElementContract.text.token], .string("Away"))
-        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.platform(.star).memberValue)
+        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.star.memberValue)
         XCTAssertEqual(picture.properties[VisualElementContract.width.token], .number(20))
         XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(4))
     }
@@ -98,15 +98,15 @@ final class LabelTests: XCTestCase {
     /// The color written for its words is its picture's too - an icon of the platform's drawn in it, as a button's -
     /// from a state as well, handed on; a label saying none leaves its picture the words' own.
     func testTheColorOfItsWordsIsItsPicturesToo() throws {
-        let plain = row(Label("Home", icon: .platform(.home)))
+        let plain = row(Label("Home", icon: .home))
         XCTAssertNil(plain.children[0].properties[TintElementContract.tint.token], "the words' own")
 
-        let colored = row(Label("Home", icon: .platform(.home)).textColor(.orange))
+        let colored = row(Label("Home", icon: .home).textColor(.orange))
         XCTAssertEqual(colored.children[0].properties[TintElementContract.tint.token], Color.orange.memberValue)
         XCTAssertEqual(colored.children[1].properties[TextColorElementContract.textColor.token], Color.orange.memberValue)
 
         let color = State(wrappedValue: Color.orange)
-        let carried = row(Label("Home", icon: .platform(.home)).textColor(color.projectedValue))
+        let carried = row(Label("Home", icon: .home).textColor(color.projectedValue))
         XCTAssertNotNil(carried.children[0].driven[TintElementContract.tint.token], "the picture's tint carried")
         XCTAssertNotNil(carried.children[1].driven[TextColorElementContract.textColor.token], "the words' color carried")
     }

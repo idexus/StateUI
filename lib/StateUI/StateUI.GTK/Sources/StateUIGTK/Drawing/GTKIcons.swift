@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import StateUI
+@_spi(Host) import StateUI
 import CStateUIGTK
 
 /// Each icon as its symbolic icon of the theme, by the names of the freedesktop icon naming and Adwaita - or, where

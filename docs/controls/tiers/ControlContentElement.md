@@ -11,7 +11,7 @@ Button("My account") { opened += 1 }
     .content {
         HStack {
             Text("My account")
-            Image(.platform(.forward))
+            Image(.forward)
                 .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
         }
     }

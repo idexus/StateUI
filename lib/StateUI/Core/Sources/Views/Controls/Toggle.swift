@@ -80,7 +80,7 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     ///
     ///     Toggle("Lock", isOn: $locked)
     ///         .kind(.button)
-    ///         .icon(.platform(.lock))
+    ///         .icon(.lock)
     ///         .shows(.iconOnly)
     public func icon(_ value: ImageSource) -> Modified {
         setValue(IconElementContract.icon, value)

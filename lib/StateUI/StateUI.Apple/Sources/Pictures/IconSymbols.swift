@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import StateUI
+@_spi(Host) import StateUI
 
 extension PlatformIcon {
     /// The SF Symbol drawn for the icon on AppKit and UIKit - the icons Apple's platforms ship.
     /// Design: docs/design/host/layout.md#an-icon
-    public var sfSymbol: String {
+    @_spi(Host) public var sfSymbol: String {
         switch self {
         case .add: "plus"
         case .remove: "minus"

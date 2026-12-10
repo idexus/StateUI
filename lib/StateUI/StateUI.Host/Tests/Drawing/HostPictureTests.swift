@@ -11,9 +11,9 @@ final class HostPictureTests: XCTestCase {
     func testAPictureIsAFileAnIconOrBytes() {
         // A file's name reaches a host with its theme chosen: the differ picked the half in force.
         XCTAssertEqual(HostPicture(.string("dot.png")), .file("dot.png"))
-        XCTAssertEqual(HostPicture(ImageSource.platform(.share).memberValue), .icon(.share))
+        XCTAssertEqual(HostPicture(ImageSource.share.memberValue), .icon(.share))
         XCTAssertEqual(HostPicture(ImageSource.bytes([137, 80, 78, 71]).memberValue), .bytes([137, 80, 78, 71]))
-        for value in [MemberValue.string("dot.png"), ImageSource.platform(.share).memberValue, ImageSource.bytes([1, 2]).memberValue] {
+        for value in [MemberValue.string("dot.png"), ImageSource.share.memberValue, ImageSource.bytes([1, 2]).memberValue] {
             XCTAssertEqual(HostPicture(value)?.value, value, "a picture names itself again")
         }
         XCTAssertNil(HostPicture(("dot.png" as ImageSource).memberValue), "a pair with no theme chosen is no picture a host draws")
@@ -32,7 +32,7 @@ final class HostPictureTests: XCTestCase {
         XCTAssertEqual(HostPicture(themed, dark: false), .file("sun.png"))
         XCTAssertEqual(HostPicture(themed, dark: true), .file("sun_dark.png"))
         XCTAssertEqual(HostPicture("sun_dark.png", dark: true), .file("sun_dark.png"), "a dark file's own name stays")
-        XCTAssertEqual(HostPicture(.platform(.star), dark: true), .icon(.star))
+        XCTAssertEqual(HostPicture(.star, dark: true), .icon(.star))
 
         XCTAssertEqual(HostPicture.bytes([1, 2]).identity, HostPicture.bytes([1, 2]).identity)
         XCTAssertNotEqual(HostPicture.bytes([1, 2]).identity, HostPicture.bytes([2, 1]).identity)

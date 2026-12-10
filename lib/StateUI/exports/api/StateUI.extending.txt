@@ -756,7 +756,6 @@ swift.conformance PlacedToggle: StateUI.VisualElement
 swift.conformance PlacedToggle: StateUI.VisualElementProperties
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
-swift.conformance PlatformIcon: StateUI.HostRepresentable
 swift.conformance Point: StateUI.CarriedValue
 swift.conformance Point: StateUI.ChannelValue
 swift.conformance Point: StateUI.HostRepresentable
@@ -1765,8 +1764,6 @@ swift.init PersistentValue.init(persistentValue:): init?(persistentValue: Member
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
 swift.init PickerKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init PickerKind.init(rawValue:): init?(rawValue: Int32)
-swift.init PlatformIcon.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init PlatformIcon.init(rawValue:): init?(rawValue: Int32)
 swift.init Point.init(carried:): init?(carried: CarriedForm)
 swift.init Point.init(memberValue:): init?(memberValue: MemberValue)
 swift.init PresentationSample.init(memberValue:): init?(memberValue: MemberValue)
@@ -2700,7 +2697,6 @@ swift.property PlacedButton.node: @MainActor var node: Node
 swift.property PlacedLink.node: @MainActor var node: Node
 swift.property PlacedMenu.node: @MainActor var node: Node
 swift.property PlacedToggle.node: @MainActor var node: Node
-swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node
@@ -3053,8 +3049,6 @@ swift.type.method Orientations.list(from:): static func list(from value: MemberV
 swift.type.method Orientations.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method PickerKind.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method PickerKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method PlatformIcon.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method PlatformIcon.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Point]?
 swift.type.method Point.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Point.memberValue(of:): static func memberValue(of list: [Point]) -> MemberValue

@@ -17,10 +17,10 @@ final class AppKitLabelTests: XCTestCase {
             VStack {
                 Text("Synced")
                 HStack {
-                    Label("Synced", icon: .platform(.refresh))
+                    Label("Synced", icon: .refresh)
                     Button("Sync") {}.padding(horizontal: 12, vertical: 12)
                 }
-                Label("Synced", icon: .platform(.mail)).iconSize(28)
+                Label("Synced", icon: .mail).iconSize(28)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
-@testable import StateUIAndroid
+@_spi(Host) @testable import StateUIAndroid
 import XCTest
 
 final class AndroidImageViewTests: XCTestCase {
@@ -263,7 +263,7 @@ final class AndroidImageViewTests: XCTestCase {
             let tinted = State(wrappedValue: true)
             let host = AndroidRuntime.running {
                 HStack {
-                    let icon = Image(.platform(.add))
+                    let icon = Image(.add)
                     tinted.wrappedValue ? icon.tint(Color(red: 255, green: 0, blue: 0)) : icon
                     Text("Add")
                 }
@@ -295,10 +295,10 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Image(.platform(.home)).accessibilityPresence(.hidden)
-                    Image(.platform(.share)).accessibilityLabel("Share")
-                    Image(.platform(.home))
-                    Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                    Image(.home).accessibilityPresence(.hidden)
+                    Image(.share).accessibilityLabel("Share")
+                    Image(.home)
+                    Image(.share).accessibilityLabel("Share").accessibilityPresence(.hidden)
                 }
             }
             let images = host.views(AndroidImageView.self)
@@ -313,7 +313,7 @@ final class AndroidImageViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 HStack {
-                    Image(.platform(.add))
+                    Image(.add)
                     Text("Add")
                 }
                 .horizontalAlignment(.start)
@@ -345,17 +345,17 @@ final class AndroidImageViewTests: XCTestCase {
             // A size taken away travels back to the picture's own; with motion reduced it stands there at once.
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                         .horizontalAlignment(.start)
-                    Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
-                    Image(.platform(.info)).width(14).horizontalAlignment(.start)
-                    Image(.platform(.info)).horizontalAlignment(.start)
-                    Image(.platform(.info)).style(.panelTabIcon).horizontalAlignment(.start)
-                    Image(.platform(.info)).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
+                    Image(.info).width(14).height(14).horizontalAlignment(.start)
+                    Image(.info).width(14).horizontalAlignment(.start)
+                    Image(.info).horizontalAlignment(.start)
+                    Image(.info).style(.panelTabIcon).horizontalAlignment(.start)
+                    Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
                     if sized.wrappedValue {
-                        Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start).id("changing")
+                        Image(.info).width(14).height(14).horizontalAlignment(.start).id("changing")
                     } else {
-                        Image(.platform(.info)).horizontalAlignment(.start).id("changing")
+                        Image(.info).horizontalAlignment(.start).id("changing")
                     }
                 }
                 .horizontalAlignment(.start)
@@ -390,7 +390,7 @@ final class AndroidImageViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    ZStack { Image(.platform(.warning)).width(40).height(40) }.width(80).height(80)
+                    ZStack { Image(.warning).width(40).height(40) }.width(80).height(80)
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

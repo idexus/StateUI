@@ -19,7 +19,7 @@ final class WinUIPresenceTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("Save") {}.accessibilityLabel("Save the file").accessibilityPresence(.hiddenWithContents)
-                    Button("Share") {}.icon(.platform(.share)).shows(.iconOnly)
+                    Button("Share") {}.icon(.share).shows(.iconOnly)
                         .accessibilityLabel("Share the file").accessibilityPresence(.hiddenWithContents)
                     Spinner(true).accessibilityLabel("Loading").accessibilityPresence(.hiddenWithContents)
                 }

@@ -683,7 +683,7 @@ final class SplitWorkspaceTests: XCTestCase {
             let patch = Renders().render(ZStack {
                 SplitWorkspace(state.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
                     .panelToolbar { _ in
-                        Toggle("Lock", isOn: true).icon(on: .platform(.lock), off: .platform(.unlock)).id("lock")
+                        Toggle("Lock", isOn: true).icon(on: .lock, off: .unlock).id("lock")
                         Toggle("Ruler", isOn: true).kind(.switch).id("ruler")
                         Toggle("Wrap", isOn: true).style(.platform).id("wrap")
                     }

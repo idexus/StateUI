@@ -356,7 +356,7 @@ struct Desk: View {
     var body: some View {
         SplitWorkspace($layout) { tab in
             SplitTab(tab.item.title) { Text("Contents of \(tab.item.title)") }
-                .icon(.platform(.edit))
+                .icon(.edit)
         }
         .panelToolbar { group in
             Button("Close") {

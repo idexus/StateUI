@@ -13,9 +13,9 @@ struct IconSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Grid {
-                ForEach(Array(PlatformIcon.allCases.enumerated()), id: \.offset) { place, icon in
+                ForEach(Array(ImageSource.platformIcons.enumerated()), id: \.offset) { place, icon in
                     VStack {
-                        Image(.platform(icon))
+                        Image(icon)
                             .width(24)
                             .height(24)
                             .horizontalAlignment(.center)
@@ -36,9 +36,9 @@ struct IconSample: SampleContent, ExampleContent {
             SectionTitle("In a tint of their own")
 
             HStack {
-                Image(.platform(.star)).tint(.orange).width(24).height(24)
-                Image(.platform(.heart)).tint(.red).width(24).height(24)
-                Image(.platform(.checkmark)).tint(.green).width(24).height(24)
+                Image(.star).tint(.orange).width(24).height(24)
+                Image(.heart).tint(.red).width(24).height(24)
+                Image(.checkmark).tint(.green).width(24).height(24)
             }
             .spacing(12)
 
@@ -46,14 +46,14 @@ struct IconSample: SampleContent, ExampleContent {
 
             HStack {
                 Button("Share") {}
-                    .icon(.platform(.share))
+                    .icon(.share)
 
                 Button("Delete") {}
-                    .icon(.platform(.delete))
+                    .icon(.delete)
                     .role(.destructive)
 
                 Button("Settings") {}
-                    .icon(.platform(.settings))
+                    .icon(.settings)
                     .shows(.iconOnly)
             }
             .spacing(12)

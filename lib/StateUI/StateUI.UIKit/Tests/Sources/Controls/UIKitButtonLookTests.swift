@@ -93,13 +93,13 @@ final class UIKitButtonLookTests: XCTestCase {
         let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
         let host = UIKitRuntime.running {
             VStack {
-                Button("Lock").background(red).icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                Button("Lock").background(red).icon(.lock).shows(.iconOnly).iconSize(24)
                 Toggle("Lock", isOn: true).kind(.button).tint(blue).background(red)
-                    .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
+                    .icon(.lock).shows(.iconOnly).iconSize(24)
                 Toggle("Lock", isOn: false).kind(.button).tint(blue).background(red)
-                    .icon(.platform(.lock)).shows(.iconOnly).iconSize(24)
-                Toggle("Lock", isOn: true).kind(.button).tint(blue).icon(.platform(.lock)).shows(.iconOnly)
-                Toggle("Lock", isOn: false).kind(.button).tint(blue).icon(.platform(.lock)).shows(.iconOnly)
+                    .icon(.lock).shows(.iconOnly).iconSize(24)
+                Toggle("Lock", isOn: true).kind(.button).tint(blue).icon(.lock).shows(.iconOnly)
+                Toggle("Lock", isOn: false).kind(.button).tint(blue).icon(.lock).shows(.iconOnly)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
@@ -121,9 +121,9 @@ final class UIKitButtonLookTests: XCTestCase {
         let green = Color(hex: 0x00FF00)
         let host = UIKitRuntime.running {
             VStack {
-                Toggle("Info", isOn: false).kind(.button).icon(.platform(.info)).shows(.iconOnly).textColor(green)
+                Toggle("Info", isOn: false).kind(.button).icon(.info).shows(.iconOnly).textColor(green)
                     .background(.transparent)
-                Toggle("Info", isOn: false).kind(.button).icon(.platform(.info)).shows(.iconOnly).textColor(green)
+                Toggle("Info", isOn: false).kind(.button).icon(.info).shows(.iconOnly).textColor(green)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
@@ -145,8 +145,8 @@ final class UIKitButtonLookTests: XCTestCase {
         }
         let host = UIKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00)).iconSize(15)
+                Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
+                Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0x00FF00)).iconSize(15)
                 Button("Dot").icon(.bytes(Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
                 Button("Dot").icon(.bytes(Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
                     .iconSize(15)
@@ -169,8 +169,8 @@ final class UIKitButtonLookTests: XCTestCase {
     func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14)
-                Image(.platform(.info)).width(14).height(14)
+                Button("Info").icon(.info).shows(.iconOnly).iconSize(14)
+                Image(.info).width(14).height(14)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

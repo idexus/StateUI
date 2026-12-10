@@ -301,8 +301,8 @@ stands in the initializer beside the words, which may come from a state:
 @State var status = "Synced"
 
 VStack {
-    Label("Home", icon: .platform(.home))
-    Label($status, icon: .platform(.refresh))
+    Label("Home", icon: .home)
+    Label($status, icon: .refresh)
     Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12)
 }
 ```
@@ -533,7 +533,7 @@ struct Player: View {
     var body: some View {
         Toggle("Play", isOn: $playing)
             .kind(.button)
-            .icon(on: .platform(.pause), off: .platform(.play))
+            .icon(on: .pause, off: .play)
             .shows(.iconOnly)
     }
 }
@@ -558,7 +558,7 @@ struct Lock: View {
     var body: some View {
         Toggle("Lock", isOn: $locked)
             .kind(.button)
-            .icon(on: .platform(.lock), off: .platform(.unlock))
+            .icon(on: .lock, off: .unlock)
             .shows(.iconOnly)
             .iconSize(15)
             .background(.transparent)
@@ -688,12 +688,15 @@ colors, say.
 
 ## Images and media providers
 
-`ImageSource` is one of three pictures: an application resource, which can
-choose light and dark variants; one of the platform's own icons; or a picture's
+`ImageSource` is one of three pictures: a file among the application's
+resources, written as its name - a file named `name_dark.png` beside it is
+drawn in its place while the dark theme is in force; one of the platform's
+own icons, written as a member (`.share`); or a picture's
 encoded bytes. `Image` and a button's `icon` consume it without exposing a
 platform image type.
 
-An icon is chosen by its meaning from a closed set, `PlatformIcon`, and each host draws
+An icon is chosen by its meaning from a closed set - the members of
+`ImageSource`, listed by `ImageSource.platformIcons` - and each host draws
 it as its platform draws its own - an SF Symbol, a Material Symbol on Android,
 a Segoe Fluent Icons glyph, the GTK theme's symbolic icon - in the color of
 what holds it, or in an image's `tint`, at the platform's icon size where
@@ -706,13 +709,13 @@ made - shown at one pixel a point:
 ```swift
 let downloaded: [UInt8] = []
 
-Image(.platform(.star))
+Image(.star)
     .width(24)
     .height(24)
     .tint(.orange)
 
 Button("Share") {}
-    .icon(.platform(.share))
+    .icon(.share)
 
 Image(.bytes(downloaded))
 ```
@@ -761,7 +764,7 @@ on every platform writes it:
 
 ```swift
 Button("Save") {}
-    .icon(.platform(.download))
+    .icon(.download)
     .shows(.iconOnly)
     .iconSize(14)
 ```

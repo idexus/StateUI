@@ -709,7 +709,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `edit.png` in the application's `Resources/Images` is drawn in its place while the dark theme is in force, and no
   code names it: `ImageSource(light:dark:)` is gone, and a dark file named any other way is renamed. A name with a
   value in it is a picture too, so `ImageSource(_:)` is gone - what holds a picture, a model's field, holds an
-  `ImageSource`, which hashes - and bytes are `.bytes(_:)`, where they were `ImageSource(bytes:)`.
+  `ImageSource`, which hashes - and bytes are `.bytes(_:)`, where they were `ImageSource(bytes:)`. An icon of the
+  platform's own is a member of `ImageSource` by its meaning's name, `.share`, where it was `.platform(.share)`:
+  a file is written in quotes and an icon after a dot. `PlatformIcon` is no longer an application's to write;
+  `ImageSource.platformIcons` lists the icons, and a picture says its name.
 
   ```swift
   .icon(ImageSource(light: "edit.png", dark: "edit_dark.png"))       // before
@@ -720,6 +723,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   Image("photo_\(number).png")                                       // now
   Image(ImageSource(bytes: avatar))                                  // before
   Image(.bytes(avatar))                                              // now
+  Button("Share") { share() }.icon(.platform(.share))                // before
+  Button("Share") { share() }.icon(.share)                           // now
   ```
 
 ### New

@@ -25,7 +25,7 @@ extension IconPlacementElement {
     /// The side of the square the picture stands in, in points: a platform's glyph is drawn to fit it and a picture is
     /// fitted in it as its content mode says; the platform's own size unless set.
     ///
-    ///     Button("Save") { save() }.icon(.platform(.download)).shows(.iconOnly).iconSize(14)
+    ///     Button("Save") { save() }.icon(.download).shows(.iconOnly).iconSize(14)
     public func iconSize(_ value: Double) -> Modified {
         precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
         return setValue(IconPlacementElementContract.iconSize, value)

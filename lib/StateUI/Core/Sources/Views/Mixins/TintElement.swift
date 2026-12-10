@@ -15,7 +15,7 @@ extension TintElement {
     ///
     ///     Toggle($isOn).tint(.orange)
     ///     Slider($volume).tint(.orange)
-    ///     Image(.platform(.star)).tint(.orange)
+    ///     Image(.star).tint(.orange)
     public func tint(_ value: Color) -> Modified {
         setValue(TintElementContract.tint, value)
     }

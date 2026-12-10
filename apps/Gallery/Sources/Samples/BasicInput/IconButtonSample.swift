@@ -85,9 +85,9 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
             HStack {
-                Button("Save") { taps += 1 }.icon(.platform(.download)).shows(.iconOnly).iconSize(toolSize)
-                Button("Add") { taps += 1 }.icon(.platform(.add)).shows(.iconOnly).iconSize(toolSize)
-                Button("Info") { taps += 1 }.icon(.platform(.info)).shows(.iconOnly).iconSize(toolSize)
+                Button("Save") { taps += 1 }.icon(.download).shows(.iconOnly).iconSize(toolSize)
+                Button("Add") { taps += 1 }.icon(.add).shows(.iconOnly).iconSize(toolSize)
+                Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
             }
             .spacing(8)
             .horizontalAlignment(.center)

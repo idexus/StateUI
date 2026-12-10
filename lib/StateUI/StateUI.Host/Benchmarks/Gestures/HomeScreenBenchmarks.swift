@@ -102,7 +102,7 @@ private struct HomeTile: View {
                     .opacity(0.3)
                     .width(42)
                     .height(42)
-                Image(.platform(.star))
+                Image(.star)
                     .width(26)
                     .height(26)
             }

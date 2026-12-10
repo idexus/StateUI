@@ -1033,8 +1033,8 @@ enum Listings {
                 // writes words in - the color a panel's tools wear.
                 SectionTitle("The words color")
                 HStack {
-                    Button("In the accent") {}.icon(.platform(.info)).textColor(.accent).lineWidth(0)
-                    Button("In the words color") {}.icon(.platform(.info)).textColor(.text).lineWidth(0)
+                    Button("In the accent") {}.icon(.info).textColor(.accent).lineWidth(0)
+                    Button("In the words color") {}.icon(.info).textColor(.text).lineWidth(0)
                 }
 
                 #if WEB
@@ -1853,7 +1853,7 @@ enum Listings {
                         Button("Rename") { last = "Renamed" }
                         Button("Delete") { last = "Deleted" }
                     }
-                    .icon(.platform(.more))
+                    .icon(.more)
                     .shows(.iconOnly)
                     .style(look)
                     .showsMenuArrow(showsArrow)
@@ -2077,7 +2077,7 @@ enum Listings {
         struct Card: Hashable {
             let name: String
             let color: Color
-            let icon: PlatformIcon
+            let icon: ImageSource
         }
 
         /// Every card the deck can hold, dealt in this order.
@@ -2276,7 +2276,7 @@ enum Listings {
                             .fill(.white)
                             .opacity(0.3)
 
-                        Image(.platform(card.icon))
+                        Image(card.icon)
                             .width(disc * 0.55)
                             .height(disc * 0.55)
                             .horizontalAlignment(.center)
@@ -2982,7 +2982,7 @@ enum Listings {
                                     Button("To the top") { moveToTop(at: index) }
                                         .isEnabled(index > 0)
                                 }
-                                .icon(.platform(.up))
+                                .icon(.up)
 
                                 // Words heading the section they start, and a
                                 // setting under them: its check follows the
@@ -3060,7 +3060,7 @@ enum Listings {
                             Spacer()
 
                             // A part's look while the button holding it is pressed: no content is made again.
-                            Image(.platform(.forward))
+                            Image(.forward)
                                 .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
                         }
                     }
@@ -3100,7 +3100,7 @@ enum Listings {
                 Link("StateUI's documentation", address: "https://stateui.dev/docs")
                     .content {
                         HStack {
-                            Image(.platform(.link))
+                            Image(.link)
                             VStack {
                                 Text("Documentation")
                                 Text("stateui.dev")
@@ -5817,14 +5817,14 @@ enum Listings {
         /// One icon: its name, which is its identity, its glyph and its color.
         struct HomeIcon: Hashable {
             let name: String
-            let glyph: PlatformIcon
+            let glyph: ImageSource
             let color: Color
         }
 
         /// Every icon, board after board: where one stands in the order is where
         /// it stands on the screen.
         static let all: [HomeIcon] = {
-            let glyphs: [(String, PlatformIcon)] = [
+            let glyphs: [(String, ImageSource)] = [
                 ("Mail", .mail), ("Calendar", .calendar), ("Clock", .clock), ("Photos", .star),
                 ("Music", .play), ("Contacts", .person), ("Settings", .settings), ("Health", .heart),
                 ("Home", .home), ("Files", .copy), ("Notes", .edit), ("Search", .search),
@@ -6082,7 +6082,7 @@ enum Listings {
                                 Rectangle()
                                     .fill(.white)
                                     .opacity(0.3)
-                                Image(.platform(icon.glyph))
+                                Image(icon.glyph)
                                     .width(48)
                                     .height(48)
                                     .horizontalAlignment(.center)
@@ -6183,7 +6183,7 @@ enum Listings {
                                 .horizontalAlignment(.center)
                                 .verticalAlignment(.center)
 
-                            Image(.platform(icon.glyph))
+                            Image(icon.glyph)
                                 .width(26)
                                 .height(26)
                                 .horizontalAlignment(.center)
@@ -6377,9 +6377,9 @@ enum Listings {
 
                 // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
                 HStack {
-                    Button("Save") { taps += 1 }.icon(.platform(.download)).shows(.iconOnly).iconSize(toolSize)
-                    Button("Add") { taps += 1 }.icon(.platform(.add)).shows(.iconOnly).iconSize(toolSize)
-                    Button("Info") { taps += 1 }.icon(.platform(.info)).shows(.iconOnly).iconSize(toolSize)
+                    Button("Save") { taps += 1 }.icon(.download).shows(.iconOnly).iconSize(toolSize)
+                    Button("Add") { taps += 1 }.icon(.add).shows(.iconOnly).iconSize(toolSize)
+                    Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
                 }
                 .horizontalAlignment(.center)
 
@@ -6397,9 +6397,9 @@ enum Listings {
         var body: some View {
             VStack {
                 Grid {
-                    ForEach(Array(PlatformIcon.allCases.enumerated()), id: \.offset) { place, icon in
+                    ForEach(Array(ImageSource.platformIcons.enumerated()), id: \.offset) { place, icon in
                         VStack {
-                            Image(.platform(icon))
+                            Image(icon)
                                 .width(24)
                                 .height(24)
                                 .horizontalAlignment(.center)
@@ -6417,23 +6417,23 @@ enum Listings {
                 SectionTitle("In a tint of their own")
 
                 HStack {
-                    Image(.platform(.star)).tint(.orange).width(24).height(24)
-                    Image(.platform(.heart)).tint(.red).width(24).height(24)
-                    Image(.platform(.checkmark)).tint(.green).width(24).height(24)
+                    Image(.star).tint(.orange).width(24).height(24)
+                    Image(.heart).tint(.red).width(24).height(24)
+                    Image(.checkmark).tint(.green).width(24).height(24)
                 }
 
                 SectionTitle("In the button's color")
 
                 HStack {
                     Button("Share") {}
-                        .icon(.platform(.share))
+                        .icon(.share)
 
                     Button("Delete") {}
-                        .icon(.platform(.delete))
+                        .icon(.delete)
                         .role(.destructive)
 
                     Button("Settings") {}
-                        .icon(.platform(.settings))
+                        .icon(.settings)
                         .shows(.iconOnly)
                 }
 
@@ -6792,19 +6792,19 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Label("Home", icon: .platform(.home))
-                Label("Favorites", icon: .platform(.star)).textColor(.orange).fontWeight(.semibold)
+                Label("Home", icon: .home)
+                Label("Favorites", icon: .star).textColor(.orange).fontWeight(.semibold)
 
                 // Words from a state: the label shows each new text, and nothing is built again.
                 HStack {
-                    Label($status, icon: .platform(.refresh))
+                    Label($status, icon: .refresh)
                     Button("Sync") { status = status == "Synced" ? "Syncing…" : "Synced" }
                 }
 
                 // A sidebar's rows: every picture in one square, as far from its words.
                 VStack {
-                    Label("Inbox", icon: .platform(.mail)).iconSize(large ? 28 : 20).iconSpacing(12)
-                    Label("Calendar", icon: .platform(.calendar)).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Inbox", icon: .mail).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Calendar", icon: .calendar).iconSize(large ? 28 : 20).iconSpacing(12)
                     Label("Gallery", icon: "nav_home.png")
                         .iconSize(large ? 28 : 20).iconSpacing(12)
                 }
@@ -6812,7 +6812,7 @@ enum Listings {
                 Toggle("Larger pictures", isOn: $large).kind(.switch)
             }
             // On the page's bar: words nobody chooses, in their color where the bar draws one.
-            .toolbar { Label("Favorites", icon: .platform(.star)).textColor(.orange) }
+            .toolbar { Label("Favorites", icon: .star).textColor(.orange) }
         }
         """#,
         "LayerCost": #"""
@@ -7213,7 +7213,7 @@ enum Listings {
         struct Card {
             let name: String
             let color: Color
-            let icon: PlatformIcon
+            let icon: ImageSource
         }
 
         /// The cards, dealt in this order.
@@ -7356,7 +7356,7 @@ enum Listings {
                             .fill(.white)
                             .opacity(0.3)
 
-                        Image(.platform(card.icon))
+                        Image(card.icon)
                             .width(24)
                             .height(24)
                             .horizontalAlignment(.center)
@@ -7392,7 +7392,7 @@ enum Listings {
         struct Card {
             let name: String
             let color: Color
-            let icon: PlatformIcon
+            let icon: ImageSource
         }
 
         /// The cards, dealt in this order.
@@ -7483,7 +7483,7 @@ enum Listings {
                             .fill(.white)
                             .opacity(0.3)
 
-                        Image(.platform(card.icon))
+                        Image(card.icon)
                             .width(31)
                             .height(31)
                             .horizontalAlignment(.center)
@@ -8218,7 +8218,7 @@ enum Listings {
         .toolbar {
             ToolbarGroup {
                 Button("Inspector") { window.toggleDebugInspector() }
-                    .icon(.platform(.info))
+                    .icon(.info)
                     .id("stateui.inspector")
 
                 if !nav.showing(.home) {
@@ -12087,8 +12087,8 @@ enum Listings {
                 // A picture is met by the words it is given; one left out is not,
                 // though it has words - and is again as the switch turns it back.
                 HStack {
-                    Image(.platform(.share))
-                    Image(.platform(.home))
+                    Image(.share)
+                    Image(.home)
                         .accessibilityPresence(homeLeftOut ? .hidden : .element)
                 }
                 .horizontalAlignment(.center)
@@ -13412,7 +13412,7 @@ enum Listings {
                 case .tool(let tool):
                     let icon = tool.homeIcon
                     VStack {
-                        Image(.platform(icon.glyph))
+                        Image(icon.glyph)
                             .width(20).height(20)
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
@@ -13559,7 +13559,7 @@ enum Listings {
                 let described = SplitTab(tab.item.title) {
                     StudioTabBody(item: tab.item, documents: documents)
                 }
-                if case .tool(let tool) = tab.item { return described.icon(.platform(tool.homeIcon.glyph)) }
+                if case .tool(let tool) = tab.item { return described.icon(tool.homeIcon.glyph) }
                 return described
             }
             .panelShape(.roundedRectangle(12))
@@ -13568,33 +13568,33 @@ enum Listings {
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
                     // A split tool: the arrow beside it holds what else saving does.
-                    Button("Save") { documents[file]?.save() }.icon(.platform(.save)).shows(.iconOnly).id("save")
+                    Button("Save") { documents[file]?.save() }.icon(.save).shows(.iconOnly).id("save")
                         .menu {
                             Button("Save all") { documents.saveAll() }
                             Button("Revert to saved") { documents[file]?.revert() }
                         }
-                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.splitRight)).shows(.iconOnly).id("beside")
-                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.preview)).shows(.iconOnly).id("preview")
+                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.splitRight).shows(.iconOnly).id("beside")
+                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.preview).shows(.iconOnly).id("preview")
                     // A setting: in the header a button that stays pressed while it
                     // is on - a toolbar's form, its own unsaid - its padlock shut or
                     // open as the note is, and in the panel's `…` a checked entry.
                     if let document = documents[file] {
                         Toggle("Lock", isOn: document.$isLocked)
-                            .icon(on: .platform(.lock), off: .platform(.unlock)).shows(.iconOnly).id("lock")
+                            .icon(on: .lock, off: .unlock).shows(.iconOnly).id("lock")
                     }
                 }
                 if case .preview(let file)? = group.selected?.item {
-                    Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")
+                    Button("Open source") { show([.source(file)], in: layout) }.icon(.edit).shows(.iconOnly).id("source")
                 }
                 if group.domain == .tool {
-                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.add)).shows(.iconOnly).id("addTasks")
+                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.add).shows(.iconOnly).id("addTasks")
                     // A link: in the header as written, and the command opening its address in the panel's `…`.
                     Link("Help", address: "https://stateui.dev").id("help")
                 }
                 if let tab = group.selected {
                     let maximized = layout.wrappedValue.isMaximized(tab.id)
                     Button(maximized ? "Restore" : "Maximize") { try turnMaximized(tab.id, in: layout) }
-                        .icon(.platform(maximized ? .restore : .maximize)).shows(.iconOnly)
+                        .icon(maximized ? .restore : .maximize).shows(.iconOnly)
                         .id("maximize")
                 }
             }
@@ -14665,12 +14665,12 @@ enum Listings {
                     // A button shows its picture; a switch or a box leaves it out.
                     Toggle("Lock", isOn: $locked)
                         .kind(.button)
-                        .icon(.platform(.lock))
+                        .icon(.lock)
                         .shows(showsWords ? .automatic : .iconOnly)
                     // One picture while on, another while off: the words name it.
                     Toggle("Play", isOn: $playing)
                         .kind(.button)
-                        .icon(on: .platform(.pause), off: .platform(.play))
+                        .icon(on: .pause, off: .play)
                         .shows(.iconOnly)
                 }
 
@@ -14682,7 +14682,7 @@ enum Listings {
                     // while on.
                     Toggle("Pin", isOn: $pinned)
                         .kind(.button)
-                        .icon(on: .platform(.lock), off: .platform(.unlock))
+                        .icon(on: .lock, off: .unlock)
                         .shows(.iconOnly)
                         .iconSize(18)
                         .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }

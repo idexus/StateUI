@@ -341,20 +341,20 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
         Road(
             name: "a button with no words",
-            closed: #"_ = Button().icon(.platform(.add))"#,
-            open: #"_ = Button("Add") {}.icon(.platform(.add)).shows(.iconOnly)"#),
+            closed: #"_ = Button().icon(.add)"#,
+            open: #"_ = Button("Add") {}.icon(.add).shows(.iconOnly)"#),
         Road(
             name: "a menu given a menu of its own",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.menu { Button("By date") {} }"#,
             open: #"_ = Menu("Sort") { Button("By name") {}; Button("By date") {} }"#),
         Road(
             name: "a menu's picture given in its initializer",
-            closed: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") {} }"#,
-            open: #"_ = Menu("Move") { Button("Up") {} }.icon(.platform(.more))"#),
+            closed: #"_ = Menu("Move", icon: .more) { Button("Up") {} }"#,
+            open: #"_ = Menu("Move") { Button("Up") {} }.icon(.more)"#),
         Road(
             name: "a placed menu's picture given in its initializer",
-            closed: #"_ = Text("Notes").toolbar { Menu("Sort", icon: .platform(.more)) { Button("A") {} }.placement(at: .end) }"#,
-            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).icon(.platform(.more)) }"#),
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort", icon: .more) { Button("A") {} }.placement(at: .end) }"#,
+            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).icon(.more) }"#),
         Road(
             name: "a menu given a button's role",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.role(.destructive)"#,

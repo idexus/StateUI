@@ -30,7 +30,7 @@ extension StyleTarget {
     ///
     ///     Button("My account", action: openAccount)
     ///         .content {
-    ///             Image(.platform(.forward))
+    ///             Image(.forward)
     ///                 .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
     ///         }
     ///

@@ -32,7 +32,7 @@ extension Button {
             // differ's, and what an item declared further in takes this place
             // by; this is the platform's own.
             .accessibilityIdentifier("chrome.home")
-            .icon(.platform(.home))
+            .icon(.home)
     }
 
 }

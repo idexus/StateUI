@@ -24,7 +24,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
     struct Card {
         let name: String
         let color: Color
-        let icon: PlatformIcon
+        let icon: ImageSource
     }
 
     /// The cards, dealt in this order.
@@ -127,7 +127,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                         .cornerRadius(28)
                         .opacity(0.3)
 
-                    Image(.platform(card.icon))
+                    Image(card.icon)
                         .width(31)
                         .height(31)
                         .horizontalAlignment(.center)

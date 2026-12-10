@@ -213,9 +213,9 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // A picture is met by the words it is given; one left out is not,
             // though it has words - and is again as the switch turns it back.
             HStack {
-                Image(.platform(.share))
+                Image(.share)
                     .accessibilityLabel("Share")
-                Image(.platform(.home))
+                Image(.home)
                     .accessibilityLabel("Home")
                     .accessibilityPresence(homeLeftOut ? .hidden : .element)
             }

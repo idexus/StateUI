@@ -633,7 +633,7 @@ extension ControlDictionary {
                     HStack {
                         Text("My account")
                         Spacer()
-                        Image(.platform(.forward))
+                        Image(.forward)
                     }
                 }
             """#),
@@ -1057,7 +1057,7 @@ extension ControlDictionary {
             @State var shared = false
 
             Button("Share") { shared = true }
-                .icon(.platform(.share))
+                .icon(.share)
             """#),
 
         (FocusElementContract.self, #"""
@@ -1168,7 +1168,7 @@ extension ControlDictionary {
                 .content {
                     HStack {
                         Text("My account")
-                        Image(.platform(.forward))
+                        Image(.forward)
                             .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
                     }
                 }

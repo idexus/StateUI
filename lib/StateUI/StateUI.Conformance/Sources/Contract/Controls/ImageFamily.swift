@@ -23,7 +23,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack {
-                        Image(.platform(.home)).onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        Image(.home).onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                             .id("image")
                     }
                     .horizontalAlignment(.start)
@@ -63,7 +63,7 @@
                 VerdictSubject(ImageContract.source),
             ]) { s in
                 s.start {
-                    VStack { Image(.platform(.add)).contentMode(.fit).width(32).height(32).id("image") }
+                    VStack { Image(.add).contentMode(.fit).width(32).height(32).id("image") }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
                 }
@@ -79,9 +79,9 @@
                 let platform = State(wrappedValue: true)
                 s.start {
                     VStack {
-                        Image(.platform(.share)).accessibilityLabel("Share").id("icon")
+                        Image(.share).accessibilityLabel("Share").id("icon")
                         Image("test_dot.png").accessibilityLabel("Dot").id("file")
-                        Image(platform.wrappedValue ? .platform(.home) : "test_dot.png").accessibilityLabel("Home").id("turned")
+                        Image(platform.wrappedValue ? .home : "test_dot.png").accessibilityLabel("Home").id("turned")
                         Button("Change") { platform.wrappedValue.toggle() }.id("change")
                     }
                 }

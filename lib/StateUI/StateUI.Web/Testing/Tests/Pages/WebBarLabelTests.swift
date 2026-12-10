@@ -29,8 +29,8 @@ final class WebBarLabelTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Mail")
                     .toolbar {
-                        Label("Inbox", icon: .platform(.home)).textColor(Color(hex: 0xFF0000))
-                        Label("Sent", icon: .platform(.share)).textColor(Color(hex: 0x0000FF))
+                        Label("Inbox", icon: .home).textColor(Color(hex: 0xFF0000))
+                        Label("Sent", icon: .share).textColor(Color(hex: 0x0000FF))
                     }
             } destination: { _ in Text("Pushed") }
         }

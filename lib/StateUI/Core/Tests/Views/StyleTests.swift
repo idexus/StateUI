@@ -544,10 +544,26 @@ final class StyleTests: XCTestCase {
         let held: ImageSource = "\(name)"
 
         XCTAssertEqual(held, "tab_list.png")
-        XCTAssertEqual(Set([held, "tab_list.png", .platform(.share), .bytes([1])]).count, 3)
+        XCTAssertEqual(Set([held, "tab_list.png", .share, .bytes([1])]).count, 3)
         XCTAssertEqual(held.memberValue, .themed(light: .string("tab_list.png"), dark: .string("tab_list_dark.png")))
         XCTAssertEqual(Image("\(name)").node.properties["Image.source"], Image("tab_list.png").node.properties["Image.source"])
         XCTAssertEqual(ImageSource.bytes([1, 2]).memberValue, .bytes([1, 2]))
+    }
+
+    /// EVERY ICON OF THE PLATFORM'S VOCABULARY IS A PICTURE BY ITS NAME: the member crosses as its case's number and
+    /// says its case's name, and the list holds each once, in the vocabulary's order.
+    func testEveryPlatformIconIsAPictureByItsName() {
+        XCTAssertEqual(ImageSource.platformIcons.count, PlatformIcon.allCases.count)
+        for (icon, picture) in zip(PlatformIcon.allCases, ImageSource.platformIcons) {
+            XCTAssertEqual(picture.memberValue, .enumeration(icon.rawValue), "\(icon)")
+            XCTAssertEqual(picture.description, "\(icon)")
+            XCTAssertEqual(ImageSource(memberValue: picture.memberValue), picture, "\(icon) read back")
+            XCTAssertFalse(picture.isEmpty)
+        }
+        XCTAssertEqual(Set(ImageSource.platformIcons).count, PlatformIcon.allCases.count, "each once")
+        XCTAssertEqual(ImageSource.share.description, "share")
+        XCTAssertEqual(("logo.png" as ImageSource).description, "logo.png")
+        XCTAssertEqual(Button("Share").icon(.share).node.properties["icon"], .enumeration(PlatformIcon.share.rawValue))
     }
 
     /// The pictures that hang off a PAGE take one too, and a pair stays a
@@ -664,7 +680,7 @@ final class StyleTests: XCTestCase {
     /// A tab picker's picture stands as large as the tabs' pictures (`panelTabIcon`) show - the shorter of their
     /// sides - unless its own look writes a size.
     func testATabPickersIconStandsAtTheTabsIconSize() {
-        let picker = Button("README.md").icon(.platform(.share)).style(.panelTabPicker).node
+        let picker = Button("README.md").icon(.share).style(.panelTabPicker).node
         XCTAssertEqual(StyleSheet.empty.style(for: picker)?.properties["iconSize"], .number(16), "the library's tab")
 
         let tabs = StyleSheet { Style<Image>(.panelTabIcon).width(14).height(14) }

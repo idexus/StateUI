@@ -4,7 +4,7 @@
 /// Words with a picture before them that nobody chooses - what a row holds, a section, a status: the face a button
 /// shows, standing on its own.
 ///
-///     Label("Home", icon: .platform(.home))
+///     Label("Home", icon: .home)
 ///
 /// Among views StateUI composes it, its picture before its words in a row; a screen reader meets its words alone. On
 /// a page's bar it is the bar's own words with their picture, standing where `.placement` puts them, as an action
@@ -12,7 +12,7 @@
 ///
 ///     VStack { Text("Inbox") }
 ///         .toolbar(.bottom) {
-///             Label("Synced", icon: .platform(.refresh)).placement(at: .start)
+///             Label("Synced", icon: .refresh).placement(at: .start)
 ///         }
 public struct Label: View {
     /// Its words, with their look.

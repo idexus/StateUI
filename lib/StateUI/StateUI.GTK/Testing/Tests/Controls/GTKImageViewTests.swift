@@ -5,7 +5,7 @@ import CGTKTesting
 import CStateUIGTK
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
-@testable import StateUIGTK
+@_spi(Host) @testable import StateUIGTK
 @testable import StateUIGTKDriver
 import XCTest
 
@@ -135,10 +135,10 @@ final class GTKImageViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Image(.platform(.home)).accessibilityPresence(.hidden)
-                    Image(.platform(.share)).accessibilityLabel("Share")
-                    Image(.platform(.home))
-                    Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                    Image(.home).accessibilityPresence(.hidden)
+                    Image(.share).accessibilityLabel("Share")
+                    Image(.home)
+                    Image(.share).accessibilityLabel("Share").accessibilityPresence(.hidden)
                 }
             }
             let images = host.views(GTKImageView.self)
@@ -206,7 +206,7 @@ final class GTKImageViewTests: XCTestCase {
     func testAnIconIsDrawnInTheWordsColor() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                VStack { Image(.platform(.add)).width(32).height(32) }
+                VStack { Image(.add).width(32).height(32) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
             }
@@ -225,7 +225,7 @@ final class GTKImageViewTests: XCTestCase {
             let tinted = State(wrappedValue: true)
             let host = GTKRuntime.running {
                 VStack {
-                    let icon = Image(.platform(.add))
+                    let icon = Image(.add)
                     (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
                 }
                 .horizontalAlignment(.start)
@@ -265,8 +265,8 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Share").icon(.platform(.share)).textColor(Color(hex: 0xFF0000))
-                    Button().icon(.platform(.settings)).textColor(Color(hex: 0xFF0000))
+                    Button("Share").icon(.share).textColor(Color(hex: 0xFF0000))
+                    Button().icon(.settings).textColor(Color(hex: 0xFF0000))
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

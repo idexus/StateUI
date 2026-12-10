@@ -10,7 +10,8 @@
 ///     Image("tab_list.png")
 ///     Button("Media") { media() }.icon("tab_list.png")
 ///     Image("photo_\(number).png")
-///     Image(.platform(.share))
+///     Image(.share)
+///     Button("Delete") { delete() }.icon(.delete)
 ///     Image(.bytes(downloaded))
 ///
 /// A file is in the application's `Resources/Images`, by name. An SVG is asked
@@ -20,8 +21,11 @@
 /// is in force - artwork that would vanish into the dark background has one,
 /// and no code says so. A name is written, a value in it where it has one -
 /// `"\(name)"` for a name held whole - and what holds a picture, a model's
-/// field, holds an `ImageSource`.
-public struct ImageSource: Hashable, Sendable, ExpressibleByStringInterpolation, HostRepresentable {
+/// field, holds an `ImageSource`. An icon of the platform's own is a member,
+/// by its meaning (`.share`, `.delete`): each platform draws its own for it,
+/// in the color of the words around it where the platform tints its icons,
+/// and one a platform has none of shows nothing there.
+public struct ImageSource: Hashable, Sendable, ExpressibleByStringInterpolation, HostRepresentable, CustomStringConvertible {
     /// What the picture is: a file, an icon, or bytes.
     private enum Kind: Hashable, Sendable {
         case file(String)
@@ -66,12 +70,18 @@ public struct ImageSource: Hashable, Sendable, ExpressibleByStringInterpolation,
     /// What a dark file's name ends in, before its extension.
     private static let darkMark = "_dark"
 
-    /// The platform's own icon for `icon`, drawn in the color of the words
-    /// around it where the platform tints its icons.
-    ///
-    ///     Button("Share") { share() }.icon(.platform(.share))
-    public static func platform(_ icon: PlatformIcon) -> ImageSource {
-        ImageSource(.icon(icon))
+    /// The picture of an icon of the platform's own.
+    init(icon: PlatformIcon) {
+        self.init(.icon(icon))
+    }
+
+    /// What the picture is, in words: a file's name, an icon's - `share` - or `bytes`.
+    public var description: String {
+        switch kind {
+        case .file(let file): file
+        case .icon(let icon): "\(icon)"
+        case .bytes: "bytes"
+        }
     }
 
     /// A picture from its encoded bytes - a PNG or a JPEG the application

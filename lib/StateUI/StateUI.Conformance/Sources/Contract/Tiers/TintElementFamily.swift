@@ -48,7 +48,7 @@
             let step = State(wrappedValue: 0)
             s.start {
                 VStack {
-                    let icon = Image(.platform(.add)).contentMode(.fit).width(32).height(32).id("image")
+                    let icon = Image(.add).contentMode(.fit).width(32).height(32).id("image")
                     tints[min(step.wrappedValue, 2)].map { icon.tint($0) } ?? icon
                     Button("Change") { step.wrappedValue += 1 }.id("change")
                 }

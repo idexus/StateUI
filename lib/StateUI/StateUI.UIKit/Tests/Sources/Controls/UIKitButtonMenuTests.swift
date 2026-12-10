@@ -82,7 +82,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 Button("Save") {}.contextMenu { Button("Save as") }
-                Menu("More") { Button("Mail") }.icon(.platform(.more)).shows(.iconOnly).showsMenuArrow(false)
+                Menu("More") { Button("Mail") }.icon(.more).shows(.iconOnly).showsMenuArrow(false)
             }
         }
         defer { host.finish() }
@@ -101,9 +101,9 @@ final class UIKitButtonMenuTests: XCTestCase {
         let shows = State(wrappedValue: true)
         let host = UIKitRuntime.running {
             HStack {
-                Menu("More") { Button("Mail") }.icon(.platform(.more)).shows(.iconOnly).showsMenuArrow(shows.wrappedValue)
+                Menu("More") { Button("Mail") }.icon(.more).shows(.iconOnly).showsMenuArrow(shows.wrappedValue)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
-                Menu("More") { Button("Mail") }.icon(.platform(.more)).shows(.iconOnly).showsMenuArrow(false)
+                Menu("More") { Button("Mail") }.icon(.more).shows(.iconOnly).showsMenuArrow(false)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
                 Toggle(shows.projectedValue).kind(.switch)
             }

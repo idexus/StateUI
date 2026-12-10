@@ -48,7 +48,7 @@ final class WebIconTests: XCTestCase {
     /// An icon of the platform's, given no size, stands at the Web's own: its 24-point square, drawn.
     func testAnUnsizedIconStandsAtItsOwnSize() throws {
         let host = WebRuntime.running {
-            VStack { Image(.platform(.home)) }
+            VStack { Image(.home) }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
         }
@@ -63,9 +63,9 @@ final class WebIconTests: XCTestCase {
     func testASizedIconsLiveAreaFillsItsSquare() throws {
         let host = WebRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(48).textColor(Color(hex: 0xFF0000))
+                Button("Info").icon(.info).shows(.iconOnly).iconSize(48).textColor(Color(hex: 0xFF0000))
                     .horizontalAlignment(.start)
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                     .horizontalAlignment(.start)
             }
             .horizontalAlignment(.start)
@@ -91,12 +91,12 @@ final class WebIconTests: XCTestCase {
         let side = State(wrappedValue: 48.0)
         let host = WebRuntime.running {
             VStack {
-                Image(.platform(.info)).width(48).height(48).horizontalAlignment(.start)
-                Image(.platform(.info)).horizontalAlignment(.start)
-                Image(.platform(.info)).style(.panelTabIcon).horizontalAlignment(.start)
-                Image(.platform(.info)).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
-                Image(.platform(.info)).width(48).height(48).scale(2).horizontalAlignment(.start).margin(start: 48, top: 0, end: 0, bottom: 0)
-                Image(.platform(.warning)).width(48).height(48).horizontalAlignment(.start).margin(start: 8, top: 0, end: 0, bottom: 0)
+                Image(.info).width(48).height(48).horizontalAlignment(.start)
+                Image(.info).horizontalAlignment(.start)
+                Image(.info).style(.panelTabIcon).horizontalAlignment(.start)
+                Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
+                Image(.info).width(48).height(48).scale(2).horizontalAlignment(.start).margin(start: 48, top: 0, end: 0, bottom: 0)
+                Image(.warning).width(48).height(48).horizontalAlignment(.start).margin(start: 8, top: 0, end: 0, bottom: 0)
             }
             .spacing(60)
             .horizontalAlignment(.start)

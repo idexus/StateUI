@@ -81,13 +81,13 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // A button shows its picture; a switch or a box leaves it out.
                 Toggle("Lock", isOn: $locked)
                     .kind(.button)
-                    .icon(.platform(.lock))
+                    .icon(.lock)
                     .shows(showsWords ? .automatic : .iconOnly)
                     .accessibilityIdentifier("toggle.lock")
                 // One picture while on, another while off: the words name it.
                 Toggle("Play", isOn: $playing)
                     .kind(.button)
-                    .icon(on: .platform(.pause), off: .platform(.play))
+                    .icon(on: .pause, off: .play)
                     .shows(.iconOnly)
                     .accessibilityIdentifier("toggle.play")
             }
@@ -101,7 +101,7 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // while on.
                 Toggle("Pin", isOn: $pinned)
                     .kind(.button)
-                    .icon(on: .platform(.lock), off: .platform(.unlock))
+                    .icon(on: .lock, off: .unlock)
                     .shows(.iconOnly)
                     .iconSize(18)
                     .background(.transparent)

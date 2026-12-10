@@ -75,7 +75,7 @@ final class WebToggleTests: XCTestCase {
     func testAToggleButtonsPictureStandsInItsWordsColor() throws {
         let host = WebRuntime.running {
             VStack {
-                Toggle("Settings", isOn: false).kind(.button).icon(.platform(.settings)).shows(.iconOnly)
+                Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                     .textColor(Color(hex: 0xFF0000)).background(.transparent)
             }
             .horizontalAlignment(.start)

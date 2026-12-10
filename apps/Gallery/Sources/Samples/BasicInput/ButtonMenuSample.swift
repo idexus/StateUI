@@ -68,7 +68,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     Button("Rename") { last = "Renamed" }
                     Button("Delete") { last = "Deleted" }
                 }
-                .icon(.platform(.more))
+                .icon(.more)
                 .shows(.iconOnly)
                 .style(look)
                 .showsMenuArrow(showsArrow)

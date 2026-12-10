@@ -261,8 +261,8 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
-                Image(.platform(.info)).width(14).height(14)
+                Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                Image(.info).width(14).height(14)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
@@ -657,7 +657,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAnIconAloneIsNeverDrawnLarger() throws {
         let host = AppKitRuntime.running {
-            HStack { Button().icon(.platform(.settings)).accessibilityLabel("Settings") }
+            HStack { Button().icon(.settings).accessibilityLabel("Settings") }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
@@ -673,9 +673,9 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsIconIsDrawnInItsWordsColor() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Share").icon(.platform(.share))
-                Button("Delete").icon(.platform(.delete)).role(.destructive)
-                Button("Mail").icon(.platform(.mail)).textColor(.blue)
+                Button("Share").icon(.share)
+                Button("Delete").icon(.delete).role(.destructive)
+                Button("Mail").icon(.mail).textColor(.blue)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
@@ -698,7 +698,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAnIconBesideWordsIsNeverDrawnLarger() throws {
         let host = AppKitRuntime.running {
-            HStack { Button("Share").icon(.platform(.share)) }
+            HStack { Button("Share").icon(.share) }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)

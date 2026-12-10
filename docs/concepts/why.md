@@ -100,8 +100,8 @@ struct Settings: View {
         VStack {
             Toggle("Wi-Fi", isOn: $wifi).kind(.switch)
             Slider($volume)
-            Button("Save", action: save).icon(.platform(.download))
-            Label("Home", icon: .platform(.home))
+            Button("Save", action: save).icon(.download)
+            Label("Home", icon: .home)
         }
     }
 

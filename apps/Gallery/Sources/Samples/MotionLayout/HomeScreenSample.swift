@@ -10,14 +10,14 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// One icon: its name, which is its identity, its glyph and its color.
     struct HomeIcon: Hashable {
         let name: String
-        let glyph: PlatformIcon
+        let glyph: ImageSource
         let color: Color
     }
 
     /// Every icon, board after board: where one stands in the order is where
     /// it stands on the screen.
     static let all: [HomeIcon] = {
-        let glyphs: [(String, PlatformIcon)] = [
+        let glyphs: [(String, ImageSource)] = [
             ("Mail", .mail), ("Calendar", .calendar), ("Clock", .clock), ("Photos", .star),
             ("Music", .play), ("Contacts", .person), ("Settings", .settings), ("Health", .heart),
             ("Home", .home), ("Files", .copy), ("Notes", .edit), ("Search", .search),
@@ -287,7 +287,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                                 .fill(.white)
                                 .cornerRadius(48)
                                 .opacity(0.3)
-                            Image(.platform(icon.glyph))
+                            Image(icon.glyph)
                                 .width(48)
                                 .height(48)
                                 .horizontalAlignment(.center)
@@ -397,7 +397,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
 
-                        Image(.platform(icon.glyph))
+                        Image(icon.glyph)
                             .width(26)
                             .height(26)
                             .horizontalAlignment(.center)

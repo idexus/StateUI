@@ -1036,7 +1036,7 @@ struct Settings: View {
                         Text("Opened \(opened) times").fontSize(12)
                     }
                     Spacer()
-                    Image(.platform(.forward))
+                    Image(.forward)
                         .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
                 }
                 .spacing(12)
@@ -1161,7 +1161,7 @@ struct Documentation: View {
             .content {
                 HStack {
                     Text("Documentation").textDecorations(.underline)
-                    Image(.platform(.link))
+                    Image(.link)
                 }
                 .spacing(4)
             }

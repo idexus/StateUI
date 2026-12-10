@@ -8,7 +8,7 @@ The picture an element shows beside or for its words: a button's, a toolbar labe
 @State var shared = false
 
 Button("Share") { shared = true }
-    .icon(.platform(.share))
+    .icon(.share)
 ```
 
 Worn by: [Button](../Button.md) · [Menu](../Menu.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [TabView](../TabView.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)

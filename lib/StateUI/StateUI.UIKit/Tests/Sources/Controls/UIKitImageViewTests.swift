@@ -38,7 +38,7 @@ final class UIKitImageViewTests: XCTestCase {
     func testAnIconIsDrawnInTheWordsColor() {
         let host = UIKitRuntime.running {
             VStack {
-                Image(.platform(.add))
+                Image(.add)
                 Image("test_dot.png")
             }
         }
@@ -56,7 +56,7 @@ final class UIKitImageViewTests: XCTestCase {
         let tinted = State(wrappedValue: true)
         let host = UIKitRuntime.running {
             VStack {
-                let icon = Image(.platform(.add))
+                let icon = Image(.add)
                 tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon
             }
         }
@@ -77,10 +77,10 @@ final class UIKitImageViewTests: XCTestCase {
     func testAPictureHiddenFromAScreenReaderIsMetByNone() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Image(.platform(.home)).accessibilityPresence(.hidden)
-                Image(.platform(.share)).accessibilityLabel("Share")
-                Image(.platform(.home))
-                Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                Image(.home).accessibilityPresence(.hidden)
+                Image(.share).accessibilityLabel("Share")
+                Image(.home)
+                Image(.share).accessibilityLabel("Share").accessibilityPresence(.hidden)
             }
         }
         defer { host.finish() }
@@ -105,9 +105,9 @@ final class UIKitImageViewTests: XCTestCase {
     func testAButtonsIconTakesItsWordsColor() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Share").icon(.platform(.share)).textColor(Color(hex: 0xFF0000))
-                Button().icon(.platform(.settings)).textColor(Color(hex: 0xFF0000))
-                Button("Plain").icon(.platform(.add))
+                Button("Share").icon(.share).textColor(Color(hex: 0xFF0000))
+                Button().icon(.settings).textColor(Color(hex: 0xFF0000))
+                Button("Plain").icon(.add)
             }
         }
         defer { host.finish() }

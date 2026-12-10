@@ -221,7 +221,7 @@ struct Studio: View {
     var body: some View {
         SplitWorkspace($layout) { tab in
             let described = SplitTab(tab.item.title) { Text(tab.item.title) }
-            return tab.item == .clock ? described.icon(.platform(.clock)) : described
+            return tab.item == .clock ? described.icon(.clock) : described
         }
         .panelToolbar { group in
             if group.domain == .tool {

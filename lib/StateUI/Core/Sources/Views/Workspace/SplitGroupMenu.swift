@@ -37,7 +37,7 @@ struct SplitGroupMenu: View {
                 let action = move.action
                 return MenuItem(move.title).onClicked { perform(action) }
             }
-            let submenu = Menu.submenu(Menu(title) { targets }.icon(.platform(.move)))
+            let submenu = Menu.submenu(Menu(title) { targets }.icon(.move))
             return submenu.refused ? nil : submenu.made
         }
         let sections: [[Node]] = [
@@ -48,7 +48,7 @@ struct SplitGroupMenu: View {
             closing.map(entry),
         ]
         return Menu(words.panelMenu) { MenuEntries(Self.lined(sections)) }
-            .icon(.platform(.more))
+            .icon(.more)
             .shows(.iconOnly)
             .style(.panelMenu)
             .showsMenuArrow(false)

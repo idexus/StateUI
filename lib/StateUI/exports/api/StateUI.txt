@@ -378,6 +378,7 @@ swift.conformance Image: StateUI.Views
 swift.conformance Image: Swift.Sendable
 swift.conformance ImageContract: StateUI.WornContract
 swift.conformance ImageContract: Swift.Sendable
+swift.conformance ImageSource: Swift.CustomStringConvertible
 swift.conformance ImageSource: Swift.Equatable
 swift.conformance ImageSource: Swift.ExpressibleByExtendedGraphemeClusterLiteral
 swift.conformance ImageSource: Swift.ExpressibleByStringInterpolation
@@ -652,11 +653,6 @@ swift.conformance PlaceholderElementContract: StateUI.WornContract
 swift.conformance PlaceholderElementContract: Swift.Sendable
 swift.conformance Placement: Swift.Equatable
 swift.conformance Placement: Swift.Sendable
-swift.conformance PlatformIcon: Swift.CaseIterable
-swift.conformance PlatformIcon: Swift.Equatable
-swift.conformance PlatformIcon: Swift.Hashable
-swift.conformance PlatformIcon: Swift.RawRepresentable
-swift.conformance PlatformIcon: Swift.Sendable
 swift.conformance Point: Swift.Equatable
 swift.conformance Point: Swift.Sendable
 swift.conformance PointsShapeContract: StateUI.Tier
@@ -1313,7 +1309,6 @@ swift.enum PathContract: enum PathContract
 swift.enum PickerContract: enum PickerContract
 swift.enum PickerKind: enum PickerKind
 swift.enum PlaceholderElementContract: enum PlaceholderElementContract
-swift.enum PlatformIcon: enum PlatformIcon
 swift.enum PointsShapeContract: enum PointsShapeContract
 swift.enum PolygonContract: enum PolygonContract
 swift.enum PolylineContract: enum PolylineContract
@@ -1631,47 +1626,6 @@ swift.enum.case Orientation.vertical: case vertical
 swift.enum.case PickerKind.menu: case menu
 swift.enum.case PickerKind.radio: case radio
 swift.enum.case PickerKind.segmented: case segmented
-swift.enum.case PlatformIcon.add: case add
-swift.enum.case PlatformIcon.back: case back
-swift.enum.case PlatformIcon.calendar: case calendar
-swift.enum.case PlatformIcon.checkmark: case checkmark
-swift.enum.case PlatformIcon.clock: case clock
-swift.enum.case PlatformIcon.close: case close
-swift.enum.case PlatformIcon.copy: case copy
-swift.enum.case PlatformIcon.delete: case delete
-swift.enum.case PlatformIcon.down: case down
-swift.enum.case PlatformIcon.download: case download
-swift.enum.case PlatformIcon.edit: case edit
-swift.enum.case PlatformIcon.forward: case forward
-swift.enum.case PlatformIcon.heart: case heart
-swift.enum.case PlatformIcon.home: case home
-swift.enum.case PlatformIcon.info: case info
-swift.enum.case PlatformIcon.link: case link
-swift.enum.case PlatformIcon.lock: case lock
-swift.enum.case PlatformIcon.mail: case mail
-swift.enum.case PlatformIcon.maximize: case maximize
-swift.enum.case PlatformIcon.menu: case menu
-swift.enum.case PlatformIcon.more: case more
-swift.enum.case PlatformIcon.move: case move
-swift.enum.case PlatformIcon.newWindow: case newWindow
-swift.enum.case PlatformIcon.pause: case pause
-swift.enum.case PlatformIcon.person: case person
-swift.enum.case PlatformIcon.play: case play
-swift.enum.case PlatformIcon.preview: case preview
-swift.enum.case PlatformIcon.refresh: case refresh
-swift.enum.case PlatformIcon.remove: case remove
-swift.enum.case PlatformIcon.restore: case restore
-swift.enum.case PlatformIcon.save: case save
-swift.enum.case PlatformIcon.search: case search
-swift.enum.case PlatformIcon.settings: case settings
-swift.enum.case PlatformIcon.share: case share
-swift.enum.case PlatformIcon.splitDown: case splitDown
-swift.enum.case PlatformIcon.splitRight: case splitRight
-swift.enum.case PlatformIcon.star: case star
-swift.enum.case PlatformIcon.unlock: case unlock
-swift.enum.case PlatformIcon.up: case up
-swift.enum.case PlatformIcon.upload: case upload
-swift.enum.case PlatformIcon.warning: case warning
 swift.enum.case PresentationDelivery.applied: case applied
 swift.enum.case PresentationDelivery.notPresented: case notPresented
 swift.enum.case PresentationInterruption.detached: case detached
@@ -14143,6 +14097,7 @@ swift.property HTTPResponse.headers: let headers: [String : String]
 swift.property HTTPResponse.status: let status: Int
 swift.property HTTPResponse.text: var text: String { get }
 swift.property Image.body: @MainActor var body: Never { get }
+swift.property ImageSource.description: var description: String { get }
 swift.property ImageSource.file: var file: String { get }
 swift.property ImageSource.isEmpty: var isEmpty: Bool { get }
 swift.property Insets.bottom: var bottom: Double
@@ -14665,7 +14620,6 @@ swift.type.method GridTracks.fill(count:): static func fill(count: Int) -> GridT
 swift.type.method GridTracks.fixed(_:count:): static func fixed(_ length: Double, count: Int = 1) -> GridTracks
 swift.type.method GridTracks.proportional(_:count:): static func proportional(_ share: Double, count: Int = 1) -> GridTracks
 swift.type.method ImageSource.bytes(_:): static func bytes(_ bytes: [UInt8]) -> ImageSource
-swift.type.method ImageSource.platform(_:): static func platform(_ icon: PlatformIcon) -> ImageSource
 swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ orientations: Orientations, begins: DragStart = .immediately) -> Interaction
 swift.type.method Interaction.elasticPress(maximumOffset:scale:maximumScale:): @MainActor static func elasticPress(maximumOffset: Double = 6, scale: Double = 1.02, maximumScale: Double = 1.04) -> Interaction
 swift.type.method Interaction.press(values:_:): @MainActor static func press(values: PresentationValues, _ effect: @escaping @MainActor @Sendable (PressUpdate) -> PresentationOffset) -> Interaction
@@ -14991,6 +14945,48 @@ swift.type.property IconPlacementElementContract.name: static let name: String
 swift.type.property ImageContract.isAnimating: static let isAnimating: ElementProperty<ImageContract, Bool>
 swift.type.property ImageContract.name: static var name: String { get }
 swift.type.property ImageContract.source: static let source: ElementProperty<ImageContract, ImageSource>
+swift.type.property ImageSource.add: static let add: ImageSource
+swift.type.property ImageSource.back: static let back: ImageSource
+swift.type.property ImageSource.calendar: static let calendar: ImageSource
+swift.type.property ImageSource.checkmark: static let checkmark: ImageSource
+swift.type.property ImageSource.clock: static let clock: ImageSource
+swift.type.property ImageSource.close: static let close: ImageSource
+swift.type.property ImageSource.copy: static let copy: ImageSource
+swift.type.property ImageSource.delete: static let delete: ImageSource
+swift.type.property ImageSource.down: static let down: ImageSource
+swift.type.property ImageSource.download: static let download: ImageSource
+swift.type.property ImageSource.edit: static let edit: ImageSource
+swift.type.property ImageSource.forward: static let forward: ImageSource
+swift.type.property ImageSource.heart: static let heart: ImageSource
+swift.type.property ImageSource.home: static let home: ImageSource
+swift.type.property ImageSource.info: static let info: ImageSource
+swift.type.property ImageSource.link: static let link: ImageSource
+swift.type.property ImageSource.lock: static let lock: ImageSource
+swift.type.property ImageSource.mail: static let mail: ImageSource
+swift.type.property ImageSource.maximize: static let maximize: ImageSource
+swift.type.property ImageSource.menu: static let menu: ImageSource
+swift.type.property ImageSource.more: static let more: ImageSource
+swift.type.property ImageSource.move: static let move: ImageSource
+swift.type.property ImageSource.newWindow: static let newWindow: ImageSource
+swift.type.property ImageSource.pause: static let pause: ImageSource
+swift.type.property ImageSource.person: static let person: ImageSource
+swift.type.property ImageSource.platformIcons: static let platformIcons: [ImageSource]
+swift.type.property ImageSource.play: static let play: ImageSource
+swift.type.property ImageSource.preview: static let preview: ImageSource
+swift.type.property ImageSource.refresh: static let refresh: ImageSource
+swift.type.property ImageSource.remove: static let remove: ImageSource
+swift.type.property ImageSource.restore: static let restore: ImageSource
+swift.type.property ImageSource.save: static let save: ImageSource
+swift.type.property ImageSource.search: static let search: ImageSource
+swift.type.property ImageSource.settings: static let settings: ImageSource
+swift.type.property ImageSource.share: static let share: ImageSource
+swift.type.property ImageSource.splitDown: static let splitDown: ImageSource
+swift.type.property ImageSource.splitRight: static let splitRight: ImageSource
+swift.type.property ImageSource.star: static let star: ImageSource
+swift.type.property ImageSource.unlock: static let unlock: ImageSource
+swift.type.property ImageSource.up: static let up: ImageSource
+swift.type.property ImageSource.upload: static let upload: ImageSource
+swift.type.property ImageSource.warning: static let warning: ImageSource
 swift.type.property InteractionGesture.magnification: static let magnification: InteractionGesture
 swift.type.property ItemsViewContract.endReached: static let endReached: ElementEvent<ItemsViewContract, Void>
 swift.type.property ItemsViewContract.endReachedWithin: static let endReachedWithin: ElementProperty<ItemsViewContract, Int>

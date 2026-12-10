@@ -39,10 +39,10 @@ final class WebScreenReaderTests: XCTestCase {
     func testAnElementLeftOutIsMetByNone() throws {
         let host = WebRuntime.running {
             VStack {
-                Image(.platform(.home)).accessibilityPresence(.hidden)
-                Image(.platform(.share)).accessibilityLabel("Share")
-                Image(.platform(.home))
-                Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                Image(.home).accessibilityPresence(.hidden)
+                Image(.share).accessibilityLabel("Share")
+                Image(.home)
+                Image(.share).accessibilityLabel("Share").accessibilityPresence(.hidden)
                 Text("Title").accessibilityHeading(.h2).accessibilityPresence(.hidden)
                 Text("Saved").accessibilityHint("Saves the draft").accessibilityPresence(.hidden)
             }

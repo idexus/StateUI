@@ -375,7 +375,7 @@ final class AppKitImageViewTests: XCTestCase {
     func testAnIconIsDrawnInTheWordsColor() throws {
         let host = AppKitRuntime.running {
             HStack {
-                Image(.platform(.share)).width(24).height(24)
+                Image(.share).width(24).height(24)
                 Text("Share")
             }
             .horizontalAlignment(.start)
@@ -394,9 +394,9 @@ final class AppKitImageViewTests: XCTestCase {
     func testAPictureHiddenFromAScreenReaderIsMetByNone() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Image(.platform(.home)).accessibilityPresence(.hidden)
-                Image(.platform(.share)).accessibilityLabel("Share")
-                Image(.platform(.home))
+                Image(.home).accessibilityPresence(.hidden)
+                Image(.share).accessibilityLabel("Share")
+                Image(.home)
             }
         }
         defer { host.finish() }

@@ -17,7 +17,7 @@ final class PanelMenuTests: XCTestCase {
         let patch = Renders().render(ZStack {
             SplitWorkspace(state.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
                 .panelToolbar { group in
-                    if group.domain == .tool { Button("Save") {}.icon(.platform(.save)).shows(.iconOnly) }
+                    if group.domain == .tool { Button("Save") {}.icon(.save).shows(.iconOnly) }
                 }
                 .externalAddress { _ in "studio://note" }
         }.node)
