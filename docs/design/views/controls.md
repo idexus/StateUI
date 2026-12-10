@@ -353,6 +353,10 @@ else the value stated (`ControlOwner.Setting`), the part that reads a bound
 state being its reader. A value stated anew by the body holding the toggle,
 or another state bound to it, is part of what a view carried whole in the
 content compares (`BranchKey`), so a part inside a carried view follows it
-too. No host reports a toggle's press: a part following it is said once,
-and never laid; the pointer over a toggle is reported on every host. A control showing content with
-neither words nor a label is said once: a reader meets the control alone.
+too. No host reports a toggle's or a link's press: a part following it is
+said once, and never laid; the pointer over either is reported on every host. A control showing content with
+neither words nor a label is said once: a reader meets the control alone. A
+link holding content keeps its address and its one opening; its words, as
+they change, name it and are never written over the content - a host whose
+link writes its words as its label or its text stands them as its name
+alone.

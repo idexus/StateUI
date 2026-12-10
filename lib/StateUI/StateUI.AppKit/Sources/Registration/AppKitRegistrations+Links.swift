@@ -10,7 +10,7 @@ extension AppKitRegistrations {
     /// A link: its words, their color and whether it can be chosen; a click the host layer opens its address on.
     static func links(_ registry: Registry<NSView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = AppKitLinkView()
+            let link = AppKitLinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in

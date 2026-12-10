@@ -13,9 +13,12 @@
 /// platform will not open opens nothing. It stands at its words' size at the
 /// start of its slot unless an alignment says otherwise. In a menu, on a bar
 /// or among a panel's tools it is the command opening its address.
-public struct Link: ElementView, TextualElement, FocusElement, ClickElement {
+public struct Link: ElementView, TextualElement, FocusElement, ClickElement, ControlContentElement {
     /// The node this control describes.
     public var node: Node
+
+    /// A part's `of: Link.self` names the link holding it.
+    public static var contentOwner: NodeType { LinkContract.nodeType }
 
     /// Empty, for an initializer to fill.
     init() {

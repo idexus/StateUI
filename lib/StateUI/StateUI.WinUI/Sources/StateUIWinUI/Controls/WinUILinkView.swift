@@ -14,12 +14,22 @@ final class WinUILinkView: WinUIView, WinUIWordsView {
 
     override var takesDirection: Bool { true }
 
-    init() {
+    /// The layout its content stands in - the link's own `Content` - in place of its words; nil for a link made
+    /// for its words.
+    /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
+    let contentLayout: WinUISingleChildView?
+
+    /// A link; `holdsContent` makes it for the views it stands in place of its words, a click on them its own.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? WinUISingleChildView() : nil
         super.init { number in stateui_winui_button_make(number, .link) }
         stateui_winui_button_set_content(handle, "", "", 0, -1, 0, -1, false, false)
+        if let contentLayout { stateui_winui_button_set_view(handle, contentLayout.handle) }
     }
 
+    /// Its words, in sight where it holds no content; holding content it shows that, and its words name it still.
     func setText(_ text: String) {
+        guard contentLayout == nil else { return }
         stateui_winui_button_set_words(handle, text)
     }
 

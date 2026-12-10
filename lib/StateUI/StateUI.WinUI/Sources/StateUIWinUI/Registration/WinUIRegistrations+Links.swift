@@ -9,13 +9,14 @@ extension WinUIRegistrations {
     /// its address on.
     static func links(_ registry: Registry<WinUIView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = WinUILinkView()
+            let link = WinUILinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in
             link.applies(TextMembers.captionMembers) { view, values in
                 view.setText(TextMembers.caption(values))
-                view.setForeground(values[TextColorElementContract.textColor]?.memberValue)
+                // A link showing content shows none of its words: WinUI would hand their color down to the content.
+                view.setForeground(view.contentLayout == nil ? values[TextColorElementContract.textColor]?.memberValue : nil)
             }
             link.property(EnabledElementContract.isEnabled) { view, enabled in
                 view.setEnabled(enabled ?? true)

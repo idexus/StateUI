@@ -59,6 +59,14 @@ enum GTKStyleSheet {
         return "stateui-button-content"
     }
 
+    /// The class a link's content wears besides a button's: the theme colors a link's words, and what stands in a
+    /// widget takes its color - the content's words stand in the window's own.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    static var linkContent: String {
+        write("stateui-link-content", "color: var(--window-fg-color);")
+        return "stateui-link-content"
+    }
+
     /// The class a toolbar standing in content wears: its action bar stands on the content's ground and takes the
     /// content's color, by the rule libadwaita writes for an action bar inside a toolbar view.
     /// Design: docs/design/platforms/gtk/pages.md#a-toolbar-standing-in-content

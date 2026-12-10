@@ -1,7 +1,7 @@
 import StateUI
 
 /// Controls showing views of their own in place of their words: a button, one part following its press; a menu's
-/// button showing what was chosen from it; a toggle, one part following its value.
+/// button showing what was chosen from it; a toggle, one part following its value; a link opening its address.
 struct ControlContentSample: SampleContent, ExampleContent {
     // listing: ControlContentSample
     @State private var opened = 0
@@ -82,6 +82,24 @@ struct ControlContentSample: SampleContent, ExampleContent {
                     }
                     .spacing(2)
                 }
+
+            // A link shows content too: its address and its one opening stay its own, its words name it.
+            Link("StateUI's documentation", address: "https://stateui.dev/docs")
+                .accessibilityIdentifier("content.link")
+                .content {
+                    HStack {
+                        Image(.platform(.link))
+                        VStack {
+                            Text("Documentation")
+                                .textColor(Palette.accent)
+                            Text("stateui.dev")
+                                .fontSize(12)
+                                .textColor(Palette.subtle)
+                        }
+                        .spacing(2)
+                    }
+                    .spacing(8)
+                }
         }
         .spacing(16)
     }
@@ -95,7 +113,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
         Text("The control keeps its frame, its focus and its name - the words of its initializer. Content holds "
             + "passive views; in a menu and on a bar the control shows its words and its icon. A menu's button "
             + "keeps its menu and its arrow; a toggle its switch or its box, a tap on its content doing what a tap "
-            + "on its words does.")
+            + "on its words does; a link its address, opened once.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

@@ -14,7 +14,7 @@
 
     public static var cases: [ConformanceCase] {
         ContentHolder.allCases.flatMap { [stands($0), takesTheRoom($0), wearsItsOwnLook($0), pressed($0)] }
-            + ToggleContentCases.standing
+            + ToggleContentCases.standing + LinkContentCases.standing
     }
 
     /// The content's parts stand inside the control, laid out as their own layout says.

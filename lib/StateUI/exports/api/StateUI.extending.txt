@@ -513,6 +513,7 @@ swift.conformance LineJoin: StateUI.LaneValue
 swift.conformance LineJoin: StateUI.StateChoice
 swift.conformance Link: StateUI.AutomationElement
 swift.conformance Link: StateUI.ClickElement
+swift.conformance Link: StateUI.ControlContentElement
 swift.conformance Link: StateUI.Element
 swift.conformance Link: StateUI.ElementView
 swift.conformance Link: StateUI.FocusElement

@@ -163,7 +163,9 @@ final class GTKToggleButtonView: GTKToggleView {
     override func setCaption(_ text: String, look: TextLook) {
         self.look = look
         words = text
-        swapClass(&wordsClass, to: look.color.flatMap(GTKBrush.rgba).map { GTKStyleSheet.tint($0, on: nil) })
+        // Holding content it takes no color for its words: GTK hands a widget's color down to what stands in it.
+        let color = contentLayout == nil ? look.color.flatMap(GTKBrush.rgba) : nil
+        swapClass(&wordsClass, to: color.map { GTKStyleSheet.tint($0, on: nil) })
         showWords()
     }
 

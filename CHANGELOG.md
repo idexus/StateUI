@@ -721,6 +721,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   every platform. A tap on the content does what a tap on the words does; a part follows the toggle's value with
   `.controlState(.on, of: Toggle.self)` and `.off`; a toggle with no words is named by `.accessibilityLabel`, said once
   where it has none. In a menu and on a bar the toggle shows its words.
+- **A link's own content.** `Link("Documentation", address: a).content { … }` stands views of your own in place of
+  the link's words on every platform; its address, its one opening and its name - its words, named anew as they
+  change, the content left standing - stay the link's. In a menu and on a bar the link shows its words.
 - **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
   building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)

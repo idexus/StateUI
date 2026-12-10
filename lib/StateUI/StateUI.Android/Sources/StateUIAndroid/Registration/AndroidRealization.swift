@@ -60,6 +60,7 @@ enum AndroidRealization {
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ButtonContract.self),
         .complete(ControlContentElementContract.showsContent, on: ButtonContract.self),
         .complete(ControlContentElementContract.showsContent, on: ToggleContract.self),
+        .complete(ControlContentElementContract.showsContent, on: LinkContract.self),
         .complete(TextAndIconElementContract.shows, on: ButtonContract.self),
         .notPlanned(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self,
             reason: "An Android bar's action shows no arrow: its menu opens from its touch."),

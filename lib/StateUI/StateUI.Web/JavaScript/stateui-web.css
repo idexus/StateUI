@@ -954,6 +954,12 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 /* A toggle's content stands where its words stand, beside its switch or its box, and takes the room the toggle is
    given; a click on it is the label's, which turns the toggle. Its views wear the page's words' look. */
 .stateui-toggle[data-content] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
+.stateui-link[data-content] { display: inline-flex; align-items: center; text-decoration: none; }
+.stateui-link[data-content] > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+}
 .stateui-toggle[data-content] > div {
   flex: 1 1 auto; align-self: stretch; min-width: 0;
   color: var(--stateui-text);

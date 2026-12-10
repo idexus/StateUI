@@ -10,7 +10,7 @@ extension UIKitRegistrations {
     /// A link: its words and their color, whether it can be chosen; a tap the host layer opens its address on.
     static func links(_ registry: Registry<UIView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = UIKitLinkView()
+            let link = UIKitLinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in

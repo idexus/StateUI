@@ -5663,6 +5663,7 @@ swift.method Link.background(_:): @MainActor func background(_ value: Color) -> 
 swift.method Link.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Link.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Link.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Link.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
@@ -15059,6 +15060,7 @@ swift.type.property LineContract.name: static var name: String { get }
 swift.type.property LineContract.to: static let to: ElementProperty<LineContract, Point>
 swift.type.property LineHeightElementContract.lineHeight: static let lineHeight: ElementProperty<LineHeightElementContract, Double>
 swift.type.property LineHeightElementContract.name: static let name: String
+swift.type.property Link.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property LinkContract.address: static let address: ElementProperty<LinkContract, String>
 swift.type.property LinkContract.name: static var name: String { get }
 swift.type.property MapContract.imagery: static let imagery: ElementProperty<MapContract, MapImagery>

@@ -16,8 +16,20 @@ final class GTKLinkView: GTKView {
     /// How the words look.
     private(set) var look = TextLook()
 
-    init() {
+    /// The layout its content stands in - the link's own child - in place of its words; nil for a link made for its
+    /// words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: GTKSingleChildView?
+
+    /// A link; `holdsContent` makes it for the views it stands in place of its words, a click on them its own.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? GTKSingleChildView() : nil
         super.init { _ in gtk_link_button_new("") }
+        if let contentLayout {
+            gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent)
+            gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.linkContent)
+            gtk_button_set_child(widget.of(GtkButton.self), contentLayout.widget)
+        }
         connectAnswering(UnsafeMutableRawPointer(widget), "activate-link", number: number) { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKLinkView)?.onClicked?() }
             // Taken: GTK opens nothing of its own.
@@ -30,14 +42,16 @@ final class GTKLinkView: GTKView {
         gtk_button_get_label(widget.of(GtkButton.self)).map { String(cString: $0) } ?? ""
     }
 
-    /// The label holding the words.
+    /// The label holding the words; none while it holds content, its child then the content's layout.
     var label: GTKWidget? {
-        gtk_button_get_child(widget.of(GtkButton.self))
+        contentLayout == nil ? gtk_button_get_child(widget.of(GtkButton.self)) : nil
     }
 
     /// The words, and how they look.
     func setCaption(_ text: String, look: TextLook) {
         self.look = look
+        // Holding content it shows that as its child, never its words over it; its words name it still.
+        guard contentLayout == nil else { return }
         gtk_button_set_label(widget.of(GtkButton.self), text)
         guard let label else { return }
         let list = pango_attr_list_new()!

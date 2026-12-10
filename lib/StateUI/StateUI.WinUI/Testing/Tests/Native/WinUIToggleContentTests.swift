@@ -28,6 +28,28 @@ private struct SettingPage: View {
     }
 }
 
+/// A toggle of `kind` - or a link where `kind` is nil - whose words wear a look of their own, its content the words a
+/// page shows beside it.
+private struct ContentLookPage: View {
+    let kind: ToggleKind?
+
+    var body: some View {
+        VStack {
+            if let kind {
+                Toggle("Notifications", isOn: false).kind(kind)
+                    .fontSize(22).fontWeight(.bold).textColor(.red)
+                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
+            } else {
+                Link("Documentation", address: "https://example.com")
+                    .textColor(.red)
+                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
+            }
+            Text("Outside").horizontalAlignment(.start)
+        }
+        .horizontalAlignment(.start)
+    }
+}
+
 /// A toggle of `kind` read right to left, its content two words in a row.
 private struct RightToLeftPage: View {
     let kind: ToggleKind
@@ -93,6 +115,29 @@ final class WinUIToggleContentTests: XCTestCase {
                 host.settle { (words("first")?.frame.width ?? 0) > 0 && (words("second")?.frame.width ?? 0) > 0 }
                 let (first, second) = (try XCTUnwrap(words("first")), try XCTUnwrap(words("second")))
                 XCTAssertGreaterThan(first.origin.x, second.origin.x, "\(kind): the first words at the right")
+            }
+        }
+    }
+
+    /// A TOGGLE'S OR A LINK'S CONTENT WEARS NONE OF ITS WORDS' LOOK: WinUI hands a control's font and color down to
+    /// what stands in it - a switch's header and a box's, a button's and a link's content - and none reaches the
+    /// content: its words measure as the page's own, and no red of the control's words reaches their pixels.
+    func testTheContentWearsNoneOfItsWordsLook() throws {
+        try onUIThread {
+            for kind in [ToggleKind.switch, .checkbox, .button, nil] {
+                let host = WinUIRuntime.running { ContentLookPage(kind: kind) }
+                host.settle { host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 } }
+                let said = kind.map { "\($0)" } ?? "link"
+                let words = { (text: String) in host.views(WinUITextView.self).first { $0.text == text } }
+                let (inside, outside) = (try XCTUnwrap(words("Inside"), said), try XCTUnwrap(words("Outside"), said))
+                XCTAssertEqual(inside.frame.height, outside.frame.height, accuracy: 1, "\(said): as tall as the page's own")
+                let reddish = inside.pixels(at: (1..<max(2, Int(inside.frame.height))).flatMap { down in
+                    (1..<max(2, Int(inside.frame.width))).map { (Double($0), Double(down)) }
+                }).filter { pixel in
+                    let (alpha, red, green, blue) = (pixel >> 24, (pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF)
+                    return alpha > 0x40 && red > 2 * green + 0x30 && red > 2 * blue + 0x30
+                }.count
+                XCTAssertEqual(reddish, 0, "\(said): none of its words' red on the content")
             }
         }
     }

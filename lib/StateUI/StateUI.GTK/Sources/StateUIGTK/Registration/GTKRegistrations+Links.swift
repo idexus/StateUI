@@ -9,7 +9,7 @@ extension GTKRegistrations {
     /// its address on.
     static func links(_ registry: Registry<GTKView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = GTKLinkView()
+            let link = GTKLinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in

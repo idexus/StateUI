@@ -115,6 +115,7 @@ final class WebToggleButtonView: WebDOMView {
     override func release() {
         picture?.release()
         caption.release()
+        contentLayout?.release()
         super.release()
     }
 }

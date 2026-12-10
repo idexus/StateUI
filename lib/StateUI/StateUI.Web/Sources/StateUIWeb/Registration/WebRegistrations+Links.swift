@@ -8,7 +8,7 @@ extension WebRegistrations {
     /// A link: its words in their case and their color, its address; a click the host layer opens it on.
     static func links(_ registry: Registry<WebDOMView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = WebLinkView()
+            let link = WebLinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in

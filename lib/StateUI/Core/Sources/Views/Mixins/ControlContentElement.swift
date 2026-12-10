@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control standing an author's views in place of its words and picture shares - a button, a menu's button
-/// and a toggle, whose switch or box stands beside them.
+/// What a control standing an author's views in place of its words and picture shares - a button, a menu's button,
+/// a toggle, whose switch or box stands beside them, and a link, whose address and one opening stay its own.
 ///
 ///     Button("My account", action: openAccount)
 ///         .content {

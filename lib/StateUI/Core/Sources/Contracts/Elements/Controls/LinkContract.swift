@@ -12,7 +12,7 @@ public enum LinkContract: ElementContract {
     /// A link is a view of words the keyboard reaches.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextualElementContract.self, FocusElementContract.self,
-        ClickElementContract.self,
+        ClickElementContract.self, ControlContentElementContract.self,
     ]
 
     /// The address it opens, handed to the system as `application.launch` hands one.

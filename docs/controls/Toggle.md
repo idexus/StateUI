@@ -281,7 +281,7 @@ What an element the pointer comes over and leaves reports: a view, an item on a 
 
 ## From [ControlContentElement](tiers/ControlContentElement.md)
 
-What a control standing an author's views in place of its words and picture has - a button's, a toggle's.
+What a control standing an author's views in place of its words and picture has - a button's, a toggle's, a link's.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -24,6 +24,28 @@ private struct SettingPage: View {
     }
 }
 
+/// A toggle of `kind` - or a link where `kind` is nil - whose words wear a look of their own, its content the words a
+/// page shows beside it.
+private struct ContentLookPage: View {
+    let kind: ToggleKind?
+
+    var body: some View {
+        VStack {
+            if let kind {
+                Toggle("Notifications", isOn: false).kind(kind)
+                    .fontSize(22).fontWeight(.bold).textColor(.red)
+                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
+            } else {
+                Link("Documentation", address: "https://example.com")
+                    .textColor(.red)
+                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
+            }
+            Text("Outside").horizontalAlignment(.start)
+        }
+        .horizontalAlignment(.start)
+    }
+}
+
 /// A toggle of `kind` read right to left, its content two words in a row.
 private struct RightToLeftPage: View {
     let kind: ToggleKind
@@ -123,6 +145,24 @@ final class WebToggleContentTests: XCTestCase {
             }
             let (first, second) = (try XCTUnwrap(words("first"), "\(kind)"), try XCTUnwrap(words("second"), "\(kind)"))
             XCTAssertGreaterThan(try box(first, "left"), try box(second, "left"), "\(kind): the first words at the right")
+        }
+    }
+
+    /// A TOGGLE'S OR A LINK'S CONTENT WEARS NONE OF ITS WORDS' LOOK: what the browser hands down from the control to
+    /// what stands in it reaches no content - its words read as the page's own.
+    func testTheContentWearsNoneOfItsWordsLook() throws {
+        for kind in [ToggleKind.switch, .checkbox, .button, nil] {
+            WebRuntime.shared?.finish()
+            let host = WebRuntime.running { ContentLookPage(kind: kind) }
+            for _ in 0..<5 { host.step() }
+            let texts = host.views(WebTextView.self)
+            let read = "(() => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.fontStyle, s.fontFamily, "
+                + "s.color, s.letterSpacing, s.textDecorationLine, s.textTransform].join(' | '); })()"
+            func look(_ words: String) throws -> String {
+                let view = try XCTUnwrap(try texts.first { try WebBrowser.evaluate("e.textContent.trim()", on: $0.node) == words })
+                return try XCTUnwrap(WebBrowser.evaluate(read, on: view.node))
+            }
+            XCTAssertEqual(try look("Inside"), try look("Outside"), "\(kind.map { "\($0)" } ?? "link")")
         }
     }
 

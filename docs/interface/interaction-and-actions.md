@@ -1101,7 +1101,8 @@ the content does what a tap on the toggle's words does on its platform - it
 turns a box everywhere, and a switch but on Windows, whose switch says its
 words over its track. A part follows the toggle's value with `.on` and
 `.off`, its `.disabled` state and the pointer over it, `.hovered`; no
-platform reports a toggle's press, so a part following it is said once.
+platform reports a toggle's or a link's press, so a part following it is said
+once.
 A toggle with no words names itself by `.accessibilityLabel`:
 
 ```swift
@@ -1144,6 +1145,26 @@ struct Search: View {
             default: row += press.key == .upArrow ? -1 : 1
             }
         }
+    }
+}
+```
+
+A `Link` shows content in place of its words the same way: its address and
+its one opening stay the link's, its words name it to a screen reader - and
+changed later, they name it anew and leave the content standing. Its color
+and underline are the content's own, written on its `Text`:
+
+```swift
+struct Documentation: View {
+    var body: some View {
+        Link("Documentation", address: "https://example.com/docs")
+            .content {
+                HStack {
+                    Text("Documentation").textDecorations(.underline)
+                    Image(.platform(.link))
+                }
+                .spacing(4)
+            }
     }
 }
 ```

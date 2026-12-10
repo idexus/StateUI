@@ -17,9 +17,20 @@ final class WebLinkView: WebDOMView {
     private var address: String?
     private var enabled = true
 
-    init() {
+    /// The layout its content stands in, in place of its words; nil for a link made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: WebLayoutView?
+
+    /// A link; `holdsContent` makes it for the views it stands in place of its words, a click on them its own.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? WebLayoutView(arrangement: .single) : nil
         super.init(tag: "a")
         attribute("class", "stateui-link")
+        if let contentLayout {
+            contentLayout.setIgnoresInput(true)
+            WebRelay.insert(contentLayout.node, into: node, at: 0)
+            attribute("data-content", "")
+        }
         // A hand moving over the link is the tree's, not the browser's drag of its address.
         attribute("draggable", "false")
         listen("click") { [weak self] in
@@ -48,14 +59,20 @@ final class WebLinkView: WebDOMView {
         attribute("href", enabled ? address.flatMap { WebFileToolkit.launches($0) ? $0 : nil } : nil)
     }
 
-    /// Its words.
+    /// Its words; holding content it shows that, never its words over it, and its words name it.
     func setText(_ text: String) {
+        guard contentLayout == nil else { return attribute("aria-label", text.isEmpty ? nil : text) }
         WebRelay.setText(node, text)
     }
 
     /// Its words' color; nil for the browser's link color.
     func setColor(_ color: MemberValue?) {
         style("color", WebCSS.color(color))
+    }
+
+    override func release() {
+        contentLayout?.release()
+        super.release()
     }
 
     /// A link with an address is a link of itself.

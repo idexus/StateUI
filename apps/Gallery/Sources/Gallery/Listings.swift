@@ -3095,6 +3095,18 @@ enum Listings {
                                 .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
                         }
                     }
+
+                // A link shows content too: its address and its one opening stay its own, its words name it.
+                Link("StateUI's documentation", address: "https://stateui.dev/docs")
+                    .content {
+                        HStack {
+                            Image(.platform(.link))
+                            VStack {
+                                Text("Documentation")
+                                Text("stateui.dev")
+                            }
+                        }
+                    }
             }
         }
 

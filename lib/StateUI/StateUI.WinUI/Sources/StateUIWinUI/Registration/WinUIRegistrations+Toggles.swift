@@ -25,8 +25,13 @@ extension WinUIRegistrations {
             toggle.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             toggle.property(ShortcutElementContract.keyboardShortcut) { view, shortcut in view.setShortcut(shortcut) }
             toggle.applies(TextMembers.captionMembers + TextMembers.captionFontMembers) { view, values in
-                view.setWords(TextMembers.caption(values), color: values[TextColorElementContract.textColor]?.memberValue)
+                // A toggle showing content shows none of its words: their look stays unwritten, or its content wears
+                // it - WinUI hands a control's font and color down to what stands in it.
+                let dresses = view.contentLayout == nil
+                view.setWords(
+                    TextMembers.caption(values), color: dresses ? values[TextColorElementContract.textColor]?.memberValue : nil)
                 // The words' font on the control - the platform's where the tree says none.
+                guard dresses else { return }
                 let look = TextMembers.captionLook(values)
                 view.setFont(look)
                 view.setTextScales(look.scales)

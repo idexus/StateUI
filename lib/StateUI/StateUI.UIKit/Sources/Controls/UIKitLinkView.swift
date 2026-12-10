@@ -18,8 +18,18 @@ final class UIKitLinkView: UIButton {
     private var words = ""
     private var color: UIColor?
 
-    init() {
+    /// The layout its content stands in, in place of its words; nil for a link made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: UIKitSingleChildView?
+
+    /// A link; `holdsContent` makes it for the views it stands in place of its words, a tap on them its own.
+    init(holdsContent: Bool = false) {
+        contentLayout = holdsContent ? UIKitSingleChildView() : nil
         super.init(frame: .zero)
+        if let contentLayout {
+            contentLayout.isUserInteractionEnabled = false
+            addSubview(contentLayout)
+        }
         var plain = UIButton.Configuration.plain()
         plain.contentInsets = .zero
         configuration = plain
@@ -39,12 +49,39 @@ final class UIKitLinkView: UIButton {
         self.color = color
         var title = AttributedString(text)
         title.uiKit.underlineStyle = .single
-        configuration?.attributedTitle = title
+        // Holding content it shows that in place of its words, which name it still.
+        configuration?.attributedTitle = contentLayout == nil ? title : nil
         configuration?.baseForegroundColor = color ?? .link
         accessibilityLabel = text
     }
 
     /// The words it shows.
     var wordsForTesting: String { words }
+
+    /// Stands `item` as its content, laid out in `direction`; nil stands none.
+    func setContent(_ item: UIKitLayoutChild?, direction: LayoutDirection) {
+        guard let contentLayout else { return }
+        contentLayout.direction = direction
+        contentLayout.setItems(item.map { [$0] } ?? [])
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard let contentLayout else { return super.sizeThatFits(size) }
+        let width = size.width < .greatestFiniteMagnitude ? Double(size.width) : nil
+        let content = contentLayout.measuredSize(width: width)
+        return CGSize(width: content.width, height: content.height)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        contentLayout == nil ? super.intrinsicContentSize
+            : sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: 0))
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentLayout?.frame = bounds
+    }
 }
 #endif

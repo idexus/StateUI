@@ -8,7 +8,7 @@ extension AndroidRegistrations {
     /// A link: its words in their case and their color; a click the host layer opens its address on.
     static func links(_ registry: Registry<AndroidView>) {
         registry.add(LinkContract.self, create: { reports in
-            let link = AndroidLinkView()
+            let link = AndroidLinkView(holdsContent: ControlContent.shows(made: reports.made))
             link.onClicked = { reports.raise(ClickElementContract.clicked) }
             return link
         }, members: { link in

@@ -38,6 +38,7 @@ private struct ContentRow: View {
 
     public static var cases: [ConformanceCase] {
         ContentHolder.allCases.flatMap { [follows($0), named($0), gone($0)] } + ToggleContentCases.showing
+            + LinkContentCases.showing
     }
 
     /// A part of the content wears its look in its control's press and its own again once let go.

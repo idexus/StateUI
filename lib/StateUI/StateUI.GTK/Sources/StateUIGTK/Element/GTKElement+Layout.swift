@@ -27,7 +27,8 @@ extension GTKElement {
         if let label = view as? GTKTextView {
             return arrangeRuns(of: label)
         }
-        if let holder = (view as? GTKButtonView)?.contentLayout ?? (view as? GTKToggleView)?.contentLayout {
+        if let holder = (view as? GTKButtonView)?.contentLayout ?? (view as? GTKToggleView)?.contentLayout
+            ?? (view as? GTKLinkView)?.contentLayout {
             holder.direction = element.layoutDirection
             _ = holder.setItems(element.controlContent.flatMap(\.gtk.layoutItem).map { [$0] } ?? [])
             return

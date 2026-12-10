@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control standing an author's views in place of its words and picture has - a button's, a toggle's.
+/// What a control standing an author's views in place of its words and picture has - a button's, a toggle's, a link's.
 public enum ControlContentElementContract: Tier {
     /// The tier's name.
     public static let name = "ControlContentElement"
