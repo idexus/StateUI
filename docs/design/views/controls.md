@@ -289,7 +289,8 @@ assistive technology - the words of its initializer - its frame, padding,
 focus and press. The differ says so on each view it stands in the slot: deaf
 to the hand (`ignoresInput`), which reaches the control behind it, and out of
 a screen reader's way with all it holds (`accessibilityPresence`), which
-meets the control alone. What the tree says of the control's words - their
+meets the control alone. The hand on a disabled control's content is the
+hand on the disabled control: nothing turns and nothing opens. What the tree says of the control's words - their
 font, their spacing, their color - is its words' alone: the same words in
 its content and on the page beside it look the same on every host, whatever
 a toolkit hands down from a control to what stands in it. A toolkit's own

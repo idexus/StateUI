@@ -14,10 +14,11 @@ private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
     let rightToLeft: Bool
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -56,9 +57,11 @@ private struct ContentLookPage: View {
 /// Design: docs/design/host/layout.md#a-toggles-content
 @MainActor
 final class GTKToggleContentTests: XCTestCase {
-    private func running(_ kind: ToggleKind, rightToLeft: Bool = false) -> (host: GTKRuntime, on: State<Bool>) {
+    private func running(
+        _ kind: ToggleKind, rightToLeft: Bool = false, enabled: Bool = true
+    ) -> (host: GTKRuntime, on: State<Bool>) {
         let on = State(wrappedValue: false)
-        let host = GTKRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft) }
+        let host = GTKRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft, enabled: enabled) }
         host.layOut()
         return (host, on)
     }
@@ -106,6 +109,34 @@ final class GTKToggleContentTests: XCTestCase {
                 g_object_unref(click)
                 host.runtime.pump.turn()
                 XCTAssertTrue(on.wrappedValue, "turned once")
+            }
+        }
+    }
+
+    /// A DISABLED TOGGLE'S CONTENT TURNS NOTHING: GTK hands an insensitive widget no pointer, and the click its
+    /// content's layout would hear asks the toggle, which refuses it.
+    func testADisabledTogglesContentTurnsNothing() throws {
+        try onUIThread {
+            for kind in [ToggleKind.switch, .checkbox, .button] {
+                let (host, on) = running(kind, enabled: false)
+                let toggle: GTKToggleView = try kind == .switch ? XCTUnwrap(host.views(GTKSwitchView.self).first)
+                    : kind == .checkbox ? XCTUnwrap(host.views(GTKCheckBoxView.self).first)
+                    : XCTUnwrap(host.views(GTKToggleButtonView.self).first)
+                let layout = try XCTUnwrap(toggle.contentLayout, "\(kind)")
+                XCTAssertEqual(gtk_widget_is_sensitive(layout.widget), 0, "\(kind): its content takes no pointer")
+                if let row = toggle as? GTKSwitchView {
+                    // The click on the content as GTK would emit it, were the row sensitive.
+                    let controllers = gtk_widget_observe_controllers(layout.widget)!
+                    let click = g_list_model_get_item(controllers, 0)!
+                    g_object_unref(UnsafeMutableRawPointer(controllers))
+                    GTKTestHost.emit(OpaquePointer(click), "released", [1, 10, 10])
+                    g_object_unref(click)
+                    XCTAssertFalse(row.isOn, "the switch turns not")
+                } else {
+                    toggle.turnAsTheUser()
+                }
+                host.runtime.pump.turn()
+                XCTAssertFalse(on.wrappedValue, "\(kind): a disabled toggle turns not")
             }
         }
     }

@@ -17,11 +17,12 @@ private final class Heard: @unchecked Sendable {
 /// A link holding content: its words and its address.
 private struct DocumentationPage: View {
     let heard: Heard
+    var enabled = true
 
     var body: some View {
         VStack {
             Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -62,6 +63,31 @@ final class WinUILinkContentTests: XCTestCase {
             XCTAssertEqual(heard.values, ["opened"], "a click on its content opens it once")
             host.settle { !host.fileToolkit.launchedForTesting.isEmpty }
             XCTAssertEqual(host.fileToolkit.launchedForTesting, ["https://example.com/docs"], "its address, once")
+        }
+    }
+
+    /// A REAL CLICK ON A DISABLED LINK'S CONTENT OPENS NOTHING: the content is the disabled link's own.
+    func testAClickOnADisabledLinksContentOpensNothing() throws {
+        try onUIThread {
+            let heard = Heard()
+            let host = WinUIRuntime.running { DocumentationPage(heard: heard, enabled: false) }
+            let window = try XCTUnwrap(host.window).handle
+            host.fileToolkit.holdsLaunchesForTesting = true
+            let link = try XCTUnwrap(host.views(WinUILinkView.self).first)
+            let layout = try XCTUnwrap(link.contentLayout)
+            host.settle { layout.frame.width > 0 }
+            guard stateui_winui_window_bring_forward(window) else {
+                return XCTFail("not in front - in front stood \(WinUIDriver.NotInFront.named(GetForegroundWindow()))")
+            }
+            WinUITestHost.pump(0.3)
+
+            let (x, y) = (layout.frame.width / 2, layout.frame.height / 2)
+            XCTAssertTrue(stateui_winui_send_mouse(window, layout.handle, x, y, true), "the mouse reaches it")
+            WinUITestHost.pump(0.05)
+            XCTAssertTrue(stateui_winui_send_mouse(window, layout.handle, x, y, false))
+            WinUITestHost.pump(0.4)
+            XCTAssertEqual(heard.values, [], "a disabled link opens not")
+            XCTAssertEqual(host.fileToolkit.launchedForTesting, [], "nothing launched")
         }
     }
 }

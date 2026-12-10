@@ -15,11 +15,12 @@ private final class Heard: @unchecked Sendable {
 /// A link holding content: its words and its address.
 private struct DocumentationPage: View {
     let heard: Heard
+    var enabled = true
 
     var body: some View {
         VStack {
             Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -34,7 +35,10 @@ private struct DocumentationPage: View {
 /// Design: docs/design/platforms/android/controls.md#a-controls-content
 final class AndroidLinkContentTests: XCTestCase {
     static var allTests: [(String, (AndroidLinkContentTests) -> () throws -> Void)] {
-        [("testALinkStandsItsContentAndTakesTheTouch", testALinkStandsItsContentAndTakesTheTouch)]
+        [
+            ("testALinkStandsItsContentAndTakesTheTouch", testALinkStandsItsContentAndTakesTheTouch),
+            ("testATouchOnADisabledLinksContentOpensNothing", testATouchOnADisabledLinksContentOpensNothing),
+        ]
     }
 
     /// A LINK STANDS ITS CONTENT INSIDE ITS PADDING, writing no words of its own; a finger on the content presses the
@@ -57,6 +61,25 @@ final class AndroidLinkContentTests: XCTestCase {
             _ = Java.callBool(link.reference, JavaAPI.performClick)
             host.runtime.pump.turn()
             XCTAssertEqual(heard.values, ["opened"])
+        }
+    }
+
+    /// A TOUCH ON A DISABLED LINK'S CONTENT OPENS NOTHING: the finger reaches the link under it, which a disabled link
+    /// does not stand pressed, and nothing opens once it lifts.
+    func testATouchOnADisabledLinksContentOpensNothing() throws {
+        try onMainActor {
+            let heard = Heard()
+            let host = AndroidRuntime.running(reducesMotion: true) { DocumentationPage(heard: heard, enabled: false) }
+            host.layOut()
+            let link = try XCTUnwrap(host.views(AndroidLinkView.self).first)
+            let holder = try XCTUnwrap(link.contentHolder)
+            let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
+            let (x, y) = (Float(content.frame.x + content.frame.width / 2), Float(content.frame.y + content.frame.height / 2))
+            holder.touch(0, x: x, y: y)
+            XCTAssertFalse(Java.callBool(link.reference, TestJava.isPressed), "a disabled link is not pressed")
+            holder.touch(1, x: x, y: y, at: 50)
+            host.runtime.pump.turn()
+            XCTAssertEqual(heard.values, [], "opened not, its handler unrun")
         }
     }
 }

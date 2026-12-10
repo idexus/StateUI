@@ -10,10 +10,11 @@ import XCTest
 private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -74,10 +75,10 @@ final class WebToggleContentTests: XCTestCase {
         WebTestLoop.started
     }
 
-    private func running(_ kind: ToggleKind) -> (host: WebRuntime, on: State<Bool>) {
+    private func running(_ kind: ToggleKind, enabled: Bool = true) -> (host: WebRuntime, on: State<Bool>) {
         WebRuntime.shared?.finish()
         let on = State(wrappedValue: false)
-        let host = WebRuntime.running { SettingPage(kind: kind, on: on) }
+        let host = WebRuntime.running { SettingPage(kind: kind, on: on, enabled: enabled) }
         for _ in 0..<5 { host.step() }
         return (host, on)
     }
@@ -131,6 +132,24 @@ final class WebToggleContentTests: XCTestCase {
                 """, on: layout.node)
             for _ in 0..<5 { host.step() }
             XCTAssertTrue(on.wrappedValue, "\(kind): turned once")
+        }
+    }
+
+    /// A CLICK ON A DISABLED TOGGLE'S CONTENT TURNS NOTHING: the browser hands it to the label or the button, whose
+    /// disabled control it turns not.
+    func testAClickOnADisabledTogglesContentTurnsNothing() throws {
+        for kind in [ToggleKind.switch, .checkbox, .button] {
+            let (host, on) = running(kind, enabled: false)
+            let layout = try XCTUnwrap(
+                kind == .button ? host.views(WebToggleButtonView.self).first?.contentLayout
+                    : host.views(WebToggleView.self).first?.contentLayout, "\(kind)")
+            _ = try WebBrowser.evaluate("""
+                (() => { const r = e.getBoundingClientRect();
+                  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                  if (h) h.click(); return ''; })()
+                """, on: layout.node)
+            for _ in 0..<5 { host.step() }
+            XCTAssertFalse(on.wrappedValue, "\(kind): a disabled toggle turns not")
         }
     }
 

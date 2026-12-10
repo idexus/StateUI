@@ -12,10 +12,11 @@ private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
     let rightToLeft: Bool
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -35,14 +36,19 @@ final class AndroidToggleContentTests: XCTestCase {
         [
             ("testTheContentStandsInTheRoomTheToggleKeepsForItsWords", testTheContentStandsInTheRoomTheToggleKeepsForItsWords),
             ("testATouchOnTheContentTurnsItOnce", testATouchOnTheContentTurnsItOnce),
+            ("testATouchOnADisabledTogglesContentTurnsNothing", testATouchOnADisabledTogglesContentTurnsNothing),
             ("testAToggleButtonStandsItsContentAsItsFace", testAToggleButtonStandsItsContentAsItsFace),
         ]
     }
 
     @MainActor
-    private static func running(_ kind: ToggleKind, rightToLeft: Bool = false) -> (host: AndroidRuntime, on: State<Bool>) {
+    private static func running(
+        _ kind: ToggleKind, rightToLeft: Bool = false, enabled: Bool = true
+    ) -> (host: AndroidRuntime, on: State<Bool>) {
         let on = State(wrappedValue: false)
-        let host = AndroidRuntime.running(reducesMotion: true) { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft) }
+        let host = AndroidRuntime.running(reducesMotion: true) {
+            SettingPage(kind: kind, on: on, rightToLeft: rightToLeft, enabled: enabled)
+        }
         host.layOut()
         return (host, on)
     }
@@ -94,6 +100,28 @@ final class AndroidToggleContentTests: XCTestCase {
                 host.runtime.pump.turn()
                 XCTAssertTrue(on.wrappedValue, "\(kind): turned")
                 XCTAssertTrue(toggle.isOn, "\(kind): once")
+            }
+        }
+    }
+
+    /// A TOUCH ON A DISABLED TOGGLE'S CONTENT TURNS NOTHING: the finger reaches the control under it, which a
+    /// disabled control does not stand pressed, and nothing turns once it lifts.
+    func testATouchOnADisabledTogglesContentTurnsNothing() throws {
+        try onMainActor {
+            for kind in [ToggleKind.switch, .checkbox, .button] {
+                let (host, on) = Self.running(kind, enabled: false)
+                let toggle = try XCTUnwrap(host.views(AndroidToggleView.self).first)
+                let holder = try XCTUnwrap(toggle.contentHolder)
+                let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
+                let (x, y) = (
+                    Float(content.frame.x + content.frame.width / 2), Float(content.frame.y + content.frame.height / 2))
+
+                holder.touch(0, x: x, y: y)
+                XCTAssertFalse(Java.callBool(toggle.reference, TestJava.isPressed), "\(kind): a disabled toggle is not pressed")
+                holder.touch(1, x: x, y: y, at: 50)
+                host.runtime.pump.turn()
+                XCTAssertFalse(on.wrappedValue, "\(kind): turned not")
+                XCTAssertFalse(toggle.isOn, "\(kind)")
             }
         }
     }

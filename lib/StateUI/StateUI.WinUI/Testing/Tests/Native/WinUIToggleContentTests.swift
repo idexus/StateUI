@@ -13,10 +13,11 @@ import XCTest
 private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -164,5 +165,34 @@ final class WinUIToggleContentTests: XCTestCase {
                 XCTAssertTrue(toggle.isOn, "\(kind): once")
             }
         }
+    }
+
+    /// A real click on the content of a disabled `kind`, in its own window: it turns not.
+    @MainActor
+    private static func clickDisabledContent(_ kind: ToggleKind) throws {
+        let on = State(wrappedValue: false)
+        let host = WinUIRuntime.running { SettingPage(kind: kind, on: on, enabled: false) }
+        let window = try XCTUnwrap(host.window).handle
+        let toggle: WinUIToggleView = try kind == .checkbox
+            ? XCTUnwrap(host.views(WinUICheckBoxView.self).first) : XCTUnwrap(host.views(WinUIToggleButtonView.self).first)
+        let layout = try XCTUnwrap(toggle.contentLayout, "\(kind)")
+        host.settle { layout.frame.width > 0 }
+        guard stateui_winui_window_bring_forward(window) else {
+            return XCTFail("not in front - in front stood \(WinUIDriver.NotInFront.named(GetForegroundWindow()))")
+        }
+        WinUITestHost.pump(0.3)
+        click(layout, layout.frame.width / 2, layout.frame.height / 2, in: window)
+        XCTAssertFalse(on.wrappedValue, "\(kind): a disabled toggle turns not")
+        XCTAssertFalse(toggle.isOn, "\(kind)")
+    }
+
+    /// A REAL CLICK ON A DISABLED BOX'S CONTENT TURNS NOTHING: the content is the disabled box's own.
+    func testAClickOnADisabledBoxsContentTurnsNothing() throws {
+        try onUIThread { try Self.clickDisabledContent(.checkbox) }
+    }
+
+    /// A REAL CLICK ON A DISABLED TOGGLE BUTTON'S CONTENT TURNS NOTHING: the content is the disabled button's own.
+    func testAClickOnADisabledButtonsContentTurnsNothing() throws {
+        try onUIThread { try Self.clickDisabledContent(.button) }
     }
 }

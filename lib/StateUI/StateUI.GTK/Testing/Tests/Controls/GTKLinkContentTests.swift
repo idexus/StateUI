@@ -13,11 +13,12 @@ import XCTest
 private struct DocumentationPage: View {
     let words: State<String>
     let heard: Received<String>
+    var enabled = true
 
     var body: some View {
         VStack {
             Link(words.projectedValue, address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -64,6 +65,33 @@ final class GTKLinkContentTests: XCTestCase {
             XCTAssertEqual(heard.values, ["opened"], "opened once")
             host.settle { !host.fileToolkit.launchedForTesting.isEmpty }
             XCTAssertEqual(host.fileToolkit.launchedForTesting, ["https://example.com/docs"], "its address, once")
+        }
+    }
+
+    /// A DISABLED LINK'S CONTENT OPENS NOTHING: GTK picks nothing of an insensitive link under the pointer, its
+    /// content included, so the hand on it reaches nothing.
+    func testADisabledLinksContentOpensNothing() throws {
+        try onUIThread {
+            let heard = Received<String>()
+            let host = GTKRuntime.running {
+                DocumentationPage(words: State(wrappedValue: "Documentation"), heard: heard, enabled: false)
+            }
+            host.layOut()
+            host.fileToolkit.holdsForTesting = true
+            let link = try XCTUnwrap(host.views(GTKLinkView.self).first)
+            let layout = try XCTUnwrap(link.contentLayout)
+            let content = try XCTUnwrap(host.views(GTKStackView.self).last)
+            XCTAssertEqual(gtk_widget_is_sensitive(layout.widget), 0, "its content takes no pointer")
+            var from = graphene_point_t(
+                x: Float(gtk_widget_get_width(content.widget)) / 2, y: Float(gtk_widget_get_height(content.widget)) / 2)
+            var to = graphene_point_t()
+            _ = gtk_widget_compute_point(content.widget, link.widget, &from, &to)
+            XCTAssertNotNil(gtk_widget_pick(link.widget, Double(to.x), Double(to.y), GTK_PICK_INSENSITIVE), "on the link")
+            XCTAssertNil(gtk_widget_pick(link.widget, Double(to.x), Double(to.y), GTK_PICK_DEFAULT),
+                         "the hand on its content reaches nothing")
+            host.runtime.pump.turn()
+            XCTAssertEqual(heard.values, [], "a disabled link opens not")
+            XCTAssertEqual(host.fileToolkit.launchedForTesting, [], "nothing launched")
         }
     }
 }

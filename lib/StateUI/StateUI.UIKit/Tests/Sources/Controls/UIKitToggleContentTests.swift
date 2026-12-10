@@ -12,10 +12,11 @@ private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
     let rightToLeft: Bool
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).id("row").width(300).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).id("row").width(300).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -32,9 +33,11 @@ private struct SettingPage: View {
 /// Design: docs/design/host/layout.md#a-toggles-content
 @MainActor
 final class UIKitToggleContentTests: XCTestCase {
-    private func running(_ kind: ToggleKind, rightToLeft: Bool = false) -> (host: UIKitRuntime, on: State<Bool>) {
+    private func running(
+        _ kind: ToggleKind, rightToLeft: Bool = false, enabled: Bool = true
+    ) -> (host: UIKitRuntime, on: State<Bool>) {
         let on = State(wrappedValue: false)
-        let host = UIKitRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft) }
+        let host = UIKitRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft, enabled: enabled) }
         host.layOut()
         return (host, on)
     }
@@ -71,6 +74,36 @@ final class UIKitToggleContentTests: XCTestCase {
             row.tapWordsForTesting()
             host.runtime.pump.turn()
             XCTAssertTrue(on.wrappedValue, "turned once")
+        }
+    }
+
+    /// A DISABLED SWITCH'S CONTENT TURNS NOTHING: the tap its content's layout hears asks the switch, which refuses it
+    /// as it refuses a tap on its words.
+    func testADisabledSwitchsContentTurnsNothing() throws {
+        let (host, on) = running(.switch, enabled: false)
+        defer { host.finish() }
+        let row = try XCTUnwrap(host.views(UIKitSwitchView.self).first)
+        XCTAssertFalse(row.control.isEnabled)
+        row.tapWordsForTesting()
+        host.runtime.pump.turn()
+        XCTAssertFalse(row.control.isOn)
+        XCTAssertFalse(on.wrappedValue, "a disabled switch turns not")
+    }
+
+    /// A DISABLED BOX'S OR BUTTON'S CONTENT TURNS NOTHING: UIKit's hit test passes through a disabled control, its
+    /// content included, so the hand on it reaches nothing of it.
+    func testTheHandPassesThroughADisabledBoxsOrButtonsContent() throws {
+        for kind in [ToggleKind.checkbox, .button] {
+            let (host, _) = running(kind, enabled: false)
+            defer { host.finish() }
+            let control: UIControl = try kind == .checkbox
+                ? XCTUnwrap(host.views(UIKitCheckBoxView.self).first)
+                : XCTUnwrap(host.views(UIKitToggleButtonView.self).first)
+            let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
+            XCTAssertFalse(control.isEnabled, "\(kind)")
+            let hit = control.hitTest(middle(of: words, in: control), with: nil)
+            XCTAssertTrue(hit.map { !$0.isDescendant(of: control) } ?? true,
+                          "\(kind): the hand on its content reaches nothing of it, but \(String(describing: hit))")
         }
     }
 

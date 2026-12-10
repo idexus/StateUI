@@ -14,11 +14,12 @@ private final class Heard: @unchecked Sendable {
 /// A link holding content: its words and its address.
 private struct DocumentationPage: View {
     let heard: Heard
+    var enabled = true
 
     var body: some View {
         VStack {
             Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -56,5 +57,21 @@ final class WebLinkContentTests: XCTestCase {
         _ = try WebBrowser.evaluate("(() => { e.click(); return ''; })()", on: link.node)
         for _ in 0..<5 { host.step() }
         XCTAssertEqual(heard.values, ["opened"])
+    }
+
+    /// A CLICK ON A DISABLED LINK'S CONTENT OPENS NOTHING, wherever the browser hands it.
+    func testAClickOnADisabledLinksContentOpensNothing() throws {
+        WebRuntime.shared?.finish()
+        let heard = Heard()
+        let host = WebRuntime.running { DocumentationPage(heard: heard, enabled: false) }
+        for _ in 0..<5 { host.step() }
+        let layout = try XCTUnwrap(host.views(WebLinkView.self).first?.contentLayout)
+        _ = try WebBrowser.evaluate("""
+            (() => { const r = e.getBoundingClientRect();
+              const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              if (h) h.click(); return ''; })()
+            """, on: layout.node)
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(heard.values, [], "a disabled link opens not")
     }
 }

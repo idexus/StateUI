@@ -13,10 +13,11 @@ private struct SettingPage: View {
     let kind: ToggleKind
     let on: State<Bool>
     let rightToLeft: Bool
+    var enabled = true
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).id("row").width(300).content {
+            Toggle("Notifications", isOn: on.projectedValue).kind(kind).id("row").width(300).isEnabled(enabled).content {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
@@ -33,9 +34,13 @@ private struct SettingPage: View {
 /// Design: docs/design/host/layout.md#a-toggles-content
 @MainActor
 final class AppKitToggleContentTests: XCTestCase {
-    private func running(_ kind: ToggleKind, rightToLeft: Bool = false) -> (host: AppKitRuntime, on: State<Bool>) {
+    private func running(
+        _ kind: ToggleKind, rightToLeft: Bool = false, enabled: Bool = true
+    ) -> (host: AppKitRuntime, on: State<Bool>) {
         let on = State(wrappedValue: false)
-        let host = autoreleasepool { AppKitRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft) } }
+        let host = autoreleasepool {
+            AppKitRuntime.running { SettingPage(kind: kind, on: on, rightToLeft: rightToLeft, enabled: enabled) }
+        }
         for controller in host.windowsForTesting { controller.window?.contentView?.layoutSubtreeIfNeeded() }
         return (host, on)
     }
@@ -78,6 +83,41 @@ final class AppKitToggleContentTests: XCTestCase {
         for _ in 0..<5 { host.runtime.pump.turn() }
         XCTAssertEqual(row.control.state, .on)
         XCTAssertTrue(on.wrappedValue, "turned once")
+    }
+
+    /// A DISABLED SWITCH'S CONTENT TURNS NOTHING: the click its content's recognizer hears asks the switch, which
+    /// refuses it as it refuses a click on its words.
+    func testADisabledSwitchsContentTurnsNothing() throws {
+        let (host, on) = running(.switch, enabled: false)
+        defer { host.finish() }
+        let row = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
+        let content = try XCTUnwrap(row.content?.layout)
+        XCTAssertFalse(row.control.isEnabled)
+
+        for click in content.gestureRecognizers.compactMap({ $0 as? NSClickGestureRecognizer }) {
+            _ = (click.target as AnyObject?)?.perform(click.action)
+        }
+        for _ in 0..<5 { host.runtime.pump.turn() }
+        XCTAssertEqual(row.control.state, .off)
+        XCTAssertFalse(on.wrappedValue, "a disabled switch turns not")
+    }
+
+    /// A DISABLED BOX'S OR BUTTON'S CONTENT TURNS NOTHING: the hand on it is the control's, which takes no click.
+    func testADisabledBoxsOrButtonsContentTurnsNothing() throws {
+        for kind in [ToggleKind.checkbox, .button] {
+            let (host, on) = running(kind, enabled: false)
+            defer { host.finish() }
+            let control: NSButton = try kind == .checkbox
+                ? XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
+                : XCTUnwrap(host.nativeViews(AppKitToggleButtonView.self).first)
+            let words = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
+            let middle = words.convert(NSPoint(x: words.bounds.midX, y: words.bounds.midY), to: control.superview)
+            XCTAssertTrue(control.hitTest(middle) === control, "\(kind): the hand on its content is the control's")
+            XCTAssertFalse(control.isEnabled, "\(kind)")
+            control.performClick(nil)
+            for _ in 0..<5 { host.runtime.pump.turn() }
+            XCTAssertFalse(on.wrappedValue, "\(kind): a disabled toggle turns not")
+        }
     }
 
     /// A BOX STANDS ITS CONTENT AFTER IT, shows no words of its own, and takes a click on the content as its own.

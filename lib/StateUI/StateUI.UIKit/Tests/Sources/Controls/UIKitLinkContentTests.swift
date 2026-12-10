@@ -15,11 +15,12 @@ private final class Heard: @unchecked Sendable {
 /// A link holding content: its words and its address.
 private struct DocumentationPage: View {
     let heard: Heard
+    var enabled = true
 
     var body: some View {
         VStack {
             Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -54,5 +55,20 @@ final class UIKitLinkContentTests: XCTestCase {
         XCTAssertEqual(heard.values, ["opened"])
         for _ in 0..<5 { host.runtime.pump.turn() }
         XCTAssertEqual(host.fileToolkit.launchedForTesting, ["https://example.com/docs"], "its address, once")
+    }
+
+    /// A DISABLED LINK'S CONTENT OPENS NOTHING: UIKit's hit test passes through a disabled link, its content
+    /// included, so the hand on it reaches nothing of it.
+    func testTheHandPassesThroughADisabledLinksContent() throws {
+        let host = UIKitRuntime.running { DocumentationPage(heard: Heard(), enabled: false) }
+        defer { host.finish() }
+        host.layOut()
+        let link = try XCTUnwrap(host.views(UIKitLinkView.self).first)
+        let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        let middle = link.convert(CGPoint(x: words.bounds.midX, y: words.bounds.midY), from: words)
+        XCTAssertFalse(link.isEnabled)
+        let hit = link.hitTest(middle, with: nil)
+        XCTAssertTrue(hit.map { !$0.isDescendant(of: link) } ?? true,
+                      "the hand on its content reaches nothing of it, but \(String(describing: hit))")
     }
 }

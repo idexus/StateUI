@@ -16,11 +16,12 @@ private final class Heard: @unchecked Sendable {
 /// A link holding content: its words and its address.
 private struct DocumentationPage: View {
     let heard: Heard
+    var enabled = true
 
     var body: some View {
         VStack {
             Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .content {
+                .isEnabled(enabled).content {
                     VStack {
                         Text("Documentation")
                         Text("example.com")
@@ -55,6 +56,25 @@ final class AppKitLinkContentTests: XCTestCase {
         for _ in 0..<5 { host.runtime.pump.turn() }
         XCTAssertEqual(heard.values, ["opened"])
         XCTAssertEqual(host.fileToolkit.launchedForTesting, ["https://example.com/docs"], "its address, once")
+    }
+
+    /// A DISABLED LINK'S CONTENT OPENS NOTHING: the hand on it is the link's, which takes no click.
+    func testADisabledLinksContentOpensNothing() throws {
+        let heard = Heard()
+        let host = autoreleasepool { AppKitRuntime.running { DocumentationPage(heard: heard, enabled: false) } }
+        defer { host.finish() }
+        for controller in host.windowsForTesting { controller.window?.contentView?.layoutSubtreeIfNeeded() }
+        host.fileToolkit.holdsLaunchesForTesting = true
+        let link = try XCTUnwrap(host.nativeViews(AppKitLinkView.self).first)
+        let words = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
+
+        let middle = words.convert(NSPoint(x: words.bounds.midX, y: words.bounds.midY), to: link.superview)
+        XCTAssertTrue(link.hitTest(middle) === link, "the hand on its content is the link's")
+        XCTAssertFalse(link.isEnabled)
+        link.performClick(nil)
+        for _ in 0..<5 { host.runtime.pump.turn() }
+        XCTAssertEqual(heard.values, [], "a disabled link opens not")
+        XCTAssertEqual(host.fileToolkit.launchedForTesting, [], "nothing launched")
     }
 }
 #endif
