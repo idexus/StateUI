@@ -320,6 +320,14 @@ final class WinUIPagesTests: XCTestCase {
         words(view.handle, what)
     }
 
+    /// Whether the bar's second action draws its words in another color than its first. A template's state comes
+    /// frames after its control, so a read of a fade waits for it.
+    @MainActor
+    private static func fades(_ bar: WinUIView) -> Bool {
+        let (chosen, faded) = (words(bar, "action 0 wordsColor"), words(bar, "action 1 wordsColor"))
+        return !faded.isEmpty && faded != chosen
+    }
+
     /// What the relay reads of the object `handle` holds, as `what` names it; empty for nothing.
     @MainActor
     private static func words(_ handle: StateUIObjectRef, _ what: String) -> String {
@@ -611,7 +619,7 @@ final class WinUIPagesTests: XCTestCase {
                     .barBackground(Color(red: 0, green: 0, blue: 128))
             }
             let bar = try XCTUnwrap(host.window).titleBar
-            host.settle { Self.words(bar, "actions") == "|Keep;!Restore|" }
+            host.settle { Self.words(bar, "actions") == "|Keep;!Restore|" && Self.fades(bar) }
             let (chosen, faded) = (Self.words(bar, "action 0 wordsColor"), Self.words(bar, "action 1 wordsColor"))
             XCTAssertFalse(chosen.isEmpty, "words read")
             XCTAssertNotEqual(faded, chosen, "faded: \(faded) beside \(chosen)")
@@ -628,7 +636,7 @@ final class WinUIPagesTests: XCTestCase {
                     .barBackground(Color(red: 0, green: 0, blue: 128))
             }
             let capsule = try XCTUnwrap(grouped.window).titleBar
-            grouped.settle { !Self.words(capsule, "action 1 wordsColor").isEmpty }
+            grouped.settle { Self.fades(capsule) }
             let (inGroup, fadedInGroup) = (
                 Self.words(capsule, "action 0 wordsColor"), Self.words(capsule, "action 1 wordsColor"))
             XCTAssertEqual(Self.words(capsule, "action 1 capsule"), "on 2", "the two on one capsule")
@@ -653,7 +661,7 @@ final class WinUIPagesTests: XCTestCase {
             let before = Self.words(turned, "action 1 wordsColor")
             enabled.wrappedValue = false
             turning.settle { Self.words(turned, "actions").contains("!Restore") }
-            turning.settle { Self.words(turned, "action 1 wordsColor") != Self.words(turned, "action 0 wordsColor") }
+            turning.settle { Self.fades(turned) }
             let after = (Self.words(turned, "action 0 wordsColor"), Self.words(turned, "action 1 wordsColor"))
             XCTAssertEqual(before, after.0, "the same color while it could be chosen")
             XCTAssertNotEqual(after.1, after.0, "faded once it cannot be: \(after.1) beside \(after.0)")
