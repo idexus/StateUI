@@ -169,8 +169,8 @@ final class WinUIButtonContentTests: XCTestCase {
     /// THE CONTENT WEARS NONE OF THE BUTTON'S WORDS' LOOK: WinUI hands a control's font and color down to what stands
     /// in it, so a button showing content takes no look for the words it does not show - the same words in its
     /// content and beside it measure the same, whatever the button wears, a destructive role too.
-    func testTheContentWearsNoneOfTheButtonsWordsLook() throws {
-        try onUIThread {
+    func testTheContentWearsNoneOfTheButtonsWordsLook() {
+        onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("My account") {}
