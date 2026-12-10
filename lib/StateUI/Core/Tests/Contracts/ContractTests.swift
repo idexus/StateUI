@@ -227,6 +227,7 @@ final class ContractTests: XCTestCase {
             GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio, ToggleKind.checkbox,
+            FontFamily.system, FontFamily.monospaced, "Inter" as FontFamily,
             MenuOpening.click, BarButtonStyle.rounded, SplitDividerStyle.dots,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),

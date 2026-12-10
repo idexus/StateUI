@@ -134,8 +134,20 @@ enum WebCSS {
                 ("font-style", look.attributesGiven ? (look.attributes.contains(.italic) ? "italic" : "normal") : nil),
                 ("font-variant-numeric",
                  look.attributesGiven ? (look.attributes.contains(.monospacedDigits) ? "tabular-nums" : "normal") : nil),
-                ("font-family", look.family.map(string)),
+                ("font-family", family(look.family)),
                 ("color", color(look.color))]
+    }
+
+    /// A family as CSS says it: a name quoted, the browser's own family of letters one width, and the page's own
+    /// font said - which stands so over a family a run's label names; nil where the look says none.
+    /// Design: docs/design/platforms/web/controls.md#a-fonts-family
+    static func family(_ family: FontFamily?) -> String? {
+        switch family?.design {
+        case .named(let name): string(name)
+        case .monospaced: "ui-monospace, monospace"
+        case .system: "var(--stateui-family)"
+        case nil: nil
+        }
     }
 
     /// How words break across lines and where they stop - at most `lines` of them, nil for any - as CSS says it.

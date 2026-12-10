@@ -49,7 +49,7 @@ final class WinUITextView: WinUITextualView {
         guard let runs else { return super.setText(ownText) }
 
         WinUIStrings.withCStrings(runs.map(\.text)) { texts in
-            WinUIStrings.withCStrings(runs.map { $0.look.family ?? "" }) { families in
+            WinUIStrings.withCStrings(runs.map { WinUIView.familyName($0.look) ?? "" }) { families in
                 let words = runs.indices.map { index in
                     let look = runs[index].look
                     let color = look.color?.argb

@@ -377,6 +377,15 @@ The size and weight the tree gives stand over the role's
 browser's text size grows it, and a weight is CSS's `font-weight` number.
 Digits of one width are `font-variant-numeric: tabular-nums`.
 
+## A font's family
+
+A family is CSS's `font-family` (`WebCSS.family`): a name the tree gives,
+quoted; `ui-monospace, monospace` for letters of one width, the system's own
+such font where the browser knows it and the browser's otherwise; and, for
+the platform's own font said, `var(--stateui-family)`, the family the host's
+stylesheet gives the page, so an application that changes the page's family
+changes this with it.
+
 ## Selectable words
 
 A browser lets the user select any words, a platform's label none: a Text

@@ -558,6 +558,14 @@ weight, the view's style bits slant the platform's face. A run's weight is a
 `TypefaceSpan` of such a typeface. Digits of one width are the font feature
 `tnum`: a view's `setFontFeatureSettings`, a run's `StateUIDigitsSpan`.
 
+## A font's family
+
+A family reaches `Typeface.create` by its name (`AndroidTypeRamp.familyName`):
+a name the tree gives, and Android's own generic families for the two the
+platform has - `monospace` for letters of one width, `sans-serif` for the
+platform's own font said. A view and a run take the same typeface, a run as
+its `TypefaceSpan`.
+
 ## A field's outline
 
 A field the tree outlines or shapes (`stroke`, `lineWidth`, `shape`) is drawn

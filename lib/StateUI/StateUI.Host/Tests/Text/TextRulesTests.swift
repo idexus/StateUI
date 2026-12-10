@@ -171,6 +171,44 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(TextLook().over(look).weight, .semibold, "a run given no weight takes its label's")
     }
 
+    /// A family is read off the tree as it was written - a name, the platform's own said, its letters of one
+    /// width - and a toolkit taking a family by name is handed the name written or its own name for the platform's.
+    func testAFamilyIsTheTreesAndItsNameTheToolkitsOwn() throws {
+        func look(_ family: FontFamily?) throws -> TextLook {
+            let held: [PropertyKey: MemberValue] = family.map { [.fontFamily: $0.memberValue] } ?? [:]
+            return try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.fontFamily]) { held[$0] }))
+        }
+        func name(_ family: FontFamily?) throws -> String? {
+            try look(family).familyName(monospaced: "Mono", system: "Own")
+        }
+        XCTAssertEqual(try look("Inter").family, "Inter")
+        XCTAssertEqual(try look(.system).family, .system)
+        XCTAssertEqual(try look(.monospaced).family, .monospaced)
+        XCTAssertNil(try look(nil).family)
+
+        XCTAssertEqual(try name("Inter"), "Inter", "a name as written")
+        XCTAssertEqual(try name(.monospaced), "Mono", "the toolkit's own name for letters of one width")
+        XCTAssertEqual(try name(.system), "Own", "and for the platform's own font said")
+        XCTAssertNil(try name(nil), "no family said, no name")
+    }
+
+    /// A run's own family stands over its label's - the platform's own said as much as a name - and a run saying
+    /// none takes its label's.
+    func testARunsOwnFamilyStandsOverItsLabels() {
+        func family(_ run: FontFamily?, over label: FontFamily?) -> FontFamily? {
+            var (runLook, labelLook) = (TextLook(), TextLook())
+            (runLook.family, labelLook.family) = (run, label)
+            return runLook.over(labelLook).family
+        }
+        XCTAssertEqual(family(.system, over: "Inter"), .system, "the platform's own font said, in a named label")
+        XCTAssertEqual(family(.system, over: .monospaced), .system)
+        XCTAssertEqual(family(.monospaced, over: nil), .monospaced)
+        XCTAssertEqual(family("Menlo", over: .monospaced), "Menlo")
+        XCTAssertEqual(family(nil, over: "Inter"), "Inter", "a run saying none takes its label's")
+        XCTAssertEqual(family(nil, over: .monospaced), .monospaced)
+        XCTAssertNil(family(nil, over: nil))
+    }
+
     /// A label takes a new look's font, scaling and color and keeps its own spacing, lines and decorations.
     func testALabelTakesAFontAndAColorKeepingItsLines() {
         var shown = TextLook()

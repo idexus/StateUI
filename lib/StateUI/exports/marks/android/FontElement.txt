@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.fontAttributes: ✅
 Button.fontFamily: does not apply - read a family - Android's typeface keeps no family's name
 Button.fontSize: ✅
@@ -24,7 +24,7 @@ SearchField.fontWeight: ✅
 SearchField.isFontAutoScalingEnabled: ✅
 SearchField.textRole: ✅
 Text.fontAttributes: ✅
-Text.fontFamily: does not apply - read a family - Android's typeface keeps no family's name
+Text.fontFamily: ✅
 Text.fontSize: ✅
 Text.fontWeight: ✅
 Text.isFontAutoScalingEnabled: ✅
@@ -42,7 +42,7 @@ TextField.fontWeight: ✅
 TextField.isFontAutoScalingEnabled: ✅
 TextField.textRole: ✅
 TextSpan.fontAttributes: ✅
-TextSpan.fontFamily: does not apply - read a family - Android's typeface keeps no family's name
+TextSpan.fontFamily: ✅
 TextSpan.fontSize: ✅
 TextSpan.fontWeight: ✅
 TextSpan.isFontAutoScalingEnabled: ✅

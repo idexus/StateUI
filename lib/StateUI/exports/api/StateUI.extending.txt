@@ -330,6 +330,7 @@ swift.conformance FontAttributes: StateUI.LaneValue
 swift.conformance FontAttributes: StateUI.StateChoice
 swift.conformance FontElement: StateUI.PropertyContainer
 swift.conformance FontElementContract: StateUI.Contract
+swift.conformance FontFamily: StateUI.HostRepresentable
 swift.conformance FontWeight: StateUI.CarriedValue
 swift.conformance FontWeight: StateUI.HostRepresentable
 swift.conformance FontWeight: StateUI.LaneValue
@@ -1691,6 +1692,7 @@ swift.init FillRule.init(rawValue:): init?(rawValue: Int32)
 swift.init FontAttributes.init(carried:): init?(carried: CarriedForm)
 swift.init FontAttributes.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init FontAttributes.init(rawValue:): init(rawValue: Int32)
+swift.init FontFamily.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FontWeight.init(carried:): init?(carried: CarriedForm)
 swift.init FontWeight.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init FontWeight.init(rawValue:): init?(rawValue: Int32)
@@ -2582,6 +2584,7 @@ swift.property FillRule.memberValue: var memberValue: MemberValue { get } in ext
 swift.property FontAttributes.carried: var carried: CarriedForm { get }
 swift.property FontAttributes.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property FontAttributes.rawValue: let rawValue: Int32
+swift.property FontFamily.memberValue: var memberValue: MemberValue { get }
 swift.property FontWeight.carried: var carried: CarriedForm { get }
 swift.property FontWeight.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ForEach.nodes: @MainActor let nodes: [Node]
@@ -2984,6 +2987,8 @@ swift.type.method FillRule.list(from:): static func list(from value: MemberValue
 swift.type.method FillRule.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method FontAttributes.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method FontAttributes.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method FontFamily.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method FontFamily.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method FontWeight.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method FontWeight.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method GesturePhase.list(from:): static func list(from value: MemberValue) -> [Self]?

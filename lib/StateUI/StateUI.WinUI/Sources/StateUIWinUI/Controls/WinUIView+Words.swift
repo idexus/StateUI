@@ -9,6 +9,13 @@ import CStateUIWinUI
 /// around them.
 /// Design: docs/design/platforms/winui/controls.md#words
 extension WinUIView {
+    /// The family `look` says by the name XAML's `FontFamily` takes: a name the tree gives, Consolas for the
+    /// platform's family of letters one width and `XamlAutoFontFamily` for its own font said; nil where it says none.
+    /// Design: docs/design/platforms/winui/controls.md#a-fonts-family
+    static func familyName(_ look: TextLook) -> String? {
+        look.familyName(monospaced: "Consolas", system: "XamlAutoFontFamily")
+    }
+
     /// The font a look gives (`TextMembers.look`): its style's size and weight on WinUI's type ramp under the size
     /// and weight it gives, its slant, its digits and its family - the platform's where it says nothing. Answers the size the
     /// words stand at, nil for the platform's.
@@ -18,7 +25,7 @@ extension WinUIView {
         let (size, weight) = look.standing(roleSize: look.role?.winUISize, roleWeight: look.role?.winUIWeight)
         stateui_winui_set_font(
             handle, size ?? 0, Int32(weight?.number ?? 0), look.attributes.contains(.italic),
-            look.attributes.contains(.monospacedDigits), look.family ?? "")
+            look.attributes.contains(.monospacedDigits), Self.familyName(look) ?? "")
         return size
     }
 

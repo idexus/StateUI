@@ -61,7 +61,7 @@ final class AndroidTextView: AndroidTextualView {
             spans.append(Java.new(JavaAPI.sizeSpan, JavaAPI.newSizeSpan, .int(held), .bool(!runScales)))
         }
         let italic = look.attributes.contains(.italic)
-        if let face = AndroidTypeRamp.local(family: look.family, weight: weight, italic: italic) {
+        if let face = AndroidTypeRamp.local(family: AndroidTypeRamp.familyName(look), weight: weight, italic: italic) {
             spans.append(Java.new(JavaAPI.typefaceSpan, JavaAPI.newTypefaceSpan, .object(face)))
         }
         if weight == nil, italic {

@@ -78,6 +78,31 @@ final class LabelTests: XCTestCase {
         XCTAssertNil(words.properties[PaddingElementContract.padding.token])
     }
 
+    /// A font written on a label is its words': each part said by value, a part from a state handed on by its
+    /// label, and none of it its picture's.
+    func testAFontWrittenOnALabelIsItsWords() throws {
+        let said = row(Label("Home", icon: .home).font(.title.weight(.semibold).family(.monospaced)))
+        let (picture, words) = (said.children[0], said.children[1])
+        XCTAssertEqual(words.properties[FontElementContract.textRole.token], TextRole.title.memberValue)
+        XCTAssertEqual(words.properties[FontElementContract.fontWeight.token], FontWeight.semibold.memberValue)
+        XCTAssertEqual(words.properties[FontElementContract.fontFamily.token], FontFamily.monospaced.memberValue)
+        XCTAssertNil(words.properties[FontElementContract.fontSize.token], "a part not said")
+        XCTAssertNil(picture.properties[FontElementContract.fontWeight.token])
+
+        let (size, weight) = (State(wrappedValue: 14.0), State(wrappedValue: FontWeight.regular))
+        let (role, attributes) = (State(wrappedValue: TextRole.body), State(wrappedValue: FontAttributes.italic))
+        let carried = row(Label("Home", icon: .home)
+            .font(size: size.projectedValue).font(weight: weight.projectedValue)
+            .font(role: role.projectedValue).font(attributes: attributes.projectedValue))
+        for member in [
+            FontElementContract.fontSize.token, FontElementContract.fontWeight.token,
+            FontElementContract.textRole.token, FontElementContract.fontAttributes.token,
+        ] {
+            XCTAssertNotNil(carried.children[1].driven[member], "\(member.name) carried to the words")
+            XCTAssertNil(carried.children[0].driven[member], "\(member.name), not the picture's")
+        }
+    }
+
     /// A label written again with other words, another picture and another size is built again: each change reaches
     /// the host.
     func testALabelWrittenAnewIsBuiltAnew() throws {

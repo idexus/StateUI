@@ -18,11 +18,14 @@ func appKitFont(_ look: TextLook, fallback: NSFont) -> NSFont {
         roleSize: styled.map { Double($0.pointSize) }, roleWeight: styled.map { FontWeight(appKit: $0.weight) })
     let points = size.map { CGFloat($0) } ?? fallback.pointSize
     let thickness = weight?.appKit ?? fallback.weight
-    var font = look.family.flatMap { family in
+    var font: NSFont = switch look.family?.design {
+    case .named(let family):
         NSFont(descriptor: NSFontDescriptor(fontAttributes: [
             .family: family, .traits: [NSFontDescriptor.TraitKey.weight: thickness],
-        ]), size: points)
-    } ?? NSFont.systemFont(ofSize: points, weight: thickness)
+        ]), size: points) ?? NSFont.systemFont(ofSize: points, weight: thickness)
+    case .monospaced: NSFont.monospacedSystemFont(ofSize: points, weight: thickness)
+    case .system, nil: NSFont.systemFont(ofSize: points, weight: thickness)
+    }
     if look.attributes.contains(.italic) { font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) }
     if look.attributes.contains(.monospacedDigits) { font = font.withMonospacedDigits }
     return font

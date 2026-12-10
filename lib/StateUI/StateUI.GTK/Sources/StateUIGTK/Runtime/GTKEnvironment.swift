@@ -185,18 +185,36 @@ enum GTKEnvironment {
     /// The size of the desktop's own font before its text scale, in StateUI's points - what words stand at where the
     /// tree gives none: GNOME's 11 typographic points where the desktop names no font.
     static var fontSize: Double {
+        desktopFont { font in
+            guard pango_font_description_get_size(font) > 0 else { return nil }
+            let size = Double(pango_font_description_get_size(font)) / Double(PANGO_SCALE)
+            return pango_font_description_get_size_is_absolute(font) != 0 ? size : size * 96 / 72
+        } ?? 11 * 96 / 72
+    }
+
+    /// The family `look` says by the name Pango takes: a name the tree gives, fontconfig's `monospace` for the
+    /// platform's family of letters one width, and the desktop's own font's family for its own font said - GNOME's
+    /// `sans-serif` where the desktop names none; nil where it says none.
+    /// Design: docs/design/platforms/gtk/controls.md#a-fonts-family
+    static func familyName(_ look: TextLook) -> String? {
+        look.familyName(
+            monospaced: "monospace",
+            system: desktopFont { pango_font_description_get_family($0).map { String(cString: $0) } } ?? "sans-serif")
+    }
+
+    /// What `read` reads of the font the desktop draws its words in (`gtk-font-name`); nil where it names none.
+    private static func desktopFont<Read>(_ read: (OpaquePointer) -> Read?) -> Read? {
         var value = GValue()
         g_value_init(&value, g_type_from_name("gchararray"))
         defer { g_value_unset(&value) }
         if let settings = gtk_settings_get_default() {
             g_object_get_property(UnsafeMutablePointer<GObject>(settings), "gtk-font-name", &value)
         }
-        guard let name = g_value_get_string(&value), let font = pango_font_description_from_string(name),
-              pango_font_description_get_size(font) > 0
-        else { return 11 * 96 / 72 }
+        guard let name = g_value_get_string(&value), let font = pango_font_description_from_string(name) else {
+            return nil
+        }
         defer { pango_font_description_free(font) }
-        let size = Double(pango_font_description_get_size(font)) / Double(PANGO_SCALE)
-        return pango_font_description_get_size_is_absolute(font) != 0 ? size : size * 96 / 72
+        return read(font)
     }
 
     /// A line of the system's own, read from a file of the kernel's; empty where it has none.

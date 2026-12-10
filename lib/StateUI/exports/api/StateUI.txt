@@ -297,8 +297,12 @@ swift.conformance FocusElement: StateUI.Views
 swift.conformance FocusElementContract: StateUI.Tier
 swift.conformance FocusElementContract: StateUI.WornContract
 swift.conformance FocusElementContract: Swift.Sendable
+swift.conformance Font: Swift.Equatable
+swift.conformance Font: Swift.Hashable
+swift.conformance Font: Swift.Sendable
 swift.conformance FontAttributes: Swift.Equatable
 swift.conformance FontAttributes: Swift.ExpressibleByArrayLiteral
+swift.conformance FontAttributes: Swift.Hashable
 swift.conformance FontAttributes: Swift.OptionSet
 swift.conformance FontAttributes: Swift.RawRepresentable
 swift.conformance FontAttributes: Swift.Sendable
@@ -306,6 +310,14 @@ swift.conformance FontAttributes: Swift.SetAlgebra
 swift.conformance FontElementContract: StateUI.Tier
 swift.conformance FontElementContract: StateUI.WornContract
 swift.conformance FontElementContract: Swift.Sendable
+swift.conformance FontFamily: Swift.CustomStringConvertible
+swift.conformance FontFamily: Swift.Equatable
+swift.conformance FontFamily: Swift.ExpressibleByExtendedGraphemeClusterLiteral
+swift.conformance FontFamily: Swift.ExpressibleByStringInterpolation
+swift.conformance FontFamily: Swift.ExpressibleByStringLiteral
+swift.conformance FontFamily: Swift.ExpressibleByUnicodeScalarLiteral
+swift.conformance FontFamily: Swift.Hashable
+swift.conformance FontFamily: Swift.Sendable
 swift.conformance FontWeight: Swift.CaseIterable
 swift.conformance FontWeight: Swift.Equatable
 swift.conformance FontWeight: Swift.Hashable
@@ -1806,6 +1818,7 @@ swift.init Environment.init(): @MainActor init() where Value : AnyObject
 swift.init Environment.init(): @MainActor init() where Value : LocalizedResources
 swift.init Environment.init(_:): @MainActor init(_ name: KeyPath<EnvironmentValues, Value>) where Value : AnyObject
 swift.init FileType.init(_:extensions:): init(_ caption: String, extensions: [String])
+swift.init FontFamily.init(stringLiteral:): init(stringLiteral name: String)
 swift.init ForEach.init(_:content:): @MainActor init<Items, Content>(_ items: Items, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View, Items.Element : Hashable
 swift.init ForEach.init(_:id:content:): @MainActor init<Items, ID, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, ID : Hashable, Content : View
 swift.init GalleryView.init(_:content:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Content : View
@@ -2417,6 +2430,11 @@ swift.method Button.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Button.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Button.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Button.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Button.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Button.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Button.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Button.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Button.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Button.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -3282,6 +3300,11 @@ swift.method DatePicker.engine(following:_:priority:_:): @MainActor func engine<
 swift.method DatePicker.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method DatePicker.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method DatePicker.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method DatePicker.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method DatePicker.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method DatePicker.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method DatePicker.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method DatePicker.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method DatePicker.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method DatePicker.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method DatePicker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -4106,6 +4129,16 @@ swift.method FilledShapeProperties.fill(_:): @MainActor func fill(_ value: Brush
 swift.method FilledShapeProperties.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method FilledShapeProperties.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
 swift.method FocusElement.isFocused(into:): @MainActor func isFocused(into state: Binding<Bool>) -> Self.Modified
+swift.method Font.attributes(_:): func attributes(_ attributes: FontAttributes) -> Font
+swift.method Font.family(_:): func family(_ family: FontFamily) -> Font
+swift.method Font.role(_:): func role(_ role: TextRole) -> Font
+swift.method Font.size(_:): func size(_ points: Double) -> Font
+swift.method Font.weight(_:): func weight(_ weight: FontWeight) -> Font
+swift.method FontElement.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method FontElement.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method FontElement.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method FontElement.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method FontElement.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method FontElement.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
@@ -5192,6 +5225,11 @@ swift.method Label.engine(following:_:priority:_:): @MainActor func engine<First
 swift.method Label.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Label.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Label.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Label.font(_:): @MainActor func font(_ value: Font) -> Label
+swift.method Label.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Label
+swift.method Label.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Label
+swift.method Label.font(size:): @MainActor func font(size state: Binding<Double>) -> Label
+swift.method Label.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Label
 swift.method Label.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Label
 swift.method Label.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Label
 swift.method Label.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Label
@@ -6061,6 +6099,11 @@ swift.method Menu.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Menu.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Menu.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Menu.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Menu.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Menu.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Menu.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method Menu.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Menu.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -7121,6 +7164,11 @@ swift.method Picker.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Picker.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Picker.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Picker.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Picker.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Picker.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Picker.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Picker.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Picker.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Picker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -7333,6 +7381,11 @@ swift.method PlacedButton.engine(following:_:priority:_:): @MainActor func engin
 swift.method PlacedButton.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method PlacedButton.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PlacedButton.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedButton.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method PlacedButton.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedButton.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method PlacedButton.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -7503,6 +7556,11 @@ swift.method PlacedMenu.engine(following:_:priority:_:): @MainActor func engine<
 swift.method PlacedMenu.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method PlacedMenu.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PlacedMenu.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedMenu.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method PlacedMenu.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedMenu.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedMenu.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedMenu.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method PlacedMenu.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -7598,6 +7656,11 @@ swift.method PlacedToggle.engine(following:_:priority:_:): @MainActor func engin
 swift.method PlacedToggle.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method PlacedToggle.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PlacedToggle.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedToggle.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method PlacedToggle.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedToggle.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedToggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method PlacedToggle.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -8986,6 +9049,11 @@ swift.method SearchField.engine(following:_:priority:_:): @MainActor func engine
 swift.method SearchField.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method SearchField.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method SearchField.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method SearchField.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method SearchField.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method SearchField.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method SearchField.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method SearchField.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method SearchField.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -11115,6 +11183,7 @@ swift.method Styling.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modi
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
 swift.method Styling.fillRule(_:): @MainActor func fillRule(_ value: FillRule) -> Self.Modified
+swift.method Styling.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
 swift.method Styling.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method Styling.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Styling.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
@@ -11663,6 +11732,11 @@ swift.method Text.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Text.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Text.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Text.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Text.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Text.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Text.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Text.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Text.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Text.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -11888,6 +11962,11 @@ swift.method TextEditor.engine(following:_:priority:_:): @MainActor func engine<
 swift.method TextEditor.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method TextEditor.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method TextEditor.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method TextEditor.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method TextEditor.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextEditor.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextEditor.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextEditor.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TextEditor.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -12114,6 +12193,11 @@ swift.method TextField.engine(following:_:priority:_:): @MainActor func engine<F
 swift.method TextField.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method TextField.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method TextField.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method TextField.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method TextField.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextField.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextField.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextField.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TextField.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -12341,6 +12425,7 @@ swift.method TextSpan.engine(animating:priority:_:): @MainActor func engine<Valu
 swift.method TextSpan.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
 swift.method TextSpan.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method TextSpan.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method TextSpan.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
 swift.method TextSpan.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method TextSpan.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TextSpan.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
@@ -12397,6 +12482,11 @@ swift.method TimePicker.engine(following:_:priority:_:): @MainActor func engine<
 swift.method TimePicker.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method TimePicker.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method TimePicker.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method TimePicker.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method TimePicker.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method TimePicker.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method TimePicker.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method TimePicker.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method TimePicker.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method TimePicker.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method TimePicker.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -12618,6 +12708,11 @@ swift.method Toggle.engine(following:_:priority:_:): @MainActor func engine<Firs
 swift.method Toggle.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Toggle.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Toggle.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Toggle.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Toggle.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toggle.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method Toggle.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -13022,6 +13117,7 @@ swift.method ToolbarButton.background(_:): @MainActor func background(_ value: B
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarButton.debugInfo(): @MainActor func debugInfo() -> String
+swift.method ToolbarButton.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
 swift.method ToolbarButton.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarButton.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method ToolbarButton.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
@@ -13079,6 +13175,7 @@ swift.method ToolbarLabel.controlState(_:): @MainActor func controlState(_ state
 swift.method ToolbarLabel.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarLabel.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method ToolbarLabel.debugInfo(): @MainActor func debugInfo() -> String
+swift.method ToolbarLabel.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
 swift.method ToolbarLabel.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarLabel.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method ToolbarLabel.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
@@ -13105,6 +13202,7 @@ swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: B
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method ToolbarToggle.debugInfo(): @MainActor func debugInfo() -> String
+swift.method ToolbarToggle.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
 swift.method ToolbarToggle.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
 swift.method ToolbarToggle.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
 swift.method ToolbarToggle.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
@@ -14075,6 +14173,12 @@ swift.property EnvironmentValues.scene: @MainActor var scene: SceneSession { get
 swift.property EnvironmentValues.window: @MainActor var window: WindowSession { get }
 swift.property FileType.caption: let caption: String
 swift.property FileType.extensions: let extensions: [String]
+swift.property Font.attributes: var attributes: FontAttributes? { get }
+swift.property Font.family: var family: FontFamily? { get }
+swift.property Font.role: var role: TextRole? { get }
+swift.property Font.size: var size: Double? { get }
+swift.property Font.weight: var weight: FontWeight? { get }
+swift.property FontFamily.description: var description: String { get }
 swift.property GalleryView.body: @MainActor var body: some View { get }
 swift.property Gate.isBusy: @MainActor var isBusy: Bool { get }
 swift.property Gate.policy: nonisolated let policy: GatePolicy
@@ -14424,7 +14528,9 @@ swift.struct EngineCycle: struct EngineCycle
 swift.struct EngineMotion: @MainActor struct EngineMotion<Value> where Value : ChannelValue
 swift.struct EnvironmentValues: @MainActor struct EnvironmentValues
 swift.struct FileType: struct FileType
+swift.struct Font: struct Font
 swift.struct FontAttributes: struct FontAttributes
+swift.struct FontFamily: struct FontFamily
 swift.struct ForEach: @MainActor struct ForEach
 swift.struct GalleryView: @MainActor struct GalleryView<Items, ID> where Items : RandomAccessCollection, ID : Hashable
 swift.struct GatePolicy: struct GatePolicy
@@ -14615,6 +14721,11 @@ swift.type.method DrawingBuilder.buildEither(second:): static func buildEither(s
 swift.type.method DrawingBuilder.buildExpression(_:): static func buildExpression(_ expression: DrawCommand) -> [DrawCommand]
 swift.type.method DrawingBuilder.buildExpression(_:): static func buildExpression(_ expression: [DrawCommand]) -> [DrawCommand]
 swift.type.method DrawingBuilder.buildOptional(_:): static func buildOptional(_ component: [DrawCommand]?) -> [DrawCommand]
+swift.type.method Font.attributes(_:): static func attributes(_ attributes: FontAttributes) -> Font
+swift.type.method Font.family(_:): static func family(_ family: FontFamily) -> Font
+swift.type.method Font.role(_:): static func role(_ role: TextRole) -> Font
+swift.type.method Font.size(_:): static func size(_ points: Double) -> Font
+swift.type.method Font.weight(_:): static func weight(_ weight: FontWeight) -> Font
 swift.type.method GridTracks.automatic(count:): static func automatic(count: Int) -> GridTracks
 swift.type.method GridTracks.fill(count:): static func fill(count: Int) -> GridTracks
 swift.type.method GridTracks.fixed(_:count:): static func fixed(_ length: Double, count: Int = 1) -> GridTracks
@@ -14904,15 +15015,25 @@ swift.type.property FocusElementContract.focus: static let focus: ElementAct<Foc
 swift.type.property FocusElementContract.isFocusedChanged: static let isFocusedChanged: ElementEvent<FocusElementContract, Bool>
 swift.type.property FocusElementContract.name: static let name: String
 swift.type.property FocusElementContract.unfocus: static let unfocus: ElementAct<FocusElementContract, Void, Void>
+swift.type.property Font.body: static let body: Font
+swift.type.property Font.caption: static let caption: Font
+swift.type.property Font.display: static let display: Font
+swift.type.property Font.headline: static let headline: Font
+swift.type.property Font.monospaced: static let monospaced: Font
+swift.type.property Font.subtitle: static let subtitle: Font
+swift.type.property Font.system: static let system: Font
+swift.type.property Font.title: static let title: Font
 swift.type.property FontAttributes.italic: static let italic: FontAttributes
 swift.type.property FontAttributes.monospacedDigits: static let monospacedDigits: FontAttributes
 swift.type.property FontElementContract.fontAttributes: static let fontAttributes: ElementProperty<FontElementContract, FontAttributes>
-swift.type.property FontElementContract.fontFamily: static let fontFamily: ElementProperty<FontElementContract, Name>
+swift.type.property FontElementContract.fontFamily: static let fontFamily: ElementProperty<FontElementContract, FontFamily>
 swift.type.property FontElementContract.fontSize: static let fontSize: ElementProperty<FontElementContract, Double>
 swift.type.property FontElementContract.fontWeight: static let fontWeight: ElementProperty<FontElementContract, FontWeight>
 swift.type.property FontElementContract.isFontAutoScalingEnabled: static let isFontAutoScalingEnabled: ElementProperty<FontElementContract, Bool>
 swift.type.property FontElementContract.name: static let name: String
 swift.type.property FontElementContract.textRole: static let textRole: ElementProperty<FontElementContract, TextRole>
+swift.type.property FontFamily.monospaced: static let monospaced: FontFamily
+swift.type.property FontFamily.system: static let system: FontFamily
 swift.type.property GatePolicy.cancelPrevious: static var cancelPrevious: GatePolicy { get }
 swift.type.property GatePolicy.ignoreWhileRunning: static var ignoreWhileRunning: GatePolicy { get }
 swift.type.property GatePolicy.runConcurrently: static var runConcurrently: GatePolicy { get }

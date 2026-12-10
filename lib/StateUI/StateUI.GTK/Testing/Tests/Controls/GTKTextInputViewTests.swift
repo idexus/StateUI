@@ -278,6 +278,33 @@ final class GTKTextInputViewTests: XCTestCase {
         }
     }
 
+    /// Typed words stand in the platform's family of letters one width, and in the desktop's own font where that
+    /// is said - a field takes its family through its words' class.
+    func testTypedWordsStandInThePlatformsOwnFamilies() {
+        onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    TextField("iiii").font(.monospaced).width(200)
+                    TextField("iiii").font(.system).width(200)
+                    TextField("iiii").width(200)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let fields = host.views(GTKTextFieldView.self)
+            let family = { (field: GTKTextFieldView) -> String? in
+                pango_context_get_font_description(gtk_widget_get_pango_context(field.widget))
+                    .flatMap { pango_font_description_get_family($0) }.map { String(cString: $0) }
+            }
+            host.settle { family(fields[0]) == "monospace" }
+
+            XCTAssertEqual(family(fields[0]), "monospace", "letters of one width")
+            XCTAssertNotNil(family(fields[2]))
+            XCTAssertEqual(family(fields[1]), family(fields[2]), "the desktop's own font said is the font of none said")
+            XCTAssertNotEqual(family(fields[1]), "monospace")
+        }
+    }
+
     /// An editor's placeholder shows only while it holds no words.
     func testAnEditorsPlaceholderShowsOnlyWhileItHoldsNoWords() throws {
         try onUIThread {

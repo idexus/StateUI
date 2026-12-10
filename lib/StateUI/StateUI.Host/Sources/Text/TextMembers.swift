@@ -74,7 +74,7 @@
         look.weight = value(.fontWeight).flatMap(FontWeight.init(memberValue:))
         look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(memberValue:)) ?? []
         look.attributesGiven = value(.fontAttributes) != nil
-        look.family = value(.fontFamily)?.name
+        look.family = value(.fontFamily).flatMap(FontFamily.init(memberValue:))
         look.color = value(.textColor)
         look.scales = value(.isFontAutoScalingEnabled)?.bool ?? true
         return look
@@ -89,7 +89,7 @@
         look.weight = values[FontElementContract.fontWeight]
         look.attributes = values[FontElementContract.fontAttributes] ?? []
         look.attributesGiven = values[FontElementContract.fontAttributes] != nil
-        look.family = values[FontElementContract.fontFamily]?.text
+        look.family = values[FontElementContract.fontFamily]
         look.color = values[TextColorElementContract.textColor]?.memberValue
         look.scales = values[FontElementContract.isFontAutoScalingEnabled] ?? true
         return look

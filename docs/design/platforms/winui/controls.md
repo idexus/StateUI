@@ -611,6 +611,15 @@ weight of none clears the element's own back to the theme's. Digits of one
 width are `Typography.NumeralAlignment` at `Tabular` on the element, on a
 button's caption and on a run.
 
+## A font's family
+
+A family reaches XAML's `FontFamily` by its name (`WinUIView.familyName`): a
+name the tree gives, Consolas for letters of one width - the face WinUI's
+reference application sets its code in - and, for the platform's own font
+said, `XamlAutoFontFamily`, XAML's name for its own default family: words
+set in it stand as words given no family do. No family clears the element's
+own back to its style's.
+
 ## A picker's segments and radio buttons
 
 A picker offered as segments is WinUI's `SelectorBar`, an item for each

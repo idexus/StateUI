@@ -71,7 +71,7 @@ class AndroidTextualView: AndroidView {
         setFontSize(size)
         fontWeight = weight
         fontAttributes = look.attributes
-        fontFamily = look.family
+        fontFamily = AndroidTypeRamp.familyName(look)
         applyTypeface()
         setTextColor(look.color)
     }

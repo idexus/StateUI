@@ -30,11 +30,16 @@ extension UIFont {
             roleSize: styled.map { Double($0.pointSize) }, roleWeight: styled.map { FontWeight(uiKit: $0.weight) })
         let points = CGFloat(size ?? Double(body.pointSize))
         let thickness = weight?.uiKit ?? .regular
-        let base = look.family.flatMap { UIFont(name: $0, size: points) }.map { named in
-            UIFont(descriptor: named.fontDescriptor.addingAttributes([
-                .traits: [UIFontDescriptor.TraitKey.weight: thickness],
-            ]), size: points)
-        } ?? UIFont.systemFont(ofSize: points, weight: thickness)
+        let base: UIFont = switch look.family?.design {
+        case .named(let family):
+            UIFont(name: family, size: points).map { named in
+                UIFont(descriptor: named.fontDescriptor.addingAttributes([
+                    .traits: [UIFontDescriptor.TraitKey.weight: thickness],
+                ]), size: points)
+            } ?? UIFont.systemFont(ofSize: points, weight: thickness)
+        case .monospaced: UIFont.monospacedSystemFont(ofSize: points, weight: thickness)
+        case .system, nil: UIFont.systemFont(ofSize: points, weight: thickness)
+        }
         var font = base
         if look.attributes.contains(.italic),
            let descriptor = font.fontDescriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits.union(.traitItalic)) {

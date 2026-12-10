@@ -12,7 +12,7 @@
 /// `[]` is upright, with digits as the font draws them. The weight is
 /// `.fontWeight`, the family `.fontFamily` and the size `.fontSize`, each its
 /// own modifier as it is its own property.
-public struct FontAttributes: OptionSet, Sendable {
+public struct FontAttributes: OptionSet, Hashable, Sendable {
     /// The flag bits.
     public let rawValue: Int32
 

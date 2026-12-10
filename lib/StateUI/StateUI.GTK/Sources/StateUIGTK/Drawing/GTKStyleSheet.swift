@@ -325,7 +325,7 @@ enum GTKStyleSheet {
             name += tabular ? "-dt" : "-dp"
             body += "font-feature-settings: \"tnum\" \(tabular ? 1 : 0); "
         }
-        if let family = look.family, !family.isEmpty {
+        if let family = GTKEnvironment.familyName(look), !family.isEmpty {
             name += "-f" + family.utf8.map { String($0, radix: 16) }.joined()
             body += "font-family: \"\(family.replacing("\\", with: "\\\\").replacing("\"", with: "\\\""))\"; "
         }

@@ -22,5 +22,5 @@ How each of them realizes these members is on its own page.
 | `fontWeight` | property | `FontWeight` | native |
 | `textRole` | property | `TextRole` | native |
 | `isFontAutoScalingEnabled` | property | `Bool` | adaptive |
-| `fontFamily` | property | `Name` | native |
+| `fontFamily` | property | `FontFamily` | native |
 | `fontSize` | property | `Double` | native |

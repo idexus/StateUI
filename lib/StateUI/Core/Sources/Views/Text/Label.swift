@@ -176,6 +176,21 @@ extension Label {
         return copy
     }
 
+    /// The font its words are set in: each part `value` says.
+    public func font(_ value: Font) -> Self { words { $0.font(value) } }
+
+    /// Its words' size from a state, `$x`: animated to each new size.
+    public func font(size state: Binding<Double>) -> Self { words { $0.font(size: state) } }
+
+    /// Its words' weight from a state, `$x`.
+    public func font(weight state: Binding<FontWeight>) -> Self { words { $0.font(weight: state) } }
+
+    /// Its words' step of the platform's type ramp from a state, `$x`.
+    public func font(role state: Binding<TextRole>) -> Self { words { $0.font(role: state) } }
+
+    /// Its words' slant and digits from a state, `$x`.
+    public func font(attributes state: Binding<FontAttributes>) -> Self { words { $0.font(attributes: state) } }
+
     /// The size of its words, in points.
     public func fontSize(_ value: Double) -> Self { words { $0.fontSize(value) } }
 

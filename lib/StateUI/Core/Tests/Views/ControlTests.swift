@@ -957,6 +957,14 @@ final class ControlTests: XCTestCase {
             "Views/Layouts/MotionLayout.swift|mirrorsRightToLeft:Bool",
             "Views/Mixins/DividedElement.swift|dividerStyle:SplitDividerStyle",
         ]
+        // A bundle of members is handed whole only as a value, and a member of it follows a state by its label:
+        // its twins are the labeled forms beside it, one for each member a state drives (bindings.md, binding twins).
+        let bundles = ["font:Font": ["font:Double", "font:FontWeight", "font:TextRole", "font:FontAttributes"]]
+        let bundled = { (value: String) -> Bool in
+            let parts = value.split(separator: "|", maxSplits: 1).map(String.init)
+            guard let members = bundles[parts[1]] else { return false }
+            return members.allSatisfy { twins.contains(parts[0] + "|" + $0) }
+        }
         let missing = values
             .filter { value in
                 let parts = value.split(separator: "|")
@@ -965,7 +973,7 @@ final class ControlTests: XCTestCase {
                 // A brush is handed whole only as a value: its stops are no lane a state rides.
                 return !twins.contains(value) && !allowed.contains(String(name)) && !value.hasSuffix(":Brush")
                     && !remaking.contains("\(owner ?? "").\(name)")
-                    && !tiersNoViewWears.contains(String(parts[0])) && !perControl.contains(value)
+                    && !tiersNoViewWears.contains(String(parts[0])) && !perControl.contains(value) && !bundled(value)
             }
             .sorted()
 

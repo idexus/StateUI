@@ -66,7 +66,7 @@ final class AndroidPickerView: AndroidView {
         let color = look.color
         Java.frame {
             let italic = look.attributes.contains(.italic)
-            let face = AndroidTypeRamp.local(family: look.family, weight: weight, italic: italic) ?? Java.callStaticObject(
+            let face = AndroidTypeRamp.local(family: AndroidTypeRamp.familyName(look), weight: weight, italic: italic) ?? Java.callStaticObject(
                 JavaAPI.typeface, JavaAPI.createTypeface, .object(nil), .int(italic ? AndroidTypeRamp.italicStyle : 0))
             let unit = look.scales ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
             Java.call(

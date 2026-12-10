@@ -10,7 +10,7 @@ the declarations' own documentation says how to use them.
 The sources stand in a folder per topic: `Geometry` points, rectangles,
 insets and transforms; `Layout` alignment, grid lengths, safe areas and
 placements; `Color` colors, gradients, brushes and backgrounds; `Drawing`
-pictures, shapes, strokes and the canvas; `Text` names and the text and
+pictures, shapes, strokes and the canvas; `Text` names, fonts and the text and
 keyboard vocabularies; `Time` days, times of day and zones; `MotionLaw` the
 timing laws and their groups; `Gestures` what a gesture reports;
 `Environment` the standard providers and their vocabularies; `Sessions` the
@@ -29,6 +29,8 @@ language.
 - [Color and theme](color-and-theme.md) - four channels, and a half for
   each theme picked as an element builds.
 - [Brushes](brushes.md) - a color or a gradient, as typed parts.
+- [Fonts](fonts.md) - a font says only the parts written, and its family is
+  a name or one of the platform's own two.
 - [Drawing on a canvas](drawing.md) - a drawing as a list of records.
 - [Motion](motion.md) - the timing laws, the groups of values, a view's plan.
 - [Transforms](transforms.md) - one transform, worked out in the core.

@@ -464,6 +464,39 @@ For a model held in state, the two spellings have different owners:
   any other object changes, so a control handed that shows the value as it
   was built and writes nothing back.
 
+### A bundle of members
+
+Some values an element takes are one member of several numbers - insets, a
+point, a size. A state holds the whole value, a modifier takes it whole, and
+one number of it is the state's field:
+
+```swift
+@State var room = Insets(12)
+
+VStack {
+    Text("Padded").padding($room)
+    Slider($room.top)
+}
+```
+
+A font is the other kind: a bundle of several members - a role, a family, a
+size, a weight, attributes - each said or not. A bundle is set whole by a
+value, and a member of it that follows a state is named by its label:
+
+```swift
+@State var size = 14.0
+
+Text("Preview")
+    .font(.title.weight(.semibold))
+    .font(size: $size)
+```
+
+The label names the member the state is tied to, so the state has one
+channel and the member one owner, as with a member that has a modifier of its
+own. No state holds a whole bundle: its parts are of unlike kinds and each
+may be absent, which is nothing a channel carries.
+[A font](../interface/controls-and-input.md#a-font) lists a font's parts.
+
 ### A state an element reads itself
 
 Handing a state to a member never makes the body a reader. A member whose

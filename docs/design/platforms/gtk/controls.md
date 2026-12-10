@@ -440,6 +440,15 @@ and in words a user types - a field's, an editor's - the words' own attribute
 (`gtk_text_set_attributes`, a tag laid over an editor's words again as they
 change), as GTK keeps what its style gives typed words to itself.
 
+## A font's family
+
+A family reaches Pango by its name (`GTKEnvironment.familyName`): a name the
+tree gives, `monospace` - the name fontconfig answers with the desktop's font
+of letters one width - and, for the platform's own font said, the family of
+the font the desktop draws its words in (`gtk-font-name`), `sans-serif` where
+the desktop names none. A label and a run take it as a Pango attribute, a
+field and a picker as `font-family` in their words' class.
+
 ## A picker's segments and radio buttons
 
 A picker offered as segments is a row of GTK's toggle buttons in a box of the

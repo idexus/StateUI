@@ -23,8 +23,8 @@
     /// upright then; given nothing, the theme's own stands.
     public var attributesGiven = false
 
-    /// The font's family.
-    public var family: String?
+    /// The font's family: one by name, the platform's own said, or its family of letters one width.
+    public var family: FontFamily?
 
     /// The words' color, as the tree gives it.
     public var color: MemberValue?
@@ -58,6 +58,19 @@
     /// that hold still; where it says none, the words stand in the platform's own font.
     public var saysFont: Bool {
         role != nil || size != nil || weight != nil || attributesGiven || family != nil || !scales
+    }
+
+    /// The family's name where a toolkit takes a family by its name: the name the tree gives; `monospaced` and
+    /// `system` - the toolkit's own names for them - for the platform's family of letters one width and for its own
+    /// font said, which stands so over a family a run's label names; nil where the look says no family.
+    /// Design: docs/design/host/tree.md#a-fonts-family
+    public func familyName(monospaced: String, system: String) -> String? {
+        switch family?.design {
+        case .named(let name): name
+        case .monospaced: monospaced
+        case .system: system
+        case nil: nil
+        }
     }
 
     /// The space between the letters as a share of a font `size` points tall - what a toolkit spacing letters in
@@ -121,7 +134,7 @@ extension MountedElement {
         look.weight = value(.fontWeight)?.enumeration.flatMap(FontWeight.init(rawValue:))
         look.attributes = value(.fontAttributes)?.enumeration.map { FontAttributes(rawValue: $0) } ?? []
         look.attributesGiven = value(.fontAttributes) != nil
-        look.family = value(.fontFamily)?.name
+        look.family = value(.fontFamily).flatMap(FontFamily.init(memberValue:))
         look.color = value(.textColor)
         look.letterSpacing = number(.letterSpacing) ?? 0
         look.letterSpacingGiven = value(.letterSpacing) != nil

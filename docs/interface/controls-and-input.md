@@ -153,7 +153,7 @@ caused by the user. Do not duplicate the assignment in the handler.
 ```swift
 Text {
         TextSpan("let ").textColor(.purple)
-        TextSpan("count").fontWeight(.bold)
+        TextSpan("count").font(.weight(.bold))
         TextSpan(" = 0")
     }
 ```
@@ -171,7 +171,7 @@ write changes that run's words and builds no view again:
 
 Text {
     TextSpan("Status: ")
-    TextSpan($status).fontWeight(.semibold)
+    TextSpan($status).font(.weight(.semibold))
 }
 ```
 
@@ -202,13 +202,7 @@ and the tier pages it links list each with its mark per host:
   and reports it so;
 - text-styled controls take `textColor`; a text, a button and a span take
   `letterSpacing`, the space between letters, too; those in a font take
-  `textRole` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
-  `.caption`, each the platform's own size and weight - `fontSize` and
-  `fontWeight` - `.regular`, `.medium`, `.semibold` or `.bold` - which stand
-  over the role's, `fontFamily` - the name the application registered the
-  font under - `fontAttributes`: `.italic`, `.monospacedDigits` - every
-  digit as wide as the others, so a countdown keeps its width - both, or
-  `.none` - and
+  `font` - a `Font`, the parts of it that are said ([a font](#a-font)) - and
   `isFontAutoScalingEnabled`,
   on unless said, which makes the text follow the user's text-size setting -
   iOS's text size, Android's font size, Windows' text size, GNOME's text
@@ -237,7 +231,7 @@ VStack {
         .letterSpacing(3)
 
     Text("59 s left")
-        .fontAttributes(.monospacedDigits)
+        .font(.attributes(.monospacedDigits))
 
     Text("Two lines,\nlineHeight 2")
         .lineHeight(2)
@@ -246,34 +240,91 @@ VStack {
         .textCase(.uppercase)
 
     Text("Stays at 16 whatever the system says")
-        .fontSize(16)
+        .font(.size(16))
         .isFontAutoScalingEnabled(false)
 }
 ```
 
-### A text role and a weight
+### A font
 
-A text role says what the words are - a page's title, a section's, running
-text, a note under it - and each platform says how large and heavy that is on
-its own type ramp, growing it with the user's text size where the words
-scale. There are six, from the largest: `.display`, `.title`, `.subtitle`,
-`.headline` - the body's size, heavier - `.body`, and `.caption`. A weight is
-`.regular`, `.medium`, `.semibold` or `.bold`, the font's weights 400 to 700.
-A size or a weight the words give stand over their role's:
+A `Font` is the font words are set in, as one value: its step of the
+platform's type ramp, its family, its size, its weight, its slant and digits.
+It says only the parts written. `.font(.size(13))` is a size and nothing
+else, so the family and the weight a style gave still stand, and a part said
+stands over the same part said before it - a style's, a text's under its run,
+an element's under its control state.
 
 ```swift
 VStack {
-    Text("Inbox").textRole(.title)
-    Text("Today").textRole(.subtitle)
-    Text("3 unread").textRole(.headline)
+    Text("Inbox").font(.title)
+    Text("Today").font(.subtitle)
+    Text("3 unread").font(.headline)
     Text("The words of a message, as the platform sets running text.")
-    Text("Sent from the Mac").textRole(.caption)
-    Text("A quieter title").textRole(.title).fontWeight(.regular)
+    Text("Sent from the Mac").font(.caption)
+    Text("A quieter title").font(.title.weight(.regular))
+    Text("let total = 3").font(.monospaced.size(13))
+    Text("59 s left").font(.attributes(.monospacedDigits))
 }
 ```
 
-A role is a member like any other: a run takes its own, a field and a
-button take theirs, and `.textRole($role)` hands one over from a state.
+| Part | Written | What it is |
+| --- | --- | --- |
+| role | `.display`, `.title`, `.subtitle`, `.headline`, `.body`, `.caption`, or `.role(_:)` with a `TextRole` | what the words are - a page's title, a section's, running text, a note under it; each platform says how large and heavy that is on its own type ramp, growing it with the user's text size where the words scale; `.headline` is the body's size, heavier |
+| family | `.system`, `.monospaced`, `.family("Inter")` with a `FontFamily` | the font the platform draws its own words in, its font whose letters are all one width, or a family by the name the application registered it under |
+| size | `.size(13)` | how tall, in points; stands over the role's |
+| weight | `.weight(.semibold)` | `.regular`, `.medium`, `.semibold` or `.bold`, the font's weights 400 to 700; stands over the role's |
+| attributes | `.attributes(.italic)` | `.italic`, `.monospacedDigits` - every digit as wide as the others, so a countdown keeps its width - both, or `.none` |
+
+A part is said over any font by its name, and the result is a value an
+application keeps and hands on - one font for a title, a button and a field:
+
+```swift
+enum Fonts {
+    static let heading = Font.title.weight(.semibold)
+    static let code = Font.monospaced.size(13)
+}
+
+@State var opened = 0
+
+VStack {
+    Text("Inbox").font(Fonts.heading)
+    Button("Open") { opened += 1 }.font(Fonts.heading)
+    TextField("let total = 3").font(Fonts.code)
+}
+```
+
+`.system` and `.monospaced` are meanings, not names: each platform answers
+with its own font, where one family's name is found on one platform and
+falls back on the others. `.system` is said to have the platform's font again
+under a style or a text that names another:
+
+```swift
+Text {
+    TextSpan("Total: ")
+    TextSpan("42").font(.system)
+}
+.font(.family("Inter"))
+```
+
+A part that follows a state is named by its label and stands beside the
+parts said by value:
+
+```swift
+@State var size = 14.0
+@State var weight = FontWeight.regular
+
+Text("Preview")
+    .font(.title)
+    .font(size: $size)
+    .font(weight: $weight)
+```
+
+`size:` moves on the state's channel, so a law declared for `$size` animates
+it; `weight:`, `role:` and `attributes:` follow the state's value. No state
+holds a whole font ([a bundle of members](../concepts/state-and-reactivity.md#a-bundle-of-members)).
+Every element in a font takes it the same way - a text and its runs, a
+label, a button, a menu, a toggle, the fields and the pickers; a run, a
+style and a control state take it by value.
 
 ### Words the user selects
 

@@ -6,7 +6,8 @@
 
 /// `FontElementContract` on a host: words stand in the step of the platform's type ramp, the family, size, weight,
 /// slant and digits the tree gives them, scaling with the user's text size as it says, and change as the tree changes them -
-/// on every element wearing the tier.
+/// on every element wearing the tier; the platform's own two families stand as they are named, in a text and in a
+/// run of it.
 @_spi(Host) public enum FontElementFamily: ConformanceFamily {
     public static let name = "FontElement"
 
@@ -23,6 +24,49 @@
                 MemberCases.holds(FontElementContract.isFontAutoScalingEnabled, on: element, true, then: false,
                               with: Words.on(element)),
             ]
+        } + [thePlatformsFamiliesStand]
+    }
+
+    /// Words in the platform's family of letters one width stand as wide whatever their letters; its own font said
+    /// is the font words stand in with no family said, a wide letter wider than a narrow one - in a text, and in a
+    /// run of it over its label's family.
+    @MainActor static var thePlatformsFamiliesStand: ConformanceCase {
+        ConformanceCase("Text.fontFamily.standsInThePlatformsOwnFamilies", proves: [
+            VerdictSubject(FontElementContract.fontFamily, on: "Text"),
+            VerdictSubject(FontElementContract.fontFamily, on: "TextSpan"),
+        ]) { s in
+            s.start {
+                VStack {
+                    Text("iiiiiiii").font(.monospaced.size(20)).horizontalAlignment(.start).id("narrowInOneWidth")
+                    Text("WWWWWWWW").font(.monospaced.size(20)).horizontalAlignment(.start).id("wideInOneWidth")
+                    Text("iiiiiiii").font(.system.size(20)).horizontalAlignment(.start).id("narrow")
+                    Text("WWWWWWWW").font(.system.size(20)).horizontalAlignment(.start).id("wide")
+                    Text("iiiiiiii").font(.size(20)).horizontalAlignment(.start).id("unsaid")
+                    Text { TextSpan("iiiiiiii").font(.system) }.font(.monospaced.size(20))
+                        .horizontalAlignment(.start).id("ownRun")
+                    Text { TextSpan("iiiiiiii").font(.monospaced) }.font(.size(20))
+                        .horizontalAlignment(.start).id("oneWidthRun")
+                }
+                .horizontalAlignment(.start)
+            }
+            let width = { (id: String) in try s.place(of: s.element(id)).width }
+            try s.settle {
+                try ["narrowInOneWidth", "wideInOneWidth", "narrow", "wide", "unsaid", "ownRun", "oneWidthRun"]
+                    .allSatisfy { try width($0) > 0 }
+                    && abs(width("narrowInOneWidth") - width("wideInOneWidth")) <= 1
+            }
+            let (narrowInOneWidth, wideInOneWidth) = (try width("narrowInOneWidth"), try width("wideInOneWidth"))
+            let (narrow, wide) = (try width("narrow"), try width("wide"))
+            s.expect(abs(narrowInOneWidth - wideInOneWidth) <= 1, true,
+                     "letters all one width: \(narrowInOneWidth) and \(wideInOneWidth)")
+            s.expect(wide > narrow * 1.5, true, "the platform's own font, a W wider than an i: \(wide) over \(narrow)")
+            s.expect(abs(narrow - (try width("unsaid"))) <= 1, true,
+                     "the platform's own font said is the font of no family said: \(narrow) for \(try width("unsaid"))")
+            s.expect(narrowInOneWidth > narrow * 1.5, true, "and one width is no width of its own: \(narrowInOneWidth) over \(narrow)")
+            s.expect(abs(try width("ownRun") - narrow) <= 1, true,
+                     "a run in the platform's own font over a label of one width: \(try width("ownRun")) for \(narrow)")
+            s.expect(abs(try width("oneWidthRun") - narrowInOneWidth) <= 1, true,
+                     "a run of one width over the platform's own: \(try width("oneWidthRun")) for \(narrowInOneWidth)")
         }
     }
 

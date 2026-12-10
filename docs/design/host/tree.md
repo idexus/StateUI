@@ -450,6 +450,21 @@ its number, the lighter of two as near. A label takes a new look's font,
 scaling and color whole (`TextLook.adopt(fontAndColorOf:)`), keeping its own
 spacing, lines and decorations.
 
+## A font's family
+
+A look's family is one of three things (`TextLook.family`, a `FontFamily`):
+a family by its name, the platform's own font said, or the platform's family
+of letters one width. Said, the platform's own font is not the same as no
+family: a run that says it stands in the platform's font inside a label set
+in a named family, where a run saying none takes its label's.
+
+A host whose toolkit makes a font by meaning asks for it so - a system font,
+a system font of letters one width. A host whose toolkit takes a family by
+its name asks the host layer for the name (`TextLook.familyName`), handing it
+the toolkit's own two names, so the three cases are decided once and a host
+holds only its two words. A name the platform holds no font for is drawn in
+the platform's own.
+
 ## What assistive technology meets
 
 What an element says for assistive technology is put together once, the same

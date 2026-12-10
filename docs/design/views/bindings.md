@@ -53,6 +53,13 @@ picture, a date, a shape, a transform, a law, a run of numbers), a name rather
 than a value (a style key, a font family), a rectangle, and the
 tiers no view wears.
 
+A bundle of several members has no twin of the whole: a font is handed
+whole only as a value, and a member of it that follows a state is named by
+its label, `.font(size: $size)`, each labeled form a twin of its one member
+([fonts](../types/fonts.md#a-part-from-a-state)). The same test holds them
+together: a bundle's value form is matched by the labeled forms beside it,
+one for each member a state drives.
+
 ## The image never the value
 
 A registration takes the state's image - the storage the host carries it on -

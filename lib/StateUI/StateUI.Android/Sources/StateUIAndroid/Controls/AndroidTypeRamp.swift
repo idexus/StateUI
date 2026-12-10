@@ -26,6 +26,14 @@ enum AndroidTypeRamp {
             JavaAPI.typeface, JavaAPI.createWeightedTypeface, .object(base), .int(Int32(weight.number)), .bool(italic))
     }
 
+    /// The family `look` says by the name Android's `Typeface.create` takes: a name the tree gives, `monospace` for
+    /// the platform's family of letters one width and `sans-serif` for its own font said - the names of Android's
+    /// own families; nil where it says none.
+    /// Design: docs/design/platforms/android/controls.md#a-fonts-family
+    static func familyName(_ look: TextLook) -> String? {
+        look.familyName(monospaced: "monospace", system: "sans-serif")
+    }
+
     /// `Typeface.ITALIC`.
     static let italicStyle: Int32 = 2
 

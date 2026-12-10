@@ -21,8 +21,8 @@ public enum FontElementContract: Tier {
     public static let isFontAutoScalingEnabled = ElementProperty<Self, Bool>(
         "isFontAutoScalingEnabled", layer: .adaptive)
 
-    /// The font family, by its name.
-    public static let fontFamily = ElementProperty<Self, Name>("fontFamily", layer: .native)
+    /// The font family: one by its name, the platform's own, or its family of letters one width.
+    public static let fontFamily = ElementProperty<Self, FontFamily>("fontFamily", layer: .native)
 
     /// The font size, in device units.
     public static let fontSize = ElementProperty<Self, Double>("fontSize", layer: .native, moves: .text)
