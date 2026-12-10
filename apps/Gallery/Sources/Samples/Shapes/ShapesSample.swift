@@ -10,7 +10,7 @@ struct ShapesSample: SampleContent, ExampleContent {
     static let title = "Shapes"
     static let summary = "Seven shapes sharing one shape vocabulary, drawn with each platform's own paths."
 
-    // listing: ShapesSample keep
+    // listing: ShapesSample
     /// A pentagram: five points, each joined to the one two along, so the
     /// outline crosses itself - which is the whole point of a fill rule.
     private static let star = [

@@ -19,7 +19,7 @@ struct TextSpanSample: SampleContent, ExampleContent {
     static let title = "TextSpan"
     static let summary = "Text in more than one color: a Text's runs, each with a look of its own."
 
-    // listing: TextSpanSample keep
+    // listing: TextSpanSample
     var body: some View {
         VStack {
             // `highlighted` is read here, so moving the highlight builds this

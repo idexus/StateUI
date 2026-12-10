@@ -870,38 +870,6 @@ final class CatalogTests: XCTestCase {
         }
     }
 
-    /// THE GALLERY CARRIES ITS SEMANTICS AND ITS LISTINGS DO NOT.
-    ///
-    /// Every control the gallery hands a user says what it is - so a screen
-    /// reader has something to read and a script, a test or an agent has
-    /// something to ask for by name instead of a coordinate off a picture.
-    /// None of it belongs in a sample's `code`: a listing is there to show how
-    /// the control is WRITTEN, and three lines of accessibility per control
-    /// would bury the one line the sample is about.
-    ///
-    /// The exception is the sample that is ABOUT semantics, where the
-    /// modifiers are the subject and leaving them out would show nothing.
-    func testNoSamplesListingCarriesItsSemantics() {
-        let modifiers = [
-            ".accessibilityIdentifier(", ".accessibilityLabel(",
-            ".accessibilityHint(", ".accessibilityHeading(",
-        ]
-
-        for group in catalog().groups {
-            for sample in group.samples where sample.id != SemanticsSample.id {
-                for modifier in modifiers where sample.code.contains(modifier) {
-                    XCTFail("""
-                        \(sample.id) shows `\(modifier)` in its listing.
-
-                        What a view says about itself is written in the gallery \
-                        and left out of the snippet: the listing is about the \
-                        control, and only the Semantics sample is about this.
-                        """)
-                }
-            }
-        }
-    }
-
     /// A READING IS TAKEN WHERE THE REBUILD IS, AND THE LISTING SHOWS IT -
     /// the gallery's own rule.
     ///

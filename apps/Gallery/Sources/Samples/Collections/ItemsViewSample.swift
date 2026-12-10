@@ -140,7 +140,7 @@ private struct GridList: ExampleContent {
                     .horizontalTextAlignment(.center)
                     .verticalTextAlignment(.center)
                     .height(72)
-                    .background(Self.hues[number % Self.hues.count])   // listing: keep
+                    .background(Self.hues[number % Self.hues.count])
             }
             .layout(.grid(minimumItemWidth: 100, spacing: 8))
             .onItemActivated { opened = $0 }

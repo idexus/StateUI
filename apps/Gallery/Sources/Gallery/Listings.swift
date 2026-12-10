@@ -39,9 +39,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("less motion · \(settings.reducesMotion ? "on" : "off")")
+                    .fontSize(15)
                 Text("more contrast · \(settings.prefersHigherContrast ? "on" : "off")")
+                    .fontSize(15)
                 Text("screen reader · \(settings.isScreenReaderOn ? "on" : "off")")
+                    .fontSize(15)
                 Text("words · \(Int((settings.textScale * 100).rounded())) %")
+                    .fontSize(15)
 
                 // A rule drawn stronger where the user asked for more contrast.
                 Rectangle()
@@ -49,6 +53,7 @@ enum Listings {
                     .height(settings.prefersHigherContrast ? 3 : 1)
                     .accessibilityPresence(.hidden)
             }
+            .spacing(10)
         }
         """#,
         "AcrossList": #"""
@@ -66,7 +71,11 @@ enum Listings {
                 // A row: one card beside another, each as wide as it says.
                 ItemsView(1...200) { number in
                     Text("Card \(number)")
+                        .fontSize(14)
+                        .horizontalTextAlignment(.center)
+                        .verticalTextAlignment(.center)
                         .width(120)
+                        .background(Palette.well)
                 }
                 .layout(.row(spacing: 8))
                 .height(80)
@@ -74,10 +83,15 @@ enum Listings {
                 // Each tag as wide as its word.
                 ItemsView(Self.tags) { tag in
                     Text(tag)
+                        .fontSize(13)
+                        .padding(horizontal: 14, vertical: 0)
+                        .verticalTextAlignment(.center)
+                        .background(Palette.raised)
                 }
                 .layout(.row(spacing: 8))
                 .height(40)
             }
+            .spacing(12)
         }
         """#,
         "AdaptiveFieldsSample": #"""
@@ -100,6 +114,7 @@ enum Listings {
                 // alone, so the layout has no state to move and none is made.
                 MotionLayout([0, 1]) { index in
                     TextField(index == 0 ? $name : $city)
+                        .accessibilityIdentifier(index == 0 ? "adaptive.name" : "adaptive.city")
                         .minimumWidth(140)
                 } placements: { context in
                     // THE ROOM'S WIDTH IS WHAT THE VIEWS ARE OFFERED.
@@ -111,11 +126,16 @@ enum Listings {
                     Self.plan(context.proposal, context.subviews).size
                 }
                 .maximumWidth($room)
+                .background(Palette.well)
+                .accessibilityIdentifier("adaptive.fields")
 
                 Slider($room)
+                    .accessibilityIdentifier("adaptive.room")
+                    .accessibilityLabel("Room")
                     .minimum(160)
                     .maximum(640)
             }
+            .spacing(16)
         }
 
         /// The fields in the width offered: side by side, sharing it, where
@@ -188,8 +208,10 @@ enum Listings {
                 DebugInfoLabel()
 
                 ZStack().style(.card)
+                    .background(Palette.accentWash)
                     .stroke(Palette.accent)
                     .lineWidth(3)
+                    .shape(.roundedRectangle(110))
                     .width(220)
                     .height(220)
                     .horizontalAlignment(.center)
@@ -202,9 +224,11 @@ enum Listings {
                     let (x, y, wide, tall) = pair.element
                     return Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(min(wide, tall) / 2)
                         .opacity(wide == tall ? 0.5 : 1)
                         .width(wide)
                         .height(tall)
+                        .margin(start: 2 * x, top: 2 * y, end: 0, bottom: 0)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
                 }
@@ -214,7 +238,9 @@ enum Listings {
                 hand($sAngle, length: 96, width: 2, color: Palette.brand)
 
                 ZStack().style(.card)
+                    .background(Palette.brand)
                     .stroke(.transparent)
+                    .shape(.roundedRectangle(6))
                     .width(12)
                     .height(12)
                     .horizontalAlignment(.center)
@@ -309,6 +335,7 @@ enum Listings {
                 .rotation(angle)
                 .width(width)
                 .height(length)
+                .margin(start: 0, top: 0, end: 0, bottom: length)
                 .pivotY(1)
                 .horizontalAlignment(.center)
                 .verticalAlignment(.center)
@@ -358,6 +385,8 @@ enum Listings {
             VStack {
                 VStack {
                     Text("A get")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
 
                     // A GET. The label below prints `volume`, which makes THIS
                     // closure a reader of it - so every report the thumb makes
@@ -365,10 +394,14 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("volume · \(percent(volume))")
+                        .fontSize(15)
 
                     Slider($volume)
+                        .accessibilityIdentifier("animatedInput.volume")
+                        .accessibilityLabel("Volume")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.subtle)
 
                     button("Send the top one") {
                         // An assignment sends the thumb there under the law
@@ -377,9 +410,12 @@ enum Listings {
                         volume = volume < 0.5 ? 1 : 0
                     }
                 }
+                .spacing(10)
 
                 VStack {
                     Text("A binding")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
 
                     DebugInfoLabel()
 
@@ -387,12 +423,17 @@ enum Listings {
                     // handed on, so the words keep up with the thumb and cost no
                     // render.
                     Text($levelWords)
+                        .fontSize(15)
+                        .textColor(Palette.accent)
 
                     // THE SAME DECLARATION as above, and the same spelling: what
                     // differs is that nothing here reads `level` at build.
                     Slider($level)
+                        .accessibilityIdentifier("animatedInput.level")
+                        .accessibilityLabel("Level")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.accent)
                         // WHAT THE SLIDER SHOWS, read off it by its key - under the
                         // hand or sent. Each value comes once the frame showing it
                         // is shown, and the words are written only where they
@@ -410,13 +451,18 @@ enum Listings {
                             .result()
                     }
                 }
+                .spacing(10)
 
                 VStack {
                     DebugInfoLabel()
 
                     Text($countWords)
+                        .fontSize(15)
+                        .textColor(Palette.accent)
 
                     Stepper($count)
+                        .accessibilityIdentifier("animatedInput.count")
+                        .accessibilityLabel("Count")
                         .minimum(0)
                         .maximum(20)
                         .step(1)
@@ -430,7 +476,9 @@ enum Listings {
                         try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
                     }
                 }
+                .spacing(10)
             }
+            .spacing(10)
         }
 
         /// Whole percent, written by hand - a formatter is Foundation.
@@ -472,12 +520,14 @@ enum Listings {
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
                     }
+                    .background(AppColors.violetLight)
                 }
                 .style(.card)
                 .background($look.background)
                 .padding($look.padding)
                 .height($look.height)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
 
                 HStack {
                     button("Color") {
@@ -503,6 +553,7 @@ enum Listings {
                         try padding.move(to: Insets(16), .eased(.milliseconds(400)))
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -527,8 +578,10 @@ enum Listings {
                         try $look.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// One of the buttons that move something, all of which look the same.
@@ -561,6 +614,9 @@ enum Listings {
 
                 ZStack {
                     Text("Animate me")
+                        .fontSize(17)
+                        .textColor(Palette.onBrand)
+                        .padding(horizontal: 24, vertical: 16)
                 }
                 .style(.card)
                 // Four DRIVEN properties. The host reads each off the state it
@@ -569,10 +625,14 @@ enum Listings {
                 .translationX($shift)
                 .scale($scale)
                 .rotation($angle)
+                .background(Palette.brand)
                 .stroke(Palette.accent)
+                .shape(.roundedRectangle(32))
                 .horizontalAlignment(.center)
 
                 Picker(Self.curves, selection: $curve, caption: Self.name)
+                    .accessibilityIdentifier("animation.curve")
+                    .accessibilityLabel("Easing curve")
                     .placeholder("Easing")
 
                 HStack {
@@ -617,6 +677,7 @@ enum Listings {
                         try await $angle.motionChannel?.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 // Whichever of them is moving; a state standing still is
@@ -630,6 +691,7 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// One of the buttons, all of which look the same.
@@ -655,12 +717,17 @@ enum Listings {
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
         Style<ToolbarGroup>(.toolbarGroup)
+            .background(Palette.barItem)
+            .shape(.roundedRectangle(12))
             .stroke(Palette.barItemEdge)
             .lineWidth(1)
+            .padding(3)
+            .spacing(2)
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
         Style<Button>(.toolbarButton)
             .fontWeight(.semibold)
+            .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
             .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
@@ -670,6 +737,7 @@ enum Listings {
 
         Style<Toggle>(.toolbarToggle)
             .fontWeight(.semibold)
+            .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         """#,
         "AppStyles.sample": #"""
@@ -854,6 +922,7 @@ enum Listings {
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
         }
 
         private func openAllAgain() throws {
@@ -929,23 +998,29 @@ enum Listings {
                 Grid {
                     HStack {
                         ZStack { Image(app.art).contentMode(.fill) }
+                            .shape(.roundedRectangle(7))
                             .clipsContent(true)
                             .width(28)
                             .height(28)
                         Text(app.name)
+                            .fontSize(17)
                             .fontWeight(.semibold)
+                            .textColor(Palette.onBrand)
                             .lineBreak(.tailTruncation)
                             .opacity($named)
                             // The number is the opacity already: nothing animates it.
                             .motionLaw(.none, for: $named)
                     }
+                    .spacing(10)
                     .gridRow(0)
 
                     ZStack { Image(app.art).contentMode(.fill) }
+                        .shape(.roundedRectangle(26))
                         .clipsContent(true)
                         .gridRow(1)
                 }
                 .rows(.automatic, .fill)
+                .rowSpacing(8)
                 // Worked out of where the run stands on this frame, before the
                 // frame is shown: the name keeps up in the hand and in a throw.
                 .engine(sampling: turn) { _, shown in
@@ -972,7 +1047,9 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(app.info.theme)")
+                    .fontSize(34)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 // LOGIC on the theme - a different WORD, not a color.
                 // A color that differs by theme is Color(light:dark:),
@@ -980,7 +1057,10 @@ enum Listings {
                 Text(app.info.theme == .dark
                     ? "lights off - a view can choose calmer artwork"
                     : "lights on - a view can choose vivid artwork")
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(10)
         }
         """#,
         "AppearanceSample": #"""
@@ -1021,6 +1101,8 @@ enum Listings {
                 Picker(themes.map(\.theme), selection: application.$theme) { theme in
                     themes.first { $0.theme == theme }?.name ?? ""
                 }
+                    .accessibilityIdentifier("appearance.theme")
+                    .accessibilityLabel("Theme")
 
                 // The accent the platform draws its controls in, where the user
                 // chooses none for the system.
@@ -1028,14 +1110,19 @@ enum Listings {
                 Picker(accents.map(\.color), selection: application.$accentColor) { color in
                     accents.first { $0.color == color }?.name ?? ""
                 }
+                    .accessibilityIdentifier("appearance.accent")
+                    .accessibilityLabel("Accent")
 
                 // A glyph in the accent, and one in the color the platform
                 // writes words in - the color a panel's tools wear.
                 SectionTitle("The words color")
                 HStack {
-                    Button("In the accent") {}.icon(.info).textColor(.accent).lineWidth(0)
-                    Button("In the words color") {}.icon(.info).textColor(.text).lineWidth(0)
+                    Button("In the accent") {}.icon(.info).textColor(.accent)
+                        .background(.transparent).lineWidth(0)
+                    Button("In the words color") {}.icon(.info).textColor(.text)
+                        .background(.transparent).lineWidth(0)
                 }
+                .spacing(8)
 
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
@@ -1043,9 +1130,12 @@ enum Listings {
                 Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { option in
                     Self.barButtonStyles.first { $0.style == option }?.name ?? ""
                 }
+                    .accessibilityIdentifier("appearance.barButtonStyle")
+                    .accessibilityLabel("Buttons")
                 // The application's own look for them: a style for every group and
                 // every button on a bar, its states included (AppStyles.bars).
                 Toggle("In the gallery's own look", isOn: style.$barsInOwnLook).kind(.switch)
+                    .accessibilityIdentifier("appearance.barsInOwnLook")
                     .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnLook: owns) }
                 #endif
 
@@ -1063,8 +1153,10 @@ enum Listings {
                             .gridColumn(1)
                     }
                     .columns(.fill, .fill)
+                    .columnSpacing(16)
                 }
             }
+            .spacing(10)
         }
 
         /// One theme's look: its bars, and what its window, its sidebar and its
@@ -1086,6 +1178,7 @@ enum Listings {
                     // Back to the look this gallery draws on this platform, whatever
                     // it was when the user composed another.
                     Button("The gallery's own") { style.wearOwnLook(dark: dark) }
+                        .accessibilityIdentifier("appearance.\(name).own")
                         .isEnabled(composed.wrappedValue)
 
                     SurfacePickers(
@@ -1110,6 +1203,7 @@ enum Listings {
                         color: dark ? style.$darkSidebarOverlayColor : style.$lightSidebarOverlayColor,
                         blur: dark ? style.$darkSidebarOverlayBlur : style.$lightSidebarOverlayBlur)
                 }
+                .spacing(10)
             }
         }
 
@@ -1134,19 +1228,28 @@ enum Listings {
 
                 return VStack {
                     Text(title)
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                     Picker(SurfaceMaterial.offered(on: part), selection: material) {
                         $0.name
                     }
+                        .accessibilityIdentifier(id)
+                        .accessibilityLabel("\(label), \(theme)")
                         .onSelectionChanged { composed.wrappedValue = true }
                     Picker(AccentChoice.allCases, selection: color) {
                         $0.name
                     }
+                        .accessibilityIdentifier("\(id)Color")
+                        .accessibilityLabel("\(label)'s color, \(theme)")
                         .isEnabled(made.showsColor)
                         .onSelectionChanged { composed.wrappedValue = true }
                     Picker(Array(SurfaceLook.blurs.indices), selection: blur) { blurs[$0] }
+                        .accessibilityIdentifier("\(id)Blur")
+                        .accessibilityLabel("\(label)'s blur, \(theme)")
                         .isEnabled(made.showsBlur)
                         .onSelectionChanged { composed.wrappedValue = true }
                 }
+                .spacing(10)
             }
         }
         """#,
@@ -1175,6 +1278,9 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Pick None, then open another sample: only what has a motion of its own still travels.")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 // One write for the whole application: every value without a
                 // motion of its own takes it.
@@ -1186,11 +1292,13 @@ enum Listings {
                     .fill(wide ? Palette.accent : Palette.brand)
                     .width(wide ? 300 : 120)
                     .height(60)
+                    .cornerRadius(8)
                     .horizontalAlignment(.center)
 
                 Button("Change") { wide.toggle() }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "Areas": #"""
@@ -1237,6 +1345,7 @@ enum Listings {
                 SwitchRow("Right to left", $rightToLeft)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// One labeled badge, so the sample says what is being positioned rather than
@@ -1247,6 +1356,10 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .fontSize(12)
+                    .textColor(.white)
+                    .background(color)
+                    .padding(horizontal: 10, vertical: 6)
             }
         }
         """#,
@@ -1270,15 +1383,18 @@ enum Listings {
                         found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
                     }
                 Text(found)
+                    .textColor(Palette.accent)
 
                 SwitchRow("Log each change", $logging)
                 Text("Changes logged: \(logged)")
+                    .textColor(Palette.subtle)
                     // Each change logged beside the others: nothing held back.
                     .onChanged(logging, policy: .runConcurrently) {
                         try await Task.sleep(for: .milliseconds(800))
                         logged += 1
                     }
             }
+            .spacing(12)
         }
         """#,
         "BarSearchSample": #"""
@@ -1291,25 +1407,31 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Search from the bar; these rows follow it.")
+                    .fontSize(14)
 
                 VStack {
                     ForEach(matches) { item in
                         Text(item).fontSize(15)
                     }
                 }
+                .spacing(6)
 
                 Text(matches.isEmpty ? "Nothing matches \"\(query)\"" : "\(matches.count) of \(items.count) shown")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 Button("Clear the search") { query = "" }
                     .isEnabled(!query.isEmpty)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
             // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on
             // an iPhone and an iPad, the bar's search action on Android, the title bar's search box on Windows, a
             // magnifier revealing a search bar on GNOME, a search box folding into its magnifier in a browser.
             .toolbar {
                 SearchField($query)
                     .placeholder("Search the list")
+                    .accessibilityIdentifier("bar-search.query")
             }
         }
 
@@ -1329,6 +1451,7 @@ enum Listings {
                     .gridColumn(1)
             }
             .columns(.fill, .fill)
+            .columnSpacing(12)
         }
 
         /// One scroller with the setting that made it named underneath, so the pair
@@ -1342,6 +1465,8 @@ enum Listings {
                     VStack {
                         ForEach(1...40) { line in
                             Text("Line \(line)")
+                                .fontSize(13)
+                                .padding(horizontal: 6, vertical: 4)
                         }
                     }
                 }
@@ -1349,9 +1474,13 @@ enum Listings {
                 .gridRow(0)
 
                 Text(caption)
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(6)
         }
         """#,
         "BatterySample": #"""
@@ -1367,12 +1496,18 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(device.battery.chargeLevel.map { "\(Int($0 * 100))%" } ?? "the host has not said")
+                    .fontSize(34)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text("state · \(device.battery.state)")
+                    .fontSize(15)
                 Text("source · \(device.battery.powerSource)")
+                    .fontSize(15)
                 Text("saver · \(device.battery.energySaver)")
+                    .fontSize(15)
             }
+            .spacing(10)
         }
         """#,
         "BindingReaderSample": #"""
@@ -1394,6 +1529,7 @@ enum Listings {
 
                 ConvertedMeter(level: $level)
             }
+            .spacing(18)
         }
 
         /// The input, handed the parent's state: drags it and sends it.
@@ -1403,6 +1539,8 @@ enum Listings {
             var body: some View {
                 VStack {
                     Slider($level)
+                        .accessibilityIdentifier("bindingReader.level")
+                        .accessibilityLabel("Level")
                         .motionLaw(.eased(.milliseconds(600)), for: $level)
 
                     HStack {
@@ -1410,7 +1548,9 @@ enum Listings {
 
                         Button("Empty") { level = 0 }
                     }
+                    .spacing(10)
                 }
+                .spacing(12)
             }
         }
 
@@ -1426,9 +1566,13 @@ enum Listings {
                 return VStack {
                     // A GET: this meter is a reader, and every report rebuilds it.
                     ProgressBar(level)
+                        .tint(Palette.accent)
 
                     Text("a bar that reads the value — \(count)")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                 }
+                .spacing(8)
             }
         }
 
@@ -1444,9 +1588,13 @@ enum Listings {
                     // The words are worked out from where `level` is going, as it is
                     // written - handing a conversion on reads nothing here.
                     Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
+                        .fontSize(17)
 
                     Text("a conversion of the same state — \(count)")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                 }
+                .spacing(8)
             }
         }
         """#,
@@ -1488,11 +1636,13 @@ enum Listings {
             VStack {
                 // How the rows show at the edges of the bar and the bottom view as they pass under them.
                 Picker(Self.edges, selection: $edge) { "\($0)".titled }
+                    .accessibilityLabel("Edge")
                     .kind(.segmented)
 
                 Button("Open the conversation") { presented = true }
                     .sheet(isPresented: $presented) { conversation }
             }
+            .spacing(12)
         }
 
         private var conversation: some View {
@@ -1502,6 +1652,7 @@ enum Listings {
                     // its end, and a message sent scrolls there.
                     ItemsView(Array(messages.indices)) { index in
                         VStack { bubble(messages[index]) }
+                            .padding(horizontal: 16, vertical: 4)
                     }
                     .layout(.list())
                     .control(list)
@@ -1522,10 +1673,14 @@ enum Listings {
                             TextEditor($draft)
                                 .placeholder("Message")
                                 .growsWithText(true)
+                                .background(Color.transparent)
                         }
                         // The field's own ground is glass, its words clear of the
                         // round ends: a capsule at one line, its corners rounding
                         // alike as more lines grow it.
+                        .padding(horizontal: 7, vertical: 0)
+                        .background(.glass(.regular.isInteractive(true)))
+                        .shape(.roundedRectangle(oneLine / 2))
                         .onFrameChanged { frame in
                             if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                         }
@@ -1534,6 +1689,8 @@ enum Listings {
                             .gridColumn(1)
                     }
                     .columns(.fill, .automatic)
+                    .columnSpacing(10)
+                    .padding(12)
                 }
             } destination: { _ in
                 Text("")
@@ -1552,9 +1709,13 @@ enum Listings {
         private func bubble(_ message: Message) -> some View {
             ZStack {
                 Text(message.text)
+                    .textColor(message.mine ? Palette.onAccent : Palette.text)
             }
+            .padding(horizontal: 12, vertical: 8)
+            .background(message.mine ? Palette.accent : Palette.raised)
             // A capsule at one line - a corner never rounds past half the
             // height - and round corners on more.
+            .shape(.roundedRectangle(20))
             .maximumWidth(300)
             .horizontalAlignment(message.mine ? .end : .start)
         }
@@ -1599,6 +1760,7 @@ enum Listings {
                 // is never built again.
                 row("1 · a number the host animates - fontSize($size)") {
                     Text("The quick brown fox")
+                        .fontSize($size)
                     DebugInfoLabel()   // stays at one
                 }
 
@@ -1606,10 +1768,13 @@ enum Listings {
                     button("Smaller") { size = max(10, size - 4) }
                     button("Bigger") { size = min(40, size + 4) }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 row("2 · a color the host animates - textColor($tint)") {
                     Text("Tinted words")
+                        .fontSize(17)
+                        .textColor($tint)
                     DebugInfoLabel()   // stays at one
                 }
 
@@ -1620,6 +1785,7 @@ enum Listings {
 
                 row("3 · a flag the host sets - isVisible($shown)") {
                     Text("Now you see me")
+                        .fontSize(15)
                         .isVisible($shown)
                     DebugInfoLabel()
                 }
@@ -1628,6 +1794,8 @@ enum Listings {
 
                 row("4 · words the host writes - placeholder($hint)") {
                     TextField($typed)
+                        .accessibilityIdentifier("boundProperties.hint")
+                        .accessibilityLabel("A field whose placeholder the host writes")
                         .placeholder($hint)
                     DebugInfoLabel()
                 }
@@ -1636,6 +1804,8 @@ enum Listings {
 
                 row("5 · a value, both ways - Slider($level)") {
                     Slider($level)
+                        .accessibilityIdentifier("boundProperties.level")
+                        .accessibilityLabel("Level")
                     DebugInfoLabel()
                 }
 
@@ -1643,6 +1813,7 @@ enum Listings {
 
                 row("6 · a member the host sets - horizontalAlignment($side)") {
                     Text("Where am I?")
+                        .fontSize(15)
                         .horizontalAlignment($side)
                     DebugInfoLabel()
                 }
@@ -1653,11 +1824,15 @@ enum Listings {
 
                 row("7 · a toggle, both ways - and a label that reads it") {
                     Toggle($on).kind(.switch)
+                        .accessibilityIdentifier("boundProperties.on")
+                        .accessibilityLabel("On")
                         .horizontalAlignment(.start)
                     Text(on ? "on" : "off")
+                        .fontSize(15)
                     DebugInfoLabel()   // climbs on every flip
                 }
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own, so the
@@ -1666,11 +1841,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .fontSize(11)
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
 
@@ -1705,6 +1886,7 @@ enum Listings {
 
                 Rectangle()
                     .fill(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Self.ends[end].point))
+                    .cornerRadius(12)
                     .contentMode(.stretch)   // fills the room, proportions and all
                     .height(80)
 
@@ -1726,17 +1908,26 @@ enum Listings {
 
                 ZStack {
                     Text("A stroke is a brush too")
+                        .fontSize(14)
+                        .padding(horizontal: 16, vertical: 10)
                 }
                 .style(.card)
                 .lineWidth(4)
+                .shape(.roundedRectangle(10))
                 .stroke(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Point(x: 1, y: 0)))
 
                 // Not a shape at all: `.background` takes a brush, so any view can
                 // carry one.
                 VStack {
                     Text("A whole stack, behind a gradient")
+                        .fontSize(14)
+                        .textColor(Palette.onAccent)
+                        .horizontalTextAlignment(.center)
                 }
+                .padding(16)
+                .background(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)))
             }
+            .spacing(12)
         }
         """#,
         "BuilderSample": #"""
@@ -1753,6 +1944,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Toggle("Signed in", isOn: $signedIn).kind(.switch)
+                    .accessibilityIdentifier("builder.signedIn")
 
                 // An `if` with no `else`. The TextField below it is child 2 in one
                 // state and child 3 in the other - and it is the same control
@@ -1763,6 +1955,8 @@ enum Listings {
                 }
 
                 TextField($note)
+                    .accessibilityIdentifier("builder.note")
+                    .accessibilityLabel("Note")
                     .placeholder("Type here, then flip the switch")
 
                 // Two branches are two elements, even though both are TextFields:
@@ -1770,9 +1964,13 @@ enum Listings {
                 // what the author wrote.
                 if editing {
                     TextField("name")
+                        .accessibilityIdentifier("builder.name")
+                        .accessibilityLabel("Name")
                         .placeholder("name")
                 } else {
                     TextField("nickname")
+                        .accessibilityIdentifier("builder.nickname")
+                        .accessibilityLabel("Nickname")
                         .placeholder("nickname")
                 }
 
@@ -1787,6 +1985,7 @@ enum Listings {
                     if turn == chosen {
                         Text("turn \(turn) - chosen")
                             .fontWeight(.bold)
+                            .textColor(Palette.accent)
                     } else {
                         Button("turn \(turn)") { chosen = turn }
                             .horizontalAlignment(.start)
@@ -1794,6 +1993,7 @@ enum Listings {
                 }
 
             }
+            .spacing(12)
         }
         """#,
         "ButtonMenuSample": #"""
@@ -1809,6 +2009,7 @@ enum Listings {
 
             return VStack {
                 Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
+                    .fontSize(14)
 
                 HStack {
                     Menu("Share") {
@@ -1835,6 +2036,7 @@ enum Listings {
                             Button("Notes.txt") { last = "Opened Notes.txt" }
                         }
                 }
+                .spacing(12)
 
                 HStack {
                     // A split beside its own context menu, enabled as the switch says.
@@ -1845,8 +2047,10 @@ enum Listings {
                         .isEnabled($exports)
 
                     Toggle("Export", isOn: $exports).kind(.switch)
+                        .accessibilityIdentifier("switch.export")
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
 
                 HStack {
                     Menu("More") {
@@ -1859,16 +2063,20 @@ enum Listings {
                     .showsMenuArrow(showsArrow)
 
                     Toggle($showsArrow).kind(.switch)
+                        .accessibilityLabel("Arrow")
                         .verticalAlignment(.center)
 
                     Text("Arrow")
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
 
                 Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
                 Text("Last: \(last)")
+                    .fontSize(14)
             }
+            .spacing(16)
         }
         """#,
         "ButtonRoleSample": #"""
@@ -1884,6 +2092,7 @@ enum Listings {
 
             return VStack {
                 Text("Press Return or Escape; in the field, Return ends the name instead.")
+                    .fontSize(14)
 
                 TextField($name)
                     .placeholder("Name")
@@ -1905,13 +2114,17 @@ enum Listings {
                         .style(look)
                         .role(saveIsMain ? .primary : .normal)
                 }
+                .spacing(12)
 
                 Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
                 Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
                 Text("Last: \(last)")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
             }
+            .spacing(16)
         }
         """#,
         "ButtonRow": #"""
@@ -1932,10 +2145,12 @@ enum Listings {
                     }
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(10)
 
                 SwitchRow("Second button", $second)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "ButtonSample": #"""
@@ -1952,11 +2167,15 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Text("Clicked \(counter) time(s)")
+                    .horizontalTextAlignment(.center)
 
                 Button("Outlined") { counter += 1 }
+                    .background(.transparent)
+                    .textColor(Palette.accent)
                     .stroke(Palette.accent)
                     .lineWidth(1)
                     .shape(.capsule)
+                    .padding(horizontal: 20, vertical: 10)
                     .horizontalAlignment(.center)
 
                 Button("Disabled") { counter += 1 }
@@ -1972,6 +2191,7 @@ enum Listings {
                     .width(180)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "ChangeAwaited": #"""
@@ -1990,11 +2210,14 @@ enum Listings {
             VStack {
                 VStack {
                     Text("Saved to the drafts")
+                        .fontSize(15)
                         // DRIVEN: the host carries `shift` there, and the change
                         // that wrote it waits for the state to arrive.
                         .translationX($shift)
 
                     Text("A moment ago")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                         // A LINE OF ITS OWN PACE, inside the panel: the change
                         // waits for it as it does for the panel.
                         .opacity(shown ? 1 : 0)
@@ -2003,6 +2226,9 @@ enum Listings {
                         // only as the panel is laid out: waited for all the same.
                         .horizontalAlignment(far ? .end : .start)
                 }
+                .spacing(4)
+                .padding(16)
+                .background(Palette.selected)
                 .opacity(shown ? 1 : 0.15)
                 .motionLaw(.eased(.milliseconds(700)))
                 .control(panel)
@@ -2012,14 +2238,22 @@ enum Listings {
                     // started. Each press is a run of its own, so a press before
                     // the last has ended is heard beside it.
                     Button(shown ? "Hide" : "Show", policy: .runConcurrently, action: toggleShown)
+                        .accessibilityIdentifier("change.toggle")
 
                     Button("Move", policy: .runConcurrently, action: move)
+                        .accessibilityIdentifier("change.move")
 
                     Button("Slide", policy: .runConcurrently, action: slide)
+                        .accessibilityIdentifier("change.slide")
                 }
+                .spacing(8)
 
                 Text("the change · \(said)")
+                    .accessibilityIdentifier("change.said")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
             .motionLaw(.eased(.milliseconds(900)), for: $shift)
         }
 
@@ -2053,6 +2287,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Toggle("Signed in", isOn: $signedIn).kind(.switch)
+                    .accessibilityIdentifier("onChanged.signedIn")
 
                 // Written on the scope holding the `if/else`: it watches whichever
                 // branch shows. The scope adds no view of its own.
@@ -2068,7 +2303,12 @@ enum Listings {
                 .onChanged(signedIn) { changes += 1 }
 
                 Text("Changed \(changes) times")
+                    .accessibilityIdentifier("onChanged.changes")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "ChangingDeckSample": #"""
@@ -2133,6 +2373,7 @@ enum Listings {
                     // the card behind it comes to the front.
                     Button("Remove") { try remove(cards[front].name) }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(1)
 
@@ -2142,6 +2383,7 @@ enum Listings {
 
                     SwitchRow("Spread", $spread)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
                 .gridRow(2)
 
@@ -2151,10 +2393,12 @@ enum Listings {
                     SwitchRow("Slow turn", $slowTurn)
                     SwitchRow("Bouncy cards", $bouncy)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
                 .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             // THE TURN'S LAW, declared for its state: switched, it moves the
             // next turn that way.
             .motionLaw(.eased(.milliseconds(slowTurn ? 1600 : 400)), for: $turn)
@@ -2269,11 +2513,13 @@ enum Listings {
             return ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(20)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(disc / 2)
                             .opacity(0.3)
 
                         Image(card.icon)
@@ -2287,9 +2533,12 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                     Text(card.name)
+                        .fontSize(large ? 21 : 18)
                         .fontWeight(.bold)
+                        .textColor(Palette.onBrand)
                         .horizontalAlignment(.center)
                 }
+                .spacing(10)
                 .verticalAlignment(.center)
             }
             // THE HAND TAKES THE CARD ITSELF where its first move goes up or down;
@@ -2307,14 +2556,21 @@ enum Listings {
         var body: some View {
             VStack {
                 TextField($words)
+                    .accessibilityIdentifier("clipboard.words")
+                    .accessibilityLabel("Words to copy")
 
                 Button("Copy", policy: .ignoreWhileRunning, action: copy)
+                    .accessibilityIdentifier("clipboard.copy")
 
                 // What another application copied pastes here too; nil is an empty clipboard.
                 Button("Paste", policy: .ignoreWhileRunning, action: paste)
+                    .accessibilityIdentifier("clipboard.paste")
 
                 Text(answer)
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(10)
         }
 
         private func copy() async throws {
@@ -2338,6 +2594,7 @@ enum Listings {
             VStack {
                 ColorPicker($tint)
                     .choosesOpacity(seeThrough)
+                    .accessibilityLabel("Tint")
                     .horizontalAlignment(.center)
                     .onColorChanged { _ in changes += 1 }
 
@@ -2346,9 +2603,12 @@ enum Listings {
                 // it, once for each change the user makes.
                 Rectangle()
                     .fill($tint)
+                    .cornerRadius(12)
                     .height(80)
 
                 Text("Changed \(changes) time\(changes == 1 ? "" : "s")")
+                    .fontSize(14)
+                    .horizontalTextAlignment(.center)
 
                 SwitchRow("Chooses opacity", $seeThrough)
 
@@ -2357,6 +2617,7 @@ enum Listings {
                 Button("Back to steel blue") { tint = .steelBlue }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "CommonBoardSample": #"""
@@ -2401,6 +2662,7 @@ enum Listings {
                 // AN ORDINARY FIELD beside the board: what is typed, and the
                 // cursor, stay through every change below.
                 TextField($name)
+                    .accessibilityIdentifier("board.name")
 
                 VStack {
                     if let opened {
@@ -2421,14 +2683,19 @@ enum Listings {
                 // every run it began, and a wait in it would never be answered.
                 HStack {
                     Button("Open", policy: .runConcurrently, action: openFront)
+                        .accessibilityIdentifier("board.open")
 
                     Button("Back", policy: .runConcurrently, action: back)
+                        .accessibilityIdentifier("board.back")
 
                     Button("Close", policy: .runConcurrently, action: closeFront)
+                        .accessibilityIdentifier("board.close")
 
                     // UNDO: the card last closed joins the board again where it stood.
                     Button("Undo", policy: .runConcurrently, action: undo)
+                        .accessibilityIdentifier("board.undo")
                 }
+                .spacing(8)
                 .wraps(true)
                 .lineSpacing(0)
                 .horizontalAlignment(.center)
@@ -2436,6 +2703,7 @@ enum Listings {
                 // THE LAYOUT CHANGES: the same cards, another arithmetic - each
                 // travels from where it stood.
                 SwitchRow("As a grid", $asGrid)
+                    .accessibilityIdentifier("board.grid")
 
                 // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
                 // closed, any of them brought back by a press.
@@ -2444,17 +2712,25 @@ enum Listings {
                         ForEach(closed, id: \.name) { card in
                             // The button leaves with its card: it waits for nothing.
                             Button(card.name) { bringBackSaying(card) }
+                                .accessibilityIdentifier("board.closed.\(card.name)")
                         }
                     }
+                    .spacing(8)
                 }
                 .orientations(.horizontal)
                 .height(44)
+                .accessibilityIdentifier("board.closed")
 
                 // Where a throw or the hand settles: the card the turn is bound for.
                 Text("In front · \(front?.name ?? "none")")
+                    .accessibilityIdentifier("board.front")
+                    .horizontalTextAlignment(.center)
 
                 Text(said)
+                    .accessibilityIdentifier("board.said")
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
             // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
         }
@@ -2495,6 +2771,7 @@ enum Listings {
             // the grid - travel on a spring of their own.
             .layoutBodies(.onChange(response: .milliseconds(360), damping: 0.8))
             .height(300)
+            .accessibilityIdentifier("board.deck")
         }
 
         /// The card opened, large: it grows from the card it was. Pulled down, it
@@ -2513,21 +2790,25 @@ enum Listings {
                 VStack {
                     Rectangle()
                         .fill(card.color)
+                        .cornerRadius(16)
                         .height(200)
                         // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
                         .transitionID(card.name)
                         // Slow enough to see the way.
                         .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                         .onPanUpdated { pan in try pulled(pan) }
+                        .accessibilityIdentifier("board.detail")
 
                     // ITS NAME comes in as the card grows; going back, it stays
                     // where it stands and fades as the card leaves.
                     Text(card.name)
+                        .fontSize(20)
                         .fontWeight(.semibold)
                         .horizontalAlignment(.center)
                         .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                         .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                 }
+                .spacing(10)
                 // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
                 // there into its card at the speed it had.
                 .translationY($down)
@@ -2656,8 +2937,11 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(card.color)
+                        .cornerRadius(14)
                     Text(card.name)
+                        .fontSize(17)
                         .fontWeight(.semibold)
+                        .textColor(.white)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
                 }
@@ -2670,6 +2954,7 @@ enum Listings {
                 // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
                 .interaction(.drag(.all, begins: .longPress))
                 .onTapped { try open() }
+                .accessibilityIdentifier("board.card.\(card.name)")
             }
         }
         """#,
@@ -2698,8 +2983,10 @@ enum Listings {
 
                 ForEach(Array(heard.enumerated()), id: \.offset) { item in
                     Text(item.element)
+                        .fontSize(12)
                 }
             }
+            .spacing(10)
             .onCreated {
                 // Each complaint comes on the thread that complained, and is posted here.
                 let heard = $heard
@@ -2757,15 +3044,23 @@ enum Listings {
                                     .verticalAlignment(.end)
                             }
                         }
+                        .spacing(10)
                         .horizontalAlignment(.center)
                         .height(92)
 
                         Text("in concert")
                             .opacity($breath)
+                            .fontSize(15)
+                            .textColor(Palette.onAccent)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
+                    .padding(16)
                 }
                 .style(.card)
+                .background($wash)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
 
                 HStack {
                     button("Play") {
@@ -2804,11 +3099,13 @@ enum Listings {
                     }
                     .isEnabled(playing)
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
             .onDestroying {
                 playing = false
             }
+            .spacing(12)
         }
 
         /// One beat: two long movements spanning it, the bars hopping inside them.
@@ -2878,7 +3175,10 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(total)")
+                    .fontSize(56)
                     .fontWeight(.bold)
+                    .textColor(total == 0 ? Palette.subtle : Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 // The proof: after a run, the count equals what was asked for.
                 Text(running
@@ -2886,11 +3186,15 @@ enum Listings {
                     : (expected == 0
                         ? "Press to count 200 × 100 on 200 concurrent tasks"
                         : "\(total) of \(expected) landed - none lost"))
+                    .fontSize(13)
+                    .textColor(total == expected && expected != 0 ? Palette.accent : Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
                     .isEnabled(!running)
                     .horizontalAlignment(.center)
             }
+            .spacing(16)
         }
 
         private func count() async throws {
@@ -2945,15 +3249,20 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(device.connectivity.networkAccess == .internet ? "online" : "offline")
+                    .fontSize(34)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text("access · \(device.connectivity.networkAccess)")
+                    .fontSize(15)
                 Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
+                    .fontSize(15)
 
                 Button("Save to the cloud") {}
                     .isEnabled(device.connectivity.networkAccess == .internet)
                     .horizontalAlignment(.center)
             }
+            .spacing(10)
         }
         """#,
         "ContextMenuSample": #"""
@@ -2974,6 +3283,9 @@ enum Listings {
                     ForEach(Array(items.enumerated()), id: \.offset) { pair in
                         let (index, item) = pair
                         return Text(item)
+                            .fontSize(large ? 20 : 16)
+                            .padding(horizontal: 14, vertical: 10)
+                            .background(Palette.raised)
                             .contextMenu {
                                 Button("Duplicate") { duplicate(at: index) }
                                     .icon("menu_duplicate.png")
@@ -3003,16 +3315,22 @@ enum Listings {
                             }
                     }
                 }
+                .spacing(2)
 
                 Toggle("Rows can be removed", isOn: $removable).kind(.switch)
+                    .accessibilityIdentifier("switch.rows.can.be.removed")
 
                 Toggle("Remove in the menu", isOn: $offersRemove).kind(.switch)
+                    .accessibilityIdentifier("switch.remove.in.the.menu")
 
                 Text("Last: \(chosen)")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
 
                 Button("Start again", action: startAgain)
                     .horizontalAlignment(.start)
             }
+            .spacing(12)
         }
 
         private func duplicate(at index: Int) {
@@ -3047,15 +3365,20 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press the row and hold: its arrow dims while the press stands.")
+                    .fontSize(14)
 
                 // One control: its words name it to a screen reader, and a press on its content is its own.
                 Button("My account", action: open)
+                    .accessibilityIdentifier("content.row")
                     .content {
                         HStack {
                             VStack {
                                 Text("My account")
                                 Text("Manage your profile")
+                                    .fontSize(12)
+                                    .textColor(Palette.subtle)
                             }
+                            .spacing(2)
 
                             Spacer()
 
@@ -3063,11 +3386,15 @@ enum Listings {
                             Image(.forward)
                                 .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
                         }
+                        .spacing(12)
                     }
 
                 Text("Opened \(opened) times")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
 
                 Text("Choose a sorting: the row shows it.")
+                    .fontSize(14)
 
                 // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
                 // content, and a screen reader hears "Sort" with the value the row shows.
@@ -3075,39 +3402,54 @@ enum Listings {
                     Button("Name") { sorting = "Name" }
                     Button("Date") { sorting = "Date" }
                 }
+                .accessibilityIdentifier("content.sort")
                 .accessibilityValue($sorting)
                 .content {
                     HStack {
                         Text("Sort")
                         Spacer()
                         Text($sorting)
+                            .textColor(Palette.subtle)
                     }
+                    .spacing(12)
                 }
 
                 Text("Turn the setting: its detail dims while it is off.")
+                    .fontSize(14)
 
                 // A toggle shows content where its words stand, its switch or its box beside it.
                 Toggle("Notifications", isOn: $notifications)
+                    .accessibilityIdentifier("content.setting")
                     .content {
                         VStack {
                             Text("Notifications")
                             Text("Sound and badge")
+                                .fontSize(12)
+                                .textColor(Palette.subtle)
                                 .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
                         }
+                        .spacing(2)
                     }
 
                 // A link shows content too: its address and its one opening stay its own, its words name it.
                 Link("StateUI's documentation", address: "https://stateui.dev/docs")
+                    .accessibilityIdentifier("content.link")
                     .content {
                         HStack {
                             Image(.link)
                             VStack {
                                 Text("Documentation")
+                                    .textColor(Palette.accent)
                                 Text("stateui.dev")
+                                    .fontSize(12)
+                                    .textColor(Palette.subtle)
                             }
+                            .spacing(2)
                         }
+                        .spacing(8)
                     }
             }
+            .spacing(16)
         }
 
         private func open() {
@@ -3185,6 +3527,7 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Toggle("Enabled", isOn: $enabled).kind(.switch)
+                    .accessibilityIdentifier("control-states.enabled")
                     .horizontalAlignment(.center)
 
                 Text("entered \(entered) · pressed \(presses) times")
@@ -3226,8 +3569,11 @@ enum Listings {
                 row("1 · the source, 0 to 1") {
                     // The source, as it is.
                     Slider($volume)
+                        .accessibilityIdentifier("converters.volume")
+                        .accessibilityLabel("Volume, 0 to 1")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.accent)
                     DebugInfoLabel()
                 }
 
@@ -3236,14 +3582,18 @@ enum Listings {
                     // worked out from `volume` whenever it is written - and a drag
                     // comes back through `back`, in the source's own terms and type.
                     Slider($volume.convert { $0 * 100 } back: { $0 / 100 })
+                        .accessibilityIdentifier("converters.volume.percent")
+                        .accessibilityLabel("Volume, in percent")
                         .minimum(0)
                         .maximum(100)
+                        .tint(Palette.subtle)
                     DebugInfoLabel()
                 }
 
                 row("3 · a caption from the conversion") {
                     // A caption from the conversion: words the host writes.
                     Text($volume.convert { "\(Int(($0 * 100).rounded()))%" })
+                        .fontSize(17)
                     DebugInfoLabel()
                 }
 
@@ -3256,27 +3606,39 @@ enum Listings {
                     // and the two captions would round it their own way.
                     HStack {
                         Stepper($celsius)
+                            .accessibilityIdentifier("converters.celsius")
+                            .accessibilityLabel("Celsius")
                             .step(5)
                             .minimum(-20)
                             .maximum(60)
                         Text($celsius.convert { "\(Int($0)) °C" })
+                            .fontSize(15)
                     }
+                    .spacing(10)
                     HStack {
                         Stepper($celsius.convert { $0 * 9 / 5 + 32 } back: { ($0 - 32) * 5 / 9 })
+                            .accessibilityIdentifier("converters.fahrenheit")
+                            .accessibilityLabel("Fahrenheit")
                             .step(9)
                             .minimum(-4)
                             .maximum(140)
                         Text($celsius.convert { "\(Int($0 * 9 / 5 + 32)) °F" })
+                            .fontSize(15)
                     }
+                    .spacing(10)
                     DebugInfoLabel()
                 }
 
                 row("5 · two states into one") {
                     // TWO STATES INTO ONE: an engine following both.
                     Slider($width)
+                        .accessibilityIdentifier("converters.width")
+                        .accessibilityLabel("Width")
                         .minimum(20)
                         .maximum(200)
                     Slider($height)
+                        .accessibilityIdentifier("converters.height")
+                        .accessibilityLabel("Height")
                         .minimum(20)
                         .maximum(200)
                     // The sides as they are shown, whole, and their product - not the product of what
@@ -3285,6 +3647,7 @@ enum Listings {
                         let (across, down) = (Int(w.rounded()), Int(h.rounded()))
                         return "\(across) × \(down) = \(across * down)"
                     })
+                        .fontSize(17)
                     DebugInfoLabel()
                 }
 
@@ -3293,6 +3656,8 @@ enum Listings {
                     // at build, and what is typed lands on `named` as the host's
                     // own write - so this row stays at one as well.
                     TextField($named)
+                        .accessibilityIdentifier("converters.named")
+                        .accessibilityLabel("A name for it")
                         .placeholder("Call it something")
                     DebugInfoLabel()
                 }
@@ -3305,6 +3670,7 @@ enum Listings {
                     // building it.
                     Text(.multi($named, $width, $height)
                             .convert { "\($0): \(Int($1.rounded())) × \(Int($2.rounded()))" })
+                        .fontSize(17)
                     DebugInfoLabel()
                 }
 
@@ -3317,16 +3683,22 @@ enum Listings {
                     Rectangle()
                         .fill(Palette.accent)
                         .height(12)
+                        .cornerRadius(6)
                         .width(area)
                         .motionLaw(.spring(), for: area)
                         .horizontalAlignment(.start)
+                        .accessibilityIdentifier("converters.bar")
                     // The same result with no motion: the destination, at once.
                     Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
+                        .accessibilityIdentifier("converters.going")
+                        .fontSize(15)
                     // One handler, two writes: the result is worked out once, from both.
                     Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
+                        .accessibilityIdentifier("converters.both")
                     DebugInfoLabel()
                 }
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own, so the
@@ -3335,11 +3707,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .fontSize(11)
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
         """#,
@@ -3450,20 +3828,32 @@ enum Listings {
                     .size($size)
                     .color(color)
                     .isSpinning($spinning)
+                    .accessibilityIdentifier("cube3D.cube")
+                    .accessibilityLabel("Cube")
                     .horizontalAlignment(.center)
 
                 Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Slider($size)
+                    .accessibilityIdentifier("cube3D.size")
+                    .accessibilityLabel("Edge")
                     .minimum(0.2)
                     .maximum(1)
+                    .tint(Palette.accent)
 
                 Picker(CubeColor.allCases, selection: $color) { "\($0)".titled }
+                    .accessibilityIdentifier("cube3D.color")
+                    .accessibilityLabel("Color")
                     .placeholder("Color")
 
                 Toggle("Spin", isOn: $spinning).kind(.switch)
+                    .accessibilityIdentifier("cube3D.spin")
+                    .tint(Palette.accent)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "DatePickerSample": #"""
@@ -3479,6 +3869,8 @@ enum Listings {
                 DebugInfoLabel()
 
                 DatePicker($due)
+                    .accessibilityIdentifier("datePicker.due")
+                    .accessibilityLabel("Due date")
                     .minimum(CalendarDate(year: 2020, month: 1, day: 1))
                     .maximum(CalendarDate(year: 2030, month: 12, day: 31))
                     .format(.long)
@@ -3488,16 +3880,21 @@ enum Listings {
                     }
 
                 Text("Due \(due.text)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Text(picks == 0
                     ? "onDateChanged has not fired"
                     : "onDateChanged: \(chosen), \(picks) so far")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 // A day written from the TREE is not a pick: the field moves and
                 // the count stays where it is.
                 Button("Push it to New Year") { due = CalendarDate(year: 2027, month: 1, day: 1) }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "DeviceDisplaySample": #"""
@@ -3512,17 +3909,24 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(Int(device.display.width ?? 0)) × \(Int(device.display.height ?? 0)) px")
+                    .fontSize(28)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text(device.display.density.map { density in
                     "\(Int((device.display.width ?? 0) / density)) × "
                         + "\(Int((device.display.height ?? 0) / density)) pt at \(density)x"
                 } ?? "density not said")
+                    .fontSize(15)
 
                 Text("orientation · \(device.display.orientation)")
+                    .fontSize(15)
                 Text("rotation · \(device.display.rotation)")
+                    .fontSize(15)
                 Text(device.display.refreshRate.map { "refresh · \(Int($0)) Hz" } ?? "refresh · not said")
+                    .fontSize(15)
             }
+            .spacing(10)
         }
         """#,
         "DeviceInfoSample": #"""
@@ -3540,16 +3944,25 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(app.info.name) \(app.info.version) (\(app.info.build))")
+                    .fontSize(22)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text(app.info.packageName)
+                    .fontSize(15)
 
                 Text("device · \(device.info.manufacturer) \(device.info.model)")
+                    .fontSize(15)
                 Text("system · \(device.info.platform) \(device.info.platformVersion)")
+                    .fontSize(15)
                 Text("formFactor · \(device.info.formFactor)")
+                    .fontSize(15)
                 Text("virtual · \(device.info.isVirtual.map { $0 ? "yes" : "no" } ?? "not said")")
+                    .fontSize(15)
                 Text("name · \(device.info.name.isEmpty ? "not said" : device.info.name)")
+                    .fontSize(15)
             }
+            .spacing(10)
         }
         """#,
         "DialogsSample": #"""
@@ -3627,9 +4040,15 @@ enum Listings {
                 }
 
                 Text(answer)
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Text("the draft is called '\(name)', marked '\(mark)'")
+                    .fontSize(14)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "DragAndDropSample": #"""
@@ -3656,10 +4075,13 @@ enum Listings {
                     ForEach(items) { item in
                         ZStack {
                             Text(item)
+                                .fontSize(14)
+                                .padding(horizontal: 12, vertical: 8)
                         }
                         .style(.card)
                         .stroke(Palette.outline)
                         .lineWidth(1)
+                        .shape(.roundedRectangle(8))
                         // What travels is decided before the drag starts: a
                         // native drag session needs its payload at once.
                         .dragText(item)
@@ -3669,29 +4091,45 @@ enum Listings {
                         .id(item)
                     }
                 }
+                .spacing(8)
 
                 Text(finished)
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 SectionTitle("Drop here")
 
                 ZStack {
                     VStack {
                         Text("Basket \(basketNumber)")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
 
                         Text(over
                             ? "let go to drop it"
                             : (basket.isEmpty ? "nothing yet" : "\(basket.count) dropped"))
+                            .fontSize(15)
+                            .horizontalTextAlignment(.center)
 
                         ForEach(Array(basket.enumerated()), id: \.offset) { pair in
                             Text(pair.element)
+                                .fontSize(13)
+                                .textColor(Palette.subtle)
+                                .horizontalTextAlignment(.center)
                         }
                     }
+                    .spacing(4)
+                    .padding(24)
                 }
                 .style(.card)
                 // Lit while something is over it and dark again once it leaves,
                 // which is what the two events are for.
                 .stroke(over ? Palette.accent : Palette.outline)
                 .lineWidth(over ? 2 : 1)
+                .shape(.roundedRectangle(10))
+                .background(over ? Palette.selected : .transparent)
                 .onDragEntered { over = true }
                 .onDragExited { over = false }
                 // A drop is not a leave, so the light comes down here too. Words
@@ -3704,11 +4142,13 @@ enum Listings {
                 .id(basketNumber)
 
                 Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
+                    .accessibilityIdentifier("drag.swaps")
 
                 Button("Empty it") { basket = [] }
                     .horizontalAlignment(.center)
                     .isEnabled(!basket.isEmpty)
             }
+            .spacing(12)
             // A second over the basket swaps it; a drag leaving sooner cancels it.
             .onChanged(over, policy: .cancelPrevious) {
                 guard over, swaps else { return }
@@ -3733,29 +4173,40 @@ enum Listings {
                 card("Tap the turned card")
                     .rotation(20)
                     .onTapped { turned += 1 }
+                    .accessibilityIdentifier("drawnAway.turned")
 
                 // Moved 120 points to the right: a tap where it stands counts, one where its frame lies does not.
                 card("Tap the moved card")
                     .translationX(120)
                     .onTapped { moved += 1 }
+                    .accessibilityIdentifier("drawnAway.moved")
 
                 // Grown by half: a tap on the grown edge counts.
                 card("Tap the grown card")
                     .scale(1.5)
                     .onTapped { grown += 1 }
+                    .accessibilityIdentifier("drawnAway.grown")
 
                 Text("Turned \(turned), moved \(moved), grown \(grown)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
+                    .accessibilityIdentifier("drawnAway.counts")
             }
+            .spacing(36)
         }
 
         private func card(_ words: String) -> some View {
             ZStack {
                 Text(words)
+                    .fontSize(15)
+                    .padding(20)
+                    .horizontalTextAlignment(.center)
             }
             .width(220)
             .style(.card)
             .stroke(Palette.outline)
             .lineWidth(1)
+            .shape(.roundedRectangle(10))
         }
         """#,
         "DrivenReadingSample": #"""
@@ -3784,6 +4235,8 @@ enum Listings {
                 .style(.card)
                 .width($width)
                 .height(28)
+                .background(Palette.accent)
+                .shape(.roundedRectangle(8))
                 .lineWidth(0)
                 .horizontalAlignment(.start)
 
@@ -3792,6 +4245,7 @@ enum Listings {
                 // where it has got to, both of the same frame. The distance
                 // between them is written as it is, and shown on that frame.
                 Text($readings)
+                    .fontSize(17)
                     .engine(sampling: $width) { _, width in
                         readings = "going to \(Int(width.destination)) — showing \(Int(width.value))"
                         apart = abs(width.destination - width.value)
@@ -3799,6 +4253,8 @@ enum Listings {
                     }
 
                 Text("how far apart the two readings are")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 // The SAME arithmetic drawn: the distance between where the value
                 // is going and where it is. It is widest the moment a button is
@@ -3811,6 +4267,8 @@ enum Listings {
                 // A number worked out, not chosen: it stands at once, never animated.
                 .motionLaw(.none, for: $apart)
                 .height(10)
+                .background(Palette.subtle)
+                .shape(.roundedRectangle(5))
                 .lineWidth(0)
                 .horizontalAlignment(.start)
 
@@ -3829,7 +4287,9 @@ enum Listings {
                     // takes that as where it is going - so both readings agree again.
                     Button("Stop") { try $width.motionChannel?.stop() }
                 }
+                .spacing(10)
             }
+            .spacing(12)
         }
         """#,
         "DrivenSample": #"""
@@ -3867,12 +4327,14 @@ enum Listings {
                         Rectangle()
                             .fill($tint)
                             .height(6)
+                            .cornerRadius(3)
                             .verticalAlignment(.center)
 
                         Rectangle()
                             .fill(Palette.brand)
                             .width(20)
                             .height(20)
+                            .cornerRadius(10)
                             .horizontalAlignment(.start)
                             .verticalAlignment(.center)
                             .translationX($offset)
@@ -3881,13 +4343,17 @@ enum Listings {
                     .height(28)
                 }
                 .style(.card)
+                .padding(16)
+                .background(Palette.well)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
                 .horizontalAlignment(.center)
 
                 // WORDS AN ENGINE WRITES, sampling the same value: before each
                 // frame is shown it is handed where the marker HAS GOT TO and
                 // writes the percentage, and nothing here reads anything.
                 Text($percent)
+                    .fontSize(28)
                     .fontWeight(.bold)
                     .horizontalAlignment(.center)
                     .engine(sampling: $offset) { _, offset in
@@ -3898,6 +4364,8 @@ enum Listings {
                 // Off ordinary state: described again each time the switch is
                 // thrown.
                 Text("Sent under \(law)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .horizontalAlignment(.center)
 
                 HStack {
@@ -3905,10 +4373,12 @@ enum Listings {
                     button("Half") { try go(to: 0.5) }
                     button("Full") { try go(to: 1) }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 SwitchRow("Take the long way", $slowly)
             }
+            .spacing(12)
             // THE LAW BOTH VALUES TRAVEL UNDER, declared for each: the switch
             // gives the next destination its way.
             .motionLaw(Self.law(slowly: slowly), for: $offset)
@@ -3950,8 +4420,10 @@ enum Listings {
                     Button("Center") { offset = 0 }
                     Button("Right") { offset = 120 }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(16)
             // THE ENGINE THAT ANIMATES THE STATE, while this view stands.
             .engine(animating: $offset) { cycle, motion in
                 // A spring towards the destination, damped by the speed.
@@ -4005,15 +4477,22 @@ enum Listings {
                 ZStack {
                     // Off a driven state: written ten times a second, never described.
                     Text($reading)
+                        .fontSize(44)
                         .fontWeight(.bold)
+                        .horizontalTextAlignment(.center)
                         .horizontalAlignment(.center)
                 }
                 .style(.card)
+                .padding(horizontal: 24, vertical: 16)
+                .background(Palette.well)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
                 .horizontalAlignment(.center)
 
                 // Off state: the same reading, described every time it lands.
                 Text("Lap: \(lap)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .horizontalAlignment(.center)
 
                 HStack {
@@ -4034,8 +4513,10 @@ enum Listings {
                         lap = "-"
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
             .engine(tracking: $running) { cycle in
                 guard running else { return .wait }
 
@@ -4072,13 +4553,18 @@ enum Listings {
         var body: some View {
             VStack {
                 Text($counted)
+                    .accessibilityIdentifier("engine.counted")
 
                 Text($seen)
+                    .accessibilityIdentifier("engine.seen")
 
                 Toggle("Words first", isOn: $wordsFirst).kind(.switch)
+                    .accessibilityIdentifier("engine.words.first")
 
                 Button("Tap") { taps += 1 }
+                    .accessibilityIdentifier("engine.tap")
             }
+            .spacing(12)
             // Counts the taps.
             .engine(following: $taps, priority: 0) { _ in
                 count = taps
@@ -4113,7 +4599,10 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("\(session.name) - \(session.visits) visit(s)")
+                        .fontSize(17)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(2)
             }
         }
 
@@ -4125,6 +4614,8 @@ enum Listings {
 
             var body: some View {
                 TextField(session.$name)
+                    .accessibilityIdentifier("environment.name")
+                    .accessibilityLabel("Signed-in name")
                     .placeholder("Signed-in name")
             }
         }
@@ -4147,10 +4638,12 @@ enum Listings {
                     NameEditor()
                 }
                 .environment(session)
+                .spacing(12)
 
                 VisitBadge()
                     .environment(preview)
             }
+            .spacing(14)
         }
         """#,
         "Explanations": #"""
@@ -4162,6 +4655,7 @@ enum Listings {
                 Button("Sync") { explained = "Sync keeps your mail the same on every device." }
                 Button("Backup") { explained = "Backup saves a copy of your mail every night." }
             }
+            .spacing(10)
             .popover(item: $explained) { words in
                 Text(words).width(220).padding(16)
             }
@@ -4209,9 +4703,13 @@ enum Listings {
                 // A text file dragged from the system onto it is read into the editor.
                 ZStack {
                     Text(dropping ? "let go to read it" : "Drop a text file here")
+                        .fontSize(15)
+                        .horizontalTextAlignment(.center)
+                        .padding(20)
                 }
                 .stroke(dropping ? Palette.accent : Palette.outline)
                 .lineWidth(dropping ? 2 : 1)
+                .shape(.roundedRectangle(10))
                 .onDragEntered { dropping = true }
                 .onDragExited { dropping = false }
                 .onDropped(files: [FileType("Text", extensions: ["txt", "md"])], policy: .waitForPrevious) { files in
@@ -4223,7 +4721,10 @@ enum Listings {
                 }
 
                 Text(answer)
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "FollowsAFinger": #"""
@@ -4261,6 +4762,7 @@ enum Listings {
                     .horizontalAlignment(.center)
                     .isEnabled(!trail.isEmpty)
             }
+            .spacing(12)
         }
         """#,
         "FollowsState": #"""
@@ -4294,6 +4796,7 @@ enum Listings {
                 Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "FormKeepingItsHandle": #"""
@@ -4305,18 +4808,26 @@ enum Listings {
         var body: some View {
             VStack {
                 Toggle("Show the field", isOn: $shown).kind(.switch)
+                    .accessibilityIdentifier("control.form.shown")
 
                 if shown {
                     TextField(form.$query)
+                        .accessibilityIdentifier("control.form.field")
                         .placeholder("Search")
                         .control(form.queryField)
                 }
 
                 // The model calls through the handle it keeps; the view only pins it.
                 Button("Begin editing", policy: .ignoreWhileRunning, action: beginEditing)
+                    .accessibilityIdentifier("control.form.begin")
 
                 Text(says)
+                    .accessibilityIdentifier("control.form.says")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func beginEditing() async throws {
@@ -4362,11 +4873,16 @@ enum Listings {
                 ForEach(rows, id: \.0) { row in
                     VStack {
                         Text(row.0)
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
 
                         Text(row.1)
+                            .fontSize(15)
                     }
+                    .spacing(1)
                 }
             }
+            .spacing(10)
             .onCreated {
                 let hostZone = locale.timeZone?.identifier ?? ""
 
@@ -4464,6 +4980,7 @@ enum Listings {
                 VStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(8)
                         .width(80)
                         .height(48)
                         // A TRANSFORM: it moves what is drawn, never the layout.
@@ -4475,23 +4992,38 @@ enum Listings {
                         .samples(\.layoutFrame, into: $placed)
                         .samples(\.presentationFrame, into: $drawn)
                         .control(card)
+                        .accessibilityIdentifier("stages.card")
                 }
                 // Slow enough to read the numbers on the way.
                 .motionLaw(.eased(.milliseconds(1200)))
+                .padding(24)
+                .background(Palette.selected)
 
                 SwitchRow("Larger", $larger)
                 SwitchRow("At the far end", $far)
 
                 Text("layout · \(Self.words(placed))")
+                    .accessibilityIdentifier("stages.layout")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 Text("drawn · \(Self.words(drawn))")
+                    .accessibilityIdentifier("stages.drawn")
+                    .fontSize(13)
+                    .textColor(Palette.brand)
+                    .horizontalTextAlignment(.center)
 
                 // ONE READING, where the two above follow: pressed while the
                 // card moves, it says where the movement has got it to.
                 Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
+                    .accessibilityIdentifier("stages.ask")
 
                 Text(asked)
+                    .accessibilityIdentifier("stages.asked")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func askOnce() async throws {
@@ -5228,6 +5760,7 @@ enum Listings {
                 Grid {
                     Rectangle()
                         .fill(Palette.raised)
+                        .cornerRadius(14)
 
                     // THE WHOLE CONTROL: the run made below - one card per item, each
                     // named by its name - and one word for the shape they stand in.
@@ -5263,7 +5796,11 @@ enum Listings {
                         .horizontalAlignment(.center)
 
                     Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(6)
                 .gridRow(1)
 
                 HStack {
@@ -5285,6 +5822,7 @@ enum Listings {
                         shown = min(shown, cards.count - 1)
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(2)
 
@@ -5295,6 +5833,7 @@ enum Listings {
                     Button("Next") { shown += 1 }
                         .isEnabled(shown < cards.count - 1)
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(3)
 
@@ -5306,10 +5845,12 @@ enum Listings {
 
                     SwitchRow("Right to left", $rightToLeft)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
                 .gridRow(4)
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(8)
         }
 
         /// The next card not in the gallery, if any is left.
@@ -5350,6 +5891,7 @@ enum Listings {
             return run.shade {
                 Rectangle()
                     .fill(Color(hex: 0x000000))
+                    .cornerRadius(16)
             }
         }
 
@@ -5363,14 +5905,19 @@ enum Listings {
                         .contentMode(.fill)
 
                     Text(card.name)
+                        .fontSize(18)
                         .fontWeight(.bold)
+                        .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
+                        .padding(horizontal: 12, vertical: 10)
+                        .background(Color(hex: 0x000000, opacity: 0.7))
                         .verticalAlignment(.end)
                 }
                 .clipsContent(true)
             }
             .style(.card)
             .lineWidth(0)
+            .shape(.roundedRectangle(16))
         }
         """#,
         "GalleryWindow": #"""
@@ -5462,6 +6009,8 @@ enum Listings {
                 // in towards the middle.
                 VStack {
                     Text("the parent")
+                        .fontSize(11)
+                        .textColor(Palette.brand)
 
                     // The reader's content is built FROM the measurement, which
                     // is the reader's own @State. The three handlers write the
@@ -5469,7 +6018,9 @@ enum Listings {
                     // them - so a settled frame builds the reader AND the page.
                     GeometryReader { frame in
                         Text("\(Int(frame.width)) × \(Int(frame.height))")
+                            .fontSize(22)
                             .fontWeight(.bold)
+                            .textColor(Palette.onAccent)
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
                     }
@@ -5477,6 +6028,7 @@ enum Listings {
                     // describes it.
                     .width($width)
                     .height(120)
+                    .background(Palette.accent)
                     .horizontalAlignment(.center)
                     // Reporting is a modifier on ANY view - one handler per
                     // space. Nothing is measured unless something asks: a view
@@ -5495,24 +6047,41 @@ enum Listings {
                         if widthWords != next { widthWords = next }
                     }
                 }
+                .spacing(8)
+                .padding(16)
+                .background(Palette.selected)
 
                 Slider($width)
+                    .accessibilityIdentifier("frameReader.width")
+                    .accessibilityLabel("Width")
                     .minimum(140)
                     .maximum(340)
 
                 Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
+                    .accessibilityIdentifier("frameReader.second")
 
                 Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 Text($widthWords)
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 // Where the panel sits, in three spaces. The first is against the
                 // tinted box above, which is why that box is drawn at all.
                 Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
+                    .fontSize(13)
+                    .textColor(Palette.brand)
+                    .horizontalTextAlignment(.center)
 
                 Text("in the window · \(Int(window.x)), \(Int(window.y))")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 // A plain write: the host carries the panel's width and the
                 // slider's thumb off the same state, together, and the frame
@@ -5520,6 +6089,7 @@ enum Listings {
                 Button("Animate the width") { width = width < 240 ? 340 : 140 }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
             // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
             // panel and not by the slider, which only show it.
             .motionLaw(.eased(.milliseconds(500)), for: $width)
@@ -5536,7 +6106,11 @@ enum Listings {
                 // Columns at least 100 wide: as many as the width holds.
                 ItemsView(0..<120) { number in
                     Text("\(number)")
+                        .fontSize(15)
                         .fontWeight(.bold)
+                        .textColor(.white)
+                        .horizontalTextAlignment(.center)
+                        .verticalTextAlignment(.center)
                         .height(72)
                         .background(Self.hues[number % Self.hues.count])
                 }
@@ -5548,9 +6122,12 @@ enum Listings {
                     .gridRow(1)
 
                 Text(opened.map { "Tile \($0) opened." } ?? "Open a tile.")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "GridPlacement": #"""
@@ -5582,12 +6159,15 @@ enum Listings {
                 }
                 .rows(.fixed(64, count: 2), .automatic)
                 .columns(.fill, .proportional(wideSecondColumn ? 2 : 1))
+                .rowSpacing(10)
+                .columnSpacing(10)
 
                 // Changing a definition patches the grid in place: the cells keep
                 // their controls and only the column widths move.
                 SwitchRow("Second column twice as wide", $wideSecondColumn)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// One colored cell, composed rather than built inline - and placed with
@@ -5598,6 +6178,12 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .fontSize(12)
+                    .textColor(.white)
+                    .background(color)
+                    .padding(8)
+                    .horizontalTextAlignment(.center)
+                    .verticalTextAlignment(.center)
             }
         }
         """#,
@@ -5628,16 +6214,25 @@ enum Listings {
                 ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
                     let section = ItemsSection(shelf.items) { item in
                         Text(item)
+                            .fontSize(14)
+                            .padding(horizontal: 14, vertical: 10)
                     }
                     .id(shelf.name)
                     .header {
                         Text(shelf.name)
+                            .fontSize(12)
                             .fontWeight(.bold)
+                            .textColor(Palette.subtle)
+                            .padding(horizontal: 14, vertical: 8)
+                            .background(Palette.raised)
                     }
 
                     return counts
                         ? section.footer {
                             Text("\(shelf.items.count) items")
+                                .fontSize(12)
+                                .textColor(Palette.subtle)
+                                .padding(horizontal: 14, vertical: 6)
                         }
                         : section
                 })
@@ -5648,6 +6243,7 @@ enum Listings {
                     .horizontalAlignment(.end)
             }
             .rows(.automatic, .fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "GrowingWords": #"""
@@ -5664,6 +6260,7 @@ enum Listings {
                 SwitchRow("Longer words", $long)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "HTTPRequestSample": #"""
@@ -5677,10 +6274,15 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("Weather in Kraków", policy: .cancelPrevious, action: askTheWeather)
+                    .accessibilityIdentifier("httpRequest.weather")
                     .horizontalAlignment(.center)
 
                 Text(said)
+                    .accessibilityIdentifier("httpRequest.said")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func askTheWeather() async throws {
@@ -5724,6 +6326,7 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(12)
                         .width(100)
                         .height(80)
                         .horizontalAlignment(.start)
@@ -5736,6 +6339,7 @@ enum Listings {
                                 .range(0...240)
                                 .snaps([120])
                                 .release(.projected(.spring())))
+                        .accessibilityIdentifier("panel")
                 }
                 .width(340)
                 .height(80)
@@ -5749,8 +6353,10 @@ enum Listings {
 
                     Button("End") { offset = 240 }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(16)
             // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.
             .motionLaw(.spring(), for: $offset)
         }
@@ -5769,8 +6375,10 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(16)
                     Text("Press me")
                         .fontWeight(.semibold)
+                        .textColor(Palette.onBrand)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
                 }
@@ -5778,12 +6386,14 @@ enum Listings {
                 .height(96)
                 .horizontalAlignment(.center)
                 .interaction(.elasticPress(maximumOffset: 10, scale: 1.03, maximumScale: 1.08))
+                .accessibilityIdentifier("pressed")
 
                 // THE HAND TAKES THE CHIP ITSELF: it stays under the hand any way, and goes back where the stack
                 // puts it once let go - on the spring its body names.
                 ZStack {
                     Rectangle()
                         .fill(Palette.raised)
+                        .cornerRadius(22)
                     Text("Drag me")
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
@@ -5793,12 +6403,14 @@ enum Listings {
                 .horizontalAlignment(.center)
                 .interaction(.drag(.all))
                 .layoutBody(.onChange(response: .milliseconds(320), damping: 0.7))
+                .accessibilityIdentifier("dragged")
 
                 // THROWN UP FAR ENOUGH, THE TICKET FLIES ON OUT OF SIGHT, AND `onDismissed` IS TOLD ONCE IT IS OUT.
                 // Nothing removes it here, so it comes back where the stack puts it.
                 ZStack {
                     Rectangle()
                         .fill(Palette.raised)
+                        .cornerRadius(12)
                     Text("Throw me up - \(thrown)")
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
@@ -5809,7 +6421,9 @@ enum Listings {
                 .interaction(.drag(.vertical).dismissal(directions: .up, threshold: 80))
                 .onDismissed { _ in thrown += 1 }
                 .layoutBody(.onChange(response: .milliseconds(320), damping: 0.8))
+                .accessibilityIdentifier("thrown")
             }
+            .spacing(28)
         }
         """#,
         "HomeScreenSample": #"""
@@ -5958,6 +6572,7 @@ enum Listings {
                 MotionLayout(Array(0..<boards), parameters: $board) { _ in
                     Rectangle()
                         .fill(Palette.text)
+                        .cornerRadius(4)
                 } placements: { context, board in
                     (0..<boards).map { dot($0, of: boards, board, context.bounds) }
                 }
@@ -5973,6 +6588,7 @@ enum Listings {
                 }
             }
             .rows(.fill, .automatic)
+            .rowSpacing(8)
             // THE LAW `board` TRAVELS UNDER, wherever it is shown.
             .motionLaw(Self.turning, for: $board)
         }
@@ -6081,6 +6697,7 @@ enum Listings {
                             ZStack {
                                 Rectangle()
                                     .fill(.white)
+                                    .cornerRadius(48)
                                     .opacity(0.3)
                                 Image(icon.glyph)
                                     .width(48)
@@ -6093,9 +6710,12 @@ enum Listings {
                             .horizontalAlignment(.center)
 
                             Text(icon.name)
+                                .fontSize(24)
                                 .fontWeight(.semibold)
+                                .textColor(.white)
                                 .horizontalAlignment(.center)
                         }
+                        .spacing(12)
                         .verticalAlignment(.center)
                         .transition(HomeScreenSample.landing)
                         .motionLaw(HomeScreenSample.late)
@@ -6105,6 +6725,7 @@ enum Listings {
                         ZStack {
                             Rectangle()
                                 .fill(.white)
+                                .cornerRadius(3)
                                 .opacity(0.7)
                                 .width(120)
                                 .height(6)
@@ -6117,7 +6738,10 @@ enum Listings {
                         .motionLaw(HomeScreenSample.late)
                         .onPanUpdated { pan in try pulled(pan) }
                         .onTapped { opened = nil }
+                        .accessibilityIdentifier("home.app.bar")
                     }
+                    .background(icon.color)
+                    .shape(.roundedRectangle(24))
                     .transitionID(icon.name)
                     .motionLaw(HomeScreenSample.opening)
                 }
@@ -6129,6 +6753,7 @@ enum Listings {
                 .scaleX($size)
                 .scaleY($size)
                 .pivotY(1)
+                .accessibilityIdentifier("home.app")
                 // Let go short, the app stands again under the opening law.
                 .motionLaw(HomeScreenSample.opening, for: $x)
                 .motionLaw(HomeScreenSample.opening, for: $y)
@@ -6177,6 +6802,7 @@ enum Listings {
                         ZStack {
                             Rectangle()
                                 .fill(.white)
+                                .cornerRadius(21)
                                 .opacity(0.3)
                                 .width(42)
                                 .height(42)
@@ -6189,6 +6815,8 @@ enum Listings {
                                 .horizontalAlignment(.center)
                                 .verticalAlignment(.center)
                         }
+                        .background(icon.color)
+                        .shape(.roundedRectangle(14))
                         .width(60)
                         .height(60)
                         .horizontalAlignment(.center)
@@ -6200,8 +6828,10 @@ enum Listings {
                     }
 
                     Text(icon.name)
+                        .fontSize(12)
                         .horizontalAlignment(.center)
                 }
+                .spacing(6)
                 .verticalAlignment(.center)
                 // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
                 // icon's own state, on a spring that goes a little past and back.
@@ -6213,6 +6843,7 @@ enum Listings {
                 .interaction(.drag(.all, begins: .longPress))
                 // A PRESS THE HAND DID NOT TAKE OPENS THE ICON'S APP.
                 .onTapped { opened = icon.name }
+                .accessibilityIdentifier("home.icon.\(icon.name)")
             }
         }
 
@@ -6239,23 +6870,32 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Here: \(locale.timeZone?.identifier ?? "…") \(today)")
+                    .fontSize(17)
                     .fontWeight(.bold)
 
                 Text(season)
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
 
                 ForEach(clocks, id: \.0) { clock in
                     HStack {
                         Text(clock.0)
+                            .fontSize(14)
                             .horizontalAlignment(.start)
 
                         Text(clock.1)
+                            .fontSize(14)
+                            .textColor(Palette.accent)
                             .horizontalAlignment(.end)
+                            .horizontalTextAlignment(.end)
                     }
+                    .spacing(12)
                 }
 
                 Button("Read again", policy: .ignoreWhileRunning) { try await read() }
                     .horizontalAlignment(.center)
             }
+            .spacing(10)
             .onCreated { try await read() }
         }
 
@@ -6334,8 +6974,10 @@ enum Listings {
                         .contentMode(.fit)
                         .width(64)
                         .height(64)
+                        .padding(12)
                         .stroke(Palette.outline)
                         .lineWidth(1)
+                        .shape(.roundedRectangle(12))
                         .onPressed { pressed = true }
                         .onReleased { pressed = false }
 
@@ -6346,10 +6988,15 @@ enum Listings {
                         .contentMode(.fit)
                         .width(64)
                         .height(64)
+                        .padding(12)
+                        .background(Palette.accent)
+                        .shape(.roundedRectangle(32))
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 Text(pressed ? "Held down" : "Tapped \(taps) time\(taps == 1 ? "" : "s")")
+                    .fontSize(14)
                     .horizontalAlignment(.center)
 
                 // Words and a picture: the picture on the side chosen, the gap
@@ -6381,12 +7028,14 @@ enum Listings {
                     Button("Add") { taps += 1 }.icon(.add).shows(.iconOnly).iconSize(toolSize)
                     Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 Slider($toolSize)
                     .minimum(10)
                     .maximum(32)
             }
+            .spacing(12)
         }
         """#,
         "IconSample": #"""
@@ -6406,13 +7055,16 @@ enum Listings {
 
                             Text("\(icon)")
                                 .textRole(.caption)
+                                .horizontalTextAlignment(.center)
                         }
+                        .spacing(4)
                         .gridColumn(place % 4)
                         .gridRow(place / 4)
                     }
                 }
                 .columns(.fill(count: 4))
                 .rows(.automatic(count: 8))
+                .rowSpacing(12)
 
                 SectionTitle("In a tint of their own")
 
@@ -6421,6 +7073,7 @@ enum Listings {
                     Image(.heart).tint(.red).width(24).height(24)
                     Image(.checkmark).tint(.green).width(24).height(24)
                 }
+                .spacing(12)
 
                 SectionTitle("In the button's color")
 
@@ -6436,6 +7089,7 @@ enum Listings {
                         .icon(.settings)
                         .shows(.iconOnly)
                 }
+                .spacing(12)
 
                 SectionTitle("Made as bytes")
 
@@ -6449,7 +7103,9 @@ enum Listings {
                     Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
             }
+            .spacing(12)
         }
         """#,
         "IdentitySample": #"""
@@ -6473,6 +7129,7 @@ enum Listings {
                     Button("Rotate") { items = Array(items.dropFirst()) + [items[0]] }
                         .isEnabled(items.count > 1)
                 }
+                .spacing(10)
 
                 // Each row is identified by its ITEM - ForEach's rule, and the
                 // reason a plain `for` does not compile here: known by position,
@@ -6487,7 +7144,9 @@ enum Listings {
                         IdentityRow(item: item, items: $items)                    
                     }
                 }
+                .spacing(6)
             }
+            .spacing(12)
         }
 
         /// One row, with something worth keeping in it: what is typed lives in the
@@ -6502,9 +7161,12 @@ enum Listings {
                 // The field takes what the name and the button leave.
                 Grid {
                     Text(item)
+                        .fontSize(15)
                         .verticalAlignment(.center)
 
                     TextField($typed)
+                        .accessibilityIdentifier("identity.typed")
+                        .accessibilityLabel("Anything typed here")
                         .placeholder("type here")
                         .gridColumn(1)
 
@@ -6512,6 +7174,7 @@ enum Listings {
                         .gridColumn(2)
                 }
                 .columns(.fixed(90), .fill, .automatic)
+                .columnSpacing(10)
             }
         }
         """#,
@@ -6539,6 +7202,7 @@ enum Listings {
                         .width(48)
                         .height(48)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
 
                 SectionTitle("Fit, fill or stretch")
@@ -6551,28 +7215,44 @@ enum Listings {
                             .contentMode(.fit)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.fit)")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
 
                     VStack {
                         Image("nav_media.png")
                             .contentMode(.fill)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.fill)")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
 
                     VStack {
                         Image("nav_media.png")
                             .contentMode(.stretch)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.stretch)")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
 
                 SectionTitle("One per theme")
@@ -6587,8 +7267,10 @@ enum Listings {
                         .height(32)
 
                     Text("a dark file beside it - switch the system between light and dark")
+                        .fontSize(13)
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
 
                 HStack {
                     Image("warning.png")
@@ -6596,8 +7278,10 @@ enum Listings {
                         .height(32)
 
                     Text("one file, the same in both themes")
+                        .fontSize(13)
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
 
                 SectionTitle("A picture with frames")
 
@@ -6608,11 +7292,15 @@ enum Listings {
                         .isAnimating($animates)
                         .width(48)
                         .height(48)
+                        .accessibilityIdentifier("image.turning")
 
                     Toggle("Animating", isOn: $animates).kind(.switch)
+                        .accessibilityIdentifier("image.animates")
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
             }
+            .spacing(12)
         }
         """#,
         "InteropActsSample": #"""
@@ -6628,6 +7316,8 @@ enum Listings {
                 DebugInfoLabel()
 
                 TextField($line)
+                    .accessibilityIdentifier("interopActs.line")
+                    .accessibilityLabel("A line for the log")
 
                 Button("Write it to the system's log", policy: .ignoreWhileRunning) {
                     try await application.call(GalleryContract.log, line)
@@ -6667,7 +7357,10 @@ enum Listings {
                 }
 
                 Text(status)
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(8)
         }
         """#,
         "InteropControlSample": #"""
@@ -6684,12 +7377,15 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Text("signal: \(signal)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Button("Advance") {
                     let all = TrafficSignal.allCases
                     signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
                 }
             }
+            .spacing(8)
         }
         """#,
         "InteropEventsSample": #"""
@@ -6702,11 +7398,15 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("battery: \(battery)")
+                    .fontSize(17)
 
                 Text(log.isEmpty
                     ? "Plug or unplug the power."
                     : log.suffix(4).joined(separator: "\n"))
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
             }
+            .spacing(8)
             // Heard while the page stands: subscribed as it is made, cancelled as it leaves.
             .onHostEvent(GalleryContract.batteryChanged) { level, charging in
                 battery = "\(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
@@ -6722,6 +7422,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Type in the field: the arrows move through the list, and Escape empties the field.")
+                    .fontSize(14)
 
                 VStack {
                     TextField($query)
@@ -6731,6 +7432,7 @@ enum Listings {
                     Text(row == 1 ? "▸ Bread" : "Bread")
                     Text(row == 2 ? "▸ Cheese" : "Cheese")
                 }
+                .spacing(6)
                 // The stack holds the field, so these keys are its while the field holds the keyboard. Page Up and
                 // Page Down go to the ends; Tab goes down a row, and back up with Shift held.
                 .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
@@ -6743,6 +7445,7 @@ enum Listings {
                     }
                 }
             }
+            .spacing(16)
         }
         """#,
         "KeyboardSample": #"""
@@ -6760,10 +7463,14 @@ enum Listings {
                 DebugInfoLabel()
 
                 TextField($name)
+                    .accessibilityIdentifier("keyboard.name")
+                    .accessibilityLabel("Name")
                     .placeholder("Name")
                     .control(first)
 
                 TextField($note)
+                    .accessibilityIdentifier("keyboard.note")
+                    .accessibilityLabel("Note")
                     .placeholder("Note")
 
                 HStack {
@@ -6773,6 +7480,7 @@ enum Listings {
                     Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
                         .horizontalAlignment(.fill)
                 }
+                .spacing(8)
 
                 Button("Close keyboard", policy: .ignoreWhileRunning) {
                     said = try await window.hideOnScreenKeyboard()
@@ -6781,7 +7489,10 @@ enum Listings {
                 }
 
                 Text(said.isEmpty ? "Nothing said yet." : said)
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
             }
+            .spacing(12)
         }
         """#,
         "LabelSample": #"""
@@ -6800,6 +7511,7 @@ enum Listings {
                     Label($status, icon: .refresh)
                     Button("Sync") { status = status == "Synced" ? "Syncing…" : "Synced" }
                 }
+                .spacing(12)
 
                 // A sidebar's rows: every picture in one square, as far from its words.
                 VStack {
@@ -6808,9 +7520,11 @@ enum Listings {
                     Label("Gallery", icon: "nav_home.png")
                         .iconSize(large ? 28 : 20).iconSpacing(12)
                 }
+                .spacing(10)
 
                 Toggle("Larger pictures", isOn: $large).kind(.switch)
             }
+            .spacing(12)
             // On the page's bar: words nobody chooses, in their color where the bar draws one.
             .toolbar { Label("Favorites", icon: .star).textColor(.orange) }
         }
@@ -6834,20 +7548,27 @@ enum Listings {
                 // that took.
                 HStack {
                     Button("+1") { counter += 1 }
+                        .accessibilityIdentifier("cost.add")
 
                     // A choice of more than two, so a button that cycles them.
                     Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 Text("Layer one · a get")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
 
                 ReaderBlock(counter: $counter, leaves: leaves)
 
                 Text("Layer two · a channel")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
 
                 ChannelBlock(counter: $counter, leaves: leaves)
             }
+            .spacing(8)
         }
 
         /// The block wired to layer one: the number is read inside the closure, so a
@@ -6873,14 +7594,19 @@ enum Listings {
                                     .fill(Palette.outline)
                                     .width(7)
                                     .height(14)
+                                    .cornerRadius(2)
+                                    .margin(1)
                                     .id(index)
                             }
                         }
+                        .spacing(2)
                     }
 
                     HStack {
                         Text("Counter \(shown)")
+                            .fontSize(13)
                             .fontWeight(.bold)
+                            .margin(horizontal: 6, vertical: 0)
 
                         // Built when the differ reaches it - after every leaf above,
                         // whose views a container builds only then.
@@ -6889,7 +7615,9 @@ enum Listings {
                         DebugInfoLabel()   // climbs on every press
                             .height(15)
                     }
+                    .spacing(2)
                 }
+                .spacing(2)
             }
         }
 
@@ -6912,14 +7640,19 @@ enum Listings {
                                     .fill(Palette.outline)
                                     .width(7)
                                     .height(14)
+                                    .cornerRadius(2)
+                                    .margin(1)
                                     .id(index)
                             }
                         }
+                        .spacing(2)
                     }
 
                     HStack {
                         Text($counter.convert { "Counter \($0)" })
+                            .fontSize(13)
                             .fontWeight(.bold)
+                            .margin(horizontal: 6, vertical: 0)
 
                         // Built after every leaf above, as in the first block.
                         Spent(since: began, views: leaves, named: "cost.channelled")
@@ -6927,7 +7660,9 @@ enum Listings {
                         DebugInfoLabel()   // stays at one on +1
                             .height(15)
                     }
+                    .spacing(2)
                 }
+                .spacing(2)
             }
         }
 
@@ -6951,7 +7686,10 @@ enum Listings {
 
             var body: some View {
                 Text(took(began, views))
+                    .fontSize(12)
+                    .textColor(Palette.accent)
                     .height(15)
+                    .accessibilityIdentifier(name)
             }
         }
 
@@ -6998,16 +7736,19 @@ enum Listings {
 
                 boxed("Layer one · a get") {
                     Text("Counter \(counter)")
+                        .fontSize(20)
                         .fontWeight(.bold)
                     DebugInfoLabel()   // climbs, "for counter"
                 }
 
                 boxed("Layer two · a channel") {
                     Text($counter.convert { "Counter \($0)" })
+                        .fontSize(20)
                         .fontWeight(.bold)
                     DebugInfoLabel()   // stays: "1 build, first time"
                 }
             }
+            .spacing(12)
         }
 
         /// One captioned row, its content in a closure of its own - which is what
@@ -7016,11 +7757,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .fontSize(11)
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
         """#,
@@ -7054,6 +7801,7 @@ enum Listings {
                 SwitchRow("Red in front", $redInFront)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "LayoutAxesSample": #"""
@@ -7138,11 +7886,16 @@ enum Listings {
             switch part {
             case .words(let strip):
                 Text(Self.declarations[strip])
+                    .fontFamily("Menlo")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
             case .frame:
                 Rectangle()
                     .fill(Palette.field)
+                    .cornerRadius(10)
             case .card(let strip, let index):
                 ZStack { Image(Self.pictures[(strip + index) % Self.pictures.count]).contentMode(.fill) }
+                    .shape(.roundedRectangle(8))
                     .clipsContent(true)
             }
         }
@@ -7183,12 +7936,15 @@ enum Listings {
                 row("rightToLeft", .rightToLeft)
                 row("inherited", .inherited)
             }
+            .spacing(16)
         }
 
         /// One row laid out each way, with the value that produced it.
         private func row(_ caption: String, _ direction: LayoutDirection) -> some View {
             VStack {
                 Text(caption)
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
 
                 // Laid out the way `direction` says - at `.inherited`, the way the
                 // view above it is.
@@ -7201,8 +7957,10 @@ enum Listings {
                     Text("First")
                     Text("Second")
                 }
+                .spacing(10)
                 .layoutDirection(direction)
             }
+            .spacing(6)
         }
         """#,
         "LayoutKeyframesSample": #"""
@@ -7254,6 +8012,7 @@ enum Listings {
                     Button("Grid") { arrangement = 1 }
                     Button("Pile") { arrangement = 2 }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(1)
 
@@ -7266,6 +8025,7 @@ enum Listings {
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             // THE LAW `arrangement` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)
         }
@@ -7349,11 +8109,13 @@ enum Listings {
             ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(14)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(22)
                             .opacity(0.3)
 
                         Image(card.icon)
@@ -7367,9 +8129,12 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                     Text(card.name)
+                        .fontSize(15)
                         .fontWeight(.bold)
+                        .textColor(Palette.onBrand)
                         .horizontalAlignment(.center)
                 }
+                .spacing(8)
                 .verticalAlignment(.center)
             }
         }
@@ -7429,6 +8194,7 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
             // THE LAW `deal` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.eased(.milliseconds(600)), for: $deal)
         }
@@ -7476,11 +8242,13 @@ enum Listings {
             return ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(16)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(28)
                             .opacity(0.3)
 
                         Image(card.icon)
@@ -7494,9 +8262,12 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                     Text(card.name)
+                        .fontSize(18)
                         .fontWeight(.bold)
+                        .textColor(Palette.onBrand)
                         .horizontalAlignment(.center)
                 }
+                .spacing(10)
                 .verticalAlignment(.center)
             }
         }
@@ -7511,19 +8282,26 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("What the window has said so far, newest last:")
+                    .fontSize(14)
+                    .textColor(Palette.subtle)
 
                 VStack {
                     DebugInfoLabel()
 
                     if log.events.isEmpty {
                         Text("nothing yet - switch away and back")
+                            .fontSize(15)
+                            .textColor(Palette.subtle)
                     }
 
                     ForEach(log.events) { row in
                         Text(row)
+                            .fontSize(15)
                     }
                 }
+                .spacing(4)
             }
+            .spacing(12)
         }
         """#,
         "LifetimeSample": #"""
@@ -7552,9 +8330,14 @@ enum Listings {
 
                 HStack {
                     Button("A new card") { identity += 1 }
+                        .fontSize(13)
+                        .padding(horizontal: 16, vertical: 6)
 
                     Button("Build this again · \(builds)") { builds += 1 }
+                        .fontSize(13)
+                        .padding(horizontal: 16, vertical: 6)
                 }
+                .spacing(10)
 
                 if shown {
                     // A new identity is a new card: the one on screen is
@@ -7566,13 +8349,19 @@ enum Listings {
                 VStack {
                     if log.isEmpty {
                         Text("nothing yet")
+                            .fontSize(14)
+                            .textColor(Palette.subtle)
                     }
 
                     ForEach(Array(log.suffix(6))) { line in
                         Text(line)
+                            .fontSize(14)
+                            .fontFamily("Menlo")
                     }
                 }
+                .spacing(4)
             }
+            .spacing(12)
         }
 
         /// A card that says when it comes and goes, counting its own taps.
@@ -7584,8 +8373,13 @@ enum Listings {
             var body: some View {
                 // A card, not one more button: taller, and an outline alone.
                 Button("Card \(number) · tapped \(taps)") { taps += 1 }
+                    .fontSize(15)
+                    .textColor(Palette.accent)
+                    .background(.transparent)
                     .stroke(Palette.accent)
                     .lineWidth(1.5)
+                    .shape(.roundedRectangle(14))
+                    .padding(horizontal: 32, vertical: 36)
                     .horizontalAlignment(.center)
                     // Once, as the render that brings the card in has walked the
                     // tree - its state and its environment are there to use.
@@ -7653,11 +8447,14 @@ enum Listings {
                 // and the button frame for frame, and dragging it brings the table
                 // nearer without moving it across.
                 Slider($table.zoom)
+                    .accessibilityIdentifier("lightTable.zoom")
+                    .accessibilityLabel("Zoom")
                     .minimum(0.45)
                     .maximum(1)
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             // THE LAW `table` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $table)
         }
@@ -7666,6 +8463,7 @@ enum Listings {
         private var photosOnTheTable: some View {
             MotionLayout(Self.photos, parameters: $table) { photo in
                 ZStack { Image(photo).contentMode(.fill) }
+                    .shape(.roundedRectangle(12))
                     .clipsContent(true)
             } placements: { context, table in
                 Self.photos.indices.map { place($0, table, context.bounds) }
@@ -7736,9 +8534,11 @@ enum Listings {
                     .placeholder("Page")
 
                 Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
+                    .fontSize(14)
 
                 SwitchRow("Enabled", $enabled)
             }
+            .spacing(12)
         }
         """#,
         "LinksSample": #"""
@@ -7755,15 +8555,20 @@ enum Listings {
 
                 Link("Open the Tap sample", address: GalleryLink.sample("tap"))
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("links.tap")
 
                 SectionTitle("Given to this window")
                 if given.isEmpty {
                     Text("No link yet.")
+                        .fontSize(14)
+                        .textColor(Palette.subtle)
                 }
                 ForEach(Array(given.suffix(5).enumerated()), id: \.offset) { item in
                     Text(item.element)
+                        .fontSize(14)
                 }
             }
+            .spacing(10)
         }
         """#,
         "LivingLayoutSample": #"""
@@ -7793,7 +8598,9 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("A stack")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 let stack = VStack {
                     // INSIDE these braces, because that is where `rows` is read:
@@ -7804,13 +8611,17 @@ enum Listings {
                     ForEach(rows) { number in
                         ZStack {
                             Text(Self.name(of: number))
+                                .fontSize(15)
                                 .verticalAlignment(.center)
                         }
                         .style(.card)
+                        .padding(horizontal: 12, vertical: 8)
+                        .background(Palette.raised)
                         .lineWidth(0)
                         .height(40)
                     }
                 }
+                .spacing(6)
 
                 // A BODY FOR EVERY ROW, where asked: each comes onto its new
                 // place on a spring of its own - past it, and back - in place of
@@ -7818,17 +8629,24 @@ enum Listings {
                 springy ? stack.layoutBodies(.onChange(response: .milliseconds(420), damping: 0.55)) : stack
 
                 SwitchRow("Springy rows", $springy)
+                    .accessibilityIdentifier("living.springy")
 
                 HStack {
                     Button("Add", action: add)
+                        .accessibilityIdentifier("living.add")
 
                     Button("Remove") { if !rows.isEmpty { rows.removeLast() } }
+                        .accessibilityIdentifier("living.remove")
 
                     Button("Shuffle") { rows.shuffle() }
+                        .accessibilityIdentifier("living.shuffle")
                 }
+                .spacing(8)
 
                 Text("A grid, its columns changing width")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 // A grid whose column widths change: every child travels to its
                 // new place, because a placement is a placement whoever worked it
@@ -7842,10 +8660,12 @@ enum Listings {
                     wide ? .proportional(3) : .proportional(1),
                     .proportional(1),
                     wide ? .proportional(1) : .proportional(3))
+                .columnSpacing(8)
                 .height(52)
 
                 Button("Widen the other end") { wide.toggle() }
             }
+            .spacing(10)
         }
 
         private func add() {
@@ -7858,10 +8678,13 @@ enum Listings {
         ) -> some View {
             ZStack {
                 Text(text)
+                    .fontSize(13)
+                    .textColor(Palette.onBrand)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
             }
             .style(.card)
+            .background(color)
             .opacity(faded ? 0.55 : 1)
             .lineWidth(0)
             .gridColumn(column)
@@ -7883,8 +8706,11 @@ enum Listings {
                     Button("Other items") { first += 1000 }
 
                     Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
+                        .fontSize(13)
+                        .textColor(Palette.accent)
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
                 .gridRow(0)
 
                 DebugInfoLabel()
@@ -7892,6 +8718,8 @@ enum Listings {
 
                 ItemsView(first..<first + count) { number in
                     Text("Item \(number + 1)")
+                        .fontSize(14)
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 // Within five items of the end, thirty more - one load at a time:
                 // reaching the end again while one runs lets that go. Other items
@@ -7908,6 +8736,7 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
+            .rowSpacing(10)
         }
 
         private func startOver() {
@@ -7938,6 +8767,7 @@ enum Listings {
                         formats.map { "Formats \($0)" } ?? "The system's formats"
                     }
                 }
+                .spacing(8)
 
                 HStack {
                     Stepper($count)
@@ -7945,6 +8775,7 @@ enum Listings {
                         .maximum(30)
                     Text("\(Int(count))")
                 }
+                .spacing(8)
 
                 ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
                     .environment(localization)
@@ -7959,7 +8790,9 @@ enum Listings {
                         .gridColumn(1)
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(16)
             }
+            .spacing(14)
         }
 
         // Sources/Samples/Environment/Localization/ReportCatalog.swift
@@ -8068,11 +8901,15 @@ enum Listings {
                         VStack {
                             Text(file.name)
                             Text(localization.date(file.modified, format: .medium))
+                                .textColor(Palette.subtle)
                         }
                     }
 
                     Text(res.footer)
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                 }
+                .spacing(6)
             }
         }
         """#,
@@ -8090,6 +8927,7 @@ enum Listings {
 
                     Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
                 .gridRow(0)
 
@@ -8098,19 +8936,31 @@ enum Listings {
                 ItemsView(numbers) { number in
                     HStack {
                         Text("\(number)")
+                            .fontSize(14)
                             .width(90)
                             .verticalAlignment(.center)
 
                         Text("\(number * number)")
+                            .fontSize(13)
+                            .textColor(Palette.subtle)
                             .verticalAlignment(.center)
                     }
+                    .spacing(12)
+                    .padding(horizontal: 14, vertical: 10)
                 }
                 .header {
                     Text("N and N², a thousand times")
+                        .fontSize(11)
                         .fontWeight(.bold)
+                        .textColor(Palette.subtle)
+                        .padding(horizontal: 14, vertical: 8)
+                        .background(Palette.raised)
                 }
                 .footer {
                     Text("That is all of them.")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
+                        .padding(horizontal: 14, vertical: 8)
                 }
                 .selection($selectedRowID)
                 .gridRow(1)
@@ -8121,9 +8971,12 @@ enum Listings {
                     .gridRow(2)
 
                 Text(selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "LongPressSample": #"""
@@ -8139,23 +8992,34 @@ enum Listings {
 
                 ZStack {
                     Text("Tap or long press this box")
+                        .fontSize(15)
+                        .padding(24)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onTapped { taps += 1 }
                 .onLongPressed { presses += 1 }
 
                 ZStack {
                     Text("Press this one for a second")
+                        .fontSize(15)
+                        .padding(24)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onLongPressed(minimum: .seconds(1)) { longer += 1 }
 
                 Text("Tapped \(taps), long pressed \(presses), for a second \(longer)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "MailFilters": #"""
@@ -8174,10 +9038,15 @@ enum Listings {
                             Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
                             Button("Done") { filtering = false }
                         }
+                        .spacing(12)
+                        .padding(16)
                     }
 
                 Text(filtering ? "The popover shows" : "The popover is closed")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
             }
+            .spacing(10)
             .horizontalAlignment(.start)
         }
         """#,
@@ -8189,10 +9058,14 @@ enum Listings {
         var body: some View {
             Grid {
                 Text("\(archived) archived")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
                     .gridRow(0)
 
                 ItemsView(mail) { message in
                     Text(message)
+                        .fontSize(14)
+                        .padding(horizontal: 14, vertical: 12)
                         // The item's actions, written once: a swipe where the platform swipes a list's items.
                         .contextMenu {
                             Button("Archive") {
@@ -8205,6 +9078,7 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
+            .rowSpacing(10)
         }
         """#,
         "MainPage.bar": #"""
@@ -8220,6 +9094,7 @@ enum Listings {
                 Button("Inspector") { window.toggleDebugInspector() }
                     .icon(.info)
                     .id("stateui.inspector")
+                    .accessibilityIdentifier("stateui.inspector")
 
                 if !nav.showing(.home) {
                     Button.home(nav)
@@ -8446,6 +9321,7 @@ enum Listings {
                             : imagery == .satellite ? .hybrid : .standard
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -8453,6 +9329,7 @@ enum Listings {
 
                     SwitchRow("Show me", $showsMe)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
 
                 // Zoom and drag both off at once, which is what "locked" means to
@@ -8492,7 +9369,11 @@ enum Listings {
                     .height(300)
 
                 Text(said)
+                    .fontSize(12)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
 
         /// Four decimal places - about eleven meters - so a tapped point reads as
@@ -8558,6 +9439,8 @@ enum Listings {
                             .gridRow(2).gridColumn(0)
                         // A color's channel: the host animates the color, and no view is built again.
                         words("A color's channel")
+                            .background($wash)
+                            .shape(.roundedRectangle(14))
                             .height(76)
                             .gridRow(2).gridColumn(1)
                         // One panel whose ground changes kind: a blur gives way to a color, and that to none.
@@ -8565,12 +9448,18 @@ enum Listings {
                             .gridRow(3).gridColumn(0)
                     }
                     .columns(.fill, .fill)
+                    .rowSpacing(12)
+                    .columnSpacing(12)
+                    .padding(16)
                 }
+                .shape(.roundedRectangle(14))
                 .clipsContent(true)
 
                 Picker(Self.blurs.map(\.blur), selection: $thickness) { blur in
                     Self.blurs.first { $0.blur == blur }?.name ?? ""
                 }
+                    .accessibilityIdentifier("materials.thickness")
+                    .accessibilityLabel("Blur")
                 SwitchRow("Tinted blur", $tinted)
                 SwitchRow("Clear glass", $clear)
                 SwitchRow("Glass answers the touch", $interactive)
@@ -8578,12 +9467,16 @@ enum Listings {
                     .horizontalAlignment(.center)
                 Button("Blur, color, none") { ground = (ground + 1) % 3 }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("materials.ground")
             }
+            .spacing(10)
         }
 
         /// A panel of `material`, named.
         private func panel(_ name: String, _ material: Material) -> ZStack {
             words(name)
+                .background(material)
+                .shape(.roundedRectangle(14))
                 .height(76)
         }
 
@@ -8591,6 +9484,7 @@ enum Listings {
         private func words(_ name: String) -> ZStack {
             ZStack {
                 Text(name)
+                    .fontSize(13)
                     .fontWeight(.bold)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
@@ -8624,17 +9518,25 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
+                    .fontSize(17)
 
                 Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
                 switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
                 switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
                 Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 TextField($note)
+                    .accessibilityIdentifier("menubar.note")
+                    .accessibilityLabel("Words to edit")
             }
+            .spacing(12)
             // File, joined by its identity with the platform's own where it has
             // one: this page's entries are a section of their own.
             .menuBar {
@@ -8683,6 +9585,7 @@ enum Listings {
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
             Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
         """#,
         "MenuPage": #"""
@@ -8787,6 +9690,7 @@ enum Listings {
                         .icon("nav_surprise.png")
                 }
                 // Clear of the pane's edges, so the current row's fill stands inside it.
+                .padding(horizontal: 10, vertical: 8)
             }
 
             /// What is underneath: the platform and form factor the host answered before the first render, the
@@ -8795,6 +9699,9 @@ enum Listings {
                 Text(
                     "native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)"
                         + "\nStateUI \(application.info.libraryVersion)")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
                     #if UIKIT
                     // Above the home indicator's strip, which stands under it: none
                     // of its own beneath.
@@ -8832,9 +9739,14 @@ enum Listings {
                     SectionTitle("Over everything")
 
                     Text("Native modal page")
+                        .fontSize(20)
                         .fontWeight(.bold)
+                        .horizontalTextAlignment(.center)
 
                     Text("Present a stack: its bar comes with it.")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
+                        .horizontalTextAlignment(.center)
 
                     // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
                     VStack {
@@ -8842,7 +9754,10 @@ enum Listings {
                             .placeholder("Type here: Up and Down move the mark")
 
                         Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
+                            .fontSize(13)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(6)
                     .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                     Button("Close") { shown = false }
@@ -8861,7 +9776,13 @@ enum Listings {
                         }
 
                     Text("Depth: \(depth)")
+                        .fontSize(12)
+                        .fontFamily("Menlo")
+                        .textColor(Palette.subtle)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(16)
+                .padding(24)
                 .verticalAlignment(.center)
             }
         }
@@ -8879,10 +9800,13 @@ enum Listings {
                         Button("Push") { path.append(path.count + 1) }
                         Button("Close") { shown = false }
                     }
+                    .spacing(16)
+                    .padding(24)
                     .galleryPage("In a stack")
                     .showsCloseButton(offersClose)
                 } destination: { number in
                     Text("Page \(number)")
+                        .padding(24)
                         .galleryPage("Pushed")
                 }
             }
@@ -8897,10 +9821,15 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("Present native modal") { nav.presentsPage = true }
+                    .accessibilityIdentifier("modal.present")
                     .horizontalAlignment(.center)
 
                 Text(nav.presentsPage ? "Presented" : "Nothing presented")
+                    .fontSize(13)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
         """#,
         "MotionLawSample": #"""
@@ -8931,17 +9860,23 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("A change that travels")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 panel(travels: true)
 
                 Text("The same, told to stay still")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 panel(travels: false)
 
                 Text("The same, holding only its size still")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 sized()
 
@@ -8950,14 +9885,18 @@ enum Listings {
                     Button("Color") { warm.toggle() }
                     Button(Self.laws[law]) { law = (law + 1) % Self.laws.count }
                 }
+                .spacing(8)
 
                 Text("A move's own law, then the one declared for the value")
+                    .fontSize(11)
                     .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 Rectangle()
                     .fill(Palette.brand)
                     .width($reach)
                     .height(24)
+                    .cornerRadius(6)
                     .horizontalAlignment(.start)
 
                 HStack {
@@ -8968,7 +9907,9 @@ enum Listings {
                     // ...and a plain write travels on the spring declared below.
                     Button("Back") { reach = 120 }
                 }
+                .spacing(8)
             }
+            .spacing(10)
             // THE LAW FOR `reach`, wherever it is shown: a write naming none
             // travels under it.
             .motionLaw(.spring(response: .milliseconds(320)), for: $reach)
@@ -8981,6 +9922,7 @@ enum Listings {
                 .fill(warm ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
+                .cornerRadius(wide ? 28 : 8)
                 .horizontalAlignment(.start)
                 .motionLaw(travels ? Self.law(law) : .none)
         }
@@ -8993,6 +9935,7 @@ enum Listings {
                 .fill(warm ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
+                .cornerRadius(wide ? 28 : 8)
                 .horizontalAlignment(.start)
                 .motionLaw(Self.law(law))
                 .motionLaw(.none, .size)
@@ -9133,6 +10076,7 @@ enum Listings {
                     DebugInfoLabel()
                         .horizontalAlignment(.end)
                         .verticalAlignment(.start)
+                        .margin(8)
                 }
                 .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
                 .gridRow(0)
@@ -9142,15 +10086,20 @@ enum Listings {
 
                 // WHERE THE RING CAME TO REST, told once it is still.
                 Text("At rest on \(Self.cards[rested].name)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .horizontalAlignment(.center)
                     .gridRow(1)
 
                 HStack {
                     Button("Back") { move(-1) }
+                        .margin(horizontal: 4, vertical: 0)
 
                     Button("Next") { move(1) }
+                        .margin(horizontal: 4, vertical: 0)
 
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(2)
 
@@ -9176,6 +10125,7 @@ enum Listings {
 
                     SwitchRow("Waits for the hand", $waits)
                 }
+                .spacing(16)
                 // On a narrow screen the switches go on onto further lines, each
                 // line in the middle.
                 .wraps(true)
@@ -9185,6 +10135,7 @@ enum Listings {
                 .gridRow(4)
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             .onDestroying { beat.stop() }
             // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
             .motionLaw(.eased(.milliseconds(300)), for: $turn)
@@ -9207,6 +10158,7 @@ enum Listings {
                 case .dot:
                     Rectangle()
                         .fill(Palette.text)
+                        .cornerRadius(3)
                 }
             } placements: { context, turn in
                 // THE WHOLE LAYOUT, run on the display's own frames whenever the
@@ -9240,6 +10192,7 @@ enum Listings {
             .shade {
                 Rectangle()
                     .fill(Color(hex: 0x000000))
+                    .cornerRadius(16)
             }
             // AT REST - the ring and every card still - it says where, once.
             .onSettled { turned in
@@ -9281,18 +10234,25 @@ enum Listings {
                         // ONE LINE, whatever the card's width: a caption that
                         // wrapped would change the picture's height with it.
                         Text(card.name)
+                            .fontSize(phone ? 14 : 18)
                             .fontWeight(.bold)
+                            .textColor(Palette.onBrand)
                             .lineBreak(.tailTruncation)
 
                         // A phone's small card carries its name alone.
                         if !phone {
                             Text("Placed by arithmetic")
+                                .fontSize(10)
+                                .textColor(Palette.onBrand)
                                 .opacity(0.8)
                                 .lineBreak(.tailTruncation)
                         }
                     }
+                    .padding(horizontal: phone ? 10 : 12, vertical: phone ? 8 : 10)
+                    .spacing(1)
                     // A dark strip under the words, so a caption reads over a
                     // picture of any color.
+                    .background(Color(hex: 0x000000, opacity: 0.7))
                     .verticalAlignment(.end)
                 }
                 // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
@@ -9303,6 +10263,7 @@ enum Listings {
             }
             .style(.card)
             .lineWidth(0)
+            .shape(.roundedRectangle(16))
         }
 
         /// How big the cards are in THIS room, as a multiple of the size above -
@@ -9418,23 +10379,35 @@ enum Listings {
                     opens("Fonts", .fonts)
                     opens("Colors", .colors)
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 HStack {
                     closes("Close fonts", .fonts)
                     closes("Close colors", .colors)
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 VStack {
                     DebugInfoLabel()
 
                     Text(said)
+                        .fontSize(13)
+                        .fontFamily("Menlo")
+                        .textColor(Palette.accent)
+                        .horizontalTextAlignment(.center)
 
                     Text("Windows in this scene: \(scene.windows.count)")
+                        .fontSize(13)
+                        .horizontalTextAlignment(.center)
 
                     Text(scene.windows.map { $0.title ?? "untitled" }.joined(separator: " · "))
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(4)
 
                 SwitchRow("Hide them behind another scene", style.$hidesTools)
                 SwitchRow("Keep them on top", style.$floatsTools)
@@ -9446,6 +10419,7 @@ enum Listings {
                     swatch(2)
                     swatch(3)
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
@@ -9455,16 +10429,21 @@ enum Listings {
 
                 Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("scene.open")
 
                 Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("scene.close")
             }
+            .spacing(12)
         }
 
         /// A line in the scene's font and accent - what its two windows change.
         private var preview: some View {
             let line = Text("The quick brown fox jumps over the lazy dog.")
+                .fontSize(20)
                 .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+                .horizontalTextAlignment(.center)
 
             return style.font.isEmpty ? line : line.fontFamily(style.font)
         }
@@ -9472,11 +10451,13 @@ enum Listings {
         /// The button that opens one of the scene's windows.
         private func opens(_ caption: String, _ kind: WindowKind<Void>) -> some View {
             Button(caption, policy: .ignoreWhileRunning) { await open(kind, caption) }
+                .accessibilityIdentifier(handle("window.open", caption))
         }
 
         /// The button that closes it.
         private func closes(_ caption: String, _ kind: WindowKind<Void>) -> some View {
             Button(caption, policy: .ignoreWhileRunning) { await close(kind, caption) }
+                .accessibilityIdentifier(handle("window.close", caption))
         }
 
         /// Opens a window of the scene, and says what came of it.
@@ -9516,6 +10497,10 @@ enum Listings {
         /// The button that opens one swatch's window.
         private func swatch(_ number: Int) -> some View {
             Button("Swatch \(number)", policy: .ignoreWhileRunning) { await openSwatch(number) }
+                .background(SwatchPage.color(of: number))
+                .textColor(.white)
+                .shape(.roundedRectangle(8))
+                .accessibilityIdentifier("window.open.swatch.\(number)")
         }
 
         /// Opens a swatch's window, and says what came of it.
@@ -9577,15 +10562,22 @@ enum Listings {
                 // No act, no await, no question asked of the host: the answer is
                 // the state this page is reading.
                 Text(here)
+                    .fontSize(13)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 Button("Go home, and count the visit", action: goHome)
                     .horizontalAlignment(.center)
 
                 Text("Arrived home \(arrivals) time(s)")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 Button("Empty the stack") { nav.path = [] }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func goHome() {
@@ -9619,6 +10611,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Type a name and press Return: each field hands the keyboard to the next.")
+                    .fontSize(14)
 
                 TextField($name)
                     .placeholder("Name")
@@ -9636,9 +10629,12 @@ enum Listings {
                         .gridColumn(1)
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(8)
 
                 Text(sent ? "Sent to \(name), \(street), \(city)" : "Not sent yet")
+                    .fontSize(14)
             }
+            .spacing(12)
         }
         """#,
         "OffsetStrips": #"""
@@ -9651,6 +10647,8 @@ enum Listings {
                 VStack {
                     ForEach(1...40) { line in
                         Text("Line \(line)")
+                            .fontSize(14)
+                            .padding(horizontal: 8, vertical: 6)
                     }
                 }
             }
@@ -9663,7 +10661,10 @@ enum Listings {
         @MainActor
         private func columnTitle(_ text: String) -> Text {
             Text(text)
+                .fontSize(12)
                 .fontWeight(.bold)
+                .textColor(Palette.subtle)
+                .horizontalTextAlignment(.center)
         }
 
         /// The spelling that makes a column what it is, under its reading.
@@ -9673,6 +10674,10 @@ enum Listings {
         @MainActor
         private func spelling(_ text: String) -> Text {
             Text(text)
+                .fontSize(11)
+                .fontFamily("Menlo")
+                .textColor(Palette.subtle)
+                .horizontalTextAlignment(.center)
         }
 
         /// THE OFFSET DESCRIBED: the offset is a get in these braces, so this view is
@@ -9695,16 +10700,20 @@ enum Listings {
                     // reader - every report of the strip's writes it - and a render is
                     // what every single report then costs.
                     Text("\(Int(offset.y)) down")
+                        .fontSize(14)
+                        .horizontalTextAlignment(.center)
                         .gridRow(2)
 
                     DebugInfoLabel()
                         .horizontalAlignment(.center)
+                        .horizontalTextAlignment(.center)
                         .gridRow(3)
 
                     spelling("a get in these braces")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
@@ -9737,16 +10746,20 @@ enum Listings {
                     // the reading was taken; what the window holds back is how often
                     // one is taken.
                     Text("\(Int(shown.y)) down")
+                        .fontSize(14)
+                        .horizontalTextAlignment(.center)
                         .gridRow(2)
 
                     DebugInfoLabel()
                         .horizontalAlignment(.center)
+                        .horizontalTextAlignment(.center)
                         .gridRow(3)
 
                     spelling(".samples(\\.scrollOffset, into: $shown, .every(.milliseconds(100)))")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
@@ -9774,6 +10787,8 @@ enum Listings {
                     // frame rather than jumping to where it is going, and its
                     // `velocity`, a point a second, which no body could read.
                     Text($down)
+                        .fontSize(14)
+                        .horizontalTextAlignment(.center)
                         .gridRow(2)
                         .engine(sampling: $offset) { _, offset in
                             down = "\(Int(offset.value.y)) down, \(Int(abs(offset.velocity.y))) a second"
@@ -9782,12 +10797,14 @@ enum Listings {
 
                     DebugInfoLabel()
                         .horizontalAlignment(.center)
+                        .horizontalTextAlignment(.center)
                         .gridRow(3)
 
                     spelling(".engine(sampling: $offset) { … }")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
@@ -9820,6 +10837,7 @@ enum Listings {
                         .gridColumn(2)
                 }
                 .columns(.fill, .fill, .fill)
+                .columnSpacing(12)
                 .gridRow(0)
 
                 HStack {
@@ -9827,10 +10845,12 @@ enum Listings {
 
                     Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
         }
 
         /// Scrolls all three strips to the same offset, one after another.
@@ -9862,10 +10882,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(Int(celsius)) °C")
+                    .fontSize(34)
                     .fontWeight(.bold)
                     .horizontalAlignment(.center)
 
                 Slider($celsius)
+                    .accessibilityIdentifier("onChanged.celsius")
+                    .accessibilityLabel("Celsius")
                     .minimum(-10)
                     .maximum(40)
 
@@ -9875,10 +10898,12 @@ enum Listings {
                 VStack {
                     ForEach(log.reversed()) { line in
                         Text(line)
+                            .fontSize(13)
                             .id(line)
                     }
                 }
                 .motionLaw(.none)
+                .spacing(4)
                 .onChanged(Int(celsius)) { old, new in
                     fired += 1
                     let arrow = new > old ? "warmer" : "colder"
@@ -9887,6 +10912,7 @@ enum Listings {
                 }
 
             }
+            .spacing(12)
         }
         """#,
         "OneHandleTwoFields": #"""
@@ -9902,16 +10928,20 @@ enum Listings {
         var body: some View {
             VStack {
                 Toggle("The first field", isOn: $showsFirst).kind(.switch)
+                    .accessibilityIdentifier("control.first.shown")
                 Toggle("The second field", isOn: $showsSecond).kind(.switch)
+                    .accessibilityIdentifier("control.second.shown")
 
                 if showsFirst {
                     TextField($text)
+                        .accessibilityIdentifier("control.first")
                         .placeholder("The first field")
                         .id("first")
                         .control(editor)
                 }
                 if showsSecond {
                     TextField($text)
+                        .accessibilityIdentifier("control.second")
                         .placeholder("The second field")
                         .id("second")
                         .control(editor)
@@ -9919,9 +10949,15 @@ enum Listings {
 
                 // On one field the call is performed; on none or on both it throws before anything is sent.
                 Button("Focus", policy: .ignoreWhileRunning, action: focus)
+                    .accessibilityIdentifier("control.focus")
 
                 Text(says)
+                    .accessibilityIdentifier("control.fields.says")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func focus() async throws {
@@ -10015,12 +11051,14 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press each button three times, quickly.")
+                    .textColor(Palette.subtle)
 
                 row("Ignore while running", ignored, policy: .ignoreWhileRunning) {
                     ignored.started += 1
                     try await Task.sleep(for: .milliseconds(1500))
                     ignored.finished += 1
                 }
+                .accessibilityIdentifier("gate.ignore")
 
                 // The run a press cancels ends at its sleep: what it would write
                 // after is never written.
@@ -10029,6 +11067,7 @@ enum Listings {
                     try await Task.sleep(for: .milliseconds(1500))
                     cancelled.finished += 1
                 }
+                .accessibilityIdentifier("gate.cancel")
 
                 // Work that keeps going through a cancel - it swallows the sleep's
                 // error - comes to its end all the same, and what it writes then
@@ -10038,19 +11077,23 @@ enum Listings {
                     try? await Task.sleep(for: .milliseconds(1500))
                     stubborn.finished += 1
                 }
+                .accessibilityIdentifier("gate.cancel.stubborn")
 
                 row("Wait for previous", waited, policy: .waitForPrevious) {
                     waited.started += 1
                     try await Task.sleep(for: .milliseconds(1500))
                     waited.finished += 1
                 }
+                .accessibilityIdentifier("gate.wait")
 
                 row("Run concurrently", unheld, policy: .runConcurrently) {
                     unheld.started += 1
                     try await Task.sleep(for: .milliseconds(1500))
                     unheld.finished += 1
                 }
+                .accessibilityIdentifier("gate.concurrent")
             }
+            .spacing(12)
         }
 
         /// One button, what its runs did so far, and its action under `policy`.
@@ -10087,9 +11130,14 @@ enum Listings {
                 // described again - this count stands still for the whole animation.
                 VStack {
                     DebugInfoLabel()
+                        .accessibilityIdentifier("paced.converted.builds")
 
                     Text($fade.convert { "going to \(Int($0 * 100))%" })
+                        .fontSize(17)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
                 // A READING ON EVERY FRAME. Its swatch shows the value, and the
                 // reading of it lands in a state this closure reads - the host says
@@ -10100,9 +11148,13 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("at \(Int(atFrame * 100))%")
+                        .fontSize(17)
 
                     swatch.samples(\.opacity, into: $atFrame)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
                 // A READING, ten times a second, into an ordinary state. Same
                 // number, at most ten builds a second - while the view asking
@@ -10112,32 +11164,45 @@ enum Listings {
                         DebugInfoLabel()
 
                         Text("at \(Int(shown * 100))%")
+                            .fontSize(17)
 
                         swatch.samples(\.opacity, into: $shown, .every(.milliseconds(100)))
                     }
+                    .spacing(4)
+                    .padding(14)
+                    .background(Palette.well)
                 }
 
                 // The count reads the samples in a closure of its own, so a sample
                 // builds these words and nothing beside them.
                 VStack {
                     Text("\(taken) samples taken")
+                        .accessibilityIdentifier("paced.taken")
                         .onChanged(shown) { taken += 1 }
                 }
 
                 Toggle("Sample", isOn: $sampling).kind(.switch)
+                    .accessibilityIdentifier("paced.sampling")
 
                 Rectangle()
                     .fill(Palette.accent)
                     .height(60)
+                    .cornerRadius(8)
                     .opacity($fade)
 
                 HStack {
                     Button("Fade") { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
+                        .accessibilityIdentifier("paced.fade")
+                        .accessibilityLabel("Fade the box out")
 
                     Button("Back") { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
+                        .accessibilityIdentifier("paced.back")
+                        .accessibilityLabel("Bring the box back")
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// A thin bar showing the value: what a reading reads.
@@ -10205,6 +11270,7 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(10)
                         .width(64)
                         .height(64)
                         .horizontalAlignment(.center)
@@ -10250,22 +11316,30 @@ enum Listings {
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .height(200)
 
                 // Two states sampled by one engine: before each frame is shown
                 // it is handed where the box HAS GOT TO - both samples of that
                 // one frame - and writes the words.
                 Text($moved)
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
                     .engine(sampling: $liveX, $liveY) { _, x, y in
                         moved = "Moved \(Int(x.value)), \(Int(y.value))"
                         return .wait
                     }
 
                 Text($held)
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
+                    .accessibilityIdentifier("pan.held")
 
                 SwitchRow("The drag snaps", $snaps)
                 // What the box does as the hand lets it go.
                 Picker(Self.lettings, selection: $letting) { $0 }
+                    .accessibilityLabel("Let go")
                     .kind(.segmented)
 
                 Button("Put it back", action: putItBack)
@@ -10273,6 +11347,7 @@ enum Listings {
                 // A SETPOINT, so the box TRAVELS home from wherever it was
                 // left - the same two states, written the other way.
             }
+            .spacing(12)
 
         }
 
@@ -10341,6 +11416,8 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Pressed \(visits) times, ever")
+                    .fontSize(22)
+                    .horizontalTextAlignment(.center)
 
                 HStack {
                     Button("Press") { visits += 1 }
@@ -10348,12 +11425,17 @@ enum Listings {
                     Button("Start over") { visits = 0 }
                         .isEnabled(visits != 0)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 TextField($who)
+                    .accessibilityIdentifier("persistent-state.who")
+                    .accessibilityLabel("Your name")
                     .placeholder("Your name")
 
                 Text(who.isEmpty ? "Welcome back" : "Welcome back, \(who)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 // A key whose value is an enum - kept as the word it is spelled
                 // with, so anything else that opens the store can read it.
@@ -10363,16 +11445,20 @@ enum Listings {
                 Rectangle()
                     .fill(shade == .bold ? Palette.accent : Palette.well)
                     .height(48)
+                    .cornerRadius(8)
 
                 // Lines, an accent laid over its letter and a family joined into
                 // one picture come back as they were written.
                 TextEditor($note)
+                    .accessibilityIdentifier("persistent-state.note")
+                    .accessibilityLabel("A note")
                     .placeholder("A note of several lines")
                     .height(88)
 
                 Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
                     .horizontalAlignment(.center)
             }
+            .spacing(14)
         }
         """#,
         "PickList": #"""
@@ -10390,12 +11476,15 @@ enum Listings {
                     Button("Clear") { selectedRowIDs = [] }
                         .isEnabled(!selectedRowIDs.isEmpty)
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
                 .gridRow(0)
 
                 // A Set binding: as many selected as the user likes.
                 ItemsView(0..<1_000) { number in
                     Text("Row \(number)")
+                        .fontSize(14)
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 .selection($selectedRowIDs)
                 .control(list)
@@ -10405,9 +11494,12 @@ enum Listings {
                     .gridRow(2)
 
                 Text("\(selectedRowIDs.count) selected")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "PickerSample": #"""
@@ -10432,6 +11524,8 @@ enum Listings {
                 DebugInfoLabel()
 
                 Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.size")
+                    .accessibilityLabel("Size")
                     .placeholder("Size")
                     // Both ways, so a button elsewhere can open the list and the
                     // user's closing writes it back. The event answers the user
@@ -10447,15 +11541,24 @@ enum Listings {
 
                 // The same selection, offered as segments and as radio buttons.
                 Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.segments")
+                    .accessibilityLabel("Size as segments")
                     .kind(.segmented)
 
                 Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.radio")
+                    .accessibilityLabel("Size as radio buttons")
                     .kind(.radio)
 
                 Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Text("Opened \(opened)x")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "PinchSample": #"""
@@ -10478,6 +11581,7 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(10)
                         .width(80)
                         .height(80)
                         .horizontalAlignment(.center)
@@ -10488,6 +11592,7 @@ enum Listings {
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .height(220)
                 .onPinchUpdated { update in
                     reports += 1
@@ -10512,10 +11617,13 @@ enum Listings {
                 // The count is here on purpose: a pinch that reports once is a pinch
                 // that has been interrupted, and the number says so at a glance.
                 Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
 
                 Button("Back as it was", action: backAsItWas)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func backAsItWas() {
@@ -10536,16 +11644,20 @@ enum Listings {
                 supported("A tooltip", device.honors(VisualElementContract.tooltip))
                 supported("A picture beside a menu's entry", device.honors(IconElementContract.icon, on: MenuItemContract.self))
             }
+            .spacing(10)
         }
 
         /// One member, and whether this platform honors it.
         private func supported(_ words: String, _ honored: Bool) -> some View {
             HStack {
                 Text(words)
+                    .fontSize(15)
 
                 Spacer()
 
                 Text(honored ? "honored" : "not here")
+                    .fontSize(15)
+                    .textColor(honored ? Palette.accent : Palette.subtle)
             }
         }
         """#,
@@ -10566,18 +11678,27 @@ enum Listings {
                     Text(hovering
                         ? "at \(Int(pointer.x)), \(Int(pointer.y))"
                         : "move a pointer over this box")
+                        .fontSize(15)
+                        .horizontalTextAlignment(.center)
 
                     // Which of the five arrived last. Pressed and released say
                     // where they happened; entered and exited carry no position at
                     // all, and moved's is the line above.
                     Text("last: \(last)")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(6)
+                .padding(horizontal: 40, vertical: 100)
             }
             .style(.card)
             // The box reacts, so its look is part of what it says: the outline is
             // the hover, the fill is the button held down.
             .stroke(hovering ? Palette.accent : Palette.outline)
             .lineWidth(hovering ? 2 : 1)
+            .shape(.roundedRectangle(10))
+            .background(pressing ? Palette.selected : .transparent)
             .onPointerEntered { hovering = true; last = "entered" }
             // The position is in the VIEW's own coordinates, not the window's.
             .onPointerMoved { point in
@@ -10615,16 +11736,23 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(status)
+                    .fontSize(20)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text("\(rounds) round(s)")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 Spinner(checking)
+                    .tint(Palette.accent)
                     .height(28)
 
                 Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
             .onCreated {
                 // Set here rather than in the initializer: the closure reaches this
                 // view's @State and the ticker itself, neither of which exists yet
@@ -10687,7 +11815,9 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(Self.steps[step])
+                    .fontSize(20)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 PositionDots(count: Self.steps.count, position: step)
                     .dotColor(Palette.outline)
@@ -10707,11 +11837,14 @@ enum Listings {
                 PositionDots(count: Self.steps.count, position: step)
                     .dotShape(.square)
                     .dotSize(10)
+                    .spacing($room)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
                     .horizontalAlignment(.center)
 
                 Slider($room)
+                    .accessibilityIdentifier("positionDots.spacing")
+                    .accessibilityLabel("Room between the dots")
                     .minimum(2)
                     .maximum(30)
                     .width(200)
@@ -10722,6 +11855,7 @@ enum Listings {
                 // itself: the row is built again as it moves.
                 PositionDots(Self.steps, position: $step) { step in
                     Text(String(step.prefix(1)))
+                        .fontSize(13)
                         .fontWeight(.bold)
                 }
                 .horizontalAlignment(.center)
@@ -10740,6 +11874,7 @@ enum Listings {
                     Button("Next") { step += 1 }
                         .isEnabled(step < Self.steps.count - 1)
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 // Twelve items twice, at two caps. `maximumVisible` is a ceiling
@@ -10747,6 +11882,8 @@ enum Listings {
                 // rows, and the stepper takes the second row's dots away one at a
                 // time.
                 Text("Twelve items, maximumVisible(12)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .horizontalAlignment(.center)
 
                 PositionDots(count: 12, position: step)
@@ -10756,6 +11893,8 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Text("The same twelve, maximumVisible(\(Int(cap)))")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .horizontalAlignment(.center)
 
                 PositionDots(count: 12, position: step)
@@ -10765,6 +11904,8 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Stepper($cap)
+                    .accessibilityIdentifier("positionDots.cap")
+                    .accessibilityLabel("How many dots")
                     .minimum(4)
                     .maximum(12)
                     .horizontalAlignment(.center)
@@ -10776,6 +11917,9 @@ enum Listings {
                 HStack {
                     VStack {
                         Text("hidesForSingleItem(true)")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
 
                         PositionDots(count: 1, position: 0)
                             .hidesForSingleItem(true)
@@ -10783,9 +11927,13 @@ enum Listings {
                             .currentDotColor(Palette.accent)
                             .horizontalAlignment(.center)
                     }
+                    .spacing(6)
 
                     VStack {
                         Text("hidesForSingleItem(false)")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
 
                         PositionDots(count: 1, position: 0)
                             .hidesForSingleItem(false)
@@ -10793,9 +11941,12 @@ enum Listings {
                             .currentDotColor(Palette.accent)
                             .horizontalAlignment(.center)
                     }
+                    .spacing(6)
                 }
+                .spacing(32)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "ProgressBarSample": #"""
@@ -10808,13 +11959,18 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Step \(Int(done)) of \(Int(steps))")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 // A FRACTION, not a count: the division happens here, in Swift,
                 // because that is where the numbers are.
                 ProgressBar(done / steps)
+                    .tint(Palette.accent)
                     .height(8)
 
                 Stepper($done)
+                    .accessibilityIdentifier("progressBar.done")
+                    .accessibilityLabel("Work done")
                     .minimum(0)
                     .maximum(steps)
                     .step(1)
@@ -10824,9 +11980,11 @@ enum Listings {
 
                 // This one shows what is LEFT, so the two move opposite ways.
                 ProgressBar(1 - done / steps)
+                    .tint(Palette.subtle)
                     .height(8)
 
             }
+            .spacing(12)
         }
 
         /// How many steps the imaginary job has.
@@ -10854,6 +12012,7 @@ enum Listings {
             VStack {
                 VStack {
                     Button("Another visit") { profile.visits += 1 }
+                        .accessibilityIdentifier("propertyReads.visit")
                         .horizontalAlignment(.center)
                 }
 
@@ -10861,10 +12020,16 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("visits: \(profile.visits)")
+                        .fontSize(17)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
                 VStack {
                     TextField(profile.$name)
+                        .accessibilityIdentifier("propertyReads.name")
+                        .accessibilityLabel("Name")
                         .placeholder("Type a name")
                 }
 
@@ -10872,9 +12037,14 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("name: \(profile.name.isEmpty ? "-" : profile.name)")
+                        .fontSize(17)
                         .lineBreak(.tailTruncation)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
             }
+            .spacing(14)
         }
         """#,
         "RatingBar.flash": #"""
@@ -10909,13 +12079,17 @@ enum Listings {
                 // THE WRITERS. A slider handed $value reads nothing at build; a
                 // handler reads when it fires, not at build. Neither is a reader.
                 Slider($value)
+                    .accessibilityIdentifier("reader.value")
+                    .accessibilityLabel("Value")
                     .minimum(0)
                     .maximum(1)
+                    .tint(Palette.accent)
 
                 HStack {
                     button("+10%") { value = min(1, value + 0.1) }
                     button("Pulse") { pulses += 1 }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 // 1. A STATE BY BINDING: the child's engine follows `pulses` through
@@ -10925,30 +12099,41 @@ enum Listings {
 
                 row("2 · a get in this row's braces") {
                     Text("value · \(percent(value))")
+                        .fontSize(15)
                     DebugInfoLabel()   // climbs: "N builds, for value"
                 }
 
                 row("3 · a binding alone") {
                     Slider($value)
+                        .accessibilityIdentifier("reader.value.bound")
+                        .accessibilityLabel("Value, handed on as a binding")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.subtle)
                     DebugInfoLabel()   // stays: "1 build, first time"
                 }
 
                 row("4 · a converted text") {
                     Text($value.convert { percent($0) })
+                        .fontSize(15)
                     DebugInfoLabel()
                 }
 
                 row("5 · a get in a nested container") {
                     Text("outside the braces: " + BuildCount.of(debugInfo()))
+                        .fontSize(12)
+                        .textColor(Palette.accent)
                     ZStack {
                         VStack {
                             Text("inside: \(percent(value))")
+                                .fontSize(15)
                             DebugInfoLabel()
                         }
+                        .spacing(4)
                     }
                     .style(.card)
+                    .padding(8)
+                    .shape(.roundedRectangle(6))
                     .stroke(Palette.outline)
                 }
 
@@ -10959,6 +12144,7 @@ enum Listings {
                 // 7. A CHILD that only hands the binding on: never built again.
                 Holding(value: $value)
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own - so the
@@ -10968,11 +12154,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .fontSize(11)
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
 
@@ -10995,11 +12187,17 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("6 · a child that reads the value it borrowed")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
                         Text("value · \(percent(value))")
+                            .fontSize(15)
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
             }
 
@@ -11016,13 +12214,21 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("7 · a child that only hands the binding on")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
                         Slider($value)
+                            .accessibilityIdentifier("reader.value.handedOn")
+                            .accessibilityLabel("Value, in a child that only hands it on")
                             .minimum(0)
                             .maximum(1)
+                            .tint(Palette.subtle)
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
             }
         }
@@ -11038,11 +12244,17 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("1 · a state by binding")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
                         Text($said)
+                            .fontSize(15)
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
                 .engine(following: $pulses) { _ in
                     said = "pulses · \(pulses)"
@@ -11064,6 +12276,7 @@ enum Listings {
 
                     Button("Change right") { right += 1 }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
 
                 // TWO OF THEM, because the reading is only worth anything against
@@ -11073,6 +12286,7 @@ enum Listings {
 
                 RebuildPanel(name: "right", value: $right)
             }
+            .spacing(12)
         }
 
         /// One value, and the reading that says why this panel was described.
@@ -11085,19 +12299,26 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("\(name) is \(value)")
+                            .fontSize(15)
                             .fontWeight(.bold)
+                            .textColor(Palette.text)
 
                         // WHY THIS VIEW IS BEING DESCRIBED, on the screen it is
                         // about: the view's name, how many times, and the state
                         // this one is for.
                         Text(debugInfo())
+                            .fontSize(13)
+                            .textColor(Palette.accent)
 
                         RebuildPassenger()
                     }
+                    .spacing(4)
+                    .padding(horizontal: 14, vertical: 12)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
             }
         }
 
@@ -11106,6 +12327,8 @@ enum Listings {
         private struct RebuildPassenger: View {
             var body: some View {
                 Text(debugInfo())
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
             }
         }
         """#,
@@ -11127,13 +12350,16 @@ enum Listings {
             var body: some View {
                 VStack {
                     TextField($title)
+                        .accessibilityLabel("Title")
                     Slider($progress)
+                        .accessibilityLabel("Progress")
                     // A second view of the same field: it fades as the thumb moves.
                     Rectangle()
                         .fill(Palette.brand)
                         .height(6)
                         .opacity($progress)
                 }
+                .spacing(8)
             }
         }
 
@@ -11152,6 +12378,7 @@ enum Listings {
                     // The whole record written at once: both controls follow.
                     Button("Start over") { draft = Draft() }
                 }
+                .spacing(8)
             }
         }
 
@@ -11177,6 +12404,7 @@ enum Listings {
                     // The model's own write, with nobody's binding in it: the slider is sent there.
                     Button("The model plays on") { player.progress = player.progress < 0.9 ? 1 : 0.1 }
                 }
+                .spacing(8)
             }
         }
 
@@ -11203,10 +12431,13 @@ enum Listings {
                 // The field takes what the check box leaves.
                 Grid {
                     Toggle($done).kind(.checkbox)
+                        .accessibilityLabel("Done")
                     TextField($title)
+                        .accessibilityLabel("Todo")
                         .gridColumn(1)
                 }
                 .columns(.automatic, .fill)
+                .columnSpacing(8)
             }
         }
 
@@ -11224,6 +12455,7 @@ enum Listings {
                         TodoRow(title: todo.$title, done: todo.$done)
                     }
                 }
+                .spacing(8)
             }
         }
 
@@ -11236,6 +12468,7 @@ enum Listings {
 
                 LiveTodos()
             }
+            .spacing(16)
         }
         """#,
         "RefreshingList": #"""
@@ -11254,12 +12487,17 @@ enum Listings {
                     Button("Clear") { items = [] }
 
                     Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
+                        .fontSize(13)
+                        .textColor(Palette.accent)
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
                 .gridRow(0)
 
                 ItemsView(items) { item in
                     Text(item)
+                        .fontSize(14)
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 // An empty list keeps its pull.
                 .emptyView { Text("Nothing yet").textColor(Palette.subtle) }
@@ -11268,6 +12506,7 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
+            .rowSpacing(10)
         }
 
         /// Fetches what is new, the spinner showing until it is in.
@@ -11304,6 +12543,7 @@ enum Listings {
                     ForEach(Self.rows) { row in
                         Grid {
                             Text(row)
+                                .fontSize(15)
                                 .verticalAlignment(.center)
                                 .gridColumn(0)
 
@@ -11311,6 +12551,8 @@ enum Listings {
                                 .gridColumn(1)
                         }
                         .columns(.fill, .automatic)
+                        .padding(horizontal: 14, vertical: 6)
+                        .background(Palette.raised)
                         .height(46)
                         .isVisible(!gone.contains(row) && !atOnce.contains(row))
                         // The other half of the sample: a row told to travel at no
@@ -11318,6 +12560,7 @@ enum Listings {
                         .motionLaw(atOnce.contains(row) ? .none : .inherited)
                     }
                 }
+                .spacing(6)
 
                 SwitchRow("The row fades first", $slow)
 
@@ -11326,6 +12569,7 @@ enum Listings {
                     atOnce.removeAll()
                 }
             }
+            .spacing(12)
         }
 
         /// Takes a row away - fading it where it stands, or at once.
@@ -11348,11 +12592,15 @@ enum Listings {
                 HStack {
                     ForEach(1...40) { tile in
                         Text("Tile \(tile)")
+                            .fontSize(13)
+                            .horizontalTextAlignment(.center)
                             .verticalAlignment(.center)
                             .width(140)
                             .height(100)
+                            .background(Palette.well)
                     }
                 }
+                .spacing(20)
             }
             .orientations(.horizontal)
             .horizontalScrollIndicator(.never)
@@ -11382,9 +12630,16 @@ enum Listings {
                     .gridRow(0)
 
                 Text("at rest on tile \(rested)")
+                    .fontSize(12)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
+                    .horizontalTextAlignment(.center)
                     .gridRow(1)
 
                 Text("`.onScrollStopped` + a write to `.scrollOffset`")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
                     .gridRow(2)
 
                 // The same strip with nothing said about where it rests, so the
@@ -11393,9 +12648,13 @@ enum Listings {
                     .gridRow(3)
 
                 Text("the platform's own rest")
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
                     .gridRow(4)
             }
             .rows(.automatic, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             // The bands are as tall as they need to be, so the pair sits in the
             // middle of whatever height the window gave the cell.
             .verticalAlignment(.center)
@@ -11424,10 +12683,12 @@ enum Listings {
                         SectionTitle("A list's row and its event")
                         DebugInfoLabel()
                     }
+                    .spacing(8)
                     .gridRow(0)
 
                     ItemsView(chores, id: \.id) { chore in
                         Text(chore.done ? "\(chore.title) ✓" : chore.title)
+                            .padding(horizontal: 14, vertical: 10)
                     }
                     .selection($selectedChoreID)
                     .isRefreshing($refreshing)
@@ -11440,15 +12701,18 @@ enum Listings {
                     VStack {
                         if let chore = chores.first(where: { $0.id == selectedChoreID }) {
                             TextField(chore.title)
+                                .accessibilityLabel("Chore")
                                 .onTextChanged { title in edit(chore.id) { $0.title = title } }
 
                             Toggle("Done", isOn: chore.done).kind(.checkbox)
                                 .onToggled { done in edit(chore.id) { $0.done = done } }
                         }
                     }
+                    .spacing(8)
                     .gridRow(2)
                 }
                 .rows(.automatic, .fill, .automatic)
+                .rowSpacing(10)
             }
 
             /// The chore of `id`, changed in place - found by its identity, never by
@@ -11480,19 +12744,30 @@ enum Listings {
 
                 HStack {
                     Button("Add a row") { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
+                        .accessibilityIdentifier("control.handed.add")
                     Button("Reverse") { rows.reverse() }
+                        .accessibilityIdentifier("control.handed.reverse")
                     Button("Remove the last") { rows.removeLast() }
+                        .accessibilityIdentifier("control.handed.remove")
                         .isEnabled(rows.count > 1)
                 }
+                .spacing(10)
                 .wraps(true)
 
                 Button("Edit the chosen row", policy: .ignoreWhileRunning) { await edit() }
+                    .accessibilityIdentifier("control.handed.edit")
 
                 Text(says)
+                    .accessibilityIdentifier("control.handed.says")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
             .toolbar {
                 // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
                 Button("Edit", policy: .ignoreWhileRunning) { await edit() }
+                    .accessibilityIdentifier("control.handed.bar")
             }
         }
 
@@ -11526,14 +12801,17 @@ enum Listings {
             var body: some View {
                 Grid {
                     TextField($name)
+                        .accessibilityIdentifier("control.handed.row.\(row.number)")
                         .placeholder("Row \(row.number)")
                         .id("editor")
                         .control(row.editor)
 
                     Button(chosen == row.number ? "Chosen" : "Choose \(row.number)") { chosen = row.number }
+                        .accessibilityIdentifier("control.handed.choose.\(row.number)")
                         .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
+                .columnSpacing(10)
             }
         }
         """#,
@@ -11555,6 +12833,8 @@ enum Listings {
                                         Text("Row \(row)")
                                     }
                                 }
+                                .spacing(14)
+                                .padding(20)
                             }
                         }
                         .ignoresSafeArea(under ? .all : [])
@@ -11591,6 +12871,9 @@ enum Listings {
                 Reads(count: $counter, tint: Palette.brand)
 
                 Text("Rows built with their item")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 VStack {
                     // AND ROWS: each depends on its item and nothing else, so the
@@ -11600,7 +12883,9 @@ enum Listings {
                             .id(item)
                     }
                 }
+                .spacing(6)
             }
+            .spacing(12)
         }
 
         /// One block: the caption, and the value it was built with. It reads nothing,
@@ -11613,13 +12898,18 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Built with \(caption)")
+                        .fontSize(12)
                         .fontWeight(.bold)
+                        .textColor(tint)
 
                     Text(value)
+                        .fontSize(20)
                         .fontWeight(.bold)
 
                     DebugInfoLabel()
                 }
+                .spacing(4)
+                .padding(14)
             }
         }
 
@@ -11631,13 +12921,18 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Reads the count")
+                        .fontSize(12)
                         .fontWeight(.bold)
+                        .textColor(tint)
 
                     Text("\(count)")
+                        .fontSize(20)
                         .fontWeight(.bold)
 
                     DebugInfoLabel()
                 }
+                .spacing(4)
+                .padding(14)
             }
         }
 
@@ -11648,9 +12943,12 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text(item)
+                        .fontSize(15)
 
                     DebugInfoLabel()
                 }
+                .spacing(2)
+                .padding(horizontal: 12, vertical: 8)
             }
         }
         """#,
@@ -11663,22 +12961,29 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press Save, and watch Delete dim while it saves.")
+                    .textColor(Palette.subtle)
 
                 HStack {
                     Button("Save", gate: document, action: save)
                         .isEnabled(!document.isBusy)
+                        .accessibilityIdentifier("gate.save")
 
                     Button("Delete", gate: document, action: delete)
                         .isEnabled(!document.isBusy)
+                        .accessibilityIdentifier("gate.delete")
                 }
+                .spacing(10)
 
                 HStack {
                     if document.isBusy {
                         Spinner(true)
                     }
                     Text(said)
+                        .textColor(Palette.accent)
                 }
+                .spacing(8)
             }
+            .spacing(12)
         }
 
         private func save() async throws {
@@ -11705,18 +13010,28 @@ enum Listings {
             VStack {
                 Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("scene.scratchpad")
 
                 Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("scene.about")
 
                 VStack {
                     DebugInfoLabel()
 
                     Text(said)
+                        .fontSize(13)
+                        .fontFamily("Menlo")
+                        .textColor(Palette.accent)
+                        .horizontalTextAlignment(.center)
 
                     Text("Scenes open: \(application.scenes.count)")
+                        .fontSize(13)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(4)
             }
+            .spacing(12)
         }
 
         /// Opens a window of `kind`, in the scene declaring it, and says what came of it.
@@ -11751,23 +13066,34 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Write anything: every scratchpad window shows this one text, and keeps it.")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
 
                     TextEditor($text)
                         .height(180)
+                        .accessibilityIdentifier("scratchpad.text")
 
                     Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
 
                     HStack {
                         // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
                         // down by this.
                         Button("Done", policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
+                            .accessibilityIdentifier("scratchpad.done")
 
                         Button("Close this window", policy: .ignoreWhileRunning) { try await window.close() }
+                            .accessibilityIdentifier("scratchpad.close")
 
                         Button("Close every scratchpad", policy: .ignoreWhileRunning) { try await scene.close() }
+                            .accessibilityIdentifier("scratchpad.closeScene")
                     }
+                    .spacing(10)
                     .horizontalAlignment(.end)
                 }
+                .spacing(10)
+                .padding(16)
                 .onCreated {
                     window.title = "Scratchpad"
                     window.width = 420
@@ -11816,22 +13142,31 @@ enum Listings {
                 // drops the button that empties the field.
                 SearchField($query)
                     .showsClearButton($clears)
+                    .accessibilityIdentifier("searchBar.query")
+                    .accessibilityLabel("Search the list")
                     .placeholder("Search the list")
                     .onSubmitted { searched = query }
 
                 Toggle("Its clear button", isOn: $clears).kind(.switch)
+                    .accessibilityIdentifier("searchBar.clears")
 
                 VStack {
                     ForEach(matches) { item in
                         Text(item)
+                            .fontSize(15)
+                            .padding(horizontal: 8, vertical: 4)
                             .id(item)
                     }
                 }
+                .spacing(4)
 
                 Text(searched.isEmpty
                     ? "Type to narrow the list, then press the keyboard's search key."
                     : "Searched for: \(searched)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
             }
+            .spacing(12)
         }
 
         /// What the query matches, or everything when there is no query - a search
@@ -11864,6 +13199,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Type in the box on the navigation bar; these rows follow it.")
+                    .fontSize(14)
 
                 VStack {
                     ForEach(matches) { item in
@@ -11872,20 +13208,27 @@ enum Listings {
                         MenuRow(item) { nav.push(.item(item)) }
                     }
                 }
+                .spacing(2)
 
                 Text(matches.isEmpty
                     ? "Nothing matches \"\(query)\""
                     : "\(matches.count) of \(items.count) shown")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 Button("Clear the box") { query = "" }
                     .isEnabled(!query.isEmpty)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
             // The box goes in the page's title slot. It is an ordinary view in the
             // tree, handed the same `@State` the content reads.
             .titleView {
                 SearchField($query)
+                    .accessibilityIdentifier("search.query")
+                    .accessibilityLabel("Search the list")
                     .placeholder("Search the list")
+                    .textColor(Palette.text)
                     .placeholderColor(Palette.subtle)
                     .verticalAlignment(.center)
             }
@@ -11923,7 +13266,9 @@ enum Listings {
                     .textRole(.caption)
 
                 Toggle("Selectable", isOn: $selectable).kind(.switch)
+                    .accessibilityIdentifier("selectable.on")
             }
+            .spacing(12)
         }
         """#,
         "SemanticsSample": #"""
@@ -11965,16 +13310,25 @@ enum Listings {
                             .icon("nav_media.png")
                             .shows(.iconOnly)
                             .style(.iconButton)
+                            .accessibilityIdentifier("semantics.picture")
                             .contentMode(.fit)
                             .width(64)
                             .height(64)
                             .stroke(Palette.outline)
                             .lineWidth(1)
+                            .shape(.roundedRectangle(12))
 
                         Text("A user hears")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
 
                         Text("Media")
+                            .fontSize(13)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
                     .width(150)
 
                     VStack {
@@ -11985,14 +13339,24 @@ enum Listings {
                         describedButton
 
                         Text("A user hears")
+                            .fontSize(11)
+                            .textColor(Palette.subtle)
+                            .horizontalTextAlignment(.center)
 
                         Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
+                            .fontSize(13)
+                            .textColor(described ? Palette.accent : Palette.subtle)
+                            .horizontalTextAlignment(.center)
                     }
+                    .spacing(4)
                     .width(150)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
 
                 SwitchRow("Describe the second button", $described)
                     .horizontalAlignment(.center)
@@ -12003,15 +13367,18 @@ enum Listings {
                 // user jumping through the page can land.
                 VStack {
                     Text("Drawn large")
+                        .fontSize(20)
                         .fontWeight(.bold)
                         .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                     // Read as a heading: somewhere a user jumping through the page
                     // can land.
                     Text("A heading, and drawn the same")
+                        .fontSize(20)
                         .fontWeight(.bold)
                         .accessibilityHeading(.h1)
                 }
+                .spacing(4)
 
                 SwitchRow("Read the first as a heading", $largeIsHeading)
                     .horizontalAlignment(.center)
@@ -12024,10 +13391,15 @@ enum Listings {
                 HStack {
                     ForEach(1...5) { star in
                         Text(star <= rating ? "★" : "☆")
+                            .fontSize(28)
+                            .textColor(Palette.accent)
                             .onTapped { rating = star }
                     }
                 }
+                .spacing(4)
                 .horizontalAlignment(.center)
+                .accessibilityIdentifier("semantics.rating")
+                .accessibilityLabel("Rating")
                 .accessibilityRole(.adjustable)
                 .accessibilityValue("\(rating) of 5")
                 .onAccessibilityAdjusted { step in
@@ -12036,6 +13408,9 @@ enum Listings {
                 .accessibilityAction("Clear") { rating = 0 }
 
                 Text("A user hears: Rating, \(rating) of 5")
+                    .fontSize(12)
+                    .textColor(Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 SectionTitle("Said out loud")
 
@@ -12043,11 +13418,15 @@ enum Listings {
                 // it is something that happens at a moment rather than a value a
                 // view can hold.
                 Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
+                    .accessibilityIdentifier("semantics.announce")
                 .horizontalAlignment(.center)
 
                 // Shown as well as said: with no screen reader running there is
                 // nothing to see otherwise, and what was said is the point.
                 Text(said.isEmpty ? "nothing said yet" : "said: \(said)")
+                    .fontSize(12)
+                    .textColor(said.isEmpty ? Palette.subtle : Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 SectionTitle("What a user walks past")
 
@@ -12057,10 +13436,15 @@ enum Listings {
                     ZStack {
                         VStack {
                             Text("Walked")
+                                .fontSize(15)
                                 .fontWeight(.bold)
 
                             Text("Both lines are read")
+                                .fontSize(12)
+                                .textColor(Palette.subtle)
                         }
+                        .spacing(2)
+                        .padding(12)
                     }
                     .style(.card)
 
@@ -12069,14 +13453,20 @@ enum Listings {
                     ZStack {
                         VStack {
                             Text("Skipped")
+                                .fontSize(15)
                                 .fontWeight(.bold)
 
                             Text("Neither line is read")
+                                .fontSize(12)
+                                .textColor(Palette.subtle)
                         }
+                        .spacing(2)
+                        .padding(12)
                     }
                     .style(.card)
                     .accessibilityPresence(.hiddenWithContents)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 // A rule is decoration: a stop that would waste the user's time.
@@ -12088,14 +13478,18 @@ enum Listings {
                 // though it has words - and is again as the switch turns it back.
                 HStack {
                     Image(.share)
+                        .accessibilityLabel("Share")
                     Image(.home)
+                        .accessibilityLabel("Home")
                         .accessibilityPresence(homeLeftOut ? .hidden : .element)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
 
                 SwitchRow("Leave the Home picture out", $homeLeftOut)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         private func announceCount() async throws {
@@ -12114,11 +13508,13 @@ enum Listings {
                 .icon("nav_layout.png")
                 .shows(.iconOnly)
                 .style(.iconButton)
+                .accessibilityIdentifier("semantics.described")
                 .contentMode(.fit)
                 .width(64)
                 .height(64)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(12))
 
             return described
                 ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -12358,13 +13754,19 @@ enum Listings {
         var body: some View {
             VStack {
                 TextField($words)
+                    .accessibilityLabel("Words to share")
                 TextField($address)
+                    .accessibilityLabel("Address to share")
 
                 // False is a cancel; a platform with no share sheet throws why.
                 Button("Share", policy: .ignoreWhileRunning, action: share)
+                    .accessibilityIdentifier("share.share")
 
                 Text(answer)
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(10)
         }
 
         private func share() async throws {
@@ -12390,17 +13792,20 @@ enum Listings {
                     // drawn. Its scope keeps it from the tiles below, numbered too.
                     Rectangle()
                         .fill(Self.tints[chosen])
+                        .cornerRadius(12)
                         .height(150)
                         .transitionID(chosen)
                         .transitionScope("pictures")
                         // Slow enough to see the way.
                         .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                         .onTapped { self.chosen = nil }
+                        .accessibilityIdentifier("shared.picture")
                 } else {
                     HStack {
                         ForEach([0, 1, 2]) { item in
                             Rectangle()
                                 .fill(Self.tints[item])
+                                .cornerRadius(6)
                                 .width(56)
                                 .height(40)
                                 // THE THUMBNAIL has its picture's transition id;
@@ -12410,8 +13815,10 @@ enum Listings {
                                 .transitionScope("pictures")
                                 .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
                                 .onTapped { chosen = item }
+                                .accessibilityIdentifier("shared.thumbnail.\(item)")
                         }
                     }
+                    .spacing(8)
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
                 }
@@ -12434,14 +13841,23 @@ enum Listings {
 
                 HStack {
                     Button("Add a row") { rows.append((rows.max() ?? 0) + 1) }
+                        .accessibilityIdentifier("control.add")
                     Button("Reverse") { rows.reverse() }
+                        .accessibilityIdentifier("control.reverse")
                     Button("Remove the last") { rows.removeLast() }
+                        .accessibilityIdentifier("control.remove")
                         .isEnabled(rows.count > 1)
                 }
+                .spacing(10)
                 .wraps(true)
 
                 Text(says)
+                    .accessibilityIdentifier("control.rows.says")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// One row: a field named `editor`, as every row's is, and the handle the row keeps for it.
@@ -12454,15 +13870,18 @@ enum Listings {
             var body: some View {
                 Grid {
                     TextField($name)
+                        .accessibilityIdentifier("control.row.\(row)")
                         .placeholder("Row \(row)")
                         .id("editor")
                         .control(editor)
 
                     // The handle is the row's own, so the keyboard goes to this row's field.
                     Button("Edit \(row)", policy: .ignoreWhileRunning, action: edit)
+                        .accessibilityIdentifier("control.edit.\(row)")
                         .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
+                .columnSpacing(10)
             }
 
             private func edit() async throws {
@@ -12482,6 +13901,7 @@ enum Listings {
         var body: some View {
             VStack {
                 SwitchRow("As a grid", $asGrid)
+                    .accessibilityIdentifier("shared.tiles.grid")
 
                 VStack {
                     if asGrid {
@@ -12495,6 +13915,8 @@ enum Listings {
                         }
                         .rows(.fixed(84, count: 2))
                         .columns(.fill(count: 3))
+                        .rowSpacing(8)
+                        .columnSpacing(8)
                     } else {
                         // THE ROW: each tile small and round.
                         HStack {
@@ -12504,10 +13926,12 @@ enum Listings {
                                     .height(40)
                             }
                         }
+                        .spacing(8)
                     }
                 }
                 .height(200)
             }
+            .spacing(12)
         }
 
         /// One tile: its color, its corner, and its transition id - its number,
@@ -12517,6 +13941,7 @@ enum Listings {
         static func tile(_ index: Int, corner: Double) -> some View {
             Rectangle()
                 .fill(tints[index])
+                .cornerRadius(corner)
                 .transitionID(index)
                 .transitionScope("tiles")
                 .motionLaw(.spring(response: .milliseconds(480), damping: 0.78))
@@ -12531,19 +13956,27 @@ enum Listings {
             VStack {
                 HStack {
                     Toggle("Show the list", isOn: $shown).kind(.switch)
+                        .accessibilityIdentifier("loading.short.shown")
 
                     Text("asked \(asked) times")
+                        .fontSize(13)
+                        .textColor(Palette.accent)
+                        .accessibilityIdentifier("loading.short.asked")
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
 
                 // Three items, all within five of the end - but while the list
                 // has no room, it shows none of them, and no end is reached.
                 ItemsView(0..<3) { number in
                     Text("Item \(number + 1)")
+                        .fontSize(14)
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 .onEndReached(within: 5) { asked += 1 }
                 .height(shown ? 160 : 0)
             }
+            .spacing(10)
         }
         """#,
         "ShortcutKeys": #"""
@@ -12555,6 +13988,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press Command or Control with S, with Shift and S, with Shift and E, then 1 or 2 alone.")
+                    .fontSize(14)
 
                 HStack {
                     // Command on Apple's platforms, Control elsewhere.
@@ -12568,18 +14002,22 @@ enum Listings {
                     Button("First") { pressed("First") }
                         .keyboardShortcut("1", modifiers: [])
                 }
+                .spacing(12)
 
                 // While this field is typed into, 1 and 2 write themselves.
                 TextField($note)
                     .placeholder("Type here")
 
                 Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
                     // A context menu shows the shortcut; the menu bar's entry acts on it.
                     .contextMenu {
                         Button("Export…") { pressed("Export from the context menu") }
                             .keyboardShortcut("e", modifiers: [.primary, .shift])
                     }
             }
+            .spacing(16)
             .menuBar {
                 Menu("File") {
                     Button("Export…") { pressed("Export") }
@@ -12607,17 +14045,23 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Open the sidebar view, hide its sidebar and press 3.")
+                    .fontSize(14)
 
                 Button("Open the sidebar view") { open = true }
+                    .accessibilityIdentifier("shortcut.split.open")
 
                 Text("Last pressed: \(last)")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
             .sheet(isPresented: $open) {
                 SidebarView {
                     VStack {
                         Button("The sidebar's 3") { last = "the sidebar's" }
                             .keyboardShortcut("3", modifiers: [])
                     }
+                    .padding(16)
                     .pageTitle("Sidebar")
                 } detail: {
                     VStack {
@@ -12625,11 +14069,15 @@ enum Listings {
                             .keyboardShortcut("3", modifiers: [])
 
                         Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
+                            .accessibilityIdentifier("shortcut.split.sidebar")
 
                         Text("Last pressed: \(last)")
 
                         Button("Done") { open = false }
+                            .accessibilityIdentifier("shortcut.split.done")
                     }
+                    .spacing(12)
+                    .padding(16)
                     .pageTitle("Detail")
                 }
                 .showsSidebar($showsSidebar)
@@ -12645,6 +14093,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
+                    .fontSize(14)
 
                 SwitchRow("Menu open", nav.$menuOpen)
                     .horizontalAlignment(.center)
@@ -12655,20 +14104,26 @@ enum Listings {
                 // Where the platform places the menu for the room, as the split
                 // view writes it.
                 Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
+                    .fontSize(14)
                     .horizontalAlignment(.center)
 
                 HStack {
                     Toggle(nav.$listsHiddenRow).kind(.switch)
+                        .accessibilityIdentifier("sidebarview.hiddenRow")
+                        .accessibilityLabel("Show the row that is not in the list")
 
                     Text(nav.listsHiddenRow
                         ? "The menu lists \"Not in the list\""
                         : "The menu does not list it")
+                        .fontSize(14)
                         .verticalAlignment(.center)
                 }
+                .spacing(10)
 
                 Button("Go there anyway") { nav.open(.hidden) }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "SizingSample": #"""
@@ -12698,9 +14153,11 @@ enum Listings {
                 // at the width they stand at - as tall as their lines there.
                 row("minimumWidth(240), maximumWidth(120)",
                     Text("A floor above the ceiling wins, and the words wrap at it.")
+                        .background(Palette.well)
                         .minimumWidth(240)
                         .maximumWidth(120)
-                        .horizontalAlignment(.start))
+                        .horizontalAlignment(.start)
+                        .accessibilityIdentifier("sizing.floor"))
 
                 // The pair is the point: both ask for 80 high, and only the one
                 // without a ceiling on it is allowed to have it.
@@ -12718,7 +14175,8 @@ enum Listings {
                             .height(80)
                             .maximumHeight(32)
                             .verticalAlignment(.start)
-                    })
+                    }
+                    .spacing(10))
 
                 // A child drawn past the layout's edge, cut off at it.
                 row("clipsContent(true)",
@@ -12741,6 +14199,7 @@ enum Listings {
                     .clipsContent(false)
                     .width(120))
             }
+            .spacing(14)
         }
 
         /// One example with the modifier that made it, so the column reads as a
@@ -12748,9 +14207,12 @@ enum Listings {
         private func row<Shown: View>(_ caption: String, _ view: Shown) -> some View {
             VStack {
                 Text(caption)
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
 
                 view
             }
+            .spacing(6)
         }
         """#,
         "SliderSample": #"""
@@ -12766,19 +14228,29 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(soundOn ? "Volume: \(Int(volume))" : "Muted")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Slider($volume)
+                    .accessibilityIdentifier("slider.volume")
+                    .accessibilityLabel("Volume")
                     .minimum(0)
                     .maximum(100)
                     .isEnabled(soundOn)
+                    .tint(Palette.accent)
                     .onPressed { dragging = true }
                     .onReleased { dragging = false }
 
                 Text(dragging ? "Dragging..." : "At rest")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
 
                 Toggle("Sound", isOn: $soundOn).kind(.switch)
+                    .accessibilityIdentifier("slider.sound")
+                    .tint(Palette.accent)
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "SpinnerSample": #"""
@@ -12792,12 +14264,16 @@ enum Listings {
                 DebugInfoLabel()
 
                 Spinner($loading)
+                    .tint(Palette.accent)
                     .height(48)
 
                 Toggle("Working", isOn: $loading).kind(.switch)
+                    .accessibilityIdentifier("spinner.loading")
+                    .tint(Palette.accent)
                     .horizontalAlignment(.center)
 
             }
+            .spacing(12)
         }
         """#,
         "SplitViewSample": #"""
@@ -12817,23 +14293,33 @@ enum Listings {
                 // Its sizes, each axis's, kept across launches.
                 SplitView(vertical ? .vertical : .horizontal, layout: $comparison) {
                     Text("let value = 1")
+                        .fontSize(15)
+                        .accessibilityLabel("Original")
                         .id("original")
                     TextEditor($draft)
+                        .accessibilityLabel("Working copy")
+                        .accessibilityIdentifier("splitview.draft")
                         .id("working")
                 }
                 .height(160)
+                .accessibilityIdentifier("splitview.comparison")
 
                 Toggle("Place working copy below", isOn: $vertical).kind(.switch)
+                    .accessibilityIdentifier("splitview.vertical")
 
                 Button("Reset sizes") { comparison = SplitViewLayout() }
                     .isEnabled(comparison != SplitViewLayout())
+                    .accessibilityIdentifier("splitview.reset")
 
                 // Drag the first handle: the third panel keeps its width.
                 panels
                     .height(100)
+                    .accessibilityIdentifier("splitview.panels")
 
                 Picker(Look.allCases, selection: $look) { "\($0)".titled }
+                    .accessibilityIdentifier("splitview.look")
             }
+            .spacing(12)
         }
 
         private var panels: SplitView {
@@ -12865,15 +14351,22 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Present the sheet, press its actions and push a page.")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 Button("Present the stack") { presented = true }
+                    .accessibilityIdentifier("sheets.stack")
                     .horizontalAlignment(.center)
                     .sheet(isPresented: $presented) {
                         DraftSheet(said: $said)
                     }
 
                 Text(said)
+                    .fontSize(13)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
 
         /// A draft's stack in a sheet: the bar's actions are its pages', and Help is
@@ -12888,8 +14381,12 @@ enum Listings {
                     VStack {
                         Text(said)
                         Text(pinned ? "Pinned" : "Not pinned")
+                            .textColor(Palette.subtle)
                         Button("Push a page") { path.append(path.count + 1) }
+                            .accessibilityIdentifier("sheets.push")
                     }
+                    .spacing(16)
+                    .padding(24)
                     .galleryPage("Draft")
                     .toolbar {
                         Button("Undo") { said = "Undone." }
@@ -12922,6 +14419,7 @@ enum Listings {
                     }
                 } destination: { number in
                     Text("Page \(number)")
+                        .padding(24)
                         .galleryPage("Page \(number)")
                         .toolbar {
                             Button("Share") { said = "Shared page \(number)." }
@@ -12963,6 +14461,7 @@ enum Listings {
                     StackCell(text: "Two")
                     StackCell(text: "Three")
                 }
+                .spacing(8)
 
                 SectionTitle("Horizontal")
 
@@ -12971,6 +14470,7 @@ enum Listings {
                     StackCell(text: "Two")
                     StackCell(text: "Three")
                 }
+                .spacing(8)
 
                 SectionTitle("Alignment")
 
@@ -12988,6 +14488,7 @@ enum Listings {
                     StackCell(text: "fill")
                         .horizontalAlignment(.fill)
                 }
+                .spacing(8)
 
                 SectionTitle("First baseline")
 
@@ -12995,13 +14496,17 @@ enum Listings {
                 // rests its first line of words on the row's baseline.
                 HStack {
                     Text("Total")
+                        .fontSize(13)
                         .verticalAlignment(onBaseline ? .firstBaseline : .center)
                     Text("€120")
+                        .fontSize(34)
                         .fontWeight(.bold)
                         .verticalAlignment(onBaseline ? .firstBaseline : .center)
                 }
+                .spacing(8)
 
                 Toggle("On one baseline", isOn: $onBaseline).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.baseline")
 
                 SectionTitle("Spacer")
 
@@ -13011,8 +14516,10 @@ enum Listings {
                     if spaced { Spacer() }
                     StackCell(text: "Send")
                 }
+                .spacing(8)
 
                 Toggle("Spacer", isOn: $spaced).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.spaced")
 
                 // A row only as long as its children: a spacer asking a width
                 // keeps that gap, and gives it back first where room runs short.
@@ -13021,9 +14528,11 @@ enum Listings {
                     Spacer().preferredWidth(asksAGap ? 48 : 0)
                     StackCell(text: "Send")
                 }
+                .spacing(8)
                 .horizontalAlignment(.start)
 
                 Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.asksAGap")
 
                 SectionTitle("Short of room")
 
@@ -13034,12 +14543,14 @@ enum Listings {
                     Text("A title longer than the row has room for beside its button")
                     Button("Open") {}
                 }
+                .spacing(8)
 
                 HStack {
                     Text("A title longer than the row has room for beside its button")
                         .maximumLines(1)
                     Button("Open") {}
                 }
+                .spacing(8)
 
                 SectionTitle("Direction and wrapping")
 
@@ -13049,13 +14560,17 @@ enum Listings {
                     .clipsContent(true)
 
                 Toggle("Vertical", isOn: $vertical).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.vertical")
 
                 Toggle("Wraps", isOn: $wraps).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.wraps")
 
                 Toggle("Extra space between lines", isOn: $widerLines).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.widerLines")
 
                 // Where a shorter row or column stands along its axis.
                 Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
+                    .accessibilityLabel("Lines")
                     .kind(.segmented)
 
                 SectionTitle("Separator")
@@ -13064,19 +14579,28 @@ enum Listings {
                 // either side of it acts as it would without it.
                 VStack {
                     Button("Inbox") { opened = "Inbox" }
+                        .accessibilityIdentifier("stackLayout.inbox")
                     Separator()
                     Button("Archive") { opened = "Archive" }
+                        .accessibilityIdentifier("stackLayout.archive")
                 }
+                .spacing(8)
 
                 Text("Opened \(opened)")
+                    .accessibilityIdentifier("stackLayout.opened")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
 
                 HStack {
                     Text("Bold")
                         .fontWeight(.bold)
                     Separator()
                     Text("Italic")
+                        .fontAttributes(.italic)
                 }
+                .spacing(8)
             }
+            .spacing(12)
         }
 
         private var wrappedCells: Stack {
@@ -13089,6 +14613,7 @@ enum Listings {
             }
             .wraps(wraps)
             .lineAlignment(lines)
+            .spacing(8)
 
             return widerLines ? stack.lineSpacing(16) : stack
         }
@@ -13099,6 +14624,11 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .fontSize(13)
+                    .textColor(.white)
+                    .background(Palette.accent)
+                    .padding(horizontal: 14, vertical: 8)
+                    .horizontalTextAlignment(.center)
             }
         }
         """#,
@@ -13140,10 +14670,15 @@ enum Listings {
                     DebugInfoLabel()
 
                     TextField(basket.$note)
+                        .accessibilityIdentifier("stateClass.note")
+                        .accessibilityLabel("A note on the basket")
                         .placeholder("A note on the basket")
 
                     Text(basket.note.isEmpty ? "No note yet" : "Note: \(basket.note)")
+                        .fontSize(17)
+                        .horizontalTextAlignment(.center)
                 }
+                .spacing(14)
             }
         }
 
@@ -13154,8 +14689,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(basket.items.count) item(s)")
+                    .fontSize(22)
+                    .horizontalTextAlignment(.center)
 
                 Text(basket.summary)
+                    .fontSize(15)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 HStack {
                     Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }
@@ -13163,6 +14703,7 @@ enum Listings {
                     Button("Remove") { basket.items.removeLast() }
                         .isEnabled(!basket.items.isEmpty)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 NoteRow(basket: $basket)
@@ -13170,6 +14711,7 @@ enum Listings {
                 Button("Tap a plain property (\(basket.plainTaps))") { basket.plainTaps += 1 }
 
             }
+            .spacing(14)
         }
         """#,
         "StateSample": #"""
@@ -13186,13 +14728,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text("This closure reads `counter`")
+                        .fontSize(11)
                         .letterSpacing(1)
+                        .textColor(Palette.accent)
 
                     // THIS closure reads `counter`, so a write to it rebuilds THIS
                     // closure - and the reading says `for counter`.
                     DebugInfoLabel()
 
                     Text("Count: \(counter)")
+                        .fontSize(22)
+                        .horizontalTextAlignment(.center)
 
                     HStack {
                         Button("Increment") { counter += 1 }
@@ -13200,29 +14746,42 @@ enum Listings {
                         Button("Reset") { counter = 0 }
                             .isEnabled(counter != 0)
                     }
+                    .spacing(12)
                     .horizontalAlignment(.center)
 
                     ZStack {
                         VStack {
                             Text("And this one reads `name`")
+                                .fontSize(11)
                                 .letterSpacing(1)
+                                .textColor(Palette.accent)
 
                             DebugInfoLabel()
 
                             TextField($name)
+                                .accessibilityIdentifier("state.name")
+                                .accessibilityLabel("Name")
                                 .placeholder("And the same for text")
 
                             Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
+                                .fontSize(17)
+                                .horizontalTextAlignment(.center)
                         }
+                        .spacing(14)
                     }
                     .style(.card)
+                    .padding(14)
                     .stroke(Palette.outline)
                     .lineWidth(1)
+                    .shape(.roundedRectangle(10))
                 }
+                .spacing(14)
             }
             .style(.card)
+            .padding(14)
             .stroke(Palette.outline)
             .lineWidth(1)
+            .shape(.roundedRectangle(12))
         }
         """#,
         "StepperSample": #"""
@@ -13235,8 +14794,12 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Servings: \(Int(servings))")
+                    .fontSize(22)
+                    .horizontalTextAlignment(.center)
 
                 Stepper($servings)
+                    .accessibilityIdentifier("stepper.servings")
+                    .accessibilityLabel("Servings")
                     .minimum(1)
                     .maximum(12)
                     .step(1)
@@ -13247,6 +14810,8 @@ enum Listings {
                 // The same value, stepped by five - and written back by hand,
                 // which is what the binding above does for you.
                 Stepper(servings)
+                    .accessibilityIdentifier("stepper.servings.bigStep")
+                    .accessibilityLabel("Servings, five at a time")
                     .minimum(1)
                     .maximum(12)
                     .step(5)
@@ -13258,6 +14823,7 @@ enum Listings {
                 Button(servings < 7 ? "Twelve" : "One") { servings = servings < 7 ? 12 : 1 }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "StudioDomainSample": #"""
@@ -13406,6 +14972,8 @@ enum Listings {
                     if let document = documents[id] {
                         TextEditor(document.$text)
                             .isReadOnly(item == .preview(id) || document.isLocked)
+                            .background(Palette.field)
+                            .accessibilityLabel(item.title)
                     } else {
                         Text("No document \(id).")
                     }
@@ -13418,6 +14986,7 @@ enum Listings {
                             .verticalAlignment(.center)
                         Text(icon.name).horizontalAlignment(.center)
                     }
+                    .spacing(6)
                     .verticalAlignment(.center)
                 }
             }
@@ -13519,8 +15088,10 @@ enum Listings {
                 Self.workspace($layout, documents: documents, window: window, on: device.info.formFactor)
                     .width(260)
                     .height(220)
+                    .accessibilityIdentifier("studio.preview")
                 Button("Open workspace") { nav.push(.workspace) }
             }
+            .spacing(12)
         }
 
         /// Shows `notes` in `layout`: an opening the editors show is chosen, one placed elsewhere or nowhere joins the
@@ -13611,6 +15182,7 @@ enum Listings {
                 // A preview shows the same words: it closes whatever they hold.
                 await documents.closes(request, in: layout.wrappedValue, asking: window)
             }
+            .accessibilityIdentifier("studio.workspace")
             #if GTK || WINUI || UIKIT || WEB
             return workspace.dividerThickness(dividerRoom(on: formFactor))
             #else
@@ -13645,6 +15217,7 @@ enum Listings {
                 // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
                 Grid { StudioDomainSample.workspace($layout, documents: documents, window: window, on: device.info.formFactor) }
                     .rows(.fill)
+                    .padding(start: margin, top: topMargin, end: margin, bottom: margin)
                     #if APPKIT || UIKIT || ANDROID || GTK || WEB
                     .galleryPage("Workspace")
                     #endif
@@ -13747,6 +15320,7 @@ enum Listings {
                     Button("Save") {}.style(look)
                     Button("Cancel") {}.style(look)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 // A style can say what a control looks like in a STATE; hearing
@@ -13758,6 +15332,7 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 Toggle("Enabled", isOn: $enabled).kind(.switch)
+                    .accessibilityIdentifier("styles.enabled")
                     .horizontalAlignment(.center)
 
                 Toggle("Platform look", isOn: $platformLook).kind(.switch)
@@ -13771,6 +15346,7 @@ enum Listings {
                     Button("Keep") {}.style(look).role(.cancel)
                     Button("Delete") {}.style(look).role(.destructive)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
 
                 SectionTitle("A style for a kind of picker")
@@ -13801,6 +15377,7 @@ enum Listings {
                 Text("The same eleven words, and one of these declares a color.")
                     .style(.quoteLoud)
             }
+            .spacing(14)
         }
         """#,
         "SummedOffTheUIThread": #"""
@@ -13812,6 +15389,8 @@ enum Listings {
         var body: some View {
             VStack {
                 Text(result)
+                    .fontSize(15)
+                    .textColor(Palette.accent)
 
                 Button("Sum a million on another thread") {
                     result = "Summing…"
@@ -13827,6 +15406,7 @@ enum Listings {
                     #endif
                 }
             }
+            .spacing(12)
             .horizontalAlignment(.start)
         }
         """#,
@@ -13863,6 +15443,7 @@ enum Listings {
                 .height(160)
 
                 Toggle("A spacer, not a surface", isOn: $spaced).kind(.switch)
+                    .accessibilityIdentifier("surface.spaced")
 
                 SectionTitle("Across")
 
@@ -13902,6 +15483,7 @@ enum Listings {
                         .stroke(Palette.outline)
                         .lineWidth(1)
                         .onTapped { taps += 1 }
+                        .accessibilityIdentifier("surface.hand")
                 }
                 .height(80)
             }
@@ -13936,10 +15518,14 @@ enum Listings {
 
                 ZStack {
                     Text("Swipe across this box")
+                        .fontSize(15)
+                        .padding(32)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 // A recognizer that listens for nothing recognizes nothing, so
                 // `directions` defaults to every way.
                 .onSwiped { direction in
@@ -13947,13 +15533,19 @@ enum Listings {
                 }
 
                 Text(swipe.isEmpty ? "nothing yet" : "Swiped \(swipe)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 ZStack {
                     Text("Left or right, and a long way")
+                        .fontSize(15)
+                        .padding(32)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 // Narrowed: two of the four ways, and a finger that must travel
                 // 150 device units before anything fires.
                 .onSwiped(directions: [.left, .right], threshold: 150) { direction in
@@ -13961,7 +15553,10 @@ enum Listings {
                 }
 
                 Text(narrowed.isEmpty ? "nothing yet" : "Swiped \(narrowed)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         private static func name(of direction: ScreenDirection) -> String {
@@ -13981,15 +15576,22 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Present the tabs, change tabs, press each tab's actions and close Drafts while it shows.")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 Button("Present the tabs") { presented = true }
+                    .accessibilityIdentifier("sheets.tabs")
                     .horizontalAlignment(.center)
                     .sheet(isPresented: $presented) {
                         MailSheet(said: $said)
                     }
 
                 Text(said)
+                    .fontSize(13)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
 
         /// A mailbox's tabs in a sheet, each a stack.
@@ -14052,10 +15654,14 @@ enum Listings {
                     Text(said)
                     Text("The selection holds \(tab).")
                     Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
+                        .accessibilityIdentifier("tabs.push.\(name.lowercased())")
                     // Closed while it shows, Drafts leaves Inbox shown and the selection follows: nobody chose a tab, so
                     // `onSelectionChanged` stays silent.
                     Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
+                        .accessibilityIdentifier("tabs.drafts.\(name.lowercased())")
                 }
+                .spacing(16)
+                .padding(24)
                 .galleryPage(name)
             }
         }
@@ -14069,6 +15675,7 @@ enum Listings {
                 Button("Open the tabs") { nav.open(.tabs) }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "TapSample": #"""
@@ -14082,22 +15689,33 @@ enum Listings {
 
                 ZStack {
                     Text("Tap anywhere on this box")
+                        .fontSize(15)
+                        .padding(24)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onTapped { taps += 1 }
 
                 ZStack {
                     Text("Double-tap this one to reset")
+                        .fontSize(15)
+                        .padding(24)
+                        .horizontalTextAlignment(.center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onTapped(count: 2) { taps = 0 }
 
                 Text("Tapped \(taps) time(s)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "TaskSleepSample": #"""
@@ -14117,9 +15735,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(remaining)")
+                    .fontSize(64)
                     .fontWeight(.bold)
+                    .textColor(remaining == 0 ? Palette.subtle : Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 ProgressBar(total == 0 ? 0 : Double(remaining) / Double(total))
+                    .tint(Palette.accent)
 
                 HStack {
                     // A press while the loop runs cancels it - Stop, or Start
@@ -14154,6 +15776,7 @@ enum Listings {
                         remaining = total
                     }
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -14165,8 +15788,10 @@ enum Listings {
                         }
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
             .onDestroying { running = false }
         }
         """#,
@@ -14185,30 +15810,45 @@ enum Listings {
                 Grid {
                     VStack {
                         Text("a stated height")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
 
                         TextEditor($draft)
+                            .accessibilityIdentifier("editor.notes")
+                            .accessibilityLabel("Notes")
                             .placeholder("Anything worth remembering")
                             .height(110)
                     }
+                    .spacing(4)
 
                     VStack {
                         Text(".growsWithText(true)")
+                            .fontSize(12)
+                            .textColor(Palette.subtle)
 
                         TextEditor($draft)
+                            .accessibilityIdentifier("editor.notes.growsWithText")
+                            .accessibilityLabel("Notes, sized by the text")
                             .placeholder("The same text, sized by it")
                             .growsWithText(true)
                     }
+                    .spacing(4)
                     .verticalAlignment(.start)
                     .gridColumn(1)
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(12)
 
                 Text(draft.isEmpty ? "nothing written yet" : "\(draft.count) character(s)")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 Button("Clear") { draft = "" }
                     .horizontalAlignment(.center)
                     .isEnabled(!draft.isEmpty)
             }
+            .spacing(12)
         }
         """#,
         "TextFieldSample": #"""
@@ -14235,21 +15875,33 @@ enum Listings {
                 DebugInfoLabel()
 
                 TextField($name)
+                    .accessibilityIdentifier("entry.name")
+                    .accessibilityLabel("Name")
                     .placeholder("Type your name")
                     .showsClearButton(true)
                     .isFocused(into: $editing)
 
                 Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 Text(editing ? "the field has the focus" : "the field does not have the focus")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 Text("return pressed \(done)x")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 // A field for something that is not prose: the platform's
                 // underline and its next-word guesses only get in the way, the
                 // caret can be put where the user did not, and every letter
                 // typed stands in capitals, as a serial number's do.
                 TextField($code)
+                    .accessibilityIdentifier("entry.code")
+                    .accessibilityLabel("Serial number")
                     .placeholder("a serial number")
                     .textCase(.uppercase)
                     .isSpellCheckEnabled(false)
@@ -14266,19 +15918,26 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 TextField("read only")
+                    .accessibilityIdentifier("entry.readOnly")
+                    .accessibilityLabel("A field that cannot be typed in")
                     .isReadOnly(true)
 
                 TextField($password)
+                    .accessibilityIdentifier("entry.password")
+                    .accessibilityLabel("Password")
                     .placeholder("a password")
                     .isPassword(hidden)
                     .submitLabel(.done)
 
                 Toggle("Hidden", isOn: $hidden).kind(.switch)
+                    .accessibilityIdentifier("entry.hidden")
                     .horizontalAlignment(.center)
 
                 // The keyboard the platform brings up, a cap on the length, and
                 // what the return key does when it is pressed.
                 TextField($email)
+                    .accessibilityIdentifier("entry.email")
+                    .accessibilityLabel("Email address")
                     .placeholder("an address, capped at 20")
                     .inputPurpose(.email)
                     .maximumLength(20)
@@ -14288,25 +15947,35 @@ enum Listings {
                 // it in with - a name it keeps, a strong password it makes and
                 // keeps, a code it received.
                 TextField($user)
+                    .accessibilityIdentifier("entry.username")
+                    .accessibilityLabel("User name")
                     .placeholder("a user name")
                     .inputPurpose(.username)
 
                 TextField($newPassword)
+                    .accessibilityIdentifier("entry.newPassword")
+                    .accessibilityLabel("New password")
                     .placeholder("a new password")
                     .isPassword(true)
                     .inputPurpose(.newPassword)
 
                 TextField($signInCode)
+                    .accessibilityIdentifier("entry.signInCode")
+                    .accessibilityLabel("Sign-in code")
                     .placeholder("a code sent to you")
                     .inputPurpose(.oneTimeCode)
 
                 // An outline of the application's own, in place of the
                 // platform's frame, and the shape the field stands in.
                 TextField($outlined)
+                    .accessibilityIdentifier("entry.outlined")
+                    .accessibilityLabel("Outlined")
                     .placeholder("an outlined capsule")
                     .stroke(Palette.accent)
                     .lineWidth(1.5)
+                    .shape(.capsule)
             }
+            .spacing(12)
         }
         """#,
         "TextRoleSample": #"""
@@ -14333,6 +16002,7 @@ enum Listings {
                     Text("Semibold").fontWeight(.semibold)
                     Text("Bold").fontWeight(.bold)
                 }
+                .spacing(16)
 
                 Text("A title, at a weight of its own").textRole(.title).fontWeight(.regular)
 
@@ -14342,6 +16012,7 @@ enum Listings {
                     Button("Larger") { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
                     Button("Smaller") { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
                 }
+                .spacing(8)
 
                 // With digits of their own width, the words after the number move as it counts.
                 HStack {
@@ -14354,9 +16025,11 @@ enum Listings {
                         }
                     }
                 }
+                .spacing(12)
 
                 Toggle("Digits of one width", isOn: $monospaced).kind(.switch)
             }
+            .spacing(8)
         }
         """#,
         "TextSample": #"""
@@ -14503,6 +16176,7 @@ enum Listings {
                 Button("Change the second run") { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
                 Toggle("The second run", isOn: $showsSecond).kind(.switch)
+                    .accessibilityIdentifier("textSpan.second")
 
                 // A run takes what its label wears unless it says otherwise:
                 // no decorations and no letter spacing, said, stand against the
@@ -14534,15 +16208,20 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\((ticker.limit ?? 0) - ticker.ticks)")
+                    .fontSize(64)
                     .fontWeight(.bold)
+                    .textColor(ticker.isFinished ? Palette.subtle : Palette.accent)
+                    .horizontalTextAlignment(.center)
 
                 ProgressBar(remaining)
+                    .tint(Palette.accent)
 
                 HStack {
                     Button(ticker.isRunning ? "Stop" : "Start") { ticker.isRunning ? ticker.stop() : ticker.start() }
 
                     Button("Reset") { ticker.reset() }
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -14553,8 +16232,10 @@ enum Listings {
                         }
                     }
                 }
+                .spacing(8)
                 .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// How much of the countdown is left, as a fraction for the bar.
@@ -14576,9 +16257,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 TimePicker($alarm)
+                    .accessibilityIdentifier("timePicker.alarm")
+                    .accessibilityLabel("Alarm")
                     .format(.short)
 
                 Text("Alarm at \(alarm.text)")
+                    .fontSize(17)
+                    .horizontalTextAlignment(.center)
 
                 HStack {
                     Button("Morning") { alarm = ClockTime(hour: 7, minute: 30) }
@@ -14587,6 +16272,7 @@ enum Listings {
 
                     Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 SectionTitle("One-way, written back by hand")
@@ -14594,6 +16280,8 @@ enum Listings {
                 // The same time, one-way: the plain value is what puts it in the
                 // field, and the write back is by hand.
                 TimePicker(alarm)
+                    .accessibilityIdentifier("timePicker.alarm.oneWay")
+                    .accessibilityLabel("Alarm, written back by hand")
                     .format(.short)
                     .onTimeChanged { time in
                         alarm = time
@@ -14603,7 +16291,10 @@ enum Listings {
                 Text(picks == 0
                     ? "onTimeChanged has not fired"
                     : "onTimeChanged: \(alarm.text), \(picks) so far")
+                    .fontSize(13)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "ToggleSample": #"""
@@ -14632,6 +16323,8 @@ enum Listings {
                     // Another form is another control, made anew on the same
                     // state and words.
                     .kind(form)
+                    .accessibilityIdentifier("toggle.sound")
+                    .tint(Palette.accent)
                     // The keys turn it as a click does, whatever turned it last.
                     .keyboardShortcut("l", modifiers: [.primary, .shift])
                     // Its control alone, its words out of sight still naming it.
@@ -14646,18 +16339,29 @@ enum Listings {
                     .horizontalAlignment($alignment)
 
                 Toggle("Words beside it", isOn: $showsWords)
+                    .accessibilityIdentifier("toggle.words")
 
                 Toggle("Bold words", isOn: $boldWords)
+                    .accessibilityIdentifier("toggle.bold")
 
                 Picker(Self.forms, selection: $form) { "\($0)".titled }
+                    .accessibilityIdentifier("toggle.form")
+                    .accessibilityLabel("Form")
                     .kind(.segmented)
 
                 Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
+                    .accessibilityIdentifier("toggle.alignment")
+                    .accessibilityLabel("Alignment")
                     .kind(.segmented)
 
                 Text(soundOn ? "on" : "off")
+                    .fontSize(15)
+                    .horizontalTextAlignment(.center)
 
                 Text(said)
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
 
                 SectionTitle("With a picture")
 
@@ -14667,12 +16371,15 @@ enum Listings {
                         .kind(.button)
                         .icon(.lock)
                         .shows(showsWords ? .automatic : .iconOnly)
+                        .accessibilityIdentifier("toggle.lock")
                     // One picture while on, another while off: the words name it.
                     Toggle("Play", isOn: $playing)
                         .kind(.button)
                         .icon(on: .pause, off: .play)
                         .shows(.iconOnly)
+                        .accessibilityIdentifier("toggle.play")
                 }
+                .spacing(8)
 
                 SectionTitle("In a box of its own")
 
@@ -14685,10 +16392,14 @@ enum Listings {
                         .icon(on: .lock, off: .unlock)
                         .shows(.iconOnly)
                         .iconSize(18)
+                        .background(.transparent)
+                        .shape(.roundedRectangle(6))
                         .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
+                        .accessibilityIdentifier("toggle.pin")
                 }
 
                 Toggle("Filled while on", isOn: $fillsWhileOn)
+                    .accessibilityIdentifier("toggle.fills")
 
                 SectionTitle("Several of them")
 
@@ -14696,12 +16407,16 @@ enum Listings {
                     let (index, name) = pair
                     return Toggle(name, isOn: extras[index])
                         .kind(.checkbox)
+                        .accessibilityIdentifier("toggle.extra.\(index)")
+                        .tint(Palette.accent)
                         .onToggled { ticked in extras[index] = ticked }
                         .id(name)
                 }
 
                 Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
+                    .fontSize(15)
             }
+            .spacing(12)
         }
 
         /// What is ticked, in the order the boxes are drawn.
@@ -14729,19 +16444,28 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Layer \(depth)")
+                        .fontSize(28)
                         .fontWeight(.bold)
 
                     Text("Shared \(shared) time(s)")
+                        .fontSize(14)
+                        .textColor(Palette.subtle)
 
                     Text("Go back and this page's actions leave with it.")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                 }
+                .spacing(12)
+                .padding(24)
                 .toolbar {
                     ToolbarGroup {
                         Button("Share") { shared += 1 }
                             .id("layer.share")
+                            .accessibilityIdentifier("layer.share")
 
                         Button("Deeper") { path.append(.layer(depth + 1)) }
                             .id("layer.deeper")
+                            .accessibilityIdentifier("layer.deeper")
                     }
                 }
                 .galleryPage("Layer \(depth)")
@@ -14761,14 +16485,20 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Refreshed \(refreshed) time(s)")
+                    .fontSize(17)
 
                 Text("Open a page, look at the bar, then go back.")
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
 
                 Button("Open a page with its own actions") { nav.push(.layer(1)) }
+                    .accessibilityIdentifier("layers.open")
             }
+            .spacing(12)
             .toolbar {
                 Button("Refresh") { refreshed += 1 }
                     .id("layers.refresh")
+                    .accessibilityIdentifier("layers.refresh")
             }
         }
         """#,
@@ -14835,12 +16565,19 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("Saved \(saved) time(s)")
+                        .fontSize(17)
 
                     Text(recent.isEmpty ? "No recent files" : recent.joined(separator: ", "))
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
 
                     Text(favorite ? "A favorite" : "Not a favorite")
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
 
                     Text("Press Save, Add and the star; Sort and Save's arrow open menus; More holds two sections.")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
 
                     SectionTitle("Where the actions stand")
 
@@ -14869,8 +16606,11 @@ enum Listings {
                     switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
 
                     TextField($footWords)
+                        .accessibilityIdentifier("toolbar.footWords")
+                        .accessibilityLabel("Words on the foot's bar")
                         .placeholder("Words on the foot's bar")
                 }
+                .spacing(12)
                 // The page's actions, declared where their state lives: they follow
                 // it as the body builds - `saved` decides whether Clear can be pressed,
                 // `recent` whether Duplicate and Forget last can, `addWords` Add's
@@ -15032,6 +16772,7 @@ enum Listings {
 
                 switchRow($locked, "Lock the switches and actions above", id: "toolbar.locked")
             }
+            .spacing(12)
         }
 
         /// Sort: a menu its click opens, an arrow saying so.
@@ -15086,6 +16827,7 @@ enum Listings {
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
             Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
         """#,
         "ToolbarViewSample": #"""
@@ -15097,8 +16839,10 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Add bread, lock the list, clear it from More. Turn the tools off: the bar takes no room.")
+                    .fontSize(14)
 
                 Toggle("Tools", isOn: $tools).kind(.switch)
+                    .accessibilityIdentifier("toolbarView.tools")
 
                 // The list's own bar, as wide as its room. What a page's bar holds stands on it the same way: a
                 // button at its start, a setting, an action behind More.
@@ -15114,11 +16858,17 @@ enum Listings {
                             .role(.destructive)
                     }
                 }
+                .accessibilityIdentifier("toolbarView.bar")
 
                 Text(list.isEmpty ? "Nothing to buy" : list)
+                    .accessibilityIdentifier("toolbarView.list")
+                    .fontSize(17)
 
                 Text(locked ? "Locked" : "Open")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
             }
+            .spacing(16)
         }
 
         private func add() {
@@ -15136,6 +16886,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Rest the pointer on a button or on the swatch.")
+                    .fontSize(14)
 
                 HStack {
                     // A button that is only a picture says what it does
@@ -15147,6 +16898,7 @@ enum Listings {
                         .contentMode(.fit)
                         .width(48)
                         .height(48)
+                        .padding(10)
                         .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
                     Button("Layout") {}
@@ -15156,6 +16908,7 @@ enum Listings {
                         .contentMode(.fit)
                         .width(48)
                         .height(48)
+                        .padding(10)
                         .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
 
                     // Any view takes one, not only a control.
@@ -15165,9 +16918,12 @@ enum Listings {
                         .height(48)
                         .tooltip(detailed ? "The color the gallery marks things with" : "Accent")
                 }
+                .spacing(12)
 
                 Toggle("Detailed", isOn: $detailed).kind(.switch)
+                    .accessibilityIdentifier("tooltip.detailed")
             }
+            .spacing(16)
         }
         """#,
         "TouchThroughSample": #"""
@@ -15198,16 +16954,21 @@ enum Listings {
                         // what is the child and what is the empty area around it
                         // can be told apart by eye - and aimed at separately.
                         Text("tap the child")
+                            .textColor(Palette.onBrand)
+                            .background(Palette.brand)
+                            .padding(horizontal: 24, vertical: 12)
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
                             .onTapped { child += 1 }
                     }
+                    .padding(16)
                     .letsInputThrough(!childrenToo)
                     .ignoresInput(childrenToo)
                     .isEnabled(!disabled)
                 }
 
                 Text("below \(below)   child \(child)")
+                    .fontSize(13)
                     .horizontalAlignment(.center)
 
                 HStack {
@@ -15215,11 +16976,13 @@ enum Listings {
 
                     SwitchRow("Disabled", $disabled)
                 }
+                .spacing(16)
                 .horizontalAlignment(.center)
 
                 Button("Reset") { below = 0; child = 0 }
                     .horizontalAlignment(.center)
             }
+            .spacing(12)
         }
         """#,
         "TrafficLight": #"""
@@ -15317,10 +17080,13 @@ enum Listings {
                 // braces, so each of them is a reader of its own.
                 HStack {
                     Text(transformed ? "every transform on" : "plain squares")
+                        .fontSize(12)
+                        .textColor(Palette.subtle)
                         .verticalAlignment(.center)
 
                     DebugInfoLabel()
                 }
+                .spacing(10)
                 .horizontalAlignment(.center)
 
                 // The same two parts in both chains; only the order differs, so
@@ -15336,6 +17102,7 @@ enum Listings {
                             .transform(transformed ? .translate(28, 0).rotate(45) : .identity),
                         "move, then rotate")
                 }
+                .spacing(44)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -15350,12 +17117,14 @@ enum Listings {
                             .pivotY(0),
                         "anchor 0,0")
                 }
+                .spacing(24)
                 .horizontalAlignment(.center)
 
                 HStack {
                     piece(box(Family.turn).transform(transformed ? .tilt(55) : .identity), "tilt, flat")
                     piece(box(Family.turn).transform(transformed ? .turn(55) : .identity), "turn, flat")
                 }
+                .spacing(24)
                 .horizontalAlignment(.center)
 
                 // The same square and the same factor three times, so the only
@@ -15368,8 +17137,10 @@ enum Listings {
                     piece(box(Family.size).scaleX(transformed ? 1.6 : 1), "scaleX")
                     piece(box(Family.size).scaleY(transformed ? 1.6 : 1), "scaleY")
                 }
+                .spacing(44)
                 .horizontalAlignment(.center)
             }
+            .spacing(22)
         }
 
         /// The square every example transforms - sized here, because a transform
@@ -15391,7 +17162,11 @@ enum Listings {
                 view
 
                 Text(caption)
+                    .fontSize(11)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(22)
         }
         """#,
         "TransitionSample": #"""
@@ -15425,9 +17200,12 @@ enum Listings {
                     ForEach(cards) { number in
                         ZStack {
                             Text("Note \(number)")
+                                .fontSize(15)
                                 .verticalAlignment(.center)
                         }
                         .style(.card)
+                        .padding(horizontal: 12, vertical: 8)
+                        .background(Palette.raised)
                         .lineWidth(0)
                         .height(40)
                         // HOW IT COMES AND GOES, as the stack gains and drops
@@ -15440,28 +17218,37 @@ enum Listings {
                         .motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
                     }
                 }
+                .spacing(6)
 
                 HStack {
                     Button("Add", action: add)
+                        .accessibilityIdentifier("transition.add")
 
                     Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
+                        .accessibilityIdentifier("transition.way")
 
                     // A NOTE REMOVED is no more the stack's at once - the notes
                     // under it close over its place - and is drawn until it has
                     // gone where its transition says.
                     Button("Remove", action: remove)
+                        .accessibilityIdentifier("transition.remove")
                 }
+                .spacing(8)
 
                 HStack {
                     // THE SAME NOTE PUT BACK while it is still leaving goes on
                     // from where it is drawn. A list's item is known by its id
                     // - its number here - as a named view is by its name.
                     Button("Put back", action: putBack)
+                        .accessibilityIdentifier("transition.putBack")
 
                     Button("Clear", action: clear)
+                        .accessibilityIdentifier("transition.clear")
                 }
+                .spacing(8)
 
                 SwitchRow("Details", $detailed)
+                    .accessibilityIdentifier("transition.details")
 
                 if detailed {
                     // A VIEW WITH A NAME that comes back while it is still
@@ -15469,6 +17256,7 @@ enum Listings {
                     // the line neither stands twice nor jumps. It is another
                     // view all the same - its state starts anew.
                     Text("A named line, here while the switch is on.")
+                        .fontSize(13)
                         .id("details")
                         .transition(Transition(
                             enter: .opacity.combined(with: .translation(y: -12)),
@@ -15476,6 +17264,7 @@ enum Listings {
                         .motionLaw(.eased(.milliseconds(900), curve: .sineInOut))
                 }
             }
+            .spacing(12)
         }
 
         private func add() {
@@ -15525,6 +17314,7 @@ enum Listings {
             return Grid {
                 MotionLayout(Self.cards, parameters: $ring) { art in
                     ZStack { Image(art).contentMode(.fill) }
+                        .shape(.roundedRectangle(14))
                         .clipsContent(true)
                 } placements: { context, ring in
                     Self.cards.indices.map { place($0, ring, context.bounds) }
@@ -15573,6 +17363,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Send all three, quickly.")
+                    .textColor(Palette.subtle)
 
                 ForEach(files) { file in
                     Button("Send \(file)", gate: uploads) {
@@ -15582,7 +17373,9 @@ enum Listings {
                 }
 
                 Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
         """#,
         "UserLocaleSample": #"""
@@ -15597,18 +17390,28 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(locale.language?.identifier ?? "the host has not said")
+                    .fontSize(28)
                     .fontWeight(.bold)
+                    .horizontalTextAlignment(.center)
 
                 Text("language · \(locale.language?.language ?? "not said")")
+                    .fontSize(15)
                 Text("region · \(locale.language?.region ?? "none")")
+                    .fontSize(15)
                 // The user's languages, most wanted first - what a
                 // localization following the system chooses from.
                 Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
+                    .fontSize(15)
                 Text("zone · \(locale.timeZone?.identifier ?? "not said")")
+                    .fontSize(15)
                 Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
+                    .fontSize(15)
                 Text("week starts · \(locale.firstDayOfWeek)")
+                    .fontSize(15)
                 Text(locale.isMetric ? "metric" : "not metric")
+                    .fontSize(15)
             }
+            .spacing(10)
         }
         """#,
         "WebBrowserPart": #"""
@@ -15636,8 +17439,10 @@ enum Listings {
 
                         Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                     }
+                    .spacing(8)
                     .horizontalAlignment(.center)
                 }
+                .spacing(4)
                 .gridRow(0)
 
                 // The browser takes the `.fill` row - as tall as the window leaves -
@@ -15663,6 +17468,9 @@ enum Listings {
                     .gridRow(1)
 
                 Text(status)
+                    .fontSize(12)
+                    .fontFamily("Menlo")
+                    .textColor(Palette.accent)
                     .gridRow(2)
 
                 Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
@@ -15670,9 +17478,12 @@ enum Listings {
                     .gridRow(3)
 
                 Text(answer)
+                    .fontSize(12)
+                    .textColor(Palette.subtle)
                     .gridRow(4)
             }
             .rows(.automatic, .fill, .automatic(count: 3))
+            .rowSpacing(12)
         }
         """#,
         "WindowBarSample": #"""
@@ -15689,6 +17500,7 @@ enum Listings {
 
         var body: some View {
             Toggle("Surprise me on every page", isOn: bar.$showsSurprise).kind(.switch)
+                .accessibilityIdentifier("windowBar.surprise")
         }
         """#,
         "WindowEditors": #"""
@@ -15738,6 +17550,7 @@ enum Listings {
             VStack {
                 // The field tells the scene's model as it arrives and as it leaves.
                 TextField($draft)
+                    .accessibilityIdentifier("windows.editor")
                     .placeholder("This window's editor")
                     .control(editor)
                     .onCreated { [editors, editor, window] in editors.attach(editor, to: window) }
@@ -15746,13 +17559,20 @@ enum Listings {
                 ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
                     Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
                         .horizontalAlignment(.center)
+                        .accessibilityIdentifier("windows.edit.\(entry.offset + 1)")
                 }
 
                 Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
                     .horizontalAlignment(.center)
+                    .accessibilityIdentifier("windows.open")
 
                 Text(said)
+                    .accessibilityIdentifier("windows.said")
+                    .fontSize(13)
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(12)
         }
 
         /// Asks the scene's model to edit in `window`, and says what it answered.
@@ -15833,7 +17653,9 @@ enum Listings {
                 switchRow(nav.$windowNotice, "Over every page", id: "window.overlay")
                 switchRow($onThisPage, "Over this page", id: "window.overlay.page")
                 Button("Open a sheet") { sheetShown = true }
+                    .accessibilityIdentifier("window.overlay.sheet")
             }
+            .spacing(10)
             .overlays {
                 if onThisPage {
                     WindowNotice(words: "Over this page", shown: $onThisPage)
@@ -15848,6 +17670,7 @@ enum Listings {
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
             Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
 
         /// A sheet laying a notice of its own over itself, over the window's notices.
@@ -15856,6 +17679,7 @@ enum Listings {
 
             var body: some View {
                 Toggle("Over this sheet", isOn: $noticed).kind(.switch)
+                    .accessibilityIdentifier("window.overlay.sheet.notice")
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
                     .overlays {
@@ -15876,9 +17700,16 @@ enum Listings {
             var body: some View {
                 HStack {
                     Text(words)
+                        .textColor(.white)
                         .verticalAlignment(.center)
                     Button("Dismiss") { shown = false }
+                        .accessibilityIdentifier("window.overlay.dismiss")
                 }
+                .spacing(12)
+                .padding(horizontal: 16, vertical: 8)
+                .background(Palette.accent)
+                .shape(.roundedRectangle(10))
+                .margin(12)
                 .horizontalAlignment(.center)
                 .verticalAlignment(.start)
             }
@@ -15904,7 +17735,11 @@ enum Listings {
                 PhaseRow(name: "this window", value: "\(window.phase)")   // active, inactive or background
 
                 Text(verdict)
+                    .fontSize(14)
+                    .textColor(Palette.accent)
+                    .horizontalTextAlignment(.center)
             }
+            .spacing(10)
         }
 
         /// What the three say together.
@@ -15932,13 +17767,17 @@ enum Listings {
             var body: some View {
                 HStack {
                     Text(name)
+                        .fontSize(13)
+                        .textColor(Palette.subtle)
                         .width(110)
                         .verticalAlignment(.center)
 
                     Text(value)
+                        .fontSize(24)
                         .fontWeight(.bold)
                         .verticalAlignment(.center)
                 }
+                .spacing(12)
                 .horizontalAlignment(.center)
             }
         }
@@ -15959,6 +17798,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(window.title ?? "Platform title")
+                    .fontSize(15)
                     .fontWeight(.bold)
 
                 HStack {
@@ -15966,24 +17806,30 @@ enum Listings {
                         renames += 1
                         window.title = "Gallery \(renames)"
                     }
+                    .accessibilityIdentifier("window.rename")
 
                     action("Move to 80, 80") {
                         window.x = 80
                         window.y = 80
                     }
+                    .accessibilityIdentifier("window.move")
                 }
+                .spacing(10)
 
                 HStack {
                     action("900 × 650") {
                         window.width = 900
                         window.height = 650
                     }
+                    .accessibilityIdentifier("window.compact")
 
                     action("1100 × 800") {
                         window.width = 1100
                         window.height = 800
                     }
+                    .accessibilityIdentifier("window.regular")
                 }
+                .spacing(10)
 
                 option("Can maximize", id: "window.maximize", value: $maximizable)
                     .onChanged(maximizable) {
@@ -16004,7 +17850,10 @@ enum Listings {
                     }
 
                 Text("Sample frame: \(Int(width)) × \(Int(height))")
+                    .fontSize(13)
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
             .onFrameChanged(in: .global) { frame in
                 width = frame.width
                 height = frame.height
@@ -16019,6 +17868,7 @@ enum Listings {
         /// A native boolean window capability.
         private func option(_ title: String, id: String, value: Binding<Bool>) -> some View {
             Toggle(title, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
         """#,
         "WorkFromCode": #"""
@@ -16044,17 +17894,23 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Start the autosave, and watch Save dim while it saves.")
+                    .textColor(Palette.subtle)
 
                 HStack {
                     // No await: the press asks the draft, whose own gate decides.
                     Button("Save") { draft.save() }
                         .isEnabled(!draft.saving.isBusy)
+                        .accessibilityIdentifier("gate.draft.save")
 
                     Button(autosave.isRunning ? "Stop autosave" : "Start autosave") { autosave.isRunning ? autosave.stop() : autosave.start() }
+                        .accessibilityIdentifier("gate.draft.autosave")
                 }
+                .spacing(10)
 
                 Text(draft.saving.isBusy ? "Saving…" : "Saves: \(draft.saves)")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
             .onCreated { autosave.onTick = { draft.save() } }
             .onDestroying { autosave.stop() }
         }

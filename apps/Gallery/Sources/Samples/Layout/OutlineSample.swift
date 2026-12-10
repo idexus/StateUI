@@ -10,7 +10,7 @@ struct OutlineSample: SampleContent, ExampleContent {
     static let title = "Shape and outline"
     static let summary = "A stack, a grid or a ZStack paints its own background and outline, in the shape you give it."
 
-    // listing: OutlineSample keep
+    // listing: OutlineSample
     var body: some View {
         VStack {
             VStack {

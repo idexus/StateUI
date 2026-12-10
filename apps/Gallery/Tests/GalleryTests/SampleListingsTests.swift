@@ -101,6 +101,34 @@ final class SampleListingsTests: XCTestCase {
         XCTAssertEqual(unmarked, [], "listings named in the sources that no region marks")
     }
 
+    /// A LISTING SHOWS ITS CODE WHOLE: every line a region marks stands in the listing, as it is written - its
+    /// look, what it says to assistive technology and its comments with the rest - so what a reader copies is what
+    /// runs.
+    func testAListingShowsEveryLineItsRegionMarks() throws {
+        let (listings, files, _) = try ListingRegions.all()
+        var missing: [String] = []
+
+        for (name, paths) in files {
+            let listing = try XCTUnwrap(listings[name], name)
+            let shown = Set(listing.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) })
+            for path in paths {
+                let text = try String(contentsOf: GallerySources.gallery.appendingPathComponent(path), encoding: .utf8)
+                var depth: [Bool] = []
+                for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+                    let marker = line.trimmingCharacters(in: .whitespaces)
+                    if marker.hasPrefix("// listing: ") {
+                        let names = marker.dropFirst("// listing: ".count).components(separatedBy: ", ")
+                        if marker == "// listing: end" { _ = depth.popLast() } else { depth.append(names.contains(name)) }
+                    } else if depth.contains(true), !marker.isEmpty, !shown.contains(marker) {
+                        missing.append("\(name) (\(path)): \(marker)")
+                    }
+                }
+            }
+        }
+
+        XCTAssertEqual(missing, [], "lines a region marks that its listing leaves out")
+    }
+
     /// Every view's body a file of examples declares stands in a listing: a region around its states alone shows
     /// a page none of what it does.
     func testEveryExamplesBodyIsShown() throws {
@@ -111,7 +139,7 @@ final class SampleListingsTests: XCTestCase {
             var inRegion = false
             for (number, line) in file.text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
                 let marker = line.trimmingCharacters(in: .whitespaces)
-                if marker.hasPrefix("// listing: "), !marker.hasSuffix("// listing: keep") {
+                if marker.hasPrefix("// listing: ") {
                     inRegion = marker != "// listing: end"
                 } else if !inRegion, marker.hasPrefix("var body: some View") {
                     unshown.append("\(file.path):\(number + 1)")

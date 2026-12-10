@@ -17,7 +17,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
     static let title = "Control states"
     static let summary = "What a control looks like while the pointer is over it, while it is pressed, or disabled."
 
-    // listing: ControlStateSample keep
+    // listing: ControlStateSample
     var body: some View {
         VStack {
             // A state describes the button alone. This closure reads `entered`,

@@ -79,7 +79,7 @@ enum AppStyles {
         StyleSheet {
             // MARK: Text
 
-            // listing: AppStyles.sample keep
+            // listing: AppStyles.sample
             // A page's own name for itself. Tight tracking, because a large
             // size at the default spacing reads loose.
             Style<Text>(.headline)
@@ -117,7 +117,7 @@ enum AppStyles {
                 .rating(4)
                 .background(Palette.selected)
 
-            // listing: AppStyles.sample keep
+            // listing: AppStyles.sample
             // Every button the gallery shows wears its violet - a style with no
             // key is every button's - in its platform's shape: a capsule on
             // Apple's platforms and the Web, rounded everywhere else; and

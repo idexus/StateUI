@@ -94,7 +94,7 @@ A sample is a `SampleContent` under
 home count derive from that catalog.
 
 A sample's listing is cut from its running code by `// listing: <name>` …
-`// listing: end`; decoration is left out unless `// listing: keep`. Once its
+`// listing: end`, every line of it as it is written. Once its
 notes and the comments in its listings are read against the code,
 `STATEUI_UPDATE_SAMPLES=1 swift test --package-path apps/Gallery --filter
 'SampleListingsTests|SampleReviewTests'` writes `Listings.swift` and records

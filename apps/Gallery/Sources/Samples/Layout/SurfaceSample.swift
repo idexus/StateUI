@@ -14,7 +14,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
     static let title = "Surface and spacer"
     static let summary = "Room made of a color, a gradient, a blur or glass: the room offered, or the room left."
 
-    // listing: SurfaceSample keep
+    // listing: SurfaceSample
     var body: some View {
         VStack {
             SectionTitle("Offered or left")

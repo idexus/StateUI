@@ -101,9 +101,9 @@ extension SampleContent where Self: ExampleContent {
 /// The example says as little as it can: its controls, what they report, and
 /// at most one line saying what to try. Everything else is `notes`.
 protocol ExampleContent: View {
-    /// The Swift that produced the example: its own code with the decoration
-    /// taken out - the region of the running code marked
-    /// `// listing: <the example's name>`, unless the example says otherwise.
+    /// The Swift that produced the example: its own code whole - the region of
+    /// the running code marked `// listing: <the example's name>`, every line
+    /// as it is written, unless the example says otherwise.
     static var code: String { get }
 
     /// The words about the example - what it shows and why - or `nil` where

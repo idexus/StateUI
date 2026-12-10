@@ -32,16 +32,16 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
             ZStack {
                 Grid {
                     Text("A property, carried")
-                        .fontSize($look.fontSize) // listing: keep
-                        .textColor($look.textColor) // listing: keep
+                        .fontSize($look.fontSize)
+                        .textColor($look.textColor)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
                 }
                 .background(AppColors.violetLight)
             }
             .style(.card)
-            .background($look.background) // listing: keep
-            .padding($look.padding) // listing: keep
+            .background($look.background)
+            .padding($look.padding)
             .height($look.height)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))

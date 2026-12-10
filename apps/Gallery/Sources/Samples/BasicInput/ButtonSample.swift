@@ -29,7 +29,7 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
                 .stroke(Palette.accent)
                 .lineWidth(1)
-                .shape(.capsule)   // listing: keep
+                .shape(.capsule)
                 .padding(horizontal: 20, vertical: 10)
                 .horizontalAlignment(.center)
 

@@ -42,7 +42,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             TextField($line)
-                .accessibilityIdentifier(Self.id + ".line")
+                .accessibilityIdentifier("interopActs.line")
                 .accessibilityLabel("A line for the log")
 
             Button("Write it to the system's log", policy: .ignoreWhileRunning) {

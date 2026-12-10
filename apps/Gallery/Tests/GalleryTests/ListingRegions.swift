@@ -5,21 +5,9 @@ import Foundation
 
 /// The code a page shows, read from the code that runs: each region a source marks
 /// `// listing: <name>` to `// listing: end` - `// listing: <name>, <name>` for code several listings show, a
-/// region inside another for a part of it one shows - a name's regions in one file joined in order, the decoration
-/// left out; `// listing: <name> keep` keeps a region's look, where the look is what it shows.
+/// region inside another for a part of it one shows - a name's regions in one file joined in order, every line of
+/// them shown as it is written.
 enum ListingRegions {
-    /// The modifiers a listing leaves out as decoration - how a view looks rather than what it is or does. A
-    /// region marked `keep` keeps them, and a line ending `// listing: keep` stays, where the look is the point.
-    static let look: Set<String> = [
-        "fontSize", "fontAttributes", "fontFamily", "textColor", "tint", "background", "barBackground",
-        "barForegroundColor", "padding", "margin", "spacing", "rowSpacing", "columnSpacing", "shape", "cornerRadius",
-        "horizontalTextAlignment", "verticalTextAlignment",
-    ]
-
-    /// What a view says about itself, left out of every listing but where a line ending `// listing: keep` is
-    /// about it.
-    static let semantics: Set<String> = ["accessibilityIdentifier", "accessibilityLabel", "accessibilityHint"]
-
     /// The extensions of the sources a region may stand in.
     static let extensions: Set = ["swift", "java", "kt", "js", "mjs", "c", "h", "cpp", "hpp", "metal", "glsl", "hlsl"]
 
@@ -36,8 +24,7 @@ enum ListingRegions {
             .filter { !$0.path.hasSuffix("/Listings.swift") }
 
         for file in sources {
-            // A view's code leaves its decoration out; a host's stands as written, whatever its language.
-            let read = regions(in: file.text, swift: file.path.hasPrefix("Sources/") && file.path.hasSuffix(".swift"))
+            let read = regions(in: file.text)
             problems += read.problems.map { "\(file.path): \($0)" }
 
             for (name, text) in read.regions {
@@ -62,25 +49,24 @@ enum ListingRegions {
         return (examples, named)
     }
 
-    /// The regions `text` marks, by name, each name's joined in order with a blank line between; Swift's leave
-    /// out the decoration, another language's stand as written. A region may stand inside another - a handbook's
-    /// cut of a sample's code - and its lines are then both listings'.
-    static func regions(in text: String, swift: Bool) -> (regions: [(String, String)], problems: [String]) {
+    /// The regions `text` marks, by name, each name's joined in order with a blank line between, every line as it
+    /// is written. A region may stand inside another - a handbook's cut of a sample's code - and its lines are then
+    /// both listings'.
+    static func regions(in text: String) -> (regions: [(String, String)], problems: [String]) {
         var regions: [(name: String, text: String)] = []
         var problems: [String] = []
         var open: [OpenRegion] = []
 
         for (number, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
             let marker = line.trimmingCharacters(in: .whitespaces)
-            if marker.hasPrefix("// listing: "), !marker.hasSuffix("// listing: keep") {
+            if marker.hasPrefix("// listing: ") {
                 let name = String(marker.dropFirst("// listing: ".count))
                 guard name == "end" else {
-                    let keepsLook = name.hasSuffix(" keep")
-                    let names = (keepsLook ? String(name.dropLast(" keep".count)) : name).components(separatedBy: ", ")
+                    let names = name.components(separatedBy: ", ")
                     if let twice = names.first(where: { name in open.contains { $0.names.contains(name) } }) {
                         problems.append("line \(number + 1) begins `\(twice)` inside itself")
                     }
-                    open.append(OpenRegion(names: names, keepsLook: keepsLook))
+                    open.append(OpenRegion(names: names))
                     continue
                 }
                 guard let closed = open.popLast() else {
@@ -104,15 +90,7 @@ enum ListingRegions {
             }
 
             for index in open.indices {
-                if swift, open[index].skipped != nil || isDecoration(marker, keepingLook: open[index].keepsLook) {
-                    // The modifier's call is left out; what follows its closing bracket stays, on the line before.
-                    let after = remainder(of: marker, depth: &open[index].skipped)
-                    if !after.isEmpty, let last = open[index].lines.indices.last { open[index].lines[last] += after }
-                    continue
-                }
-                open[index].lines.append(line.hasSuffix("// listing: keep")
-                    ? Substring(line.dropLast("// listing: keep".count).trimmingSuffix())
-                    : line)
+                open[index].lines.append(line)
             }
         }
         if let unended = open.last { problems.append("`\(unended.names.joined(separator: ", "))` is never ended") }
@@ -120,52 +98,10 @@ enum ListingRegions {
         return (regions.map { ($0.name, $0.text) }, problems)
     }
 
-    /// A region begun and not yet ended: its names, whether it keeps its look, its lines so far, and how far inside
-    /// a decoration modifier's call it stands.
+    /// A region begun and not yet ended: its names and its lines so far.
     private struct OpenRegion {
         let names: [String]
-        let keepsLook: Bool
         var lines: [Substring] = []
-        var skipped: Int?
-    }
-
-    /// Whether `line` is a decoration modifier the listing leaves out - its semantics always, its look unless
-    /// the region keeps it.
-    private static func isDecoration(_ line: String, keepingLook: Bool) -> Bool {
-        guard line.hasPrefix("."), !line.hasSuffix("// listing: keep") else { return false }
-        let modifier = String(line.dropFirst().prefix { $0.isLetter })
-        return semantics.contains(modifier) || !keepingLook && look.contains(modifier)
-    }
-
-    /// What follows a decoration modifier's call on `line`, once the call closes there; `depth` is how far
-    /// inside the call the line begins, nil before it opens and once it closes.
-    private static func remainder(of line: String, depth: inout Int?) -> String {
-        var open = depth ?? 0
-        var quoted = false
-        var escaped = false
-
-        for (offset, character) in line.enumerated() {
-            if quoted {
-                if escaped { escaped = false } else if character == "\\" { escaped = true } else if character == "\"" {
-                    quoted = false
-                }
-                continue
-            }
-            switch character {
-            case "\"": quoted = true
-            case "(", "[", "{": open += 1
-            case ")", "]", "}":
-                open -= 1
-                if open == 0 {
-                    depth = nil
-                    return String(line.dropFirst(offset + 1)).trimmingCharacters(in: .whitespaces)
-                }
-            default: break
-            }
-        }
-
-        depth = open
-        return ""
     }
 
     /// How many braces `text` leaves open, its strings and comments aside.
@@ -199,14 +135,5 @@ enum ListingRegions {
         let indent = lines.filter { !$0.allSatisfy(\.isWhitespace) }.map { $0.prefix { $0 == " " }.count }.min() ?? 0
         return lines.map { $0.allSatisfy(\.isWhitespace) ? "" : String($0.dropFirst(indent)) }
             .joined(separator: "\n")
-    }
-}
-
-extension Substring {
-    /// The text without its trailing spaces.
-    fileprivate func trimmingSuffix() -> Substring {
-        var text = self
-        while text.last == " " { text = text.dropLast() }
-        return text
     }
 }
