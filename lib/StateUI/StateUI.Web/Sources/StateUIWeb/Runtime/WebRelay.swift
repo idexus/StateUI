@@ -648,6 +648,15 @@ enum WebRelay {
         copyRead(length: utf8(key) { stateui_web_stored($0, $1) })
     }
 
+    /// The files the page says the application's `Images` hold; nil where the page says none - one the `stateui`
+    /// tool did not write.
+    /// Design: docs/design/platforms/web/controls.md#pictures
+    static let pictures: Set<String>? = {
+        let length = stateui_web_pictures()
+        guard length >= 0 else { return nil }
+        return Set(copyRead(length: length).split(separator: "\n").map(String.init))
+    }()
+
     /// Keeps `words` under `key` for the page's site; whether the browser could.
     static func store(_ words: String, under key: String) -> Bool {
         utf8(key) { key, keyLength in utf8(words) { stateui_web_store(key, keyLength, $0, $1) != 0 } }

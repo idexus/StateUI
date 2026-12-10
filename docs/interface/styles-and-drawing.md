@@ -202,11 +202,13 @@ through - its alpha scaled, in both halves of a pair:
 let wash = Color(hex: 0x5B5BD6).opacity(0.15)
 ```
 
-`ImageSource` follows the same theme rule:
+A picture follows the theme by its files, with nothing written: a file named
+`edit_dark.png` beside `edit.png` in the application's `Resources/Images` is
+drawn in its place while the dark theme is in force, and a picture with no
+such file is drawn as it is in both.
 
 ```swift
-let icon = ImageSource(light: "edit.png", dark: "edit-dark.png")
-Image(icon)
+Image("edit.png")
 ```
 
 The differ resolves the theme variant for the element wearing it. A system

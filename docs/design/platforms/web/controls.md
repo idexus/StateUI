@@ -332,8 +332,17 @@ drag (`draggable="false"`, kept so where a view offers no drag of its own):
 a native picture moves with nothing until the application offers a drag, and
 Chromium's and Firefox's drag a photo off as a ghost from under two fingers or
 a hand, taking the pointer away. A name stands for its files in
-the host layer's order - a PNG, then the SVG of the same name - and the
-element shows the next when one is not found. Its content mode is
+the host layer's order - a PNG, then the SVG of the same name, a dark
+file's name then the files of the name it darkens - and the element shows
+the first of them the page says the application holds
+(`StateUI.pictures`, the names of the files in `Images/`, which the
+`stateui` tool writes into the page; `WebRelay.pictures`): a browser can
+only find out whether a file is there by fetching it, and in the dark theme
+every picture with no dark file would cost two fetches that fail before its
+own. Looked up, a picture is fetched once, and one the application does not
+hold is fetched not at all. A page that says nothing of its pictures - one
+the tool did not write - shows each file in turn as the one before fails to
+load (`WebImageView.candidates`). Its content mode is
 `object-fit`. An SVG keeps its own proportions inside any room it is given,
 so stretched it is shown through its view
 `#svgView(preserveAspectRatio(none))` and fills its room as a bitmap does.

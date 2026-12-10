@@ -104,7 +104,7 @@ struct MainPage: View {
             // while the sidebar is hidden.
             if bar.showsSurprise {
                 Button("Surprise me") { nav.surprise(from: catalog, on: device) }
-                    .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                    .icon("nav_surprise.png")
                     .placement(.sidebar)
             }
         }
@@ -279,7 +279,7 @@ struct MainPage: View {
                 // tab's page is the stack rather than the page inside it - so
                 // they are written on the stack.
                 .pageTitle("Stack")
-                .pageIcon(ImageSource(light: "tab_bar.png", dark: "tab_bar_dark.png"))
+                .pageIcon("tab_bar.png")
 
             case .second:
                 SecondTabPage(nav: nav)

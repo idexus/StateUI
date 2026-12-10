@@ -104,11 +104,21 @@ animates the color to the other half, as it would a pair written on a node.
 ## Pictures for each theme
 
 A picture may be two pictures: black artwork that reads well on a white page
-disappears on a dark one. `ImageSource(light:dark:)` names two files and
-crosses as a themed pair of file names, picked by the differ as a color
-pair is, so one name reaches the host and the element showing it builds
-again when the theme changes. A tint would not do: it paints a picture in
-one color, while a second file keeps artwork of any colors as it was drawn.
+disappears on a dark one. A file's dark file is named after it, `_dark`
+before its extension - `logo_dark.png` for `logo.png`
+(`ImageSource.darkTwin`) - and no code names it: every file's name stands
+on the node as a themed pair of the two names, picked by the differ as a
+color pair is, so one name reaches the host and the element showing it
+builds again when the theme changes. The core reads no files, so it asks for
+the dark name whether or not the file exists; the host looks for it first
+and falls back to the name it darkens (`PictureArithmetic.files`,
+docs/design/host/layout.md#a-picture). A dark file's own name has no dark
+file, so a picture read back in the dark theme and written again asks for
+the same file. A tint would not do: it paints a picture in one color, while
+a second file keeps artwork of any colors as it was drawn.
+
+The trap: a dark file named any other way (`logo-dark.png`) is never found,
+and nothing says so - the picture stays as it is in the dark theme.
 
 ## A material
 

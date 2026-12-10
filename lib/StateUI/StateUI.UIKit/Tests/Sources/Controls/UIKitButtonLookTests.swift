@@ -147,8 +147,8 @@ final class UIKitButtonLookTests: XCTestCase {
             VStack {
                 Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
                 Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00)).iconSize(15)
-                Button("Dot").icon(ImageSource(bytes: Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
-                Button("Dot").icon(ImageSource(bytes: Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
+                Button("Dot").icon(.bytes(Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
+                Button("Dot").icon(.bytes(Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
                     .iconSize(15)
             }
             .horizontalAlignment(.start)

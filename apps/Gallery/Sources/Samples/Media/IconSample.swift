@@ -62,7 +62,7 @@ struct IconSample: SampleContent, ExampleContent {
 
             HStack {
                 // Four pixels a point, shown as large as the icons above.
-                Image(ImageSource(bytes: MadePicture.rings(side: 96, hue: hue)))
+                Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                     .width(24)
                     .height(24)
                     .verticalAlignment(.center)

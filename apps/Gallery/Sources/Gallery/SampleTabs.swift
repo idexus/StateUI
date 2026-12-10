@@ -31,9 +31,9 @@ extension Sample {
     func icon(of tab: SampleTab) -> ImageSource {
         switch tab {
         case .example:
-            return ImageSource(light: "tab_example.png", dark: "tab_example_dark.png")
+            return "tab_example.png"
         case .code:
-            return ImageSource(light: "tab_code.png", dark: "tab_code_dark.png")
+            return "tab_code.png"
         }
     }
 }

@@ -97,7 +97,7 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
     ///   - animationPlaying: whether an animated picture runs.
     func apply(source: ImageSource?, aspect: ContentMode, animationPlaying: Bool) {
         apply(
-            image: source.flatMap { HostPicture($0.memberValue) }.flatMap { picture?($0) },
+            image: HostPicture(source, dark: false).flatMap { picture?($0) },
             aspect: aspect,
             animationPlaying: animationPlaying)
     }

@@ -53,4 +53,18 @@ final class WebImageViewTests: XCTestCase {
         picture.apply(picture: .file("photo.jpg"), aspect: .fill)
         XCTAssertEqual(WebPage.style(of: picture.node, "contain"), "", "a bitmap covering it")
     }
+
+    /// A PICTURE IS LOOKED UP IN THE FILES THE PAGE SAYS THE APPLICATION HOLDS - the first of the files its name
+    /// stands for that is there, a dark file's name falling back to the name it darkens - and where the page says
+    /// nothing of its pictures every file its name stands for is tried in order.
+    func testAPictureIsLookedUpInThePagesList() {
+        let held: Set<String> = ["logo.png", "mark.svg", "edit.png", "edit_dark.png"]
+        XCTAssertEqual(WebImageView.candidates(for: "logo.png", held: held), ["logo.png"])
+        XCTAssertEqual(WebImageView.candidates(for: "logo_dark.png", held: held), ["logo.png"], "no dark file: the file it darkens")
+        XCTAssertEqual(WebImageView.candidates(for: "edit_dark.png", held: held), ["edit_dark.png"])
+        XCTAssertEqual(WebImageView.candidates(for: "mark_dark.png", held: held), ["mark.svg"], "a drawing under a bitmap's name")
+        XCTAssertEqual(WebImageView.candidates(for: "nowhere.png", held: held), [], "no file: nothing to fetch")
+        XCTAssertEqual(WebImageView.candidates(for: "logo_dark.png", held: nil),
+                       ["logo_dark.png", "logo_dark.svg", "logo.png", "logo.svg"], "a page saying nothing: each tried in turn")
+    }
 }

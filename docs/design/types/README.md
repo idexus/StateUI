@@ -108,7 +108,7 @@ numbers back as the types `ApplicationContract.currentTime` declares.
 | `.color` | four channels | `Color` |
 | `.values` | parts of different kinds | `Brush`, `GridLength`, `BoxShape`, `ViewTransform`, a drawing |
 | `.nothing` | a position with no value | an optional argument or payload position |
-| `.themed` | a half for each theme | `Color(light:dark:)`, `ImageSource(light:dark:)`; resolved by the differ, never handed to a host |
+| `.themed` | a half for each theme | `Color(light:dark:)`, a file's name with its dark file's (`ImageSource`); resolved by the differ, never handed to a host |
 | `.systemColor` | the accent in force and its alpha | `Color.accent`; resolved by the differ, never handed to a host |
 | `.bytes` | bytes as they stand | a file's contents (`[UInt8]`) |
 

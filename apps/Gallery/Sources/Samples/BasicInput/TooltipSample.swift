@@ -23,7 +23,7 @@ struct TooltipSample: SampleContent, ExampleContent {
                 // A button that is only a picture says what it does
                 // to the eye under the pointer.
                 Button("Media") {}
-                    .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    .icon("nav_media.png")
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -33,7 +33,7 @@ struct TooltipSample: SampleContent, ExampleContent {
                     .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
                 Button("Layout") {}
-                    .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                    .icon("nav_layout.png")
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)

@@ -43,7 +43,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     // A picture standing for its words: they are not shown,
                     // and still name it to anybody not looking at it.
                     Button("Media") { taps += 1 }
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        .icon("nav_media.png")
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .accessibilityIdentifier("semantics.picture")
@@ -241,7 +241,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
     /// the control.
     private var describedButton: some View {
         let button = Button("Layout") { taps += 1 }
-            .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+            .icon("nav_layout.png")
             .shows(.iconOnly)
             .style(.iconButton)
             .accessibilityIdentifier("semantics.described")

@@ -318,7 +318,7 @@ final class GTKButtonViewTests: XCTestCase {
     func testAWideButtonsPictureStandsBesideItsWordsInItsMiddle() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                VStack { Button("Media").icon(ImageSource("test_dot.png")).horizontalAlignment(.fill) }
+                VStack { Button("Media").icon("test_dot.png").horizontalAlignment(.fill) }
             }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let picture = try XCTUnwrap(button.picture?.widget)
@@ -340,8 +340,8 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Media").icon(ImageSource("test_dot.png")).shows(.iconOnly)
-                    Button("Layout").icon(ImageSource("test_dot.png"))
+                    Button("Media").icon("test_dot.png").shows(.iconOnly)
+                    Button("Layout").icon("test_dot.png")
                 }
             }
             let buttons = host.views(GTKButtonView.self)

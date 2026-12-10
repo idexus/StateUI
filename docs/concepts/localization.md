@@ -136,7 +136,7 @@ extension FilesResources {
         showReport: "Folder report",
         reportLanguage: "Report language",
         heading: TextStyleSpec(size: 24, lineHeight: 1.15),
-        emptyState: ImageSource(light: "files_empty.png", dark: "files_empty_dark.png"))
+        emptyState: "files_empty.png")
 }
 
 // Files/FilesPolish.swift
@@ -157,7 +157,7 @@ extension FilesResources {
         showReport: "Raport folderu",
         reportLanguage: "Język raportu",
         heading: TextStyleSpec(size: 24, lineHeight: 1.15),
-        emptyState: ImageSource(light: "files_empty.png", dark: "files_empty_dark.png"))
+        emptyState: "files_empty.png")
 }
 
 // Files/FilesRoot.swift

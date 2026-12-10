@@ -103,7 +103,7 @@ differ turns what they describe into a patch.
   a composed view: its @State boxes adopted, its content built - or carried whole
   a container: its content run in its own read scope
   styled(node, with: sheet): the style merged under the node's own values
-  themed values resolved: Color(light:dark:), ImageSource(light:dark:)
+  themed values resolved: Color(light:dark:), a picture's file and its dark file
      │
      ▼
   HostPatch, typed and sparse ──▶ the host, Swift in the same process

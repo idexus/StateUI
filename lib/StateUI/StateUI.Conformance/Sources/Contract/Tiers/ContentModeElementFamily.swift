@@ -27,8 +27,8 @@
     @MainActor
     static func picture(_ element: String) -> [any Worn] {
         element == "Button"
-            ? [Write(IconElementContract.icon, ImageSource("test_wide.svg"))]
-            : [Write(ImageContract.source, ImageSource("test_wide.svg"))]
+            ? [Write(IconElementContract.icon, "test_wide.svg")]
+            : [Write(ImageContract.source, "test_wide.svg")]
     }
 
     /// An image's picture placed as `aspect` says in a room of `size` covers the points `filled` and leaves the points

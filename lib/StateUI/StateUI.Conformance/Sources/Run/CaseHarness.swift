@@ -161,7 +161,14 @@
         _ property: ElementProperty<Owner, Value>, on element: MountedElement
     ) throws -> Value? {
         note(said("read \(property.name) of", element), element: element.type.name, member: property.name)
-        return try driven { try driver.held(property.token, on: element).flatMap { Value(memberValue: $0) } }
+        return try driven { try driver.held(property.token, on: element).map(inAnyTheme).flatMap { Value(memberValue: $0) } }
+    }
+
+    /// A picture's file as its name stands in either theme: in the dark theme the tree asks for a file's dark file
+    /// (`test_dot_dark.png`), and what a host holds of it is the picture a case wrote, `test_dot.png`.
+    private func inAnyTheme(_ held: MemberValue) -> MemberValue {
+        guard case .string(let name) = held, let plain = ImageSource.plain(ofTwin: name) else { return held }
+        return .string(plain)
     }
 
     /// What a note says of `doing` to `element`: by its type's name - `read isOn of Toggle` - or by the form it

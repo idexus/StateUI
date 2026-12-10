@@ -47,7 +47,7 @@ final class TextOnABarTests: XCTestCase {
     /// A label's picture stands before its words on the bar.
     func testALabelsPictureStandsBeforeItsWords() throws {
         let label = try XCTUnwrap(bar(Text("Page").toolbar { Label("Saved", icon: "saved.png") }).first?.children.first)
-        XCTAssertEqual(label.properties[IconElementContract.icon.token], ImageSource("saved.png").memberValue)
+        XCTAssertEqual(label.properties[IconElementContract.icon.token], ("saved.png" as ImageSource).memberValue)
         XCTAssertEqual(label.properties[TextElementContract.text.token], .string("Saved"))
     }
 

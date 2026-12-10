@@ -112,7 +112,7 @@ final class WinUIImageViewTests: XCTestCase {
             defer { stateui_winui_set_pictures("") }
 
             let before = stateui_winui_svgs_made()
-            let host = WinUIRuntime.running { Image(ImageSource(name)).width(90).height(60) }
+            let host = WinUIRuntime.running { Image("\(name)").width(90).height(60) }
             host.settle { stateui_winui_svgs_made() > before }
             WinUITestHost.pump(4)
 
@@ -128,7 +128,7 @@ final class WinUIImageViewTests: XCTestCase {
         try onUIThread {
             try Self.withCard { name in
                 let host = WinUIRuntime.running {
-                    VStack { Image(ImageSource(name)).width(30).height(20) }
+                    VStack { Image("\(name)").width(30).height(20) }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
                 }
@@ -154,7 +154,7 @@ final class WinUIImageViewTests: XCTestCase {
         try onUIThread {
             try Self.withCard { name in
                 let host = WinUIRuntime.running {
-                    VStack { Image(ImageSource(name)).accessibilityIdentifier("card").width(30).height(20) }
+                    VStack { Image("\(name)").accessibilityIdentifier("card").width(30).height(20) }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
                 }
@@ -213,7 +213,7 @@ final class WinUIImageViewTests: XCTestCase {
 
             for picture in pictures {
                 let host = WinUIRuntime.running {
-                    VStack { HStack { Image(ImageSource(picture.name)) } }
+                    VStack { HStack { Image("\(picture.name)") } }
                         .horizontalAlignment(.start)
                         .verticalAlignment(.start)
                 }
@@ -234,7 +234,7 @@ extension WinUIImageViewTests {
             let icon = State(wrappedValue: true)
             let host = WinUIRuntime.running {
                 VStack {
-                    Image(icon.wrappedValue ? .platform(.add) : ImageSource("test_dot.png")).accessibilityLabel("Add")
+                    Image(icon.wrappedValue ? .platform(.add) : "test_dot.png").accessibilityLabel("Add")
                     Button("Flip") { icon.wrappedValue.toggle() }
                 }
             }

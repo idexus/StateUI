@@ -41,7 +41,7 @@ extension AppKitRegistrations {
                 // checker will take.
                 let caption = (values[TextualElementContract.textCase] ?? .none)
                     .applied(to: values[TextElementContract.text] ?? "")
-                let source = values[IconElementContract.icon].flatMap { HostPicture($0.memberValue) }
+                let source = HostPicture(values[IconElementContract.icon], dark: false)
                 let aspect = values[ContentModeElementContract.contentMode] ?? .fit
                 let icon: NSImage? = source.flatMap { view.picture?($0) }.map { image in
                     PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }

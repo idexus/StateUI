@@ -25,7 +25,7 @@ final class AppKitBarLabelTests: XCTestCase {
     /// ON A PAGE, A LABEL WITH A LARGE PICTURE STANDS INSIDE ITS BAR: at the page's foot within the thin bar, on the
     /// window's bar as small as there.
     func testALabelWithALargePictureStandsInsideItsBar() throws {
-        let large = ImageSource(bytes: Self.png(side: 64))
+        let large = ImageSource.bytes(Self.png(side: 64))
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
@@ -59,7 +59,7 @@ final class AppKitBarLabelTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        Label("2 recent files", icon: ImageSource(bytes: Self.png(side: 64))).placement(at: .start)
+                        Label("2 recent files", icon: .bytes(Self.png(side: 64))).placement(at: .start)
                         Text(long).placement(at: .start)
                         Button("Save") {}
                         Button("Export") {}.placement(at: .overflow)

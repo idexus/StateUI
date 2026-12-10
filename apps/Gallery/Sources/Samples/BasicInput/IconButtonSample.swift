@@ -29,7 +29,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             HStack {
                 // Its words name it to a screen reader; the picture stands alone.
                 Button("Media") { taps += 1 }
-                    .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    .icon("nav_media.png")
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -43,7 +43,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
                     .onReleased { pressed = false }
 
                 Button("Layout") { taps += 1 }
-                    .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                    .icon("nav_layout.png")
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -63,7 +63,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             // Words and a picture: the picture on the side chosen, the gap
             // between them as the slider says - together, however wide.
             Button("Media") { taps += 1 }
-                .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                .icon("nav_media.png")
                 .shows($shown)
                 .iconSide(side)
                 .iconSpacing(gap)

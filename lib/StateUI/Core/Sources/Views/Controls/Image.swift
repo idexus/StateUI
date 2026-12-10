@@ -26,7 +26,7 @@ extension ImageProperties {
 ///
 /// Artwork that reads on one theme and not the other is drawn twice:
 ///
-///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
+///     Image("tab_list.png")
 ///
 /// and the picture follows the theme in force.
 public struct Image: ElementView, ContentModeElement, TintElement, ImageProperties {

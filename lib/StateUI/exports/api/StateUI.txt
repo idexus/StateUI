@@ -380,8 +380,10 @@ swift.conformance ImageContract: StateUI.WornContract
 swift.conformance ImageContract: Swift.Sendable
 swift.conformance ImageSource: Swift.Equatable
 swift.conformance ImageSource: Swift.ExpressibleByExtendedGraphemeClusterLiteral
+swift.conformance ImageSource: Swift.ExpressibleByStringInterpolation
 swift.conformance ImageSource: Swift.ExpressibleByStringLiteral
 swift.conformance ImageSource: Swift.ExpressibleByUnicodeScalarLiteral
+swift.conformance ImageSource: Swift.Hashable
 swift.conformance ImageSource: Swift.Sendable
 swift.conformance InputPurpose: Swift.Equatable
 swift.conformance InputPurpose: Swift.Hashable
@@ -1864,9 +1866,6 @@ swift.init HTTPMethod.init(_:): init(_ name: String)
 swift.init HTTPRequest.init(_:method:headers:body:): init(_ address: String, method: HTTPMethod = .get, headers: [String : String] = [:], body: [UInt8] = [])
 swift.init HTTPResponse.init(status:headers:body:): init(status: Int, headers: [String : String] = [:], body: [UInt8] = [])
 swift.init Image.init(_:): @MainActor init(_ source: ImageSource)
-swift.init ImageSource.init(_:): init(_ file: String)
-swift.init ImageSource.init(bytes:): init(bytes: [UInt8])
-swift.init ImageSource.init(light:dark:): init(light: String, dark: String)
 swift.init ImageSource.init(stringLiteral:): init(stringLiteral value: String)
 swift.init Insets.init(_:): init(_ uniformSize: Double)
 swift.init Insets.init(floatLiteral:): init(floatLiteral value: Double)
@@ -14144,7 +14143,6 @@ swift.property HTTPResponse.headers: let headers: [String : String]
 swift.property HTTPResponse.status: let status: Int
 swift.property HTTPResponse.text: var text: String { get }
 swift.property Image.body: @MainActor var body: Never { get }
-swift.property ImageSource.dark: var dark: String? { get }
 swift.property ImageSource.file: var file: String { get }
 swift.property ImageSource.isEmpty: var isEmpty: Bool { get }
 swift.property Insets.bottom: var bottom: Double
@@ -14666,6 +14664,7 @@ swift.type.method GridTracks.automatic(count:): static func automatic(count: Int
 swift.type.method GridTracks.fill(count:): static func fill(count: Int) -> GridTracks
 swift.type.method GridTracks.fixed(_:count:): static func fixed(_ length: Double, count: Int = 1) -> GridTracks
 swift.type.method GridTracks.proportional(_:count:): static func proportional(_ share: Double, count: Int = 1) -> GridTracks
+swift.type.method ImageSource.bytes(_:): static func bytes(_ bytes: [UInt8]) -> ImageSource
 swift.type.method ImageSource.platform(_:): static func platform(_ icon: PlatformIcon) -> ImageSource
 swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ orientations: Orientations, begins: DragStart = .immediately) -> Interaction
 swift.type.method Interaction.elasticPress(maximumOffset:scale:maximumScale:): @MainActor static func elasticPress(maximumOffset: Double = 6, scale: Double = 1.02, maximumScale: Double = 1.04) -> Interaction

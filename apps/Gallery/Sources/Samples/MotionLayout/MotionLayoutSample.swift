@@ -30,7 +30,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     /// One card's face.
     struct Card {
         let name: String
-        let art: String
+        let art: ImageSource
     }
 
     /// What the ring places: every card, and a dot for each at the board's
@@ -305,7 +305,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
 
         return ZStack {
             Grid {
-                Image(ImageSource(card.art))
+                Image(card.art)
                     .contentMode(.fill)
 
                 VStack {

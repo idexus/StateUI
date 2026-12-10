@@ -68,7 +68,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             PositionDots(Self.steps, position: $step) { _ in
-                Image(ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                Image("menu_star.png")
                     .width(14)
                     .height(14)
             }

@@ -21,7 +21,7 @@ struct TwoFingersSample: SampleContent, ExampleContent {
     }
 
     /// The cards: the gallery's groups' pictures.
-    static let cards = [
+    static let cards: [ImageSource] = [
         "cat_fundamentals.png", "cat_driven.png", "cat_state.png", "cat_animation.png",
         "cat_basicinput.png", "cat_text.png", "cat_layout.png", "cat_styles.png",
     ]
@@ -44,7 +44,7 @@ struct TwoFingersSample: SampleContent, ExampleContent {
 
         return Grid {
             MotionLayout(Self.cards, parameters: $ring) { art in
-                ZStack { Image(ImageSource(art)).contentMode(.fill) }
+                ZStack { Image(art).contentMode(.fill) }
                     .shape(.roundedRectangle(14))
                     .clipsContent(true)
             } placements: { context, ring in

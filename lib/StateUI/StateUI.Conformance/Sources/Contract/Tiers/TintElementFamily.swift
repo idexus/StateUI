@@ -24,7 +24,7 @@
         ]) { s in
             s.start {
                 VStack {
-                    Image(ImageSource(bytes: ImageFamily.redPixels)).tint(Color(red: 0, green: 0, blue: 255)).id("image")
+                    Image(.bytes(ImageFamily.redPixels)).tint(Color(red: 0, green: 0, blue: 255)).id("image")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

@@ -41,6 +41,6 @@ struct TabsExtraPage: View {
             .padding(24)
         }
         .galleryPage("Extra \(number)")
-        .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+        .pageIcon("tab_pages.png")
     }
 }

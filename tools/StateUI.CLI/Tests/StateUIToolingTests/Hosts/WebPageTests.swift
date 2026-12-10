@@ -67,8 +67,21 @@ final class WebPageTests: XCTestCase {
         XCTAssertFalse(plain.contains("{{"), plain)
     }
 
+    /// THE PAGE LISTS THE PICTURES THE APPLICATION HOLDS, by their paths in `Images`, sorted - the same pictures, the
+    /// same page - so a page looks a picture up and fetches none to find out; a name is written as JSON writes it, and
+    /// none closes the script it stands in. An application with no pictures lists none.
+    func testThePageListsTheApplicationsPictures() throws {
+        let (page, staging) = try assembled(head: nil, scripts: [], pictures: ["logo.png", "icons/edit_dark.svg", "a\"b</script>.png", ".DS_Store"])
+        XCTAssertTrue(page.contains(#"globalThis.StateUI.pictures = ["a\"b\u003c/script>.png","icons/edit_dark.svg","logo.png"];"#), page)
+        XCTAssertFalse(page.contains("{{"), page)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: staging.appendingPathComponent("Images/icons/edit_dark.svg").path))
+
+        let (none, _) = try assembled(head: nil, scripts: [])
+        XCTAssertTrue(none.contains("globalThis.StateUI.pictures = [];"), none)
+    }
+
     /// The page of an application named Notes, its module an empty file, laid on this checkout's template.
-    private func assembled(head: String?, scripts: [String]) throws -> (page: String, staging: URL) {
+    private func assembled(head: String?, scripts: [String], pictures: [String] = []) throws -> (page: String, staging: URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("WebPageTests-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         let application = folder.appendingPathComponent("Notes")
@@ -84,6 +97,11 @@ final class WebPageTests: XCTestCase {
         }
         for script in scripts {
             try Data("// \(script)\n".utf8).write(to: page.appendingPathComponent(script))
+        }
+        for picture in pictures {
+            let file = application.appendingPathComponent("Resources/Images").appendingPathComponent(picture)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: file)
         }
         try WebPage(application: application, name: "Notes", product: "NotesWeb", binaries: binaries,
                     library: ProjectReaderTests.repository, stamp: 7).assemble(in: staging)

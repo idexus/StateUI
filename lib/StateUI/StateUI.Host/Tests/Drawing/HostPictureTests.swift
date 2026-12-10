@@ -9,26 +9,29 @@ import XCTest
 @MainActor
 final class HostPictureTests: XCTestCase {
     func testAPictureIsAFileAnIconOrBytes() {
-        XCTAssertEqual(HostPicture(ImageSource("dot.png").memberValue), .file("dot.png"))
+        // A file's name reaches a host with its theme chosen: the differ picked the half in force.
+        XCTAssertEqual(HostPicture(.string("dot.png")), .file("dot.png"))
         XCTAssertEqual(HostPicture(ImageSource.platform(.share).memberValue), .icon(.share))
-        XCTAssertEqual(HostPicture(ImageSource(bytes: [137, 80, 78, 71]).memberValue), .bytes([137, 80, 78, 71]))
-        for source in [ImageSource("dot.png"), .platform(.share), ImageSource(bytes: [1, 2])] {
-            XCTAssertEqual(HostPicture(source.memberValue)?.value, source.memberValue, "a picture names itself again")
+        XCTAssertEqual(HostPicture(ImageSource.bytes([137, 80, 78, 71]).memberValue), .bytes([137, 80, 78, 71]))
+        for value in [MemberValue.string("dot.png"), ImageSource.platform(.share).memberValue, ImageSource.bytes([1, 2]).memberValue] {
+            XCTAssertEqual(HostPicture(value)?.value, value, "a picture names itself again")
         }
+        XCTAssertNil(HostPicture(("dot.png" as ImageSource).memberValue), "a pair with no theme chosen is no picture a host draws")
     }
 
     func testNothingToShowIsNoPicture() {
         XCTAssertNil(HostPicture(nil))
-        XCTAssertNil(HostPicture(ImageSource("").memberValue))
-        XCTAssertNil(HostPicture(ImageSource(bytes: []).memberValue))
+        XCTAssertNil(HostPicture(("" as ImageSource).memberValue))
+        XCTAssertNil(HostPicture(ImageSource.bytes([]).memberValue))
         XCTAssertNil(HostPicture(.enumeration(999)), "no icon of that number")
     }
 
     /// A file stands for its theme's; a picture's identity tells it from another, the same bytes alike.
     func testAFileStandsForItsThemeAndAPictureForItself() {
-        let themed = ImageSource(light: "sun.png", dark: "moon.png")
+        let themed: ImageSource = "sun.png"
         XCTAssertEqual(HostPicture(themed, dark: false), .file("sun.png"))
-        XCTAssertEqual(HostPicture(themed, dark: true), .file("moon.png"))
+        XCTAssertEqual(HostPicture(themed, dark: true), .file("sun_dark.png"))
+        XCTAssertEqual(HostPicture("sun_dark.png", dark: true), .file("sun_dark.png"), "a dark file's own name stays")
         XCTAssertEqual(HostPicture(.platform(.star), dark: true), .icon(.star))
 
         XCTAssertEqual(HostPicture.bytes([1, 2]).identity, HostPicture.bytes([1, 2]).identity)

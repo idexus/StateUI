@@ -30,7 +30,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                         .background(Palette.raised)
                         .contextMenu {
                             Button("Duplicate") { duplicate(at: index) }
-                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                .icon("menu_duplicate.png")
 
                             Menu("Move") {
                                 Button("To the top") { moveToTop(at: index) }
@@ -50,7 +50,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
                             // Enabled as the first switch below says.
                             Button("Remove") { remove(at: index) }
-                                .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                                .icon("menu_remove.png")
                                 .role(.destructive)
                                 .isEnabled($removable)
                                 .isVisible($offersRemove)

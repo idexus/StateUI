@@ -496,11 +496,10 @@ final class StyleTests: XCTestCase {
 
     // MARK: - Pictures that follow the theme
 
-    /// The same story a themed color tells: the picture is written as both
-    /// names, and the element showing it is built with the one in force - so
-    /// one name crosses.
-    func testAPictureCanBeDrawnOncePerTheme() {
-        func both() -> Node { Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png")).node }
+    /// The same story a themed color tells: a file's name stands on the node with its dark file's, and the element
+    /// showing it is built with the one in force - so one name crosses.
+    func testAPictureIsAskedForByItsThemesName() {
+        func both() -> Node { Image("nav_home.png").node }
 
         XCTAssertEqual(
             both().properties["Image.source"],
@@ -510,9 +509,23 @@ final class StyleTests: XCTestCase {
         withTheme(.dark) {
             XCTAssertEqual(Renders().render(both()).properties["Image.source"], .string("nav_home_dark.png"))
         }
+    }
 
-        XCTAssertEqual(Image("nav_home.png").node.properties["Image.source"], .string("nav_home.png"),
-                       "and one drawn once is the same name in both")
+    /// READ BACK AND WRITTEN AGAIN IN THE DARK THEME, A PICTURE ASKS FOR THE SAME FILE: a dark file's name has no dark
+    /// file of its own, and no name has none.
+    func testAPictureReadBackInTheDarkThemeAsksForTheSameFile() {
+        withTheme(.dark) {
+            let shown = Renders().render(Image("nav_home.png").node).properties["Image.source"]
+            let again = ImageSource(memberValue: shown ?? .nothing)
+            XCTAssertEqual(again?.memberValue, .string("nav_home_dark.png"), "written again, the same name alone")
+            XCTAssertEqual(
+                again.map { Renders().render(Image($0).node).properties["Image.source"] }, .string("nav_home_dark.png"))
+        }
+        XCTAssertEqual(ImageSource(memberValue: Image("nav_home.png").node.properties["Image.source"] ?? .nothing), "nav_home.png",
+                       "a pair read whole is its file")
+        XCTAssertEqual(("" as ImageSource).memberValue, .string(""), "no name, no pair")
+        XCTAssertEqual(Image("photo_\(3).png").node.properties["Image.source"], Image("photo_3.png").node.properties["Image.source"],
+                       "a name written with a value in it")
     }
 
     /// A file name is all most of them are, so a bare literal is an image
@@ -521,8 +534,20 @@ final class StyleTests: XCTestCase {
         let plain: ImageSource = "tab_list.png"
 
         XCTAssertEqual(plain.file, "tab_list.png")
-        XCTAssertNil(plain.dark)
         XCTAssertFalse(plain.isEmpty)
+    }
+
+    /// A name held in a variable is written with the value in it, and is the picture its name written is; a
+    /// picture hashes as it compares, so a model holding one is a model still.
+    func testANameHeldIsThePictureItsNameWrittenIs() {
+        let name = "tab_list.png"
+        let held: ImageSource = "\(name)"
+
+        XCTAssertEqual(held, "tab_list.png")
+        XCTAssertEqual(Set([held, "tab_list.png", .platform(.share), .bytes([1])]).count, 3)
+        XCTAssertEqual(held.memberValue, .themed(light: .string("tab_list.png"), dark: .string("tab_list_dark.png")))
+        XCTAssertEqual(Image("\(name)").node.properties["Image.source"], Image("tab_list.png").node.properties["Image.source"])
+        XCTAssertEqual(ImageSource.bytes([1, 2]).memberValue, .bytes([1, 2]))
     }
 
     /// The pictures that hang off a PAGE take one too, and a pair stays a
@@ -530,7 +555,7 @@ final class StyleTests: XCTestCase {
     /// still the differ that picks which one is shown.
     func testAPagesPictureIsWrittenAsBothAndShownAsOne() {
         let item = Button("Save")
-            .icon(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
+            .icon("tab_list.png")
 
         XCTAssertEqual(
             item.node.properties["icon"],
@@ -541,9 +566,7 @@ final class StyleTests: XCTestCase {
                 Renders().render(item.node).properties["icon"], .string("tab_list_dark.png"))
         }
 
-        let menu = Button("Reset").icon("menu_reset.png")
-
-        XCTAssertEqual(menu.node.properties["icon"], .string("menu_reset.png"))
+        XCTAssertEqual(Renders().render(item.node).properties["icon"], .string("tab_list.png"), "the plain file in the light")
     }
 
     // MARK: - Asking for one

@@ -136,7 +136,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     // A picture alone, unless it asks for its words beside it.
                     Button("Add", action: add)
                         .id("add")
-                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                    .icon("menu_duplicate.png")
                     .shows(addWords ? .textAndIcon : .automatic)
                 }
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
@@ -153,8 +153,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 Toggle("Favorite", isOn: $favorite)
                     .id("favorite")
                     .icon(
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                        off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                        on: "menu_star_on.png",
+                        off: "menu_star.png")
 
                 // A choice: the bar's button says the size chosen, its menu
                 // the sizes, the chosen one checked.
@@ -205,7 +205,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     // typing builds nothing - semibold where the bar is drawn
                     // in the application's look. One, so a phone's bar keeps
                     // room for Save.
-                    Label($footWords, icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                    Label($footWords, icon: "menu_duplicate.png")
                         .fontWeight(.semibold)
                         .id("foot.words")
                         .placement(at: .start)
@@ -248,8 +248,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     Toggle("Favorite", isOn: $favorite)
                         .id("favorite")
                         .icon(
-                            on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                            off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                            on: "menu_star_on.png",
+                            off: "menu_star.png")
 
                     Menu("Recent") {
                         recent.map { file in

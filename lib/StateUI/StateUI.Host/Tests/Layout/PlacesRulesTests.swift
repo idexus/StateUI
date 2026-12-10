@@ -19,6 +19,48 @@ final class PlacesRulesTests: XCTestCase {
         XCTAssertEqual(drawn.map(\.scale), [1, 3])
     }
 
+    /// A DARK FILE'S NAME STANDS, AFTER ITS OWN FILES, FOR THE FILES OF THE NAME IT DARKENS - the two halves of one
+    /// rule held together: what the tree asks for in the dark theme (`ImageSource.darkTwin`) ends in what it asks
+    /// for in the light one, so a picture with no dark file is found in both.
+    func testADarkFilesNameFallsBackToTheNameItDarkens() {
+        for name in ["logo.png", "logo.jpg", "logo", "icons/logo.png", "photo.final.png"] {
+            let dark = try? XCTUnwrap(ImageSource.darkTwin(of: name), name)
+            let files = PictureArithmetic.files(for: dark ?? "")
+            let plain = PictureArithmetic.files(for: name)
+            XCTAssertEqual(Array(files.suffix(plain.count)), plain, "\(name): the dark name ends in the plain one's files")
+            XCTAssertEqual(files.first, dark, "\(name): its own first")
+            XCTAssertEqual(ImageSource.plain(ofTwin: dark ?? ""), name, "\(name): and back")
+        }
+        XCTAssertEqual(PictureArithmetic.files(for: "logo_dark.png"), ["logo_dark.png", "logo_dark.svg", "logo.png", "logo.svg"])
+        XCTAssertEqual(ImageSource.darkTwin(of: "logo.png"), "logo_dark.png")
+        XCTAssertEqual(ImageSource.darkTwin(of: "icons/logo.png"), "icons/logo_dark.png")
+        XCTAssertEqual(ImageSource.darkTwin(of: "logo"), "logo_dark")
+        // A dark file has no dark file of its own, and nothing has none of nothing: read back and written again in
+        // the dark theme, a picture asks for the same file.
+        XCTAssertNil(ImageSource.darkTwin(of: "logo_dark.png"))
+        XCTAssertNil(ImageSource.darkTwin(of: ""))
+        XCTAssertNil(ImageSource.plain(ofTwin: "_dark.png"), "a file named for the mark alone darkens nothing")
+        XCTAssertNil(ImageSource.plain(ofTwin: "icons/_dark.png"))
+        XCTAssertEqual(PictureArithmetic.drawnFiles(for: "logo_dark.png").map(\.file),
+                       ["logo_dark.png", "logo_dark@3x.png", "logo.png", "logo@3x.png"])
+    }
+
+    /// A DARK FILE'S NAME WITH NO FILE OF ITS OWN IS THE PICTURE OF THE NAME IT DARKENS: one picture kept a file,
+    /// whichever theme asked for it; a dark file the application holds - as a PNG, a drawing, or a drawing made as
+    /// it is built - is its own.
+    func testADarkNameWithNoFileStandsAsTheNameItDarkens() {
+        let has = { (held: Set<String>) in { (file: String) in held.contains(file) } }
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo_dark.png", exists: has(["logo.png"])), "logo.png")
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo_dark.png", exists: has(["logo.png", "logo_dark.png"])), "logo_dark.png")
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo_dark.png", exists: has(["logo_dark.svg"])), "logo_dark.png")
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo_dark.png", drawn: true, exists: has(["logo_dark@3x.png"])), "logo_dark.png")
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo_dark.png", drawn: true, exists: has(["logo@3x.png", "logo_dark.svg"])), "logo.png",
+                       "a host reading drawings made as it is built holds no SVG")
+        XCTAssertEqual(PictureArithmetic.standing(for: "logo.png", exists: has([])), "logo.png", "a plain name is its own")
+        XCTAssertEqual(HostPicture.file("logo_dark.png").standing(exists: has(["logo.png"])), .file("logo.png"))
+        XCTAssertEqual(HostPicture.icon(.star).standing(exists: has([])), .icon(.star))
+    }
+
     /// A picture fits in or covers its room with its proportions kept, stands at its own size, or is stretched -
     /// each but the last in the room's middle.
     func testAPictureStandsInItsRoomByItsAspect() {

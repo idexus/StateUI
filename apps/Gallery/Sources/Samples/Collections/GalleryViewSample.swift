@@ -27,7 +27,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     /// One card's face.
     struct Card: Hashable {
         let name: String
-        let art: String
+        let art: ImageSource
     }
 
     /// The four shapes, as the picker offers them.
@@ -220,7 +220,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     private func face(_ card: Card) -> some View {
         ZStack {
             Grid {
-                Image(ImageSource(card.art))
+                Image(card.art)
                     .contentMode(.fill)
 
                 Text(card.name)

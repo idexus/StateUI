@@ -14,8 +14,27 @@ import StateUIFoundation
     public static let keptPixels = 40_000_000
 
     /// The files a picture's name may stand for, in the order a host looks for them: the name, then - for a PNG -
-    /// an SVG of the same name, which a host drawing vector pictures reads in its place.
+    /// an SVG of the same name, which a host drawing vector pictures reads in its place; a dark file's name
+    /// (`logo_dark.png`) stands, after its own, for the files of the name it darkens (`logo.png`), so a picture with
+    /// no dark file is drawn as it is in both themes.
+    /// Design: docs/design/host/layout.md#a-picture
     public static func files(for name: String) -> [String] {
+        own(name) + (ImageSource.plain(ofTwin: name).map(own) ?? [])
+    }
+
+    /// The name a host's files answer `name` under: a dark file's name with no file of its own is the name it
+    /// darkens, so a host keeping the pictures it made keeps one a file, whichever theme asked for it - and a view
+    /// handed it again as the theme changes finds nothing changed. `drawn` where the host reads a drawing made as
+    /// the application is built (`drawnFiles`); `exists` tells whether the application holds a file.
+    /// Design: docs/design/host/layout.md#a-picture
+    public static func standing(for name: String, drawn: Bool = false, exists: (String) -> Bool) -> String {
+        guard let plain = ImageSource.plain(ofTwin: name) else { return name }
+        let files = drawn ? drawnFiles(for: name).prefix(own(name).count).map(\.file) : own(name)
+        return files.contains(where: exists) ? name : plain
+    }
+
+    /// The name, and for a PNG the SVG of the same name.
+    private static func own(_ name: String) -> [String] {
         guard name.lowercased().hasSuffix(".png") else { return [name] }
         return [name, String(name.dropLast(4)) + ".svg"]
     }

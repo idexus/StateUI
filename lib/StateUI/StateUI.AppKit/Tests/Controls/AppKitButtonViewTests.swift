@@ -227,7 +227,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsPaddingKeepsItsPictureClearOfItsEdges() throws {
         Renderer.shared.setApplication(OneWindowApplication(page: {
             VStack {
-                Button().icon(ImageSource("test_wide.svg")).contentMode(.fit).width(64).height(64).padding(12)
+                Button().icon("test_wide.svg").contentMode(.fit).width(64).height(64).padding(12)
                     .background(Color(hex: 0xFFFFFF)).shape(.roundedRectangle(12))
             }
             .horizontalAlignment(.start)
@@ -296,7 +296,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testATallButtonsBezelIsAsTallAsTheButton() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button().icon(ImageSource("save.png")).width(48).height(48).padding(10)
+                Button().icon("save.png").width(48).height(48).padding(10)
                 Button("Save")
             }
             .horizontalAlignment(.start)

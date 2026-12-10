@@ -132,7 +132,7 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let bytes = Java.frame { Java.bytesOf(Java.callStaticObject(TestJava.testPictures, TestJava.square, .int(96))) }
             let host = AndroidRuntime.running {
-                Image(ImageSource(bytes: bytes)).width(24).height(24).horizontalAlignment(.start).verticalAlignment(.start)
+                Image(.bytes(bytes)).width(24).height(24).horizontalAlignment(.start).verticalAlignment(.start)
             }
             host.layOut()
 
@@ -176,7 +176,7 @@ final class AndroidImageViewTests: XCTestCase {
             let side = State(wrappedValue: 10.0)
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
+                    Image(.bytes(bytes)).width(side.wrappedValue).height(side.wrappedValue)
                     Button("Grow") { side.wrappedValue = 20 }
                 }
             }
@@ -206,7 +206,7 @@ final class AndroidImageViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     if shown.wrappedValue {
-                        Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
+                        Image(.bytes(bytes)).width(side.wrappedValue).height(side.wrappedValue)
                     }
                     Button("Grow") { side.wrappedValue = 20 }
                     Button("Hide") { shown.wrappedValue = false }

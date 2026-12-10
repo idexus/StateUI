@@ -669,7 +669,7 @@ extension WebDriver {
         let shown = String(address.dropFirst("Images/".count).prefix { $0 != "#" })
         let given = parts.count > 1 ? parts[1] : ""
         let name = !given.isEmpty && PictureArithmetic.files(for: given).contains(shown) ? given : shown
-        return ImageSource(name).memberValue
+        return .string(name)
     }
 
     private func contentMode(of e: Int32) throws -> MemberValue?? {

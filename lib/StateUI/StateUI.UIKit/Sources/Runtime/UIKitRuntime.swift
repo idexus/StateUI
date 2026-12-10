@@ -411,11 +411,20 @@ final class UIKitRuntime {
         return nil
     }
 
+    /// The picture the application's files hold for `asked` (`PictureArithmetic.standing`): one picture a file,
+    /// whichever theme asked for it.
+    private static func standing(_ asked: HostPicture) -> HostPicture {
+        asked.standing(drawn: true) { file in
+            resourceDirectory.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent(file).path) } ?? false
+        }
+    }
+
     /// The native image for a picture, made once: a file the application ships, the SF Symbol for an icon - a
     /// template, drawn in the color of what holds it - or the bytes decoded at a point a pixel. Each is named by its
     /// identity.
-    static func image(_ picture: HostPicture) -> UIImage? {
-        pictures.image(picture) {
+    static func image(_ asked: HostPicture) -> UIImage? {
+        let picture = standing(asked)
+        return pictures.image(picture) {
             let image: UIImage? = switch picture {
             case .file(let name): image(named: name)
             case .icon(let icon): UIImage(systemName: icon.sfSymbol)
@@ -437,8 +446,9 @@ final class UIKitRuntime {
     /// The picture as a bar or a tab shows it: `height` points tall and as wide as its shape makes it
     /// (`PictureArithmetic.glyph`) - its own pixels, drawn smaller; a symbol as UIKit sizes it there.
     /// Design: docs/design/platforms/uikit/pages.md#pictures-on-the-bars
-    static func glyph(_ picture: HostPicture, height: Double) -> UIImage? {
-        pictures.image(picture, height: height) {
+    static func glyph(_ asked: HostPicture, height: Double) -> UIImage? {
+        let picture = standing(asked)
+        return pictures.image(picture, height: height) {
             guard let image = image(picture) else { return nil }
             guard let pixels = image.cgImage, image.size.height > 0 else { return image }
             let size = PictureArithmetic.glyph(

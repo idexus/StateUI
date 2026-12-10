@@ -26,7 +26,7 @@ private struct TabPage: View {
     var body: some View {
         AnyView(node: label("\(tab)"))
             .pageTitle("\(tab)")
-            .pageIcon(ImageSource("\(tab).png"))
+            .pageIcon("\(tab).png")
     }
 }
 
@@ -66,8 +66,7 @@ final class TabViewTests: XCTestCase {
         let patch = Renders().settled(tabs(selection.projectedValue).node)
 
         XCTAssertEqual(patch.children.first?.properties["PageElement.title"], .string("home"))
-        XCTAssertEqual(patch.children.first?.properties["icon"],
-                       ImageSource("home.png").memberValue)
+        XCTAssertEqual(patch.children.first?.properties["icon"], .string("home.png"))
     }
 
     /// Which tab is showing is a POSITION in the arranged list beside it - the
@@ -173,7 +172,7 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(stack.type, "NavigationStack")
         XCTAssertEqual(patch.children.count, 1, "one tab holds the whole stack")
         XCTAssertEqual(stack.properties["PageElement.title"], .string("Home"))
-        XCTAssertEqual(stack.properties["icon"], ImageSource("house.png").memberValue)
+        XCTAssertEqual(stack.properties["icon"], .string("house.png"))
         XCTAssertEqual(stack.children.count, 2, "the root and the one route")
     }
 

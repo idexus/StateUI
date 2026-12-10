@@ -705,6 +705,22 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `dev.stateui.service`: a service laid by `stateui service install` before is taken away by
   `launchctl bootout gui/$(id -u)/com.stateui.service` and removing
   `~/Library/LaunchAgents/com.stateui.service.plist`, then laid again by `stateui service install`.
+- **A picture is a written name, and its dark file is found by its name.** A file named `edit_dark.png` beside
+  `edit.png` in the application's `Resources/Images` is drawn in its place while the dark theme is in force, and no
+  code names it: `ImageSource(light:dark:)` is gone, and a dark file named any other way is renamed. A name with a
+  value in it is a picture too, so `ImageSource(_:)` is gone - what holds a picture, a model's field, holds an
+  `ImageSource`, which hashes - and bytes are `.bytes(_:)`, where they were `ImageSource(bytes:)`.
+
+  ```swift
+  .icon(ImageSource(light: "edit.png", dark: "edit_dark.png"))       // before
+  .icon("edit.png")                                                  // now, edit_dark.png beside it
+  Image(ImageSource(card.art))                                       // before, art a String
+  Image(card.art)                                                    // now, art an ImageSource
+  Image(ImageSource("photo_" + String(number) + ".png"))             // before
+  Image("photo_\(number).png")                                       // now
+  Image(ImageSource(bytes: avatar))                                  // before
+  Image(.bytes(avatar))                                              // now
+  ```
 
 ### New
 
@@ -1408,6 +1424,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Tooling
 
+- A Web page says which pictures the application holds - the tool writes the names of the files in
+  `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
+  cost a fetch that failed first.
 - A command asked to end - `kill`'s SIGTERM, its terminal closed - stops its work as Ctrl+C does: a run ends its
   application and every process it started; it left them running, an Android run's log follower among them.
 - A Web conformance run that lists nothing of what it was asked for fails; a listing that failed or ran out of

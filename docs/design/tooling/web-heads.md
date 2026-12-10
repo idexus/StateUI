@@ -28,9 +28,13 @@ script of the head's `Platforms/Web/Page` - each loaded before the
 application starts - and the application's `Resources/Images` as they are,
 since a browser draws SVG. The template's marks are filled: the name the
 page says as it loads - the head's `application-name`, else its `<title>`,
-else the application's, a quote written as HTML's - the module, and a stamp,
+else the application's, a quote written as HTML's - the module, a stamp,
 the build's second, on every script's and the look's address so a browser
-never shows an older build. The head's `Page/head.html` - a description, the
+never shows an older build, and the files `Images` hold, by their paths in
+it, sorted, as a JSON list (`WebPage.pictures`, `{{pictures}}`): the page
+looks a picture up there and fetches none to find out whether it is there
+(docs/design/platforms/web/controls.md#pictures). A name is written so that
+none closes the script it stands in. The head's `Page/head.html` - a description, the
 address it is found at, what a shared link shows - stands in the page as
 written, after a `<title>` named after the application where it names none.
 `stateui package --host web` lays the page in `artifacts/<Name>/Web`, a

@@ -943,7 +943,11 @@ its toolkit's own idea of a dark color.
 
 An application's picture is the file its name stands for, looked for in one
 order (`PictureArithmetic.files`): the name, then - for a PNG - an SVG of the
-same name, which a host drawing vector pictures reads in its place. A host
+same name, which a host drawing vector pictures reads in its place. In the
+dark theme the tree asks for a file's dark file (`logo_dark.png`), which
+stands, after its own files, for the files of the name it darkens: a picture
+with no dark file is found under its own name, at the cost of the looks that
+miss. A host
 drawing no SVG reads the SVG's drawing made as the application is built,
 `<name>@3x.png`, at three pixels a point (`PictureArithmetic.drawnFiles`). A
 host drawing the picture itself stands it in its room by its aspect

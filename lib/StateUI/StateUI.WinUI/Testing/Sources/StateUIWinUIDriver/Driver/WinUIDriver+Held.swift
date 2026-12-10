@@ -77,7 +77,7 @@ extension WinUIDriver {
             let shown = try read(button, "icon")
             guard !shown.isEmpty else { return nil }
             let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
-            return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
+            return .string(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown)
         default: break
         }
         guard let view else { throw cannot }
@@ -468,7 +468,7 @@ extension WinUIDriver {
         case ("format", let picker as WinUIDatePickerView):
             return (try read(picker, "longDate") == "1" ? DateFormat.long : .short).memberValue
         case ("time", let picker as WinUITimePickerView): return picker.time?.memberValue
-        case ("source", let image as WinUIImageView): return ImageSource(try read(image, "source")).memberValue
+        case ("source", let image as WinUIImageView): return .string(try read(image, "source"))
         // A button's picture, a Button's and a toggle's button's alike.
         case ("iconSide", _) where view is WinUIButtonView || view is WinUIToggleButtonView:
             return IconSide(rawValue: Int32(try read(view, "iconSide")) ?? 0)?.memberValue
@@ -672,7 +672,7 @@ extension WinUIDriver {
             // Its icon, or a setting's off picture.
             let shown = try action("icon")
             let off = element.value(.offIcon)?.string ?? ""
-            return PictureArithmetic.files(for: off).contains(shown) ? ImageSource(off).memberValue
+            return PictureArithmetic.files(for: off).contains(shown) ? .string(off)
                 : Self.picture(shown, named: element)
         case "isOn": return (try action("checked") == "1").memberValue
         case "role": return (try action("destructive") == "1" ? ActionRole.destructive : .normal).memberValue
@@ -809,7 +809,7 @@ extension WinUIDriver {
     /// that name stands for.
     static func picture(_ shown: String, named element: MountedElement) -> MemberValue {
         let named = element.value(.icon)?.string ?? ""
-        return ImageSource(PictureArithmetic.files(for: named).contains(shown) ? named : shown).memberValue
+        return .string(PictureArithmetic.files(for: named).contains(shown) ? named : shown)
     }
 
     /// The place of the toolbar's item among the actions the chrome shows, as its chrome chooses them.

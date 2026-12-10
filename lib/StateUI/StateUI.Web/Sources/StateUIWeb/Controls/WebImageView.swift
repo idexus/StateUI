@@ -61,7 +61,7 @@ final class WebImageView: WebDOMView {
             shown = nil
             attribute("src", WebPictureData.url(bytes))
         case .file(let file):
-            candidates = PictureArithmetic.files(for: file)
+            candidates = Self.candidates(for: file, held: WebRelay.pictures)
             tryNext()
         case nil:
             candidates = []
@@ -108,6 +108,16 @@ final class WebImageView: WebDOMView {
     /// Told the file the picture names was found under none of its names: what holds the view stands its words in
     /// the picture's place.
     var onNotFound: (@MainActor () -> Void)?
+
+    /// The files to try for `name`, in order: the first of the files its name stands for (`PictureArithmetic.files`)
+    /// that the page says the application holds, or none - nothing fetched to find out; where the page says
+    /// nothing of its pictures (`held` nil), every one of them, each tried as the one before fails to load.
+    /// Design: docs/design/platforms/web/controls.md#pictures
+    static func candidates(for name: String, held: Set<String>?) -> [String] {
+        let files = PictureArithmetic.files(for: name)
+        guard let held else { return files }
+        return files.first(where: held.contains).map { [$0] } ?? []
+    }
 
     /// Shows the next file the name may stand for: a PNG not found gives way to its SVG.
     private func tryNext() {

@@ -201,8 +201,12 @@ final class AppKitRuntime {
     /// again, no measurement is forgotten and a bar or a tab row finds nothing changed. A drawing keeps no pixels of
     /// the sizes it is drawn at: each image view holds its own.
     /// Design: docs/design/platforms/appkit/views.md#pictures
-    func image(_ picture: HostPicture) -> NSImage? {
-        pictures.image(picture) {
+    func image(_ asked: HostPicture) -> NSImage? {
+        // One picture a file, whichever theme asked for it.
+        let picture = asked.standing { file in
+            resourceDirectory.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent(file).path) } ?? false
+        }
+        return pictures.image(picture) {
             let made: NSImage? = switch picture {
             case .file(let name): loadImage(named: name)
             case .icon(let icon): NSImage(systemSymbolName: icon.sfSymbol, accessibilityDescription: nil)

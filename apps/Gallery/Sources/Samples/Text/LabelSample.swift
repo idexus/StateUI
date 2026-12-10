@@ -27,7 +27,7 @@ struct LabelSample: SampleContent, ExampleContent {
             VStack {
                 Label("Inbox", icon: .platform(.mail)).iconSize(large ? 28 : 20).iconSpacing(12)
                 Label("Calendar", icon: .platform(.calendar)).iconSize(large ? 28 : 20).iconSpacing(12)
-                Label("Gallery", icon: ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                Label("Gallery", icon: "nav_home.png")
                     .iconSize(large ? 28 : 20).iconSpacing(12)
             }
             .spacing(10)

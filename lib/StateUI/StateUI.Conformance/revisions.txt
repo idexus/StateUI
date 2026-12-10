@@ -44,10 +44,10 @@ DatePicker 6
 TimePicker 6
 Picker 10
 ChoiceElement 4
-Image 6
+Image 7
 Page 10
 PageElement 8
-IconElement 7
+IconElement 8
 BackgroundElement 13
 View 63
 RefreshElement 2

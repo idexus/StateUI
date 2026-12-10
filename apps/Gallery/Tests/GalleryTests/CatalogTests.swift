@@ -632,6 +632,13 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    /// The gallery's `Resources/Images`.
+    private static let pictures: String = {
+        var path = #filePath
+        for _ in 0..<3 { path = String(path[..<(path.lastIndex(of: "/") ?? path.endIndex)]) }
+        return path + "/Resources/Images"
+    }()
+
     /// A device of `formFactor` whose host reports its display, its network and its battery.
     private static func device(_ formFactor: FormFactor) -> Device {
         Device(
@@ -648,11 +655,14 @@ final class CatalogTests: XCTestCase {
             XCTAssertFalse(group.summary.isEmpty)
 
             // The catalog asks for the runtime PNG name produced from the SVG
-            // source. Each icon has a dark twin because one fill cannot remain
-            // legible on both surfaces.
+            // source. Each icon has a dark file beside it, named after it, because
+            // one fill cannot remain legible on both surfaces - and no code names
+            // that file, so a missing or misnamed one would show nowhere but here.
             XCTAssertTrue(group.icon.file.hasSuffix(".png"), "\(group.title): \(group.icon.file)")
-            XCTAssertEqual(group.icon.dark, group.icon.file.replacingOccurrences(
-                of: ".png", with: "_dark.png"), "\(group.title) has no dark twin")
+            let dark = String(group.icon.file.dropLast(4)) + "_dark"
+            XCTAssertTrue(
+                [".png", ".svg"].contains { FileManager.default.fileExists(atPath: Self.pictures + "/" + dark + $0) },
+                "\(group.title) has no dark file \(dark) in Resources/Images")
 
             XCTAssertTrue(routes.insert(group.route).inserted,
                           "two groups answer to //\(group.route)")
@@ -1071,8 +1081,8 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(held.tabs, [.example(0), .code])
         XCTAssertEqual(held.tabs.map(held.caption(of:)), ["Example", "In Code"])
         XCTAssertEqual(held.tabs.map(held.icon(of:)), [
-            ImageSource(light: "tab_example.png", dark: "tab_example_dark.png"),
-            ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"),
+            "tab_example.png",
+            "tab_code.png",
         ])
     }
 

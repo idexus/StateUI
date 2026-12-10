@@ -26,14 +26,22 @@
         }
     }
 
-    /// The picture `source` names in the theme in force - its dark file where `dark` and it has one; nil for none.
+    /// The picture `source` names in the theme in force - where `dark`, the dark file its name stands for, which a
+    /// host finds or falls back from (`PictureArithmetic.files(for:)`); nil for none.
     public init?(_ source: ImageSource?, dark: Bool) {
         guard let source, !source.isEmpty else { return nil }
         guard source.file.isEmpty else {
-            self = .file(dark ? source.dark ?? source.file : source.file)
+            self = .file(dark ? ImageSource.darkTwin(of: source.file) ?? source.file : source.file)
             return
         }
         self.init(source.memberValue)
+    }
+
+    /// The picture a host's files hold for this one (`PictureArithmetic.standing`): a file's under the name its
+    /// files answer, any other picture itself.
+    public func standing(drawn: Bool = false, exists: (String) -> Bool) -> HostPicture {
+        guard case .file(let name) = self else { return self }
+        return .file(PictureArithmetic.standing(for: name, drawn: drawn, exists: exists))
     }
 
     /// The value naming the picture, as the tree gives it.

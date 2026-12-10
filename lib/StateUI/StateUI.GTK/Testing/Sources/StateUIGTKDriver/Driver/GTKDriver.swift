@@ -424,7 +424,7 @@ final class GTKDriver: HostDriver {
             // The file its image shows, standing for the name the tree gave where it is one of that name's files.
             guard let shown = Self.shownFile(under: button.widget) else { return nil }
             let names = [element.value(.icon), element.value(.offIcon)].compactMap { $0?.string }
-            return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
+            return .string(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown)
         case (.color, let picker as GTKColorPickerView):
             let held = picker.rgba
             return Color(fractions: (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha))).memberValue

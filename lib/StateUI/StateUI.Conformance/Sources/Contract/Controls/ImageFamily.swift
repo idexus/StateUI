@@ -6,9 +6,11 @@
 
 /// `ImageContract` on a host: a picture found by its name stands at its own size - a bitmap's pixels, a drawing's
 /// declared size - the picture the tree changes it to replaces it, one the application does not have shows nothing
-/// and takes no room, and a moving picture plays as the tree says.
+/// and takes no room, a picture with a dark file beside it shows that file in the dark theme, and a moving picture
+/// plays as the tree says.
 ///
-/// Every host's suite holds the two pictures the cases name: test_dot.png, 6 by 4, and test_wide.svg, 40 by 20.
+/// Every host's suite holds the pictures the cases name: test_dot.png, 6 by 4, test_wide.svg, 40 by 20, and
+/// test_theme.png, 8 by 2, with its dark file test_theme_dark.png, 2 by 8.
 @_spi(Host) public enum ImageFamily: ConformanceFamily {
     public static let name = "Image"
 
@@ -43,7 +45,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack {
-                        Image(ImageSource(bytes: Self.redPixels))
+                        Image(.bytes(Self.redPixels))
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
                     }
                     .horizontalAlignment(.start)
@@ -176,9 +178,55 @@
                 s.settle { frames.values.last.map(ViewFrameReport.size) == [0, 0] }
                 s.expect(frames.values.last.map(ViewFrameReport.size), [0, 0], "no picture's size")
             },
+            ConformanceCase("aPictureWithADarkFileShowsItInTheDarkTheme", proves: [
+                VerdictSubject(ImageContract.source),
+            ], needs: [
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(ApplicationContract.useTheme),
+            ]) { s in
+                let (themed, plain) = (Received<[Double]>(), Received<[Double]>())
+                s.start { ThemedPictures(themed: themed, plain: plain) }
+                // The theme goes back to the system's whatever the case finds: the cases after it share the application.
+                defer { try? s.perform(.activate, on: s.element("system")) }
+                let sizes = { [themed.values.last.map(ViewFrameReport.size), plain.values.last.map(ViewFrameReport.size)] }
+
+                try s.perform(.activate, on: s.element("light"))
+                try s.settle { try s.theme() == .light && sizes() == [[8, 2], [6, 4]] }
+                s.expect(sizes(), [[8, 2], [6, 4]], "in the light theme, each its own file")
+
+                try s.perform(.activate, on: s.element("dark"))
+                try s.settle { try s.theme() == .dark && sizes() == [[2, 8], [6, 4]] }
+                s.expect(sizes(), [[2, 8], [6, 4]], "in the dark theme, the dark file beside it - and a picture with none as it is")
+
+                try s.perform(.activate, on: s.element("light"))
+                try s.settle { try s.theme() == .light && sizes() == [[8, 2], [6, 4]] }
+                s.expect(sizes(), [[8, 2], [6, 4]], "and its own again in the light")
+            },
             MemberCases.holds(ImageContract.isAnimating, on: "Image", false, then: true,
                           with: [Write(ImageContract.source, "test_dot.png")]),
         ]
+    }
+
+    /// A picture with a dark file beside it over one with none, each telling its frame, under buttons holding the
+    /// application's theme.
+    private struct ThemedPictures: View {
+        let themed: Received<[Double]>
+        let plain: Received<[Double]>
+        @Environment(\.application) private var application
+
+        var body: some View {
+            let application = self.application
+            return VStack {
+                Image("test_theme.png").onEvent(ViewContract.layoutFrameChanged) { themed.values.append($0) }
+                    .horizontalAlignment(.start)
+                Image("test_dot.png").onEvent(ViewContract.layoutFrameChanged) { plain.values.append($0) }
+                    .horizontalAlignment(.start)
+                Button("Dark") { application.theme = .dark }.id("dark")
+                Button("Light") { application.theme = .light }.id("light")
+                Button("System") { application.theme = nil }.id("system")
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
     }
 
     /// A PNG of red pixels, 4 across and 2 down.

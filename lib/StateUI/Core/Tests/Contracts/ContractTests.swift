@@ -212,7 +212,7 @@ final class ContractTests: XCTestCase {
             Material(light: nil, dark: .blur(.thick)), Blur.Thickness.ultraThick, Glass.Clarity.clear,
             Insets(start: 1, top: 2, end: 3, bottom: 4), Rect(x: 1, y: 2, width: 3, height: 4), Point(x: 5, y: 6),
             [Point(x: 1, y: 2), Point(x: 3, y: 4)] as [Point], [1, 2.5] as [Double], ["a", "b"] as [String],
-            ImageSource("logo.png"), ImageSource(light: "logo.png", dark: "logo_dark.png"),
+            "logo.png" as ImageSource,
             ViewTransform.rotate(15).scaleX(1.2),
             SafeAreaEdges.all, SafeAreaEdges([.start, .bottom]),
             CornerRadius.uniform(8), CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4),

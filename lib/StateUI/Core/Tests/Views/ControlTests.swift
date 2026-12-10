@@ -309,7 +309,7 @@ final class ControlTests: XCTestCase {
                     .divider { _ in Capsule().fill(Color.gray) }),
             ControlCase("SplitWorkspace", sources: ["SplitWorkspace.swift", "SplitTab.swift"],
                 SplitWorkspace(workspace.projectedValue) { tab in
-                    SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }.icon(ImageSource("note.png"))
+                    SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }.icon("note.png")
                 }
                     .panelShape(.roundedRectangle(12))
                     .dividerThickness(8)

@@ -20,7 +20,7 @@ struct MenuPage: View {
         #if WINUI
         ""
         #elseif ANDROID
-        ImageSource(light: "stateui_mark_violet.png", dark: "stateui_mark_violet_dark.png")
+        "stateui_mark_violet.png"
         #else
         "stateui_mark.png"
         #endif
@@ -75,7 +75,7 @@ struct MenuPage: View {
     private var rows: some View {
         VStack {
             MenuRow("Home") { nav.open(.home) }
-                .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                .icon("nav_home.png")
                 .current(nav.showing(.home))
 
             // One row per group, built from the catalog - so a new group is a
@@ -92,7 +92,7 @@ struct MenuPage: View {
             // is an `if`.
             if listsHiddenRow {
                 MenuRow("Not in the list") { nav.open(.hidden) }
-                    .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
+                    .icon("nav_hidden.png")
                     .current(nav.showing(.hidden))
             }
 
@@ -100,7 +100,7 @@ struct MenuPage: View {
             // random. It needs no type of its own: the same view, with a
             // different handler.
             MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
-                .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                .icon("nav_surprise.png")
         }
         // Clear of the pane's edges, so the current row's fill stands inside it.
         .padding(horizontal: 10, vertical: 8)

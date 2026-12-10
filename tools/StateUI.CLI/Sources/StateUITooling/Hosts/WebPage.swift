@@ -34,19 +34,49 @@ struct WebPage {
         }
         let head = (try? String(contentsOf: page.appendingPathComponent("head.html"), encoding: .utf8)) ?? ""
         let template = try String(contentsOf: relay.appendingPathComponent("index.html"), encoding: .utf8)
-        try Data(Self.index(template, head: head, application: name, module: "\(product).wasm", scripts: scripts, stamp: stamp).utf8)
-            .write(to: staging.appendingPathComponent("index.html"))
         let images = application.appendingPathComponent("Resources/Images")
+        try Data(Self.index(
+            template, head: head, application: name, module: "\(product).wasm", scripts: scripts,
+            pictures: Self.pictures(in: images), stamp: stamp).utf8)
+            .write(to: staging.appendingPathComponent("index.html"))
         if files.fileExists(atPath: images.path) {
             try files.copyItem(at: images, to: staging.appendingPathComponent("Images"))
         }
     }
 
+    /// The files `images` holds, each by its path in it, a folder's with `/` - sorted, so the same pictures write the
+    /// same page; none where there is no such folder. The page looks a picture up in them and fetches none to find
+    /// out whether it is there.
+    /// Design: docs/design/tooling/web-heads.md#the-page
+    static func pictures(in images: URL) -> [String] {
+        let files = FileManager.default
+        let names = (files.enumerator(atPath: images.path)?.compactMap { $0 as? String } ?? []).filter { name in
+            var folder: ObjCBool = false
+            let hidden = name.split(separator: "/").contains { $0.hasPrefix(".") }
+            return !hidden && files.fileExists(atPath: images.appendingPathComponent(name).path, isDirectory: &folder) && !folder.boolValue
+        }
+        return names.sorted()
+    }
+
     /// The page's `index.html`: `template`'s marks written - `{{application}}` the name the page says as it loads (the
     /// head's `application-name`, else its `<title>`, else `application`, a quote written as HTML's), `{{module}}`,
-    /// `{{stamp}}`, `{{scripts}}` each script loaded before the application starts - and the line `{{head}}` the
-    /// head as written, after a `<title>` named after the application where the head names none.
-    static func index(_ template: String, head: String, application: String, module: String, scripts: [String], stamp: Int) -> String {
+    /// `{{stamp}}`, `{{scripts}}` each script loaded before the application starts, `{{pictures}}` the files its
+    /// `Images` hold as a JSON list of names - and the line `{{head}}` the head as written, after a `<title>` named
+    /// after the application where the head names none.
+    static func index(
+        _ template: String, head: String, application: String, module: String, scripts: [String], pictures: [String] = [], stamp: Int
+    ) -> String {
+        // A name as JSON writes it, `<` escaped so no name closes the script it is written in.
+        let listed = "[" + pictures.map { name in
+            "\"" + name.unicodeScalars.map { scalar -> String in
+                switch scalar {
+                case "\"": "\\\""
+                case "\\": "\\\\"
+                case "<": "\\u003c"
+                default: scalar.value < 0x20 ? String(format: "\\u%04x", scalar.value) : String(scalar)
+                }
+            }.joined() + "\""
+        }.joined(separator: ",") + "]"
         let named = head.range(of: "<title", options: .caseInsensitive) != nil
         let meta = head.firstMatch(of: /(?i)<meta[^>]*name="application-name"[^>]*>/).flatMap { tag in
             String(tag.output).firstMatch(of: /content="([^"]*)"/).map { String($0.1) }
@@ -57,7 +87,7 @@ struct WebPage {
         let written = { (line: Substring) in
             line.replacingOccurrences(of: "{{application}}", with: shown.replacingOccurrences(of: "\"", with: "&quot;"))
                 .replacingOccurrences(of: "{{module}}", with: module).replacingOccurrences(of: "{{stamp}}", with: "\(stamp)")
-                .replacingOccurrences(of: "{{scripts}}", with: loaded)
+                .replacingOccurrences(of: "{{scripts}}", with: loaded).replacingOccurrences(of: "{{pictures}}", with: listed)
         }
         var headLines = head.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         if headLines.last == "" { headLines.removeLast() }

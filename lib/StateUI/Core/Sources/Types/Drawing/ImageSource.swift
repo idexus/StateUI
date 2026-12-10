@@ -4,24 +4,27 @@
 // Where a picture comes from: one file, or one for each theme.
 // Design: docs/design/types/color-and-theme.md#pictures-for-each-theme
 
-/// A picture: a file by name - one, or one for each theme - an icon of the
-/// platform's own, or an encoded picture's bytes.
+/// A picture: a file by name, an icon of the platform's own, or an encoded
+/// picture's bytes.
 ///
 ///     Image("tab_list.png")
 ///     Button("Media") { media() }.icon("tab_list.png")
-///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
+///     Image("photo_\(number).png")
 ///     Image(.platform(.share))
-///     Image(ImageSource(bytes: downloaded))
+///     Image(.bytes(downloaded))
 ///
 /// A file is in the application's `Resources/Images`, by name. An SVG is asked
 /// for by its `.png` name - `tab_list.svg` as `tab_list.png` - and the host
-/// finds the SVG where no PNG of that name exists. A plain string is one of
-/// these, so only artwork that differs between the themes needs the type
-/// written out.
-public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, HostRepresentable {
-    /// What the picture is: a file - and the one for the dark theme - an icon, or bytes.
-    private enum Kind: Equatable, Sendable {
-        case file(String, dark: String?)
+/// finds the SVG where no PNG of that name exists. A file named
+/// `tab_list_dark.png` beside it is drawn in its place while the dark theme
+/// is in force - artwork that would vanish into the dark background has one,
+/// and no code says so. A name is written, a value in it where it has one -
+/// `"\(name)"` for a name held whole - and what holds a picture, a model's
+/// field, holds an `ImageSource`.
+public struct ImageSource: Hashable, Sendable, ExpressibleByStringInterpolation, HostRepresentable {
+    /// What the picture is: a file, an icon, or bytes.
+    private enum Kind: Hashable, Sendable {
+        case file(String)
         case icon(PlatformIcon)
         case bytes([UInt8])
     }
@@ -34,31 +37,34 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
 
     /// The file, by name; empty for an icon or bytes.
     public var file: String {
-        guard case .file(let file, _) = kind else { return "" }
+        guard case .file(let file) = kind else { return "" }
         return file
     }
 
-    /// The file to use while the dark theme is in force, when there is one.
-    public var dark: String? {
-        guard case .file(_, let dark) = kind else { return nil }
-        return dark
+    /// The file drawn in `name`'s place while the dark theme is in force: `_dark` before its extension -
+    /// `logo_dark.png` for `logo.png`. Nil for no name and for a name that is a dark file's already.
+    /// Design: docs/design/types/color-and-theme.md#pictures-for-each-theme
+    @_spi(Host) public static func darkTwin(of name: String) -> String? {
+        guard !name.isEmpty, plain(ofTwin: name) == nil else { return nil }
+        guard let dot = name.lastIndex(of: "."), dot > (name.lastIndex(of: "/") ?? name.startIndex) else {
+            return name + darkMark
+        }
+        return String(name[..<dot]) + darkMark + name[dot...]
     }
 
-    /// One picture, by file name.
-    public init(_ file: String) {
-        self.init(.file(file, dark: nil))
+    /// The name a dark file stands in place of - `logo.png` for `logo_dark.png`; nil for any other name.
+    @_spi(Host) public static func plain(ofTwin name: String) -> String? {
+        let end = name.lastIndex(of: ".").flatMap { $0 > (name.lastIndex(of: "/") ?? name.startIndex) ? $0 : nil }
+            ?? name.endIndex
+        let stem = name[..<end]
+        guard stem.hasSuffix(darkMark), stem.count > darkMark.count, stem.dropLast(darkMark.count).last != "/" else {
+            return nil
+        }
+        return String(stem.dropLast(darkMark.count)) + name[end...]
     }
 
-    /// Two files, one for each theme; the element showing the picture follows
-    /// the theme in force, the application's else the system's.
-    ///
-    ///     ImageSource(light: "logo.png", dark: "logo_dark.png")
-    ///
-    /// For artwork that would vanish into one of the two backgrounds. A
-    /// picture that reads on both is one file and a plain string.
-    public init(light: String, dark: String) {
-        self.init(.file(light, dark: dark))
-    }
+    /// What a dark file's name ends in, before its extension.
+    private static let darkMark = "_dark"
 
     /// The platform's own icon for `icon`, drawn in the color of the words
     /// around it where the platform tints its icons.
@@ -71,34 +77,34 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// A picture from its encoded bytes - a PNG or a JPEG the application
     /// holds, downloaded or made - decoded by the platform.
     ///
-    ///     Image(ImageSource(bytes: avatar))
-    public init(bytes: [UInt8]) {
-        self.init(.bytes(bytes))
+    ///     Image(.bytes(avatar))
+    public static func bytes(_ bytes: [UInt8]) -> ImageSource {
+        ImageSource(.bytes(bytes))
     }
 
-    /// What lets every one-picture call site stay a plain string:
+    /// What lets every call site naming one file write the name alone:
     /// `Image("tab_list.png")`, `.pageIcon("tab_list.png")`.
     public init(stringLiteral value: String) {
-        self.init(value)
+        self.init(.file(value))
     }
 
     /// Whether it names anything at all - what a view asks before drawing one.
     public var isEmpty: Bool {
         switch kind {
-        case .file(let file, _): file.isEmpty
+        case .file(let file): file.isEmpty
         case .icon: false
         case .bytes(let bytes): bytes.isEmpty
         }
     }
 
-    /// A file's name as text, or both names as a themed pair; an icon as its
+    /// A file's name with its dark file's as a themed pair - the name alone where it has none; an icon as its
     /// number in the vocabulary; bytes as bytes.
     ///
     /// Design: docs/design/types/values.md#text-and-names
     public var memberValue: MemberValue {
         switch kind {
-        case .file(let file, nil): .string(file)
-        case .file(let file, let dark?): .themed(light: .string(file), dark: .string(dark))
+        case .file(let file):
+            Self.darkTwin(of: file).map { .themed(light: .string(file), dark: .string($0)) } ?? .string(file)
         case .icon(let icon): .enumeration(icon.rawValue)
         case .bytes(let bytes): .bytes(bytes)
         }
@@ -109,10 +115,8 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// - Parameter memberValue: what the host sent.
     public init?(memberValue: MemberValue) {
         switch memberValue {
-        case .string(let file):
-            self.init(file)
-        case .themed(light: .string(let light), dark: .string(let dark)):
-            self.init(light: light, dark: dark)
+        case .string(let file), .themed(light: .string(let file), dark: .string):
+            self.init(.file(file))
         case .enumeration(let number):
             guard let icon = PlatformIcon(rawValue: number) else { return nil }
             self.init(.icon(icon))
@@ -129,7 +133,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
         if let value, let read = ImageSource(memberValue: value) {
             self = read
         } else {
-            self.init(value?.string ?? "")
+            self.init(.file(value?.string ?? ""))
         }
     }
 }

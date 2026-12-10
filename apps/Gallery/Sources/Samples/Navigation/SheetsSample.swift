@@ -83,14 +83,14 @@ private struct DraftSheet: View {
 
                     Button("Add") { said = "Added." }
                         .id("sheet.add")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                        .icon("menu_duplicate.png")
                 }
 
                 Toggle("Pin", isOn: $pinned)
                     .id("sheet.pin")
                     .icon(
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                        off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                        on: "menu_star_on.png",
+                        off: "menu_star.png")
 
                 Button("Delete") { said = "Deleted." }
                     .id("sheet.delete")
@@ -177,7 +177,7 @@ private struct MailSheet: View {
                     Text("Message \(number)").padding(24).galleryPage("Message \(number)")
                 }
                 .pageTitle("Inbox")
-                .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+                .pageIcon("tab_pages.png")
 
             case .drafts:
                 NavigationStack($drafts) {
@@ -186,7 +186,7 @@ private struct MailSheet: View {
                             ToolbarGroup {
                                 Button("New") { said = "Started a draft." }
                                     .id("tabs.new")
-                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                    .icon("menu_duplicate.png")
                                 Button("Send all") { said = "Sent every draft." }
                                     .id("tabs.send")
                             }
@@ -195,7 +195,7 @@ private struct MailSheet: View {
                     Text("Draft \(number)").padding(24).galleryPage("Draft \(number)")
                 }
                 .pageTitle("Drafts")
-                .pageIcon(ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"))
+                .pageIcon("tab_code.png")
             }
         }
         .selection($tab)

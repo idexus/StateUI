@@ -154,7 +154,7 @@ final class MenuAsAViewTests: XCTestCase {
     func testASubmenuShowsItsPictureAndAMenuBarsMenuItsWords() throws {
         let row = Renders().render(Text("Row").contextMenu { Menu("Move") { Button("Up") }.icon("move.png") }.node)
         let submenu = try XCTUnwrap(row.subtree.first { $0.type == MenuContract.nodeType })
-        XCTAssertEqual(submenu.properties[IconElementContract.icon.token], ImageSource("move.png").memberValue)
+        XCTAssertEqual(submenu.properties[IconElementContract.icon.token], .string("move.png"))
 
         let top = Menu.menuBarMenu(Menu("File") { Button("New") }.icon("file.png"))
         XCTAssertNil(top.made.properties[IconElementContract.icon.token])

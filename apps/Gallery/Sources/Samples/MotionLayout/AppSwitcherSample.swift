@@ -15,7 +15,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
     /// one of the gallery's groups' cards, as its home page shows them.
     struct RunningApp: Hashable {
         let name: String
-        let art: String
+        let art: ImageSource
     }
 
     /// Every app the switcher starts with.
@@ -157,7 +157,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
         var body: some View {
             Grid {
                 HStack {
-                    ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                    ZStack { Image(app.art).contentMode(.fill) }
                         .shape(.roundedRectangle(7))
                         .clipsContent(true)
                         .width(28)
@@ -174,7 +174,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
                 .spacing(10)
                 .gridRow(0)
 
-                ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                ZStack { Image(app.art).contentMode(.fill) }
                     .shape(.roundedRectangle(26))
                     .clipsContent(true)
                     .gridRow(1)

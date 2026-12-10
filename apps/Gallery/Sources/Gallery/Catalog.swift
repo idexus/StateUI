@@ -63,7 +63,7 @@ final class Catalog {
                 route: InteropHost.key + "Interop",
                 title: InteropHost.name + " interop",
                 summary: "Calling the host, hearing from it, and a control the app registers.",
-                icon: ImageSource(light: "nav_interop.png", dark: "nav_interop_dark.png"),
+                icon: "nav_interop.png",
                 card: "cat_interop.png",
                 samples: [
                     Sample(InteropActsSample()),
@@ -84,7 +84,7 @@ final class Catalog {
             title: "Fundamentals",
             summary: "One declaration, and the rule the whole library is written on: "
                 + "whoever reads a value is rebuilt when it changes.",
-            icon: ImageSource(light: "nav_fundamentals.png", dark: "nav_fundamentals_dark.png"),
+            icon: "nav_fundamentals.png",
             card: "cat_fundamentals.png",
             samples: [
                 Sample(StateSample()),
@@ -109,7 +109,7 @@ final class Catalog {
             title: "Driven values",
             summary: "The second layer: a value handed on with $ and carried by the "
                 + "host on its own frames, engines following it with nothing described.",
-            icon: ImageSource(light: "nav_driven.png", dark: "nav_driven_dark.png"),
+            icon: "nav_driven.png",
             card: "cat_driven.png",
             samples: [
                 Sample(BindingReaderSample()),
@@ -132,7 +132,7 @@ final class Catalog {
                 + "control, a class, a value kept across launches, a cadence, "
                 + "writes from many tasks at once, and what a press does while the "
                 + "last still runs.",
-            icon: ImageSource(light: "nav_state.png", dark: "nav_state_dark.png"),
+            icon: "nav_state.png",
             card: "cat_state.png",
             samples: [
                 Sample(OnChangedSample()),
@@ -158,7 +158,7 @@ final class Catalog {
             title: "Animation",
             summary: "A value that changes travels to it - at a length, on a spring, "
                 + "or not at all - and movements started, overlapped and awaited.",
-            icon: ImageSource(light: "nav_animation.png", dark: "nav_animation_dark.png"),
+            icon: "nav_animation.png",
             card: "cat_animation.png",
             samples: [
                 Sample(MotionLawSample()),
@@ -181,7 +181,7 @@ final class Catalog {
             summary: "Button, Toggle, Slider, Stepper, Picker and ColorPicker, "
                 + "the spinner and the bar that show work, and what a "
                 + "control says about itself; text fields are under Text & typing.",
-            icon: ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"),
+            icon: "nav_input.png",
             card: "cat_basicinput.png",
             samples: [
                 Sample(ButtonSample()),
@@ -223,7 +223,7 @@ final class Catalog {
             summary: "Words shown and words typed - a Text and its spans, TextField, "
                 + "TextEditor, SearchField on the page rather than in the navigation "
                 + "bar, and giving the keyboard back.",
-            icon: ImageSource(light: "nav_text.png", dark: "nav_text_dark.png"),
+            icon: "nav_text.png",
             card: "cat_text.png",
             samples: [
                 Sample(TextSample()),
@@ -247,7 +247,7 @@ final class Catalog {
             route: "layout",
             title: "Layout",
             summary: "Stacks, grids, layers, scrolling, sizing and transforms.",
-            icon: ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"),
+            icon: "nav_layout.png",
             card: "cat_layout.png",
             samples: [
                 Sample(StackLayoutSample()),
@@ -277,7 +277,7 @@ final class Catalog {
             title: "Motion Layout",
             summary: "Views placed by arithmetic of your own, worked out from parameters the hand or the "
                 + "program moves: a ring, a deck, pages of icons, a table panned, pinched and turned.",
-            icon: ImageSource(light: "nav_motionlayout.png", dark: "nav_motionlayout_dark.png"),
+            icon: "nav_motionlayout.png",
             card: "cat_motionlayout.png",
             samples: [
                 Sample(MotionLayoutSample()),
@@ -305,7 +305,7 @@ final class Catalog {
                 + "type, how it looks held down or disabled, the theme it "
                 + "answers light and dark, what a surface is made of, and the "
                 + "look the gallery wears.",
-            icon: ImageSource(light: "nav_styles.png", dark: "nav_styles_dark.png"),
+            icon: "nav_styles.png",
             card: "cat_styles.png",
             samples: [
                 Sample(StyleSample()),
@@ -325,7 +325,7 @@ final class Catalog {
             title: "Shapes",
             summary: "Outlines, gradients and a canvas - seven shapes, brushes on any "
                 + "view at all, and drawing instructions the host carries out.",
-            icon: ImageSource(light: "nav_shapes.png", dark: "nav_shapes_dark.png"),
+            icon: "nav_shapes.png",
             card: "cat_shapes.png",
             samples: [
                 Sample(ShapesSample()),
@@ -343,7 +343,7 @@ final class Catalog {
             title: "Items and Cards",
             summary: "The platform's own lists of items, cards swiped through one at a time, and the dots "
                 + "that say which one shows.",
-            icon: ImageSource(light: "nav_collections.png", dark: "nav_collections_dark.png"),
+            icon: "nav_collections.png",
             card: "cat_collections.png",
             samples: [
                 Sample(ItemsViewSample()),
@@ -365,7 +365,7 @@ final class Catalog {
             title: "Gestures",
             summary: "A gesture on any view that wants one - a tap, a long press, a drag, a state given to the hand, a "
                 + "swipe, a pinch, a pointer, and carrying something from one view to another.",
-            icon: ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"),
+            icon: "nav_gestures.png",
             card: "cat_gestures.png",
             samples: [
                 Sample(TapSample()),
@@ -391,7 +391,7 @@ final class Catalog {
             title: "Media",
             summary: "Pictures from the app's resources, the platform's icons, a page of "
                 + "the web, and the world on a map.",
-            icon: ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"),
+            icon: "nav_media.png",
             card: "cat_media.png",
             samples: [
                 Sample(ImageSample()),
@@ -411,7 +411,7 @@ final class Catalog {
             summary: "Moving between pages - the stack, the tabs and the sidebar view; a "
                 + "modal, an alert, a file dialog, the clipboard, sharing, a toolbar, a menu and a popover over them; "
                 + "and a search field in the navigation bar.",
-            icon: ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"),
+            icon: "nav_shell.png",
             card: "cat_navigation.png",
             samples: [
                 Sample(NavigationSample(nav: nav)),
@@ -444,7 +444,7 @@ final class Catalog {
             title: "Scene",
             summary: "A scene and the frame around its pages - its windows and their bar, what it lays over "
                 + "them, and what it says as the app comes and goes.",
-            icon: ImageSource(light: "nav_windows.png", dark: "nav_windows_dark.png"),
+            icon: "nav_windows.png",
             card: "cat_windows.png",
             samples: Self.openingWindows([Sample(WindowSample())]) + [
                 Sample(WindowBarSample(bar: bar)),
@@ -471,7 +471,7 @@ final class Catalog {
                 + "of your own provided above and resolved below by type, and a document "
                 + "in its own language; the theme is under Styles, the scene's and the "
                 + "window's sessions under Scene.",
-            icon: ImageSource(light: "nav_environment.png", dark: "nav_environment_dark.png"),
+            icon: "nav_environment.png",
             card: "cat_environment.png",
             samples: [
                 Sample(EnvironmentSample()),
@@ -498,7 +498,7 @@ final class Catalog {
             summary: "Choosing a day or a time, what the host answers about the "
                 + "clock and the zone, and three ways to repeat work on a timer "
                 + "without blocking anything - Ticker, Poll and Task.sleep.",
-            icon: ImageSource(light: "nav_datetime.png", dark: "nav_datetime_dark.png"),
+            icon: "nav_datetime.png",
             card: "cat_datetime.png",
             samples: [
                 Sample(DatePickerSample()),

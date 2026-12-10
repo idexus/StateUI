@@ -714,7 +714,7 @@ Image(.platform(.star))
 Button("Share") {}
     .icon(.platform(.share))
 
-Image(ImageSource(bytes: downloaded))
+Image(.bytes(downloaded))
 ```
 
 A button's picture is its `icon`, beside its words, placed by `iconSide` and

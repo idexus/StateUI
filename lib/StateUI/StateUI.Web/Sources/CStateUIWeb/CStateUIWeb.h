@@ -383,3 +383,6 @@ STATEUI_WEB(holds_focus) int32_t stateui_web_holds_focus(int32_t element);
 /// `copy_read`; `store` keeps the words in its place, and answers whether it could.
 STATEUI_WEB(stored) int32_t stateui_web_stored(const char *key, int32_t length);
 STATEUI_WEB(store) int32_t stateui_web_store(const char *key, int32_t keyLength, const char *words, int32_t length);
+/// The files the page says the application's `Images` hold, a name a line, read in two steps: their length in bytes -
+/// -1 where the page says none - then `copy_read`.
+STATEUI_WEB(pictures) int32_t stateui_web_pictures(void);

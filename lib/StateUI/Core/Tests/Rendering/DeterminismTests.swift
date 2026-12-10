@@ -57,7 +57,7 @@ private struct HomePage: View {
         }
         .spacing(12)
         .pageTitle("Home")
-        .pageIcon(ImageSource("home.png"))
+        .pageIcon("home.png")
     }
 }
 
@@ -74,7 +74,7 @@ private struct SettingsPage: View {
             Toggle(true).kind(.switch).onToggled { _ in }
         }
         .pageTitle("Settings")
-        .pageIcon(ImageSource("settings.png"))
+        .pageIcon("settings.png")
     }
 }
 

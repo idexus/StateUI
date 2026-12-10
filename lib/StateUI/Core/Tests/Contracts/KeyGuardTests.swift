@@ -154,6 +154,7 @@ final class KeyGuardTests: XCTestCase {
         "GTKQuestion.swift": toolkit + ": a dialog's responses",
         "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebIFrameView.swift": toolkit,
         "WebImageView.swift": toolkit + ": the DOM's attributes",
+        "WebRelay.swift": "the names of the files the page says the application's Images hold",
         "AppKitWindowToolbar.swift": "the words a back button says, in the language the system speaks",
         "WebFileToolkit.swift": toolkit + ": the schemes of an address the browser opens",
         // HTTP's.

@@ -13,19 +13,19 @@ struct ImageSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             HStack {
-                Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                Image("nav_home.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                Image("nav_layout.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"))
+                Image("nav_input.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"))
+                Image("nav_shell.png")
                     .width(48)
                     .height(48)
             }
@@ -38,7 +38,7 @@ struct ImageSample: SampleContent, ExampleContent {
             // difference between the three is the content mode.
             HStack {
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.fit)
                         .width(96)
                         .height(60)
@@ -52,7 +52,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 .spacing(4)
 
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.fill)
                         .width(96)
                         .height(60)
@@ -66,7 +66,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 .spacing(4)
 
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.stretch)
                         .width(96)
                         .height(60)
@@ -84,27 +84,27 @@ struct ImageSample: SampleContent, ExampleContent {
 
             SectionTitle("One per theme")
 
-            // The same shape twice: one black file, and one file per theme. An
-            // Image has no tint, so what changes is the SOURCE - the half in
-            // force is picked as the image is built, and switching the system
-            // theme builds that image again with the other file.
+            // An Image has no tint, so what changes with the theme is the FILE:
+            // `nav_gestures_dark.png` stands beside `nav_gestures.png` in the
+            // application's pictures, and is drawn in its place while the theme
+            // is dark. `warning.png` has no such file and is drawn as it is.
             HStack {
                 Image("nav_gestures.png")
                     .width(32)
                     .height(32)
 
-                Text("black artwork, always")
+                Text("a dark file beside it - switch the system between light and dark")
                     .fontSize(13)
                     .verticalAlignment(.center)
             }
             .spacing(12)
 
             HStack {
-                Image(ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"))
+                Image("warning.png")
                     .width(32)
                     .height(32)
 
-                Text("one per theme - switch the system between light and dark")
+                Text("one file, the same in both themes")
                     .fontSize(13)
                     .verticalAlignment(.center)
             }
@@ -148,9 +148,9 @@ struct ImageSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("An `Image` has no tint, so a picture that has to read on both themes is "
-                + "two pictures. `ImageSource(light:dark:)` is picked the way "
-                + "`Color(light:dark:)` is - as the view is built - so a change of theme "
-                + "builds the views wearing one again.")
+                + "two files: `name_dark.png` beside `name.png` is drawn in its place while "
+                + "the theme is dark, picked as the view is built - so a change of theme "
+                + "builds the views showing one again. No code names the dark file.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

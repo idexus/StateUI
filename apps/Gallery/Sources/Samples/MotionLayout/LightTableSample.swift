@@ -20,7 +20,7 @@ struct LightTableSample: SampleContent, ExampleContent {
     }
 
     /// The photos, three by three: the gallery's groups' pictures.
-    static let photos = [
+    static let photos: [ImageSource] = [
         "cat_fundamentals.png", "cat_driven.png", "cat_state.png",
         "cat_animation.png", "cat_basicinput.png", "cat_text.png",
         "cat_layout.png", "cat_styles.png", "cat_shapes.png",
@@ -83,7 +83,7 @@ struct LightTableSample: SampleContent, ExampleContent {
     /// The photos, placed from every axis of the table.
     private var photosOnTheTable: some View {
         MotionLayout(Self.photos, parameters: $table) { photo in
-            ZStack { Image(ImageSource(photo)).contentMode(.fill) }
+            ZStack { Image(photo).contentMode(.fill) }
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)
         } placements: { context, table in

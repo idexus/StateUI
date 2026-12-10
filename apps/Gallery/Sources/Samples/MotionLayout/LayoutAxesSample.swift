@@ -33,7 +33,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
     ]
 
     /// The pictures on the cards: the gallery's groups'.
-    static let pictures = [
+    static let pictures: [ImageSource] = [
         "cat_fundamentals.png", "cat_animation.png", "cat_layout.png", "cat_shapes.png",
         "cat_gestures.png", "cat_media.png", "cat_styles.png", "cat_text.png",
     ]
@@ -106,7 +106,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
                 .fill(Palette.field)
                 .cornerRadius(10)
         case .card(let strip, let index):
-            ZStack { Image(ImageSource(Self.pictures[(strip + index) % Self.pictures.count])).contentMode(.fill) }
+            ZStack { Image(Self.pictures[(strip + index) % Self.pictures.count]).contentMode(.fill) }
                 .shape(.roundedRectangle(8))
                 .clipsContent(true)
         }

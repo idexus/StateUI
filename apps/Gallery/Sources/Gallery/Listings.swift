@@ -796,7 +796,7 @@ enum Listings {
         /// one of the gallery's groups' cards, as its home page shows them.
         struct RunningApp: Hashable {
             let name: String
-            let art: String
+            let art: ImageSource
         }
 
         /// Every app the switcher starts with.
@@ -928,7 +928,7 @@ enum Listings {
             var body: some View {
                 Grid {
                     HStack {
-                        ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                        ZStack { Image(app.art).contentMode(.fill) }
                             .clipsContent(true)
                             .width(28)
                             .height(28)
@@ -941,7 +941,7 @@ enum Listings {
                     }
                     .gridRow(0)
 
-                    ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                    ZStack { Image(app.art).contentMode(.fill) }
                         .clipsContent(true)
                         .gridRow(1)
                 }
@@ -2976,7 +2976,7 @@ enum Listings {
                         return Text(item)
                             .contextMenu {
                                 Button("Duplicate") { duplicate(at: index) }
-                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                    .icon("menu_duplicate.png")
 
                                 Menu("Move") {
                                     Button("To the top") { moveToTop(at: index) }
@@ -2996,7 +2996,7 @@ enum Listings {
 
                                 // Enabled as the first switch below says.
                                 Button("Remove") { remove(at: index) }
-                                    .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                                    .icon("menu_remove.png")
                                     .role(.destructive)
                                     .isEnabled($removable)
                                     .isVisible($offersRemove)
@@ -5187,7 +5187,7 @@ enum Listings {
         /// One card's face.
         struct Card: Hashable {
             let name: String
-            let art: String
+            let art: ImageSource
         }
 
         /// The four shapes, as the picker offers them.
@@ -5359,7 +5359,7 @@ enum Listings {
         private func face(_ card: Card) -> some View {
             ZStack {
                 Grid {
-                    Image(ImageSource(card.art))
+                    Image(card.art)
                         .contentMode(.fill)
 
                     Text(card.name)
@@ -6328,7 +6328,7 @@ enum Listings {
                 HStack {
                     // Its words name it to a screen reader; the picture stands alone.
                     Button("Media") { taps += 1 }
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        .icon("nav_media.png")
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -6340,7 +6340,7 @@ enum Listings {
                         .onReleased { pressed = false }
 
                     Button("Layout") { taps += 1 }
-                        .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                        .icon("nav_layout.png")
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -6355,7 +6355,7 @@ enum Listings {
                 // Words and a picture: the picture on the side chosen, the gap
                 // between them as the slider says - together, however wide.
                 Button("Media") { taps += 1 }
-                    .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    .icon("nav_media.png")
                     .shows($shown)
                     .iconSide(side)
                     .iconSpacing(gap)
@@ -6441,7 +6441,7 @@ enum Listings {
 
                 HStack {
                     // Four pixels a point, shown as large as the icons above.
-                    Image(ImageSource(bytes: MadePicture.rings(side: 96, hue: hue)))
+                    Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                         .width(24)
                         .height(24)
                         .verticalAlignment(.center)
@@ -6523,19 +6523,19 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                    Image("nav_home.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                    Image("nav_layout.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"))
+                    Image("nav_input.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"))
+                    Image("nav_shell.png")
                         .width(48)
                         .height(48)
                 }
@@ -6547,7 +6547,7 @@ enum Listings {
                 // difference between the three is the content mode.
                 HStack {
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.fit)
                             .width(96)
                             .height(60)
@@ -6556,7 +6556,7 @@ enum Listings {
                     }
 
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.fill)
                             .width(96)
                             .height(60)
@@ -6565,7 +6565,7 @@ enum Listings {
                     }
 
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.stretch)
                             .width(96)
                             .height(60)
@@ -6577,25 +6577,25 @@ enum Listings {
 
                 SectionTitle("One per theme")
 
-                // The same shape twice: one black file, and one file per theme. An
-                // Image has no tint, so what changes is the SOURCE - the half in
-                // force is picked as the image is built, and switching the system
-                // theme builds that image again with the other file.
+                // An Image has no tint, so what changes with the theme is the FILE:
+                // `nav_gestures_dark.png` stands beside `nav_gestures.png` in the
+                // application's pictures, and is drawn in its place while the theme
+                // is dark. `warning.png` has no such file and is drawn as it is.
                 HStack {
                     Image("nav_gestures.png")
                         .width(32)
                         .height(32)
 
-                    Text("black artwork, always")
+                    Text("a dark file beside it - switch the system between light and dark")
                         .verticalAlignment(.center)
                 }
 
                 HStack {
-                    Image(ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"))
+                    Image("warning.png")
                         .width(32)
                         .height(32)
 
-                    Text("one per theme - switch the system between light and dark")
+                    Text("one file, the same in both themes")
                         .verticalAlignment(.center)
                 }
 
@@ -6805,7 +6805,7 @@ enum Listings {
                 VStack {
                     Label("Inbox", icon: .platform(.mail)).iconSize(large ? 28 : 20).iconSpacing(12)
                     Label("Calendar", icon: .platform(.calendar)).iconSize(large ? 28 : 20).iconSpacing(12)
-                    Label("Gallery", icon: ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                    Label("Gallery", icon: "nav_home.png")
                         .iconSize(large ? 28 : 20).iconSpacing(12)
                 }
 
@@ -7082,7 +7082,7 @@ enum Listings {
         ]
 
         /// The pictures on the cards: the gallery's groups'.
-        static let pictures = [
+        static let pictures: [ImageSource] = [
             "cat_fundamentals.png", "cat_animation.png", "cat_layout.png", "cat_shapes.png",
             "cat_gestures.png", "cat_media.png", "cat_styles.png", "cat_text.png",
         ]
@@ -7142,7 +7142,7 @@ enum Listings {
                 Rectangle()
                     .fill(Palette.field)
             case .card(let strip, let index):
-                ZStack { Image(ImageSource(Self.pictures[(strip + index) % Self.pictures.count])).contentMode(.fill) }
+                ZStack { Image(Self.pictures[(strip + index) % Self.pictures.count]).contentMode(.fill) }
                     .clipsContent(true)
             }
         }
@@ -7614,7 +7614,7 @@ enum Listings {
         }
 
         /// The photos, three by three: the gallery's groups' pictures.
-        static let photos = [
+        static let photos: [ImageSource] = [
             "cat_fundamentals.png", "cat_driven.png", "cat_state.png",
             "cat_animation.png", "cat_basicinput.png", "cat_text.png",
             "cat_layout.png", "cat_styles.png", "cat_shapes.png",
@@ -7665,7 +7665,7 @@ enum Listings {
         /// The photos, placed from every axis of the table.
         private var photosOnTheTable: some View {
             MotionLayout(Self.photos, parameters: $table) { photo in
-                ZStack { Image(ImageSource(photo)).contentMode(.fill) }
+                ZStack { Image(photo).contentMode(.fill) }
                     .clipsContent(true)
             } placements: { context, table in
                 Self.photos.indices.map { place($0, table, context.bounds) }
@@ -8230,7 +8230,7 @@ enum Listings {
             // while the sidebar is hidden.
             if bar.showsSurprise {
                 Button("Surprise me") { nav.surprise(from: catalog, on: device) }
-                    .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                    .icon("nav_surprise.png")
                     .placement(.sidebar)
             }
         }
@@ -8383,7 +8383,7 @@ enum Listings {
                     // tab's page is the stack rather than the page inside it - so
                     // they are written on the stack.
                     .pageTitle("Stack")
-                    .pageIcon(ImageSource(light: "tab_bar.png", dark: "tab_bar_dark.png"))
+                    .pageIcon("tab_bar.png")
 
                 case .second:
                     SecondTabPage(nav: nav)
@@ -8704,7 +8704,7 @@ enum Listings {
                 #if WINUI
                 ""
                 #elseif ANDROID
-                ImageSource(light: "stateui_mark_violet.png", dark: "stateui_mark_violet_dark.png")
+                "stateui_mark_violet.png"
                 #else
                 "stateui_mark.png"
                 #endif
@@ -8759,7 +8759,7 @@ enum Listings {
             private var rows: some View {
                 VStack {
                     MenuRow("Home") { nav.open(.home) }
-                        .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                        .icon("nav_home.png")
                         .current(nav.showing(.home))
 
                     // One row per group, built from the catalog - so a new group is a
@@ -8776,7 +8776,7 @@ enum Listings {
                     // is an `if`.
                     if listsHiddenRow {
                         MenuRow("Not in the list") { nav.open(.hidden) }
-                            .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
+                            .icon("nav_hidden.png")
                             .current(nav.showing(.hidden))
                     }
 
@@ -8784,7 +8784,7 @@ enum Listings {
                     // random. It needs no type of its own: the same view, with a
                     // different handler.
                     MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
-                        .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                        .icon("nav_surprise.png")
                 }
                 // Clear of the pane's edges, so the current row's fill stands inside it.
             }
@@ -9020,7 +9020,7 @@ enum Listings {
         /// One card's face.
         struct Card {
             let name: String
-            let art: String
+            let art: ImageSource
         }
 
         /// What the ring places: every card, and a dot for each at the board's
@@ -9274,7 +9274,7 @@ enum Listings {
 
             return ZStack {
                 Grid {
-                    Image(ImageSource(card.art))
+                    Image(card.art)
                         .contentMode(.fill)
 
                     VStack {
@@ -10727,7 +10727,7 @@ enum Listings {
                 .horizontalAlignment(.center)
 
                 PositionDots(Self.steps, position: $step) { _ in
-                    Image(ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                    Image("menu_star.png")
                         .width(14)
                         .height(14)
                 }
@@ -11962,7 +11962,7 @@ enum Listings {
                         // A picture standing for its words: they are not shown,
                         // and still name it to anybody not looking at it.
                         Button("Media") { taps += 1 }
-                            .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                            .icon("nav_media.png")
                             .shows(.iconOnly)
                             .style(.iconButton)
                             .contentMode(.fit)
@@ -12111,7 +12111,7 @@ enum Listings {
         /// the control.
         private var describedButton: some View {
             let button = Button("Layout") { taps += 1 }
-                .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                .icon("nav_layout.png")
                 .shows(.iconOnly)
                 .style(.iconButton)
                 .contentMode(.fit)
@@ -12906,14 +12906,14 @@ enum Listings {
 
                             Button("Add") { said = "Added." }
                                 .id("sheet.add")
-                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                .icon("menu_duplicate.png")
                         }
 
                         Toggle("Pin", isOn: $pinned)
                             .id("sheet.pin")
                             .icon(
-                                on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                                off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                                on: "menu_star_on.png",
+                                off: "menu_star.png")
 
                         Button("Delete") { said = "Deleted." }
                             .id("sheet.delete")
@@ -14016,7 +14016,7 @@ enum Listings {
                             Text("Message \(number)").padding(24).galleryPage("Message \(number)")
                         }
                         .pageTitle("Inbox")
-                        .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+                        .pageIcon("tab_pages.png")
 
                     case .drafts:
                         NavigationStack($drafts) {
@@ -14025,7 +14025,7 @@ enum Listings {
                                     ToolbarGroup {
                                         Button("New") { said = "Started a draft." }
                                             .id("tabs.new")
-                                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                                            .icon("menu_duplicate.png")
                                         Button("Send all") { said = "Sent every draft." }
                                             .id("tabs.send")
                                     }
@@ -14034,7 +14034,7 @@ enum Listings {
                             Text("Draft \(number)").padding(24).galleryPage("Draft \(number)")
                         }
                         .pageTitle("Drafts")
-                        .pageIcon(ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"))
+                        .pageIcon("tab_code.png")
                     }
                 }
                 .selection($tab)
@@ -14891,7 +14891,7 @@ enum Listings {
                         // A picture alone, unless it asks for its words beside it.
                         Button("Add", action: add)
                             .id("add")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                        .icon("menu_duplicate.png")
                         .shows(addWords ? .textAndIcon : .automatic)
                     }
                     .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
@@ -14908,8 +14908,8 @@ enum Listings {
                     Toggle("Favorite", isOn: $favorite)
                         .id("favorite")
                         .icon(
-                            on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                            off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                            on: "menu_star_on.png",
+                            off: "menu_star.png")
 
                     // A choice: the bar's button says the size chosen, its menu
                     // the sizes, the chosen one checked.
@@ -14960,7 +14960,7 @@ enum Listings {
                         // typing builds nothing - semibold where the bar is drawn
                         // in the application's look. One, so a phone's bar keeps
                         // room for Save.
-                        Label($footWords, icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                        Label($footWords, icon: "menu_duplicate.png")
                             .fontWeight(.semibold)
                             .id("foot.words")
                             .placement(at: .start)
@@ -15003,8 +15003,8 @@ enum Listings {
                         Toggle("Favorite", isOn: $favorite)
                             .id("favorite")
                             .icon(
-                                on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"),
-                                off: ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                                on: "menu_star_on.png",
+                                off: "menu_star.png")
 
                         Menu("Recent") {
                             recent.map { file in
@@ -15141,7 +15141,7 @@ enum Listings {
                     // A button that is only a picture says what it does
                     // to the eye under the pointer.
                     Button("Media") {}
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        .icon("nav_media.png")
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -15150,7 +15150,7 @@ enum Listings {
                         .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
                     Button("Layout") {}
-                        .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                        .icon("nav_layout.png")
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -15510,7 +15510,7 @@ enum Listings {
         }
 
         /// The cards: the gallery's groups' pictures.
-        static let cards = [
+        static let cards: [ImageSource] = [
             "cat_fundamentals.png", "cat_driven.png", "cat_state.png", "cat_animation.png",
             "cat_basicinput.png", "cat_text.png", "cat_layout.png", "cat_styles.png",
         ]
@@ -15524,7 +15524,7 @@ enum Listings {
 
             return Grid {
                 MotionLayout(Self.cards, parameters: $ring) { art in
-                    ZStack { Image(ImageSource(art)).contentMode(.fill) }
+                    ZStack { Image(art).contentMode(.fill) }
                         .clipsContent(true)
                 } placements: { context, ring in
                     Self.cards.indices.map { place($0, ring, context.bounds) }

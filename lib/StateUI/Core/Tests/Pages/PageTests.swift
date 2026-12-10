@@ -35,7 +35,7 @@ private struct EveryPropertyPage: View {
             .toolbar {
                 Button("Save") {}
                     .accessibilityIdentifier("bar.save")
-                    .icon(ImageSource("mark.png"))
+                    .icon("mark.png")
                     .shows(.textAndIcon)
                     .role(.destructive)
                     .isEnabled(false)
@@ -46,7 +46,7 @@ private struct EveryPropertyPage: View {
             .menuBar {
                 Menu("File") {
                     Button("Open") {}
-                        .icon(ImageSource("mark.png"))
+                        .icon("mark.png")
                         .role(.destructive)
                         .isEnabled(false)
                         .keyboardShortcut("o")
@@ -67,7 +67,7 @@ private struct EveryPropertyPage: View {
             // The page's own.
             .pageTitle("Everything")
             .showsTitle(false)
-            .pageIcon(ImageSource("tab.png"))
+            .pageIcon("tab.png")
             .pageBackground(.whiteSmoke)
             // What it asks of a NavigationStack.
             .showsNavigationBar(false)
@@ -114,7 +114,7 @@ private struct KnobPage: View {
         VStack { Button("dress") { on = true } }
             .pageTitle(on ? "On" : "Off")
             .showsTitle(on)
-            .pageIcon(ImageSource(on ? "on.png" : "off.png"))
+            .pageIcon(on ? "on.png" : "off.png")
             .pageBackground(on ? .red : .whiteSmoke)
             .showsNavigationBar(on)
             .showsBackButton(on)

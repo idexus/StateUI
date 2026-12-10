@@ -32,7 +32,7 @@ extension AppKitRegistrations {
                 // Only a button shows a picture, in the square its size says: a switch's or a box's is never resolved.
                 let resolve = { (source: ImageSource?) -> NSImage? in
                     guard control.form == .button else { return nil }
-                    let image = source.flatMap { HostPicture($0.memberValue) }
+                    let image = HostPicture(source, dark: false)
                         .flatMap { (view as? any AppKitPictureResolving)?.picture?($0) }
                     return image.map { image in
                         PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize])

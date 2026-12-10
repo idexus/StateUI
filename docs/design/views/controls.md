@@ -215,7 +215,7 @@ with its new words. `TextSpan($status)` carries no state to the host.
 ## Images
 
 An image's source is a file among the application's resources, a platform's
-icon (`.platform(_:)`) or bytes in memory (`ImageSource(bytes:)`) - never an
+icon (`.platform(_:)`) or bytes in memory (`.bytes(_:)`) - never an
 address: a name that looks like a url is looked for among the resources like
 any other and is not found. Artwork kept as an SVG is asked for by its PNG
 name. A source with a half for each theme carries both halves to the differ,
