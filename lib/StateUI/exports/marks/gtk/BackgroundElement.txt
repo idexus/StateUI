@@ -1,4 +1,4 @@
-# revision 12.1
+# revision 13.1
 Button.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Capsule.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
@@ -39,6 +39,7 @@ TextField.background: ☑️ A brush fills the view with its first color alone; 
 TextSpan.background: ✅
 TimePicker.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Toggle.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it. GTK's switch paints its own box as its track: a color there would recolor the track, not lie under it; the check box takes one.
+Toolbar.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 ToolbarButton.background: – A header bar's buttons stand in libadwaita's own look.
 ToolbarGroup.background: – A header bar's buttons stand in libadwaita's own look.
 ToolbarLabel.background: – A header bar's buttons stand in libadwaita's own look.

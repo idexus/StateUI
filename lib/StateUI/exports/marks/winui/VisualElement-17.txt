@@ -1,4 +1,4 @@
-# revision 43.5
+# revision 44.5
 Button.accessibilityPresence: ✅
 Button.height: ✅
 Button.width: ✅
@@ -51,12 +51,12 @@ Slider.opacity: ✅
 Spacer.ignoresInput: ✅
 Spacer.pivotY: ✅
 Spinner.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-SplitView.ignoresInput: ✅
-SplitView.pivotY: ✅
-SplitWorkspace.accessibilityPresence: ✅
-SplitWorkspace.opacity: ✅
-Stack.accessibilityHeading: ✅
-Stack.scale: ✅
+SplitView.accessibilityHeading: ✅
+SplitView.scale: ✅
+SplitWorkspace.ignoresInput: ✅
+SplitWorkspace.pivotY: ✅
+Stack.accessibilityRole: ✅
+Stack.translationY: ✅
 Stepper.accessibilityHeading: ✅
 Stepper.scale: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own tip, checked against the projection it laid on the element
@@ -77,6 +77,9 @@ Toggle.minimumHeight: ✅
 Toggle.minimumWidth: ✅
 Toggle.tooltip: ✅
 Toggle.translationY: ✅
-WebView.accessibilityHint: ✅
-WebView.translationX: ✅
-ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Toolbar.accessibilityPresence: ✅
+Toolbar.opacity: ✅
+WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+ZStack.accessibilityPresence: ✅
+ZStack.height: ✅
+ZStack.width: ✅

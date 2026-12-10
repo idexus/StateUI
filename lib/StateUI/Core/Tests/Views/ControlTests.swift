@@ -292,6 +292,16 @@ final class ControlTests: XCTestCase {
                     .lineWidth(1)),
 
             ControlCase("Separator", source: "Separator.swift", Separator()),
+            ControlCase("Toolbar", source: "Toolbar.swift",
+                Toolbar {
+                    Button("Bold") {}.placement(at: .start)
+                    Toggle("Lock", isOn: State(false).projectedValue)
+                    Button("Clear") {}.placement(at: .overflow)
+                }
+                .barBackground(.color(.navy))
+                .barForegroundColor(.white)
+                .barButtonStyle(.plain)
+                .barGroupSpacing(12)),
             ControlCase("SplitView", source: "SplitView.swift",
                 SplitView(.horizontal) { Text("One").splitLength(.automatic); Text("Two") }
                     .dividerThickness(8)

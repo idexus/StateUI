@@ -97,6 +97,9 @@ final class GTKBottomToolbar {
     /// The rows of the More menu: its buttons, and the lines between its sections.
     var moreListForTesting: GTKWidget { moreList }
 
+    /// The box holding the groups at its start, inside its band: where a test reads the color its items stand in.
+    var itemsHolderForTesting: GTKWidget { start }
+
     /// Closes the More menu.
     private var closeMore: () -> Void {
         { [weak self] in

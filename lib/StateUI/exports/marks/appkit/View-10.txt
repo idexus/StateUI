@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.tapCount: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.tapped: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -121,19 +121,21 @@ Spinner.swipeThreshold: ✓ pan on Spinner: handed to the host's recognizer or h
 Spinner.swiped: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.tapped: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transition: ✅
+SplitView.dismissed: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.gridColumnSpan: ✅
+SplitView.gridRowSpan: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.splitLength: ✅
-SplitView.tapped: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.transition: ✅
 SplitView.transitionID: ✅
-SplitWorkspace.interaction: ✓ pressDown on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.tapCount: ✓ tap on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.tapped: ✓ tap on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.transition: ✅
-Stack.dismissed: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.gridColumnSpan: ✅
-Stack.gridRowSpan: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.splitLength: ✅
+SplitWorkspace.tapped: ✓ pressDown on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+Stack.gridColumn: ✅
+Stack.gridRow: ✅
+Stack.heldChanged: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.layoutBody: ✅
 Stack.layoutFrameChanged: ✅
-Stack.transition: ✅
+Stack.tapped: ✅
 Stepper.area: ✅
 Stepper.droppedFileTypes: ✓ dropFiles on Stepper: the window's drop routing told the driver's files, no dragging session
 Stepper.filesDropped: ✓ dropFiles on Stepper: the window's drop routing told the driver's files, no dragging session
@@ -182,14 +184,21 @@ Toggle.presentationFrameChanged: ✅
 Toggle.presentationSample: ✅
 Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Toggle.verticalAlignment: ✅
-WebView.gridColumn: ✅
-WebView.gridRow: ✅
-WebView.heldChanged: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.layoutBody: ✅
+Toolbar.interaction: ✓ pressDown on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.tapCount: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.tapped: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.transition: ✅
+WebView.area: ✅
+WebView.droppedFileTypes: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
+WebView.filesDropped: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
+WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrameChanged: ✅
-ZStack.area: ✅
-ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
-ZStack.filesDropped: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
+ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.horizontalAlignment: ✅
 ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.layoutFrameChanged: ✅
+ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ZStack.transitionID: ✅
+ZStack.verticalAlignment: ✅

@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerMoved: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -56,7 +56,7 @@ Map.swipeThreshold: ✓ pan on Map: handed to the host's recognizer or handler, 
 Map.swiped: ✓ pan on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.tapped: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ notch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 MotionLayout.panUpdated: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pointerMoved: ✓ hover on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
@@ -126,19 +126,19 @@ Spinner.dragText: ✓ dragAndDrop on Spinner: the drag source and the window's d
 Spinner.interaction: ✓ sweep on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the drag source and the window's drop routing told by the driver, no dragging session
 Spinner.presentationSample: ✅
-SplitView.layoutFrameChanged: ✅
-SplitView.longPressDuration: ✅
-SplitView.margin: ✅
-SplitView.rotationUpdated: ✓ rotate on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.transitionScope: ✅
-SplitWorkspace.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SplitWorkspace.panUpdated: ✓ pan on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.presentationFrameChanged: ✅
-Stack.longPressed: ✓ longPress on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.pinchUpdated: ✓ pinch on Stack: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.longPressed: ✓ longPress on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.pinchUpdated: ✓ pinch on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.transitionID: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.longPressDuration: ✅
+SplitWorkspace.margin: ✅
+SplitWorkspace.rotationUpdated: ✓ rotate on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.transitionScope: ✅
+Stack.swipeDirections: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swipeThreshold: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swiped: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.tapped: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.transition: ✅
 Stack.transitionID: ✅
 Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapCount: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
@@ -185,12 +185,16 @@ Toggle.layoutFrameChanged: ✅
 Toggle.splitLength: ✅
 Toggle.tapped: ✓ pressDown on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.transition: ✅
-WebView.swipeDirections: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.swipeThreshold: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.swiped: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.tapped: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Toolbar.panUpdated: ✓ pan on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.pointerMoved: ✓ hover on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.pointerPressed: ✓ hover on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.pointerReleased: ✓ hover on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.presentationFrameChanged: ✅
+WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.tapCount: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.tapped: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.transition: ✅
-ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapCount: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapped: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.transition: ✅
+ZStack.layoutFrameChanged: ✅
+ZStack.splitLength: ✅
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent

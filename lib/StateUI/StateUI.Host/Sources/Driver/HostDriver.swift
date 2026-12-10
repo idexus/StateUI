@@ -84,6 +84,9 @@
     /// chosen.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String
 
+    /// The bar a toolbar standing in content shows as the user meets it, written as `bar(of:at:)` writes a page's.
+    func toolbar(_ toolbar: MountedElement) throws -> String
+
     /// Whether `element` holds the keyboard.
     func focused(_ element: MountedElement) throws -> Bool
 
@@ -232,6 +235,11 @@ extension HostDriver {
     /// None read: the driver has no path for it yet.
     public func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         throw DriverCannot("read the bar of \(page.type.name)")
+    }
+
+    /// None read: the driver has no path for it yet.
+    public func toolbar(_ toolbar: MountedElement) throws -> String {
+        throw DriverCannot("read the bar \(toolbar.type.name) shows")
     }
 
     /// None read: the driver has no path for it yet.

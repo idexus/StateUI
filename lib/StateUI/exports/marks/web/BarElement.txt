@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 NavigationStack.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 NavigationStack.barButtonStyle: ✅
 NavigationStack.barForegroundColor: ✅
@@ -11,3 +11,7 @@ TabView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as
 TabView.barButtonStyle: ✅
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: ✅
+Toolbar.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+Toolbar.barButtonStyle: ✅
+Toolbar.barForegroundColor: ✅
+Toolbar.barGroupSpacing: ✅

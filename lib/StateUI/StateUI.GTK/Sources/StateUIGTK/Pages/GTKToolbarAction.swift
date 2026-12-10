@@ -153,6 +153,20 @@ struct GTKBottomToolbarActions {
     /// Whether it holds no action.
     var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty }
 
+    init(leading: [[GTKToolbarAction]] = [], trailing: [[GTKToolbarAction]] = [], overflow: [[GTKToolbarAction]] = []) {
+        (self.leading, self.trailing, self.overflow) = (leading, trailing, overflow)
+    }
+
+    /// A bar's actions as the chrome names them: its groups at either edge, and those behind its More.
+    init(_ actions: ChromeActions) {
+        let groups = { (side: [BarPart]) in
+            BarPart.groups(of: side, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
+        }
+        self.init(
+            leading: groups(actions.start), trailing: groups(actions.end),
+            overflow: actions.overflowSections.map { $0.map(GTKToolbarAction.init) })
+    }
+
     /// Whether it draws as `other` does.
     func draws(like other: GTKBottomToolbarActions) -> Bool {
         let groups = { (one: [[GTKToolbarAction]], two: [[GTKToolbarAction]]) in

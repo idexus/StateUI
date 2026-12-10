@@ -95,7 +95,7 @@ of its members each meets, and why a cell is empty.
 | [Application](controls/Application.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [BottomView](controls/BottomView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Button](controls/Button.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [Canvas](controls/Canvas.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Capsule](controls/Capsule.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ColorPicker](controls/ColorPicker.md) | native | ✅ | ✅ | – | ✅ | ✅ | ✅ |
@@ -152,6 +152,7 @@ of its members each meets, and why a cell is empty.
 | [TimePicker](controls/TimePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TitleView](controls/TitleView.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Toggle](controls/Toggle.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Toolbar](controls/Toolbar.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | structure | ✓ | ✅ | ✅ | ✓ | ✅ | ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarLabel](controls/ToolbarLabel.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -231,6 +232,7 @@ contract.
 | `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot `NSComboButton`, unified or split | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
 | `Separator` | an `NSBox` separator | a hairline `UIView` in the separator color | a `View` in the theme's list divider | a line in `DividerStrokeColorDefaultBrush` | a `GtkSeparator` | `<hr>` |
 | `MenuSeparator` | a separator `NSMenuItem` | a group break in a `UIMenu` | a group divider in a menu | `MenuFlyoutSeparator` | a section break in a `GMenu` | `role=separator` in an ARIA `menu` |
+| `Toolbar` | custom `NSView`: the strip of native controls a page's foot stands, laid out in content | `UIToolbar` of its own | `Toolbar` of its own, as at a page's foot | custom `Panel` holding a row of two `CommandBar`s, as at a page's foot | `GtkActionBar` in a `GtkBox` | `<div>` with the ARIA role `toolbar` |
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
 | `ToolbarToggle` | an `NSToolbarItem` showing the picture of its state, prominent while on with one picture; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
@@ -525,12 +527,13 @@ Every control, and every part an application, its windows and its pages are made
 | [TextField](controls/TextField.md) | 115 | 66 ✅ · 5 ☑️ · 37 ✓ · 4 – | 71 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 ✅ · 6 ☑️ · 12 ✓ · 3 – | 74 ✅ · 6 ☑️ · 28 ✓ · 6 – | 74 ✅ · 5 ☑️ · 28 ✓ · 8 – | 88 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [Toggle](controls/Toggle.md) | 112 | 59 ✅ · 11 ☑️ · 37 ✓ · 4 – | 55 ✅ · 12 ☑️ · 40 ✓ · 5 – | 76 ✅ · 17 ☑️ · 13 ✓ · 4 – | 66 ✅ · 12 ☑️ · 28 ✓ · 6 – | 67 ✅ · 12 ☑️ · 26 ✓ · 7 – | 77 ✅ · 11 ☑️ · 21 ✓ · 3 – |
+| [Toolbar](controls/Toolbar.md) | 87 | 41 ✅ · 4 ☑️ · 37 ✓ · 5 – | 43 ✅ · 3 ☑️ · 37 ✓ · 4 – | 64 ✅ · 6 ☑️ · 10 ✓ · 6 – | 46 ✅ · 4 ☑️ · 28 ✓ · 8 – | 52 ✅ · 4 ☑️ · 22 ✓ · 9 – | 60 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 2 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1953 | 1901 | 2638 | 2072 | 2221 | 2486 |
-| ✓ |  | 1384 | 1428 | 401 | 1025 | 856 | 758 |
-| – |  | 93 | 102 | 194 | 249 | 274 | 144 |
-| **Met** | 3581 | **3430** | **3431** | **3233** | **3346** | **3351** | **3388** |
+| ✅ |  | 1994 | 1944 | 2702 | 2118 | 2273 | 2546 |
+| ✓ |  | 1421 | 1465 | 411 | 1053 | 878 | 779 |
+| – |  | 98 | 106 | 200 | 257 | 283 | 147 |
+| **Met** | 3668 | **3513** | **3515** | **3313** | **3428** | **3434** | **3472** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -541,7 +544,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Anchor](controls/Anchor.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Application](controls/Application.md) | 23 | 11 ✅ · 11 ✓ · 1 – | 13 ✅ · 10 ✓ | 10 ✅ · 1 ☑️ · 11 ✓ · 1 – | 18 ✅ · 4 ✓ · 1 – | 15 ✅ · 6 ✓ · 1 – | 16 ✅ · 1 ☑️ · 6 ✓ |
 | [BottomView](controls/BottomView.md) | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | 0 | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [ControlContent](controls/ControlContent.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MapMarker](controls/MapMarker.md) | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
@@ -564,7 +567,7 @@ Every control, and every part an application, its windows and its pages are made
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 10 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TitleView](controls/TitleView.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 2 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
+| [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
 | [ToolbarSearchField](controls/ToolbarSearchField.md) | 6 | 5 ✅ · 1 – | 6 ✅ | 6 ✅ | 5 ✅ · 1 – | 4 ✅ · 2 – | 6 ✅ |
@@ -720,7 +723,7 @@ realizes the element and each of its members.
 `ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`,
 `Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`,
 `Stepper`, `Surface`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
-`TextSpans`, `TimePicker`, `TitleView`, `Toggle`, `ToolbarButton`,
+`TextSpans`, `TimePicker`, `TitleView`, `Toggle`, `Toolbar`, `ToolbarButton`,
 `ToolbarGroup`, `ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`,
 `ToolbarToggle`, `WebView`, `Window`, `ZStack`.
 

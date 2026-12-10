@@ -13,12 +13,16 @@ import CStateUIAndroid
 extension AndroidDriver {
     /// `property` of the bar the page `element` shows stands under; nil where no stack gives that page a bar.
     static func barHolds(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
+        // A toolbar standing in content wears its look itself; an arrangement's is its stack's bar's.
+        let own = element.type == .toolbar ? (element.native as? AndroidElement)?.view as? AndroidBarView : nil
         var each = element.visiblePage
         while let found = each, found.type != .navigationStack { each = found.parent }
-        guard let bar = ((each?.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar else { return nil }
+        guard let bar = own ?? ((each?.native as? AndroidElement)?.view as? AndroidNavigationStackView)?.bar
+        else { return nil }
+        let asked = own.map { _ in HostMaterial(element.value(.barBackground)).painted } ?? element.barMaterial.painted
         switch property {
-        case .barBackground where HostBrush(element.barMaterial.painted).isGradient:
-            return gradient(on: bar, asked: element.barMaterial.painted)
+        case .barBackground where HostBrush(asked).isGradient:
+            return gradient(on: bar, asked: asked)
         case .barBackground, .barForegroundColor:
             let reading = property == .barBackground ? barBackground : barForeground
             let argb = UInt32(bitPattern: Java.callStaticInt(testBars, reading, .object(bar.reference)))

@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Canvas.opacity: ✅
 Canvas.rotationX: ✓ read rotationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -34,11 +34,11 @@ Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checke
 Slider.width: ✅
 Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Spinner.tooltip: ✅
-SplitView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-SplitWorkspace.height: ✅
-SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.width: ✅
-Stack.accessibilityPresence: ✅
+SplitView.accessibilityPresence: ✅
+SplitWorkspace.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Stack.height: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform, checked against the layer it composed itself
+Stack.width: ✅
 Stepper.accessibilityPresence: ✅
 Surface.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Text.isVisible: ✅
@@ -53,6 +53,8 @@ Toggle.accessibilityPresence: ✅
 Toggle.height: ✅
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.width: ✅
-WebView.opacity: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.tooltip: ✅
+Toolbar.height: ✅
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform, checked against the layer it composed itself
+Toolbar.width: ✅
+WebView.tooltip: ✅
+ZStack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

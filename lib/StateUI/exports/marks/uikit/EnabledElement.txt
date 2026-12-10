@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -38,6 +38,7 @@ TextEditor.isEnabled: ✅
 TextField.isEnabled: ✅
 TimePicker.isEnabled: ✅
 Toggle.isEnabled: ✅
+Toolbar.isEnabled: ✅
 ToolbarButton.isEnabled: ✅
 ToolbarGroup.isEnabled: ✅
 ToolbarSearchField.isEnabled: ✅

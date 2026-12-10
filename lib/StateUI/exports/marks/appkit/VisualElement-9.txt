@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.isVisible: ✅
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityAdjusted: ✅
@@ -32,10 +32,10 @@ Separator.layoutDirection: ✅
 Slider.tooltip: ✅
 Spacer.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Spinner.zIndex: ✅
-SplitView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-SplitWorkspace.tooltip: ✅
-Stack.opacity: ✅
-Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.opacity: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Stack.tooltip: ✅
 Stepper.opacity: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.isVisible: ✅
@@ -50,6 +50,7 @@ Toggle.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every
 Toggle.opacity: ✅
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.tooltip: ✅
-WebView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-ZStack.layoutDirection: ✅
-ZStack.zIndex: ✅
+Toolbar.tooltip: ✅
+WebView.zIndex: ✅
+ZStack.isVisible: ✅
+ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself

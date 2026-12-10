@@ -1,4 +1,4 @@
-# revision 62.3
+# revision 63.3
 Button.layoutFrameChanged: ✅
 Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Canvas.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -11,6 +11,7 @@ DatePicker.transitionScope: ✅
 Ellipse.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Grid.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Grid.transition: ✅
+Grid.transitionID: ✅
 Image.dismissed: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
 ItemsView.horizontalAlignment: ✅
 ItemsView.layoutFrameChanged: ✅
@@ -59,11 +60,15 @@ Spinner.pointerPressed: ✓ hover on Spinner: the relay's report of the pointer 
 Spinner.pointerReleased: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.verticalAlignment: ✅
 SplitView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-SplitView.transitionScope: ✅
-SplitWorkspace.layoutBody: ✅
-SplitWorkspace.splitLength: ✅
-Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Stack.transitionID: ✅
+SplitWorkspace.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+SplitWorkspace.transitionScope: ✅
+Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Stack.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Stack.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Stack.gridColumn: ✅
+Stack.gridRow: ✅
+Stack.layoutFrameChanged: ✅
+Stack.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Stepper.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Stepper.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Stepper.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
@@ -94,12 +99,9 @@ Toggle.pointerPressed: ✓ hover on Toggle: the relay's report of the pointer ha
 Toggle.pointerReleased: ✓ hover on Toggle: the relay's report of the pointer handed to the host, no pointer sent
 Toggle.transition: ✅
 Toggle.verticalAlignment: ✅
-WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-WebView.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-WebView.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-WebView.gridColumn: ✅
-WebView.gridRow: ✅
-WebView.layoutFrameChanged: ✅
-WebView.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-ZStack.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
-ZStack.transition: ✅
+Toolbar.layoutBody: ✅
+Toolbar.splitLength: ✅
+WebView.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+WebView.transition: ✅
+ZStack.dismissed: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent
+ZStack.transitionID: ✅

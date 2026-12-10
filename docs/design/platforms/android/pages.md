@@ -122,6 +122,29 @@ choice wherever it stands (`StateUIMenus`), while whether it is drawn dimmed
 stays its own - on the bar its picture is drawn whole
 (`AndroidBarLabelTests`).
 
+## A toolbar standing in content
+
+A `Toolbar` is the bar a page's foot stands (`AndroidBarView`, made
+`standsInContent`), as a view its layout measures: the width offered by
+Android's own height for a bar, its own width where none is offered
+(`measure`, `ToolbarRoom`). It shows its groups as its children are
+arranged; holding nothing it is hidden by the host layer's rule.
+
+Its actions' words take their light or dark theme from the ground it is
+made with, as a stack's bar's do, and its ground is painted
+(`wear(background:)`). It holds no title and no navigation button, so
+`barForegroundColor` is not realized on it. The bar's ground and the
+view's own `background` are the one view's background: the bar keeps both
+values, and its ground stands while it is given one, the view's background
+where it is not (`paintGround`) - whichever was written last.
+
+A bar's buttons take the touch that lands on them, and the bar's own click
+is theirs; a toolbar standing in content is a view like any other, whose
+element hears the hand on it. The bar hands each touch to a watcher before
+its buttons have it (`StateUIBar.watch`, `watchTouches`), so a gesture
+written on the toolbar is heard wherever the hand lands. A long press is
+not: Android's toolbar buttons take a held press for their own hint.
+
 ## A sidebar view
 
 Each column stands under a bar of its own, Android's toolbar as a stack's

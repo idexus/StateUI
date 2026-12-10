@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -1504,6 +1504,49 @@ Toggle.transition: ✅
 Toggle.transitionID: ✅
 Toggle.transitionScope: ✅
 Toggle.verticalAlignment: ✅
+Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.area: ✅
+Toolbar.dismissed: ✅
+Toolbar.dragEnded: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragStarting: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragText: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.droppedFileTypes: ✓ dropFiles on Toolbar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toolbar.filesDropped: ✓ dropFiles on Toolbar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toolbar.gridColumn: ✅
+Toolbar.gridColumnSpan: ✅
+Toolbar.gridRow: ✅
+Toolbar.gridRowSpan: ✅
+Toolbar.heldChanged: ✅
+Toolbar.horizontalAlignment: ✅
+Toolbar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.layoutBody: ✅
+Toolbar.layoutFrameChanged: ✅
+Toolbar.longPressDuration: ✓ read longPressDuration of Toolbar: the relay's own wait: a page hears no long press of the browser's
+Toolbar.longPressed: ✅
+Toolbar.margin: ✅
+Toolbar.panTouchCount: ✅
+Toolbar.panUpdated: ✅
+Toolbar.pinchUpdated: ✅
+Toolbar.pointerMoved: ✅
+Toolbar.pointerPressed: ✅
+Toolbar.pointerReleased: ✅
+Toolbar.presentationFrameChanged: ✅
+Toolbar.presentationSample: ✅
+Toolbar.rotationUpdated: ✅
+Toolbar.splitLength: ✅
+Toolbar.swipeDirections: ✅
+Toolbar.swipeThreshold: ✅
+Toolbar.swiped: ✅
+Toolbar.tapCount: ✅
+Toolbar.tapped: ✅
+Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.transition: ✅
+Toolbar.transitionID: ✅
+Toolbar.transitionScope: ✅
+Toolbar.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.area: ✅
 WebView.dismissed: ✅

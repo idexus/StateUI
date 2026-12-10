@@ -15,7 +15,8 @@
         let bar = ToolbarButtonContract.nodeType.name
         return Specimens.wearing(ButtonMenuElementContract.self).flatMap { element in
             [offers(element), splits(element), follows(element)]
-        } + [offers(bar, at: .foot), splits(bar, at: .foot), submenu(at: .topOverflow), submenu(at: .footOverflow),
+        } + [offers(bar, at: .foot), splits(bar, at: .foot), offers(bar, at: .toolbar), splits(bar, at: .toolbar),
+             submenu(at: .topOverflow), submenu(at: .footOverflow),
              holdingNothing(at: .topOverflow), holdingNothing(at: .footOverflow)]
     }
 

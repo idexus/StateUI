@@ -109,10 +109,23 @@ extension UIKitDriver {
         guard controller.navigationController?.isToolbarHidden == false else {
             return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
-        let word = Self.word(on: page)
+        return Self.said(controller.toolbarItems ?? [], on: page)
+    }
+
+    /// The bar a toolbar standing in content shows: its own items, read as a page's foot's are.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let view = (toolbar.native as? UIKitElement)?.view as? UIKitToolbarView else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
+        }
+        return Self.said(view.items ?? [], on: toolbar)
+    }
+
+    /// What a toolbar's `items` say, each by the element under `holder`'s root standing for it.
+    private static func said(_ items: [UIBarButtonItem], on holder: MountedElement) -> String {
+        let (page, word) = (holder, Self.word(on: holder))
         var sides: [[[String]]] = [[[]]]
         var overflow: [String] = []
-        for item in controller.toolbarItems ?? [] {
+        for item in items {
             if item.identifier == UIKitBottomToolbar.betweenIdentifier {
                 sides.append([[]])
             } else if item.identifier == UIKitBottomToolbar.moreIdentifier {

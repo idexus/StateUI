@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -1154,6 +1154,39 @@ Toggle.translationX: ✅
 Toggle.translationY: ✅
 Toggle.width: ✅
 Toggle.zIndex: ☑️ Android draws a raised toggle button over the flat views beside it whatever their depth: its elevation is the native button's own.
+Toolbar.accessibilityActionPerformed: ✅
+Toolbar.accessibilityActions: ✅
+Toolbar.accessibilityAdjusted: ✅
+Toolbar.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Toolbar.accessibilityHint: ✅
+Toolbar.accessibilityLabel: ✅
+Toolbar.accessibilityPresence: ✅
+Toolbar.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Toolbar.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Toolbar.height: ✅
+Toolbar.ignoresInput: not realized
+Toolbar.isVisible: ✅
+Toolbar.layoutDirection: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.maximumHeight: ✅
+Toolbar.maximumWidth: ✅
+Toolbar.minimumHeight: ✅
+Toolbar.minimumWidth: ✅
+Toolbar.opacity: ✅
+Toolbar.pivotX: ✅
+Toolbar.pivotY: ✅
+Toolbar.presentationFrame: ✅
+Toolbar.rotation: ✅
+Toolbar.rotationX: ✅
+Toolbar.rotationY: ✅
+Toolbar.scale: ✅
+Toolbar.scaleX: ✅
+Toolbar.scaleY: ✅
+Toolbar.tooltip: ✅
+Toolbar.translationX: ✅
+Toolbar.translationY: ✅
+Toolbar.width: ✅
+Toolbar.zIndex: ✅
 WebView.accessibilityActionPerformed: ✅
 WebView.accessibilityActions: ✅
 WebView.accessibilityAdjusted: ✅

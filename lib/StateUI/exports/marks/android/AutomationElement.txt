@@ -1,4 +1,4 @@
-# revision 19.1
+# revision 20.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -40,6 +40,7 @@ TextEditor.accessibilityIdentifier: ✅
 TextField.accessibilityIdentifier: ✅
 TimePicker.accessibilityIdentifier: ✅
 Toggle.accessibilityIdentifier: ✅
+Toolbar.accessibilityIdentifier: ✅
 ToolbarButton.accessibilityIdentifier: – An Android bar action is a menu entry, which holds no identifier: automation finds it by its title.
 ToolbarLabel.accessibilityIdentifier: – An Android bar's words are a menu entry, which holds no identifier: automation finds it by its title.
 ToolbarSearchField.accessibilityIdentifier: ✅

@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.layoutFrameChanged: ✅
 Button.longPressDuration: ✅
 Button.margin: ✅
@@ -29,6 +29,7 @@ Grid.droppedFileTypes: ✓ dropFiles on Grid: the drop interaction's handler tol
 Grid.filesDropped: ✓ dropFiles on Grid: the drop interaction's handler told the driver's files, no drag session
 Grid.interaction: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.layoutFrameChanged: ✅
+Grid.transitionID: ✅
 Image.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Image.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Image.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -55,7 +56,7 @@ Map.interaction: ✓ pressDown on Map: the view's listening handed the recognize
 Map.tapCount: ✓ tap on Map: the view's listening handed the recognizer's states, no touch sent
 Map.tapped: ✓ tap on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ notch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.longPressDuration: ✅
 MotionLayout.margin: ✅
@@ -91,7 +92,6 @@ ProgressBar.dragText: ✓ dragAndDrop on ProgressBar: the drag and drop interact
 ProgressBar.interaction: ✓ sweep on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the drag and drop interactions' handlers called, no drag session
 ProgressBar.presentationSample: ✅
-Rectangle.layoutFrameChanged: ✅
 Rectangle.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Rectangle.panUpdated: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.pointerMoved: ✓ hover on Rectangle: the view's listening handed the recognizer's states, no touch sent
@@ -124,18 +124,17 @@ Spinner.pointerMoved: ✓ hover on Spinner: the view's listening handed the reco
 Spinner.pointerPressed: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerReleased: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.presentationFrameChanged: ✅
-SplitView.longPressed: ✓ longPress on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pinchUpdated: ✓ pinch on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.transitionID: ✅
-SplitWorkspace.layoutFrameChanged: ✅
-SplitWorkspace.longPressDuration: ✅
-SplitWorkspace.margin: ✅
-SplitWorkspace.rotationUpdated: ✓ rotate on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.transitionScope: ✅
-Stack.swipeDirections: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.swipeThreshold: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.swiped: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.tapped: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+SplitView.swipeDirections: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swipeThreshold: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swiped: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transition: ✅
+SplitWorkspace.longPressed: ✓ longPress on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pinchUpdated: ✓ pinch on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.transitionID: ✅
+Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapCount: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapped: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.transition: ✅
 Stack.transitionID: ✅
 Stepper.layoutFrameChanged: ✅
@@ -185,10 +184,16 @@ Toggle.interaction: ✓ pressDown on Toggle: the view's listening handed the rec
 Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
 Toggle.transition: ✅
-WebView.interaction: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.tapCount: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.tapped: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.transition: ✅
+Toolbar.layoutFrameChanged: ✅
+Toolbar.longPressDuration: ✅
+Toolbar.margin: ✅
+Toolbar.rotationUpdated: ✓ rotate on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.transitionScope: ✅
+WebView.layoutFrameChanged: ✅
+WebView.splitLength: ✅
+WebView.tapped: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+ZStack.dismissed: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.gridColumnSpan: ✅
+ZStack.gridRowSpan: ✅
 ZStack.layoutFrameChanged: ✅
-ZStack.splitLength: ✅
-ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.transition: ✅

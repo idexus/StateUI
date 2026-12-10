@@ -638,6 +638,18 @@ extension ControlDictionary {
                 }
             """#),
 
+        (ToolbarContract.self, #"""
+            @State var notes = ""
+
+            VStack {
+                Toolbar {
+                    Button("Clear") { notes = "" }.placement(at: .start)
+                    Button("Stamp") { notes += " Seen." }
+                }
+                TextEditor($notes)
+            }
+            """#),
+
         (ToolbarButtonContract.self, #"""
             @State var count = 0
 

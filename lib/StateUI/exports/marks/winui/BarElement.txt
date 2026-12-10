@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 NavigationStack.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
 NavigationStack.barButtonStyle: – The bar's buttons keep WinUI's own look.
 NavigationStack.barForegroundColor: ✅
@@ -11,3 +11,7 @@ TabView.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-ap
 TabView.barButtonStyle: – The bar's buttons keep WinUI's own look.
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: – The title bar's commands stand in WinUI's own look.
+Toolbar.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
+Toolbar.barButtonStyle: – The bar's buttons keep WinUI's own look.
+Toolbar.barForegroundColor: ✅
+Toolbar.barGroupSpacing: – The title bar's commands stand in WinUI's own look.

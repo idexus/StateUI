@@ -1,4 +1,4 @@
-# revision 43.3
+# revision 44.3
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -1154,6 +1154,39 @@ Toggle.translationX: ✓ read translationX of Toggle: the host's own transform: 
 Toggle.translationY: ✓ read translationY of Toggle: the host's own transform: GTK reads back no part of one
 Toggle.width: ✅
 Toggle.zIndex: ✅
+Toolbar.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Toolbar.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Toolbar.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Toolbar.accessibilityHeading: ✅
+Toolbar.accessibilityHint: ✅
+Toolbar.accessibilityLabel: ✅
+Toolbar.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Toolbar.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Toolbar.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Toolbar.height: ✅
+Toolbar.ignoresInput: ✅
+Toolbar.isVisible: ✅
+Toolbar.layoutDirection: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.maximumHeight: ✅
+Toolbar.maximumWidth: ✅
+Toolbar.minimumHeight: ✅
+Toolbar.minimumWidth: ✅
+Toolbar.opacity: ✅
+Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.presentationFrame: ✅
+Toolbar.rotation: ✓ read rotation of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.scale: ✓ read scale of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.scaleX: ✓ read scaleX of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.scaleY: ✓ read scaleY of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.tooltip: ✅
+Toolbar.translationX: ✓ read translationX of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform: GTK reads back no part of one
+Toolbar.width: ✅
+Toolbar.zIndex: ✅
 WebView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

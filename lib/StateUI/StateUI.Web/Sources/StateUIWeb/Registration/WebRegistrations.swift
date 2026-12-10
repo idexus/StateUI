@@ -13,6 +13,7 @@ enum WebRegistrations {
         let registry = Registry<WebDOMView>()
 
         words(registry)
+        toolbars(registry)
         links(registry)
         toggles(registry)
         values(registry)

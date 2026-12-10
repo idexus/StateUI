@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIWeb
+import XCTest
+
+/// A page of an editor: words, a toolbar whose items a state takes away, words under it.
+private struct EditorPage: View {
+    let holds: State<Bool>
+
+    var body: some View {
+        VStack {
+            Text("Above")
+            Toolbar {
+                if holds.wrappedValue {
+                    Button("Bold") {}.id("bold").placement(at: .start)
+                    Button("Share") {}.id("share")
+                }
+            }
+            .barBackground(.color(.navy))
+            .barForegroundColor(.white)
+            Text("Below")
+        }
+        .spacing(10)
+        .width(400)
+        .horizontalAlignment(.start)
+    }
+}
+
+/// A toolbar on a red background of its view's own, given a bar's navy ground on demand.
+private struct GroundPage: View {
+    let painted: State<Bool>
+
+    var body: some View {
+        VStack {
+            if painted.wrappedValue {
+                Toolbar { Button("Bold") {} }.id("bar").background(Color(hex: 0xFF0000)).barBackground(.color(.navy))
+            } else {
+                Toolbar { Button("Bold") {} }.id("bar").background(Color(hex: 0xFF0000))
+            }
+        }
+        .width(400)
+    }
+}
+
+/// A page whose toolbar a state hides, and one of whose items another takes away.
+private struct HiddenPage: View {
+    let shown: State<Bool>
+    let holds: State<Bool>
+
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") {}.id("bold")
+                if holds.wrappedValue { Button("Share") {}.id("share") }
+            }
+            .isVisible(shown.projectedValue)
+            Text("Below")
+        }
+        .width(400)
+    }
+}
+
+/// A toolbar standing in content is the bar a page's foot stands, as a view the browser lays out: as wide as its
+/// room, between its neighbors, on the ground and in the color it is given, and gone while it holds nothing.
+/// Design: docs/design/platforms/web/pages.md#a-toolbar-standing-in-content
+@MainActor
+final class WebToolbarViewTests: XCTestCase {
+    override func setUp() async throws {
+        WebTestLoop.started
+    }
+
+    private func box(_ view: WebDOMView, _ side: String) throws -> Double {
+        try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
+    }
+
+    /// IT STANDS IN ITS LAYOUT AS WIDE AS ITS ROOM, between the words above it and below, its two items on it; it
+    /// wears its ground and its color; holding nothing it takes no room, and its items given back stand again.
+    func testItStandsInItsLayoutWearsItsLookAndLeavesWhileEmpty() throws {
+        WebRuntime.shared?.finish()
+        let holds = State(wrappedValue: true)
+        let host = WebRuntime.running { EditorPage(holds: holds) }
+        for _ in 0..<5 { host.step() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let texts = host.views(WebTextView.self)
+
+        XCTAssertEqual(try box(bar, "width"), 400, accuracy: 1, "as wide as its room")
+        XCTAssertGreaterThan(try box(bar, "height"), 30)
+        XCTAssertEqual(texts.count, 2)
+        XCTAssertLessThanOrEqual(try box(texts[0], "bottom"), try box(bar, "top") + 0.5)
+        XCTAssertGreaterThanOrEqual(try box(texts[1], "top"), try box(bar, "bottom") - 0.5)
+        XCTAssertEqual(bar.buttons.count, 2)
+        XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(e).backgroundColor", on: bar.node), "rgb(0, 0, 128)")
+        XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(e).color", on: bar.node), "rgb(255, 255, 255)")
+
+        let standing = try box(texts[1], "top")
+        holds.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertFalse(bar.holdsItems)
+        XCTAssertFalse(bar.isShown, "holding nothing, it stands not shown")
+        XCTAssertEqual(try box(bar, "height"), 0, accuracy: 0.5, "and takes no room")
+        XCTAssertLessThan(try box(texts[1], "top"), standing, "what stood under it closes up")
+        // The words under it travel to their new place over the frames that follow.
+        for _ in 0..<300 {
+            guard abs(try box(texts[1], "top") - box(texts[0], "bottom") - 10) > 0.5 else { break }
+            host.step()
+        }
+        XCTAssertEqual(
+            try box(texts[1], "top") - box(texts[0], "bottom"), 10, accuracy: 0.5, "no room and no spacing of its own")
+
+        holds.wrappedValue = true
+        for _ in 0..<5 { host.step() }
+        XCTAssertGreaterThan(try box(bar, "height"), 30)
+        XCTAssertEqual(bar.buttons.count, 2)
+    }
+
+    /// A BAR'S GROUND STANDS WHILE IT IS GIVEN ONE, ITS VIEW'S OWN BACKGROUND WHERE IT IS NOT - whichever was
+    /// written last.
+    func testABarsGroundStandsOverItsViewsBackground() throws {
+        WebRuntime.shared?.finish()
+        let painted = State(wrappedValue: false)
+        let host = WebRuntime.running { GroundPage(painted: painted) }
+        for _ in 0..<5 { host.step() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let ground = { try WebBrowser.evaluate("getComputedStyle(e).backgroundColor", on: bar.node) }
+        XCTAssertEqual(try ground(), "rgb(255, 0, 0)", "its view's background")
+
+        painted.wrappedValue = true
+        for _ in 0..<5 { host.step() }
+        XCTAssertTrue(host.views(WebBottomToolbar.self).first === bar, "the same bar")
+        XCTAssertEqual(try ground(), "rgb(0, 0, 128)", "the bar's ground over it")
+
+        painted.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(try ground(), "rgb(255, 0, 0)", "the background again")
+    }
+
+    /// HIDDEN BY ITS OWNER IT STAYS HIDDEN, whatever its items do: what it holds is not what says whether it shows.
+    func testHiddenItStaysHiddenAsItsItemsChange() throws {
+        WebRuntime.shared?.finish()
+        let (shown, holds) = (State(wrappedValue: true), State(wrappedValue: true))
+        let host = WebRuntime.running { HiddenPage(shown: shown, holds: holds) }
+        for _ in 0..<5 { host.step() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        XCTAssertTrue(try WebBrowser.truth("e.checkVisibility()", on: bar.node))
+
+        shown.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertFalse(try WebBrowser.truth("e.checkVisibility()", on: bar.node), "hidden as its owner says")
+
+        holds.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(bar.buttons.count, 1)
+        XCTAssertFalse(try WebBrowser.truth("e.checkVisibility()", on: bar.node), "its items changing show it no more")
+    }
+}

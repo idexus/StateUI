@@ -68,10 +68,14 @@ extension UIKitElement {
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     var toolbar: UIKitBottomToolbar {
         if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
-        let actions = element.chromeBottomActions
-        return UIKitBottomToolbar(
-            leadingActions: Self.groups(actions.start, rooms: true), actions: Self.groups(actions.end, rooms: true),
-            overflow: actions.overflowSections.map { $0.map(Self.action) },
+        return Self.toolbar(element.chromeBottomActions)
+    }
+
+    /// The bar `actions` make, for a page's foot and for a toolbar standing in content alike.
+    static func toolbar(_ actions: ChromeActions) -> UIKitBottomToolbar {
+        UIKitBottomToolbar(
+            leadingActions: groups(actions.start, rooms: true), actions: groups(actions.end, rooms: true),
+            overflow: actions.overflowSections.map { $0.map(action) },
             freeRoom: BarFreeRoom(start: actions.start, end: actions.end))
     }
 

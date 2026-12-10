@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.language: ✅
 Canvas.language: ✅
 Capsule.language: ✅
@@ -34,6 +34,7 @@ TextEditor.language: ✅
 TextField.language: ✅
 TimePicker.language: ✅
 Toggle.language: ✅
+Toolbar.language: ✅
 WebView.language: ✅
 Window.language: ✅
 ZStack.language: ✅

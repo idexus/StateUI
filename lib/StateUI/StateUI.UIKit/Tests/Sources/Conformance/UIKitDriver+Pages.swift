@@ -155,6 +155,15 @@ extension UIKitDriver {
     /// What the bar an arrangement declares stands on: a tabbed view's tab bar, else the bar of the page it shows -
     /// its material, the color of its title, and the line under a page's title.
     private static func barHolds(_ property: PropertyKey, of element: MountedElement) -> MemberValue? {
+        // A toolbar standing in content wears its look itself.
+        if element.type == .toolbar, let bar = (element.native as? UIKitElement)?.view as? UIKitToolbarView {
+            bar.layoutIfNeeded()
+            switch property {
+            case .barBackground: return material(of: bar.standardAppearance, asked: bar.material.painted)
+            case .barForegroundColor: return bar.foreground.map { color($0).memberValue }
+            default: return nil
+            }
+        }
         if let tabs = (element.native as? UIKitElement)?.controller as? UITabBarController {
             let appearance = tabs.tabBar.standardAppearance
             switch property {
@@ -342,6 +351,15 @@ extension UIKitDriver {
             return controller.children.lazy.compactMap(search).first
         }
         return window.rootViewController.flatMap(search)
+            ?? Self.toolbarViewItems(in: window).first { $0.menu?.identifier == menu }
+    }
+
+    /// The items of every toolbar standing in the window's content.
+    private static func toolbarViewItems(in window: UIWindow) -> [UIBarButtonItem] {
+        func search(_ view: UIView) -> [UIBarButtonItem] {
+            ((view as? UIKitToolbarView)?.items ?? []) + view.subviews.flatMap(search)
+        }
+        return search(window)
     }
 
     /// The items on `controller`'s bars: at its top, and at its foot while its stack shows the toolbar.
@@ -356,16 +374,20 @@ extension UIKitDriver {
     private func barActions() -> [(action: UIAction, enabled: Bool)] {
         guard let window = runtime?.roster.windows.first?.1.window else { return [] }
         var found: [(action: UIAction, enabled: Bool)] = []
-        func search(_ controller: UIViewController) {
-            for item in Self.barItems(of: controller) {
+        let take = { (items: [UIBarButtonItem]) in
+            for item in items {
                 if let action = item.primaryAction { found.append((action, item.isEnabled)) }
                 for case let entry as UIAction in Self.overflowEntries(of: item.menu) {
                     found.append((entry, !entry.attributes.contains(.disabled)))
                 }
             }
+        }
+        func search(_ controller: UIViewController) {
+            take(Self.barItems(of: controller))
             controller.children.forEach(search)
         }
         window.rootViewController.map(search)
+        take(Self.toolbarViewItems(in: window))
         return found
     }
 }

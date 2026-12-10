@@ -38,9 +38,13 @@ final class WebBottomToolbar: WebDOMView {
     /// The groups placed behind the bar.
     private var placed: [[MountedElement]] = []
 
-    init() {
+    /// The bar at a page's foot, or - `standsInContent` - a toolbar standing in content: the same bar, a view its
+    /// layout places, on the ground and in the color it is given.
+    /// Design: docs/design/platforms/web/pages.md#a-toolbar-standing-in-content
+    init(standsInContent: Bool = false) {
+        self.standsInContent = standsInContent
         super.init(tag: "div")
-        attribute("class", "stateui-bottom-toolbar")
+        attribute("class", standsInContent ? "stateui-bottom-toolbar stateui-toolbar" : "stateui-bottom-toolbar")
         attribute("role", "toolbar")
         for part in [leading, trailing] { part.attribute("class", "stateui-bar-actions") }
         leading.attribute("data-edge", "start")
@@ -60,7 +64,24 @@ final class WebBottomToolbar: WebDOMView {
         WebRelay.insert(leading.node, into: node, at: 0)
         WebRelay.insert(trailing.node, into: node, at: 1)
         followSize { [weak self] in self?.fit() }
-        setShown(false)
+        standByWhatItHolds()
+    }
+
+    /// Whether it is a toolbar standing in content, whose owner alone says whether it shows.
+    private let standsInContent: Bool
+
+    /// A toolbar standing in content draws its view's own background where its bar is given no ground: both are
+    /// the one box's, so the bar's ground stands while it is given one, whichever was written last.
+    /// Design: docs/design/platforms/web/pages.md#a-toolbar-standing-in-content
+    override func setBackground(_ value: MemberValue?) {
+        guard standsInContent else { return super.setBackground(value) }
+        style("--stateui-view-background", WebCSS.fill(HostMaterial(value).painted))
+    }
+
+    /// A page's foot stands or leaves as it holds items or none. A toolbar standing in content writes nothing of
+    /// its showing: the host layer's one rule hides it while it holds nothing, and while its owner says so.
+    private func standByWhatItHolds() {
+        if !standsInContent { setShown(holdsItems) }
     }
 
     /// Stands its buttons as `style` says - the style written for the page's bar - and, where nothing is said, a
@@ -72,6 +93,16 @@ final class WebBottomToolbar: WebDOMView {
                   style == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.look(of: style))
         self.style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
         own.show(more)
+    }
+
+    /// Wears the ground and the color a toolbar standing in content says: a color, a gradient over its size or a
+    /// blur under its color, and the color of what stands on it - the page's where nil.
+    func wear(material: HostMaterial, foreground: MemberValue?) {
+        let box = WebBox(fill: material.paint, material: material.blur == nil ? nil : material)
+        let styles = Dictionary(box.styles(size: .zero), uniquingKeysWith: { first, _ in first })
+        styleBackground("--stateui-bar-background", material.isEmpty ? nil : box)
+        style("--stateui-bar-filter", material.isEmpty ? nil : styles["backdrop-filter"] ?? nil)
+        style("--stateui-bar-foreground", WebCSS.color(foreground))
     }
 
     /// Whether it holds anything to show.
@@ -95,7 +126,7 @@ final class WebBottomToolbar: WebDOMView {
         runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         placed = actions.overflowSections
         WebRelay.insert(more.node, into: trailing.node, at: ending.count)
-        setShown(holdsItems)
+        standByWhatItHolds()
         fit()
     }
 

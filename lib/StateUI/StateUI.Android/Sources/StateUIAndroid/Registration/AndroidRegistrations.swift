@@ -25,6 +25,7 @@ enum AndroidRegistrations {
         shapes(registry)
         drawing(registry)
         indicators(registry)
+        toolbars(registry)
         web(registry)
         items(registry)
         shared(registry)

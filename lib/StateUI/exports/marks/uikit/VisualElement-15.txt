@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.layoutFrame: ✅
 Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.pivotX: ✓ read pivotX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -45,11 +45,11 @@ Slider.pivotY: ✓ read pivotY of Slider: the host's own transform, checked agai
 Spacer.accessibilityActionPerformed: ✅
 Spacer.accessibilityActions: ✅
 Spinner.accessibilityValue: ✅
-SplitView.accessibilityActionPerformed: ✅
-SplitView.accessibilityActions: ✅
-SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.presentationFrame: ✅
-Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.presentationFrame: ✅
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityActionPerformed: ✅
+SplitWorkspace.accessibilityActions: ✅
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.presentationFrame: ✅
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.layoutFrame: ✅
@@ -65,5 +65,7 @@ Toggle.accessibilityActions: ✅
 Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.presentationFrame: ✅
 Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityValue: ✅
+Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityValue: ✅
+ZStack.layoutFrame: ✅
+ZStack.translationX: ✓ read translationX of ZStack: the host's own transform, checked against the layer it composed itself

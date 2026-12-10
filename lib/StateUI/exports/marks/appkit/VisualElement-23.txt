@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.accessibilityValue: ✅
 Canvas.layoutFrame: ✅
 Canvas.translationX: ✓ read translationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -42,11 +42,11 @@ Slider.presentationFrame: ✅
 Slider.translationY: ✓ read translationY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.translationY: ✓ read translationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityActionPerformed: ✅
-Stack.accessibilityActions: ✅
+SplitView.accessibilityActionPerformed: ✅
+SplitView.accessibilityActions: ✅
+SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.presentationFrame: ✅
+Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅
 Surface.accessibilityValue: ✅
@@ -62,6 +62,7 @@ Toggle.accessibilityActions: ✅
 Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.presentationFrame: ✅
 Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.layoutFrame: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself
+Toolbar.presentationFrame: ✅
+Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityValue: ✅

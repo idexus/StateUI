@@ -235,6 +235,12 @@
         return try driven { try driver.bar(of: page, at: edge) }
     }
 
+    /// The bar a toolbar standing in content shows as the user meets it (`HostDriver.toolbar(_:)`).
+    public func toolbar(_ toolbar: MountedElement) throws -> String {
+        note("read the bar \(toolbar.type.name) shows")
+        return try driven { try driver.toolbar(toolbar) }
+    }
+
     /// Whether `element` holds the keyboard.
     public func focused(_ element: MountedElement) throws -> Bool {
         note("read the focus of \(element.type.name)", element: element.type.name)

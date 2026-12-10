@@ -1,4 +1,4 @@
-# revision 43.5
+# revision 44.5
 Button.accessibilityHeading: ✅
 Button.scale: ✅
 Canvas.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
@@ -53,11 +53,12 @@ Spacer.accessibilityHint: ✅
 Spacer.translationX: ✅
 Spinner.ignoresInput: not realized
 Spinner.pivotY: ✅
-SplitView.accessibilityHint: ✅
-SplitView.translationX: ✅
-SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
-SplitWorkspace.zIndex: ✅
-Stack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitWorkspace.accessibilityHint: ✅
+SplitWorkspace.translationX: ✅
+Stack.accessibilityPresence: ✅
+Stack.height: ✅
+Stack.width: ✅
 Stepper.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Surface.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Surface.accessibilityActions: – UI Automation offers no action of an application's own words.
@@ -75,7 +76,9 @@ Toggle.layoutFrame: ✅
 Toggle.rotation: ✅
 Toggle.scaleX: ✅
 Toggle.width: ✅
-WebView.accessibilityPresence: ✅
-WebView.opacity: ✅
-ZStack.ignoresInput: ✅
-ZStack.pivotY: ✅
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own tip, checked against the projection it laid on the element
+Toolbar.zIndex: ✅
+WebView.ignoresInput: ✅
+WebView.pivotY: ✅
+ZStack.accessibilityHeading: ✅
+ZStack.scale: ✅

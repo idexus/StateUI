@@ -28,6 +28,8 @@ extension AndroidElement {
         if let label = view as? AndroidTextView {
             return arrangeRuns(of: label)
         }
+        // A toolbar standing in content shows its own groups, by a bar's rules.
+        if let bar = view as? AndroidBarView, bar.standsInContent { return showToolbar(on: bar) }
         if let holder = (view as? AndroidButtonView)?.contentHolder {
             holder.direction = element.layoutDirection
             _ = holder.setItems(element.controlContent.flatMap { $0.android.layoutItem }.map { [$0] } ?? [])

@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -1154,6 +1154,39 @@ Toggle.translationX: ✓ read translationX of Toggle: the host's own transform: 
 Toggle.translationY: ✓ read translationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toggle.width: ✅
 Toggle.zIndex: ✅
+Toolbar.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Toolbar.accessibilityActions: – ARIA offers no action of an application's own words.
+Toolbar.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Toolbar.accessibilityHeading: ✅
+Toolbar.accessibilityHint: ✅
+Toolbar.accessibilityLabel: ✅
+Toolbar.accessibilityPresence: ✅
+Toolbar.accessibilityRole: ✅
+Toolbar.accessibilityValue: ✅
+Toolbar.height: ✅
+Toolbar.ignoresInput: ✅
+Toolbar.isVisible: ✅
+Toolbar.layoutDirection: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.maximumHeight: ✅
+Toolbar.maximumWidth: ✅
+Toolbar.minimumHeight: ✅
+Toolbar.minimumWidth: ✅
+Toolbar.opacity: ✅
+Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.presentationFrame: ✅
+Toolbar.rotation: ✓ read rotation of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scale: ✓ read scale of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scaleX: ✓ read scaleX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scaleY: ✓ read scaleY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.tooltip: ✅
+Toolbar.translationX: ✓ read translationX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.width: ✅
+Toolbar.zIndex: ✅
 WebView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 WebView.accessibilityActions: – ARIA offers no action of an application's own words.
 WebView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

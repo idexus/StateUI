@@ -1,0 +1,66 @@
+import StateUI
+
+/// A bar standing in content: a list's own tools over its text.
+struct ToolbarViewSample: SampleContent, ExampleContent {
+    // listing: ToolbarViewSample
+    @State private var list = "Milk, eggs"
+    @State private var locked = false
+    @State private var tools = true
+    // listing: end
+
+    static let id = "toolbarView"
+    static let title = "Toolbar in content"
+    static let summary = "A bar standing where you write it, holding what a page's bar holds."
+
+    // listing: ToolbarViewSample
+    var body: some View {
+        VStack {
+            Text("Add bread, lock the list, clear it from More. Turn the tools off: the bar takes no room.")
+                .fontSize(14)
+
+            Toggle("Tools", isOn: $tools).kind(.switch)
+                .accessibilityIdentifier("toolbarView.tools")
+
+            // The list's own bar, as wide as its room. What a page's bar holds stands on it the same way: a
+            // button at its start, a setting, an action behind More.
+            Toolbar {
+                if tools {
+                    Button("Add bread", action: add)
+                        .isEnabled(!locked)
+                        .placement(at: .start)
+                    Toggle("Lock", isOn: $locked)
+                    Button("Clear", action: clear)
+                        .isEnabled(!locked)
+                        .placement(at: .overflow)
+                        .role(.destructive)
+                }
+            }
+            .accessibilityIdentifier("toolbarView.bar")
+
+            Text(list.isEmpty ? "Nothing to buy" : list)
+                .accessibilityIdentifier("toolbarView.list")
+                .fontSize(17)
+
+            Text(locked ? "Locked" : "Open")
+                .fontSize(13)
+                .textColor(Palette.subtle)
+        }
+        .spacing(16)
+    }
+
+    private func add() {
+        list += list.isEmpty ? "bread" : ", bread"
+    }
+
+    private func clear() {
+        list = ""
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("A page says its own actions with `.toolbar { }`. A `Toolbar` is a view: it stands in the layout "
+            + "holding it, wears a bar's look, and its items wear the styles of a bar at a page's foot.")
+            .fontSize(12)
+            .textColor(Palette.subtle)
+    }
+}

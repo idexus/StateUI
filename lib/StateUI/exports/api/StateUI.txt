@@ -1083,11 +1083,16 @@ swift.conformance ToggleKind: Swift.Equatable
 swift.conformance ToggleKind: Swift.Hashable
 swift.conformance ToggleKind: Swift.RawRepresentable
 swift.conformance ToggleKind: Swift.Sendable
+swift.conformance Toolbar: StateUI.View
+swift.conformance Toolbar: StateUI.Views
+swift.conformance Toolbar: Swift.Sendable
 swift.conformance ToolbarBuilder: Swift.Sendable
 swift.conformance ToolbarButton: StateUI.ToolbarItem
 swift.conformance ToolbarButton: Swift.Sendable
 swift.conformance ToolbarButtonContract: StateUI.WornContract
 swift.conformance ToolbarButtonContract: Swift.Sendable
+swift.conformance ToolbarContract: StateUI.WornContract
+swift.conformance ToolbarContract: Swift.Sendable
 swift.conformance ToolbarEdge: Swift.Equatable
 swift.conformance ToolbarEdge: Swift.Hashable
 swift.conformance ToolbarEdge: Swift.RawRepresentable
@@ -1394,6 +1399,7 @@ swift.enum ToggleElementContract: enum ToggleElementContract
 swift.enum ToggleKind: enum ToggleKind
 swift.enum ToolbarBuilder: @MainActor @resultBuilder enum ToolbarBuilder
 swift.enum ToolbarButtonContract: enum ToolbarButtonContract
+swift.enum ToolbarContract: enum ToolbarContract
 swift.enum ToolbarEdge: enum ToolbarEdge
 swift.enum ToolbarGroupBuilder: @MainActor @resultBuilder enum ToolbarGroupBuilder
 swift.enum ToolbarGroupContract: enum ToolbarGroupContract
@@ -1995,6 +2001,7 @@ swift.init Toggle.init(_:isOn:): @MainActor init(_ state: Binding<String>, isOn:
 swift.init Toggle.init(_:isOn:): @MainActor init(_ state: Binding<String>, isOn: Bool)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn state: Binding<Bool>)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
+swift.init Toolbar.init(_:): @MainActor init(@ToolbarBuilder _ content: () -> ToolbarContent)
 swift.init ToolbarGroup.init(items:): @MainActor init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent)
 swift.init Transition.init(enter:exit:): init(enter: TransitionEffect, exit: TransitionEffect)
 swift.init UserLocale.init(language:timeZone:uses24HourClock:firstDayOfWeek:isMetric:writingDirection:languages:): @MainActor init(language: LanguageTag? = nil, timeZone: TimeZoneName? = nil, uses24HourClock: Bool = false, firstDayOfWeek: Weekday = .sunday, isMetric: Bool = true, writingDirection: WritingDirection = .leftToRight, languages: [LanguageTag] = [])
@@ -2396,16 +2403,16 @@ swift.method ApplicationSession.openWindow(_:): @MainActor func openWindow(_ kin
 swift.method ApplicationSession.openWindow(_:value:): @MainActor func openWindow<Value>(_ kind: WindowKind<Value>, value: Value) async throws where Value : Decodable, Value : Encodable, Value : Hashable
 swift.method ApplicationSession.send(_:): @MainActor func send(_ request: HTTPRequest) async throws -> HTTPResponse
 swift.method AutomationElement.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
-swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
+swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
-swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
+swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
+swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method BarItemElement.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
@@ -6736,17 +6743,14 @@ swift.method NavigationStack.background(_:): @MainActor func background(_ state:
 swift.method NavigationStack.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method NavigationStack.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method NavigationStack.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
-swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
-swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
-swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
+swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
+swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method NavigationStack.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method NavigationStack.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method NavigationStack.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -9446,17 +9450,14 @@ swift.method SidebarView.background(_:): @MainActor func background(_ state: Bin
 swift.method SidebarView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method SidebarView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method SidebarView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
 swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method SidebarView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method SidebarView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
-swift.method SidebarView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
-swift.method SidebarView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
-swift.method SidebarView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
+swift.method SidebarView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
+swift.method SidebarView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method SidebarView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method SidebarView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method SidebarView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -11135,6 +11136,12 @@ swift.method Styling.area(_:): @MainActor func area(_ value: Area) -> Self.Modif
 swift.method Styling.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Styling.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
+swift.method Styling.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
+swift.method Styling.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method Styling.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
+swift.method Styling.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
+swift.method Styling.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.basedOn(_:): @MainActor func basedOn(_ key: StyleKey<Target>) -> Styling<Target, Scope>.Modified in extension where Scope == StyleScope.Whole
 swift.method Styling.choosesOpacity(_:): @MainActor func choosesOpacity(_ value: Bool) -> Self.Modified
 swift.method Styling.clipsContent(_:): @MainActor func clipsContent(_ value: Bool) -> Self.Modified
@@ -11486,17 +11493,14 @@ swift.method TabView.background(_:): @MainActor func background(_ state: Binding
 swift.method TabView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method TabView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method TabView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
-swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
-swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
-swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
-swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ value: Double) -> Self.Modified
+swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
+swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method TabView.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ state: Binding<ScrollEdgeTreatment>) -> Self.Modified
 swift.method TabView.barScrollEdge(_:): @MainActor func barScrollEdge(_ value: ScrollEdgeTreatment) -> Self.Modified
 swift.method TabView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -12856,6 +12860,208 @@ swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, 
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
+swift.method Toolbar.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method Toolbar.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method Toolbar.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method Toolbar.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method Toolbar.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method Toolbar.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method Toolbar.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method Toolbar.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method Toolbar.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method Toolbar.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Toolbar.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toolbar.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toolbar.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
+swift.method Toolbar.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
+swift.method Toolbar.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
+swift.method Toolbar.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toolbar.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toolbar.barGroupSpacing(_:): @MainActor func barGroupSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Toolbar.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Toolbar.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Toolbar.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method Toolbar.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
+swift.method Toolbar.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method Toolbar.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
+swift.method Toolbar.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
+swift.method Toolbar.debugInfo(): @MainActor func debugInfo() -> String
+swift.method Toolbar.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method Toolbar.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method Toolbar.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method Toolbar.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method Toolbar.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method Toolbar.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Toolbar.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method Toolbar.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Toolbar.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method Toolbar.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Toolbar.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Toolbar.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Toolbar.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
+swift.method Toolbar.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method Toolbar.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method Toolbar.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Toolbar.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method Toolbar.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Toolbar.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method Toolbar.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method Toolbar.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method Toolbar.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Toolbar.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method Toolbar.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method Toolbar.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Toolbar.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Toolbar.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Toolbar.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method Toolbar.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method Toolbar.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method Toolbar.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method Toolbar.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Toolbar.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Toolbar.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Toolbar.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method Toolbar.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Toolbar.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Toolbar.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Toolbar.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Toolbar.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method Toolbar.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Toolbar.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Toolbar.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Toolbar.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Toolbar.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Toolbar.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method Toolbar.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Toolbar.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Toolbar.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method Toolbar.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Toolbar.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Toolbar.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Toolbar.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Toolbar.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Toolbar.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Toolbar.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method Toolbar.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Toolbar.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Toolbar.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method Toolbar.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Toolbar.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Toolbar.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Toolbar.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method Toolbar.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method Toolbar.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Toolbar.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Toolbar.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Toolbar.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Toolbar.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method Toolbar.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Toolbar.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Toolbar.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method Toolbar.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method Toolbar.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method Toolbar.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method Toolbar.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Toolbar.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Toolbar.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method Toolbar.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Toolbar.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method Toolbar.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method Toolbar.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method Toolbar.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method Toolbar.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method Toolbar.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Toolbar.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method Toolbar.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ToolbarButton.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarButton.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
@@ -14165,6 +14371,7 @@ swift.property TimePicker.body: @MainActor var body: Never { get }
 swift.property TimeZoneName.description: var description: String { get }
 swift.property TimeZoneName.identifier: let identifier: String
 swift.property Toggle.body: @MainActor var body: Never { get }
+swift.property Toolbar.body: @MainActor var body: Never { get }
 swift.property Transition.enter: let enter: TransitionEffect
 swift.property Transition.exit: let exit: TransitionEffect
 swift.property UserLocale.firstDayOfWeek: @MainActor var firstDayOfWeek: Weekday { get }
@@ -14385,6 +14592,7 @@ swift.struct TextSpan: @MainActor struct TextSpan
 swift.struct TimePicker: @MainActor struct TimePicker
 swift.struct TimeZoneName: struct TimeZoneName
 swift.struct Toggle: @MainActor struct Toggle
+swift.struct Toolbar: @MainActor struct Toolbar
 swift.struct ToolbarButton: @MainActor struct ToolbarButton
 swift.struct ToolbarContent: struct ToolbarContent
 swift.struct ToolbarGroup: @MainActor struct ToolbarGroup
@@ -15107,6 +15315,7 @@ swift.type.property ToggleElementContract.name: static let name: String
 swift.type.property ToggleElementContract.offIcon: static let offIcon: ElementProperty<ToggleElementContract, ImageSource>
 swift.type.property ToggleElementContract.toggled: static let toggled: ElementEvent<ToggleElementContract, Bool>
 swift.type.property ToolbarButtonContract.name: static var name: String { get }
+swift.type.property ToolbarContract.name: static var name: String { get }
 swift.type.property ToolbarGroupContract.barEdge: static let barEdge: ElementProperty<ToolbarGroupContract, ToolbarEdge>
 swift.type.property ToolbarGroupContract.hidesWithSidebar: static let hidesWithSidebar: ElementProperty<ToolbarGroupContract, Bool>
 swift.type.property ToolbarGroupContract.name: static var name: String { get }

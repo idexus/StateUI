@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pinchUpdated: ✓ pinch on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionID: ✅
@@ -121,18 +121,18 @@ Spinner.longPressDuration: ✅
 Spinner.margin: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionScope: ✅
-SplitView.swipeDirections: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.swipeThreshold: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.swiped: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.interaction: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.tapCount: ✓ tap on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.tapped: ✓ tap on SplitView: the view's listening handed the recognizer's states, no touch sent
 SplitView.transition: ✅
-SplitWorkspace.longPressed: ✓ longPress on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.pinchUpdated: ✓ pinch on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.transitionID: ✅
-Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.tapCount: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.tapped: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.transition: ✅
+SplitWorkspace.swipeDirections: ✓ pan on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.swipeThreshold: ✓ pan on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.swiped: ✓ pan on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.tapped: ✓ pressDown on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.transition: ✅
+Stack.layoutFrameChanged: ✅
+Stack.splitLength: ✅
+Stack.tapped: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.transitionID: ✅
 Stepper.dismissed: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.gridColumnSpan: ✅
@@ -181,11 +181,17 @@ Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
 Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Toggle.verticalAlignment: ✅
+Toolbar.longPressed: ✓ longPress on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.pinchUpdated: ✓ pinch on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.transitionID: ✅
+WebView.dismissed: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.gridColumnSpan: ✅
+WebView.gridRowSpan: ✅
 WebView.layoutFrameChanged: ✅
-WebView.splitLength: ✅
-WebView.tapped: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
-ZStack.dismissed: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.gridColumnSpan: ✅
-ZStack.gridRowSpan: ✅
+WebView.transition: ✅
+ZStack.gridColumn: ✅
+ZStack.gridRow: ✅
+ZStack.heldChanged: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.layoutBody: ✅
 ZStack.layoutFrameChanged: ✅
-ZStack.transition: ✅
+ZStack.transitionID: ✅

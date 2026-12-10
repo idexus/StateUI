@@ -271,6 +271,11 @@ final class AppKitDriver: HostDriver {
             // The language a text says over its words for VoiceOver - none to say it over where it holds none.
             return words.language.map { LanguageTag($0).memberValue }
         }
+        // A toolbar standing in content wears its ground itself: what its strip is painted with.
+        if element.type == .toolbar, property == .barBackground,
+           let strip = (element.native as? AppKitElement)?.view as? AppKitBottomToolbar {
+            return StandIns.material(painted: strip.groundForTesting.brush)?.memberValue
+        }
         if property == .barBackground { return try barHolds(element) }
         if property == .barForegroundColor { return try barWordsColor(element) }
         if property == .icon, let button = (element.native as? AppKitElement)?.view as? AppKitButtonView {

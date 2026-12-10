@@ -124,6 +124,28 @@ otherwise, which would widen the whole page past its window
 (`GTKBarLabelTests`); behind a More they are a flat button
 nobody can choose.
 
+## A toolbar standing in content
+
+A `Toolbar` is a view (`GTKToolbarView`) holding the bar a page's foot
+stands - GNOME's action bar (`GTKBottomToolbar`) - in a box of its own: the
+box takes the view's own background, and the action bar its ground over it.
+It asks the width it is offered by the action bar's own height, what its
+items ask where none is offered (`measure`, `ToolbarRoom`); holding nothing
+it is hidden by the host layer's rule.
+
+An action bar paints its band itself - the header bar's color, its words'
+color and a line along its top (`actionbar > revealer > box`) - and
+libadwaita clears all three for an action bar inside a toolbar view, where
+a page's foot stands. A toolbar in content stands in no toolbar view, so
+its class writes that same rule (`GTKStyleSheet.toolbar`): it stands on the
+content's ground, and its items inherit the color around them.
+
+Its look is the bars' class (`GTKStyleSheet.bar`) on the action bar: a
+color or a gradient - a blur or glass by the paint standing in for it, as a
+header bar takes it - and its items in the color written, else light on a
+dark ground and dark on a light one. A gradient is painted over the place
+the layout gave the view, again as that place changes size.
+
 ## The bar's look
 
 A page's header bar is painted in the colors its path declares, the nearest

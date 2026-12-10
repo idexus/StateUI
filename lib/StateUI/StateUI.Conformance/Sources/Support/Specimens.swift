@@ -46,6 +46,7 @@
         case "MotionLayout":
             return dressing.dress(AnyView(MotionLayout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] }))
         case "Text": return dressing.dress(Text())
+        case "Toolbar": return dressing.dress(Toolbar { Button("Item") {} })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
         case "Link": return dressing.dress(Link("Swift", address: "https://www.swift.org"))
         case "Map": return dressing.dress(Map())

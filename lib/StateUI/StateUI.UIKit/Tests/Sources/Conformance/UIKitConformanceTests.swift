@@ -164,6 +164,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testRefreshElement() { conform(RefreshElementFamily.self) }
     @MainActor func testBarElement() { conform(BarElementFamily.self) }
     @MainActor func testBarScrollEdgeElement() { conform(BarScrollEdgeElementFamily.self) }
+    @MainActor func testToolbar() { conform(ToolbarFamily.self) }
     @MainActor func testActionElement() { conform(ActionElementFamily.self) }
     @MainActor func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
     @MainActor func testLink() { conform(LinkFamily.self) }

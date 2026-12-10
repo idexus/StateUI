@@ -31,6 +31,8 @@ extension WebElement {
         if let items = view as? WebItemsView { return items.childrenChanged() }
         if arrangePages() { return }
         if let split = view as? WebSplitView { return split.update(element) }
+        // A toolbar standing in content shows its own groups, by a bar's rules.
+        if let bar = view as? WebBottomToolbar, element.type == .toolbar { return bar.show(element.toolbarActions) }
         if let holder = (view as? WebButtonView)?.contentLayout {
             let items = [element.controlContent].compactMap { $0?.web.placedElement }
             return holder.setItems(

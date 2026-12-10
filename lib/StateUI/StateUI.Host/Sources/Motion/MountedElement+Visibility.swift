@@ -25,9 +25,11 @@
 /// visibility crossed - out, fading and then hidden; back from where it stands; in from nothing.
 /// Design: docs/design/host/motion.md#showing-and-hiding
 extension MountedElement {
-    /// Whether the element stands shown: as the tree says, or while it fades out.
+    /// Whether the element stands shown: as the tree says, or while it fades out - and a toolbar standing in
+    /// content only while it holds something to show (`holdsNothingToShow`).
+    /// Design: docs/design/host/pages.md#a-toolbar-standing-in-content
     public var standsShown: Bool {
-        isFadingOut || value(.isVisible)?.bool != false
+        isFadingOut || value(.isVisible)?.bool != false && !holdsNothingToShow
     }
 
     /// Whether the element answers no input: as the tree says, while it fades out (`presented`), or kept as it

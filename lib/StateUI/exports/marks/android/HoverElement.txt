@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -69,6 +69,8 @@ TimePicker.pointerEntered: ✅
 TimePicker.pointerExited: ✅
 Toggle.pointerEntered: ✅
 Toggle.pointerExited: ✅
+Toolbar.pointerEntered: ✅
+Toolbar.pointerExited: ✅
 ToolbarButton.pointerEntered: – A toolbar's actions stand in Android's own look.
 ToolbarButton.pointerExited: – A toolbar's actions stand in Android's own look.
 ToolbarGroup.pointerEntered: – A toolbar's actions stand in Android's own look.

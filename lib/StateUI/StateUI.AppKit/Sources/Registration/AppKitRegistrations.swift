@@ -18,6 +18,7 @@ enum AppKitRegistrations {
         let registry = Registry<NSView>()
 
         indicators(registry)
+        toolbars(registry)
         items(registry)
         MapKitView.register(in: registry) { AppKitMapView() }
         WebKitView.register(in: registry)

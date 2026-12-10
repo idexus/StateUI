@@ -15,7 +15,7 @@ extension GTKDriver {
     /// The bar `page` shows: each edge's groups as their boxes hold them, then the overflow's menu.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         let bars = try bars(of: page)
-        guard edge == .top else { return foot(of: bars) }
+        guard edge == .top else { return said(bars.bottomToolbar) }
         let word = { (button: GTKWidget) -> String? in
             guard let item = bars.action(on: button)?.item else { return nil }
             return BarTranscript.word(item, enabled: gtk_widget_get_sensitive(button) != 0)
@@ -30,10 +30,24 @@ extension GTKDriver {
             leading: groups(bars.leadingGroups), trailing: groups(bars.trailingGroups), overflow: overflow)
     }
 
-    /// The bar at the foot of `bars`'s page: each edge's groups as their boxes hold them, then its More's menu;
-    /// nothing while it shows none.
-    private func foot(of bars: GTKPageBars) -> String {
-        guard let foot = bars.bottomToolbar, gtk_widget_get_visible(foot.widget) != 0 else {
+    /// The bar a toolbar standing in content shows: its own, read as a page's foot is.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let view = (toolbar.native as? GTKElement)?.view as? GTKToolbarView else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
+        }
+        return said(view.bar)
+    }
+
+    /// Every bar of the foot's class the window shows: each page's at its foot, and each toolbar's standing in
+    /// content.
+    func bottomToolbars() -> [GTKBottomToolbar] {
+        pageBars().compactMap(\.bottomToolbar) + (runtime?.views(GTKToolbarView.self) ?? []).map(\.bar)
+    }
+
+    /// What `foot` shows: each edge's groups as their boxes hold them, then its More's menu; nothing while it shows
+    /// none.
+    private func said(_ foot: GTKBottomToolbar?) -> String {
+        guard let foot, gtk_widget_get_visible(foot.widget) != 0 else {
             return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         let groups = { (atStart: Bool) in
@@ -52,7 +66,7 @@ extension GTKDriver {
     /// What the words on a bar standing for the toolbar's label `element` show: its words, and its picture; nil where
     /// no bar shows it.
     func labelHolds(_ property: PropertyKey, _ element: MountedElement) -> MemberValue? {
-        let labels = pageBars().flatMap { $0.labels + ($0.bottomToolbar?.labels ?? []) }
+        let labels = pageBars().flatMap(\.labels) + bottomToolbars().flatMap(\.labels)
         guard let label = labels.first(where: { $0.action.item === element }) else { return nil }
         switch property {
         case .text: return String(cString: gtk_label_get_text(label.words.opaque)).memberValue
@@ -126,6 +140,9 @@ extension GTKDriver {
     /// What the header bar of the page `element` shows: its color, the color of what stands on it, and the line
     /// under its title.
     func barHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
+        if let toolbar = (element.native as? GTKElement)?.view as? GTKToolbarView {
+            return try toolbarHolds(property, toolbar, element)
+        }
         guard let page = element.type == .page ? element : element.visiblePage else {
             throw DriverCannot(reading: property, of: element)
         }
@@ -144,19 +161,36 @@ extension GTKDriver {
         }
     }
 
+    /// What a toolbar standing in content shows of a bar's look: the ground its class paints over the place its
+    /// layout gave it, and the color its items stand in - read where they stand, inside its band.
+    private func toolbarHolds(
+        _ property: PropertyKey, _ toolbar: GTKToolbarView, _ element: MountedElement
+    ) throws -> MemberValue? {
+        runtime?.layOut()
+        switch property {
+        case .barBackground:
+            return Self.barPaint(
+                of: toolbar.bar.widget, width: toolbar.placed?.width ?? 0, height: toolbar.placed?.height ?? 0)?
+                .memberValue
+        case .barForegroundColor:
+            return Self.color(of: toolbar.bar.itemsHolderForTesting).memberValue
+        default: throw DriverCannot(reading: property, of: element)
+        }
+    }
+
     /// The button of the toolbar item `element`, on the bar or in the overflow's menu; nil where no bar shows it.
     func actionButton(of element: MountedElement) throws -> GTKButtonView? {
-        for bars in pageBars() {
-            if let foot = bars.bottomToolbar {
-                let onBar = (foot.actions.leading + foot.actions.trailing).joined().filter { !$0.isLabel }
-                if let at = onBar.firstIndex(where: { $0.item === element }), at < foot.buttons.count {
-                    return foot.buttons[at]
-                }
-                if let at = Array(foot.actions.overflow.joined()).firstIndex(where: { $0.item === element }),
-                   at < foot.overflowButtons.count {
-                    return foot.overflowButtons[at]
-                }
+        for foot in bottomToolbars() {
+            let onBar = (foot.actions.leading + foot.actions.trailing).joined().filter { !$0.isLabel }
+            if let at = onBar.firstIndex(where: { $0.item === element }), at < foot.buttons.count {
+                return foot.buttons[at]
             }
+            if let at = Array(foot.actions.overflow.joined()).firstIndex(where: { $0.item === element }),
+               at < foot.overflowButtons.count {
+                return foot.overflowButtons[at]
+            }
+        }
+        for bars in pageBars() {
             let onBar = (bars.chrome.leading + bars.chrome.trailing).flatMap { $0 }.filter { !$0.isLabel }
             if let at = onBar.firstIndex(where: { $0.item === element }), at < bars.buttons.count {
                 return bars.buttons[at]

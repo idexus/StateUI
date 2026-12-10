@@ -315,6 +315,19 @@ extension AndroidElement {
         if let toolbar { Self.offer(items, on: toolbar) }
     }
 
+    /// Shows a toolbar standing in content: its own groups on Android's toolbar, as a page's foot shows its
+    /// actions, in the look the bar wears.
+    /// Design: docs/design/platforms/android/pages.md#a-toolbar-standing-in-content
+    func showToolbar(on bar: AndroidBarView) {
+        var content = AndroidBarView.Content()
+        content.title = nil
+        content.background = bar.content.background
+        let items = Self.fill(&content, with: element.toolbarActions, menus: [])
+        bar.show(content)
+        Self.offer(items, on: bar)
+        bar.requestLayout()
+    }
+
     /// Refreshes the bar of every stack and the row of every tabbed view in this arrangement of pages.
     func refreshBars() {
         guard NodeType.pageTypes.contains(type) else { return }

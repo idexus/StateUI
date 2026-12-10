@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.pivotY: ✓ read pivotY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityActionPerformed: ✅
 Canvas.accessibilityActions: ✅
@@ -39,10 +39,10 @@ Slider.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a cont
 Spacer.zIndex: ✅
 Spinner.presentationFrame: ✅
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.zIndex: ✅
-SplitWorkspace.accessibilityAdjusted: ✅
-Stack.isVisible: ✅
-Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.isVisible: ✅
+SplitView.rotation: ✓ read rotation of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.zIndex: ✅
+Stack.accessibilityAdjusted: ✅
 Stepper.isVisible: ✅
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.pivotY: ✓ read pivotY of Surface: the host's own transform, checked against the layer it composed itself
@@ -55,7 +55,7 @@ Toggle.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a cont
 Toggle.isVisible: ✅
 Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.zIndex: ✅
-WebView.accessibilityActionPerformed: ✅
-WebView.accessibilityActions: ✅
-ZStack.presentationFrame: ✅
-ZStack.translationY: ✓ read translationY of ZStack: the host's own transform, checked against the layer it composed itself
+Toolbar.accessibilityAdjusted: – A reader meets the bar's own buttons, each stepping as its kind does: the bar takes no steps.
+WebView.presentationFrame: ✅
+WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself

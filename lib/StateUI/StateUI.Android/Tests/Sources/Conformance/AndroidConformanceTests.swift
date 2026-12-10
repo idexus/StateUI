@@ -130,6 +130,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testRefreshElement", testRefreshElement),
             ("testBarElement", testBarElement),
             ("testBarScrollEdgeElement", testBarScrollEdgeElement),
+            ("testToolbar", testToolbar),
             ("testActionElement", testActionElement),
             ("testButtonMenuElement", testButtonMenuElement),
             ("testLink", testLink),
@@ -258,6 +259,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testRefreshElement() throws { try conform(RefreshElementFamily.self) }
     func testBarElement() throws { try conform(BarElementFamily.self) }
     func testBarScrollEdgeElement() throws { try conform(BarScrollEdgeElementFamily.self) }
+    func testToolbar() throws { try conform(ToolbarFamily.self) }
     func testActionElement() throws { try conform(ActionElementFamily.self) }
     func testButtonMenuElement() throws { try conform(ButtonMenuElementFamily.self) }
     func testLink() throws { try conform(LinkFamily.self) }

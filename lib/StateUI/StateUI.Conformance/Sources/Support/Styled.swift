@@ -48,6 +48,7 @@ enum Styled {
             dimmed(TextEditor.self)
             dimmed(TextField.self)
             dimmed(TimePicker.self)
+            dimmed(Toolbar.self)
             dimmed(SplitView.self)
             dimmed(SplitWorkspace<WorkspaceSpecimen, Text>.self)
             dimmed(Stack.self)

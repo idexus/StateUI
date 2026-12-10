@@ -18,6 +18,14 @@ final class AppKitBottomToolbar: NSView {
     private let leading = NSStackView()
     private let trailing = NSStackView()
 
+    /// The room between two groups, and between the strip's edge and its controls.
+    static let groupSpacing = 12.0
+    static let inset = 8.0
+
+    /// The ground a toolbar standing in content paints behind its controls; a page's foot stands on its holder's.
+    /// Design: docs/design/platforms/appkit/runtime.md#a-toolbar-standing-in-content
+    private let band = AppKitBandView()
+
     /// The actions as the strip last drew them: the leading groups, the trailing, the overflow.
     private var shown: (leading: [[AppKitToolbarAction]], trailing: [[AppKitToolbarAction]], overflow: [[AppKitToolbarAction]])
         = ([], [], [])
@@ -32,9 +40,10 @@ final class AppKitBottomToolbar: NSView {
 
     init() {
         super.init(frame: .zero)
+        addSubview(band)
         for stack in [leading, trailing] {
             stack.orientation = .horizontal
-            stack.spacing = 12
+            stack.spacing = Self.groupSpacing
             addSubview(stack)
         }
         overflowMenu.autoenablesItems = false
@@ -43,6 +52,13 @@ final class AppKitBottomToolbar: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         nil
+    }
+
+    /// Its two runs of groups, the leading and the trailing; and what paints its ground.
+    var runs: [NSStackView] { [leading, trailing] }
+    var ground: AppKitBrush {
+        get { band.brush }
+        set { band.brush = newValue }
     }
 
     /// Whether the strip holds anything to show.
@@ -226,7 +242,8 @@ final class AppKitBottomToolbar: NSView {
 
     override func layout() {
         super.layout()
-        let inset = 8.0
+        band.frame = bounds
+        let inset = Self.inset
         let size = { (stack: NSStackView) in stack.fittingSize }
         let start = size(leading), end = size(trailing)
         // The leading groups take the room the trailing leave, an inset between; the strip's free room goes where the

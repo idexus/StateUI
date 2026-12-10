@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.layoutFrameChanged: ✅
 Button.splitLength: ✅
 Button.tapped: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
@@ -122,21 +122,22 @@ Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the r
 Spinner.tapCount: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.tapped: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transition: ✅
-SplitView.dismissed: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.gridColumnSpan: ✅
-SplitView.gridRowSpan: ✅
+SplitView.gridColumn: ✅
+SplitView.gridRow: ✅
+SplitView.heldChanged: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.layoutBody: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.transition: ✅
 SplitView.transitionID: ✅
+SplitWorkspace.dismissed: ✓ pressDown on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.gridColumnSpan: ✅
+SplitWorkspace.gridRowSpan: ✅
 SplitWorkspace.layoutFrameChanged: ✅
-SplitWorkspace.splitLength: ✅
-SplitWorkspace.tapped: ✓ pressDown on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-Stack.gridColumn: ✅
-Stack.gridRow: ✅
-Stack.heldChanged: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.layoutBody: ✅
+SplitWorkspace.transition: ✅
+Stack.area: ✅
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the drop interaction's handler told the driver's files, no drag session
+Stack.filesDropped: ✓ dropFiles on Stack: the drop interaction's handler told the driver's files, no drag session
+Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.layoutFrameChanged: ✅
-Stack.tapped: ✓ accessibilityPress on Stack: VoiceOver's activation, else a tap the view's listening is handed, no touch sent
 Stepper.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Stepper.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Stepper.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -184,17 +185,22 @@ Toggle.presentationFrameChanged: ✅
 Toggle.presentationSample: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.transitionScope: ✅
-WebView.area: ✅
-WebView.droppedFileTypes: ✓ dropFiles on WebView: the drop interaction's handler told the driver's files, no drag session
-WebView.filesDropped: ✓ dropFiles on WebView: the drop interaction's handler told the driver's files, no drag session
+Toolbar.layoutFrameChanged: ✅
+Toolbar.splitLength: ✅
+Toolbar.tapped: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent
+WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+WebView.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+WebView.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+WebView.horizontalAlignment: ✅
 WebView.interaction: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.layoutFrameChanged: ✅
-ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-ZStack.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-ZStack.horizontalAlignment: ✅
-ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.layoutFrameChanged: ✅
-ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+WebView.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+WebView.verticalAlignment: ✅
+ZStack.dragEnded: ✓ dragAndDrop on ZStack: the drag and drop interactions' handlers called, no drag session
+ZStack.dragStarting: ✓ dragAndDrop on ZStack: the drag and drop interactions' handlers called, no drag session
+ZStack.dragText: ✓ dragAndDrop on ZStack: the drag and drop interactions' handlers called, no drag session
+ZStack.interaction: ✓ sweep on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.isDraggable: ✓ dragAndDrop on ZStack: the drag and drop interactions' handlers called, no drag session
+ZStack.presentationSample: ✅
+ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.transitionID: ✅
-ZStack.verticalAlignment: ✅

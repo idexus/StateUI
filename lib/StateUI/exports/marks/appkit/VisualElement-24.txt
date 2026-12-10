@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Canvas.presentationFrame: ✅
@@ -37,10 +37,11 @@ Slider.zIndex: ✅
 Spacer.isVisible: ✅
 Spacer.rotation: ✓ read rotation of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.isVisible: ✅
-SplitView.rotation: ✓ read rotation of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.zIndex: ✅
-Stack.accessibilityAdjusted: ✅
+SplitView.accessibilityAdjusted: ✅
+SplitWorkspace.isVisible: ✅
+SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.layoutDirection: ✅
+Stack.zIndex: ✅
 Stepper.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Surface.accessibilityActionPerformed: ✅
 Surface.accessibilityActions: ✅
@@ -54,6 +55,7 @@ Toggle.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a con
 Toggle.isVisible: ✅
 Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.zIndex: ✅
-WebView.presentationFrame: ✅
-WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+Toolbar.zIndex: ✅
+WebView.pivotY: ✓ read pivotY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityActionPerformed: ✅
+ZStack.accessibilityActions: ✅

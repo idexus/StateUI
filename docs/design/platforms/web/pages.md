@@ -159,6 +159,26 @@ window's bar keeps no room between its parts, its title centered between them,
 and says once that a room written there was left out, as a bar keeping none
 does on every host.
 
+## A toolbar standing in content
+
+A `Toolbar` is the bar a page's foot stands (`WebBottomToolbar`, made
+`standsInContent`), with a class of its own (`stateui-toolbar`) whose rule
+paints the ground, the blur and the color it is given through the bars' own
+variables (`--stateui-bar-background`, `--stateui-bar-filter`,
+`--stateui-bar-foreground`), and none of its own where it is given none.
+Its buttons' style and its groups' spacing are the foot's. It shows its
+groups as its children are arranged, and the browser lays it out as wide as
+its room.
+
+A page's foot holding nothing hides itself (`hidden`). A toolbar standing
+in content writes nothing of its showing: `hidden` is what the host layer's
+one rule writes, for a toolbar its owner hid and for one holding nothing,
+and a bar writing it from what it holds would show a toolbar its owner hid.
+
+Its view's own `background` is written to a variable of its own
+(`--stateui-view-background`), which its rule paints only where the bar is
+given no ground: an inline background would cover the bar's.
+
 ## The safe area
 
 The page is drawn under a phone's status bar, notch and home indicator

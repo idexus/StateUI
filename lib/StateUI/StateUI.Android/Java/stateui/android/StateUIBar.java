@@ -15,6 +15,7 @@ import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -30,6 +31,9 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     /** What the navigation button does, as the Swift host numbers it. */
     // Swift: AndroidBarNavigation
     static final int NONE = 0, BACK = 1, SIDEBAR = 2, CLOSE = 3;
+
+    /** What lets a toolbar standing in content show its element's gestures the touches its buttons get. */
+    private final StateUIWatch watch = new StateUIWatch();
 
     private final long view;
 
@@ -390,5 +394,20 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     @Override
     public void onClick(View clicked) {
         StateUIHost.clicked(view);
+    }
+
+    /** Lets `listener`'s gestures see what the bar's buttons get: a toolbar standing in content is a view too. */
+    void watch(StateUIListener listener) {
+        watch.watch(listener);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        return watch.touch(this, event, super::dispatchTouchEvent);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return watch.hover(this, event, super::dispatchGenericMotionEvent);
     }
 }

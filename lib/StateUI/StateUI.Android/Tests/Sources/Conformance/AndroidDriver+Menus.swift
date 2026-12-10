@@ -73,6 +73,19 @@ extension AndroidDriver {
         guard let bar = edge == .bottom ? foot : Self.bar(over: page) else {
             throw DriverCannot("read the bar of \(page.type.name)")
         }
+        return Self.said(bar)
+    }
+
+    /// The bar a toolbar standing in content shows: its own, read as a page's is.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let bar = (toolbar.native as? AndroidElement)?.view as? AndroidBarView else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
+        }
+        return Self.said(bar)
+    }
+
+    /// What `bar` shows, as Android lays it out.
+    private static func said(_ bar: AndroidBarView) -> String {
         var (groups, overflow, group): ([[String]], [String], Int32?) = ([], [], nil)
         for entry in Self.laidOut(bar) {
             guard let item = bar.items.first(where: { ($0.native as? AndroidElement)?.menuPlace == Int(entry.id) - 1 })
@@ -233,7 +246,8 @@ extension AndroidDriver {
         let view = (root.native as? AndroidElement)?.view
         let split = (view as? AndroidSidebarView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
         let foot = (view as? AndroidPageView)?.toolbar.map { [$0] }
-        let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? foot ?? []
+        let standing = (view as? AndroidBarView).flatMap { $0.standsInContent ? [$0] : nil }
+        let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? foot ?? standing ?? []
         return own + (root.children + root.slots).flatMap(bars(in:))
     }
 

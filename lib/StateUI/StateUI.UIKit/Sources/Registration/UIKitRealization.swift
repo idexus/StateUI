@@ -95,6 +95,8 @@ enum UIKitRealization {
 
         // MARK: Entries - a control's or a part's own
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SpinnerContract.self, reason: Self.ownSteps),
+        .notPlanned(VisualElementContract.accessibilityAdjusted, on: ToolbarContract.self,
+            reason: "A reader meets the bar's own buttons, each stepping as its kind does: the bar takes no steps."),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: ButtonContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: LinkContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: ColorPickerContract.self, reason: Self.ownSteps),

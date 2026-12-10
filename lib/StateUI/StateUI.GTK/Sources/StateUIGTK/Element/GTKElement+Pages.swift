@@ -65,10 +65,7 @@ extension GTKElement {
         chrome.trailing = BarPart.groups(of: actions.end, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
         chrome.overflow = actions.overflowSections.map { $0.map(GTKToolbarAction.init) }
         chrome.search = actions.search?.gtk.view
-        let foot = element.chromeBottomActions
-        chrome.foot = GTKBottomToolbarActions(
-            leading: BarPart.groups(of: foot.start, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }, trailing: BarPart.groups(of: foot.end, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) },
-            overflow: foot.overflowSections.map { $0.map(GTKToolbarAction.init) })
+        chrome.foot = GTKBottomToolbarActions(element.chromeBottomActions)
         // GNOME keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         chrome.mainMenu = element.chromeMenus
             .editing(CoreLink().editWords, redo: KeyboardShortcut("z", modifiers: [.primary, .shift])).menus

@@ -1,4 +1,4 @@
-# revision 8.3
+# revision 9.3
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -34,6 +34,7 @@ TextEditor.style: ✅
 TextField.style: ✅
 TimePicker.style: ✅
 Toggle.style: ✅
+Toolbar.style: ✅
 ToolbarButton.style: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.style: – The title bar's commands stand in WinUI's own look.
 ToolbarLabel.style: – The title bar's commands stand in WinUI's own look.

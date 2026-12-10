@@ -82,6 +82,7 @@ extension NodeType {
     static let toggle = ToggleContract.nodeType
     static let tabView = TabViewContract.nodeType
     static let timePicker = TimePickerContract.nodeType
+    static let toolbar = ToolbarContract.nodeType
     static let toolbarButton = ToolbarButtonContract.nodeType
     static let toolbarToggle = ToolbarToggleContract.nodeType
     static let toolbarLabel = ToolbarLabelContract.nodeType

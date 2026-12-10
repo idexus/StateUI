@@ -1,4 +1,4 @@
-# revision 12.1
+# revision 13.1
 Button.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
 Capsule.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
@@ -39,6 +39,7 @@ TextField.background: ☑️ Android blurs nothing behind a view: a blur or glas
 TextSpan.background: ✅
 TimePicker.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
 Toggle.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
+Toolbar.background: ☑️ Android blurs nothing behind a view: a blur or glass shows the theme's color standing in, its tint over it.
 ToolbarButton.background: – A toolbar's actions stand in Android's own look.
 ToolbarGroup.background: – A toolbar's actions stand in Android's own look.
 ToolbarLabel.background: – A toolbar's actions stand in Android's own look.

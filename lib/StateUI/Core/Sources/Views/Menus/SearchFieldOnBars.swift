@@ -18,6 +18,9 @@ extension SearchField {
     /// What is said of a search field written on a page's foot.
     static let offTheFoot = "A page's search stands on its top bar: a SearchField written in .toolbar(.bottom) was left out"
 
+    /// What is said of a search written in a toolbar standing in content: it is left out.
+    static let offAToolbar = "A page's search stands on its top bar: a SearchField written in a Toolbar was left out"
+
     /// What a search field on a bar is: the bar's search, its text crossing as it does in content - the state's own
     /// attachment, both ways, which nobody reads as the bar is described - or its written words; its placeholder and
     /// being enabled from a state read as it is described, its submit heard; the rest left out by name.

@@ -129,6 +129,22 @@ or the secondary one - off the shared background
 (`hidesSharedBackground`), as status words stand on the bar itself; behind
 the overflow they are an action nobody can choose.
 
+## A toolbar standing in content
+
+A `Toolbar` is a `UIToolbar` of its own (`UIKitToolbarView`), holding the
+items a page's foot is made of - built by the foot's own builder
+(`UIKitBottomToolbar.items()`), made again only where they say something
+else. A page's foot is its navigation controller's toolbar, which stands
+nowhere but the foot; a view needs a bar it owns.
+
+It asks the width it is offered by UIKit's own height for a bar, what UIKit
+fits its items in where none is offered (`sizeThatFits`, `ToolbarRoom`);
+holding nothing it is hidden by the host layer's rule. It wears
+the material it is given by its appearance, painted at its own size so a
+gradient is a picture as large as the bar, and the color of what stands on
+it by its tint. A reader meets its buttons, each stepping as its kind does;
+the bar takes no steps of its own.
+
 ## Pictures on the bars
 
 A picture on a bar - an action's - stands 20 points tall, as a symbol stands

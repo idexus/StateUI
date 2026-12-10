@@ -1,4 +1,4 @@
-# revision 62.3
+# revision 63.3
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Canvas.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Canvas.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
@@ -40,7 +40,6 @@ MotionLayout.gridColumn: ✅
 MotionLayout.gridRow: ✅
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-MotionLayout.transitionID: ✅
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.pinchUpdated: ✓ pinch on Picker: the relay's report of the manipulation handed to the host, no touch sent
 Picker.presentationFrameChanged: ✅
@@ -71,15 +70,16 @@ Spacer.layoutFrameChanged: ✅
 Spacer.tapped: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
 Spinner.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Spinner.transitionScope: ✅
-SplitView.horizontalAlignment: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.pointerMoved: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.pointerPressed: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.pointerReleased: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.verticalAlignment: ✅
-SplitWorkspace.dismissed: ✓ pressDown on SplitWorkspace: the relay's report of the press handed to the host, no pointer sent
-Stack.layoutFrameChanged: ✅
-Stack.tapped: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
+SplitView.tapped: ✓ pressDown on SplitView: the relay's report of the press handed to the host, no pointer sent
+SplitView.transitionID: ✅
+SplitWorkspace.horizontalAlignment: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.verticalAlignment: ✅
+Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stepper.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Surface.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -99,6 +99,9 @@ Toggle.pinchUpdated: ✓ pinch on Toggle: the relay's report of the manipulation
 Toggle.presentationFrameChanged: ✅
 Toggle.splitLength: ✅
 Toggle.transitionScope: ✅
-WebView.interaction: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
-ZStack.pinchUpdated: ✓ pinch on ZStack: the relay's report of the manipulation handed to the host, no touch sent
-ZStack.presentationFrameChanged: ✅
+Toolbar.dismissed: ✓ pressDown on Toolbar: the relay's report of the press handed to the host, no pointer sent
+WebView.pinchUpdated: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+WebView.presentationFrameChanged: ✅
+ZStack.layoutBody: ✅
+ZStack.splitLength: ✅
+ZStack.tapped: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent

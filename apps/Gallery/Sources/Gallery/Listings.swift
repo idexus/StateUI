@@ -15063,6 +15063,47 @@ enum Listings {
             Toggle(words, isOn: value).kind(.switch)
         }
         """#,
+        "ToolbarViewSample": #"""
+        // Sources/Samples/Navigation/ToolbarViewSample.swift
+        @State private var list = "Milk, eggs"
+        @State private var locked = false
+        @State private var tools = true
+
+        var body: some View {
+            VStack {
+                Text("Add bread, lock the list, clear it from More. Turn the tools off: the bar takes no room.")
+
+                Toggle("Tools", isOn: $tools).kind(.switch)
+
+                // The list's own bar, as wide as its room. What a page's bar holds stands on it the same way: a
+                // button at its start, a setting, an action behind More.
+                Toolbar {
+                    if tools {
+                        Button("Add bread", action: add)
+                            .isEnabled(!locked)
+                            .placement(at: .start)
+                        Toggle("Lock", isOn: $locked)
+                        Button("Clear", action: clear)
+                            .isEnabled(!locked)
+                            .placement(at: .overflow)
+                            .role(.destructive)
+                    }
+                }
+
+                Text(list.isEmpty ? "Nothing to buy" : list)
+
+                Text(locked ? "Locked" : "Open")
+            }
+        }
+
+        private func add() {
+            list += list.isEmpty ? "bread" : ", bread"
+        }
+
+        private func clear() {
+            list = ""
+        }
+        """#,
         "TooltipSample": #"""
         // Sources/Samples/BasicInput/TooltipSample.swift
         @State private var detailed = false

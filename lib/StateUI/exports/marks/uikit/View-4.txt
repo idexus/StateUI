@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.dragEnded: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragText: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
@@ -60,9 +60,10 @@ Map.transitionID: ✅
 MotionLayout.dragEnded: ✓ dragAndDrop on MotionLayout: the drag and drop interactions' handlers called, no drag session
 MotionLayout.dragStarting: ✓ dragAndDrop on MotionLayout: the drag and drop interactions' handlers called, no drag session
 MotionLayout.dragText: ✓ dragAndDrop on MotionLayout: the drag and drop interactions' handlers called, no drag session
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the drag and drop interactions' handlers called, no drag session
 MotionLayout.presentationSample: ✅
+MotionLayout.transitionID: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.tapCount: ✓ tap on Path: the view's listening handed the recognizer's states, no touch sent
 Path.tapped: ✓ tap on Path: the view's listening handed the recognizer's states, no touch sent
@@ -126,25 +127,20 @@ Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the r
 Spinner.layoutFrameChanged: ✅
 Spinner.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Spinner.verticalAlignment: ✅
-SplitView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SplitView.panUpdated: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerMoved: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerPressed: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerReleased: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.presentationFrameChanged: ✅
-SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the drag and drop interactions' handlers called, no drag session
-SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the drag and drop interactions' handlers called, no drag session
-SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the drag and drop interactions' handlers called, no drag session
-SplitWorkspace.interaction: ✓ sweep on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the drag and drop interactions' handlers called, no drag session
-SplitWorkspace.presentationSample: ✅
-SplitWorkspace.transitionID: ✅
-Stack.layoutFrameChanged: ✅
-Stack.longPressDuration: ✅
-Stack.margin: ✅
-Stack.rotationUpdated: ✓ rotate on Stack: the view's listening handed the recognizer's states, no touch sent
+SplitView.layoutFrameChanged: ✅
+SplitView.longPressDuration: ✅
+SplitView.margin: ✅
+SplitView.rotationUpdated: ✓ rotate on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transitionScope: ✅
+SplitWorkspace.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SplitWorkspace.panUpdated: ✓ pan on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.presentationFrameChanged: ✅
+Stack.longPressed: ✓ longPress on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.pinchUpdated: ✓ pinch on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.transitionID: ✅
-Stack.transitionScope: ✅
 Stepper.swipeDirections: ✓ pan on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.swipeThreshold: ✓ pan on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.swiped: ✓ pan on Stepper: the view's listening handed the recognizer's states, no touch sent
@@ -188,11 +184,18 @@ Toggle.splitLength: ✅
 Toggle.tapCount: ✓ tap on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.tapped: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.transition: ✅
-WebView.longPressed: ✓ longPress on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.pinchUpdated: ✓ pinch on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.transitionID: ✅
-ZStack.swipeDirections: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.swipeThreshold: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.swiped: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+Toolbar.dragEnded: ✓ dragAndDrop on Toolbar: the drag and drop interactions' handlers called, no drag session
+Toolbar.dragStarting: ✓ dragAndDrop on Toolbar: the drag and drop interactions' handlers called, no drag session
+Toolbar.dragText: ✓ dragAndDrop on Toolbar: the drag and drop interactions' handlers called, no drag session
+Toolbar.interaction: ✓ sweep on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the drag and drop interactions' handlers called, no drag session
+Toolbar.presentationSample: ✅
+WebView.swipeDirections: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.swipeThreshold: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.swiped: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.tapped: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.transition: ✅
+ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.tapCount: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.tapped: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.transition: ✅

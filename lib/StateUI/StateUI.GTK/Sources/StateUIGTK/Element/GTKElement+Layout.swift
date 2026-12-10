@@ -32,6 +32,8 @@ extension GTKElement {
             _ = holder.setItems(element.controlContent.flatMap(\.gtk.layoutItem).map { [$0] } ?? [])
             return
         }
+        // A toolbar standing in content shows its own groups, by a bar's rules.
+        if let toolbar = view as? GTKToolbarView { return toolbar.show(GTKBottomToolbarActions(element.toolbarActions)) }
         let arranged = element.arrangedChildren.map(\.gtk)
         (view as? GTKNavigationStackView)?.titles = arranged.map { $0.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "" }
         (view as? GTKSidebarView)?.framedPanes = arranged.map { Self.framedTypes.contains($0.type) }

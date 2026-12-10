@@ -893,14 +893,19 @@ final class MountedTreeTests: XCTestCase {
         ])
         var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([HostPatch(id: .named("words"), type: .text)])
+        // A toolbar standing in content shows its groups in itself - a page's slots though they are elsewhere.
+        var toolbar = HostPatch(id: .named("toolbar"), type: .toolbar)
+        toolbar.children = .arranged([HostPatch(id: .named("group"), type: .toolbarGroup)])
         var root = HostPatch(id: .named("root"), type: .stack)
-        root.children = .arranged([button, stack])
+        root.children = .arranged([button, stack, toolbar, HostPatch(id: .named("empty"), type: .toolbar)])
         tree.apply(root, complete: true)
         let held = try XCTUnwrap(tree.root).children
 
         XCTAssertFalse(held[0].holdsShownElements, "a button holding its menus")
         XCTAssertTrue(held[1].holdsShownElements, "a stack holding words")
         XCTAssertFalse(held[1].children[0].holdsShownElements, "words")
+        XCTAssertTrue(held[2].holdsShownElements, "a toolbar holding its groups: a reader meets its items apart")
+        XCTAssertFalse(held[3].holdsShownElements, "a toolbar holding none")
     }
 
     func testAnElementsAccessibilityDescriptionIsItsOwn() {
@@ -1270,6 +1275,25 @@ final class MountedTreeTests: XCTestCase {
         }
         XCTAssertTrue(paged { $0.properties[PageElementContract.title.token] = .string("Inbox") }, "a page's own title")
         XCTAssertFalse(paged { $0.children = .changed([]) }, "something inside a page")
+    }
+
+    /// A TOOLBAR WHOSE HOLDINGS A RENDER CHANGED SHOWS ITS BAR AGAIN, IS SHOWN OR HIDDEN BY WHAT IT HOLDS, AND ITS
+    /// LAYOUT PLACES AGAIN: its native arranges its children and presents its visibility, then the layout placing
+    /// it arranges - what stood beside a toolbar emptied closes up as beside any view hidden.
+    func testAToolbarShownAgainIsPresentedAndItsLayoutPlacesAgain() throws {
+        let (tree, log) = Self.tree()
+        var toolbar = HostPatch(id: .named("toolbar"), type: .toolbar)
+        toolbar.children = .arranged([HostPatch(id: .named("group"), type: .toolbarGroup)])
+        var column = HostPatch(id: .named("column"), type: .stack)
+        column.children = .arranged([toolbar, HostPatch(id: .named("words"), type: .text)])
+        tree.apply(column, complete: true)
+        let mounted = try XCTUnwrap(tree.root?.first(id: .named("toolbar")))
+        (log.arranged, log.presented) = ([], [:])
+
+        mounted.showAgainWhatItHolds()
+
+        XCTAssertEqual(log.arranged, ["toolbar", "column"], "its own bar, then the layout placing it")
+        XCTAssertEqual(log.presented["toolbar"], [.isVisible], "shown or hidden as it now holds anything")
     }
 
     // MARK: - A tree over a recording native half

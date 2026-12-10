@@ -18,6 +18,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   toggle's own states stand on the bar, where the bar left them out. The bar's own buttons wear the look of their
   bar's edge.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)
+- **A bar's scroll edge is a tier of its own.** `barScrollEdge` belongs to `BarScrollEdgeElementContract`, the tier
+  `BarScrollEdgeElement` a stack, tabs and a sidebar view wear beside `BarElement`, where it was
+  `BarElementContract`'s: an extension reading it writes `BarScrollEdgeElementContract.barScrollEdge`.
+  `.barScrollEdge(_:)` is written as before.
 - **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
   one dot.
@@ -697,6 +701,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A toolbar standing in content.** `Toolbar { … }` is a page's bar as a view: it stands where it is written, as
+  wide as its room, and holds what `.toolbar { }` holds - buttons, toggles, menus, words, room and groups, an action
+  behind More - each platform showing it with its own bar. Its look is a bar's (`.barBackground`,
+  `.barForegroundColor`, `.barButtonStyle`, `.barGroupSpacing`, `Style<Toolbar>`), its items wear the styles of a
+  bar at a page's foot, and holding nothing it takes no room.
+  [Navigation and presentation](docs/interface/navigation-and-presentation.md#a-toolbar-in-content)
 - **A button's own content.** `Button("My account", action: open).content { … }` stands views of your own in place
   of the button's words and picture - passive ones: words, pictures, shapes and their layouts - while the button
   stays one control, pressed through its content and named by its words; in a menu and on a bar it shows its words

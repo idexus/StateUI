@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -34,6 +34,7 @@ TextEditor.language: – AppKit gives a view no language of its own: VoiceOver r
 TextField.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 TimePicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Toggle.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
+Toolbar.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 WebView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Window.language: ☑️ A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.
 ZStack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

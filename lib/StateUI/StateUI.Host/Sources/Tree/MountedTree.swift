@@ -319,6 +319,10 @@
     /// Design: docs/design/host/pages.md#a-render-that-touches-the-chrome
     var chromeTouched = false
 
+    /// The toolbars standing in content whose bar the patches applied since the last take changed, as touched.
+    /// Design: docs/design/host/pages.md#a-toolbar-standing-in-content
+    private var touchedToolbars: [MountedElement] = []
+
     /// The popovers their hosts could not show for want of their window, by mount.
     private var waitingPopovers: [UInt64: Weak<MountedElement>] = [:]
 
@@ -466,6 +470,18 @@
     public func takeChromeTouched() -> Bool {
         defer { chromeTouched = false }
         return chromeTouched
+    }
+
+    /// A patch changed what `toolbar` shows.
+    func touched(toolbar: MountedElement) {
+        if !touchedToolbars.contains(where: { $0 === toolbar }) { touchedToolbars.append(toolbar) }
+    }
+
+    /// The toolbars standing in content whose bar the patches applied since the last take changed - those still
+    /// standing - each once; forgotten as they are taken.
+    public func takeTouchedToolbars() -> [MountedElement] {
+        defer { touchedToolbars = [] }
+        return touchedToolbars.filter { $0.tree != nil }
     }
 
     /// Refreshes the dividers' spoken name when the language changes and lays the tree out again when its direction turns.

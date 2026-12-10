@@ -1045,6 +1045,53 @@ NavigationStack($path) {
 .barScrollEdge(.hard)
 ```
 
+## A toolbar in content
+
+`.toolbar { }` says a page's actions, which the platform stands on the page's
+own bars. A `Toolbar` is the same bar as a view: it stands where it is written,
+as wide as its room, and holds what a page's bar holds - a button, a toggle, a
+menu, words, room, a group of them, an action behind More:
+
+```swift
+import StateUI
+
+struct ShoppingList: View {
+    @State private var list = "Milk, eggs"
+    @State private var locked = false
+
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Add bread") { list += ", bread" }
+                    .isEnabled(!locked)
+                    .placement(at: .start)
+                Toggle("Lock", isOn: $locked)
+                Button("Clear") { list = "" }
+                    .placement(at: .overflow)
+                    .role(.destructive)
+            }
+            Text(list)
+        }
+    }
+}
+```
+
+An item is placed as on a page's bar: `.placement(at: .start)` at the bar's
+start, the rest at its end, `.overflow` behind More. Each platform shows it
+with its own bar, and the items wear the styles of a bar at a page's foot -
+`.toolbarButton`, `.toolbarToggle` and `.toolbarGroup`, refined by their
+`(.bottom)` - so a look written once dresses both.
+
+The bar's own look is said on it as on a stack's bar - `.barBackground(_:)`,
+`.barForegroundColor(_:)`, `.barButtonStyle(_:)`, `.barGroupSpacing(_:)` - or
+once for every toolbar in a `Style<Toolbar>`. Unsaid, it stands on what is
+under it, or on the `.background` it is given as any view; given both, the
+bar's ground stands. Holding nothing - its items behind a condition that is
+false - it stands not shown, as a view hidden: it takes no room, and what
+stood under it closes up. A page's search stands on
+its top bar alone: a `SearchField` written in a `Toolbar` is left out and said
+once.
+
 ## Menu bars and context menus
 
 A page's menus are declared like its actions, with `.menuBar { }` on the

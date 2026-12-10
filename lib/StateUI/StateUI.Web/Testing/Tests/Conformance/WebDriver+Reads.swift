@@ -218,7 +218,9 @@ extension WebDriver {
     }
 
     /// The bar `element` stands under: the bar of the sheet it stands in, else the window's.
-    private func standingBar(over element: MountedElement) throws -> WebWindowBar {
+    private func standingBar(over element: MountedElement) throws -> WebDOMView {
+        // A toolbar standing in content wears its look itself.
+        if element.type == .toolbar, let own = (element.native as? WebElement)?.view { return own }
         guard let controller = runtime?.roster.controllers.first else { throw DriverCannot("find the window's bar") }
         let sheet = controller.sheets.last { shown in
             var each: MountedElement? = element

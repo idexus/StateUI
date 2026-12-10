@@ -51,6 +51,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Spacer": WinUIDriver.noEnabledState,
         "read isEnabled of Text": WinUIDriver.noEnabledState,
         "read isEnabled of ZStack": WinUIDriver.noEnabledState,
+        "read isEnabled of Toolbar": WinUIDriver.noEnabledState,
         "read isEnabled of MotionLayout": WinUIDriver.noEnabledState,
         "read growsWithText of TextEditor":
             "an editor's growing is StateUI's measuring, which no property of WinUI's holds; its frames prove it",

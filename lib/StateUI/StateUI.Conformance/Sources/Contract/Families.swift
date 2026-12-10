@@ -124,6 +124,7 @@
         RefreshElementFamily.self,
         BarElementFamily.self,
         BarScrollEdgeElementFamily.self,
+        ToolbarFamily.self,
         ActionElementFamily.self,
         ButtonMenuElementFamily.self,
         ControlContentElementFamily.self,

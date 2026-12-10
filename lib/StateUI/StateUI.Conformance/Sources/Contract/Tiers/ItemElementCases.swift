@@ -145,10 +145,11 @@ enum ItemElementCases {
     }
 }
 
-/// Where a bar's item stands: on the bar, behind its overflow, at the page's foot, in a group - its name in a
-/// case's, how the bar is read and what it shows while the item can be chosen and while it cannot.
+/// Where a bar's item stands: on the bar, behind its overflow, at the page's foot, in a group, in a toolbar standing
+/// in the page's content - its name in a case's, how the bar is read and what it shows while the item can be chosen
+/// and while it cannot.
 enum BarItemPlace: CaseIterable {
-    case onTheBar, behindTheOverflow, atTheFoot, inAGroup
+    case onTheBar, behindTheOverflow, atTheFoot, inAGroup, inAToolbar
 
     var name: String {
         switch self {
@@ -156,6 +157,7 @@ enum BarItemPlace: CaseIterable {
         case .behindTheOverflow: "BehindTheOverflow"
         case .atTheFoot: "AtTheFoot"
         case .inAGroup: "InAGroup"
+        case .inAToolbar: "InAToolbar"
         }
     }
 
@@ -166,7 +168,8 @@ enum BarItemPlace: CaseIterable {
     /// The bar holding the item, as its reader meets it.
     @MainActor
     func bar(_ s: CaseHarness) throws -> String {
-        reading(try s.bar(of: try shownPage(s), at: self == .atTheFoot ? .bottom : .top))
+        if self == .inAToolbar { return reading(try s.toolbar(s.element("toolbar"))) }
+        return reading(try s.bar(of: try shownPage(s), at: self == .atTheFoot ? .bottom : .top))
     }
 }
 
@@ -432,6 +435,7 @@ enum Chosen {
                 case .behindTheOverflow: page.toolbar { toggle.placement(at: .overflow) }
                 case .atTheFoot: page.toolbar(.bottom) { toggle }
                 case .inAGroup: page.toolbar { ToolbarGroup { toggle } }
+                case .inAToolbar: VStack { page; Toolbar { toggle }.id("toolbar") }
                 }
             } else {
                 let button = Button("Item") { heard() }.isEnabled(enabled).id("item")
@@ -440,6 +444,7 @@ enum Chosen {
                 case .behindTheOverflow: page.toolbar { button.placement(at: .overflow) }
                 case .atTheFoot: page.toolbar(.bottom) { button }
                 case .inAGroup: page.toolbar { ToolbarGroup { button } }
+                case .inAToolbar: VStack { page; Toolbar { button }.id("toolbar") }
                 }
             }
             return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

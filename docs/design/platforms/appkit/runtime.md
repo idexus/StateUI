@@ -224,6 +224,23 @@ size (`AppKitBarLabelTests`). The strip is made again only where an action
 draws otherwise, and follows the page's actions whenever the window's chrome
 is composed.
 
+## A toolbar standing in content
+
+A `Toolbar` is the strip a page's foot stands (`AppKitBottomToolbar`), as a
+view its layout measures: it asks the width it is offered by the strip's own
+height, its controls' width where none is offered (`fittingContentSize`,
+`ToolbarRoom`). It shows its groups as its children are arranged
+(`AppKitElement.arrangeChildren`), each control made by what makes the
+foot's; holding nothing it is hidden by the host layer's rule.
+
+Its ground is painted - a color or a gradient, a blur or glass by the color
+standing in for it - and none where it is given none, so it stands on what
+is under it (`wear(ground:)`). Its controls and the room between them stay
+the Mac's own, as a window's toolbar keeps them: `barForegroundColor` is
+not realized on it, since it holds no title and its controls keep the
+system's color. A reader meets its controls, each stepping as its kind
+does; the strip takes no steps of its own.
+
 ## A popover
 
 A view's popover is AppKit's `NSPopover` by its anchor's view, as large as

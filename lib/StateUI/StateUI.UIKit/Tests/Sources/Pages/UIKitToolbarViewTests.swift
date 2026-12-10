@@ -1,0 +1,122 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import UIKit
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+@testable import StateUIUIKit
+import XCTest
+
+/// A page of an editor: words, a toolbar whose items a state takes away, words under it.
+private struct EditorPage: View {
+    let holds: State<Bool>
+    let words: State<String>
+    let heard: Received
+
+    var body: some View {
+        VStack {
+            Text("Above")
+            Toolbar {
+                if holds.wrappedValue {
+                    Button(words.wrappedValue) { heard.values.append("bold") }.id("bold").placement(at: .start)
+                    Button("Share") { heard.values.append("share") }.id("share")
+                    Button("Clear") { heard.values.append("clear") }.id("clear").placement(at: .overflow)
+                }
+            }
+            .barBackground(.color(.navy))
+            .barForegroundColor(.white)
+            Text("Below")
+        }
+        .spacing(10)
+    }
+}
+
+/// What a test heard, in order.
+@MainActor
+private final class Received {
+    var values: [String] = []
+}
+
+/// A toolbar standing in content is a toolbar of UIKit's own holding the items a page's foot is made of: as wide as
+/// its room and as tall as UIKit's bar, showing its own groups, and no part of its page's bars.
+/// Design: docs/design/platforms/uikit/pages.md#a-toolbar-standing-in-content
+@MainActor
+final class UIKitToolbarViewTests: XCTestCase {
+    private func running() -> (host: UIKitRuntime, holds: State<Bool>, words: State<String>, heard: Received) {
+        let (holds, words, heard) = (State(wrappedValue: true), State(wrappedValue: "Bold"), Received())
+        let host = UIKitRuntime.running { EditorPage(holds: holds, words: words, heard: heard) }
+        host.layOut()
+        return (host, holds, words, heard)
+    }
+
+    /// The titles of the bar's own actions, in order.
+    private func titles(_ bar: UIKitToolbarView) -> [String] {
+        (bar.items ?? []).compactMap { $0.primaryAction?.title }
+    }
+
+    /// IT STANDS IN ITS LAYOUT AS WIDE AS ITS ROOM AND AS TALL AS UIKIT'S BAR, between the words above it and below,
+    /// its items the ones the foot's builder makes - its More holding what stands behind it.
+    func testItStandsInItsLayoutAsWideAsItsRoom() throws {
+        let (host, _, _, _) = running()
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(UIKitToolbarView.self).first)
+        let texts = host.views(UIKitTextView.self)
+        let room = try XCTUnwrap(bar.superview)
+
+        XCTAssertEqual(bar.frame.width, room.bounds.width, accuracy: 1, "as wide as its room")
+        XCTAssertGreaterThanOrEqual(bar.frame.height, 44)
+        XCTAssertLessThanOrEqual(bar.frame.height, 50)
+        XCTAssertEqual(texts.count, 2)
+        // The stack stands them edge to edge at thirds of a point: a sliver of rounding is no overlap.
+        let inside = bar.frame.insetBy(dx: 0, dy: 0.5)
+        XCTAssertTrue(texts.allSatisfy { !$0.frame.intersects(inside) }, "between its neighbors, over neither")
+        XCTAssertEqual(titles(bar), ["Bold", "Share"])
+        let more = try XCTUnwrap((bar.items ?? []).first { $0.identifier == UIKitBottomToolbar.moreIdentifier })
+        XCTAssertEqual(more.menu?.children.count, 1, "one section behind More")
+    }
+
+    /// WHAT CHANGES INSIDE IT SHOWS ITS BAR AGAIN: an item's words; holding nothing it takes no room, and its items
+    /// given back stand again.
+    func testWhatChangesInsideItShowsItsBarAgain() throws {
+        let (host, holds, words, _) = running()
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(UIKitToolbarView.self).first)
+
+        words.wrappedValue = "Heavy"
+        host.runtime.pump.turn()
+        host.layOut()
+        XCTAssertEqual(titles(bar), ["Heavy", "Share"], "an item's words")
+
+        holds.wrappedValue = false
+        host.runtime.pump.turn()
+        host.layOut()
+        XCTAssertTrue(bar.isHidden, "holding nothing, it stands not shown")
+        // The words under it stand one spacing from the words above it, as beside any view hidden.
+        let texts = host.views(UIKitTextView.self)
+        host.settle { abs(texts[1].frame.minY - texts[0].frame.maxY - 10) < 0.5 }
+        XCTAssertEqual(texts[1].frame.minY - texts[0].frame.maxY, 10, accuracy: 0.5, "no room and no spacing of its own")
+
+        holds.wrappedValue = true
+        host.runtime.pump.turn()
+        host.layOut()
+        XCTAssertGreaterThanOrEqual(bar.frame.height, 44)
+        XCTAssertEqual(titles(bar), ["Heavy", "Share"])
+    }
+
+    /// ITS ITEM PRESSED RUNS - the control a touch on the bar reaches - AND IT WEARS ITS LOOK: its material and
+    /// the color of what stands on it.
+    func testItsItemRunsAndItWearsItsLook() throws {
+        let (host, _, _, heard) = running()
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(UIKitToolbarView.self).first)
+        bar.layoutIfNeeded()
+        let hit = bar.hitTest(CGPoint(x: 40, y: bar.bounds.midY), with: nil)
+        let control = sequence(first: hit, next: { $0?.superview }).prefix { $0 != nil && $0 !== bar }
+            .compactMap { $0 as? UIControl }.first
+
+        try XCTUnwrap(control, "a touch at its first item reaches a control").sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(heard.values, ["bold"])
+        XCTAssertEqual(bar.standardAppearance.backgroundColor, UIColor(stateUI: Color.navy.memberValue))
+        XCTAssertEqual(bar.foreground, UIColor(stateUI: Color.white.memberValue))
+    }
+}

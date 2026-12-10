@@ -807,6 +807,25 @@ extern "C" void stateui_winui_bottom_toolbar_set_action_menu(
     }
 }
 
+extern "C" void stateui_winui_bottom_toolbar_set_look(
+    StateUIObjectRef handle, StateUIGround kind, uint32_t argb, float opacity, float tintOpacity, StateUIBrush gradient,
+    bool hasForeground, uint32_t foreground, int32_t theme
+) {
+    try {
+        // A toolbar standing in content wears a bar's look as the title bar does: its ground, its own theme, and
+        // its actions' words in the color written.
+        // Design: docs/design/platforms/winui/pages.md#a-toolbar-standing-in-content
+        auto foot = borrow<controls::Grid>(handle);
+        if (auto painted = barGround(kind, argb, opacity, tintOpacity, gradient)) foot.Background(painted);
+        else foot.ClearValue(controls::Panel::BackgroundProperty());
+        if (foot.RequestedTheme() != elementTheme(theme)) foot.RequestedTheme(elementTheme(theme));
+        auto words = hasForeground ? xaml::Media::Brush(media::SolidColorBrush(color(foreground))) : nullptr;
+        paintActions(headEdges(foot), words);
+    } catch (...) {
+        report("painting a toolbar standing in content");
+    }
+}
+
 ActionEdges stateui::footActionEdges(controls::Grid const &foot) {
     return headEdges(foot);
 }

@@ -143,9 +143,8 @@ extension GTKDriver {
     /// Every menu standing now, with the widget it stands on: the main menus, the views' context menus, the buttons'
     /// menus on the bars and among the views.
     private func shownMenus() -> [(GTKWidget, GTKMenu)] {
-        let bars = pageBars().flatMap { each in
-            each.buttons + each.overflowButtons + (each.bottomToolbar.map { $0.buttons + $0.overflowButtons } ?? [])
-        }
+        let bars = pageBars().flatMap { $0.buttons + $0.overflowButtons }
+            + bottomToolbars().flatMap { $0.buttons + $0.overflowButtons }
         return pageBars().compactMap { each in each.mainMenu.map { ($0.button, $0.menu) } }
             + (runtime?.views(GTKView.self) ?? []).compactMap { view in view.contextMenu.map { (view.widget, $0.menu) } }
             + ((runtime?.views(GTKButtonView.self) ?? []) + bars).compactMap { button in button.menu.map { (button.widget, $0) } }

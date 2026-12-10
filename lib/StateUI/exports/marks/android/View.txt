@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Button.area: ✅
 Button.dismissed: ✅
@@ -1504,6 +1504,49 @@ Toggle.transition: ✅
 Toggle.transitionID: ✅
 Toggle.transitionScope: ✅
 Toggle.verticalAlignment: ✅
+Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.area: ✅
+Toolbar.dismissed: ✅
+Toolbar.dragEnded: ✓ dragAndDrop on Toolbar: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.dragStarting: ✓ dragAndDrop on Toolbar: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.dragText: ✓ dragAndDrop on Toolbar: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.droppedFileTypes: ✓ dropFiles on Toolbar: the view's drag listener's report told the driver's documents, no drag started
+Toolbar.filesDropped: ✓ dropFiles on Toolbar: the view's drag listener's report told the driver's documents, no drag started
+Toolbar.gridColumn: ✅
+Toolbar.gridColumnSpan: ✅
+Toolbar.gridRow: ✅
+Toolbar.gridRowSpan: ✅
+Toolbar.heldChanged: ✅
+Toolbar.horizontalAlignment: ✅
+Toolbar.interaction: ✅
+Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.layoutBody: ✅
+Toolbar.layoutFrameChanged: ✅
+Toolbar.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+Toolbar.longPressed: – Android's toolbar buttons take a held press for their own hint: the bar hears none of its own.
+Toolbar.margin: ✅
+Toolbar.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Toolbar.panUpdated: ✅
+Toolbar.pinchUpdated: ✅
+Toolbar.pointerMoved: ✅
+Toolbar.pointerPressed: ✅
+Toolbar.pointerReleased: ✅
+Toolbar.presentationFrameChanged: ✅
+Toolbar.presentationSample: ✅
+Toolbar.rotationUpdated: ✅
+Toolbar.splitLength: ✅
+Toolbar.swipeDirections: ✅
+Toolbar.swipeThreshold: ✅
+Toolbar.swiped: ✅
+Toolbar.tapCount: ✅
+Toolbar.tapped: ✅
+Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toolbar.transition: ✅
+Toolbar.transitionID: ✅
+Toolbar.transitionScope: ✅
+Toolbar.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 WebView.area: ✅
 WebView.dismissed: ✅

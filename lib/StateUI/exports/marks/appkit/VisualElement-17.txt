@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.zIndex: ✅
 Canvas.isVisible: ✅
 Canvas.rotation: ✓ read rotation of Canvas: the host's own transform, checked against the layer it composed itself
@@ -34,10 +34,10 @@ Slider.opacity: ✅
 Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.tooltip: ✅
 Spinner.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-SplitView.tooltip: ✅
-SplitWorkspace.opacity: ✅
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitWorkspace.tooltip: ✅
+Stack.opacity: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Surface.zIndex: ✅
 Text.pivotY: ✓ read pivotY of Text: the host's own transform, checked against the layer it composed itself
@@ -49,6 +49,8 @@ Toggle.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every
 Toggle.opacity: ✅
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.tooltip: ✅
-WebView.isVisible: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+Toolbar.opacity: ✅
+Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ZStack.layoutDirection: ✅
+ZStack.zIndex: ✅

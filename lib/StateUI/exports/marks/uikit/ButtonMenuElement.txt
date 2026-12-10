@@ -1,5 +1,5 @@
-# revision 4.1
+# revision 5.1
 Button.menuOpening: ✅
 Button.showsMenuArrow: ✅
-ToolbarButton.menuOpening: ☑️ UIKit's bar offers no arrow part: a split bar button opens its menu on a long press.
+ToolbarButton.menuOpening: ◐ cannot read the menu ToolbarButton opens: its bar button opens none - UIKit's driver has no path for it yet
 ToolbarButton.showsMenuArrow: – A UIKit bar button shows no arrow: its menu opens from its tap or its long press.

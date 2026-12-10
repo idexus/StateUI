@@ -176,6 +176,26 @@ holding its picture and words in the theme's secondary color of words
 told by its place as an action is; a painted bar's words color leaves them
 in their theme's; behind "more" they are a button nobody can choose.
 
+## A toolbar standing in content
+
+A `Toolbar` is a panel of StateUI's own (`WinUIToolbarView`) holding the row
+of command bars a page's foot stands (`WinUIBottomToolbarView`). The row is
+a plain grid, which carries no automation peer and no enabled state: the
+panel is the view, met by assistive technology, named, shown, enabled and
+given a background as any layout is. It asks the width it is offered by the
+row's own height, what its actions ask where none is offered
+(`contentSize`, `ToolbarRoom`), lays the row out across itself, and shows
+its groups as its children are arranged; holding nothing it is hidden by
+the host layer's rule.
+
+The row wears a bar's look as the title bar wears its own
+(`stateui_winui_bottom_toolbar_set_look`): its ground - a color, the in-app
+acrylic for a blur, a gradient over its box - its own theme, dark under
+light words, and its actions' words in the color written. Actions drawn
+anew are plain controls, so the look is painted again after each showing -
+the first among them, since the look is written before the actions are.
+The row's ground lies over the panel's own background.
+
 ## A navigation stack
 
 A navigation stack shows its top page across its whole frame; the pages below

@@ -1,4 +1,4 @@
-# revision 62.1
+# revision 63.1
 Button.layoutFrameChanged: ✅
 Button.longPressDuration: ✅
 Button.margin: ✅
@@ -29,6 +29,7 @@ Grid.droppedFileTypes: ✓ dropFiles on Grid: the window's drop routing told the
 Grid.filesDropped: ✓ dropFiles on Grid: the window's drop routing told the driver's files, no dragging session
 Grid.interaction: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.layoutFrameChanged: ✅
+Grid.transitionID: ✅
 Image.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Image.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Image.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
@@ -55,7 +56,7 @@ Map.interaction: ✓ pressDown on Map: handed to the host's recognizer or handle
 Map.tapCount: ✓ tap on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.tapped: ✓ tap on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ notch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.longPressDuration: ✅
 MotionLayout.margin: ✅
@@ -91,7 +92,6 @@ ProgressBar.dragText: ✓ dragAndDrop on ProgressBar: the drag source and the wi
 ProgressBar.interaction: ✓ sweep on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the drag source and the window's drop routing told by the driver, no dragging session
 ProgressBar.presentationSample: ✅
-Rectangle.layoutFrameChanged: ✅
 Rectangle.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Rectangle.panUpdated: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.pointerMoved: ✓ hover on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
@@ -124,18 +124,17 @@ Spinner.pointerMoved: ✓ hover on Spinner: handed to the host's recognizer or h
 Spinner.pointerPressed: ✓ hover on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.pointerReleased: ✓ hover on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.presentationFrameChanged: ✅
-SplitView.longPressed: ✓ longPress on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.pinchUpdated: ✓ pinch on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.transitionID: ✅
-SplitWorkspace.layoutFrameChanged: ✅
-SplitWorkspace.longPressDuration: ✅
-SplitWorkspace.margin: ✅
-SplitWorkspace.rotationUpdated: ✓ rotate on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.transitionScope: ✅
-Stack.swipeDirections: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.swipeThreshold: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.swiped: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.tapped: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.swipeDirections: ✓ pan on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.swipeThreshold: ✓ pan on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.swiped: ✓ pan on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.tapped: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.transition: ✅
+SplitWorkspace.longPressed: ✓ longPress on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.pinchUpdated: ✓ pinch on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.transitionID: ✅
+Stack.interaction: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.tapCount: ✓ tap on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.tapped: ✓ tap on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.transition: ✅
 Stack.transitionID: ✅
 Stepper.layoutFrameChanged: ✅
@@ -185,10 +184,16 @@ Toggle.interaction: ✓ pressDown on Toggle: handed to the host's recognizer or 
 Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
 Toggle.transition: ✅
-WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.tapCount: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.tapped: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.transition: ✅
+Toolbar.layoutFrameChanged: ✅
+Toolbar.longPressDuration: ✅
+Toolbar.margin: ✅
+Toolbar.rotationUpdated: ✓ rotate on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.transitionScope: ✅
+WebView.layoutFrameChanged: ✅
+WebView.splitLength: ✅
+WebView.tapped: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.dismissed: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.gridColumnSpan: ✅
+ZStack.gridRowSpan: ✅
 ZStack.layoutFrameChanged: ✅
-ZStack.splitLength: ✅
-ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.transition: ✅

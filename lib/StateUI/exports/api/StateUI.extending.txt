@@ -1106,6 +1106,7 @@ swift.conformance StepperContract: StateUI.ElementContract
 swift.conformance StepperProperties: StateUI.PropertyContainer
 swift.conformance StyleTarget: StateUI.PropertyContainer
 swift.conformance StyledElementContract: StateUI.Contract
+swift.conformance Styling: StateUI.BarElement where Target : BarElement, Target : StyleTarget
 swift.conformance Styling: StateUI.BarItemElement where Target : BarItemElement, Target : StyleTarget
 swift.conformance Styling: StateUI.BorderElement where Target : BorderElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ButtonMenuElement where Target : ButtonMenuElement, Target : StyleTarget
@@ -1128,6 +1129,7 @@ swift.conformance Styling: StateUI.LineHeightElement where Target : LineHeightEl
 swift.conformance Styling: StateUI.MapProperties where Target == Map
 swift.conformance Styling: StateUI.PaddingElement where Target : PaddingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PlaceholderElement where Target : PlaceholderElement, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : BarElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : BarItemElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : BorderElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : ButtonMenuElement, Target : StyleTarget
@@ -1433,6 +1435,16 @@ swift.conformance ToggleContract: StateUI.ElementContract
 swift.conformance ToggleElement: StateUI.PropertyContainer
 swift.conformance ToggleElementContract: StateUI.Contract
 swift.conformance ToggleKind: StateUI.HostRepresentable
+swift.conformance Toolbar: StateUI.AutomationElement
+swift.conformance Toolbar: StateUI.BarElement
+swift.conformance Toolbar: StateUI.Element
+swift.conformance Toolbar: StateUI.ElementView
+swift.conformance Toolbar: StateUI.ModifiableElement
+swift.conformance Toolbar: StateUI.PropertyContainer
+swift.conformance Toolbar: StateUI.StyleTarget
+swift.conformance Toolbar: StateUI.ViewProperties
+swift.conformance Toolbar: StateUI.VisualElement
+swift.conformance Toolbar: StateUI.VisualElementProperties
 swift.conformance ToolbarButton: StateUI.ActionElement
 swift.conformance ToolbarButton: StateUI.AutomationElement
 swift.conformance ToolbarButton: StateUI.BarButtonElement
@@ -1450,6 +1462,8 @@ swift.conformance ToolbarButton: StateUI.TextAndIconElement
 swift.conformance ToolbarButton: StateUI.TextColorElement
 swift.conformance ToolbarButtonContract: StateUI.Contract
 swift.conformance ToolbarButtonContract: StateUI.ElementContract
+swift.conformance ToolbarContract: StateUI.Contract
+swift.conformance ToolbarContract: StateUI.ElementContract
 swift.conformance ToolbarEdge: StateUI.HostRepresentable
 swift.conformance ToolbarGroup: StateUI.BarItemElement
 swift.conformance ToolbarGroup: StateUI.BorderElement
@@ -2437,6 +2451,17 @@ swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Toggle.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method Toolbar.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Toolbar.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toolbar.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toolbar.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toolbar.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toolbar.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toolbar.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toolbar.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method Toolbar.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method Toolbar.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method Toolbar.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
 swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
@@ -2769,6 +2794,8 @@ swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property Toggle.node: @MainActor var node: Node
 swift.property Toggle.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToggleKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property Toolbar.node: @MainActor var node: Node
+swift.property Toolbar.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToolbarButton.node: @MainActor var node: Node
 swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarGroup.node: @MainActor var node: Node
@@ -3751,12 +3778,19 @@ swift.type.property ToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToggleContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToggleElementContract.members: static let members: [any ContractMember]
 swift.type.property ToggleElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property Toolbar.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarButtonContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarButtonContract.layer: static var layer: ElementLayer { get }
 swift.type.property ToolbarButtonContract.members: static let members: [any ContractMember]
 swift.type.property ToolbarButtonContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarButtonContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarButtonContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ToolbarContract.layer: static let layer: ElementLayer
+swift.type.property ToolbarContract.layer: static var layer: ElementLayer { get }
+swift.type.property ToolbarContract.members: static let members: [any ContractMember]
+swift.type.property ToolbarContract.nodeType: static let nodeType: NodeType
+swift.type.property ToolbarContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property ToolbarContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToolbarGroup.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarGroupContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarGroupContract.layer: static var layer: ElementLayer { get }

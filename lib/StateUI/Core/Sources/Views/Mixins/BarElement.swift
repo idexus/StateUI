@@ -50,31 +50,6 @@ extension BarElement {
         barBackground(.gradient(value))
     }
 
-    /// The bar's color from a state, `$x`: the host animates it to each new value.
-    public func barBackground(_ state: Binding<Color>) -> Modified {
-        twin(BarElementContract.barBackground, carrying: state)
-    }
-
-    /// The bar's material from a state, `$x`: the host shows each new material as it stands.
-    public func barBackground(_ state: Binding<Material>) -> Modified {
-        twin(BarElementContract.barBackground, by: state)
-    }
-
-    /// `barButtonStyle` from a state, `$x`: the host shows each new look as it stands.
-    public func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Modified {
-        twin(BarElementContract.barButtonStyle, by: state)
-    }
-
-    /// `barGroupSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
-    public func barGroupSpacing(_ state: Binding<Double>) -> Modified {
-        twin(BarElementContract.barGroupSpacing, by: state)
-    }
-
-    /// `barForegroundColor` from a state, `$x`: the host animates the color to each new value.
-    public func barForegroundColor(_ state: Binding<Color>) -> Modified {
-        twin(BarElementContract.barForegroundColor, by: state)
-    }
-
     /// How the bar's buttons stand where the host draws them itself - the
     /// Web: `.glass`, `.plain`, `.rounded`, or the platform's own,
     /// `.automatic`, unless said - the look the bar's actions' style
@@ -99,5 +74,33 @@ extension BarElement {
     /// platform's warning color.
     public func barForegroundColor(_ value: Color) -> Modified {
         setValue(BarElementContract.barForegroundColor, value)
+    }
+}
+
+// A style takes a bar's look as values alone: a state is an element's to follow.
+extension BarElement where Self: VisualElement {
+    /// The bar's color from a state, `$x`: the host animates it to each new value.
+    public func barBackground(_ state: Binding<Color>) -> Modified {
+        twin(BarElementContract.barBackground, carrying: state)
+    }
+
+    /// The bar's material from a state, `$x`: the host shows each new material as it stands.
+    public func barBackground(_ state: Binding<Material>) -> Modified {
+        twin(BarElementContract.barBackground, by: state)
+    }
+
+    /// `barButtonStyle` from a state, `$x`: the host shows each new look as it stands.
+    public func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Modified {
+        twin(BarElementContract.barButtonStyle, by: state)
+    }
+
+    /// `barGroupSpacing` from a state, `$x`: the host sets each new room, and no view is rebuilt for it.
+    public func barGroupSpacing(_ state: Binding<Double>) -> Modified {
+        twin(BarElementContract.barGroupSpacing, by: state)
+    }
+
+    /// `barForegroundColor` from a state, `$x`: the host animates the color to each new value.
+    public func barForegroundColor(_ state: Binding<Color>) -> Modified {
+        twin(BarElementContract.barForegroundColor, by: state)
     }
 }

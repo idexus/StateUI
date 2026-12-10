@@ -183,6 +183,32 @@ given the link, and the page hears it - written on any view the page shows,
 or on the arrangement where a page stands, which takes it as it takes a
 title. A link is what moves a window's navigation, which a page and an
 arrangement own; a view that is no page's says nothing of it.
+## A toolbar standing in content
+
+A page says its actions with `.toolbar { }`: a declaration its page's bars
+are composed from, with those of the arrangements around it. A `Toolbar { }`
+is a view - the same bar, standing where it is written, as wide as its room -
+and holds what a page's bar holds, built by the same builder
+(`ToolbarBuilder`, `ToolbarContent.groups(standingAt:searchLeftOut:)`), so
+an item is one value in either place.
+
+Its node holds its groups as children, standing as the groups of a bar at a
+page's foot do (`BarStanding`): an item wears the styles a foot's item
+wears, and a look written for the foot dresses both. Its own look is a
+bar's (`BarElement`: `.barBackground`, `.barForegroundColor`,
+`.barButtonStyle`, `.barGroupSpacing`), on it or in a `Style<Toolbar>`; it
+wears a view's tiers besides, and no scroll edge - that is a page's bar's
+(`BarScrollEdgeElement`), which follows a page's scroller.
+
+Given both a `.background` and a `.barBackground`, the bar's ground stands,
+and the view's background shows where the bar is given none. Holding
+nothing, a toolbar stands not shown, as a view hidden does: no room, and no
+spacing of its own in the layout holding it.
+
+A search field stands on a page's top bar alone: written in a `Toolbar` it
+is left out and said by name (`SearchField.offAToolbar`). A `Toolbar`
+written inside a control's content is left out as any control is there.
+
 ## An arrangement is a view
 
 `NavigationStack`, `TabView` and `SidebarView` are views

@@ -1,4 +1,4 @@
-# revision 43.5
+# revision 44.5
 Button.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Canvas.accessibilityPresence: ✅
 Canvas.height: ✅
@@ -51,12 +51,12 @@ Spacer.accessibilityPresence: ✅
 Spacer.opacity: ✅
 Spinner.accessibilityHint: ✅
 Spinner.translationX: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.opacity: ✅
-SplitWorkspace.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitWorkspace.accessibilityActions: – UI Automation offers no action of an application's own words.
-Stack.ignoresInput: ✅
-Stack.pivotY: ✅
+SplitView.ignoresInput: ✅
+SplitView.pivotY: ✅
+SplitWorkspace.accessibilityPresence: ✅
+SplitWorkspace.opacity: ✅
+Stack.accessibilityHeading: ✅
+Stack.scale: ✅
 Stepper.ignoresInput: ✅
 Stepper.pivotY: ✅
 Surface.maximumHeight: ✅
@@ -78,7 +78,8 @@ Toggle.accessibilityRole: – A WinUI control is its own kind to assistive techn
 Toggle.scale: ✅
 Toggle.tooltip: ✅
 Toggle.translationY: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own tip, checked against the projection it laid on the element
-WebView.zIndex: ✅
-ZStack.accessibilityHint: ✅
-ZStack.translationX: ✅
+Toolbar.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Toolbar.accessibilityActions: – UI Automation offers no action of an application's own words.
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
+ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

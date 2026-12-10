@@ -59,6 +59,20 @@ enum GTKStyleSheet {
         return "stateui-button-content"
     }
 
+    /// The class a toolbar standing in content wears: its action bar stands on the content's ground and takes the
+    /// content's color, by the rule libadwaita writes for an action bar inside a toolbar view.
+    /// Design: docs/design/platforms/gtk/pages.md#a-toolbar-standing-in-content
+    static var toolbar: String {
+        let band = ".stateui-toolbar > revealer > box"
+        write("stateui-toolbar", "", states: """
+            \(band) { background-color: transparent; color: inherit; box-shadow: none; padding-top: 6px; }
+            \(band):backdrop { background-color: transparent; transition: none; }
+            \(band):backdrop > * { filter: none; transition: none; }
+
+            """)
+        return "stateui-toolbar"
+    }
+
     /// The class writing a flat button's words in the theme's color for destroying something.
     static var destructiveWords: String {
         write("stateui-destructive", "color: @destructive_color;")

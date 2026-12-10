@@ -32,6 +32,13 @@ struct UIKitBottomToolbar {
     func show(on controller: UIViewController, items standing: inout [[UIKitToolbarAction.Said]]?) {
         guard itemsSaid != standing else { return }
         standing = itemsSaid
+        controller.setToolbarItems(items(), animated: false)
+        (controller.navigationController as? UIKitNavigationController)?.showTopsBar()
+    }
+
+    /// The bar's items as UIKit holds them, for a page's foot and for a toolbar standing in content alike: none
+    /// where it holds nothing.
+    func items() -> [UIBarButtonItem] {
         let more = UIBarButtonItem(
             title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
             menu: UIKitToolbarAction.overflowMenu(overflow))
@@ -53,9 +60,7 @@ struct UIKitBottomToolbar {
         // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
         let between = freeRoom.betweenEdges ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
-        let items = leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
-        controller.setToolbarItems(items, animated: false)
-        (controller.navigationController as? UIKitNavigationController)?.showTopsBar()
+        return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
     }
 }
 #endif

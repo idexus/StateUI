@@ -1,4 +1,4 @@
-# revision 43.1
+# revision 44.1
 Button.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Canvas.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Capsule.opacity: ✅
@@ -37,11 +37,11 @@ Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checke
 Spacer.width: ✅
 Spinner.opacity: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.height: ✅
-SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform, checked against the layer it composed itself
-SplitView.width: ✅
-SplitWorkspace.accessibilityPresence: ✅
-Stack.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+SplitView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+SplitWorkspace.height: ✅
+SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.width: ✅
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Surface.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Text.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
@@ -56,6 +56,7 @@ Toggle.accessibilityPresence: ✅
 Toggle.height: ✅
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.width: ✅
-WebView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-ZStack.opacity: ✅
-ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform, checked against the layer it composed itself
+Toolbar.accessibilityPresence: ✅
+WebView.opacity: ✅
+WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.

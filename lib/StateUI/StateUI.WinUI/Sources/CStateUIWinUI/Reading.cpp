@@ -501,6 +501,17 @@ namespace {
                + listed(edges.trailing.SecondaryCommands());
     }
 
+    /// The colors of the words of the actions on a bar's two edges, in reading order, apart by ";".
+    std::string actionWords(ActionEdges const &edges) {
+        std::string colors;
+        for (auto const &actions : {edges.leading, edges.trailing})
+            eachAction(actions.PrimaryCommands(), [&](IInspectable const &element, bool) {
+                if (auto foreground = ofAction(element, [](auto const &button) { return color(button.Foreground()); }))
+                    colors += (colors.empty() ? "" : ";") + *foreground;
+            });
+        return colors;
+    }
+
     /// What a window's chrome holds: its title, its way back, its toggle, its colors, its actions by their labels
     /// ("actions") or by their places, a group apart from the next by a space ("bar"), the colors of the words of
     /// those on it ("actionWords"), and one action's own ("action <place> <what>").
@@ -528,15 +539,7 @@ namespace {
                     }
             return number(shown);
         }
-        if (what == "actionWords") {
-            std::string colors;
-            for (auto const &actions : {leadingActions(bar), trailingActions(bar)})
-                eachAction(actions.PrimaryCommands(), [&](IInspectable const &element, bool) {
-                    if (auto foreground = ofAction(element, [](auto const &button) { return color(button.Foreground()); }))
-                        colors += (colors.empty() ? "" : ";") + *foreground;
-                });
-            return colors;
-        }
+        if (what == "actionWords") return actionWords(actionEdges(bar));
         if (what.starts_with("action ")) {
             auto rest = what.substr(7);
             auto space = rest.find(' ');
@@ -668,6 +671,14 @@ namespace {
         }
         // How the items of a page's bar at its foot stand in the room its page gives it.
         if (auto foot = object.try_as<controls::Grid>(); foot && what == "fit") return fitIn(footActionEdges(foot), foot);
+        // The look a toolbar standing in content wears: its ground, and the colors its actions' words draw in, read
+        // as a title bar's "actionWords".
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "toolbarBackground") {
+            return groundText(foot.Background());
+        }
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "actionWords") {
+            return actionWords(footActionEdges(foot));
+        }
         // A page's bar at its foot, read as a title bar's "bar".
         if (auto foot = object.try_as<controls::Grid>(); foot && what == "bottomToolbar") {
             return actions(footActionEdges(foot), [](auto const &button) {

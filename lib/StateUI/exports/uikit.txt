@@ -407,6 +407,9 @@ Toggle
   textRole
   tint
   toggled()
+Toolbar
+  barBackground
+  barForegroundColor
 ToolbarSearchField
   placeholder
   submitLabel

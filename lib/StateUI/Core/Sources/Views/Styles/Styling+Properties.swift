@@ -7,6 +7,7 @@
 
 extension Styling: VisualElementProperties where Target: VisualElement {}
 extension Styling: BarItemElement where Target: BarItemElement {}
+extension Styling: BarElement where Target: BarElement {}
 extension Styling: PlaceholderElement where Target: PlaceholderElement {}
 extension Styling: LineBreakElement where Target: LineBreakElement {}
 extension Styling: ViewProperties where Target: View {}

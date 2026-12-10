@@ -1,4 +1,4 @@
-# revision 43.5
+# revision 44.5
 Button.presentationFrame: ✅
 Button.rotationX: ✓ read rotationX of Button: the host's own tip, checked against the projection it laid on the element
 Canvas.accessibilityLabel: ✅
@@ -52,12 +52,11 @@ Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.scaleX: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.rotation: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
+SplitView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+SplitWorkspace.accessibilityPresence: ✅
+SplitWorkspace.scaleX: ✅
+Stack.accessibilityHeading: ✅
+Stack.isVisible: ✅
 Stepper.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Surface.accessibilityRole: ✅
 Surface.translationY: ✅
@@ -76,9 +75,12 @@ Toggle.maximumWidth: ✅
 Toggle.pivotX: ✅
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own tip, checked against the projection it laid on the element
 Toggle.zIndex: ✅
-WebView.tooltip: ✅
-ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.minimumHeight: ✅
-ZStack.minimumWidth: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.rotation: ✅
+WebView.layoutDirection: ✓ read layoutDirection of WebView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+ZStack.presentationFrame: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element

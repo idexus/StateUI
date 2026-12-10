@@ -167,5 +167,7 @@
         displayCycle.presentStateChannels()
         let touchedChrome = tree.takeChromeTouched()
         HostProbe.timed(.chrome) { presenter?.presentRendered(touchedChrome: touchedChrome) }
+        // A toolbar standing in content shows its bar again where a render changed what it holds.
+        for toolbar in tree.takeTouchedToolbars() { toolbar.showAgainWhatItHolds() }
     }
 }

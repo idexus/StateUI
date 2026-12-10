@@ -31,6 +31,11 @@ extension WinUIElement {
             _ = holder.setItems(element.controlContent.flatMap(\.winUI.layoutItem).map { [$0] } ?? [])
             return
         }
+        // A toolbar standing in content shows its own groups, by a bar's rules.
+        if let toolbar = view as? WinUIToolbarView {
+            toolbar.direction = element.layoutDirection
+            return toolbar.show(element.toolbarActions)
+        }
         let arranged = element.arrangedChildren.map(\.winUI)
         let layout = view as? WinUILayoutView
         layout?.direction = element.layoutDirection

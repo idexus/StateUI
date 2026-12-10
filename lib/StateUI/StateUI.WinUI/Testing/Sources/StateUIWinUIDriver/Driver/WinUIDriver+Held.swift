@@ -55,6 +55,15 @@ extension WinUIDriver {
             return Self.ground(try read(sheet(of: element), "ground"))
         case .page, .navigationStack, .sidebarView, .tabView:
             if let held = try pageHolds(property.memberName, element, view) { return held }
+        // A toolbar standing in content wears a bar's look itself, on the row its panel holds: its ground, and the
+        // color its actions' words draw in - the first's, as each one that can be chosen takes the bar's.
+        case .toolbar where property == .barBackground:
+            guard let toolbar = view as? WinUIToolbarView else { throw cannot }
+            return Self.ground(try read(toolbar.bar, "toolbarBackground"))
+        case .toolbar where property == .barForegroundColor:
+            guard let toolbar = view as? WinUIToolbarView else { throw cannot }
+            let words = try read(toolbar.bar, "actionWords").split(separator: ";").first.map(String.init)
+            return words.flatMap(Self.color).map { $0.memberValue }
         case .popover where property.memberName == "isPresented":
             guard let popover = view as? WinUIPopoverView else { throw cannot }
             return popover.flyoutShows.memberValue
@@ -688,7 +697,9 @@ extension WinUIDriver {
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         var root = page
         while let parent = root.parent { root = parent }
-        guard edge == .top else { return try bottomToolbar(of: page, in: root) }
+        guard edge == .top else {
+            return try said(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar, in: root)
+        }
         let titleBar = try window(of: page).titleBar
         // A sidebar's page reads the sidebar's part, on the head of its sidebar view's pane.
         let pane = page.splitBarPane.flatMap { bar in
@@ -712,11 +723,20 @@ extension WinUIDriver {
             overflow: read.filter { $0.edge == SaidAction.Edge.overflow }.compactMap(word))
     }
 
-    /// The bar at `page`'s foot under `root`, read as the title bar's is; nothing while it shows none.
-    private func bottomToolbar(of page: MountedElement, in root: MountedElement) throws -> String {
-        guard let foot = ((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar else {
-            return BarTranscript.said(leading: [], trailing: [], overflow: [])
+    /// The bar a toolbar standing in content shows: its own, read as a page's foot is.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let bar = ((toolbar.native as? WinUIElement)?.view as? WinUIToolbarView)?.bar else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
         }
+        var root = toolbar
+        while let parent = root.parent { root = parent }
+        return try said(bar, in: root)
+    }
+
+    /// What the bar `foot` shows - a page's at its foot, a toolbar's standing in content - its actions named by the
+    /// elements under `root`, read as the title bar's is; nothing where there is none.
+    private func said(_ foot: WinUIBottomToolbarView?, in root: MountedElement) throws -> String {
+        guard let foot else { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         let read = Self.saidActions(try self.read(foot, "bottomToolbar"))
         let word = { (said: SaidAction) -> String? in
             guard foot.drawn.indices.contains(said.place), let mount = foot.drawn[said.place].mount,
@@ -734,16 +754,15 @@ extension WinUIDriver {
             overflow: read.filter { $0.edge == SaidAction.Edge.overflow }.compactMap(word))
     }
 
-    /// The bar at a page's foot showing the toolbar's item `element`, and its place among the actions there; nil where
-    /// none shows it.
+    /// The bar at a page's foot, or the toolbar standing in content, showing the toolbar's item `element`, and its
+    /// place among the actions there; nil where none shows it.
     func footPlace(of element: MountedElement) -> (bar: WinUIBottomToolbarView, place: Int)? {
         var root = element
         while let parent = root.parent { root = parent }
         func search(_ each: MountedElement) -> (bar: WinUIBottomToolbarView, place: Int)? {
-            if each.type == .page, let foot = ((each.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar,
-               let place = foot.drawn.firstIndex(where: { $0.mount == element.mount }) {
-                return (foot, place)
-            }
+            let view = (each.native as? WinUIElement)?.view
+            let foot = each.type == .page ? (view as? WinUIPageView)?.toolbar : (view as? WinUIToolbarView)?.bar
+            if let foot, let place = foot.drawn.firstIndex(where: { $0.mount == element.mount }) { return (foot, place) }
             return each.children.lazy.compactMap(search).first
         }
         return search(root)

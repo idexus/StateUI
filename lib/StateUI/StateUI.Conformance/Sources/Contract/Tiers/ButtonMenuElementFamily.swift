@@ -13,7 +13,7 @@
     public static var cases: [ConformanceCase] {
         Specimens.wearing(ButtonMenuElementContract.self).flatMap { element in
             [apart(element), arrow(element)]
-        } + [apart(ToolbarButtonContract.nodeType.name, at: .foot)]
+        } + [apart(ToolbarButtonContract.nodeType.name, at: .foot), apart(ToolbarButtonContract.nodeType.name, at: .toolbar)]
     }
 
     /// A button's click is its own action and its menu stands apart: a page's button's beside it, by an arrow of its
@@ -75,7 +75,7 @@
 enum MenuButtons {
     /// Where a bar's button stands.
     enum BarPlace {
-        case top, foot, topOverflow, footOverflow
+        case top, foot, topOverflow, footOverflow, toolbar
 
         /// The words a case's name takes for the place: none on the bar at the top.
         var named: String {
@@ -84,6 +84,7 @@ enum MenuButtons {
             case .foot: ".atTheFoot"
             case .topOverflow: ".inTheOverflow"
             case .footOverflow: ".inTheFootsOverflow"
+            case .toolbar: ".inAToolbar"
             }
         }
     }
@@ -111,6 +112,11 @@ enum MenuButtons {
             }
             if place == .topOverflow || place == .footOverflow { item = item.placement(at: .overflow) }
             let page = item
+            if place == .toolbar {
+                return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    VStack { Beside([Text("Page")] + beside); Toolbar { page }.id("toolbar") }
+                } destination: { _ in Text("Pushed") })
+            }
             if place == .foot || place == .footOverflow {
                 return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     VStack { Beside([Text("Page")] + beside) }.toolbar(.bottom) { page }

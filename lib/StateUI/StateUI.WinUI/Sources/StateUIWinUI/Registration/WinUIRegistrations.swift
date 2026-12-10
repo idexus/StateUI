@@ -27,6 +27,7 @@ enum WinUIRegistrations {
         drawing(registry)
         layouts(registry)
         items(registry)
+        toolbars(registry)
         shared(registry)
 
         return registry

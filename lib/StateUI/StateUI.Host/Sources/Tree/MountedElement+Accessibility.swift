@@ -88,11 +88,11 @@ extension MountedElement {
     }
 
     /// Whether the element holds an element the tree shows in it, which assistive technology meets apart - no slot:
-    /// a button's menu, its context menu, stand in no button. Left out alone, an element holding none leaves out all
-    /// its toolkit draws of it.
+    /// a button's menu, its context menu, stand in no button; a toolbar standing in content shows its groups in
+    /// itself. Left out alone, an element holding none leaves out all its toolkit draws of it.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
     public var holdsShownElements: Bool {
-        children.contains { !NodeType.slotTypes.contains($0.type) }
+        children.contains { !NodeType.slotTypes.contains($0.type) || type == .toolbar && $0.type == .toolbarGroup }
     }
 
     /// Whether the element says its picture alone stands (`TextAndIconElement`).

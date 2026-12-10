@@ -1388,6 +1388,12 @@ void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, 
 /// "more", and an action's menu, as the title bar's are (`stateui_winui_title_bar_set_actions`,
 /// `stateui_winui_title_bar_set_action_menu`), a press chosen on `view` by its place.
 StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view);
+/// The look a toolbar standing in content wears, as a title bar wears its own (`stateui_winui_title_bar_set`): its
+/// ground - a color, the in-app acrylic or `gradient` over its box - its actions' words in `foreground`, and its own
+/// theme.
+void stateui_winui_bottom_toolbar_set_look(StateUIObjectRef bar, StateUIGround kind, uint32_t argb, float opacity,
+                                           float tintOpacity, StateUIBrush gradient, bool hasForeground,
+                                           uint32_t foreground, int32_t theme);
 void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *const *texts, char const *const *identifiers,
                                         char const *const *icons, bool const *words, bool const *destructive,
                                         int32_t const *groups, int32_t leadingGroups, bool const *enabled,

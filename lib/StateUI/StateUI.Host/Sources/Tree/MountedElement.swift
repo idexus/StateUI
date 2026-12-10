@@ -431,6 +431,9 @@
         native = nil
         tree.mounted(self)
         madeOrLeftByRender()
+        // A toolbar made shows what it holds from its first frame: one made holding nothing is hidden before it is
+        // drawn. Design: docs/design/host/pages.md#a-toolbar-standing-in-content
+        if type == .toolbar { tree.touched(toolbar: self) }
         made = patch
         native = tree.makeNative(self)
         made = nil

@@ -226,7 +226,7 @@ extension AppKitDriver {
         if element.type == .toolbarLabel {
             let identifier = "StateUI.action.\(element.mount)"
             let item = try controller(of: element).toolbarForTesting.itemForTesting(NSToolbarItem.Identifier(identifier))
-            let foot = element.enclosing(type: .page).flatMap { bottomToolbar(of: $0)?.controlForTesting(identifier) }
+            let foot = strip(holding: element)?.controlForTesting(identifier)
             if let label = item?.view as? AppKitBarLabel ?? foot as? AppKitBarLabel {
                 switch property {
                 case .text: return label.words.stringValue.memberValue

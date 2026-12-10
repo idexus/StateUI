@@ -630,6 +630,58 @@ answer: the scenes it keeps, the Web's reading of what moved on the page and
 its sidebar view's first room, GTK's facts of the display once its window is
 realized, UIKit's windows told the phase they stand in.
 
+## A toolbar standing in content
+
+A `Toolbar` is a view: the bar a page's foot stands, laid out where its
+layout puts it. Its children are its own groups (`ToolbarGroup`), which no
+page's path finds: the walk for a page's declarations looks into no toolbar
+(`keepsWhatItHolds`, `declarations(_:)`), a group standing in one makes no
+chrome (`standsInAToolbar`), and a render changing one touches no window's
+bars. A page's action and a toolbar's item are told apart by where their
+group stands, never by a value on it, so one `Button` is either.
+
+What it shows is composed as a page's bar is, from its groups alone
+(`MountedElement.toolbarActions`): each group at its position in reading
+order, the ones placed behind the overflow its sections, under the rules a
+bar's items keep everywhere - what cannot stand on a bar left out by name,
+room and capsules as at a page's foot (`ChromeActions`, `BarPart`).
+
+A render that makes, changes, arranges or lets go of anything inside a
+toolbar names that toolbar (`touchesItsToolbar`, `MountedTree.touched(
+toolbar:)`), and the pump, once the chrome is shown, has each one named show
+again what it holds (`showAgainWhatItHolds`): its native arranges its
+children, presents its visibility and is measured again, and the layout
+placing it places its children again. A host's toolbar view shows
+`toolbarActions` as its children are arranged, the one place it does: the
+chrome pass never walks a toolbar, and a toolbar's change never composes
+the chrome. A toolbar is named as it is made too: one made holding nothing
+- its items behind a condition that is false - has no group to name it, and
+is hidden before it is ever drawn. A change of the toolbar's own values is
+its native's to present, as any element's, which arranges its children
+again - so its items stand enabled as it does, by a render or by a state.
+
+A toolbar holding nothing stands not shown (`holdsNothingToShow`), as a
+page's foot holding none stands nowhere. It is the one rule that shows any
+view that says so (`standsShown`): the tree's `isVisible`, and for a
+toolbar that it holds something. So its view is hidden as any view is, its
+layout gives it neither room nor spacing, and what stood beside it closes
+up over the following frames as beside any view hidden. No host's bar
+writes its view's showing from what it holds - a second writer of that flag
+shows a toolbar its owner hid, at its next arrangement.
+
+Its room is one rule (`ToolbarRoom`): the width it is offered - what its
+items ask where none is - by its bar's own height.
+
+Its ground is its bar's (`barBackground`) while it is given one, and its
+view's own `background` where it is not. Where a host draws the two apart
+the bar's ground lies over the background; where both are one property of
+one native view, the host keeps both values and the bar's stands, whichever
+was written last.
+
+Its groups are no views, yet they are what it shows: they count among the
+elements it holds (`holdsShownElements`), so assistive technology is led to
+its items and a toolbar left out of it leaves them out too.
+
 ## Menus
 
 A menu is walked the same way on every host (`MenuEntry`): its items, its

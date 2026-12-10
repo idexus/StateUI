@@ -35,8 +35,7 @@ extension AppKitDriver {
     func buttonMenu(of button: MountedElement) throws -> String {
         if button.type == .toolbarButton {
             let identifier = NSToolbarItem.Identifier("StateUI.action.\(button.mount)")
-            if let page = button.enclosing(type: .page),
-               let foot = bottomToolbar(of: page)?.controlForTesting(identifier.rawValue) {
+            if let foot = strip(holding: button)?.controlForTesting(identifier.rawValue) {
                 switch foot {
                 case let split as AppKitBarSplit: return Self.said(split.arrow.offered.items)
                 case let clicked as AppKitBarMenuButton: return Self.said(clicked.offered.items)
@@ -62,23 +61,7 @@ extension AppKitDriver {
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         var root = page
         while let parent = root.parent { root = parent }
-        guard edge == .top else {
-            guard let shown = bottomToolbar(of: page)?.shownForTesting else {
-                return BarTranscript.said(leading: [], trailing: [], overflow: [])
-            }
-            let word = { (identifier: String, enabled: Bool) -> String? in
-                if identifier.hasPrefix(AppKitBottomToolbar.roomIdentifier.rawValue) {
-                    return BarTranscript.room(width: identifier.split(separator: ":").dropFirst().first.flatMap { Double($0) })[0]
-                }
-                guard let mount = UInt64(identifier.dropFirst("StateUI.action.".count)),
-                      let element = Self.element(mounted: mount, in: root)
-                else { return nil }
-                return BarTranscript.word(element, enabled: enabled)
-            }
-            let groups = { (groups: [[(String, Bool)]]) in groups.map { $0.compactMap(word) }.filter { !$0.isEmpty } }
-            return BarTranscript.said(
-                leading: groups(shown.leading), trailing: groups(shown.trailing), overflow: shown.overflow.compactMap(word))
-        }
+        guard edge == .top else { return Self.said(bottomToolbar(of: page), under: root) }
         let toolbar = try controller(of: page).toolbarForTesting
         let identifiers = toolbar.identifiersForTesting
         let word = { (identifier: NSToolbarItem.Identifier, enabled: Bool) -> String? in
@@ -106,6 +89,43 @@ extension AppKitDriver {
     }
 
     /// The strip at the foot of `page`, standing in its room's bottom view in any window the host shows; nil for none.
+    /// The bar a toolbar standing in content shows: its own strip, read as a page's foot is.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let strip = (toolbar.native as? AppKitElement)?.view as? AppKitBottomToolbar else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
+        }
+        var root = toolbar
+        while let parent = root.parent { root = parent }
+        return Self.said(strip, under: root)
+    }
+
+    /// What `strip` shows - nothing where there is none - its controls named by the elements under `root`.
+    private static func said(_ strip: AppKitBottomToolbar?, under root: MountedElement) -> String {
+        guard let shown = strip?.shownForTesting else {
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
+        }
+        let word = { (identifier: String, enabled: Bool) -> String? in
+            if identifier.hasPrefix(AppKitBottomToolbar.roomIdentifier.rawValue) {
+                return BarTranscript.room(width: identifier.split(separator: ":").dropFirst().first.flatMap { Double($0) })[0]
+            }
+            guard let mount = UInt64(identifier.dropFirst("StateUI.action.".count)),
+                  let element = Self.element(mounted: mount, in: root)
+            else { return nil }
+            return BarTranscript.word(element, enabled: enabled)
+        }
+        let groups = { (groups: [[(String, Bool)]]) in groups.map { $0.compactMap(word) }.filter { !$0.isEmpty } }
+        return BarTranscript.said(
+            leading: groups(shown.leading), trailing: groups(shown.trailing), overflow: shown.overflow.compactMap(word))
+    }
+
+    /// The strip `item` stands on: the toolbar's own where it stands in one in content, else its page's foot's.
+    func strip(holding item: MountedElement) -> AppKitBottomToolbar? {
+        if let toolbar = item.enclosing(type: .toolbar) {
+            return (toolbar.native as? AppKitElement)?.view as? AppKitBottomToolbar
+        }
+        return item.enclosing(type: .page).flatMap(bottomToolbar(of:))
+    }
+
     func bottomToolbar(of page: MountedElement) -> AppKitBottomToolbar? {
         func search(_ view: NSView) -> AppKitBottomToolbar? {
             if let bar = view as? AppKitBottomView, bar.page === page, bar.showsAnything { return bar.toolbar }

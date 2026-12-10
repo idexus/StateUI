@@ -157,6 +157,14 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   color: var(--stateui-text);
 }
 .stateui-bottom-toolbar[hidden] { display: none; }
+/* A toolbar standing in content: the same bar as a view, on the ground and in the color it is given - its view's
+   own background where its bar is given none, and nothing where neither is said. */
+.stateui-toolbar {
+  background: var(--stateui-bar-background, var(--stateui-view-background, transparent));
+  backdrop-filter: var(--stateui-bar-filter, none);
+  -webkit-backdrop-filter: var(--stateui-bar-filter, none);
+  color: var(--stateui-bar-foreground, var(--stateui-text));
+}
 /* It stands as wide as its room, whatever its words ask: they take the room its actions leave, ending short in an
    ellipsis, so the actions it can hold stay on it (`BarFit`). */
 .stateui-bottom-toolbar { min-width: 0; }

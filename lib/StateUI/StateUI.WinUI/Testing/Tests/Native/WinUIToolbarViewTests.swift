@@ -1,0 +1,159 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import CStateUIWinUI
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIWinUI
+@testable import StateUIWinUIDriver
+import XCTest
+
+/// A page of an editor: words, a toolbar whose items one state takes away and another hides, words under it.
+private struct EditorPage: View {
+    let holds: State<Bool>
+    let shown: State<Bool>
+
+    var body: some View {
+        VStack {
+            Text("Above")
+            Toolbar {
+                if holds.wrappedValue {
+                    Button("Bold") {}.id("bold").placement(at: .start)
+                    Button("Share") {}.id("share")
+                }
+            }
+            .barBackground(.color(.navy))
+            // No color a theme gives its words by itself: light words on navy are the dark theme's own.
+            .barForegroundColor(Color(red: 255, green: 230, blue: 0))
+            .isVisible(shown.projectedValue)
+            Text("Below")
+        }
+        .spacing(10)
+        .width(400)
+        .horizontalAlignment(.start)
+    }
+}
+
+/// A toolbar on a red background of its view's own, given a bar's navy ground on demand.
+private struct GroundPage: View {
+    let painted: State<Bool>
+
+    var body: some View {
+        VStack {
+            if painted.wrappedValue {
+                Toolbar { Button("Bold") {} }.id("bar").background(Color(hex: 0xFF0000)).barBackground(.color(.navy))
+            } else {
+                Toolbar { Button("Bold") {} }.id("bar").background(Color(hex: 0xFF0000))
+            }
+        }
+        .width(400)
+        .horizontalAlignment(.start)
+    }
+}
+
+/// A toolbar standing in content is the row of command bars a page's foot stands, as a view WinUI's layout places:
+/// as wide as its room, between its neighbors, on the ground and in the color it is given, and gone while it holds
+/// nothing.
+/// Design: docs/design/platforms/winui/pages.md#a-toolbar-standing-in-content
+final class WinUIToolbarViewTests: XCTestCase {
+    @MainActor
+    private static func said(_ view: WinUIView, _ what: String) -> String {
+        WinUIStrings.read { stateui_winui_read(view.handle, what, $0, $1) }
+    }
+
+    /// Whether WinUI draws `bar` in `argb` at a point no action stands on, within a step of each channel.
+    @MainActor
+    private static func stands(_ bar: WinUIView, on argb: UInt32) -> Bool {
+        guard let drawn = bar.pixels(at: [(200, 4)]).first else { return false }
+        return (0..<4).allSatisfy { abs(Int((drawn >> ($0 * 8)) & 0xFF) - Int((argb >> ($0 * 8)) & 0xFF)) <= 2 }
+    }
+
+    /// IT STANDS IN ITS LAYOUT AS WIDE AS ITS ROOM, between the words above it and below, its two actions on it;
+    /// it wears its ground, and its actions' words the color written; holding nothing it stands not shown, the
+    /// words under it one spacing from the words above; its actions given back stand again in that color.
+    func testItStandsInItsLayoutWearsItsLookAndLeavesWhileEmpty() throws {
+        try onUIThread {
+            let (holds, shown) = (State(wrappedValue: true), State(wrappedValue: true))
+            let host = WinUIRuntime.running { EditorPage(holds: holds, shown: shown) }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            let bar = toolbar.bar
+            host.settle { toolbar.placedFrame.height > 30 && Self.stands(bar, on: 0xFF00_0080) }
+            let texts = host.views(WinUITextView.self)
+            let bottom: @MainActor (WinUIView) -> Double = { $0.placedFrame.y + $0.placedFrame.height }
+
+            XCTAssertEqual(toolbar.placedFrame.width, 400, accuracy: 1, "as wide as its room")
+            XCTAssertGreaterThan(toolbar.placedFrame.height, 30)
+            XCTAssertEqual(bar.frame.width, 400, accuracy: 1, "its row across the whole of it")
+            XCTAssertEqual(texts.count, 2)
+            XCTAssertLessThanOrEqual(bottom(texts[0]), toolbar.placedFrame.y + 0.5)
+            XCTAssertGreaterThanOrEqual(texts[1].placedFrame.y, bottom(toolbar) - 0.5)
+            XCTAssertEqual(bar.drawn.count, 2)
+            XCTAssertEqual(bar.drawnBehindMore, [false, false])
+            XCTAssertTrue(Self.stands(bar, on: 0xFF00_0080), "its ground: \(bar.pixels(at: [(200, 4)]))")
+            XCTAssertEqual(Self.said(bar, "actionWords"), "#FFFFE600;#FFFFE600", "its actions' words in its color")
+
+            let standing = texts[1].placedFrame.y
+            holds.wrappedValue = false
+            host.settle { !toolbar.isShown && abs(texts[1].placedFrame.y - bottom(texts[0]) - 10) < 0.5 }
+            XCTAssertTrue(bar.drawn.isEmpty)
+            XCTAssertFalse(toolbar.isShown, "holding nothing, it stands not shown")
+            XCTAssertLessThan(texts[1].placedFrame.y, standing, "what stood under it closes up")
+            XCTAssertEqual(
+                texts[1].placedFrame.y - bottom(texts[0]), 10, accuracy: 0.5, "no room and no spacing of its own")
+
+            holds.wrappedValue = true
+            host.settle { toolbar.isShown && bar.drawn.count == 2 && texts[1].placedFrame.y >= standing }
+            XCTAssertTrue(toolbar.isShown)
+            XCTAssertGreaterThan(toolbar.placedFrame.height, 30)
+            XCTAssertEqual(bar.drawn.count, 2)
+            XCTAssertEqual(
+                Self.said(bar, "actionWords"), "#FFFFE600;#FFFFE600", "actions drawn anew take its color")
+        }
+    }
+
+    /// A BAR'S GROUND STANDS OVER ITS VIEW'S OWN BACKGROUND, which shows while the bar is given none - whichever
+    /// was written last, and after its actions are drawn anew.
+    func testABarsGroundStandsOverItsViewsBackground() throws {
+        try onUIThread {
+            let painted = State(wrappedValue: false)
+            let host = WinUIRuntime.running { GroundPage(painted: painted) }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            host.settle { toolbar.placedFrame.height > 30 && Self.stands(toolbar, on: 0xFFFF_0000) }
+            XCTAssertTrue(
+                Self.stands(toolbar, on: 0xFFFF_0000), "its view's background: \(toolbar.pixels(at: [(200, 4)]))")
+
+            painted.wrappedValue = true
+            host.settle { Self.stands(toolbar, on: 0xFF00_0080) }
+            XCTAssertTrue(host.views(WinUIToolbarView.self).first === toolbar, "the same view")
+            XCTAssertTrue(
+                Self.stands(toolbar, on: 0xFF00_0080), "the bar's ground over it: \(toolbar.pixels(at: [(200, 4)]))")
+
+            painted.wrappedValue = false
+            host.settle { Self.stands(toolbar, on: 0xFFFF_0000) }
+            XCTAssertTrue(
+                Self.stands(toolbar, on: 0xFFFF_0000), "the background again: \(toolbar.pixels(at: [(200, 4)]))")
+        }
+    }
+
+    /// HIDDEN BY ITS OWNER IT STAYS HIDDEN, whatever its actions do: holding something is no say that it shows.
+    func testHiddenItStaysHiddenAsItsItemsChange() throws {
+        try onUIThread {
+            let (holds, shown) = (State(wrappedValue: true), State(wrappedValue: true))
+            let host = WinUIRuntime.running { EditorPage(holds: holds, shown: shown) }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            host.settle { toolbar.placedFrame.height > 30 }
+            XCTAssertTrue(toolbar.isShown)
+
+            shown.wrappedValue = false
+            host.settle { !toolbar.isShown }
+            XCTAssertFalse(toolbar.isShown, "hidden as its owner says")
+
+            holds.wrappedValue = false
+            host.settle { toolbar.bar.drawn.isEmpty }
+            holds.wrappedValue = true
+            host.settle { toolbar.bar.drawn.count == 2 }
+            XCTAssertEqual(toolbar.bar.drawn.count, 2)
+            XCTAssertFalse(toolbar.isShown, "its actions changing show it no more")
+        }
+    }
+}

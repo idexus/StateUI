@@ -26,15 +26,15 @@ MenuSeparator 3
 Window 16
 Scene 4
 Overlay 6
-BarElement 18
+BarElement 19
 android BarElement 2
 NavigationStack 3
 uikit WebView 2
 android WebView 3
 winui WebView 2
 Button 17
-ButtonMenu 5
-ButtonMenuElement 4
+ButtonMenu 6
+ButtonMenuElement 5
 appkit Button 2
 uikit Button 2
 winui Button 3
@@ -48,11 +48,11 @@ Image 6
 Page 10
 PageElement 8
 IconElement 7
-BackgroundElement 12
-View 62
+BackgroundElement 13
+View 63
 RefreshElement 2
-EnabledElement 17
-VisualElement 43
+EnabledElement 18
+VisualElement 44
 Shape 6
 BorderElement 19
 TextInput 10
@@ -88,7 +88,7 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 19
+AutomationElement 20
 Layout 16
 PaddingElement 9
 MotionLayout 29
@@ -130,7 +130,7 @@ Menu 4
 ToolbarLabel 3
 ContentModeElement 2
 RangeElement 9
-HoverElement 10
+HoverElement 11
 PresentedElement 2
 Anchor 2
 CorneredShape 2
@@ -162,8 +162,8 @@ winui ShortcutElement 2
 winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
-LanguageElement 8
-StyledElement 8
+LanguageElement 9
+StyledElement 9
 SplitView 12
 DividedElement 2
 SplitDivider 4

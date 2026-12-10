@@ -9,8 +9,9 @@ import CStateUIAndroid
 /// Design: docs/design/platforms/android/pages.md#the-bar
 @MainActor
 final class AndroidBarView: AndroidView {
-    /// The view's click is its own - its buttons' - which a press on it leaves be.
-    override var ownsClick: Bool { true }
+    /// The view's click is its own - its buttons' - which a press on it leaves be; a toolbar standing in content
+    /// is a view like any other, hearing the hand on its own room.
+    override var ownsClick: Bool { !standsInContent }
 
     /// What the navigation button does.
     enum Navigation: Equatable {
@@ -78,11 +79,61 @@ final class AndroidBarView: AndroidView {
     /// The theme the bar's actions take their words from, fixed as the bar is made.
     let words: Words
 
-    init(words: Words = .platform) {
+    /// Whether the bar is a toolbar standing in content: a view its layout measures; a stack's bar and a page's
+    /// foot are placed by their holders.
+    /// Design: docs/design/platforms/android/pages.md#a-toolbar-standing-in-content
+    let standsInContent: Bool
+
+    init(words: Words = .platform, standsInContent: Bool = false) {
         self.words = words
+        self.standsInContent = standsInContent
         super.init { number in
             Java.new(JavaAPI.bar, JavaAPI.newBar, .object(AndroidRuntime.context), .long(number), .int(words.rawValue))
         }
+    }
+
+    /// A toolbar standing in content lets its element's gestures see the touches its buttons get, before they do.
+    override func watchTouches(_ hearing: Hearing) {
+        Java.call(reference, JavaAPI.watchBar, .object(listener.reference))
+    }
+
+    /// What a toolbar standing in content asks of its layout (`ToolbarRoom`), in pixels: the width offered by
+    /// Android's own height for a bar, its own width where none is offered. Holding nothing it is hidden by the host
+    /// layer's rule, and asked nothing.
+    override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        let natural = super.measure(width: width, height: height)
+        guard standsInContent else { return natural }
+        let offered = AndroidViewConstants.mode(width) == AndroidViewConstants.unspecified
+            ? nil : Double(AndroidViewConstants.size(width))
+        let asked = ToolbarRoom.size(
+            offered: offered,
+            natural: Size(width: Double(natural.width), height: Double(natural.height)))
+        return (AndroidPixels.size(asked.width), AndroidPixels.size(asked.height))
+    }
+
+    /// The background a toolbar standing in content is given as a view. It and the bar's ground are the one view's
+    /// background: the bar's stands while it is given one, the view's own where it is not - whichever was written
+    /// last.
+    /// Design: docs/design/platforms/android/pages.md#a-toolbar-standing-in-content
+    private var ownBackground: MemberValue?
+
+    override func setBackground(_ value: MemberValue?) {
+        guard standsInContent else { return super.setBackground(value) }
+        ownBackground = value
+        paintGround()
+    }
+
+    /// Paints the bar's ground, or - given none - the background of the view it is.
+    private func paintGround() {
+        super.setBackground(content.background ?? ownBackground)
+    }
+
+    /// Wears the ground a toolbar standing in content says; what it shows stays.
+    func wear(background: MemberValue?) {
+        var next = content
+        next.background = background
+        if next.title == "" { next.title = nil }
+        show(next)
     }
 
     /// Shows `content`, writing only the parts that changed - every part on its first showing.
@@ -96,7 +147,7 @@ final class AndroidBarView: AndroidView {
         let tint = content.foreground.flatMap(Self.argb) ?? 0
 
         // A color or a gradient, drawn as a view's background is - fitted to each size the bar is placed at.
-        if changed(\.background) { setBackground(content.background) }
+        if changed(\.background) { paintGround() }
         if changed(\.title) || changed(\.foreground) {
             let title = content.title.flatMap(Java.string)
             Java.call(reference, JavaAPI.showBar, .object(title), .int(tint))

@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 NavigationStack.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 NavigationStack.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 NavigationStack.barForegroundColor: ✅
@@ -11,3 +11,7 @@ TabView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or gla
 TabView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
+Toolbar.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color.
+Toolbar.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
+Toolbar.barForegroundColor: ✅
+Toolbar.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.

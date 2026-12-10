@@ -122,6 +122,8 @@ final class GTKDriver: HostDriver {
         "read barBackground of NavigationStack": headerClass,
         "read barBackground of SidebarView": headerClass,
         "read barBackground of TabView": headerClass,
+        "read barBackground of Toolbar":
+            "the class of the host's style sheet the toolbar wears: GTK reads back no background",
         "read sidebarBackground of SidebarView":
             "the class of the host's style sheet the sidebar wears: GTK reads back no background",
         "read sidebarOverlayBackground of SidebarView":

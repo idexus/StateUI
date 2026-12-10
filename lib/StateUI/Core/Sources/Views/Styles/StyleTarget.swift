@@ -164,6 +164,10 @@ extension ToolbarLabel: StyleTarget {
     /// ToolbarLabel's node type.
     public static var nodeType: NodeType { ToolbarLabelContract.nodeType }
 }
+extension Toolbar: StyleTarget {
+    /// Toolbar's node type.
+    public static var nodeType: NodeType { ToolbarContract.nodeType }
+}
 extension ToolbarGroup: StyleTarget {
     /// ToolbarGroup's node type.
     public static var nodeType: NodeType { ToolbarGroupContract.nodeType }

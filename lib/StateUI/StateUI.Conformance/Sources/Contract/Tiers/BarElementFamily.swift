@@ -27,8 +27,9 @@
                     over: [Write(BarElementContract.barBackground, Material.color(.steelBlue))]),
                 holds(BarElementContract.barButtonStyle, on: element, .glass, then: .rounded),
                 holds(BarElementContract.barGroupSpacing, on: element, 6, then: 14),
-                crossesASheet(on: element),
             ]
+            // An arrangement's bar is its pages' and a sheet's they present; a toolbar's look is its own alone.
+            + (element == ToolbarContract.nodeType.name ? [] : [crossesASheet(on: element)])
         }
     }
 

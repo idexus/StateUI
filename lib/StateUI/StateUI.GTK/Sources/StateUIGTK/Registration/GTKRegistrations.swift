@@ -27,6 +27,7 @@ enum GTKRegistrations {
         shapes(registry)
         canvas(registry)
         items(registry)
+        toolbars(registry)
         shared(registry)
 
         return registry

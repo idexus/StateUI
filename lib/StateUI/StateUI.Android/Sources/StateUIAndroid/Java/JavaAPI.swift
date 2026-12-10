@@ -387,6 +387,7 @@ enum JavaAPI {
     static let stepper = Java.findClass("stateui/android/StateUIStepper")
     static let newStepper = Java.method(stepper, "<init>", "(Landroid/content/Context;)V")
     static let watchStepper = Java.method(stepper, "watch", "(Lstateui/android/StateUIListener;)V")
+    static let watchBar = Java.method(bar, "watch", "(Lstateui/android/StateUIListener;)V")
     static let setMinWidth = Java.method(textView, "setMinWidth", "(I)V")
     static let setMinimumWidth = Java.method(view, "setMinimumWidth", "(I)V")
     static let setMinHeight = Java.method(textView, "setMinHeight", "(I)V")
