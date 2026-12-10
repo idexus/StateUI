@@ -29,6 +29,16 @@ final class WinUIToolbarView: WinUILayoutView {
         super.heldViews() + [bar]
     }
 
+    /// The row places its actions itself, so it takes the toolbar's direction - its leading actions at the
+    /// reading's start; this panel stands left to right.
+    /// Design: docs/design/platforms/winui/layout.md#right-to-left
+    override func setDirection(_ direction: LayoutDirection) {
+        super.setDirection(direction)
+        bar.setDirection(direction)
+    }
+
+    override var directionHolder: WinUIView? { bar }
+
     /// What it asks of its layout (`ToolbarRoom`): the width offered by the row's own height, what its actions ask
     /// where none is offered. Holding nothing it is hidden by the host layer's rule, and asked nothing.
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

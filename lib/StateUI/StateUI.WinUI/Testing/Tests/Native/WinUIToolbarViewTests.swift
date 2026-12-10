@@ -34,6 +34,21 @@ private struct EditorPage: View {
     }
 }
 
+/// The editor's toolbar read right to left.
+private struct RightToLeftPage: View {
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") {}.id("bold").placement(at: .start)
+                Button("Share") {}.id("share")
+            }
+            .layoutDirection(.rightToLeft)
+        }
+        .width(400)
+        .horizontalAlignment(.start)
+    }
+}
+
 /// A toolbar on a red background of its view's own, given a bar's navy ground on demand.
 private struct GroundPage: View {
     let painted: State<Bool>
@@ -128,6 +143,25 @@ final class WinUIToolbarViewTests: XCTestCase {
             XCTAssertEqual(toolbar.placedFrame.width, 400, accuracy: 1)
             XCTAssertLessThan(ends("L"), 200, "the leading action at the start: \(Self.said(toolbar.bar, "fit"))")
             XCTAssertGreaterThan(ends("T"), 300, "the rest at the end: \(Self.said(toolbar.bar, "fit"))")
+        }
+    }
+
+    /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT, the reading's start, and the rest at the left: the
+    /// row of command bars takes the toolbar's direction, where the panel holding it stands left to right.
+    func testReadRightToLeftItsLeadingActionStandsAtTheRight() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running { RightToLeftPage() }
+            let toolbar = try XCTUnwrap(host.views(WinUIToolbarView.self).first)
+            // An item's far edge in its reading is its left one here, told in the left-to-right panel's room.
+            let ends: @MainActor (String) -> Double = { edge in
+                Self.said(toolbar.bar, "fit").split(separator: " ").first { $0.hasPrefix(edge + ":") }
+                    .flatMap { Double($0.dropFirst(2)) } ?? -1
+            }
+            host.settle { toolbar.placedFrame.height > 30 && ends("L") >= 0 && ends("T") >= 0 }
+
+            XCTAssertEqual(toolbar.placedFrame.width, 400, accuracy: 1)
+            XCTAssertGreaterThan(ends("L"), 200, "the leading action at the right: \(Self.said(toolbar.bar, "fit"))")
+            XCTAssertLessThan(ends("T"), 100, "the rest at the left: \(Self.said(toolbar.bar, "fit"))")
         }
     }
 

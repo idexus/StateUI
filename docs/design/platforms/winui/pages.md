@@ -191,6 +191,11 @@ row's own height, what its actions ask where none is offered
 its groups as its children are arranged; holding nothing it is hidden by
 the host layer's rule.
 
+The row places its actions itself, so it takes the toolbar's direction while
+the panel stands left to right ([right to left](layout.md#right-to-left)):
+read right to left the leading actions stand at the right, the rest at the
+left.
+
 The row wears a bar's look as the title bar wears its own
 (`stateui_winui_bottom_toolbar_set_look`): its ground - a color, the in-app
 acrylic for a blur, a gradient over its box - its own theme, dark under

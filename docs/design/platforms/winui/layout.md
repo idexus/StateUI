@@ -174,7 +174,10 @@ side its mark stands on, the end a slider fills from - and a layout and a
 drawing (a picture, a figure, a canvas, the activity ring) stand
 left to right, written so, never inherited. An ItemsView's items are placed
 by WinUI's own list, which takes the element's direction - a grid fills from
-the right - while each cell's content stands by the same rule. A web view stands left to right: its page says its own direction. A
+the right - while each cell's content stands by the same rule. A toolbar
+standing in content hands its direction to the row of command bars it holds,
+which stands its leading actions at the reading's start. A web view stands
+left to right: its page says its own direction. A
 control told right to left is
 mirrored whole by WinUI, its background with it: a gradient there runs the
 other way.

@@ -23,6 +23,9 @@ final class WinUIBottomToolbarView: WinUIView {
     /// Whether each action drawn stands behind "more", in the order of `drawn`.
     var drawnBehindMore: [Bool] { actions.drawnBehindMore }
 
+    /// A row of command bars lays its actions out itself, in the direction it is given.
+    override var takesDirection: Bool { true }
+
     init() {
         super.init { number in stateui_winui_bottom_toolbar_make(number) }
     }
