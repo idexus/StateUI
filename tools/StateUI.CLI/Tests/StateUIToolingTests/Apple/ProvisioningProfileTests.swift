@@ -24,13 +24,13 @@ final class ProvisioningProfileTests: XCTestCase {
     /// signed by a certificate the keychain holds - the exact identifier before a wildcard, then the latest to expire.
     func testTheProfileChosenLetsTheBundleRunOnTheDevice() {
         let choose = { (profiles: [ProvisioningProfile]) in
-            ProvisioningProfile.choose(profiles, identities: ["CERT"], identifier: "com.stateui.notes", device: "PAD", now: self.now)?
+            ProvisioningProfile.choose(profiles, identities: ["CERT"], identifier: "dev.stateui.notes", device: "PAD", now: self.now)?
                 .profile.file.lastPathComponent
         }
-        XCTAssertEqual(choose([profile("wild"), profile("exact", identifier: "TEAM.com.stateui.notes")]), "exact.mobileprovision")
+        XCTAssertEqual(choose([profile("wild"), profile("exact", identifier: "TEAM.dev.stateui.notes")]), "exact.mobileprovision")
         XCTAssertEqual(choose([profile("soon", days: 1), profile("later", days: 300)]), "later.mobileprovision")
         XCTAssertEqual(choose([profile("all", devices: [], every: true)]), "all.mobileprovision")
-        XCTAssertEqual(choose([profile("prefix", identifier: "TEAM.com.stateui.*")]), "prefix.mobileprovision")
+        XCTAssertEqual(choose([profile("prefix", identifier: "TEAM.dev.stateui.*")]), "prefix.mobileprovision")
         for refused in [
             profile("expired", days: -1), profile("release", debuggable: false), profile("other", devices: ["PHONE"]),
             profile("unsigned", certificates: ["ELSE"]), profile("another", identifier: "TEAM.com.example.*"),
@@ -44,9 +44,9 @@ final class ProvisioningProfileTests: XCTestCase {
 
     /// The entitlements signed are the profile's, the application identifier the team's and the bundle's.
     func testTheEntitlementsNameTheBundlesIdentifier() throws {
-        let data = try profile("wild").entitlements(for: "com.stateui.notes")
+        let data = try profile("wild").entitlements(for: "dev.stateui.notes")
         let signed = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        XCTAssertEqual(signed["application-identifier"] as? String, "TEAM.com.stateui.notes")
+        XCTAssertEqual(signed["application-identifier"] as? String, "TEAM.dev.stateui.notes")
         XCTAssertEqual(signed["get-task-allow"] as? Bool, true)
         XCTAssertEqual(signed["keychain-access-groups"] as? [String], ["TEAM.*"])
     }

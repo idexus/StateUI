@@ -6,7 +6,7 @@ import GalleryUI
 import StateUI
 import StateUIAndroid
 
-/// A map of Google's, the gallery's own on Android, where the platform has none: com.stateui.gallery.GoogleMapView
+/// A map of Google's, the gallery's own on Android, where the platform has none: dev.stateui.gallery.GoogleMapView
 /// over the Maps SDK for Android, its markers the map's children.
 ///
 /// The key the SDK asks for is the application's, never the repository's: google-maps-key.properties beside
@@ -23,7 +23,7 @@ final class GoogleMapView: AndroidControl {
     private var numbers: [ControlChild<MapMarkerContract>: Int64] = [:]
     private var nextNumber: Int64 = 1
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/GoogleMapView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/GoogleMapView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let showing = Java.method(viewClass, "show", "(DDDZ)V")
     private static let typing = Java.method(viewClass, "showType", "(I)V")

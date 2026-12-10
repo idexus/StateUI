@@ -16135,7 +16135,7 @@ extension Listings {
         void main() { fragment = painted; }
         """#,
         "Cube3DSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/Cube3DView.java
+        // Platforms/Android/Java/dev/stateui/gallery/Cube3DView.java
         /**
          * The surface a cube is drawn into by the Swift half, with OpenGL ES: a TextureView, drawn as a view is, so the
          * opacity, transform and clip StateUI puts on every view hold for it. It hands its surface over as it comes and goes,
@@ -16225,7 +16225,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -16263,7 +16263,7 @@ extension Listings {
         """#,
         "Cube3DSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/GLESCube3DView.swift
-        /// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, com.stateui.gallery.Cube3DView -
+        /// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, dev.stateui.gallery.Cube3DView -
         /// a TextureView that asks for the display's frames while the cube spins and stands in a window. The Swift half is
         /// Sources/Samples/Interop/Cube3D.swift.
         @MainActor
@@ -16299,7 +16299,7 @@ extension Listings {
             private var angle = 0.0
             private var lastFrame: Int64 = 0
 
-            private static let viewClass = Java.findClass("com/stateui/gallery/Cube3DView")
+            private static let viewClass = Java.findClass("dev/stateui/gallery/Cube3DView")
             private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
             private static let setSpinning = Java.method(viewClass, "setSpinning", "(Z)V")
 
@@ -17321,7 +17321,7 @@ extension Listings {
             }
         """#,
         "InteropActsSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryDevice.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryDevice.java
         /** What the gallery's own acts and events ask of the device: its log and its battery. */
         final class GalleryDevice {
             private GalleryDevice() {}
@@ -17365,7 +17365,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/RatingBarView.java
+        // Platforms/Android/Java/dev/stateui/gallery/RatingBarView.java
         /** Fades the bar out and back, as its act asks. */
         void flash() {
             animate().alpha(0.25f).setDuration(120).withEndAction(() -> animate().alpha(1).setDuration(120));
@@ -17390,7 +17390,7 @@ extension Listings {
         "InteropActsSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/GalleryActs.swift
         /// The acts the gallery performs on this head: its log and its battery, asked of the device through the gallery's
-        /// own Java, com.stateui.gallery.GalleryDevice.
+        /// own Java, dev.stateui.gallery.GalleryDevice.
         enum GalleryActs {
             /// Registers each act with the host. Said once, as the library loads.
             @MainActor
@@ -17418,7 +17418,7 @@ extension Listings {
                 return (reading[0], reading[1] != 0)
             }
 
-            @MainActor private static let device = Java.findClass("com/stateui/gallery/GalleryDevice")
+            @MainActor private static let device = Java.findClass("dev/stateui/gallery/GalleryDevice")
             @MainActor private static let log = Java.staticMethod(device, "log", "(Ljava/lang/String;)V")
             @MainActor private static let batteryNow = Java.staticMethod(device, "battery", "(Landroid/content/Context;)[D")
         }
@@ -17469,7 +17469,7 @@ extension Listings {
                 // A performer is handed the arguments its act declares and answers
                 // the values it declares.
                 StateUIActs.add(GalleryContract.log) { line in
-                    Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+                    Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
                 }
 
                 StateUIActs.add(GalleryContract.batteryLevel) {
@@ -17563,7 +17563,7 @@ extension Listings {
             @MainActor
             static func register() {
                 StateUIActs.add(GalleryContract.log) { line in
-                    Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+                    Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
                 }
 
                 StateUIActs.add(GalleryContract.batteryLevel) {
@@ -17756,7 +17756,7 @@ extension Listings {
         }
         """#,
         "InteropControlSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/TrafficLightView.java
+        // Platforms/Android/Java/dev/stateui/gallery/TrafficLightView.java
         /** Three lamps in a dark housing, one lit; a tap on a lamp is told, and lights nothing by itself. */
         final class TrafficLightView extends View {
             private static final int[] LAMPS = {0xFFE5484D, 0xFFF5B546, 0xFF46B45F};
@@ -17821,7 +17821,7 @@ extension Listings {
         }
         """#,
         "InteropControlSample.Android.natives.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -17859,7 +17859,7 @@ extension Listings {
         """#,
         "InteropControlSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/TrafficLightView.swift
-        /// Three lamps in a dark housing, one lit: the gallery's own Java view, com.stateui.gallery.TrafficLightView, which
+        /// Three lamps in a dark housing, one lit: the gallery's own Java view, dev.stateui.gallery.TrafficLightView, which
         /// knows nothing of StateUI. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
         @MainActor
         final class TrafficLightView: AndroidControl {
@@ -17876,7 +17876,7 @@ extension Listings {
 
             private let number: Int64
 
-            private static let viewClass = Java.findClass("com/stateui/gallery/TrafficLightView")
+            private static let viewClass = Java.findClass("dev/stateui/gallery/TrafficLightView")
             private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
             private static let setSignal = Java.method(viewClass, "setSignal", "(I)V")
 
@@ -18443,7 +18443,7 @@ extension Listings {
         }
         """#,
         "InteropEventsSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryActivity.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryActivity.java
         /** The gallery's activity: the host's own, and the battery watched while it lives, for the gallery's own event. */
         public final class GalleryActivity extends StateUIActivity {
             private BroadcastReceiver battery;
@@ -18461,7 +18461,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryDevice.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryDevice.java
         /** What the gallery's own acts and events ask of the device: its log and its battery. */
         final class GalleryDevice {
             private GalleryDevice() {}
@@ -18505,7 +18505,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -18567,10 +18567,10 @@ extension Listings {
         }
 
         // Platforms/Android/Swift/Host/GalleryNatives.swift
-        // The native methods of the gallery's Java views, com.stateui.gallery.GalleryNatives - found by their JNI names, each
+        // The native methods of the gallery's Java views, dev.stateui.gallery.GalleryNatives - found by their JNI names, each
         // called on the UI thread, where Swift's main actor runs.
 
-        @_cdecl("Java_com_stateui_gallery_GalleryNatives_batteryChanged")
+        @_cdecl("Java_dev_stateui_gallery_GalleryNatives_batteryChanged")
         public func galleryBatteryChanged(
             _ env: UnsafeMutablePointer<JNIEnv?>?, _ owner: jclass?, _ level: jdouble, _ charging: jboolean
         ) {
@@ -18986,7 +18986,7 @@ extension Listings {
         // A performer is handed the arguments its act declares and answers
         // the values it declares.
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {
@@ -19220,7 +19220,7 @@ extension Listings {
         "uikit.md.acts": #"""
         // Platforms/UIKit/Host/GalleryActs.swift
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {

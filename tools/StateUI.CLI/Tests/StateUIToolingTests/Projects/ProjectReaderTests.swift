@@ -35,7 +35,7 @@ final class ProjectReaderTests: XCTestCase {
         XCTAssertEqual(project.applications.map(\.id), ["apps/Gallery", "apps/HelloWorld"])
         let hello = try XCTUnwrap(project.applications.last)
         XCTAssertEqual(hello.name, "HelloWorld")
-        XCTAssertEqual([hello.identifier, hello.displayName, hello.version], ["com.stateui.helloworld", "HelloWorld", Release.version])
+        XCTAssertEqual([hello.identifier, hello.displayName, hello.version], ["dev.stateui.helloworld", "HelloWorld", Release.version])
         XCTAssertEqual(project.applications.first?.displayName, "StateUI Gallery")
         XCTAssertEqual(hello.build, 1)
         XCTAssertEqual(hello.declaredHosts, HostFamily.allCases)

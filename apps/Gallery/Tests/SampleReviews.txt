@@ -35,7 +35,7 @@ ControlContentSample.swift 7cdaea86b42d76ba
 ControlSample.swift 0732bab6e695bf48
 ControlStateSample.swift ee08551c282fdcca
 ConverterSample.swift 1121210e63a2e967
-Cube3DSample.swift 73371bbb6deec94e
+Cube3DSample.swift d8e2f23fdea9c9ce
 DatePickerSample.swift 73cf74e0544bcd7c
 DeviceDisplaySample.swift 9a655416aa476cd0
 DeviceInfoSample.swift 9c7798fed7a4e8e5
@@ -62,9 +62,9 @@ IconButtonSample.swift e370843006813f5b
 IconSample.swift 4ba7a5b5fca89a3a
 IdentitySample.swift b3a498868a879163
 ImageSample.swift 258dcb5670063f88
-InteropActsSample.swift be8376e3d0cf94b3
-InteropControlSample.swift c4922e1df9488e3d
-InteropEventsSample.swift ab80d46a52f17c0d
+InteropActsSample.swift 59009e7b09fb08af
+InteropControlSample.swift eaeb15239f107741
+InteropEventsSample.swift 999037f21dcb9389
 ItemActionsSample.swift df769b3de25238ca
 ItemsViewSample.swift 40a43b541ce673b6
 KeyPressSample.swift ad88b26f05db34d4
@@ -84,7 +84,7 @@ LoadingItemsSample.swift e15010c33808e8b5
 LocalizationSample.swift f37e1db407c7fda9
 LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift a95c17bc3ed1e6f8
-MapSample.swift 5a34e96870dbdafe
+MapSample.swift bebc8341be67c888
 MaterialsSample.swift 838337653a60a6cf
 MenuBarSample.swift 5d10dc6b0f70105d
 ModalSample.swift f23a8f2a13a39ff9

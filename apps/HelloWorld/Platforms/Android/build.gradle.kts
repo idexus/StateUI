@@ -17,7 +17,7 @@ fun stated(name: String): String =
 layout.buildDirectory.set(file(stated("stateui.build")))
 
 android {
-    namespace = "com.stateui.helloworld"
+    namespace = "dev.stateui.helloworld"
     compileSdk = 36
 
     defaultConfig {

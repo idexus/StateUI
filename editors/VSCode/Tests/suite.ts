@@ -524,7 +524,7 @@ export async function run(): Promise<void> {
                                     kind: "lldb" as const, request: "attach" as const, process: 4242, terminateCommands: [],
                                     initCommands: [
                                         "settings set plugin.jit-loader.gdb.enable off", "platform select remote-android",
-                                        `platform connect unix-abstract-connect://${device}/com.stateui.helloworld/stateui-debugger.sock`,
+                                        `platform connect unix-abstract-connect://${device}/dev.stateui.helloworld/stateui-debugger.sock`,
                                         "settings append target.exec-search-paths /build/symbols/arm64-v8a",
                                     ],
                                     attachCommands: [
@@ -535,7 +535,7 @@ export async function run(): Promise<void> {
                                 build: {
                                     application: "HelloWorld", host: "android" as const, configuration: asked as Configuration, architecture: "arm64" as const,
                                     folderUri: "file:///build", programUri: "file:///build/HelloWorld.apk", bundleUri: "file:///build/HelloWorld.apk",
-                                    destination, identifier: "com.stateui.helloworld", symbolsUri: "file:///build/symbols/arm64-v8a",
+                                    destination, identifier: "dev.stateui.helloworld", symbolsUri: "file:///build/symbols/arm64-v8a",
                                 },
                             },
                         };
@@ -593,7 +593,7 @@ export async function run(): Promise<void> {
                 && JSON.stringify(debugged.resolved.initCommands) === JSON.stringify([
                     "settings set plugin.jit-loader.gdb.enable off",
                     "platform select remote-android",
-                    "platform connect unix-abstract-connect://emulator-5554/com.stateui.helloworld/stateui-debugger.sock",
+                    "platform connect unix-abstract-connect://emulator-5554/dev.stateui.helloworld/stateui-debugger.sock",
                     "settings append target.exec-search-paths /build/symbols/arm64-v8a",
                 ])
                 && JSON.stringify(debugged.resolved.attachCommands) === JSON.stringify([
@@ -1377,7 +1377,7 @@ export async function run(): Promise<void> {
             // The simulator's launchd lists it while any process of it stands - a zombie a stopped debugserver holds too.
             const services = execSync(`xcrun simctl spawn ${iPhone!.id} launchctl list`).toString();
             check("Stop ends HelloWorldUIKit on the simulator - the run stops with the session, its launchd lists it no more",
-                !services.includes("com.stateui.helloworld"));
+                !services.includes("dev.stateui.helloworld"));
             const launcher = (() => { try { return execSync("pgrep -f 'simctl launch'").toString().trim(); } catch { return ""; } })();
             check("no simctl launch outlives the session", launcher === "");
 
@@ -1436,7 +1436,7 @@ export async function run(): Promise<void> {
             const android = process.env.STATEUI_ANDROID_DEVICE;
             if (android) {
                 const adb = path.join(os.homedir(), "Library", "Android", "sdk", "platform-tools", "adb");
-                const pidOf = (): string => { try { return execSync(`${adb} -s ${android} shell pidof com.stateui.helloworld`).toString().trim(); } catch { return ""; } };
+                const pidOf = (): string => { try { return execSync(`${adb} -s ${android} shell pidof dev.stateui.helloworld`).toString().trim(); } catch { return ""; } };
                 await api.selectHost("android");
                 await api.selectApplication("HelloWorld");
                 check("the Android device chosen by its serial is named by its name", (await api.selectAndroidDevice(android)) !== undefined);
@@ -1580,7 +1580,7 @@ export async function run(): Promise<void> {
             const program = String(running?.configuration.program ?? "");
             check(`an lldb-dap session starts on HelloWorldGTK as the stateui tool published it - ${program}`,
                 program.includes("/apps/HelloWorld/.build/stateui/artifacts/gtk-") && program.endsWith("-debug/HelloWorldGTK") && fs.existsSync(program));
-            const entry = path.join(os.homedir(), ".local", "share", "applications", "com.stateui.helloworld.desktop");
+            const entry = path.join(os.homedir(), ".local", "share", "applications", "dev.stateui.helloworld.desktop");
             check("the install wrote HelloWorld's desktop entry naming that program",
                 fs.existsSync(entry) && fs.readFileSync(entry, "utf8").includes(`Exec=${program} %u`));
             await new Promise((resume) => setTimeout(resume, 4000));

@@ -22,7 +22,7 @@ enum GalleryActs {
     static func register() {
         // listing: uikit.md.acts
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {

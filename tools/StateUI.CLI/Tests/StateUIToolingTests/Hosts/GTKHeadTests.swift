@@ -51,14 +51,14 @@ final class GTKHeadTests: XCTestCase {
         let application = try application(in: try folder())
         XCTAssertEqual(GTKDesktop.schemes(of: application), ["notes", "stateui-notes"])
         let entry = GTKDesktop.entry(
-            name: "Notes", program: URL(fileURLWithPath: "/a/NotesGTK"), product: "NotesGTK", identifier: "com.stateui.notes",
+            name: "Notes", program: URL(fileURLWithPath: "/a/NotesGTK"), product: "NotesGTK", identifier: "dev.stateui.notes",
             schemes: ["notes"])
         XCTAssertEqual(entry, """
             [Desktop Entry]
             Type=Application
             Name=Notes
             Exec=/a/NotesGTK %u
-            Icon=com.stateui.notes
+            Icon=dev.stateui.notes
             StartupWMClass=NotesGTK
             Terminal=false
             Categories=Development;
@@ -79,17 +79,17 @@ final class GTKHeadTests: XCTestCase {
             ArtifactManifest(
                 id: "gtk-x-debug", producerOperationId: "op", createdAt: "now", applicationUri: FileURI.string(application),
                 host: host, configuration: .debug, architecture: .arm64, productName: "NotesGTK", entryPoints: ["NotesGTK"],
-                signing: .none, applicationName: "Notes", identifier: "com.stateui.notes")
+                signing: .none, applicationName: "Notes", identifier: "dev.stateui.notes")
         }
         try JSONEncoder().encode(manifest(.gtk)).write(to: artifact.appendingPathComponent("artifact.json"))
         let data = root.appendingPathComponent("data")
 
         let installed = try await ApplicationInstaller(environment: ["XDG_DATA_HOME": data.path], home: root).install(artifact)
 
-        let entry = data.appendingPathComponent("applications/com.stateui.notes.desktop")
+        let entry = data.appendingPathComponent("applications/dev.stateui.notes.desktop")
         XCTAssertEqual(installed.writtenUris.count, 2)
         XCTAssertTrue(try String(contentsOf: entry, encoding: .utf8).contains("Exec=\(artifact.appendingPathComponent("NotesGTK").path) %u"))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: data.appendingPathComponent("icons/hicolor/scalable/apps/com.stateui.notes.svg").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: data.appendingPathComponent("icons/hicolor/scalable/apps/dev.stateui.notes.svg").path))
 
         try JSONEncoder().encode(manifest(.appkit)).write(to: artifact.appendingPathComponent("artifact.json"))
         for (folder, code) in [(artifact, ToolingErrorCode.invalidConfiguration), (root, .notFound)] {

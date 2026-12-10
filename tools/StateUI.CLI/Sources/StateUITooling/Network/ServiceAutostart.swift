@@ -11,7 +11,7 @@ import StateUIToolingProtocol
 /// Design: docs/design/tooling/service.md#the-service-in-the-background
 public struct ServiceAutostart: Sendable {
     /// The launch agent's label on a Mac, the unit's name on Linux.
-    static let name = "com.stateui.service"
+    static let name = "dev.stateui.service"
     private let home: URL
 
     /// The autostart of the user whose home is `home`.

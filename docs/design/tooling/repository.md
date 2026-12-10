@@ -27,7 +27,7 @@ row.
 
 A view stands in a window scene only in an application's process, so UIKit's
 tests are an application of their own, `lib/StateUI/StateUI.UIKit/Tests`,
-the suite's own identity `com.stateui.uikit.tests` at StateUI's release
+the suite's own identity `dev.stateui.uikit.tests` at StateUI's release
 (`UIKitSuite.identity`). `--suite host:uikit` runs it on the simulator
 `--device` names - the booted one, else an iPhone; a device is refused. The
 simulator is booted first and the application built for its triple and SDK

@@ -25,7 +25,7 @@ val googleMapsKey: String = file("google-maps-key.properties").takeIf { it.exist
 } ?: ""
 
 android {
-    namespace = "com.stateui.gallery"
+    namespace = "dev.stateui.gallery"
     compileSdk = 36
 
     defaultConfig {

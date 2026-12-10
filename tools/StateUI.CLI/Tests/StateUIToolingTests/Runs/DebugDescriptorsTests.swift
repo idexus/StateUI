@@ -37,11 +37,11 @@ final class DebugDescriptorsTests: XCTestCase {
     /// JIT's announcements off and the runtime's own signals passed on.
     func testAnAndroidHeadIsReachedThroughItsServer() {
         let way = DebugDescriptors.android(
-            serial: "emulator-5554", socket: "com.stateui.helloworld/stateui-debugger.sock", process: 4242,
+            serial: "emulator-5554", socket: "dev.stateui.helloworld/stateui-debugger.sock", process: 4242,
             symbols: URL(fileURLWithPath: "/build/symbols/arm64-v8a"))
         XCTAssertEqual(way.initCommands, [
             "settings set plugin.jit-loader.gdb.enable off", "platform select remote-android",
-            "platform connect unix-abstract-connect://emulator-5554/com.stateui.helloworld/stateui-debugger.sock",
+            "platform connect unix-abstract-connect://emulator-5554/dev.stateui.helloworld/stateui-debugger.sock",
             "settings append target.exec-search-paths /build/symbols/arm64-v8a",
         ])
         XCTAssertEqual(way.attachCommands, [

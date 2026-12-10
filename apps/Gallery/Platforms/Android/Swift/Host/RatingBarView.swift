@@ -6,7 +6,7 @@ import GalleryUI
 import StateUI
 import StateUIAndroid
 
-/// Stars, as many lit as the rating: the gallery's own Java view, com.stateui.gallery.RatingBarView. A tap sets the
+/// Stars, as many lit as the rating: the gallery's own Java view, dev.stateui.gallery.RatingBarView. A tap sets the
 /// rating and reports it; the bar flashes when its act asks.
 @MainActor
 final class RatingBarView: AndroidControl {
@@ -22,7 +22,7 @@ final class RatingBarView: AndroidControl {
 
     private let number: Int64
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/RatingBarView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/RatingBarView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let showing = Java.method(viewClass, "show", "(DI)V")
     private static let flashing = Java.method(viewClass, "flash", "()V")

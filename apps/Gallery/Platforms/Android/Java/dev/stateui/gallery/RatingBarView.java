@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.stateui.gallery;
+package dev.stateui.gallery;
 
 import android.content.Context;
 import android.graphics.Canvas;

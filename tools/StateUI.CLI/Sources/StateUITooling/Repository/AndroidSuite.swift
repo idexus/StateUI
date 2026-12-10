@@ -11,7 +11,7 @@ import StateUIToolingProtocol
 struct AndroidSuite {
     /// What the test APK is - no application's `stateui.json`, the suite's own - at StateUI's release.
     static let identity = ApplicationFile(
-        identifier: "com.stateui.androidtests", version: Release.version, build: 1, name: "StateUI Android host tests")
+        identifier: "dev.stateui.androidtests", version: Release.version, build: 1, name: "StateUI Android host tests")
 
     let checkout: URL
     let tools: ToolResolver

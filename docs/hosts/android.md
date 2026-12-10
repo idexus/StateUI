@@ -351,7 +351,7 @@ process to attach to. From a terminal, with the toolchain's `lldb`:
 stateui run --project apps/Gallery --host android --device emulator-5554 --debugger
 lldb -o "settings set plugin.jit-loader.gdb.enable off" \
      -o "platform select remote-android" \
-     -o "platform connect unix-abstract-connect://emulator-5554/com.stateui.gallery/stateui-debugger.sock" \
+     -o "platform connect unix-abstract-connect://emulator-5554/dev.stateui.gallery/stateui-debugger.sock" \
      -o "settings append target.exec-search-paths <the build's symbols/arm64-v8a>" \
      -o "process attach --pid <the process the run said>" \
      -o "process handle SIGSEGV SIGBUS --pass true --stop false --notify false"

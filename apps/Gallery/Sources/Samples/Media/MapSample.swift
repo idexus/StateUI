@@ -134,7 +134,7 @@ struct MapSample: SampleContent, ExampleContent {
                 + "`StateUI.googleMapsKey = \"your key\";`. On Android, "
                 + "apps/Gallery/Platforms/Android/google-maps-key.properties, beside "
                 + "build.gradle.kts, says `key=your key` - a key for Android apps, allowed "
-                + "for com.stateui.gallery - and the next build hands it to the map.")
+                + "for dev.stateui.gallery - and the next build hands it to the map.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

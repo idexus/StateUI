@@ -12,7 +12,7 @@ import Synchronization
 /// Design: docs/design/tooling/repository.md#the-uikit-hosts-suite
 struct UIKitSuite {
     /// What the tests' application is - no application's `stateui.json`, the suite's own - at StateUI's release.
-    static let identity = ApplicationFile(identifier: "com.stateui.uikit.tests", version: Release.version, build: 1)
+    static let identity = ApplicationFile(identifier: "dev.stateui.uikit.tests", version: Release.version, build: 1)
 
     let checkout: URL
     let tools: ToolResolver

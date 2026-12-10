@@ -698,6 +698,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
   the act, or open the window with `motionLaw: .none`.
+- **StateUI's own applications and service are named under `dev.stateui`,** where each was under `com.stateui`: the
+  Gallery is `dev.stateui.gallery`, HelloWorld `dev.stateui.helloworld`, and the Gallery's Android Java package
+  `dev.stateui.gallery`. A device keeps an install of the old name beside the new one until it is removed, and a
+  Google Maps key for Android allows `dev.stateui.gallery`. On a Mac the service's launch agent is
+  `dev.stateui.service`: a service laid by `stateui service install` before is taken away by
+  `launchctl bootout gui/$(id -u)/com.stateui.service` and removing
+  `~/Library/LaunchAgents/com.stateui.service.plist`, then laid again by `stateui service install`.
 
 ### New
 

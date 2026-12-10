@@ -38,7 +38,7 @@ public enum StateUIActs {
     /// anything else fails with the reason rather than running on a guess.
     ///
     ///     StateUIActs.add(GalleryContract.log) { line in
-    ///         Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+    ///         Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
     ///     }
     ///
     /// A second registration of an act replaces the first.
