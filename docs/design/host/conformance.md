@@ -190,7 +190,9 @@ application it belongs to. The driver brings the case's window in front first
 through the input of the window in front - and sends nothing where its window
 does not stand in front, or where another covers the point: the case fails
 saying so, rather than reading a press nobody heard or typing into another
-application.
+application. The refusal names what stood in front - nothing, or a window's
+class and program - so a run refused by its machine's desktop says why: where
+nothing stands in front, no window's input lends the front to the case's.
 
 ## A drawing read by its colors
 

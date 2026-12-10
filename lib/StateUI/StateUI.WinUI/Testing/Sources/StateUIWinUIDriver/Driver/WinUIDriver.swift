@@ -383,11 +383,6 @@ final class WinUIDriver: HostDriver {
               stateui_winui_send_keys(window.handle, keys.key, keys.modifiers) else { throw NotInFront() }
     }
 
-    /// The case's window did not come in front of the others, so the system's keys were not sent.
-    struct NotInFront: Error, CustomStringConvertible {
-        var description: String { "the window did not come in front of the others; the system's keys were not sent" }
-    }
-
     func window(of element: MountedElement) throws -> WinUIWindow {
         guard let window = runtime?.controller(of: element)?.window else { throw DriverCannot("find the window") }
         return window

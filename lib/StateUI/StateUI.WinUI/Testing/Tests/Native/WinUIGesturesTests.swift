@@ -160,9 +160,7 @@ final class WinUIGesturesTests: XCTestCase {
                 WinUITestHost.pump(0.1)
             }
             // The mouse reaches the window in front.
-            guard stateui_winui_window_bring_forward(window) else {
-                return XCTFail("the window did not come in front of the others")
-            }
+            guard stateui_winui_window_bring_forward(window) else { return XCTFail(Self.notInFront) }
             WinUITestHost.pump(0.3)
             mouse(first, down: true)
             mouse(first, down: false)
@@ -188,20 +186,11 @@ final class WinUIGesturesTests: XCTestCase {
             let host = WinUIRuntime.running { TwoRowsPage() }
             let window = try XCTUnwrap(host.window).handle
             let row = host.views(WinUIStackView.self)[1]
-            guard stateui_winui_window_bring_forward(window) else {
-                return XCTFail("the window did not come in front of the others")
-            }
+            guard stateui_winui_window_bring_forward(window) else { return XCTFail(Self.notInFront) }
             WinUITestHost.pump(0.3)
             var frame = RECT()
             GetWindowRect(GetForegroundWindow(), &frame)
-            // A static answering the pointer, as another application's window does - one that does not is passed over.
-            let cover = "STATIC".withCString(encodedAs: UTF16.self) { kind in
-                CreateWindowExW(DWORD(truncatingIfNeeded: WS_EX_TOPMOST | WS_EX_TOOLWINDOW), kind, nil,
-                                DWORD(truncatingIfNeeded: WS_POPUP) | DWORD(truncatingIfNeeded: WS_VISIBLE)
-                                    | DWORD(truncatingIfNeeded: SS_NOTIFY),
-                                frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top,
-                                nil, nil, GetModuleHandleW(nil), nil)
-            }
+            let cover = Self.cover(frame)
             defer { DestroyWindow(cover) }
             XCTAssertNotNil(cover)
             WinUITestHost.pump(0.3)
@@ -210,6 +199,43 @@ final class WinUIGesturesTests: XCTestCase {
             XCTAssertFalse(stateui_winui_send_mouse(window, row.handle, 100, 20, false))
             WinUITestHost.pump(0.3)
             XCTAssertEqual(host.texts.first, "taps 0")
+        }
+    }
+
+    /// A REFUSAL NAMES WHAT STOOD IN FRONT - nothing, or a window's class and its program - so a run whose keys were
+    /// refused says why with no probe.
+    func testARefusalNamesWhatStoodInFront() {
+        onUIThread {
+            XCTAssertEqual(WinUIDriver.NotInFront.named(nil), "nothing")
+
+            let cover = Self.cover(RECT(left: 0, top: 0, right: 40, bottom: 40))
+            defer { DestroyWindow(cover) }
+            var path = [WCHAR](repeating: 0, count: 1024)
+            let length = Int(GetModuleFileNameW(nil, &path, DWORD(path.count)))
+            let program = String(decoding: path.prefix(length), as: UTF16.self).split(separator: "\\").last ?? ""
+            XCTAssertEqual(WinUIDriver.NotInFront.named(cover), "a Static window of \(program)")
+            XCTAssertTrue(WinUIDriver.NotInFront().description.hasSuffix(
+                "in front stood \(WinUIDriver.NotInFront.named(GetForegroundWindow()))"))
+        }
+    }
+
+    /// The window did not come in front, and what stood there.
+    @MainActor
+    private static var notInFront: String {
+        "the window did not come in front of the others - in front stood "
+            + WinUIDriver.NotInFront.named(GetForegroundWindow())
+    }
+
+    /// A static over `frame`, topmost, answering the pointer as another application's window does - one that does not
+    /// is passed over.
+    @MainActor
+    private static func cover(_ frame: RECT) -> HWND? {
+        "STATIC".withCString(encodedAs: UTF16.self) { kind in
+            CreateWindowExW(DWORD(truncatingIfNeeded: WS_EX_TOPMOST | WS_EX_TOOLWINDOW), kind, nil,
+                            DWORD(truncatingIfNeeded: WS_POPUP) | DWORD(truncatingIfNeeded: WS_VISIBLE)
+                                | DWORD(truncatingIfNeeded: SS_NOTIFY),
+                            frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top,
+                            nil, nil, GetModuleHandleW(nil), nil)
         }
     }
 
