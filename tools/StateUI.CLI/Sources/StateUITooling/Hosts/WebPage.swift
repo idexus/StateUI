@@ -50,12 +50,22 @@ struct WebPage {
     /// Design: docs/design/tooling/web-heads.md#the-page
     static func pictures(in images: URL) -> [String] {
         let files = FileManager.default
-        let names = (files.enumerator(atPath: images.path)?.compactMap { $0 as? String } ?? []).filter { name in
+        let found = files.enumerator(atPath: images.path)?.compactMap { ($0 as? String).map(Self.slashed) } ?? []
+        let names = found.filter { name in
             var folder: ObjCBool = false
             let hidden = name.split(separator: "/").contains { $0.hasPrefix(".") }
             return !hidden && files.fileExists(atPath: images.appendingPathComponent(name).path, isDirectory: &folder) && !folder.boolValue
         }
         return names.sorted()
+    }
+
+    /// A path as a page writes it, its folders parted by `/` whichever way this platform's file system parts them.
+    static func slashed(_ path: String) -> String {
+        #if os(Windows)
+        path.replacingOccurrences(of: "\\", with: "/")
+        #else
+        path
+        #endif
     }
 
     /// The page's `index.html`: `template`'s marks written - `{{application}}` the name the page says as it loads (the

@@ -632,11 +632,11 @@ final class CatalogTests: XCTestCase {
         }
     }
 
-    /// The gallery's `Resources/Images`.
-    private static let pictures: String = {
-        var path = #filePath
-        for _ in 0..<3 { path = String(path[..<(path.lastIndex(of: "/") ?? path.endIndex)]) }
-        return path + "/Resources/Images"
+    /// The gallery's `Resources/Images`, found from this file whichever way its platform writes a path.
+    private static let pictures: URL = {
+        var folder = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { folder.deleteLastPathComponent() }
+        return folder.appendingPathComponent("Resources").appendingPathComponent("Images")
     }()
 
     /// A device of `formFactor` whose host reports its display, its network and its battery.
@@ -661,7 +661,9 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(group.icon.file.hasSuffix(".png"), "\(group.title): \(group.icon.file)")
             let dark = String(group.icon.file.dropLast(4)) + "_dark"
             XCTAssertTrue(
-                [".png", ".svg"].contains { FileManager.default.fileExists(atPath: Self.pictures + "/" + dark + $0) },
+                [".png", ".svg"].contains {
+                    FileManager.default.fileExists(atPath: Self.pictures.appendingPathComponent(dark + $0).path)
+                },
                 "\(group.title) has no dark file \(dark) in Resources/Images")
 
             XCTAssertTrue(routes.insert(group.route).inserted,

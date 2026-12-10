@@ -44,7 +44,7 @@ final class PictureThemeTests: XCTestCase {
                 let patch = Renders().settled(PicturesPage().node)
                 var names: [String] = []
                 for element in patch.subtree {
-                    for (key, value) in element.properties ?? [:] {
+                    for (key, value) in element.properties {
                         XCTAssertFalse(value.isThemed, "\(theme): \(element.type.name).\(key.name) reaches a host as a pair")
                         if case .string(let name) = value, name.hasSuffix(".png") { names.append(name) }
                     }
