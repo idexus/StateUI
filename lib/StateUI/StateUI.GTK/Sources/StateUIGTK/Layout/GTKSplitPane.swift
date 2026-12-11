@@ -9,9 +9,12 @@ final class GTKSplitPane {
     let viewport = GTKScrollView()
     let document = GTKSplitPaneDocument()
     private var alignment: Point?
+    /// The bars the pane shows: none while its child fits, so GTK's scroller asks no room for a bar and the pane stands
+    /// no taller than its place.
+    private var bars = ScrollIndicatorVisibility.never
 
     init() {
-        viewport.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic, horizontalBar: .automatic, offset: nil)
+        viewport.apply(orientations: .all, padding: Insets(0), verticalBar: bars, horizontalBar: bars, offset: nil)
         viewport.setItems([GTKLayoutChild(view: document)])
     }
 
@@ -28,11 +31,15 @@ final class GTKSplitPane {
         }
         guard let placement else { return }
         document.present(placement)
+        let shown: ScrollIndicatorVisibility = placement.overflows ? .automatic : .never
+        if shown != bars {
+            bars = shown
+            viewport.apply(orientations: .all, padding: Insets(0), verticalBar: bars, horizontalBar: bars, offset: nil)
+        }
         guard placement.offset != alignment else { return }
         let target = placement.offset(following: viewport.standing.offset, from: alignment)
         alignment = placement.offset
-        viewport.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic,
-                       horizontalBar: .automatic, offset: target)
+        viewport.apply(orientations: .all, padding: Insets(0), verticalBar: bars, horizontalBar: bars, offset: target)
     }
 }
 

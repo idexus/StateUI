@@ -139,6 +139,34 @@ extension GTKSplitWorkspaceTests {
     }
 }
 
+extension GTKSplitWorkspaceTests {
+    /// A press just below a panel's header reaches the panel's content: a header's pane stands no taller than its place,
+    /// though GTK's scroller would ask room for its bar.
+    func testAPressJustBelowAHeaderReachesTheContent() throws {
+        try onUIThread {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.group([.one])))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { VStack { Rectangle().fill(.blue) }.id("content") } }
+                    .headerSpacing(8)
+            }
+            for _ in 0..<3 {
+                host.runtime.pump.turn()
+                host.layOut()
+            }
+            let content = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("content"))?.native as? GTKElement)?.view?.widget)
+            let root = try XCTUnwrap(gtk_widget_get_root(content))
+            let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
+            var bounds = graphene_rect_t()
+            XCTAssertNotEqual(gtk_widget_compute_bounds(content, window, &bounds), 0)
+            for below in [2.0, 8, 14] {
+                let picked = gtk_widget_pick(window, Double(bounds.origin.x) + 20, Double(bounds.origin.y) + below, GTK_PICK_DEFAULT)
+                XCTAssertTrue(picked == content || picked.map { gtk_widget_is_ancestor($0, content) != 0 } == true,
+                              "a press \(below) points below the header reaches the content")
+            }
+        }
+    }
+}
+
 private extension GTKItemsView {
     /// Where the rows GTK shows stand down the view, in order.
     var rowPlaces: [(top: Double, bottom: Double)] {

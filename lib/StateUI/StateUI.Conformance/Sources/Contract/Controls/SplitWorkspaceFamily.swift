@@ -360,7 +360,7 @@ extension SplitWorkspaceFamily {
             let under = try s.place(of: scroller).y
             s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under - 4)), false,
                      "a press on the ground reaches nothing under it")
-            s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under + 60)), true, "below it, row 1 takes it")
+            s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under + 10)), true, "just below it, the content takes it")
         }
     }
 
