@@ -140,18 +140,22 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertNil(button.properties["textColor"], "a link's look reaches no button")
     }
 
-    /// A KEYED STYLE IS FOUND UNDER EITHER NAME: a link's key asked for by a link in a button's form, and a button's
-    /// by a button in a link's form.
-    func testAKeyedStyleIsFoundUnderEitherName() {
-        let (quiet, loud) = (StyleKey<Link>("quiet"), StyleKey<Button>("loud"))
-        let sheet = StyleSheet {
-            Style<Link>(quiet).textColor(.gray)
-            Style<Button>(loud).textColor(.red)
+    /// A KEY FINDS ITS OWN TYPE'S STYLE OR NONE: a link's key never wears a button's style of the same name, nor a
+    /// button's key a link's.
+    func testAKeyFindsItsOwnTypesStyleOrNone() {
+        let (forLink, forButton) = (StyleKey<Link>("quiet"), StyleKey<Button>("quiet"))
+        func color(_ node: Node, _ sheet: StyleSheet) -> MemberValue? {
+            Renders().render(node, styles: sheet).properties["textColor"]
         }
-        func color(_ node: Node) -> MemberValue? { Renders().render(node, styles: sheet).properties["textColor"] }
-        XCTAssertEqual(color(Link("Terms", address: "u").style(quiet).node), Color.gray.memberValue)
-        XCTAssertEqual(color(Link("Terms", address: "u").kind(.button).style(quiet).node), Color.gray.memberValue)
-        XCTAssertEqual(color(Button("Save") {}.kind(.link).style(loud).node), Color.red.memberValue)
-        XCTAssertEqual(color(Button("Save") {}.style(loud).node), Color.red.memberValue)
+        let buttons = StyleSheet { Style<Button>(forButton).textColor(.red) }
+        XCTAssertNil(color(Link("Terms", address: "u").style(forLink).node, buttons), "a link's key, a button's style")
+        let links = StyleSheet { Style<Link>(forLink).textColor(.gray) }
+        XCTAssertNil(color(Button("Save") {}.style(forButton).node, links), "a button's key, a link's style")
+        let both = StyleSheet {
+            Style<Button>(forButton).textColor(.red)
+            Style<Link>(forLink).textColor(.gray)
+        }
+        XCTAssertEqual(color(Link("Terms", address: "u").style(forLink).node, both), Color.gray.memberValue, "its own")
+        XCTAssertEqual(color(Button("Save") {}.style(forButton).node, both), Color.red.memberValue, "its own")
     }
 }

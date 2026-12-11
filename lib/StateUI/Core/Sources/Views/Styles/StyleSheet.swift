@@ -117,12 +117,11 @@ public struct StyleSheet {
         if let standing = node.barStanding, let role = BarRole.of(node.type) {
             return barStyle(asked: key, standing, role)
         }
-        // A button in a link's form wears a link's styles, and a link standing as a button a button's.
+        // A button in a link's form wears a link's styles, and a key is found among its own type's styles alone.
         // Design: docs/design/views/styles.md#a-links-look
         let target = node.styleTarget
         if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: target) }
-        if let key, let at = keyed[Filed(target: target, name: key)] ?? keyed[Filed(target: node.type, name: key)]
-            ?? (node.type == .button ? keyed[Filed(target: Node.linkStyle, name: key)] : nil) {
+        if let key, let at = keyed[Filed(target: target, name: key)] {
             return written[at]
         }
         if let at = variants.first(where: { $0.variant.worn(by: node) })?.at {

@@ -118,10 +118,11 @@ form a button stands in, not by its node's type (`Node.styleTarget`): a
 button in a link's form wears `Style<Link>()`, its keyed styles and its
 states, and a button's implicit style, its role's and its picker-like
 variants never reach it - an application's `Style<Button>()` with a
-background would otherwise paint every link as a button. The other way holds
-too: a link standing as the platform's button, `.kind(.button)`, wears a
-button's styles. A style a control asks for by its key is found under either
-name, so a key of `Link` asked for by a link in a button's form is honored.
+background would otherwise paint every link as a button. A style a control
+asks for by its key is found among its own type's styles alone: a link's key
+among links', a button's among buttons'. The trap is a name two keys share -
+`StyleKey<Link>("quiet")` and `StyleKey<Button>("quiet")` are two keys, and
+neither ever finds the other's style.
 On a bar a link's action asks for its own keyed styles by the name a link's
 are filed under (`BarStanding.author`), and wears the bar's look else, as
 every action does. `Link` is that name alone: no node has its type.
