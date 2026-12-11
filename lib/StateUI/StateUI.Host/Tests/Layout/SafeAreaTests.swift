@@ -92,19 +92,6 @@ final class SafeAreaTests: XCTestCase {
         }
     }
 
-    /// A workspace keeps its panels' scrollers its own: a page holding one group alone has no page's scroller, so the
-    /// page's bars and a panel's header never both pad one scroller.
-    @MainActor
-    func testAPageSeeksNoScrollerInsideAWorkspace() {
-        let runtime = HostRuntime.still()
-        var holder = HostPatch(id: .named("holder"), type: .splitWorkspace)
-        holder.children = .arranged([Self.layout(["rows"], scroller: .scrollView)])
-        var page = HostPatch(id: .named("page"), type: .page)
-        page.children = .arranged([holder])
-        runtime.tree.apply(page, complete: true)
-        XCTAssertNil(runtime.tree.root?.pageScroller)
-    }
-
     /// A room seeks its scroller through its content and each view down from it a layout holds alone - views whose
     /// children may change the scroller - and through no view beside another, nor the scroller's own.
     @MainActor

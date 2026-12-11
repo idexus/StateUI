@@ -318,6 +318,20 @@ extension SplitWorkspacePresentationTests {
         XCTAssertNil(holder.headerWorkspace, "the workspace")
     }
 
+    /// A page holding a workspace of one group alone seeks no scroller in it - the workspace holds its header beside
+    /// its content - so the page's bars and a panel's header never both pad one scroller.
+    func testAPageHoldingOneGroupSeeksNoScrollerInIt() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.group([.a])))
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { ScrollView { Rectangle() } } }
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let page = try XCTUnwrap(runtime.tree.root?.first(type: .page))
+        XCTAssertNil(page.pageScroller)
+    }
+
     /// A scroller that kept its header clear and is no longer its content's scroller - the content holds more beside
     /// it - is handed nothing to keep clear once, and then no more.
     func testAScrollerNoLongerAContentsIsHandedNothingToKeepClear() throws {

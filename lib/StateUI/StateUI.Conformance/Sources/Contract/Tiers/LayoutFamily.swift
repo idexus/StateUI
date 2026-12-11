@@ -20,7 +20,8 @@
                 MemberCases.holds(LayoutContract.letsInputThrough, on: element, false, then: true),
                 bodied(element), unbodied(element),
             ]
-        } + [scrollerUnderTheHeader(list: false), scrollerUnderTheHeader(list: true)]
+        } + [scrollerUnderTheHeader(list: false), scrollerUnderTheHeader(list: false, padded: true),
+             scrollerUnderTheHeader(list: true)]
     }
 
     /// What a layout holds drawn past its edge - moved there, which its arithmetic does not see - shows until the tree
@@ -156,7 +157,8 @@ extension LayoutFamily {
             let edges = State<SafeAreaEdges>(wrappedValue: [])
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
             let frames = Received<[Double]>()
-            s.start {
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
                 VStack {
                     SplitWorkspace(layout.projectedValue) { tab in
                         SplitTab(tab.item.rawValue) {
@@ -192,17 +194,18 @@ extension LayoutFamily {
     }
 
     /// A panel's content reaching up under its header keeps its scroller's first row clear of it: the row stands where
-    /// it stood with the content clear of the header, a ScrollView's and a list's alike - each read where the toolkit
-    /// placed it in its window.
+    /// it stood with the content clear of the header - a ScrollView's, one its author padded, and a list's alike - each
+    /// read where the toolkit placed it in its window. The content is a grid, whose one cell fills it.
     @MainActor
-    static func scrollerUnderTheHeader(list: Bool) -> ConformanceCase {
-        let scroller = list ? "ItemsView" : "ScrollView"
-        return ConformanceCase("Stack.standsTheFirstRowOfA\(scroller)ClearOfItsPanelsHeaderUnderIt", proves: [
-            VerdictSubject(LayoutContract.ignoresSafeArea, on: "Stack"),
+    static func scrollerUnderTheHeader(list: Bool, padded: Bool = false) -> ConformanceCase {
+        let scroller = list ? "ItemsView" : padded ? "ScrollViewItsAuthorPads" : "ScrollView"
+        let authored = padded ? 6.0 : 0
+        return ConformanceCase("Grid.standsTheFirstRowOfA\(scroller)ClearOfItsPanelsHeaderUnderIt", proves: [
+            VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid"),
         ], needs: [
             VerdictSubject(SplitWorkspaceContract.self), VerdictSubject(SplitWorkspaceContract.headerSpacing),
             list ? VerdictSubject(ItemsViewContract.self) : VerdictSubject(ScrollViewContract.self),
-        ]) { s in
+        ] + (padded ? [VerdictSubject(PaddingElementContract.padding, on: ScrollViewContract.self)] : [])) { s in
             let edges = State<SafeAreaEdges>(wrappedValue: [])
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
             // A list's entry takes its item's identity: the rectangle a row is found by stands within it.
@@ -214,17 +217,17 @@ extension LayoutFamily {
                         .id("row-\(item)")
                 }
             }
-            s.start {
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
                 VStack {
                     SplitWorkspace(layout.projectedValue) { tab in
                         SplitTab(tab.item.rawValue) {
-                            // A column, which offers its scroller the panel's width; a list is as tall as it is
-                            // given.
-                            VStack {
+                            Grid {
                                 if list {
-                                    ItemsView(0..<20) { row($0) }.height(150)
+                                    ItemsView(0..<20) { row($0) }
                                 } else {
-                                    ScrollView { VStack { ForEach(0..<20) { row($0) } } }.height(150)
+                                    ScrollView { VStack { ForEach(0..<20) { row($0) } } }
+                                        .padding(start: 0, top: authored, end: 0, bottom: 0)
                                 }
                             }
                             .ignoresSafeArea(edges.wrappedValue)
@@ -241,9 +244,9 @@ extension LayoutFamily {
                 (try? s.element(name)).map { $0.id == .named("column") ? $0 : $0.parent ?? $0 }.flatMap { try? s.place(of: $0).y }
             }
             let near = { (one: Double?, other: Double?) -> Bool in one.flatMap { a in other.map { abs(a - $0) <= 1 } } ?? false }
-            s.settle { near(top("row-0"), top("column")) }
+            s.settle { near(top("row-0"), top("column").map { $0 + authored }) }
             let (room, first) = (top("column") ?? 0, top("row-0") ?? 0)
-            s.expect(near(first, room), true, "the first row at the top of its room: \(first) in \(room)")
+            s.expect(near(first, room + authored), true, "the first row its author's padding into its room: \(first) in \(room)")
 
             edges.wrappedValue = [.top]
             s.settle { (top("column") ?? room) < room - 8 && near(top("row-0"), first) }
