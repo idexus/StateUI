@@ -55,6 +55,13 @@ one conditional conformance per tier its target wears, so a style offers
 exactly the setters its target can carry, and an event, a gesture or an
 `.id()` written on a style does not compile.
 
+A setter written on a styled control itself, in its own file, is out of
+every style, and is so on purpose: the control's form (`kind`), what it is
+for (`Button.role`), its structure and behavior, or a road closed by decision
+(a toggle's picture). `StyleTests` names each with its reason, and a new one
+is red until it is decided where it stands - on the control's property
+surface, where a style takes it, or on the list.
+
 Every modifier returns a modified copy. Nothing mutates in place, so a view is
 a value all the way down and a chain reads in one direction:
 `Text("Total").font(.size(20)).textColor(.gray).margin(horizontal: 0, vertical: 8)`.

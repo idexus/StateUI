@@ -964,6 +964,58 @@ final class StyleTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(read, 15, "the scan read almost nothing")
     }
 
+    /// A SETTER WRITTEN ON A STYLED CONTROL ITSELF IS NAMED, with its reason: a value a style may give stands on the
+    /// control's property surface, so `Style<Target>` takes it; one written in the control's own file on the control
+    /// itself is out of every style - its form, what it is for, its structure or behavior, a road closed by decision.
+    /// A new one is red until it is decided where it stands. A state's twin, a builder and a handler are no values a
+    /// style holds, and the element's own (`id`, `placement`, `isEnabled`) stand on every view.
+    func testASetterOnAStyledControlItselfIsNamedOutOfItsStyle() throws {
+        let named: [String: String] = [
+            "Button.kind": "a form, another native control", "Link.kind": "a form, another native control",
+            "Picker.kind": "a form, another native control", "Toggle.kind": "a form, another native control",
+            "Button.role": "what the button stands for in its window",
+            "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",
+            "ItemsView.layout": "structure", "ItemsView.isRefreshEnabled": "behavior",
+            "MotionLayout.axis": "structure", "MotionLayout.interaction": "behavior",
+            "MotionLayout.interpolation": "structure", "MotionLayout.layoutBodies": "structure",
+            "MotionLayout.mirrorsRightToLeft": "structure",
+            "ToolbarGroup.hidesWithSidebar": "placement", "ToolbarLabel.hidesWithSidebar": "placement",
+            "SplitWorkspace.panelShape": "held by the workspace's view for the panels it makes, not by its node",
+        ]
+        let styled = try SourceTree.text(in: "StyleTarget.swift").occurrences(between: "\nextension ", and: ": StyleTarget")
+        let elements: Set = ["modified", "id", "placement", "isEnabled"]
+        var found: Set<String> = []
+        var read = 0
+
+        for control in styled {
+            guard let lines = (try? SourceTree.text(in: "\(control).swift"))?.components(separatedBy: "\n") else { continue }
+            read += 1
+            var owner = ""
+            for (index, line) in lines.enumerated() {
+                if let first = line.first, first != " ", first != "/", first != "}" {
+                    let words = line.split(separator: " ")
+                    let kind = words.firstIndex { ["struct", "extension", "protocol", "enum", "class"].contains($0) }
+                    owner = kind.flatMap { words.indices.contains($0 + 1) ? String(words[$0 + 1].prefix { $0.isLetter || $0.isNumber }) : nil } ?? ""
+                    if let kind, ["protocol", "enum", "class"].contains(words[kind]) { owner = "" }
+                }
+                guard owner == control, line.hasPrefix("    public func ") || line.hasPrefix("    public mutating func ")
+                else { continue }
+                let name = String(line.split(separator: " ").first { $0.first?.isLetter == true && !["public", "mutating", "func"].contains($0) }?
+                    .prefix { $0.isLetter || $0.isNumber } ?? "")
+                let signature = lines[index...].joined(separator: "\n").components(separatedBy: "{").first ?? ""
+                let body = lines[index..<min(index + 10, lines.count)].joined(separator: "\n")
+                guard !name.hasPrefix("on"), !elements.contains(name), !body.contains("addHandler"),
+                      !signature.contains("Binding<"), !signature.contains("@escaping"), !signature.contains("Builder")
+                else { continue }
+                found.insert("\(control).\(name)")
+            }
+        }
+
+        XCTAssertGreaterThan(read, 30, "the scan read almost nothing")
+        XCTAssertEqual(found.subtracting(named.keys).sorted(), [], "written on the control itself, out of every style: decide where it stands")
+        XCTAssertEqual(Set(named.keys).subtracting(found).sorted(), [], "named, and written on the control itself no longer")
+    }
+
     /// The property tiers must stay PROPERTY tiers: a handler subscribed from
     /// one would be reachable from a style, which is the exact hole the tier
     /// split closes. Source-read, so it can only under-report; the compiler
