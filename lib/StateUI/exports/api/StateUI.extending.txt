@@ -1131,7 +1131,7 @@ swift.conformance Styling: StateUI.BarElement where Target : BarElement, Target 
 swift.conformance Styling: StateUI.BarItemElement where Target : BarItemElement, Target : StyleTarget
 swift.conformance Styling: StateUI.BorderElement where Target : BorderElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ButtonMenuElement where Target : ButtonMenuElement, Target : StyleTarget
-swift.conformance Styling: StateUI.ButtonProperties where Target == Button
+swift.conformance Styling: StateUI.ButtonProperties where Target : ButtonProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.ColorPickerProperties where Target == ColorPicker
 swift.conformance Styling: StateUI.ContentModeElement where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.CorneredShapeProperties where Target : CorneredShape, Target : StyleTarget
@@ -1154,6 +1154,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : BarElement, 
 swift.conformance Styling: StateUI.PropertyContainer where Target : BarItemElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : BorderElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : ButtonMenuElement, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : ButtonProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : DividedElement, Target : StyleTarget
@@ -1183,7 +1184,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget,
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TintElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : View
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : VisualElement
-swift.conformance Styling: StateUI.PropertyContainer where Target == Button
 swift.conformance Styling: StateUI.PropertyContainer where Target == ColorPicker
 swift.conformance Styling: StateUI.PropertyContainer where Target == DatePicker
 swift.conformance Styling: StateUI.PropertyContainer where Target == Grid

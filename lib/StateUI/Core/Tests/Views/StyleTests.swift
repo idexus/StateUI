@@ -914,10 +914,23 @@ final class StyleTests: XCTestCase {
     /// And the other half of the same rule: a control's OWN property surface
     /// is a `<Name>Properties` protocol, and the style wears it. A protocol
     /// declared without its `Styling` conformance would compile and quietly
-    /// leave `Style<Name>` without the control's own setters.
+    /// leave `Style<Name>` without the control's own setters - and so would a
+    /// surface handed to the control it is named for alone, while another
+    /// control a style names wears it too.
     func testEveryPropertySurfaceReachesTheStyle() throws {
         let declared = try SourceTree.text(in: "Styling+Properties.swift")
+        let styled = Set(try SourceTree.text(in: "StyleTarget.swift").occurrences(between: "\nextension ", and: ": StyleTarget"))
+        let controls = try SourceTree.controlSources().map { try SourceTree.text(in: $0) }
         var read = 0
+
+        /// The controls a style names that are declared wearing `surface`.
+        func wearers(of surface: String) -> [String] {
+            controls.flatMap { $0.components(separatedBy: "public struct ").dropFirst() }.compactMap { declaration in
+                let head = declaration.prefix { $0 != "{" }
+                let name = String(head.prefix { $0 != ":" && $0 != "<" })
+                return styled.contains(name) && head.contains(surface) ? name : nil
+            }
+        }
 
         // The shared tier's files declare the TIER surfaces, which reach the
         // style through the `where Target:` conformances - this walk is about
@@ -930,7 +943,9 @@ final class StyleTests: XCTestCase {
                 let target = String(surface.dropLast("Properties".count))
                 // A generic control is no one type to name: its style wears the surface every one of it wears.
                 let generic = (try? SourceTree.text(in: "\(target).swift"))?.contains("public struct \(target)<") == true
-                let wearer = generic ? "Target: \(surface)" : "Target == \(target)"
+                // And so does the style of every control wearing a surface another control is named for.
+                let shared = wearers(of: surface).contains { $0 != target }
+                let wearer = generic || shared ? "Target: \(surface)" : "Target == \(target)"
 
                 read += 1
 
@@ -939,8 +954,9 @@ final class StyleTests: XCTestCase {
                         "extension Styling: \(surface) where \(wearer) {}"),
                     """
                     \(source) declares \(surface), which Styling+Properties.swift \
-                    does not hand to Styling - Style<\(target)> is missing the \
-                    control's own setters.
+                    does not hand to Styling where \(wearer) - the style of \
+                    \(shared ? wearers(of: surface).joined(separator: ", ") : target) is missing \
+                    the control's own setters.
                     """)
             }
         }

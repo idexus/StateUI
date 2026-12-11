@@ -1185,6 +1185,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A style says a link's picture.** `Style<Link>().icon(_:)` did not compile, in a style or in a control state
+  (`.controlState(.pressed) { $0.icon(.link) }`): a style took a picture for a button alone. A link's own `.icon`
+  stands over its style's.
 - **WinUI stands a foot's leading items at its start.** The items of `.toolbar(.bottom)` placed at `.start` stood
   beside the trailing ones, at the bar's far end; they stand at its start, as on the other platforms.
 - **A tab view's selection follows the tab shown when its tab goes.** Where the tabs are described without the one

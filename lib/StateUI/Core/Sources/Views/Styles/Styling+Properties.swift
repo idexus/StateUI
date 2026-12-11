@@ -39,7 +39,7 @@ extension Styling: RangeElement where Target: RangeElement {}
 
 // And each control's own properties.
 
-extension Styling: ButtonProperties where Target == Button {}
+extension Styling: ButtonProperties where Target: ButtonProperties {}
 extension Styling: ColorPickerProperties where Target == ColorPicker {}
 extension Styling: DatePickerProperties where Target == DatePicker {}
 extension Styling: TextEditorProperties where Target == TextEditor {}
