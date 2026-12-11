@@ -740,6 +740,36 @@ enum Listings {
             .shape(.roundedRectangle(9))
             .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         """#,
+        "AppStyles.linkKeys": #"""
+        // Sources/Styles/AppStyles.swift
+        extension StyleKey where Target == Link {
+            /// A link in a box of its own.
+            static let boxed = StyleKey("Boxed")
+        }
+
+        extension StyleKey where Target == Button {
+            /// An action as its words alone, with no box of its own.
+            static let wordsAlone = StyleKey("WordsAlone")
+        }
+        """#,
+        "AppStyles.links": #"""
+        // Sources/Styles/AppStyles.swift
+        // An action as its words alone: no box, the gallery's accent, dimmed while it cannot be chosen.
+        Style<Button>(.wordsAlone)
+            .background(.transparent)
+            .lineWidth(0)
+            .padding(0)
+            .textColor(Palette.accent)
+            .controlState(.disabled) { $0.opacity(0.4) }
+
+        // A link in a box: the gallery's accent under its words.
+        Style<Link>(.boxed)
+            .background(Palette.accent)
+            .textColor(Palette.onAccent)
+            .shape(.roundedRectangle(8))
+            .padding(horizontal: 14, vertical: 8)
+            .controlState(.disabled) { $0.opacity(0.4) }
+        """#,
         "AppStyles.sample": #"""
         // Sources/Styles/AppStyles.swift
         // A page's own name for itself. Tight tracking, because a large

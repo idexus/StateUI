@@ -905,7 +905,7 @@ enum LinkStyles {
     static var sheet: StyleSheet {
         StyleSheet {
             Style<Link>(.boxed)
-                .background(.accent)
+                .background(.steelBlue)
                 .textColor(.white)
                 .shape(.capsule)
                 .padding(horizontal: 14, vertical: 6)

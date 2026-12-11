@@ -119,10 +119,12 @@ button in a link's form wears `Style<Link>()`, its keyed styles and its
 states, and a button's implicit style, its role's and its picker-like
 variants never reach it - an application's `Style<Button>()` with a
 background would otherwise paint every link as a button. A style a control
-asks for by its key is found among its own type's styles alone: a link's key
-among links', a button's among buttons'. The trap is a name two keys share -
-`StyleKey<Link>("quiet")` and `StyleKey<Button>("quiet")` are two keys, and
-neither ever finds the other's style.
+asks for by its key is found among the styles of the form it stands in alone
+(`Node.styleTarget`): a link's key among links', a button's among buttons'.
+The trap is a name two keys share - `StyleKey<Link>("quiet")` and
+`StyleKey<Button>("quiet")` are two keys, and neither finds the other's
+style. A form written apart from the view, through the contract's typed
+member, asks among its form's styles, whatever its key's type.
 On a bar a link's action asks for its own keyed styles by the name a link's
 are filed under (`BarStanding.author`), and wears the bar's look else, as
 every action does. `Link` is that name alone: no node has its type.

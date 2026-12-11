@@ -39,6 +39,7 @@ extension StyleKey where Target == Stack {
     static let rowGroup = StyleKey("RowGroup")
 }
 
+// listing: AppStyles.linkKeys
 extension StyleKey where Target == Link {
     /// A link in a box of its own.
     static let boxed = StyleKey("Boxed")
@@ -47,7 +48,10 @@ extension StyleKey where Target == Link {
 extension StyleKey where Target == Button {
     /// An action as its words alone, with no box of its own.
     static let wordsAlone = StyleKey("WordsAlone")
+}
+// listing: end
 
+extension StyleKey where Target == Button {
     /// A row of a list: a button showing content of its own.
     static let listRow = StyleKey("ListRow")
 
@@ -271,6 +275,7 @@ enum AppStyles {
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)
 
+            // listing: AppStyles.links
             // An action as its words alone: no box, the gallery's accent, dimmed while it cannot be chosen.
             Style<Button>(.wordsAlone)
                 .background(.transparent)
@@ -286,6 +291,7 @@ enum AppStyles {
                 .shape(.roundedRectangle(8))
                 .padding(horizontal: 14, vertical: 8)
                 .controlState(.disabled) { $0.opacity(0.4) }
+            // listing: end
 
             Style<Button>(.listRow)
                 .background(.transparent)

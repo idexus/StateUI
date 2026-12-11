@@ -14,6 +14,8 @@ struct LinkSample: SampleContent, ExampleContent {
     static let title = "Link"
     static let summary = "Words that open a page in the browser, or a new mail."
 
+    static var code: String { Listings.joined("AppStyles.linkKeys", "AppStyles.links", "LinkSample") }
+
     // listing: LinkSample
     var body: some View {
         VStack {

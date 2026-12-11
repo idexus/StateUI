@@ -761,8 +761,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   node is a button's, in a link's form. So a link takes what a button's words and box take - `font`, `.icon`,
   `padding`, a `shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed - and a part of its
   content follows its press, `.controlState(.pressed, of: Link.self)`, where no host reported one. A button's menu
-  and its role in a window do not compile on a link. `Style<Link>()` is a link's look as before: a button's style
-  never reaches a link. For an extension and a host, `LinkContract` is gone: a link's address is
+  and its role in a window do not compile on a link. `Style<Link>()` is a link's look as before, its picture
+  among it: a button's style never reaches a link. For an extension and a host, `LinkContract` is gone: a link's address is
   `ButtonContract.address`, its form `ButtonContract.kind`, where they were `LinkContract.address` and a node type
   of its own; a host's verdicts for a link stand in the button's families, and its link stands in its button's
   view. [Links](docs/interface/controls-and-input.md#links)
@@ -1183,16 +1183,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
-- **A link written where a button stood is another control.** Under one `.id`, a `Link` in a `Button`'s place, or
-  a `Button` in a `Link`'s, is made anew - the platform's link for a link and its button for an action; a link's new
-  address keeps its control. [Identity](docs/design/core/identity-and-diffing.md#another-kind-of-view)
 - **An address naming no scheme opens nothing on any platform.** A link holding an empty address, or one with no
   scheme (`docs/intro`), opens nothing as it is chosen - on a page, in a menu or on a bar - its click heard still,
   and `application.launch` of one answers false without asking the system. Each platform refused such an address in
   its own way; one rule decides it now. [Links](docs/interface/controls-and-input.md#links)
-- **A style says a link's picture.** `Style<Link>().icon(_:)` did not compile, in a style or in a control state
-  (`.controlState(.pressed) { $0.icon(.link) }`): a style took a picture for a button alone. A link's own `.icon`
-  stands over its style's.
 - **WinUI stands a foot's leading items at its start.** The items of `.toolbar(.bottom)` placed at `.start` stood
   beside the trailing ones, at the bar's far end; they stand at its start, as on the other platforms.
 - **A tab view's selection follows the tab shown when its tab goes.** Where the tabs are described without the one
