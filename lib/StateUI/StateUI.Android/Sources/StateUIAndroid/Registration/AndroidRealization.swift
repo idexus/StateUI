@@ -66,6 +66,9 @@ enum AndroidRealization {
         .partial(ButtonContract.role,
             missing: "Android draws the main action's colored button and a destructive action's words in the theme's "
                 + "error color; the way out has no look of its own."),
+        .partial(ButtonContract.kind,
+            missing: "Android has no link of its own: a link is words a touch opens, which TalkBack names by its words, "
+                + "never as a link."),
         .complete(ToggleElementContract.isOn, on: MenuToggleContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: MenuItemContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: MenuToggleContract.self),
