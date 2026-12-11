@@ -18,6 +18,7 @@ and this table maps the two.
 | layer (`ElementLayer`) | implementation source | who realizes a node type or a member: the platform, an adaptation, StateUI, the structure or a provider |
 | `Text` (the element) | text, label | words shown and not edited; in a comment "a text" is a `Text`, its runs `TextSpan`s; a platform's own label control - `UILabel`, `GtkLabel` - keeps its name |
 | `Label` (the element) | label | words with their picture, the two one row: a composition in content, the bar's words on a bar; `accessibilityLabel` is a caption naming something else |
+| face (`ControlFace`) | label content | what a control shows of itself - its words, its picture - and what it hands its own content: `face.text`, the control's words as a text; a control's `icon` is its picture, shown by an `Image` and described by an `ImageSource` |
 | slot | named placeholder | a structural child that holds authored content in a known place: `TitleView` |
 | slot child | auxiliary child | a child a modifier appends after the laid-out ones: a context menu |
 | watcher (`.onChanged`) | change observer | a view that runs code when a value it watches changes |

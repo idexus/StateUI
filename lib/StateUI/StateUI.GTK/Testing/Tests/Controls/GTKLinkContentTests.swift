@@ -17,7 +17,7 @@ private struct DocumentationPage: View {
 
     var body: some View {
         VStack {
-            Link(words.projectedValue, address: "https://example.com/docs") {
+            Link(words.projectedValue, address: "https://example.com/docs") { _ in
                 VStack {
                     Text("Documentation")
                     Text("example.com")

@@ -628,9 +628,9 @@ extension ControlDictionary {
         (ControlContentContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 } content: {
+            Button("My account") { opened += 1 } content: { face in
                 HStack {
-                    Text("My account")
+                    face.text
                     Spacer()
                     Image(.forward)
                 }
@@ -1158,9 +1158,9 @@ extension ControlDictionary {
         (ControlContentElementContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 } content: {
+            Button("My account") { opened += 1 } content: { face in
                 HStack {
-                    Text("My account")
+                    face.text
                     Image(.forward)
                         .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
                 }

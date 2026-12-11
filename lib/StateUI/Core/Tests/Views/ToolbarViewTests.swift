@@ -78,8 +78,8 @@ final class ToolbarViewTests: XCTestCase {
     func testInAControlsContentAToolbarIsLeftOut() throws {
         let before = SaidOnce.shared.everySaid.count
         let shown = Renders().settled(VStack {
-            Button("Row") {} content: {
-                Text("Row")
+            Button("Row") {} content: { face in
+                face.text
                 Toolbar { Button("Bold") {} }
             }
         }.node)

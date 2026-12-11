@@ -17,9 +17,9 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue) {
+            Toggle("Notifications", isOn: on.projectedValue) { face in
                 VStack {
-                    Text("Notifications")
+                    face.text
                     Text("Sound and badge")
                 }
             }

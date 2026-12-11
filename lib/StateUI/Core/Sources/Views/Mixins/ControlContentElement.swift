@@ -5,9 +5,9 @@
 /// switch or box stands beside them, and a link, whose address and one opening stay its own. The content is
 /// written in the control's initializer, after what the control is for:
 ///
-///     Button("My account", action: openAccount) {
+///     Button("My account", action: openAccount) { face in
 ///         HStack {
-///             Text("My account")
+///             face.text
 ///             Spacer()
 ///             Image(.forward)
 ///         }
@@ -19,9 +19,12 @@ public protocol ControlContentElement: ModifiableElement {
 }
 
 extension Node {
-    /// Stands `content` as the control's own content, in its slot.
-    mutating func stand<Content: Views>(content: @escaping () -> Content) {
-        stand(slot: ControlContentSlot { content().nodes }.node)
+    /// Stands `content` as the control's own content, in its slot, handed the control's face - which is made here
+    /// alone, of the words the control was given.
+    mutating func stand<Owner: ControlContentElement, Content: Views>(
+        content: @escaping (ControlFace<Owner>) -> Content, words: GivenWords
+    ) {
+        stand(slot: ControlContentSlot { content(ControlFace(words: words)).nodes }.node)
     }
 }
 

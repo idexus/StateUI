@@ -133,7 +133,7 @@ struct HomePage: View {
                 //
                 // The panel paints its own background and takes away its edge: the Card
                 // style draws a hairline, which would show around the gradient.
-                Link("StateUI Gallery - native interfaces, written in Swift. Open on GitHub", address: Self.repository) {
+                Link("StateUI Gallery - native interfaces, written in Swift. Open on GitHub", address: Self.repository) { _ in
                     ZStack {
                         VStack {
                             Image("stateui_mark.png")

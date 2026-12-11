@@ -17,9 +17,9 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue) {
+            Toggle("Notifications", isOn: on.projectedValue) { face in
                 VStack {
-                    Text("Notifications")
+                    face.text
                     Text("Sound and badge")
                 }
             }
@@ -41,13 +41,13 @@ private struct ContentLookPage: View {
     var body: some View {
         VStack {
             if let kind {
-                Toggle("Notifications", isOn: false) { VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
+                Toggle("Notifications", isOn: false) { _ in VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
                     .font(.size(22).weight(.bold)).textColor(.red)
             } else if colored {
-                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
+                Link("Documentation", address: "https://example.com") { _ in VStack { Text("Inside").horizontalAlignment(.start) } }
                     .textColor(.red)
             } else {
-                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
+                Link("Documentation", address: "https://example.com") { _ in VStack { Text("Inside").horizontalAlignment(.start) } }
             }
             Text("Outside").horizontalAlignment(.start)
         }
@@ -61,7 +61,7 @@ private struct RightToLeftPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: false) {
+            Toggle("Notifications", isOn: false) { _ in
                 HStack {
                     Text("first")
                     Text("second")

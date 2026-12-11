@@ -17,9 +17,9 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") } content: {
+                Button("My account") { heard.values.append("clicked") } content: { face in
                     VStack {
-                        Text("My account")
+                        face.text
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
@@ -36,7 +36,7 @@ private struct AccountPage: View {
 private struct SortPage: View {
     var body: some View {
         VStack {
-            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
+            Button("Sort") {} content: { _ in self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -185,8 +185,8 @@ final class AndroidButtonContentTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("My account") {} content: {
-                        Text("My account").textColor(.white).font(.size(24))
+                    Button("My account") {} content: { face in
+                        face.text.textColor(.white).font(.size(24))
                     }
                     .background(.firebrick)
                 }
@@ -219,8 +219,8 @@ final class AndroidButtonContentTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("My account") {} content: {
-                        HStack { Text("My account").textColor(.white).font(.size(24)) }.background(.navy)
+                    Button("My account") {} content: { face in
+                        HStack { face.text.textColor(.white).font(.size(24)) }.background(.navy)
                     }
                     .background(.firebrick)
                     .padding(12)

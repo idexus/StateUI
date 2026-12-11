@@ -3349,7 +3349,7 @@ enum Listings {
         "ControlContentSample": #"""
         // Sources/Samples/BasicInput/ControlContentSample.swift
         @State private var opened = 0
-        @State private var sorting = "Name"
+        @State private var sorting = "Sorted by name"
         @State private var notifications = true
 
         var body: some View {
@@ -3357,11 +3357,12 @@ enum Listings {
                 Text("Press the row and hold: its arrow dims while the press stands.")
                     .font(.size(14))
 
-                // One control: its words name it to a screen reader, and a press on its content is its own.
-                Button("My account", action: open) {
+                // One control: its words name it to a screen reader, and its content takes them as `face.text`. A press on
+                // its content is its own.
+                Button("My account", action: open) { face in
                     HStack {
                         VStack {
-                            Text("My account")
+                            face.text
                             Text("Manage your profile")
                                 .font(.size(12))
                                 .textColor(Palette.subtle)
@@ -3382,34 +3383,33 @@ enum Listings {
                     .font(.size(13))
                     .textColor(Palette.accent)
 
-                Text("Choose a sorting: the row shows it. Its click takes the next one, its arrow opens them all.")
+                Text("Choose a sorting: the row says it. Its click takes the next one, its arrow opens them all.")
                     .font(.size(14))
 
-                // A button with a menu beside it shows content the same way: its click is its own, its arrow opens the
-                // menu, and a screen reader hears "Sort" with the value the row shows.
-                Button("Sort", action: sortNext) {
+                // Words carried from a state: `face.text` follows the state as the button's name does, with no content
+                // made again. A button with a menu beside it shows content the same way: its click is its own, its
+                // arrow opens the menu.
+                Button($sorting, action: sortNext) { face in
                     HStack {
-                        Text("Sort")
+                        Image(.menu)
+                        face.text
                         Spacer()
-                        Text($sorting)
-                            .textColor(Palette.subtle)
                     }
                     .spacing(12)
                 }
                 .menu {
-                    Button("Name") { sorting = "Name" }
-                    Button("Date") { sorting = "Date" }
+                    Button("Name") { sorting = "Sorted by name" }
+                    Button("Date") { sorting = "Sorted by date" }
                 }
                 .accessibilityIdentifier("content.sort")
-                .accessibilityValue($sorting)
 
                 Text("Turn the setting: its detail dims while it is off.")
                     .font(.size(14))
 
                 // A toggle shows content where its words stand, its switch or its box beside it.
-                Toggle("Notifications", isOn: $notifications) {
+                Toggle("Notifications", isOn: $notifications) { face in
                     VStack {
-                        Text("Notifications")
+                        face.text
                         Text("Sound and badge")
                             .font(.size(12))
                             .textColor(Palette.subtle)
@@ -3419,8 +3419,9 @@ enum Listings {
                 }
                 .accessibilityIdentifier("content.setting")
 
-                // A link shows content too: its address and its one opening stay its own, its words name it.
-                Link("StateUI's documentation", address: "https://stateui.dev/docs") {
+                // A link shows content too: its address and its one opening stay its own, its words name it. A content
+                // showing none of its control's face takes it unnamed.
+                Link("StateUI's documentation", address: "https://stateui.dev/docs") { _ in
                     HStack {
                         Image(.link)
                         VStack {
@@ -3444,7 +3445,7 @@ enum Listings {
         }
 
         private func sortNext() {
-            sorting = sorting == "Name" ? "Date" : "Name"
+            sorting = sorting == "Sorted by name" ? "Sorted by date" : "Sorted by name"
         }
         """#,
         "ControlStateSample": #"""

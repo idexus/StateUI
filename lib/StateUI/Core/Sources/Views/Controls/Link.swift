@@ -73,42 +73,45 @@ public struct Link: ElementView, TextualElement, LetterSpacingElement, FontEleme
 
     /// A link opening `address` and showing `content` in place of its words, which name it still.
     ///
-    ///     Link("StateUI's documentation", address: "https://stateui.dev/docs") {
+    ///     Link("Documentation", address: "https://stateui.dev/docs") { face in
     ///         HStack {
     ///             Image(.link)
-    ///             Text("Documentation")
+    ///             face.text
     ///         }
     ///     }
     ///
     /// The content is passive views - words, pictures, shapes and the layouts holding them; a click on them is the
-    /// link's.
-    public init<Content: Views>(_ text: String, address: String, @ViewBuilder content: @escaping () -> Content) {
+    /// link's. It is handed the link's face - `face.text`, its words as a text - or takes it unnamed, `{ _ in … }`.
+    public init<Content: Views>(
+        _ text: String, address: String, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content
+    ) {
         self.init(text, address: address)
-        node.stand(content: content)
+        node.stand(content: content, words: .written(text))
     }
 
     /// The same, opening the address a state holds.
     public init<Content: Views>(
-        _ text: String, address: Binding<String>, @ViewBuilder content: @escaping () -> Content
+        _ text: String, address: Binding<String>, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content
     ) {
         self.init(text, address: address)
-        node.stand(content: content)
+        node.stand(content: content, words: .written(text))
     }
 
     /// The same, its words carried from a state.
     public init<Content: Views>(
-        _ state: Binding<String>, address: String, @ViewBuilder content: @escaping () -> Content
+        _ state: Binding<String>, address: String, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content
     ) {
         self.init(state, address: address)
-        node.stand(content: content)
+        node.stand(content: content, words: .carried(state))
     }
 
     /// The same, its words and its address each carried from a state.
     public init<Content: Views>(
-        _ state: Binding<String>, address: Binding<String>, @ViewBuilder content: @escaping () -> Content
+        _ state: Binding<String>, address: Binding<String>,
+        @ViewBuilder content: @escaping (ControlFace<Link>) -> Content
     ) {
         self.init(state, address: address)
-        node.stand(content: content)
+        node.stand(content: content, words: .carried(state))
     }
 
     /// The form it takes: `.link`, the platform's link, as a link of no kind is; `.button`, the platform's button,
