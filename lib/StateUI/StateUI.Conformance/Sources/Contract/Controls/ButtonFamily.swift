@@ -30,38 +30,40 @@
             ]),
             MemberCases.holds(ButtonContract.role, on: "Button", .primary, then: .destructive,
                           with: [Write(TextElementContract.text, "Go")]),
-            // A button is the platform's button where it says no kind, and its link where it says so - unless its
-            // click or its arrow opens a menu, which makes it the platform's menu button in either.
-            ConformanceCase("aButtonIsMadeAsTheFormItsKindSays", proves: [
+            // A button is the platform's button and a link its link - a button whose click or arrow opens a menu the
+            // platform's menu button.
+            ConformanceCase("aButtonAndALinkAreEachMadeInTheirForm", proves: [
                 VerdictSubject(ButtonContract.kind),
             ]) { s in
                 s.start {
                     VStack {
-                        Button("Unsaid") {}.id("unsaid")
-                        Button("Button") {}.kind(.button).id("button")
-                        Button("Link") {}.kind(.link).id("link")
+                        Button("Button") {}.id("button")
+                        Link("Link", address: "https://www.swift.org").id("link")
                         Menu("Menu") { Button("Entry") {} }.id("menu")
-                        Button("Split") {}.kind(.link).menu { Button("Entry") {} }.id("split")
+                        Button("Split") {}.menu { Button("Entry") {} }.id("split")
                     }
                 }
-                s.expect(try s.held(ButtonContract.kind, on: s.element("unsaid")), .button, "none said, the platform's button")
-                s.expect(try s.held(ButtonContract.kind, on: s.element("button")), .button, "a button said")
-                s.expect(try s.held(ButtonContract.kind, on: s.element("link")), .link, "a link said")
+                s.expect(try s.held(ButtonContract.kind, on: s.element("button")), .button, "a button, the platform's button")
+                s.expect(try s.held(ButtonContract.kind, on: s.element("link")), .link, "a link, the platform's link")
                 s.expect(try s.held(ButtonContract.kind, on: s.element("menu")), .button, "a menu's button")
-                s.expect(try s.held(ButtonContract.kind, on: s.element("split")), .button,
-                         "a link said beside a menu of its own: the platform's split button")
+                s.expect(try s.held(ButtonContract.kind, on: s.element("split")), .button, "a split, the platform's")
             },
-            // Another kind is another control: written again in the other form the button is made anew, and its
-            // click is heard in either.
-            ConformanceCase("anotherKindMakesTheButtonAnew", proves: [
-                VerdictSubject(ButtonContract.kind),
+            // A link written where a button stood under one id is another control: made anew in a link's form, it
+            // opens its address, and the click is heard in either.
+            ConformanceCase("aLinkWhereAButtonStoodIsMadeAnew", proves: [
+                VerdictSubject(ButtonContract.kind), VerdictSubject(ButtonContract.address),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let form = State(wrappedValue: ButtonKind.button)
+                let linked = State(wrappedValue: false)
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        Button("Open") { heard.values.append("\(form.wrappedValue)") }.kind(form.wrappedValue).id("open")
-                        Button("As a link") { form.wrappedValue = .link }.id("change")
+                        if linked.wrappedValue {
+                            Link("Open", address: "https://www.swift.org/about").onClicked { heard.values.append("link") }
+                                .id("open")
+                        } else {
+                            Button("Open") { heard.values.append("button") }.id("open")
+                        }
+                        Button("As a link") { linked.wrappedValue = true }.id("change")
                     }
                 }
                 try s.perform(.activate, on: s.element("open"))
@@ -70,11 +72,11 @@
                 try s.settle { try s.held(ButtonContract.kind, on: s.element("open")) == .link }
                 s.expect(try s.held(ButtonContract.kind, on: s.element("open")), .link, "made anew as a link")
                 try s.perform(.activate, on: s.element("open"))
-                s.settle { heard.values == ["button", "link"] }
-                s.expect(heard.values, ["button", "link"], "its click heard in either form")
+                try s.settle { try s.launched() == ["https://www.swift.org/about"] && heard.values == ["button", "link"] }
+                s.expect(heard.values, ["button", "link"], "its click heard in either")
+                s.expect(try s.launched(), ["https://www.swift.org/about"], "the link opens its address")
             },
-            // A link is a button holding an address: chosen, it opens it before its click is heard, in a link's form
-            // and standing as the platform's button.
+            // A link is a button holding an address: chosen, it opens it before its click is heard.
             ConformanceCase("aLinkOpensItsAddressBeforeItsClickIsHeard", proves: [
                 VerdictSubject(ButtonContract.address),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
@@ -83,19 +85,12 @@
                     VStack {
                         Link("Swift", address: "https://www.swift.org/about")
                             .onClicked { heard.values.append((try? s.launched()) ?? ["threw"]) }.id("link")
-                        Link("Blog", address: "https://www.swift.org/blog").kind(.button)
-                            .onClicked { heard.values.append((try? s.launched()) ?? ["threw"]) }.id("button")
                     }
                 }
                 s.expect(try s.held(ButtonContract.kind, on: s.element("link")), .link, "a link is the platform's link")
-                s.expect(try s.held(ButtonContract.kind, on: s.element("button")), .button, "and its button where it says so")
                 try s.perform(.activate, on: s.element("link"))
                 try s.settle { try s.launched() == ["https://www.swift.org/about"] && heard.values.count == 1 }
                 s.expect(heard.values, [["https://www.swift.org/about"]], "its address opened before its click was heard")
-                try s.perform(.activate, on: s.element("button"))
-                try s.settle { try s.launched().count == 2 && heard.values.count == 2 }
-                s.expect(try s.launched(), ["https://www.swift.org/about", "https://www.swift.org/blog"],
-                         "a link standing as a button opens its address too")
             },
             ConformanceCase("aChosenLinkOpensItsAddress", proves: [
                 VerdictSubject(ButtonContract.address),

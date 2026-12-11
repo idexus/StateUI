@@ -142,31 +142,6 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
-    /// A destructive action drawn as a link stands in the theme's critical color too, not a link's own: the mark
-    /// stands in the keys a link's style reads.
-    func testADestructiveLinksWordsStandInTheCriticalColor() {
-        onUIThread {
-            let host = WinUIRuntime.running {
-                VStack {
-                    Button("Delete").kind(.link).role(.destructive).horizontalAlignment(.start)
-                    Button("Open").kind(.link).horizontalAlignment(.start)
-                }
-            }
-            let links = host.views(WinUIButtonView.self)
-            XCTAssertEqual(links.map(\.kind), [.link, .link])
-            guard links.count == 2 else { return }
-            host.settle { links[0].isCritical && !Self.words(of: links[1]).isEmpty }
-            for _ in 0..<30 { host.step() }
-            let (critical, plain) = (Self.words(of: links[0]), Self.words(of: links[1]))
-            XCTAssertTrue(links[0].isCritical, "marked destructive")
-            XCTAssertFalse(plain.isEmpty, "a link's own color read")
-            XCTAssertNotEqual(critical, plain, "not a link's own color")
-            let argb = UInt32(critical.dropFirst(), radix: 16) ?? 0
-            let (red, green, blue) = ((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF)
-            XCTAssertTrue(red > green + 60 && red > blue + 40, "in the critical color: \(critical)")
-        }
-    }
-
     /// A button is named by its words, alone or beside a picture: its content is a text block, not the words.
     func testAButtonIsNamedByItsWords() {
         onUIThread {

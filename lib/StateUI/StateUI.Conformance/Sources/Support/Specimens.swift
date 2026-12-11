@@ -74,7 +74,7 @@
         default:
             if let form = ButtonKind.allCases.first(where: { Self.name(ButtonContract.kind, $0) == element }) {
                 // A link's form stands as a link does - holding an address, the page's own `<a>` on the Web.
-                let button = Button().kind(form)
+                let button = Button().setValue(ButtonContract.kind, form)
                 return dressing.dress(form == .link ? button.setValue(ButtonContract.address, "https://www.swift.org") : button)
             }
             let form = ToggleKind.allCases.first { Self.name(ToggleContract.kind, $0) == element }

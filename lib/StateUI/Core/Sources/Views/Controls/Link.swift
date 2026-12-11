@@ -6,14 +6,12 @@
 ///
 ///     Link("Terms of use", address: "https://stateui.dev/terms")
 ///     Link("Write to us", address: "mailto:hello@stateui.dev")
-///     Link("Open on GitHub", address: repository).kind(.button)
 ///
 /// It stands as the platform's own link where it has one, and as a button drawn as one elsewhere; a screen reader
-/// names it by its words, and calls it a link where the platform's accessibility has the role. Given `.kind(.button)`
-/// it stands as the platform's button and opens its address still - a button to a screen reader, and in a browser
-/// the page's link drawn as a button, a link to one. A host knows the address, so a page's link is one the browser
-/// opens in a new tab. An address the platform will not open opens nothing. In a link's form it
-/// stands at its words' size at the start of its slot unless an alignment says otherwise. In a menu, on a bar or
+/// names it by its words, and calls it a link where the platform's accessibility has the role. A host knows the
+/// address, so a page's link is one the browser opens in a new tab. An address naming no scheme, or one the platform
+/// will not open, opens nothing. It stands at its words' size at the start of its slot unless an alignment says
+/// otherwise; a link in a box is painted - its `background`, `shape` and `padding`. In a menu, on a bar or
 /// among a panel's tools it is the command opening its address.
 ///
 /// It is the button's node holding an address, so it takes what a button's words and box take - a font, a picture
@@ -109,13 +107,5 @@ public struct Link: ElementView, TextualElement, LetterSpacingElement, FontEleme
     ) {
         self.init(text, address: address)
         node.stand(content: content)
-    }
-
-    /// The form it takes: `.link`, the platform's link, as a link of no kind is; `.button`, the platform's button,
-    /// opening its address as it is chosen. Another kind is another native control, made anew.
-    ///
-    ///     Link("Open on GitHub", address: repository).kind(.button)
-    public func kind(_ kind: ButtonKind) -> Modified {
-        setValue(ButtonContract.kind, kind)
     }
 }

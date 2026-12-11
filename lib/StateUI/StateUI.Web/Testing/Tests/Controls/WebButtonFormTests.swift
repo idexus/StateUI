@@ -23,52 +23,41 @@ final class WebButtonFormTests: XCTestCase {
             """, on: view.node)
     }
 
-    /// A BUTTON HOLDING AN ADDRESS IS THE PAGE'S `<a href>` IN EITHER FORM, and one holding none the browser's
-    /// `<button>`; the form says the look alone, and a link's form with no address says it is a link.
+    /// A LINK IS THE PAGE'S `<a href>`, and a button the browser's `<button>`.
     func testAnAddressMakesTheAnchorAndTheFormTheLook() throws {
         WebRuntime.shared?.finish()
         let host = WebRuntime.running {
             VStack {
                 Link("Docs", address: "https://example.com/docs")
-                Link("Source", address: "https://example.com/source").kind(.button)
-                Button("Again") {}.kind(.link)
                 Button("Save") {}
             }
         }
         for _ in 0..<5 { host.step() }
         let views = host.views(WebButtonView.self)
 
-        XCTAssertEqual(try views.map(shape), [
-            "a https://example.com/docs link - -",
-            "a https://example.com/source button - -",
-            "button - link link -",
-            "button - button - -",
-        ])
+        XCTAssertEqual(try views.map(shape), ["a https://example.com/docs link - -", "button - button - -"])
     }
 
     /// A LINK THAT CANNOT OPEN HOLDS NO ADDRESS: one that cannot be chosen says so and gives the browser nothing to
-    /// follow, in either form, and takes its address again once it can; an address the page may not open is never
-    /// the element's.
+    /// follow, and takes its address again once it can; an address the page may not open is never the element's.
     func testALinkThatCannotOpenHoldsNoAddress() throws {
         WebRuntime.shared?.finish()
         let enabled = State(wrappedValue: false)
         let host = WebRuntime.running {
             VStack {
                 Link("Docs", address: "https://example.com/docs").isEnabled(enabled.wrappedValue)
-                Link("Source", address: "https://example.com/source").kind(.button).isEnabled(enabled.wrappedValue)
                 Link("Script", address: "javascript:alert(1)")
             }
         }
         for _ in 0..<5 { host.step() }
         let views = host.views(WebButtonView.self)
 
-        XCTAssertEqual(try views.map(shape), ["a - link - true", "a - button - true", "a - link - -"])
+        XCTAssertEqual(try views.map(shape), ["a - link - true", "a - link - -"])
 
         enabled.wrappedValue = true
         for _ in 0..<5 { host.step() }
         XCTAssertEqual(try views.map(shape), [
             "a https://example.com/docs link - -",
-            "a https://example.com/source button - -",
             "a - link - -",
         ])
     }
@@ -106,30 +95,5 @@ final class WebButtonFormTests: XCTestCase {
         page.wrappedValue = "https://example.com/two"
         for _ in 0..<5 { host.step() }
         XCTAssertEqual(try shape(of: link), "a https://example.com/two link - -")
-    }
-
-    /// A LINK STANDING AS A BUTTON WEARS A BUTTON'S BOX: the browser computes for the `<a>` the ground, the outline,
-    /// the corners, the room, the words and the size it computes for the `<button>` beside it.
-    func testALinkStandingAsAButtonWearsAButtonsBox() throws {
-        WebRuntime.shared?.finish()
-        let host = WebRuntime.running {
-            VStack {
-                Link("Source", address: "https://example.com/source").kind(.button)
-                Button("Source") {}
-            }
-            .horizontalAlignment(.start)
-        }
-        for _ in 0..<5 { host.step() }
-        let views = host.views(WebButtonView.self)
-        XCTAssertEqual(views.count, 2)
-        let box = """
-            (() => { const s = getComputedStyle(e); const r = e.getBoundingClientRect();
-              return [s.backgroundColor, s.borderTopWidth, s.borderTopStyle, s.borderTopColor, s.borderTopLeftRadius,
-                      s.paddingTop, s.paddingLeft, s.color, s.fontSize, s.fontWeight, s.textDecorationLine,
-                      Math.round(r.width), Math.round(r.height)].join(' | '); })()
-            """
-        let boxes = try views.map { try WebBrowser.evaluate(box, on: $0.node) }
-        XCTAssertEqual(boxes.first, boxes.last, "the anchor beside the button")
-        XCTAssertNotNil(boxes.first ?? nil, "the box read")
     }
 }

@@ -27,7 +27,8 @@ final class ResourceTests: XCTestCase {
     /// they belong here whichever host this build is for, and the list comes
     /// from `GalleryElements` rather than from a copy that could fall behind.
     private static var elements: Set<String> {
-        Set(LibraryContracts.elements.map { $0.nodeType.name }).union(GalleryElements.names)
+        // A link's styles are filed under its own name: a link is a button's node in a link's form.
+        Set(LibraryContracts.elements.map { $0.nodeType.name }).union(GalleryElements.names).union([Link.nodeType.name])
     }
 
     func testEveryStyleTargetsAnElementAContractDeclares() {

@@ -152,7 +152,6 @@ final class ControlTests: XCTestCase {
                     .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
-                    .kind(.button)
                     .onPressed {}
                     .onReleased {}),
 
@@ -240,7 +239,6 @@ final class ControlTests: XCTestCase {
                     .text("Terms of use")
                     .textCase(.uppercase)
                     .textColor(.firebrick)
-                    .kind(.link)
                     .onClicked {}),
 
             ControlCase("Slider", source: "Slider.swift",

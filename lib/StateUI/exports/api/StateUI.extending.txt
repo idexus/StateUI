@@ -111,6 +111,11 @@ swift.conformance Button: StateUI.VisualElementProperties
 swift.conformance ButtonContract: StateUI.Contract
 swift.conformance ButtonContract: StateUI.ElementContract
 swift.conformance ButtonKind: StateUI.HostRepresentable
+swift.conformance ButtonKind: Swift.CaseIterable
+swift.conformance ButtonKind: Swift.Equatable
+swift.conformance ButtonKind: Swift.Hashable
+swift.conformance ButtonKind: Swift.RawRepresentable
+swift.conformance ButtonKind: Swift.Sendable
 swift.conformance ButtonMenuContract: StateUI.Contract
 swift.conformance ButtonMenuContract: StateUI.ElementContract
 swift.conformance ButtonMenuElement: StateUI.PropertyContainer
@@ -1592,6 +1597,7 @@ swift.conformance ZStack: StateUI.VisualElement
 swift.conformance ZStack: StateUI.VisualElementProperties
 swift.conformance ZStackContract: StateUI.Contract
 swift.conformance ZStackContract: StateUI.ElementContract
+swift.enum ButtonKind: enum ButtonKind
 swift.enum CarriedForm: enum CarriedForm
 swift.enum ElementLayer: enum ElementLayer
 swift.enum HostEvents: @MainActor enum HostEvents
@@ -1600,6 +1606,8 @@ swift.enum MemberValue: enum MemberValue
 swift.enum PersistentKind: enum PersistentKind
 swift.enum SelectionMode: enum SelectionMode
 swift.enum WebViewSource: enum WebViewSource
+swift.enum.case ButtonKind.button: case button
+swift.enum.case ButtonKind.link: case link
 swift.enum.case CarriedForm.lanes(_:): case lanes([Double])
 swift.enum.case CarriedForm.string(_:): case string(String)
 swift.enum.case ElementLayer.adaptive: case adaptive

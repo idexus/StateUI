@@ -8576,16 +8576,18 @@ enum Listings {
                 Picker(Self.pages, selection: $page) { $0 }
                     .placeholder("Page")
 
-                // A link standing as the platform's button, a picture beside its words: it opens its address still.
+                // A link in a box, a picture beside its words: its look is a keyed style, and it opens its address still.
                 Link("Swift on GitHub", address: "https://github.com/swiftlang/swift")
-                    .kind(.button)
                     .icon(.link)
+                    .style(.boxed)
                     .isEnabled(enabled)
                     .onClicked { opened += 1 }
 
-                // An action drawn as the platform draws a link.
+                // An action as its words alone: a keyed style takes its box away, and it stays a button.
                 Button("Start the count again") { opened = 0 }
-                    .kind(.link)
+                    .style(.wordsAlone)
+                    .horizontalAlignment(.start)
+                    .isEnabled(enabled)
 
                 Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
                     .font(.size(14))

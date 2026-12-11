@@ -12,8 +12,8 @@ import XCTest
 final class LinkOverButtonTests: XCTestCase {
     private static let (kind, address) = (ButtonContract.kind.token, ButtonContract.address.token)
 
-    /// A LINK IS THE BUTTON'S NODE IN A LINK'S FORM, HOLDING ITS ADDRESS - written, or a state's - and stands as the
-    /// platform's button where it says so, its address its own still; a button in a link's form holds none.
+    /// A LINK IS THE BUTTON'S NODE IN A LINK'S FORM, HOLDING ITS ADDRESS - written, or a state's; a button writes
+    /// no form and holds no address.
     func testALinkIsTheButtonsNodeInALinksFormHoldingItsAddress() {
         let link = Link("Terms", address: "https://stateui.dev/terms").node
         XCTAssertEqual(link.type, ButtonContract.nodeType)
@@ -22,10 +22,6 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertEqual(link.properties[TextElementContract.text.token], .string("Terms"))
         XCTAssertTrue(link.holdsAddress)
 
-        let standing = Link("Terms", address: "https://stateui.dev/terms").kind(.button).node
-        XCTAssertEqual(standing.properties[Self.kind], ButtonKind.button.memberValue)
-        XCTAssertEqual(standing.properties[Self.address], .string("https://stateui.dev/terms"), "its address still")
-
         let held = State(wrappedValue: "https://stateui.dev")
         let carried = Link("Home", address: held.projectedValue).node
         XCTAssertNotNil(carried.driven[Self.address], "the address a state's, carried")
@@ -33,10 +29,10 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertTrue(carried.holdsAddress)
         XCTAssertEqual(carried.properties[Self.kind], ButtonKind.link.memberValue)
 
-        let action = Button("Forgot password?") {}.kind(.link).node
-        XCTAssertFalse(action.holdsAddress, "an action in a link's form holds no address")
-        XCTAssertEqual(action.buttonKind, .link)
-        XCTAssertEqual(Button("Save") {}.node.buttonKind, .button)
+        let action = Button("Forgot password?") {}.node
+        XCTAssertFalse(action.holdsAddress, "a button holds no address")
+        XCTAssertNil(action.properties[Self.kind], "and writes no form")
+        XCTAssertEqual(action.buttonKind, .button)
         XCTAssertEqual(Text("Words").node.buttonKind, .button, "nothing but a button has a form")
     }
 
@@ -56,17 +52,18 @@ final class LinkOverButtonTests: XCTestCase {
         let back = renders.render(VStack { Button("Docs") {}.id("docs") }.node)
         XCTAssertEqual(back.children.first?.replace, true, "a button where a link stood")
 
-        // Two meanings whatever form each stands in: an action drawn as a link, a link standing as a button.
+        // Two meanings whatever form each stands in - an action drawn as a link, a link standing as a button, which the
+        // contract's typed member alone writes.
         let held = State(wrappedValue: "https://stateui.dev")
         let pairs: [(String, Node, Node)] = [
             ("a link where an action in a link's form stood",
-             VStack { Button("Docs") {}.kind(.link).id("docs") }.node,
+             VStack { Button("Docs") {}.setValue(ButtonContract.kind, .link).id("docs") }.node,
              VStack { Link("Docs", address: "https://stateui.dev").id("docs") }.node),
             ("an action where a link in a button's form stood",
-             VStack { Link("Docs", address: "https://stateui.dev").kind(.button).id("docs") }.node,
-             VStack { Button("Docs") {}.kind(.button).id("docs") }.node),
+             VStack { Link("Docs", address: "https://stateui.dev").setValue(ButtonContract.kind, .button).id("docs") }.node,
+             VStack { Button("Docs") {}.setValue(ButtonContract.kind, .button).id("docs") }.node),
             ("a link of a state's address where an action in a link's form stood",
-             VStack { Button("Docs") {}.kind(.link).id("docs") }.node,
+             VStack { Button("Docs") {}.setValue(ButtonContract.kind, .link).id("docs") }.node,
              VStack { Link("Docs", address: held.projectedValue).id("docs") }.node),
         ]
         for (said, before, after) in pairs {
@@ -126,14 +123,6 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertNil(link.properties["background"], "a button's ground never reaches a link")
         XCTAssertNil(link.properties["padding"])
         XCTAssertEqual(link.properties["textColor"], Color.green.memberValue, "a link's own")
-
-        let action = look(Button("Forgot password?") {}.kind(.link).role(.primary).node)
-        XCTAssertNil(action.properties["background"], "a button in a link's form wears no button's look")
-        XCTAssertEqual(action.properties["textColor"], Color.green.memberValue, "but a link's - and no role's over it")
-
-        let standing = look(Link("Open", address: "https://stateui.dev").kind(.button).node)
-        XCTAssertEqual(standing.properties["background"], Color.red.memberValue, "a link standing as a button wears a button's")
-        XCTAssertNotEqual(standing.properties["textColor"], Color.green.memberValue)
 
         let button = look(Button("Save") {}.node)
         XCTAssertEqual(button.properties["background"], Color.red.memberValue)

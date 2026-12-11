@@ -1,4 +1,4 @@
-# revision 21.1
+# revision 22.1
 Button: ✅
 Button.address: ✓ read what was launched: the relay's own record of what it handed the system, which a test holds back from launching
 Button.kind: ☑️ Android has no link of its own: a link is words a touch opens, which TalkBack names by its words, never as a link.

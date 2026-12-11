@@ -130,11 +130,6 @@ swift.conformance Button: StateUI.Views
 swift.conformance Button: Swift.Sendable
 swift.conformance ButtonContract: StateUI.WornContract
 swift.conformance ButtonContract: Swift.Sendable
-swift.conformance ButtonKind: Swift.CaseIterable
-swift.conformance ButtonKind: Swift.Equatable
-swift.conformance ButtonKind: Swift.Hashable
-swift.conformance ButtonKind: Swift.RawRepresentable
-swift.conformance ButtonKind: Swift.Sendable
 swift.conformance ButtonMenuContract: StateUI.WornContract
 swift.conformance ButtonMenuContract: Swift.Sendable
 swift.conformance ButtonMenuElementContract: StateUI.Tier
@@ -1224,7 +1219,6 @@ swift.enum BorderElementContract: enum BorderElementContract
 swift.enum BottomViewContract: enum BottomViewContract
 swift.enum BoxShape: enum BoxShape
 swift.enum ButtonContract: enum ButtonContract
-swift.enum ButtonKind: enum ButtonKind
 swift.enum ButtonMenuContract: enum ButtonMenuContract
 swift.enum ButtonMenuElementContract: enum ButtonMenuElementContract
 swift.enum ButtonRole: enum ButtonRole
@@ -1486,8 +1480,6 @@ swift.enum.case BoxShape.capsule: case capsule
 swift.enum.case BoxShape.ellipse: case ellipse
 swift.enum.case BoxShape.rectangle: case rectangle
 swift.enum.case BoxShape.roundedRectangle(_:): case roundedRectangle(Double)
-swift.enum.case ButtonKind.button: case button
-swift.enum.case ButtonKind.link: case link
 swift.enum.case ButtonRole.cancel: case cancel
 swift.enum.case ButtonRole.destructive: case destructive
 swift.enum.case ButtonRole.normal: case normal
@@ -2474,7 +2466,6 @@ swift.method Button.isFocused(into:): @MainActor func isFocused(into state: Bind
 swift.method Button.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
-swift.method Button.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> Button.Modified
 swift.method Button.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Button.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method Button.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -5684,7 +5675,6 @@ swift.method Link.isFocused(into:): @MainActor func isFocused(into state: Bindin
 swift.method Link.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
-swift.method Link.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> Link.Modified
 swift.method Link.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Link.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method Link.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -7404,7 +7394,6 @@ swift.method PlacedButton.isEnabled(_:): @MainActor func isEnabled(_ state: Bind
 swift.method PlacedButton.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedButton.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
-swift.method PlacedButton.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> PlacedButton
 swift.method PlacedButton.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method PlacedButton.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
@@ -7505,7 +7494,6 @@ swift.method PlacedLink.isEnabled(_:): @MainActor func isEnabled(_ state: Bindin
 swift.method PlacedLink.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedLink.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
-swift.method PlacedLink.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> PlacedLink
 swift.method PlacedLink.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method PlacedLink.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement

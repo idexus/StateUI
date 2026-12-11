@@ -971,7 +971,6 @@ final class StyleTests: XCTestCase {
     /// style holds, and the element's own (`id`, `placement`, `isEnabled`) stand on every view.
     func testASetterOnAStyledControlItselfIsNamedOutOfItsStyle() throws {
         let named: [String: String] = [
-            "Button.kind": "a form, another native control", "Link.kind": "a form, another native control",
             "Picker.kind": "a form, another native control", "Toggle.kind": "a form, another native control",
             "Button.role": "what the button stands for in its window",
             "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",

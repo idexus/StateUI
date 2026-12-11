@@ -125,11 +125,14 @@ member).
 
 ## A button's form
 
-`.kind(.button/.link)` says which control a button is: the platform's button,
+`ButtonContract.kind` says which control a button is: the platform's button,
 or its link - words drawn as the platform draws a link and met as one by
 assistive technology, pressed and reached by the keyboard as a button is.
-Each is another control, so another kind makes the button anew (`remakes`).
-A button saying none is the platform's button.
+The views write it and no modifier does: a `Button` writes none, the
+platform's button, and a `Link` writes `.link`. Each is another control, so
+another kind makes the button anew (`remakes`), and so does an address
+coming or going - a link written where a button stood
+([another kind of view](../core/identity-and-diffing.md#another-kind-of-view)).
 
 The form is a button's whose click is its own. A button opening a menu by
 its click or by an arrow beside it is the platform's menu button whatever
@@ -149,11 +152,11 @@ it is chosen, before its click is heard: the host layer opens it in one
 place for every host (`ButtonForm.address`, `MountedElement.send`), so a
 native link is handed none and opens nothing itself. A host knows the
 address, and the Web writes it as the link's own, which the browser opens in
-a new tab. The kind and the address are two members: a link may stand as the
-platform's button, and a button with an action of its own as its link. To
-assistive technology a button is what its form is - a link in a link's form,
-a button in a button's - and in a browser one holding an address is the
-page's link in either form, as the browser says of it. A
+a new tab. The kind and the address are two members of one contract, and the
+views write them together; the contract's typed member alone writes either
+apart - an action in a link's form, a link standing as a button - shapes the
+hosts stand and no case proves. To assistive technology a button is what its
+form is - a link in a link's form, a button in a button's. A
 button in a link's form saying no alignment stands at the start of its slot,
 at its words' size - read and clicked on its words, as every platform's
 link is (`MountedElement.layoutValues`).

@@ -884,36 +884,63 @@ A link is a button holding an address, so it takes what a button's words and
 box take - `font`, a picture beside its words with `.icon`, `padding`, a
 `shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed -
 and nothing of a button's menu or its role in a window, which do not compile
-on it. Its form is a `ButtonKind`, as a button's is: `.link`, the platform's
-link, where it says none, and `.button`, the platform's button, opening its
-address still; a `Button` takes `.kind(.link)` the other way, an action
-drawn as the platform draws a link and met as one by assistive technology.
-Another kind is another native control, made anew, and a button opening a
-menu is the platform's menu button in either.
+on it. A link is always the platform's link and a button its button: a link
+in a box, or an action as its words alone, is painted - and a keyed style
+paints it once for the whole application. A keyed style stands in place of
+the type's own, so a button worn by `.wordsAlone` takes none of the states an
+application's `Style<Button>()` gives every other button; say its own, as
+below. A link written where a button stood is another control, made anew.
 
 ```swift
-@State var resets = 0
+extension StyleKey where Target == Link {
+    static let boxed = StyleKey("Boxed")
+}
 
-VStack {
-    Link("Open on GitHub", address: "https://github.com")
-        .kind(.button)
-        .font(.size(13))
-        .shape(.capsule)
-        .padding(horizontal: 14, vertical: 6)
+extension StyleKey where Target == Button {
+    static let wordsAlone = StyleKey("WordsAlone")
+}
 
-    Link("Documentation", address: "https://www.swift.org/documentation")
-        .icon(.link)
-        .font(.weight(.semibold))
+@MainActor
+enum LinkStyles {
+    static var sheet: StyleSheet {
+        StyleSheet {
+            Style<Link>(.boxed)
+                .background(.accent)
+                .textColor(.white)
+                .shape(.capsule)
+                .padding(horizontal: 14, vertical: 6)
+            Style<Button>(.wordsAlone)
+                .background(.transparent)
+                .lineWidth(0)
+                .padding(0)
+                .textColor(.accent)
+                .controlState(.disabled) { $0.opacity(0.4) }
+        }
+    }
+}
 
-    Button("Forgot password?") { resets += 1 }
-        .kind(.link)
+struct Account: View {
+    @State private var resets = 0
+
+    var body: some View {
+        VStack {
+            Link("Open on GitHub", address: "https://github.com")
+                .style(.boxed)
+            Link("Documentation", address: "https://www.swift.org/documentation")
+                .icon(.link)
+                .font(.weight(.semibold))
+            Button("Forgot password?") { resets += 1 }
+                .style(.wordsAlone)
+                .horizontalAlignment(.start)
+        }
+    }
 }
 ```
 
 A host knows a link's address. On the Web a link is the page's own
-`<a href>` in either form, so the browser opens it in a new tab, copies its
-address and shows it as the pointer passes; a link that cannot be chosen
-keeps no address.
+`<a href>`, so the browser opens it in a new tab, copies its address and
+shows it as the pointer passes; a link that cannot be chosen keeps no
+address.
 
 ## Web content
 

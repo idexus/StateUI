@@ -769,12 +769,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
-- **A button's form.** `.kind(_:)` takes a `ButtonKind`: `Link("Open on GitHub", address: repository).kind(.button)`
-  stands as the platform's button and opens its address still - a button to assistive technology, and on the Web
-  the page's own `<a href>`, a link still, which the browser opens in a new tab - and
-  `Button("Forgot password?") { reset() }.kind(.link)` is an action drawn as the
-  platform draws a link, met as one by assistive technology. Another kind is another native control; a button
-  opening a menu is the platform's menu button in either. [Links](docs/interface/controls-and-input.md#links)
+- **A link in a box, an action as its words alone.** A `Link` is always the platform's link and a `Button` its
+  button; a link in a box, or an action as its words alone, is painted - once for the application by a keyed style,
+  `Style<Link>(.boxed)`, `Style<Button>(.wordsAlone)`, which takes none of the states `Style<Button>()` gives every
+  other button. [Links](docs/interface/controls-and-input.md#links)
 - **A toolbar standing in content.** `Toolbar { … }` is a page's bar as a view: it stands where it is written, as
   wide as its room, and holds what `.toolbar { }` holds - buttons, toggles, menus, words, room and groups, an action
   behind More - each platform showing it with its own bar. Its look is a bar's (`.barBackground`,
@@ -1186,9 +1184,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Fixed
 
 - **A link written where a button stood is another control.** Under one `.id`, a `Link` in a `Button`'s place, or
-  a `Button` in a `Link`'s, is made anew whatever form either stands in - an action drawn as a link and a link
-  standing as a button included - so the Web stands the page's own link for a link and a button for an action; a
-  link's new address keeps its control. [Identity](docs/design/core/identity-and-diffing.md#another-kind-of-view)
+  a `Button` in a `Link`'s, is made anew - the platform's link for a link and its button for an action; a link's new
+  address keeps its control. [Identity](docs/design/core/identity-and-diffing.md#another-kind-of-view)
 - **An address naming no scheme opens nothing on any platform.** A link holding an empty address, or one with no
   scheme (`docs/intro`), opens nothing as it is chosen - on a page, in a menu or on a bar - its click heard still,
   and `application.launch` of one answers false without asking the system. Each platform refused such an address in

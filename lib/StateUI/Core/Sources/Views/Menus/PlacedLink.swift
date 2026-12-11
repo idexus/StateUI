@@ -40,11 +40,6 @@ public struct PlacedLink: VisualElement, TextualElement, LetterSpacingElement, F
         return item
     }
 
-    /// The form it takes on a page, as `Link.kind(_:)`: a bar's action stands in the bar's own form.
-    public func kind(_ kind: ButtonKind) -> PlacedLink {
-        with(link.kind(kind))
-    }
-
     /// The keyed style it wears, as `Link.style(_:)`: on a bar the one its key names, else the look of the bar's actions
     /// (`.toolbarButton`); nil for theirs.
     public func style(_ key: StyleKey<Link>?) -> PlacedLink {
