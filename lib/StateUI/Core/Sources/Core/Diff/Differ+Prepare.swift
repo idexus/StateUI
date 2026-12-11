@@ -175,11 +175,13 @@ extension Differ {
         let lost = (rendered?.properties.keys.filter { node.properties[$0] == nil } ?? []).sorted()
 
         // Except those with no host default, which replace the element - as a view of another kind does, a button
-        // another kind of control makes (Node+ButtonMenu.swift), and another value a host makes its control by.
+        // another kind of control makes (Node+ButtonMenu.swift), a link where a button stood or the reverse, and
+        // another value a host makes its control by.
         // Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
         let replace = rendered != nil
             && (rendered!.type != node.type || !Self.sameKinds(rendered!.views, work.views)
                 || lost.contains { !$0.facts.cleared } || rendered!.menuOpening != node.menuOpening
+                || rendered!.holdsAddress != node.holdsAddress
                 || LibraryContracts.remaking.contains { rendered!.properties[$0] != node.properties[$0] })
 
         // Nothing to build on: the element is new, or cannot become what is described.

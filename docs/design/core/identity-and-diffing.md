@@ -120,7 +120,12 @@ Another value of a member that says it remakes its element
 ([remakes](../contracts/member-facts.md#remakes)) replaces the element too
 (`LibraryContracts.remaking`), as a button another kind of control makes does
 (`Node.menuOpening`): the host makes its control by the value, from the
-first patch it is made with.
+first patch it is made with. A link written where a button stood, or a button
+where a link stood, replaces the element whatever form either stands in -
+an action and an address to open are two meanings, and a host may stand
+another native control for each, the page's own link on the Web - while
+another address replaces nothing (`Node.holdsAddress`, written or from a
+state).
 
 ## What a walk keeps
 

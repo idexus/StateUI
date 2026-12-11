@@ -43,4 +43,9 @@ extension RenderedNode {
         return MenuOpening(
             holdsMenu: children.contains { $0.type == .buttonMenu }, written: properties[.menuOpening])
     }
+
+    /// Whether the host made this element a button holding an address, written or from a state: a link.
+    var holdsAddress: Bool {
+        type == .button && (properties[.address] != nil || driven[.address] != nil)
+    }
 }

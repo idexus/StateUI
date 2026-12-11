@@ -41,8 +41,8 @@ final class LinkOverButtonTests: XCTestCase {
     }
 
     /// A BUTTON AND A LINK UNDER ONE ID ARE TWO CONTROLS, TWO ADDRESSES ONE: a link written where a button stood, or a
-    /// button where a link stood, is made anew - a host stands another native control for each - while a link's
-    /// address, written anew or carried from a state, changes in place.
+    /// button where a link stood, is made anew whatever form either stands in - a host stands another native control
+    /// for each - while a link's address, written anew or carried from a state, changes in place.
     func testAButtonAndALinkAreMadeAnewAnAddressChangesInPlace() throws {
         let renders = Renders()
         _ = renders.render(VStack { Button("Docs") {}.id("docs") }.node)
@@ -55,6 +55,25 @@ final class LinkOverButtonTests: XCTestCase {
 
         let back = renders.render(VStack { Button("Docs") {}.id("docs") }.node)
         XCTAssertEqual(back.children.first?.replace, true, "a button where a link stood")
+
+        // Two meanings whatever form each stands in: an action drawn as a link, a link standing as a button.
+        let held = State(wrappedValue: "https://stateui.dev")
+        let pairs: [(String, Node, Node)] = [
+            ("a link where an action in a link's form stood",
+             VStack { Button("Docs") {}.kind(.link).id("docs") }.node,
+             VStack { Link("Docs", address: "https://stateui.dev").id("docs") }.node),
+            ("an action where a link in a button's form stood",
+             VStack { Link("Docs", address: "https://stateui.dev").kind(.button).id("docs") }.node,
+             VStack { Button("Docs") {}.kind(.button).id("docs") }.node),
+            ("a link of a state's address where an action in a link's form stood",
+             VStack { Button("Docs") {}.kind(.link).id("docs") }.node,
+             VStack { Link("Docs", address: held.projectedValue).id("docs") }.node),
+        ]
+        for (said, before, after) in pairs {
+            let pair = Renders()
+            _ = pair.render(before)
+            XCTAssertEqual(pair.render(after).children.first?.replace, true, said)
+        }
 
         let address = State(wrappedValue: "https://stateui.dev")
         let bound = Renders()

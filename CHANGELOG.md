@@ -1185,6 +1185,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A link written where a button stood is another control.** Under one `.id`, a `Link` in a `Button`'s place, or
+  a `Button` in a `Link`'s, is made anew whatever form either stands in - an action drawn as a link and a link
+  standing as a button included - so the Web stands the page's own link for a link and a button for an action; a
+  link's new address keeps its control. [Identity](docs/design/core/identity-and-diffing.md#another-kind-of-view)
 - **An address naming no scheme opens nothing on any platform.** A link holding an empty address, or one with no
   scheme (`docs/intro`), opens nothing as it is chosen - on a page, in a menu or on a bar - its click heard still,
   and `application.launch` of one answers false without asking the system. Each platform refused such an address in
