@@ -460,9 +460,12 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         layoutSubtreeIfNeeded()
         let size = collection.frame.size
         let visible = scroller.contentView.bounds.size
+        // `target` counts from the first item kept clear, as the list says where it stands.
+        let native = SafeAreaArithmetic.native(offset: target, clearance: clearance)
+        let (left, top) = (clearance.left, clearance.top)
         scroller.contentView.scroll(to: NSPoint(
-            x: RangeArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - visible.width)),
-            y: RangeArithmetic.clamped(target.y, lower: 0, upper: max(0, size.height - visible.height))))
+            x: RangeArithmetic.clamped(native.x, lower: -left, upper: max(-left, size.width + clearance.right - visible.width)),
+            y: RangeArithmetic.clamped(native.y, lower: -top, upper: max(-top, size.height + clearance.bottom - visible.height))))
         scroller.reflectScrolledClipView(scroller.contentView)
         layoutSubtreeIfNeeded()
         scrolled()

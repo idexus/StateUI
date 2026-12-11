@@ -77,8 +77,9 @@ extension UIKitPageScroller {
     /// Where it stands and the farthest it stands, counted from its first content kept clear, in points.
     var standing: (offset: Point, reach: Point) {
         let (inset, size, room) = (scroller.adjustedContentInset, scroller.contentSize, scroller.bounds.size)
+        let kept = Clearance(top: inset.top, left: inset.left, bottom: inset.bottom, right: inset.right)
         return (
-            Point(x: scroller.contentOffset.x + inset.left, y: scroller.contentOffset.y + inset.top),
+            SafeAreaArithmetic.offset(native: Point(x: scroller.contentOffset.x, y: scroller.contentOffset.y), clearance: kept),
             Point(x: max(0, size.width + inset.left + inset.right - room.width),
                   y: max(0, size.height + inset.top + inset.bottom - room.height)))
     }

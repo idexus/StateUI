@@ -11,7 +11,8 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, edgesTheHeader, keepsItsHeight, movesByTheMenu,
+         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, edgesTheHeader(list: false),
+         edgesTheHeader(list: true), edgesAStillContent, keepsItsHeight, movesByTheMenu,
          standsTheTools,
          mirrorsAToggle]
     }
@@ -363,13 +364,16 @@ extension SplitWorkspaceFamily {
         }
     }
 
-    /// A header's edge stands at the foot of its ground while the content's rows pass under the header, and not while
-    /// they stand at their start.
+    /// A header's edge stands at the foot of its ground while the content's rows pass under the header - a
+    /// ScrollView's or a list's - and not while they stand at their start.
     @MainActor
-    private static var edgesTheHeader: ConformanceCase {
-        ConformanceCase("aHeadersEdgeStandsWhileRowsPassUnderIt", proves: [
+    private static func edgesTheHeader(list: Bool) -> ConformanceCase {
+        ConformanceCase(list ? "aHeadersEdgeStandsWhileAListsRowsPassUnderIt" : "aHeadersEdgeStandsWhileRowsPassUnderIt", proves: [
             VerdictSubject(SplitWorkspaceContract.arrangement),
-        ], needs: [VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid")]) { s in
+        ], needs: [
+            VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid"),
+            list ? VerdictSubject(ItemsViewContract.self) : VerdictSubject(ScrollViewContract.self),
+        ]) { s in
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
             // The panels stand at once where they are placed: what is read is where they rest.
             s.start(reducesMotion: true) {
@@ -377,9 +381,15 @@ extension SplitWorkspaceFamily {
                     SplitWorkspace(layout.projectedValue) { tab in
                         SplitTab(tab.item.rawValue) {
                             Grid {
-                                // A row's column: a toolkit gives it a view of its own to place.
-                                ScrollView { VStack { ForEach(0..<20) { row in VStack { Rectangle().fill(.blue).height(40) }.id("row-\(row)") } } }
-                                    .id("scroller")
+                                // A row's column: a toolkit gives it a view of its own to place; a list's entry takes
+                                // its item's identity, so the row it is found by stands within it.
+                                if list {
+                                    ItemsView(0..<20) { row in VStack { VStack { Rectangle().fill(.blue).height(40) }.id("row-\(row)") } }
+                                        .id("scroller")
+                                } else {
+                                    ScrollView { VStack { ForEach(0..<20) { row in VStack { Rectangle().fill(.blue).height(40) }.id("row-\(row)") } } }
+                                        .id("scroller")
+                                }
                             }
                             .ignoresSafeArea(.top)
                             .id("column")
@@ -412,6 +422,41 @@ extension SplitWorkspaceFamily {
             try s.perform(.scroll(to: Point(x: 0, y: 0)), on: scroller)
             s.settle { !edged() }
             s.expect(edged(), false, "and none back at their start")
+        }
+    }
+
+    /// Content under its header that scrolls nothing stands under it always, so the header's edge stands from the
+    /// start.
+    @MainActor
+    private static var edgesAStillContent: ConformanceCase {
+        ConformanceCase("aHeadersEdgeStandsOverContentScrollingNothing", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid")]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            let edges = State<SafeAreaEdges>(wrappedValue: [])
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Grid { Rectangle().fill(.blue) }.ignoresSafeArea(edges.wrappedValue).id("column")
+                        }
+                    }
+                    .headerSpacing(8)
+                    .width(240).height(300)
+                }
+            }
+            let thin = {
+                s.elements(ofType: SurfaceContract.nodeType).contains { surface in
+                    guard let place = try? s.place(of: surface), place.height > 0, place.height < 2 else { return false }
+                    return (try? s.held(VisualElementContract.isVisible, on: surface)) != false
+                }
+            }
+            s.settle { (try? s.element("column")).flatMap { try? s.place(of: $0) } != nil }
+            s.expect(thin(), false, "no edge while the content stands below its header")
+            edges.wrappedValue = [.top]
+            s.settle { thin() }
+            s.expect(thin(), true, "an edge once it stands under it")
         }
     }
 

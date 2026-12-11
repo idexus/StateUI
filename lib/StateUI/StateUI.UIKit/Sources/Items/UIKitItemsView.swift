@@ -458,10 +458,13 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         collection.layoutIfNeeded()
         let size = collection.contentSize
         let bounds = collection.bounds.size
+        // `target` counts from the first item kept clear, as the list says where it stands.
+        let inset = collection.adjustedContentInset
         collection.setContentOffset(CGPoint(
-            x: RangeArithmetic.clamped(target.x, lower: 0, upper: max(0, size.width - bounds.width)),
-            y: RangeArithmetic.clamped(target.y, lower: 0,
-                upper: max(0, size.height - bounds.height))), animated: false)
+            x: RangeArithmetic.clamped(target.x - inset.left, lower: -inset.left,
+                upper: max(-inset.left, size.width + inset.right - bounds.width)),
+            y: RangeArithmetic.clamped(target.y - inset.top, lower: -inset.top,
+                upper: max(-inset.top, size.height + inset.bottom - bounds.height))), animated: false)
         collection.layoutIfNeeded()
     }
 }

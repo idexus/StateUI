@@ -357,31 +357,27 @@ extension SplitWorkspacePresentationTests {
             return zip(holder.arrangedChildren, frames).filter { $0.0.type == SurfaceContract.nodeType && $0.1?.height == 1 }.count
         }
         XCTAssertEqual(edges(), 0, "at rest no rows pass under a header")
-        XCTAssertFalse(split.edgeTurned())
 
-        offsets[scrollers[0].id] = 10
-        XCTAssertTrue(split.edgeTurned(), "one turned")
-        XCTAssertEqual(edges(), 1, "its header's edge stands")
-        XCTAssertFalse(split.edgeTurned(), "and nothing turns while it stays past its start")
-        offsets[scrollers[0].id] = 40
-        XCTAssertFalse(split.edgeTurned())
-
-        offsets[scrollers[0].id] = 0
-        XCTAssertTrue(split.edgeTurned(), "back at its start")
-        XCTAssertEqual(edges(), 0)
-
-        // Each scroller under its header is handed a follower its moves call: the panels are laid out again as an
+        // Each scroller under its header is handed a follower its moves call: the panels are laid out again as its
         // edge turns, and only then.
         var follows: [ElementID: @MainActor () -> Void] = [:]
         var laidOut = 0
         split.handClearances({ scroller, _, follow in follows[scroller.id] = follow }, layOut: { laidOut += 1 })
         XCTAssertEqual(follows.count, 2)
-        offsets[scrollers[1].id] = 20
-        follows[scrollers[1].id]?()
-        XCTAssertEqual(laidOut, 1, "its edge turned")
-        _ = split.places(in: room)
-        follows[scrollers[1].id]?()
-        XCTAssertEqual(laidOut, 1, "nothing turned since")
+        @MainActor func move(_ index: Int, to offset: Double) {
+            offsets[scrollers[index].id] = offset
+            follows[scrollers[index].id]?()
+        }
+        move(0, to: 10)
+        XCTAssertEqual(laidOut, 1, "one turned")
+        XCTAssertEqual(edges(), 1, "its header's edge stands")
+        move(0, to: 40)
+        XCTAssertEqual(laidOut, 1, "nothing turns while it stays past its start")
+        move(1, to: 0)
+        XCTAssertEqual(laidOut, 1, "nor where the other stands at its start")
+        move(0, to: 0)
+        XCTAssertEqual(laidOut, 2, "back at its start")
+        XCTAssertEqual(edges(), 0)
     }
 
     /// A scroller that kept its header clear and is no longer its content's scroller - the content holds more beside

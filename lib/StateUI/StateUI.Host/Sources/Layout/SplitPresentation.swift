@@ -190,13 +190,13 @@
     /// content reaches under it, nothing where it does not - what a host hands each scroller once its children stand.
     /// Design: docs/design/host/workspace.md#content-under-a-header
     /// A scroller handed something to keep clear before, and no longer a content's, is handed nothing once.
-    public func takeClearances() -> [(scroller: MountedElement, clearance: Clearance)] {
-        var handed: [(scroller: MountedElement, clearance: Clearance)] = []
+    func takeClearances() -> [(content: ElementID?, scroller: MountedElement, clearance: Clearance)] {
+        var handed: [(content: ElementID?, scroller: MountedElement, clearance: Clearance)] = []
         if let surface, let arrangement, let owner {
             let contents = Set(Self.contents(of: arrangement.root))
             handed = owner.arrangedChildren.compactMap { child in
                 guard contents.contains(child.id), let scroller = child.pageScroller else { return nil }
-                return (scroller, surface.clearances[child.id] ?? .none)
+                return (child.id, scroller, surface.clearances[child.id] ?? .none)
             }
         }
         let now = Set(handed.map { ObjectIdentifier($0.scroller) })
@@ -204,7 +204,7 @@
         keepingClear = Dictionary(uniqueKeysWithValues: handed.filter { $0.clearance != .none }.map {
             (ObjectIdentifier($0.scroller), Weak($0.scroller))
         })
-        return handed + left.map { ($0, .none) }
+        return handed + left.map { (nil, $0, .none) }
     }
 
     /// The scrollers last handed something to keep clear.
@@ -216,17 +216,20 @@
     public var scrollerStanding: (@MainActor (MountedElement) -> (offset: Point, reach: Point)?)?
 
     /// Hands each content's scroller what it keeps clear (`takeClearances`) and a follower its moves call, which lays
-    /// the panels out again by `layOut` when a header's edge turns (`edgeTurned`) and only then; a scroller handed
-    /// nothing to keep clear is handed no follower.
+    /// the panels out again by `layOut` when its header's edge turns and only then; a scroller handed nothing to keep
+    /// clear is handed no follower.
     public func handClearances(
         _ hand: (_ scroller: MountedElement, _ clearance: Clearance, _ follow: (@MainActor () -> Void)?) -> Void,
         layOut: @escaping @MainActor () -> Void
     ) {
-        for (scroller, clearance) in takeClearances() {
+        for (content, scroller, clearance) in takeClearances() {
             var follow: (@MainActor () -> Void)?
-            if clearance != .none {
-                follow = { [weak self] in
-                    guard let self, edgeTurned() else { return }
+            if let content, clearance != .none {
+                // Its own scroller alone, against what the panels were last placed with.
+                follow = { [weak self, weak scroller] in
+                    guard let self, let scroller, let standing = scrollerStanding?(scroller),
+                          ToolbarEdge.top.covers(contentRunsUnder: true, scroller: standing) != edged.contains(content)
+                    else { return }
                     layOut()
                 }
             }
@@ -236,14 +239,6 @@
 
     /// The contents under their headers whose rows passed under them as the panels were last placed.
     private var edged: Set<ElementID> = []
-
-    /// Whether the contents whose rows pass under their headers are other than the panels were last placed with: the
-    /// host lays them out again then alone, as a scroller moves.
-    public func edgeTurned() -> Bool {
-        guard let owner else { return false }
-        let children = owner.arrangedChildren
-        return edged(children, under: Self.underHeader(children)) != edged
-    }
 
     /// Of the places in `under`, those whose rows pass under the header (`ToolbarEdge.covers`): content scrolling
     /// none always; content whose scroller its host does not read, never.
