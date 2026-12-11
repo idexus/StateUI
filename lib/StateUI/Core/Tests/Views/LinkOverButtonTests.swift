@@ -82,6 +82,14 @@ final class LinkOverButtonTests: XCTestCase {
         address.wrappedValue = "https://stateui.dev/docs"
         let carried = bound.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertFalse(carried.subtree.contains { $0.replace }, "an address from a state moves, the same control")
+
+        // Described again - its parent rebuilt - a link of a state's address is the same control: it held one before.
+        let again = bound.render(VStack { Link("Docs", address: address.projectedValue).id("docs") }.node)
+        XCTAssertNotEqual(again.children.first?.replace, true, "described again, the same control")
+        let written = Renders()
+        _ = written.render(VStack { Link("Docs", address: "https://stateui.dev").id("docs") }.node)
+        let rebuilt = written.render(VStack { Link("Docs", address: "https://stateui.dev").id("docs") }.node)
+        XCTAssertNotEqual(rebuilt.children.first?.replace, true, "a written address described again, the same control")
     }
 
     /// A LINK TAKES WHAT A BUTTON TAKES BUT ITS MENU AND ITS ROLE, method by method as the API records them, and hears
