@@ -85,7 +85,11 @@ style and its states alike.
   the library's quiet look, so an application's `Style<Text>()` leaves a
   tab's title as the workspace draws it. The tab the panel shows asks by a
   key of its own rather than a state, since a composed tab is no control a
-  state rule can reach.
+  state rule can reach. The ground under a panel's header (`Surface`,
+  `.panelHeader`) has no look of the library's own: beneath its style stands
+  the panel's ground - the background of `.panel`, the library's or the
+  application's, and nothing of its outline - so an application that files
+  `.panel` alone finds the ground under the header the same.
 - Two styles under one key, or two implicit ones for one target, are one: the
   last wins, as a second assignment to one dictionary key does.
 - `basedOn` is flattened when the sheet is built, against what was written -

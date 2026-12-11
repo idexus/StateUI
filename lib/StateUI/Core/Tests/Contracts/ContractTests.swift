@@ -191,7 +191,8 @@ final class ContractTests: XCTestCase {
                                  adjusted: .fixed(200), content: .group(SplitWorkspaceGroup(
                                     node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), tools: .numbered(16),
                                     menu: .numbered(17), tabIDs: [SplitTabID(rawValue: 3), SplitTabID(rawValue: 1 << 33)],
-                                    tabs: [.numbered(18), .named("tab")], selected: 1, content: .numbered(12)))),
+                                    tabs: [.numbered(18), .named("tab")], selected: 1, content: .numbered(12),
+                                    ground: .numbered(19)))),
                 SplitWorkspaceChild(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
                                  content: .group(SplitWorkspaceGroup(
                                     node: SplitNodeID(rawValue: 2), frame: nil, header: nil, tools: nil,

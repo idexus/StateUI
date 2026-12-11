@@ -284,12 +284,17 @@ class StateUIViewGroup extends ViewGroup {
         return !ignoringInput.contains(this) && (frontChildUnder(x, y) != null || !letsInputThrough);
     }
 
-    /** The deepest view a touch at `x`, `y` of the layout lands on, by the rule it hands touches by; null for none. */
+    /**
+     * The deepest view a touch at `x`, `y` of the layout lands on, by the rule it hands touches by - through Android's
+     * own containers in it, a scroller handing the touch to what stands in it or taking it itself; null for none.
+     */
     View hit(float x, float y) {
         if (ignoringInput.contains(this)) return null;
         View child = frontChildUnder(x, y);
         if (child == null) return letsInputThrough ? null : this;
-        return child instanceof StateUIViewGroup ? ((StateUIViewGroup) child).hit(local[0], local[1]) : child;
+        if (child instanceof StateUIViewGroup) return ((StateUIViewGroup) child).hit(local[0], local[1]);
+        View deeper = child instanceof ViewGroup ? hitIn(child, local[0], local[1]) : null;
+        return deeper != null ? deeper : child;
     }
 
     /**

@@ -167,7 +167,9 @@ func panelButtons() -> StyleSheet {
 
 A panel and its tabs wear styles of their own keys, so the application's
 look reaches them only where it asks to: `.panel`, a `Surface`, is the panel's
-ground and edge; each tab is a `Stack` - `.panelTab`, or `.panelSelectedTab`
+ground and edge; `.panelHeader`, a `Surface` too, is the ground under the
+panel's header while its content runs under it - the panel's own ground until
+a style is filed under it, a blur for rows passing under, say; each tab is a `Stack` - `.panelTab`, or `.panelSelectedTab`
 for the tab its panel shows - holding its picture, an `Image` of
 `.panelTabIcon`, and its title, a `Text` of `.panelTabTitle` or
 `.panelSelectedTabTitle`. A key the application files no style under keeps
@@ -247,6 +249,35 @@ hand carries, the panel the tab would stand in is lit; the workspace works
 it out with the same `move` the drop makes, so a destination its region
 refuses, such as a tool over the notes, lights nothing and changes nothing.
 Letting go makes the move with one write.
+
+## Content under its header
+
+A panel's header stands over the top of its content as a page's bar stands
+over a page. Content saying nothing stands below the header. A tab's content
+ignoring the top of its safe area runs from the panel's top under the
+header, and the scroller it holds keeps its first row clear of it, so the
+rows pass under the header as they scroll. A list fills its panel from a
+grid's one cell. Under the header then stands its ground, the `.panelHeader`
+style's - the panel's own ground until a style is filed under it.
+
+```swift
+enum Shelf: String, SplitItem { case files, note }
+
+struct ShelfPage: View {
+    @State private var layout = SplitLayout<Shelf>(.columns(.group([.files]), .group([.note])))
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in
+            SplitTab(tab.item == .files ? "Files" : "Note") {
+                Grid {
+                    ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
+                }
+                .ignoresSafeArea(.top)
+            }
+        }
+    }
+}
+```
 
 ## Turn and maximize
 

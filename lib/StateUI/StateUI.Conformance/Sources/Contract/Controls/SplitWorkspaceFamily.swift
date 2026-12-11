@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu, standsTheTools,
+         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, movesByTheMenu, standsTheTools,
          mirrorsAToggle]
     }
 
@@ -314,6 +314,51 @@ extension SplitWorkspaceFamily {
             spacing.wrappedValue = 12
             s.settle { (top() ?? 0) >= flush + 12 - 0.5 }
             s.expect((top() ?? 0) - flush, 12, "twelve points between the header and its content")
+        }
+    }
+
+    /// A header's ground stands under its header while the panel's content reaches under it - from the panel's top as
+    /// deep as the content keeps clear - and a press on it reaches nothing of the content under it; below it, the
+    /// content takes it.
+    @MainActor
+    private static var groundsTheHeader: ConformanceCase {
+        ConformanceCase("aHeadersGroundStandsOverTheContentUnderIt", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid")]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Grid {
+                                // A row's column: a toolkit gives it a view of its own to place.
+                                ScrollView { VStack { ForEach(0..<20) { row in VStack { Rectangle().fill(.blue).height(40) }.id("row-\(row)") } } }
+                                    .id("scroller")
+                            }
+                            .ignoresSafeArea(.top)
+                            .id("column")
+                        }
+                    }
+                    .headerSpacing(8)
+                    .width(240).height(300)
+                }
+            }
+            let near = { (one: Double, other: Double) in abs(one - other) <= 1 }
+            let top = { (name: String) -> Double? in (try? s.element(name)).flatMap { try? s.place(of: $0).y } }
+            s.settle { (top("row-0") ?? 0) > (top("column") ?? .infinity) + 8 }
+            let (panel, first) = (top("column") ?? 0, top("row-0") ?? 0)
+            // The panel's ground stands under the whole panel; the header's, in the band over the content.
+            let surfaces = s.elements(ofType: SurfaceContract.nodeType).compactMap { try? s.place(of: $0) }
+            s.expect(surfaces.contains { near($0.y, panel) && near($0.height, first - panel) }, true,
+                     "a ground from the panel's top to its first row: \(surfaces) for \(panel)...\(first)")
+
+            // The scroller stands from the panel's top: the ground over its top, its rows below.
+            let scroller = try s.element("scroller")
+            let under = try s.place(of: scroller).y
+            s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under - 4)), false,
+                     "a press on the ground reaches nothing under it")
+            s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under + 60)), true, "below it, row 1 takes it")
         }
     }
 

@@ -252,11 +252,19 @@ How each toolkit keeps the depth clear:
 | UIKit | content inset | content inset |
 | Android Views | its document's padding | the recycler's padding, its items kept where they stood (`StateUIItemsView.pad`) |
 | WinUI 3 | its document's padding | `Padding`, which the template gives its repeater inside the scroller |
-| GTK 4 | its document's padding | a CSS padding |
+| GTK 4 | its document's padding | a CSS padding, its rows drawn on through it |
 | Web | padding and scroll padding | padding and scroll padding |
 
 A document's padding is the author's padding with the depth added
 (`SafeAreaArithmetic.padding`), so neither replaces the other.
+
+Over the content and under the header stands the header's ground, a place of
+its own (`SplitPlace.headerGround`, `SplitWorkspaceGroup.ground`): the
+arithmetic gives it the strip and the room under it - as deep as what the
+content keeps clear - only while the content reaches under its header, and no
+place otherwise, so the host hides it. Its look is `.panelHeader`'s
+([styles](../views/styles.md)). It takes a press on it: nothing of the content
+passing under it reaches one.
 
 ## The group worked in
 

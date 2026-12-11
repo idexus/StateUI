@@ -51,8 +51,18 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(arrangement.active, state.wrappedValue.active)
         for group in groups {
             let parts: [ElementID?] = [group.frame, group.header, group.tools, group.menu, group.content, group.tabPicker,
-                                       group.menuWithTabs]
+                                       group.menuWithTabs, group.ground]
             placed += parts.compactMap { $0 } + group.tabs
+            // The header's ground stands over the content and under the header.
+            let order = surface.children.map(\.id)
+            if let ground = group.ground.flatMap(order.firstIndex(of:)), let header = group.header.flatMap(order.firstIndex(of:)) {
+                XCTAssertLessThan(ground, header, "the ground under its header")
+                if let content = group.content.flatMap(order.firstIndex(of:)) {
+                    XCTAssertGreaterThan(ground, content, "the ground over its content")
+                }
+            } else {
+                XCTFail("every group has its header's ground")
+            }
         }
         XCTAssertEqual(groups.map(\.tabs.count), state.wrappedValue.allGroups.map { state.wrappedValue.tabs(in: $0).count })
         XCTAssertEqual(groups.map(\.selected), groups.map { _ in 0 }, "each group starts on its first tab")

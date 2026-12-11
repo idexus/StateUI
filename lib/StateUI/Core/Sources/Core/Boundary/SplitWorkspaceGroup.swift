@@ -25,11 +25,13 @@
     public let tabPicker: ElementID?
     /// The `…` menu listing the tabs too, which stands where neither they nor their button fit; nil where none is.
     public let menuWithTabs: ElementID?
+    /// The header's ground, which stands under the header while the content reaches under it; nil where none is.
+    public let ground: ElementID?
 
     /// Names the places of one group; each tab has its place.
     public init(node: SplitNodeID, frame: ElementID?, header: ElementID?, tools: ElementID?, menu: ElementID?,
                 tabIDs: [SplitTabID], tabs: [ElementID], selected: Int?, content: ElementID?,
-                tabPicker: ElementID? = nil, menuWithTabs: ElementID? = nil) {
+                tabPicker: ElementID? = nil, menuWithTabs: ElementID? = nil, ground: ElementID? = nil) {
         precondition(tabIDs.count == tabs.count, "A workspace group names a place for each of its tabs.")
         self.node = node
         self.frame = frame
@@ -42,6 +44,7 @@
         self.content = content
         self.tabPicker = tabPicker
         self.menuWithTabs = menuWithTabs
+        self.ground = ground
     }
 
     /// The group and its places.
@@ -50,15 +53,15 @@
         return .values([node.memberValue, place(frame), place(header), place(tools), place(menu),
                         .values(tabIDs.map(\.memberValue)), .values(tabs.map(\.memberValue)),
                         selected.map { .number(Double($0)) } ?? .nothing, place(content), place(tabPicker),
-                        place(menuWithTabs)])
+                        place(menuWithTabs), place(ground)])
     }
 
     /// Reads a group's places; a selection must name one of its tabs.
     public init?(memberValue: MemberValue) {
-        guard let parts = memberValue.values, parts.count == 11, let node = SplitNodeID(memberValue: parts[0]),
+        guard let parts = memberValue.values, parts.count == 12, let node = SplitNodeID(memberValue: parts[0]),
               let ids = parts[5].values, let words = parts[6].values, ids.count == words.count else { return nil }
         var places: [ElementID?] = []
-        for index in [1, 2, 3, 4, 8, 9, 10] {
+        for index in [1, 2, 3, 4, 8, 9, 10, 11] {
             if parts[index] == .nothing { places.append(nil); continue }
             guard let id = ElementID(memberValue: parts[index]) else { return nil }
             places.append(id)
@@ -72,6 +75,7 @@
             selected = index
         } else if parts[7] != .nothing { return nil }
         self.init(node: node, frame: places[0], header: places[1], tools: places[2], menu: places[3], tabIDs: tabIDs,
-                  tabs: tabs, selected: selected, content: places[4], tabPicker: places[5], menuWithTabs: places[6])
+                  tabs: tabs, selected: selected, content: places[4], tabPicker: places[5], menuWithTabs: places[6],
+                  ground: places[7])
     }
 }

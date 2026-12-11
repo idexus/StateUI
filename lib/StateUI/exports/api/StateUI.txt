@@ -15311,6 +15311,7 @@ swift.type.property StackElementContract.wraps: static let wraps: ElementPropert
 swift.type.property StepperContract.name: static var name: String { get }
 swift.type.property StepperContract.step: static let step: ElementProperty<StepperContract, Double>
 swift.type.property StyleKey.panel: static var panel: StyleKey<Surface> { get } in extension where Target == Surface
+swift.type.property StyleKey.panelHeader: static var panelHeader: StyleKey<Surface> { get } in extension where Target == Surface
 swift.type.property StyleKey.panelMenu: static var panelMenu: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelPicker: static var panelPicker: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelSelectedTab: static var panelSelectedTab: StyleKey<Stack> { get } in extension where Target == Stack

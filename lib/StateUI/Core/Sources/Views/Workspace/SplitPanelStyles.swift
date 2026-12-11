@@ -42,6 +42,13 @@ extension StyleKey where Target == Surface {
     ///
     ///     Style<Surface>(.panel).background(.white).stroke(.lightGray)
     public static var panel: Self { Self("WorkspacePanel") }
+
+    /// The ground under a workspace panel's header while the panel's content reaches under it (the content's
+    /// `.ignoresSafeArea(.top)`): the panel's own ground - its `.panel` style's background - a style filed under this
+    /// key standing over it.
+    ///
+    ///     Style<Surface>(.panelHeader).background(.blur(.thin))
+    public static var panelHeader: Self { Self("WorkspacePanelHeader") }
 }
 
 extension StyleKey where Target == Stack {

@@ -837,6 +837,8 @@ enum Listings {
         // in the same shape, filled plainly under the pointer; every tab's
         // words and picture a little smaller.
         Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
+        // Rows passing under a panel's header blur behind it, as under a page's bar.
+        Style<Surface>(.panelHeader).background(.blur(.thin))
         Style<Stack>(.panelTab)
             .padding(horizontal: 10, vertical: 4)
             .background(.transparent)
@@ -11447,6 +11449,34 @@ enum Listings {
                 liveX = x
                 liveY = y
             }
+        }
+        """#,
+        "PanelHeaderSample": #"""
+        // Sources/Samples/Layout/PanelHeaderSample.swift
+        enum Sheet: String, SplitItem { case files, note }
+
+        @State private var layout = SplitLayout<Sheet>(.columns(.group([.files]), .group([.note])))
+        @State private var under = true
+
+        var body: some View {
+            VStack {
+                Toggle("Under the headers", isOn: $under).kind(.switch)
+                SplitWorkspace($layout) { tab in
+                    SplitTab(tab.item == .files ? "Files" : "Note") {
+                        // A grid's one cell fills the panel, so its list stands as tall as the panel.
+                        Grid {
+                            if tab.item == .files {
+                                ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
+                            } else {
+                                ScrollView { VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }.spacing(10).padding(12) }
+                            }
+                        }
+                        .ignoresSafeArea(under ? .top : [])
+                    }
+                }
+                .panelShape(.roundedRectangle(12))
+            }
+            .spacing(12)
         }
         """#,
         "PersistentStateSample": #"""

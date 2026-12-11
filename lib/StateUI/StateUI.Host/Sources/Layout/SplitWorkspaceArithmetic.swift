@@ -254,6 +254,10 @@
                         result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset, width: width,
                                                       height: max(0, rect.height - 2 * inset))
                         result.clearances[content] = Clearance(top: top + gap, left: 0, bottom: 0, right: 0)
+                        // The header's ground, as deep as what the content keeps clear, over the content's rows.
+                        if let ground = group.ground {
+                            result.places[ground] = Rect(x: strip.x, y: strip.y, width: width, height: top + gap)
+                        }
                     } else {
                         result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top + gap, width: width,
                                                       height: max(0, rect.height - 2 * inset - top - gap))

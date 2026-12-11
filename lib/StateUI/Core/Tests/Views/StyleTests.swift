@@ -629,7 +629,8 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
         XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool", "PanelTabPicker", "WorkspacePanel",
                                                 "WorkspaceTab", "WorkspaceSelectedTab", "WorkspaceTabTitle",
-                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon"], "every key the library asks by, once")
+                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon", "WorkspacePanelHeader"],
+                       "every key the library asks by, once")
     }
 
     /// A style filed under a library key stands over the library's own look, member by member: what it writes
@@ -675,6 +676,28 @@ final class StyleTests: XCTestCase {
         }.style(for: picker)
         XCTAssertEqual(own?.properties["fontSize"], .number(17), "its own size")
         XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
+    }
+
+    /// The ground under a panel's header is the panel's own ground - the library's, or the one the application files
+    /// for `.panel` - with nothing of its outline, unless a style filed under `.panelHeader` writes its own.
+    func testAPanelHeadersGroundIsThePanelsUntilItsOwnIsFiled() {
+        let ground = Surface().style(.panelHeader).node
+        let panel = Surface().style(.panel).node
+        let library = StyleSheet.empty.style(for: ground)
+        XCTAssertNotNil(library?.properties["background"])
+        XCTAssertEqual(library?.properties["background"], StyleSheet.empty.style(for: panel)?.properties["background"],
+                       "the library's panel ground")
+        XCTAssertNil(library?.properties[BorderElementContract.stroke.token], "nothing of the panel's outline")
+
+        let white = StyleSheet { Style<Surface>(.panel).background(.white).stroke(.lightGray) }
+        XCTAssertEqual(white.style(for: ground)?.properties["background"], Color.white.memberValue, "the application's panel")
+        XCTAssertNil(white.style(for: ground)?.properties[BorderElementContract.stroke.token])
+
+        let own = StyleSheet {
+            Style<Surface>(.panel).background(.white)
+            Style<Surface>(.panelHeader).background(.blur(.thin))
+        }
+        XCTAssertEqual(own.style(for: ground)?.properties["background"], Material.blur(.thin).memberValue, "its own ground")
     }
 
     /// A tab picker's picture stands as large as the tabs' pictures (`panelTabIcon`) show - the shorter of their

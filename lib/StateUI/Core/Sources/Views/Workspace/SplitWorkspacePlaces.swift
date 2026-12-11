@@ -58,6 +58,10 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             let shown = column.spacing(8).horizontalAlignment(.center).verticalAlignment(.center)
             places.append(ZStack { shown }.clipsContent(true).node.identified(.empty(group)))
         }
+        // Over the contents and under the headers, so a content reaching under its header passes beneath the ground.
+        for group in groups {
+            places.append(SplitHeaderGround().node.identified(.headerGround(group)))
+        }
         for group in groups {
             let title = model.tabIDs(in: group).isEmpty ? locations.regions[group].flatMap { model.regionTitles[$0] } ?? "" : ""
             places.append(SplitGroupHeader(placeholder: title, name: names[group] ?? title).node.identified(.header(group)))

@@ -171,6 +171,8 @@ enum AppStyles {
             // in the same shape, filled plainly under the pointer; every tab's
             // words and picture a little smaller.
             Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
+            // Rows passing under a panel's header blur behind it, as under a page's bar.
+            Style<Surface>(.panelHeader).background(.blur(.thin))
             Style<Stack>(.panelTab)
                 .padding(horizontal: 10, vertical: 4)
                 .background(.transparent)

@@ -483,6 +483,7 @@ button, text or stack of the application wears does not reach them
 | Key | What wears it, and its look |
 | --- | --- |
 | `Surface` `.panel` | Every panel's ground and outline: a quiet gray with a hairline, in the workspace's `panelShape`. |
+| `Surface` `.panelHeader` | The ground under a panel's header while its content runs under it (`.ignoresSafeArea(.top)`): the panel's own ground, nothing of its outline. |
 | `Stack` `.panelTab` | The box of a tab its panel does not show: padding, a clear ground and shape. |
 | `Stack` `.panelSelectedTab` | The box of the tab its panel shows: a faint rounded ground. |
 | `Text` `.panelTabTitle`, `.panelSelectedTabTitle` | A tab's words, dimmed; the shown tab's, semibold. |
@@ -496,6 +497,7 @@ button, text or stack of the application wears does not reach them
 ```swift
 let workspaceLook = StyleSheet {
     Style<Surface>(.panel).background(.white).stroke(.lightGray)
+    Style<Surface>(.panelHeader).background(.blur(.thin))
     Style<Stack>(.panelTab).padding(horizontal: 8, vertical: 4)
     Style<Stack>(.panelSelectedTab).background(.accent).shape(.capsule)
     Style<Text>(.panelTabTitle).textColor(.gray)

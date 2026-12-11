@@ -27,7 +27,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             return id
         }
         return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: top, tools: element(), menu: element(),
-                                          tabIDs: [], tabs: [], selected: nil, content: body))
+                                          tabIDs: [], tabs: [], selected: nil, content: body, ground: element()))
     }
 
     private func child(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
@@ -103,6 +103,11 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(under.clearances[content], Clearance(top: 30, left: 0, bottom: 0, right: 0),
                        "the header and the room under it kept clear")
         XCTAssertEqual(under.places[parts.header!], clear.places[parts.header!], "the header where it stood")
+
+        let ground = try XCTUnwrap(parts.ground)
+        XCTAssertNil(clear.places[ground], "no ground where nothing stands under the header")
+        XCTAssertEqual(under.places[ground], Rect(x: 4, y: 4, width: 292, height: 30),
+                       "the header's ground as deep as what is kept clear")
     }
 
     func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {
