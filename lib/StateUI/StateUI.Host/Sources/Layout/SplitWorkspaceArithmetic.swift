@@ -29,17 +29,19 @@
     /// Every place's frame and every divider's slot in physical coordinates, the arrangement filling `bounds`.
     /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves; each
     /// divider takes `dividerThickness`, and `headerSpacing` stands between each panel's header and its content. A
-    /// content in `underHeader` - one ignoring the top of its safe area - reaches under its header and keeps it clear.
+    /// content in `underHeader` - one ignoring the top of its safe area - reaches under its header and keeps it clear;
+    /// one in `edged` too, whose rows pass under the header, stands a line at the foot of the header's ground.
     /// Design: docs/design/host/workspace.md#content-under-a-header
     @MainActor
     public static func places(of arrangement: SplitWorkspaceArrangement, in bounds: Rect, padding: Insets,
                               direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
                               preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil, dividerThickness: Double,
-                              headerSpacing: Double = 0, underHeader: Set<ElementID> = [],
+                              headerSpacing: Double = 0, underHeader: Set<ElementID> = [], edged: Set<ElementID> = [],
                               measure: @escaping Measure) -> SplitWorkspacePlacement {
         var tree = Tree(arrangement: arrangement, dividerThickness: dividerThickness, headerSpacing: headerSpacing,
                         measure: measure)
         tree.underHeader = underHeader
+        tree.edged = edged
         var result = SplitWorkspacePlacement()
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
@@ -99,6 +101,8 @@
         var picker: ElementID?
         /// The contents reaching under their panel's header.
         var underHeader: Set<ElementID> = []
+        /// Of them, those whose rows pass under it.
+        var edged: Set<ElementID> = []
 
         init(arrangement: SplitWorkspaceArrangement, dividerThickness: Double, headerSpacing: Double,
              measure: @escaping Measure) {
@@ -257,6 +261,9 @@
                         // The header's ground, as deep as what the content keeps clear, over the content's rows.
                         if let ground = group.ground {
                             result.places[ground] = Rect(x: strip.x, y: strip.y, width: width, height: top + gap)
+                        }
+                        if let edge = group.edge, edged.contains(content) {
+                            result.places[edge] = Rect(x: strip.x, y: strip.y + top + gap - 1, width: width, height: 1)
                         }
                     } else {
                         result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top + gap, width: width,

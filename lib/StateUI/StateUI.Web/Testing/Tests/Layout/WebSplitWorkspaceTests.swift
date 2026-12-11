@@ -53,6 +53,30 @@ final class WebSplitWorkspaceTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number(width, on: tools)), 0, "and the tools beside it")
     }
 
+    /// A panel's scroller stands where the user left it as the workspace lays its panels out again.
+    func testAPanelsScrollerStandsWhereItWasAsThePanelsAreLaidOutAgain() throws {
+        let layout = State(wrappedValue: SplitLayout<Note>(.group([.readme])))
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab(tab.item.rawValue) {
+                        Grid { ScrollView { VStack { ForEach(0..<20) { _ in Rectangle().height(40) } } }.id("scroller") }
+                    }
+                }
+                .width(240).height(300)
+            }
+        }
+        let workspace = try XCTUnwrap(host.runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap((workspace.native as? WebElement)?.view as? WebSplitView)
+        let scroller = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("scroller"))?.native as? WebElement)?.view)
+        host.settle { (try? WebBrowser.number("e.scrollHeight - e.clientHeight", on: scroller.node)).map { $0 > 100 } == true }
+        try WebBrowser.run("e.scrollTo(0, 30)", on: scroller.node)
+        host.settle { (try? WebBrowser.number("e.scrollTop", on: scroller.node)) == 30 }
+        // The panels measured and placed again at once, their contents read at their own size on the way.
+        split.arrange()
+        XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: scroller.node), 30, "where the user left it")
+    }
+
     /// Two panels whose numbers differ only above their lowest 32 bits are two panels where an integer has 32 bits.
     func testPanelsWhoseNumbersDifferAboveThirtyTwoBitsAreTwo() throws {
         let low = try XCTUnwrap(SplitNodeID(memberValue: .numbers([0, 5])))

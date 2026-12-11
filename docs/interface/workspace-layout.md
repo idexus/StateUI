@@ -258,7 +258,8 @@ ignoring the top of its safe area runs from the panel's top under the
 header, and the scroller it holds keeps its first row clear of it, so the
 rows pass under the header as they scroll. A list fills its panel from a
 grid's one cell. Under the header then stands its ground, the `.panelHeader`
-style's - the panel's own ground until a style is filed under it.
+style's - the panel's own ground until a style is filed under it - and, while
+rows pass under it, a line at its foot in the panel's outline color.
 
 ```swift
 enum Shelf: String, SplitItem { case files, note }

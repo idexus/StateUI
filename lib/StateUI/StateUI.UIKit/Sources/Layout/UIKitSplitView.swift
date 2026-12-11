@@ -121,6 +121,7 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
 
     override func arrange(in bounds: Rect) {
         guard let split else { return }
+        split.scrollerStanding = { ($0.uiKit.view as? UIKitPageScroller)?.standing }
         viewport.frame = self.bounds
         let frames = split.places(in: bounds)
         viewport.contentSize = CGSize(width: split.extent.width, height: split.extent.height)
@@ -150,10 +151,13 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 pane.follow(local, from: oldOffset)
             }
         }
-        // A panel's content under its header keeps it clear. Design: docs/design/host/workspace.md#content-under-a-header
-        for (scroller, clearance) in split.takeClearances() {
-            (scroller.uiKit.view as? UIKitPageScroller)?.keepClear(clearance)
-        }
+        // A panel's content under its header keeps it clear, its header's edge following its rows.
+        // Design: docs/design/host/workspace.md#content-under-a-header
+        split.handClearances({ scroller, clearance, follow in
+            let view = scroller.uiKit.view as? UIKitPageScroller
+            view?.keepClear(clearance)
+            view?.standingChanged = follow
+        }, layOut: { [weak self] in self?.setNeedsLayout() })
     }
 }
 

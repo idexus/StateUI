@@ -266,6 +266,15 @@ place otherwise, so the host hides it. Its look is `.panelHeader`'s
 ([styles](../views/styles.md)). It takes a press on it: nothing of the content
 passing under it reaches one.
 
+At the ground's foot stands the header's edge (`SplitPlace.headerEdge`), a
+line in the panel's outline color, while the content's rows pass under the
+header - the same rule a page's bar shows its edge by (`ToolbarEdge.covers`):
+content scrolling none always, a scroller once it stands past its start. A host
+gives the presentation how it reads a scroller's standing
+(`SplitPresentation.scrollerStanding`) and hands each scroller, with its
+clearance, a follower its moves call (`handClearances`): the panels are laid
+out again only as an edge turns (`edgeTurned`), never on every move.
+
 ## The group worked in
 
 The keyboard's focus coming into a group's content - its shown tab's, or

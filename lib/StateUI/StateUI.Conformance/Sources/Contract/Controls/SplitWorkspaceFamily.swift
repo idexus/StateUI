@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, keepsItsHeight, movesByTheMenu,
+         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, edgesTheHeader, keepsItsHeight, movesByTheMenu,
          standsTheTools,
          mirrorsAToggle]
     }
@@ -360,6 +360,58 @@ extension SplitWorkspaceFamily {
             s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under - 4)), false,
                      "a press on the ground reaches nothing under it")
             s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under + 60)), true, "below it, row 1 takes it")
+        }
+    }
+
+    /// A header's edge stands at the foot of its ground while the content's rows pass under the header, and not while
+    /// they stand at their start.
+    @MainActor
+    private static var edgesTheHeader: ConformanceCase {
+        ConformanceCase("aHeadersEdgeStandsWhileRowsPassUnderIt", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid")]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Grid {
+                                // A row's column: a toolkit gives it a view of its own to place.
+                                ScrollView { VStack { ForEach(0..<20) { row in VStack { Rectangle().fill(.blue).height(40) }.id("row-\(row)") } } }
+                                    .id("scroller")
+                            }
+                            .ignoresSafeArea(.top)
+                            .id("column")
+                        }
+                    }
+                    .headerSpacing(8)
+                    .width(240).height(300)
+                }
+            }
+            let near = { (one: Double, other: Double) in abs(one - other) <= 1 }
+            let top = { (name: String) -> Double? in (try? s.element(name)).flatMap { try? s.place(of: $0).y } }
+            s.settle { (top("row-0") ?? 0) > (top("column") ?? .infinity) + 8 }
+            let foot = top("row-0") ?? 0
+            // A line standing shown at the ground's foot.
+            let edged = {
+                s.elements(ofType: SurfaceContract.nodeType).contains { surface in
+                    guard let place = try? s.place(of: surface), place.height < 2, near(place.y + place.height, foot) else {
+                        return false
+                    }
+                    return (try? s.held(VisualElementContract.isVisible, on: surface)) != false
+                }
+            }
+            s.expect(edged(), false, "no edge while the rows stand at their start")
+
+            let scroller = try s.element("scroller")
+            try s.perform(.scroll(to: Point(x: 0, y: 30)), on: scroller)
+            s.settle { edged() }
+            s.expect(edged(), true, "an edge as they pass under the header")
+
+            try s.perform(.scroll(to: Point(x: 0, y: 0)), on: scroller)
+            s.settle { !edged() }
+            s.expect(edged(), false, "and none back at their start")
         }
     }
 

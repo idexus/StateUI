@@ -210,6 +210,52 @@
     /// The scrollers last handed something to keep clear.
     private var keepingClear: [ObjectIdentifier: Weak<MountedElement>] = [:]
 
+    /// Where a content's scroller stands, as its host reads it - which the host gives the presentation - so a panel's
+    /// header shows its edge while the content's rows pass under it.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    public var scrollerStanding: (@MainActor (MountedElement) -> (offset: Point, reach: Point)?)?
+
+    /// Hands each content's scroller what it keeps clear (`takeClearances`) and a follower its moves call, which lays
+    /// the panels out again by `layOut` when a header's edge turns (`edgeTurned`) and only then; a scroller handed
+    /// nothing to keep clear is handed no follower.
+    public func handClearances(
+        _ hand: (_ scroller: MountedElement, _ clearance: Clearance, _ follow: (@MainActor () -> Void)?) -> Void,
+        layOut: @escaping @MainActor () -> Void
+    ) {
+        for (scroller, clearance) in takeClearances() {
+            var follow: (@MainActor () -> Void)?
+            if clearance != .none {
+                follow = { [weak self] in
+                    guard let self, edgeTurned() else { return }
+                    layOut()
+                }
+            }
+            hand(scroller, clearance, follow)
+        }
+    }
+
+    /// The contents under their headers whose rows passed under them as the panels were last placed.
+    private var edged: Set<ElementID> = []
+
+    /// Whether the contents whose rows pass under their headers are other than the panels were last placed with: the
+    /// host lays them out again then alone, as a scroller moves.
+    public func edgeTurned() -> Bool {
+        guard let owner else { return false }
+        let children = owner.arrangedChildren
+        return edged(children, under: Self.underHeader(children)) != edged
+    }
+
+    /// Of the places in `under`, those whose rows pass under the header (`ToolbarEdge.covers`): content scrolling
+    /// none always; content whose scroller its host does not read, never.
+    private func edged(_ children: [MountedElement], under: Set<ElementID>) -> Set<ElementID> {
+        Set(children.compactMap { child in
+            guard under.contains(child.id) else { return nil }
+            guard let scroller = child.pageScroller else { return child.id }
+            guard let standing = scrollerStanding?(scroller) else { return nil }
+            return ToolbarEdge.top.covers(contentRunsUnder: true, scroller: standing) ? child.id : nil
+        })
+    }
+
     /// Every group's content place in `node`.
     private static func contents(of node: SplitWorkspaceNode) -> [ElementID] {
         switch node {
@@ -247,9 +293,11 @@
         let measure = measurer(of: children)
         let reading = owner.layoutDirection
         let under = Self.underHeader(children)
+        let edges = edged(children, under: under)
+        edged = edges
         var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
                                                  sizings: &sizings, dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                 underHeader: under, measure: measure)
+                                                 underHeader: under, edged: edges, measure: measure)
         if let held = drag, let branch = held.branch {
             if plan.allocations[branch] == held.original, bounds == room, reading == direction {
                 var preview = held.start
@@ -258,7 +306,7 @@
                     plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
                                                          sizings: &scratch, preview: (branch, preview),
                                                          dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                         underHeader: under, measure: measure)
+                                                         underHeader: under, edged: edges, measure: measure)
                 }
             } else { drag = nil }
         }

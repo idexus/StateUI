@@ -629,7 +629,8 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
         XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool", "PanelTabPicker", "WorkspacePanel",
                                                 "WorkspaceTab", "WorkspaceSelectedTab", "WorkspaceTabTitle",
-                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon", "WorkspacePanelHeader"],
+                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon", "WorkspacePanelHeader",
+                                                "WorkspacePanelHeaderEdge"],
                        "every key the library asks by, once")
     }
 
@@ -698,6 +699,18 @@ final class StyleTests: XCTestCase {
             Style<Surface>(.panelHeader).background(.blur(.thin))
         }
         XCTAssertEqual(own.style(for: ground)?.properties["background"], Material.blur(.thin).memberValue, "its own ground")
+    }
+
+    /// The edge under a panel's header is drawn in the panel's outline color - the library's, or the one the
+    /// application files as `.panel`'s stroke.
+    func testAPanelHeadersEdgeIsThePanelsOutline() {
+        let edge = Surface().style(.panelHeaderEdge).node
+        let library = StyleSheet.empty.style(for: edge)?.properties["background"]
+        XCTAssertNotNil(library)
+        let outline = Color(light: Color(hex: 0xD1D1D6), dark: Color(hex: 0x3A3A3C))
+        XCTAssertEqual(library, Material.color(outline).memberValue, "the library's panel outline")
+        let gray = StyleSheet { Style<Surface>(.panel).stroke(.lightGray) }
+        XCTAssertEqual(gray.style(for: edge)?.properties["background"], Material.color(.lightGray).memberValue, "the application's")
     }
 
     /// A tab picker's picture stands as large as the tabs' pictures (`panelTabIcon`) show - the shorter of their

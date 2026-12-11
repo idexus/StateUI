@@ -332,6 +332,58 @@ extension SplitWorkspacePresentationTests {
         XCTAssertNil(page.pageScroller)
     }
 
+    /// A header's edge stands while its content's rows pass under the header - its scroller past its start, as its
+    /// host reads it - and the presentation says when that turns, so the host lays the panels out again then alone.
+    func testAHeadersEdgeStandsWhileRowsPassUnderIt() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab("\(tab.item)") { VStack { ScrollView { Rectangle() } }.ignoresSafeArea(.top) }
+            }
+            .headerSpacing(8)
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        var offsets: [ElementID: Double] = [:]
+        split.scrollerStanding = { scroller in (Point(x: 0, y: offsets[scroller.id] ?? 0), Point(x: 0, y: 500)) }
+        let room = Rect(x: 0, y: 0, width: 600, height: 400)
+        let scrollers = holder.arrangedChildren.compactMap(\.pageScroller)
+        XCTAssertEqual(scrollers.count, 2)
+        @MainActor func edges() -> Int {
+            let frames = split.places(in: room)
+            return zip(holder.arrangedChildren, frames).filter { $0.0.type == SurfaceContract.nodeType && $0.1?.height == 1 }.count
+        }
+        XCTAssertEqual(edges(), 0, "at rest no rows pass under a header")
+        XCTAssertFalse(split.edgeTurned())
+
+        offsets[scrollers[0].id] = 10
+        XCTAssertTrue(split.edgeTurned(), "one turned")
+        XCTAssertEqual(edges(), 1, "its header's edge stands")
+        XCTAssertFalse(split.edgeTurned(), "and nothing turns while it stays past its start")
+        offsets[scrollers[0].id] = 40
+        XCTAssertFalse(split.edgeTurned())
+
+        offsets[scrollers[0].id] = 0
+        XCTAssertTrue(split.edgeTurned(), "back at its start")
+        XCTAssertEqual(edges(), 0)
+
+        // Each scroller under its header is handed a follower its moves call: the panels are laid out again as an
+        // edge turns, and only then.
+        var follows: [ElementID: @MainActor () -> Void] = [:]
+        var laidOut = 0
+        split.handClearances({ scroller, _, follow in follows[scroller.id] = follow }, layOut: { laidOut += 1 })
+        XCTAssertEqual(follows.count, 2)
+        offsets[scrollers[1].id] = 20
+        follows[scrollers[1].id]?()
+        XCTAssertEqual(laidOut, 1, "its edge turned")
+        _ = split.places(in: room)
+        follows[scrollers[1].id]?()
+        XCTAssertEqual(laidOut, 1, "nothing turned since")
+    }
+
     /// A scroller that kept its header clear and is no longer its content's scroller - the content holds more beside
     /// it - is handed nothing to keep clear once, and then no more.
     func testAScrollerNoLongerAContentsIsHandedNothingToKeepClear() throws {

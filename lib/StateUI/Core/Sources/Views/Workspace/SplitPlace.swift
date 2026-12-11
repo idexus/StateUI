@@ -9,6 +9,8 @@ enum SplitPlace: Hashable {
     case header(SplitNodeID)
     /// The ground standing under a group's header while its content reaches under it.
     case headerGround(SplitNodeID)
+    /// The line at the foot of a group's header's ground while rows pass under it.
+    case headerEdge(SplitNodeID)
     /// An opening's content, known by its item too: another item under the same number in a layout made anew is
     /// other content, and hands it nothing of its own.
     case content(SplitTabID, item: AnyHashable)

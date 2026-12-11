@@ -301,8 +301,12 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         holders.userActivated(identity)
     }
 
+    /// What runs as where it stands changes, whoever moved it.
+    var standingChanged: (() -> Void)?
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         holders.showing(shownIdentities)
+        standingChanged?()
     }
 
     /// Tells the tree every item selected now.

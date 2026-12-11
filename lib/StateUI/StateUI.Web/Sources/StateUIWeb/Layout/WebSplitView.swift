@@ -99,6 +99,8 @@ final class WebSplitView: WebLayoutView {
         arranging = true
         defer { arranging = false }
         let size = measuredRoom(for: split)
+        // Where a content's scroller stands: the padding keeping its header clear stands before its first content.
+        split.scrollerStanding = { $0.web.view.map { (WebElement.standing($0), WebElement.reach($0)) } }
         let frames = split.places(in: Rect(x: 0, y: 0, width: size.width, height: size.height))
         let offset = owner.layoutDirection == .rightToLeft ? max(0, split.extent.width - size.width) : 0
         let oldScroll = offset != alignmentOffset && size.width > 0 && WebRelay.isLaidOut(node) ? WebRelay.scroll(of: viewport.node) : nil
@@ -136,9 +138,11 @@ final class WebSplitView: WebLayoutView {
     /// Hands each panel's content scroller what it keeps clear of its header.
     /// Design: docs/design/host/workspace.md#content-under-a-header
     private func keepContentsClear(_ split: SplitPresentation) {
-        for (scroller, clearance) in split.takeClearances() {
-            (scroller.web.view as? WebPageScroller)?.keepClear(clearance)
-        }
+        split.handClearances({ scroller, clearance, follow in
+            let view = scroller.web.view as? WebPageScroller
+            view?.keepClear(clearance)
+            view?.standingChanged = follow
+        }, layOut: { [weak self] in self?.arrange() })
     }
 
     private func measuredRoom(for split: SplitPresentation) -> Size {

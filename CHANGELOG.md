@@ -772,7 +772,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A panel's content under its header.** A tab's content ignoring the top of its safe area -
   `Grid { ItemsView(…) }.ignoresSafeArea(.top)` - runs from the panel's top under its header, on every platform, and
   its scroller keeps the first row clear, so the rows pass under the header as they scroll. The header then stands on
-  a ground of its own, `Style<Surface>(.panelHeader)`, the panel's ground until a style is filed under it.
+  a ground of its own, `Style<Surface>(.panelHeader)`, the panel's ground until a style is filed under it, with a line
+  at its foot in the panel's outline color while rows pass under it.
   [Workspace layout values](docs/interface/workspace-layout.md#content-under-its-header)
 - **A link in a box, an action as its words alone.** A `Link` is always the platform's link and a `Button` its
   button; a link in a box, or an action as its words alone, is painted - once for the application by a keyed style,

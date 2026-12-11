@@ -49,6 +49,10 @@ extension StyleKey where Target == Surface {
     ///
     ///     Style<Surface>(.panelHeader).background(.blur(.thin))
     public static var panelHeader: Self { Self("WorkspacePanelHeader") }
+
+    /// The line at the foot of a panel's header's ground while rows pass under it: the panel's outline color, which
+    /// `.panel`'s stroke writes.
+    static var panelHeaderEdge: Self { Self("WorkspacePanelHeaderEdge") }
 }
 
 extension StyleKey where Target == Stack {

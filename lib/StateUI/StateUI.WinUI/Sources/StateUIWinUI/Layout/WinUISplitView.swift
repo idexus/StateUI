@@ -93,12 +93,16 @@ final class WinUISplitView: WinUILayoutView {
 
     private func layOutPanes(in bounds: Rect) {
         guard let split else { return }
+        split.scrollerStanding = { ($0.winUI.view as? WinUIPageScroller)?.standing }
         let frames = split.places(in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
-        // A panel's content under its header keeps it clear, its padding measured with the panes.
+        // A panel's content under its header keeps it clear, its padding measured with the panes, its header's edge
+        // following its rows.
         // Design: docs/design/host/workspace.md#content-under-a-header
-        for (scroller, clearance) in split.takeClearances() {
-            (scroller.winUI.view as? WinUIPageScroller)?.keepClear(clearance)
-        }
+        split.handClearances({ scroller, clearance, follow in
+            let view = scroller.winUI.view as? WinUIPageScroller
+            view?.keepClear(clearance)
+            view?.standingChanged = follow
+        }, layOut: { [weak self] in self?.refresh() })
         panes.present(frames, split: split)
     }
 }

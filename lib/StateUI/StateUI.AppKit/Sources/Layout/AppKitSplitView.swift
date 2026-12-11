@@ -95,6 +95,7 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     override func layout() {
         super.layout()
         guard let split else { return }
+        split.scrollerStanding = { ($0.appKit.view as? AppKitPageScroller)?.standing }
         viewport.frame = bounds
         let room = arrangementBounds.placed
         let frames = split.places(in: room)
@@ -122,10 +123,13 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 pane.follow(local, from: oldOffset)
             }
         }
-        // A panel's content under its header keeps it clear. Design: docs/design/host/workspace.md#content-under-a-header
-        for (scroller, clearance) in split.takeClearances() {
-            (scroller.appKit.view as? AppKitPageScroller)?.keepClear(clearance)
-        }
+        // A panel's content under its header keeps it clear, its header's edge following its rows.
+        // Design: docs/design/host/workspace.md#content-under-a-header
+        split.handClearances({ scroller, clearance, follow in
+            let view = scroller.appKit.view as? AppKitPageScroller
+            view?.keepClear(clearance)
+            view?.standingChanged = follow
+        }, layOut: { [weak self] in self?.needsLayout = true })
     }
 }
 

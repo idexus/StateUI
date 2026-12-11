@@ -89,7 +89,9 @@ style and its states alike.
   `.panelHeader`) has no look of the library's own: beneath its style stands
   the panel's ground - the background of `.panel`, the library's or the
   application's, and nothing of its outline - so an application that files
-  `.panel` alone finds the ground under the header the same.
+  `.panel` alone finds the ground under the header the same. The line at that
+  ground's foot asks by a key of the library's alone
+  (`.panelHeaderEdge`, no public name), its ground the `.panel` stroke's color.
 - Two styles under one key, or two implicit ones for one target, are one: the
   last wins, as a second assignment to one dictionary key does.
 - `basedOn` is flattened when the sheet is built, against what was written -

@@ -145,7 +145,7 @@ public struct StyleSheet {
 
     /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
     /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's shorter side;
-    /// beneath a panel header's ground, the panel's ground.
+    /// beneath a panel header's ground, the panel's ground; beneath its edge, the panel's outline color.
     /// Design: docs/design/views/styles.md#precedence
     @MainActor
     private func libraryStyle(named key: String, for target: NodeType) -> AnyStyle? {
@@ -155,6 +155,14 @@ public struct StyleSheet {
         if key == StyleKey<Surface>.panelHeader.name,
            var panel = libraryStyle(named: StyleKey<Surface>.panel.name, for: SurfaceContract.nodeType) {
             panel.properties = panel.properties.filter { $0.key == BackgroundElementContract.background.token }
+            panel.states = []
+            return Self.layered(style, over: panel)
+        }
+        if key == StyleKey<Surface>.panelHeaderEdge.name,
+           var panel = libraryStyle(named: StyleKey<Surface>.panel.name, for: SurfaceContract.nodeType) {
+            // The outline's color as the line's ground: a gradient's first.
+            let outline = panel.properties[BorderElementContract.stroke.token].flatMap(Brush.init(memberValue:))?.stops.first
+            panel.properties = outline.map { [BackgroundElementContract.background.token: Material.color($0.color).memberValue] } ?? [:]
             panel.states = []
             return Self.layered(style, over: panel)
         }
@@ -194,7 +202,7 @@ public struct StyleSheet {
         StyleKey<Button>.panelMenu.name, StyleKey<Button>.panelPicker.name, StyleKey<Button>.panelTool.name,
         StyleKey<Button>.panelTabPicker.name, StyleKey<Surface>.panel.name, StyleKey<Stack>.panelTab.name,
         StyleKey<Stack>.panelSelectedTab.name, StyleKey<Text>.panelTabTitle.name, StyleKey<Text>.panelSelectedTabTitle.name,
-        StyleKey<Image>.panelTabIcon.name, StyleKey<Surface>.panelHeader.name,
+        StyleKey<Image>.panelTabIcon.name, StyleKey<Surface>.panelHeader.name, StyleKey<Surface>.panelHeaderEdge.name,
     ]
 
     /// Whether two sheets say the same thing - read once per render, to decide

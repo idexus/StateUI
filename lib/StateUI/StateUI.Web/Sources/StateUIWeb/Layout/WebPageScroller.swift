@@ -11,6 +11,9 @@ protocol WebPageScroller: AnyObject {
     /// Keeps `clearance` clear of what stands over it: its first rows scroll out from under it, and an item scrolled
     /// into view stands clear of it.
     func keepClear(_ clearance: Clearance)
+
+    /// What runs as where it stands changes, whoever moved it.
+    var standingChanged: (() -> Void)? { get set }
 }
 
 extension WebDOMView {

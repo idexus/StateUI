@@ -27,7 +27,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             return id
         }
         return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: top, tools: element(), menu: element(),
-                                          tabIDs: [], tabs: [], selected: nil, content: body, ground: element()))
+                                          tabIDs: [], tabs: [], selected: nil, content: body, ground: element(), edge: element()))
     }
 
     private func child(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
@@ -87,12 +87,12 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         let root = group(1, header: 24, headerWidth: 60, content: Size(width: 100, height: 50))
         guard case .group(let parts) = root, let content = parts.content else { return XCTFail("a group with content") }
         let arrangement = SplitWorkspaceArrangement(root: root, inset: 4, preview: .named("preview"))
-        func laid(under: Set<ElementID>) -> SplitWorkspacePlacement {
+        func laid(under: Set<ElementID>, edged: Set<ElementID> = []) -> SplitWorkspacePlacement {
             var sizings: [SplitNodeID: SplitSizing] = [:]
             return SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 300, height: 200),
                                                    padding: Insets(0), direction: .leftToRight, sizings: &sizings,
                                                    dividerThickness: 8, headerSpacing: 6, underHeader: under,
-                                                   measure: measure)
+                                                   edged: edged, measure: measure)
         }
         let clear = laid(under: [])
         XCTAssertEqual(clear.places[content], Rect(x: 4, y: 34, width: 292, height: 162), "under its header, as it stood")
@@ -108,6 +108,12 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertNil(clear.places[ground], "no ground where nothing stands under the header")
         XCTAssertEqual(under.places[ground], Rect(x: 4, y: 4, width: 292, height: 30),
                        "the header's ground as deep as what is kept clear")
+
+        let edge = try XCTUnwrap(parts.edge)
+        XCTAssertNil(under.places[edge], "no edge while nothing passes under the header")
+        XCTAssertNil(laid(under: [], edged: [content]).places[edge], "nor for content standing below its header")
+        XCTAssertEqual(laid(under: [content], edged: [content]).places[edge], Rect(x: 4, y: 33, width: 292, height: 1),
+                       "a line at the ground's foot while rows pass under it")
     }
 
     func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {

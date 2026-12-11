@@ -31,6 +31,7 @@ final class WebItemsView: WebDOMView {
         self.holders = holders
         super.init(tag: "div")
         attribute("class", "stateui-items")
+        listen("scroll") { [weak self] in self?.standingChanged?() }
         // The room an empty cell keeps, down and across, as every host's does (`ItemHolders.estimatedExtent`).
         style("--stateui-item-down", WebCSS.pixels(ItemHolders.estimatedExtent(across: false)))
         style("--stateui-item-across", WebCSS.pixels(ItemHolders.estimatedExtent(across: true)))
@@ -186,6 +187,9 @@ final class WebItemsView: WebDOMView {
 
     /// What the list keeps clear of a view standing over it (`keepClear`).
     private var clearance = Clearance.none
+
+    /// What runs as where it stands changes, whoever moved it.
+    var standingChanged: (() -> Void)?
 
     func keepClear(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }

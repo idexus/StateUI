@@ -68,5 +68,19 @@ protocol UIKitPageScroller: AnyObject {
 
     /// Keeps `clearance` clear of what stands over it.
     func keepClear(_ clearance: Clearance)
+
+    /// What runs as where it stands, or how far it reaches, changes.
+    var standingChanged: (() -> Void)? { get set }
+}
+
+extension UIKitPageScroller {
+    /// Where it stands and the farthest it stands, counted from its first content kept clear, in points.
+    var standing: (offset: Point, reach: Point) {
+        let (inset, size, room) = (scroller.adjustedContentInset, scroller.contentSize, scroller.bounds.size)
+        return (
+            Point(x: scroller.contentOffset.x + inset.left, y: scroller.contentOffset.y + inset.top),
+            Point(x: max(0, size.width + inset.left + inset.right - room.width),
+                  y: max(0, size.height + inset.top + inset.bottom - room.height)))
+    }
 }
 #endif
