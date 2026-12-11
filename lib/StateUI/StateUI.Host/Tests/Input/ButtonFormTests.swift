@@ -82,8 +82,8 @@ final class ButtonFormTests: XCTestCase {
         XCTAssertFalse(ButtonForm.holdsAddress(made: label), "a button's alone")
     }
 
-    /// A BUTTON HOLDING AN ADDRESS OPENS IT AS IT IS CLICKED, in either form; one holding none, or an empty one,
-    /// opens nothing, and one that left opens nothing.
+    /// A BUTTON HOLDING AN ADDRESS OPENS IT AS IT IS CLICKED, in either form; one holding none, an empty one or one
+    /// naming no scheme opens nothing, and one that left opens nothing.
     func testAButtonHoldingAnAddressOpensItAsItIsClicked() {
         let (runtime, toolkit) = (HostRuntime.still(), Presenting())
         runtime.toolkit = toolkit
@@ -93,6 +93,7 @@ final class ButtonFormTests: XCTestCase {
             [address: .string("https://www.swift.org/blog")],
             [:],
             [address: .string("")],
+            [address: .string("docs/intro")],
         ])
 
         buttons.forEach { $0.send(.clicked, [], in: runtime) }
@@ -100,6 +101,7 @@ final class ButtonFormTests: XCTestCase {
         XCTAssertEqual(ButtonForm.address(of: buttons[0]), "https://www.swift.org")
         XCTAssertNil(ButtonForm.address(of: buttons[2]))
         XCTAssertNil(ButtonForm.address(of: buttons[3]), "an empty address is none")
+        XCTAssertNil(ButtonForm.address(of: buttons[4]), "nor is one naming no scheme")
 
         buttons[0].send(.pressed, [], in: runtime)
         XCTAssertEqual(toolkit.opened.count, 2, "a press alone opens nothing")

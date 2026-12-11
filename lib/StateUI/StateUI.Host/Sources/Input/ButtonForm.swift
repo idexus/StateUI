@@ -36,10 +36,10 @@
         return attachments[address] != nil
     }
 
-    /// The address `button` opens as it is chosen: what it holds while it is enabled to open one; nil for a button
-    /// holding none.
+    /// The address `button` opens as it is chosen: what it holds where that names its scheme (`HostAddress`); nil
+    /// for a button holding none, or one opening nothing - an empty address among them.
     public static func address(of button: MountedElement) -> String? {
         guard button.type == .button else { return nil }
-        return button.string(ButtonContract.address.token).flatMap { $0.isEmpty ? nil : $0 }
+        return button.string(ButtonContract.address.token).flatMap { HostAddress.namesItsScheme($0) ? $0 : nil }
     }
 }

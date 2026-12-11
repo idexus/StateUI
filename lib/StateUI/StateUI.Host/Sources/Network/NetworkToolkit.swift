@@ -58,9 +58,7 @@ extension NetworkToolkit {
 
     /// Whether the address names its scheme - `https:`, `http:` - before anything else.
     public var namesItsScheme: Bool {
-        guard let colon = address.firstIndex(of: ":"), colon != address.startIndex else { return false }
-        return address[..<colon].allSatisfy { $0.isLetter || $0.isNumber || "+-.".contains($0) }
-            && address.first?.isLetter == true
+        HostAddress.namesItsScheme(address)
     }
 }
 

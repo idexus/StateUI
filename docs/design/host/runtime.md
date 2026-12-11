@@ -1281,6 +1281,15 @@ toolkit control able to open an address itself is handed none, or its own
 opening is taken; a host that launches nothing opens nothing. A test reads
 what a host launched from the host's own record (`launched`).
 
+An address opens only where it names its scheme - `https:`, `mailto:`,
+`tel:` - one rule (`HostAddress.namesItsScheme`) for a link chosen on a page
+(`ButtonForm.address`), for one chosen in a menu or on a bar, and for
+`application.launch` (the act `launchAddress`, answered false with the
+toolkit never asked). An empty address names none. The trap is each
+platform's own refusal: every toolkit refuses such an address in its own way,
+and one recorded it as launched before refusing; the host layer decides it
+before any toolkit is asked.
+
 ## A link opened
 
 A link the application is asked to open - its scheme the head's - goes to one

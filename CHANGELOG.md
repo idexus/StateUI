@@ -1185,6 +1185,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **An address naming no scheme opens nothing on any platform.** A link holding an empty address, or one with no
+  scheme (`docs/intro`), opens nothing as it is chosen - on a page, in a menu or on a bar - its click heard still,
+  and `application.launch` of one answers false without asking the system. Each platform refused such an address in
+  its own way; one rule decides it now. [Links](docs/interface/controls-and-input.md#links)
 - **A style says a link's picture.** `Style<Link>().icon(_:)` did not compile, in a style or in a control state
   (`.controlState(.pressed) { $0.icon(.link) }`): a style took a picture for a button alone. A link's own `.icon`
   stands over its style's.

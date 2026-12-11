@@ -126,6 +126,32 @@
                 s.expect(try s.launched(), ["https://www.swift.org/about"], "its address opened from the menu")
                 s.expect(heard.values, [true], "and its handler ran once")
             },
+            // An empty address opens nothing, wherever the link stands - on a page, or in a menu as on a bar, both the
+            // command a launch opens - and its click is heard still; a link after them opens its own, alone.
+            ConformanceCase("aLinkHoldingAnEmptyAddressOpensNothing", proves: [
+                VerdictSubject(ButtonContract.address),
+            ], needs: [
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+                VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
+            ]) { s in
+                let heard = Received<String>()
+                s.start {
+                    VStack {
+                        Link("Page", address: "").onClicked { heard.values.append("page") }.id("page")
+                        Menu("Help") { Link("Menu", address: "").onClicked { heard.values.append("menu") }.id("menu") }
+                        Link("Swift", address: "https://www.swift.org/about").onClicked { heard.values.append("after") }
+                            .id("after")
+                    }
+                }
+
+                for link in ["page", "menu"] { try s.perform(.activate, on: s.element(link)) }
+                s.settle { heard.values.count == 2 }
+                // A launch after them lands in order: once it stands, theirs had their turn.
+                try s.perform(.activate, on: s.element("after"))
+                try s.settle { try !s.launched().isEmpty && heard.values.count == 3 }
+                s.expect(Set(heard.values.prefix(2)), ["page", "menu"], "its click heard wherever it stands")
+                s.expect(try s.launched(), ["https://www.swift.org/about"], "and nothing opened but the link after them")
+            },
             ConformanceCase("aDisabledLinkOpensNothing", proves: [
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(ButtonContract.address),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

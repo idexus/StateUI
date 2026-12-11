@@ -264,7 +264,10 @@
             guard let file else { return fail(call, "the act names no file") }
             files.launch(file, answered: launched)
         default:
-            files.launch(address: call.arguments.value(0)?.string ?? "", answered: launched)
+            let address = call.arguments.value(0)?.string ?? ""
+            // An address naming no scheme opens nothing, wherever it was chosen; the toolkit is never asked.
+            guard HostAddress.namesItsScheme(address) else { return reply(call, [.bool(false)]) }
+            files.launch(address: address, answered: launched)
         }
     }
 
@@ -272,6 +275,7 @@
     /// it - with no caller to answer; nothing where the host launches nothing.
     /// Design: docs/design/host/runtime.md#a-link-chosen
     public func open(link address: String) {
+        guard HostAddress.namesItsScheme(address) else { return }
         files?.launch(address: address) { _ in }
     }
 

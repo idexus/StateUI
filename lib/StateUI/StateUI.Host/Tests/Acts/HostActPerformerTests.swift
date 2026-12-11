@@ -611,6 +611,28 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertTrue(answers.replies.isEmpty && answers.failures.isEmpty, "no caller to answer")
     }
 
+    /// AN ADDRESS NAMING NO SCHEME LAUNCHES NOTHING, wherever it was chosen - an empty one, one read against nothing:
+    /// a launch of it answers that nothing took it, the toolkit never asked, and a link the user chose holding one
+    /// opens nothing.
+    func testAnAddressNamingNoSchemeLaunchesNothing() {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("")], completion: 1))
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("docs/intro")], completion: 2))
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string(":swift")], completion: 3))
+        acts.open(link: "")
+
+        XCTAssertEqual(files.launched, [], "the toolkit never asked")
+        XCTAssertEqual(answers.replies[1], [.bool(false)])
+        XCTAssertEqual(answers.replies[2], [.bool(false)])
+        XCTAssertEqual(answers.replies[3], [.bool(false)])
+        XCTAssertTrue(answers.failures.isEmpty, "nothing taking it is an answer, not a failure")
+
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("mailto:team@stateui.dev")], completion: 4))
+        XCTAssertEqual(files.launched, ["mailto:team@stateui.dev"], "one naming its scheme is the toolkit's")
+    }
+
     /// A file is read and launched, and an address launched, as the toolkit answers.
     func testAFileIsReadAndLaunchedAndAnAddressLaunched() {
         let (files, answers) = (Files(), Answers())
