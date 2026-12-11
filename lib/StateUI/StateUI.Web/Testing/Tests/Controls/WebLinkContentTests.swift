@@ -18,9 +18,9 @@ private struct DocumentationPage: View {
 
     var body: some View {
         VStack {
-            Link("Documentation", address: "https://example.com/docs") { face in
+            Link("Documentation", address: "https://example.com/docs") {
                 VStack {
-                    face.text
+                    Text("Documentation")
                     Text("example.com")
                 }
             }

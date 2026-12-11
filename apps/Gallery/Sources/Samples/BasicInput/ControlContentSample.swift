@@ -20,12 +20,11 @@ struct ControlContentSample: SampleContent, ExampleContent {
             Text("Press the row and hold: its arrow dims while the press stands.")
                 .font(.size(14))
 
-            // One control: its words name it to a screen reader, and its content takes them as `face.text`. A press on
-            // its content is its own.
-            Button("My account", action: open) { face in
+            // One control: its words name it to a screen reader, and a press on its content is its own.
+            Button("My account", action: open) {
                 HStack {
                     VStack {
-                        face.text
+                        Text("My account")
                         Text("Manage your profile")
                             .font(.size(12))
                             .textColor(Palette.subtle)
@@ -49,13 +48,13 @@ struct ControlContentSample: SampleContent, ExampleContent {
             Text("Choose a sorting: the row says it. Its click takes the next one, its arrow opens them all.")
                 .font(.size(14))
 
-            // Words carried from a state: `face.text` follows the state as the button's name does, with no content
-            // made again. A button with a menu beside it shows content the same way: its click is its own, its
-            // arrow opens the menu.
-            Button($sorting, action: sortNext) { face in
+            // Words carried from a state: the button and the text in its content take the same state, so the text
+            // follows it as the button's name does, with no content made again. A button with a menu beside it
+            // shows content the same way: its click is its own, its arrow opens the menu.
+            Button($sorting, action: sortNext) {
                 HStack {
                     Image(.menu)
-                    face.text
+                    Text($sorting)
                     Spacer()
                 }
                 .spacing(12)
@@ -70,9 +69,9 @@ struct ControlContentSample: SampleContent, ExampleContent {
                 .font(.size(14))
 
             // A toggle shows content where its words stand, its switch or its box beside it.
-            Toggle("Notifications", isOn: $notifications) { face in
+            Toggle("Notifications", isOn: $notifications) {
                 VStack {
-                    face.text
+                    Text("Notifications")
                     Text("Sound and badge")
                         .font(.size(12))
                         .textColor(Palette.subtle)
@@ -82,9 +81,8 @@ struct ControlContentSample: SampleContent, ExampleContent {
             }
             .accessibilityIdentifier("content.setting")
 
-            // A link shows content too: its address and its one opening stay its own, its words name it. A content
-            // showing none of its control's face takes it unnamed.
-            Link("StateUI's documentation", address: "https://stateui.dev/docs") { _ in
+            // A link shows content too: its address and its one opening stay its own, its words name it.
+            Link("StateUI's documentation", address: "https://stateui.dev/docs") {
                 HStack {
                     Image(.link)
                     VStack {
@@ -113,8 +111,7 @@ struct ControlContentSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("The control keeps its frame, its focus and its name - the words of its initializer, which its content "
-            + "takes as face.text. Content holds "
+        Text("The control keeps its frame, its focus and its name - the words of its initializer. Content holds "
             + "passive views; in a menu and on a bar the control shows its words and its icon. A button with a "
             + "menu keeps its menu and its arrow; a toggle its switch or its box, a tap on its content doing what "
             + "a tap on its words does; a link its address, opened once.")

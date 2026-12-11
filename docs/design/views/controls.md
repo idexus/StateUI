@@ -312,26 +312,34 @@ the button holds one.
 ## A control's own content
 
 A control's content is written in its initializer, after what the control is
-for - `Button("…") { action } content: { _ in … }`, `Toggle("…", isOn: $x) { _ in … }`,
-`Link("…", address: "…") { _ in … }`: content is what the control is built of, as
+for - `Button("…") { action } content: { … }`, `Toggle("…", isOn: $x) { … }`,
+`Link("…", address: "…") { … }`: content is what the control is built of, as
 a container's children and a menu's entries are, and no modifier writes it.
 The initializer writes a slot, `ControlContent`, after the control's
 children, holding the views it shows in place of its words and picture
-(`Node.stand(content:words:)`). The slot holds its builder and runs it where the
+(`Node.stand(content:)`). The slot holds its builder and runs it where the
 differ describes it (`ControlContentSlot`), so a button written in a menu or
 on a bar never makes its content: there the projection leaves the slot out by
 name, `content`, and the entry shows the button's words and picture
 (`Projection`).
 
-A button's first closure is its action, whatever it holds, and takes
-nothing; a content always takes one argument, the control's face. So the
-compiler tells the two apart: content written where the action goes has an
-argument the action's type has not, and is refused; a view written there -
-`Button("Open") { Text("Open") }` - is an action whose result is unused, the
-compiler's own warning. What the compiler says is proved outside the tree,
-where a warning breaks no build.
-A toggle's and a link's content follows their words: a toggle of no words
-takes none.
+The content is a builder as any other and is handed nothing. The control's
+words are the author's own value or state, shown in the content by a text as
+anywhere - `Text("My account")`, `Text($title)` - and a text of the state the
+control's words are carried from follows it as the control's name does, with
+no content made again. The trap: the name and the words shown are two
+writings, the author's to keep alike - a content may show other words on
+purpose, and a row used twice is a view taking its words once.
+
+A button's first closure is its action, whatever it holds, and no
+initializer takes content without one. A view written where the action goes
+- `Button("Open") { Text("Open") }` - is an action whose result is unused,
+the compiler's own warning; a content with no action is refused, the action
+missing. The trap an initializer catching content there would set: the
+builder builds no views from an empty closure, so it would win every empty
+action `{}`. What the compiler says is proved outside the tree, where a
+warning breaks no build. A toggle's and a link's content follows their
+words: a toggle of no words takes none.
 
 The control keeps everything that makes it one: its action, its name to
 assistive technology - the words of its initializer - its frame, padding,
@@ -369,37 +377,6 @@ button and a split (`ContentHolder`). No road writes content on a button
 whose click opens its menu, and no host holds code of that pair's own: the
 arrow saying a click opens a menu is every menu button's, placed after what
 the button shows.
-
-
-## A control's face
-
-A control hands its content its face, a `ControlFace` typed by the control:
-`face.text` is the control's words as a `Text`. The words are written once,
-where the control is made, and stand in two places - the control's name to
-assistive technology and the text in its content - which cannot drift apart.
-
-The text is made of the words as they were given. Written words are a text
-of those words; a state's are a text carried from that state, so the state
-has two consumers, the control and the text, and a write to it reaches both
-through the host with no body built and no content made again. The face
-hands no binding: a binding of written words would need a state of its own,
-and the content shows the words, it does not own them.
-
-The face is made in one place, where the slot is stood
-(`Node.stand(content:words:)`), not in each initializer: what the face holds
-is decided there alone.
-
-A content takes the face whether it shows it or not - `{ _ in … }` where it
-does not. One closure type is one spelling of content, a content is told
-from an action by its argument, and a member the face gains later changes no
-content already written. The face is typed by its owner so that a content
-taken by name says whose it is, and a part following its control names the
-same type: `.controlState(.pressed, of: Owner.self)`.
-
-The trap: the text is the words the control was GIVEN. It wears none of the
-control's own look - its font, its case, its color - as no part of a content
-does, and an `accessibilityLabel` said over the words changes the name, not
-the text.
 
 ## A part in its control's state
 

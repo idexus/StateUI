@@ -15,9 +15,9 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") } content: { face in
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
-                        face.text
+                        Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
@@ -33,9 +33,9 @@ private struct AccountPage: View {
 private struct WideRowPage: View {
     var body: some View {
         VStack {
-            Button("My account") {} content: { face in
+            Button("My account") {} content: {
                 HStack {
-                    face.text
+                    Text("My account")
                     Spacer()
                     Text("Open")
                 }
@@ -50,7 +50,7 @@ private struct WideRowPage: View {
 private struct LookPage: View {
     var body: some View {
         VStack {
-            Button("My account") {} content: { _ in Text("Inside") }
+            Button("My account") {} content: { Text("Inside") }
                 .font(.size(22).weight(.bold))
                 .textColor(.red)
                 .letterSpacing(2)
@@ -64,7 +64,7 @@ private struct LookPage: View {
 private struct SortPage: View {
     var body: some View {
         VStack {
-            Button("Sort") {} content: { _ in self.parts }.id("row").width(240).menu { Button("By name") {} }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }

@@ -7,9 +7,9 @@ What a control standing an author's views in place of its words and picture has 
 ```swift
 @State var opened = 0
 
-Button("My account") { opened += 1 } content: { face in
+Button("My account") { opened += 1 } content: {
     HStack {
-        face.text
+        Text("My account")
         Image(.forward)
             .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
     }

@@ -38,7 +38,7 @@ final class ControlContentTests: XCTestCase {
     }
 
     private func row(_ words: String, _ count: Count) -> Button {
-        Button(words) {} content: { _ in self.made(count, words) }.id(words)
+        Button(words) {} content: { self.made(count, words) }.id(words)
     }
 
     /// The patches that say anything of a property.
@@ -117,17 +117,44 @@ final class ControlContentTests: XCTestCase {
             XCTAssertNotNil(button.node.events[ClickElementContract.clicked.token], "its click is heard")
             XCTAssertTrue(button.node.children.isEmpty, "no content stands")
         }
-        let row = Button("Save") {} content: { face in face.text }
+        let row = Button("Save") {} content: { Text("Save") }
         XCTAssertNotNil(row.node.events[ClickElementContract.clicked.token])
         XCTAssertEqual(row.node.children.map(\.type), [.controlContent])
         XCTAssertEqual(taps, 0)
+    }
+
+    /// A STATE'S WORDS SERVE THE CONTROL AND A TEXT IN ITS CONTENT ALIKE: one state carried to both, the text standing
+    /// in the content as written words do, and a write to it makes no content again and sends no words - the host
+    /// follows the state.
+    func testAStatesWordsServeTheControlAndATextInItsContent() throws {
+        let words = State(wrappedValue: "Account")
+        let count = Count()
+        let renders = Renders()
+        let shown = renders.settled(VStack {
+            Button(words.projectedValue, action: {}) { [count] in
+                count.built += 1
+                return Text(words.projectedValue)
+            }
+        }.node)
+        let button = try XCTUnwrap(shown.subtree.first { $0.type == .button })
+        let slot = try XCTUnwrap(shown.subtree.first { $0.type == .controlContent })
+        let text = try XCTUnwrap(slot.subtree.first { $0.type == .text }, "a text carried from a state is passive: it stands")
+        let own = try XCTUnwrap(button.driven?.attachments[.text], "the button's words are the state's")
+        XCTAssertEqual(text.driven?.attachments[.text]?.state, own.state, "one state, its two consumers")
+        XCTAssertNil(text.properties["text"], "no words written beside the state's")
+
+        Renderer.shared.clearInvalidation()
+        words.wrappedValue = "Profile"
+        let after = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(count.built, 1, "the content is not made again")
+        XCTAssertTrue(after.subtree.allSatisfy { $0.properties["text"] == nil }, "the host follows the state: no words sent")
     }
 
     /// CONTENT COMING OR GOING MAKES THE CONTROL ANEW: a host stands another native control for one holding views.
     func testContentComingOrGoingMakesTheControlAnew() throws {
         let renders = Renders()
         renders.settled(VStack { Button("Save") {}.id("save") }.node)
-        let gained = renders.render(VStack { Button("Save") {} content: { face in face.text }.id("save") }.node)
+        let gained = renders.render(VStack { Button("Save") {} content: { Text("Save") }.id("save") }.node)
         XCTAssertEqual(gained.subtree.first { $0.type == .button }?.replace, true, "content came")
         let lost = renders.render(VStack { Button("Save") {}.id("save") }.node)
         XCTAssertEqual(lost.subtree.first { $0.type == .button }?.replace, true, "content went")
@@ -138,9 +165,9 @@ final class ControlContentTests: XCTestCase {
     func testAViewTakingInputIsLeftOutOfTheContentAlone() throws {
         let before = SaidOnce.shared.everySaid.count
         let shown = Renders().settled(VStack {
-            Button("Account") {} content: { face in
+            Button("Account") {} content: {
                 HStack {
-                    face.text
+                    Text("Account")
                     Toggle("Mute", isOn: false)
                     Text("Tap").onTapped {}
                     TappedBadge()
@@ -200,9 +227,9 @@ final class ControlContentTests: XCTestCase {
         let (content, part) = (Count(), Count())
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {} content: { [content, part] face in
+            Button("Account") {} content: { [content, part] in
                 content.built += 1
-                return HStack { face.text; Chevron(builds: part) }
+                return HStack { Text("Account"); Chevron(builds: part) }
             }
         }.node)
         let button = try XCTUnwrap(first.subtree.first { $0.type == .button })
@@ -217,7 +244,7 @@ final class ControlContentTests: XCTestCase {
     func testAPartsOwnStateWinsOverItsOwners() throws {
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {} content: { _ in
+            Button("Account") {} content: {
                 Text(">").isEnabled(false)
                     .controlState(.pressed, of: Button.self) { $0.opacity(0.5).textColor(.red) }
                     .controlState(.disabled) { $0.opacity(0.2) }
@@ -236,7 +263,7 @@ final class ControlContentTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {} content: { _ in
+            Button("Account") {} content: {
                 Text(">").controlState(.disabled, of: Button.self) { $0.opacity(0.3) }
             }
             .isEnabled(enabled.projectedValue)
@@ -254,11 +281,11 @@ final class ControlContentTests: XCTestCase {
     func testAControlADragTakesShowsItsPartsLookWhileDragged() throws {
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Carry") {} content: { _ in
+            Button("Carry") {} content: {
                 Text(">").controlState(.dragging, of: Button.self) { $0.opacity(0.6) }
             }
             .interaction(.drag(.all))
-            Button("Stay") {} content: { _ in Text(">") }
+            Button("Stay") {} content: { Text(">") }
         }.node)
         let buttons = first.subtree.filter { $0.type == .button }
         XCTAssertNil(buttons[1].events?[.heldChanged], "no drag takes it: nothing of one is heard")
@@ -275,14 +302,14 @@ final class ControlContentTests: XCTestCase {
         let sheet = StyleSheet { Style<Text>(.chevron).controlState(.pressed, of: Button.self) { $0.opacity(0.4) } }
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {} content: { _ in Text(">").style(.chevron) }
+            Button("Account") {} content: { Text(">").style(.chevron) }
         }.node, styles: sheet)
         let button = try XCTUnwrap(first.subtree.first { $0.type == .button })
 
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?[.pressed])))
         let down = changed(renders.render(VStack {
-            Button("Account") {} content: { _ in Text(">").style(.chevron) }
+            Button("Account") {} content: { Text(">").style(.chevron) }
         }.node, styles: sheet, changed: Renderer.shared.pendingChanges))
         XCTAssertEqual(down.first { $0.type == .text }?.properties["opacity"], .number(0.4))
     }
@@ -292,8 +319,8 @@ final class ControlContentTests: XCTestCase {
     /// A BUTTON'S SLOTS STAND IN ONE ORDER, whatever order their modifiers were written in - its content, its menu,
     /// its context menu - so either writing is the same patch.
     func testAButtonsSlotsStandInOneOrderHoweverWritten() throws {
-        let one = Button("Save") {} content: { face in face.text }.id("save").menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }
-        let other = Button("Save") {} content: { face in face.text }.id("save")
+        let one = Button("Save") {} content: { Text("Save") }.id("save").menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }
+        let other = Button("Save") {} content: { Text("Save") }.id("save")
             .contextMenu { Button("Copy") {} }.menu { Button("Save as") {} }
         let order: [NodeType] = [.controlContent, .buttonMenu, .contextMenu]
 

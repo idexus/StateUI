@@ -38,10 +38,10 @@ enum ContentHolder: CaseIterable {
     ) -> AnyView {
         switch self {
         case .button:
-            Self.dressed(Button(text, action: action) { _ in content() }.id(id), width, lettered, pressed)
+            Self.dressed(Button(text, action: action, content: content).id(id), width, lettered, pressed)
         case .split:
             Self.dressed(
-                Button(text, action: action) { _ in content() }.menu { Button("Entry", action: entry).id("entry") }
+                Button(text, action: action, content: content).menu { Button("Entry", action: entry).id("entry") }
                     .id(id),
                 width, lettered, pressed)
         }

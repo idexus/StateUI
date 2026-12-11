@@ -28,7 +28,7 @@ extension StyleTarget {
     /// What changes on this view while the control holding it in its content is in a state - a part's look in its
     /// owner's state, with no content made again.
     ///
-    ///     Button("My account", action: openAccount) { _ in
+    ///     Button("My account", action: openAccount) {
     ///         Image(.forward)
     ///             .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
     ///     }

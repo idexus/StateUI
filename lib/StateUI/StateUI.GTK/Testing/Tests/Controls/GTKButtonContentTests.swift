@@ -18,9 +18,9 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") } content: { face in
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
-                        face.text
+                        Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
@@ -36,7 +36,7 @@ private struct AccountPage: View {
 private struct SortPage: View {
     var body: some View {
         VStack {
-            Button("Sort") {} content: { _ in self.parts }.id("row").width(240).menu { Button("By name") {} }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -139,9 +139,9 @@ final class GTKButtonContentTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("My account") {} content: { _ in VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                         .font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
-                    Button("Save") {} content: { _ in VStack { Text("Manage your profile").horizontalAlignment(.start) } }.menu { Button("Save as") {} }
+                    Button("Save") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }.menu { Button("Save as") {} }
                     Text("Manage your profile").horizontalAlignment(.start)
                 }
                 .horizontalAlignment(.start)

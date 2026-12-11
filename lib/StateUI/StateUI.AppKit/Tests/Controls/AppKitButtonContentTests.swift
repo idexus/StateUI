@@ -17,9 +17,9 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") {} content: { face in
+                Button("My account") {} content: {
                     VStack {
-                        face.text
+                        Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
@@ -37,7 +37,7 @@ private struct AccountPage: View {
 private struct SortPage: View {
     var body: some View {
         VStack {
-            Button("Sort") {} content: { _ in self.parts }.id("row").width(240).menu { Button("By name") {} }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -117,7 +117,7 @@ final class AppKitButtonContentTests: XCTestCase {
         let host = autoreleasepool {
             AppKitRuntime.running {
                 VStack {
-                    Button("My account") {} content: { face in face.text }.background(.transparent).lineWidth(0).padding(0)
+                    Button("My account") {} content: { Text("My account") }.background(.transparent).lineWidth(0).padding(0)
                 }
                 .horizontalAlignment(.start)
             }

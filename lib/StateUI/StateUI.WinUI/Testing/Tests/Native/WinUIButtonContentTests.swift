@@ -18,9 +18,9 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") } content: { face in
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
-                        face.text
+                        Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
@@ -40,7 +40,7 @@ private struct SortPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("Sort") { heard.values.append("clicked") } content: { _ in self.parts }.id("row").width(240)
+                Button("Sort") { heard.values.append("clicked") } content: { self.parts }.id("row").width(240)
                     .menu { Button("By name") {} }
             } else {
                 Button("Sort") { heard.values.append("clicked") }.id("row").width(240).menu { Button("By name") {} }
@@ -165,7 +165,7 @@ final class WinUIButtonContentTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("My account") {} content: { _ in VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                         .role(.destructive).font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
                     Text("Manage your profile").horizontalAlignment(.start)
                     Text("Manage your profile").horizontalAlignment(.start).textColor(.red)

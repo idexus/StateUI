@@ -66,7 +66,7 @@ struct MenuRow: View {
         // The style says what a row is; the fill under it says what the CURRENT
         // one is. A control's own value wins over its style, per property,
         // which is what lets one style serve both.
-        return Button(title, policy: .ignoreWhileRunning, action: action) { face in
+        return Button(title, policy: .ignoreWhileRunning, action: action) {
             HStack {
                 // Hidden rather than absent where a row has no picture: an
                 // invisible view is not measured, so the caption starts at
@@ -78,7 +78,7 @@ struct MenuRow: View {
                     .isVisible(!picture.isEmpty)
                     .verticalAlignment(.center)
 
-                face.text
+                Text(title)
                     .style(.menuRowText)
             }
             .spacing(touch ? 14 : 10)

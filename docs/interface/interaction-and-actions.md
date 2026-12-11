@@ -1021,19 +1021,17 @@ A button shows its words, and a picture beside them. Content written in its
 initializer, after its action, stands views of your own in their place -
 words, pictures, shapes and the layouts holding them - while the button stays
 one control: its action, its frame and padding, its focus and its press, and
-its name to assistive technology, the words of its initializer. The content
-is handed the control's face, a `ControlFace`: `face.text` is those words as
-a text, to place and look as any other:
+its name to assistive technology, the words of its initializer:
 
 ```swift
 struct Settings: View {
     @State private var opened = 0
 
     var body: some View {
-        Button("My account", action: openAccount) { face in
+        Button("My account", action: openAccount) {
             HStack {
                 VStack {
-                    face.text
+                    Text("My account")
                     Text("Opened \(opened) times").font(.size(12))
                 }
                 Spacer()
@@ -1052,15 +1050,13 @@ struct Settings: View {
 
 - The content is the closure after the action. An action written in place
   comes first and the content is named:
-  `Button("My account") { opened += 1 } content: { face in … }`. A button's
-  first closure is always its action and takes nothing; its content always
-  takes the face. Content written where the action goes does not compile,
-  and a view written there - `Button("Open") { Text("Open") }` - is an action
-  whose result the compiler warns is unused.
-- `face.text` is the control's words, written once: the words given, or a
-  state's - `Button($title, action: open) { face in face.text }` - which the
-  text follows as the control's name does, with no content made again. A
-  content showing none of the face takes it unnamed: `{ _ in … }`.
+  `Button("My account") { opened += 1 } content: { … }`. A button's first
+  closure is always its action: a view written there -
+  `Button("Open") { Text("Open") }` - is an action whose result the compiler
+  warns is unused.
+- Words carried from a state are shown by a text of the same state -
+  `Button($title, action: open) { Text($title) }` - which follows it as the
+  button's name does, with no content made again.
 - Content holds passive views. A view that takes input itself - a control, a
   view hearing a gesture, words the user selects - is left out, said once by
   its name; the rest stands.
@@ -1074,34 +1070,6 @@ struct Settings: View {
 - The button's look is its style's as before: a flat row writes
   `.background(.transparent).lineWidth(0)`.
 
-A content written once is taken by name, by a control of the face's type -
-`ControlFace<Button>`, `ControlFace<Link>`, `ControlFace<Toggle>`:
-
-```swift
-struct Shortcuts: View {
-    @State private var folder = "Inbox"
-
-    var body: some View {
-        VStack {
-            Button("My account", action: open, content: row)
-            Button($folder, action: open, content: row)
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ face: ControlFace<Button>) -> some View {
-        HStack {
-            face.text
-            Spacer()
-            Image(.forward)
-        }
-        .spacing(12)
-    }
-
-    private func open() {}
-}
-```
-
 A button with a `.menu` beside its action shows content the same way, its
 arrow beside the content. A `Menu` - the button whose click only opens a
 menu - shows its words and its picture, and holds no content. What the
@@ -1113,9 +1081,9 @@ struct Sorting: View {
     @State private var sorting = "Name"
 
     var body: some View {
-        Button("Sort", action: sortNext) { face in
+        Button("Sort", action: sortNext) {
             HStack {
-                face.text
+                Text("Sort")
                 Spacer()
                 Text($sorting)
                     .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
@@ -1150,9 +1118,9 @@ struct Notifications: View {
     @State private var enabled = true
 
     var body: some View {
-        Toggle("Notifications", isOn: $enabled) { face in
+        Toggle("Notifications", isOn: $enabled) {
             VStack {
-                face.text
+                Text("Notifications")
                 Text("Sound and badge")
                     .font(.size(12))
                     .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
@@ -1171,9 +1139,9 @@ its `Text`:
 ```swift
 struct Documentation: View {
     var body: some View {
-        Link("Documentation", address: "https://example.com/docs") { face in
+        Link("Documentation", address: "https://example.com/docs") {
             HStack {
-                face.text.textDecorations(.underline)
+                Text("Documentation").textDecorations(.underline)
                 Image(.link)
             }
             .spacing(4)

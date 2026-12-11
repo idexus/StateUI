@@ -83,11 +83,10 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     }
 
     /// A button running `action` when it is chosen and showing `content` in place of its words, which name it still.
-    /// The content is handed the button's face - `face.text`, its words as a text - or takes it unnamed, `{ _ in … }`.
     ///
-    ///     Button("My account") { openAccount() } content: { face in
+    ///     Button("My account") { openAccount() } content: {
     ///         HStack {
-    ///             face.text
+    ///             Text("My account")
     ///             Spacer()
     ///             Image(.forward)
     ///         }
@@ -97,57 +96,53 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// is for, its name to assistive technology, its frame and its focus; a menu and a bar show its words and its
     /// picture, and never make the content.
     public init<Content: Views>(
-        _ text: String, action: @escaping @MainActor () throws -> Void,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        _ text: String, action: @escaping @MainActor () throws -> Void, @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, action: action)
-        node.stand(content: content, words: .written(text))
+        node.stand(content: content)
     }
 
     /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
     public init<Content: Views>(
-        _ text: String, policy: GatePolicy, action: @escaping EventHandler,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        _ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, policy: policy, action: action)
-        node.stand(content: content, words: .written(text))
+        node.stand(content: content)
     }
 
     /// The same, through `gate`, which every action and task written with it shares.
     public init<Content: Views>(
-        _ text: String, gate: Gate, action: @escaping EventHandler,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        _ text: String, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, gate: gate, action: action)
-        node.stand(content: content, words: .written(text))
+        node.stand(content: content)
     }
 
     /// A button whose words are carried from a state, running `action` when it is chosen and showing `content` in
     /// place of its words, which name it still.
     public init<Content: Views>(
         _ text: Binding<String>, action: @escaping @MainActor () throws -> Void,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, action: action)
-        node.stand(content: content, words: .carried(text))
+        node.stand(content: content)
     }
 
     /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
     public init<Content: Views>(
         _ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, policy: policy, action: action)
-        node.stand(content: content, words: .carried(text))
+        node.stand(content: content)
     }
 
     /// The same, through `gate`, which every action and task written with it shares.
     public init<Content: Views>(
-        _ text: Binding<String>, gate: Gate, action: @escaping EventHandler,
-        @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
+        _ text: Binding<String>, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, gate: gate, action: action)
-        node.stand(content: content, words: .carried(text))
+        node.stand(content: content)
     }
 
     /// A button of the words `text` and no action: a specimen a host's tests are handed, and the button a `Menu`

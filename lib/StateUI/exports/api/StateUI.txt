@@ -200,7 +200,6 @@ swift.conformance ControlContentContract: Swift.Sendable
 swift.conformance ControlContentElementContract: StateUI.Tier
 swift.conformance ControlContentElementContract: StateUI.WornContract
 swift.conformance ControlContentElementContract: Swift.Sendable
-swift.conformance ControlFace: Swift.Sendable
 swift.conformance ControlState: Swift.Equatable
 swift.conformance ControlState: Swift.Sendable
 swift.conformance ConversionSources: Swift.Sendable
@@ -1795,16 +1794,16 @@ swift.init Binding.init(_:): @MainActor init(_ state: State<Value>)
 swift.init Binding.init(projectedValue:): @MainActor init(projectedValue: Binding<Value>)
 swift.init Button.init(_:action:): @MainActor init(_ text: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void)
 swift.init Button.init(_:action:): @MainActor init(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void)
-swift.init Button.init(_:action:content:): @MainActor init<Content>(_ text: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
-swift.init Button.init(_:action:content:): @MainActor init<Content>(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
+swift.init Button.init(_:action:content:): @MainActor init<Content>(_ text: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:action:content:): @MainActor init<Content>(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(_:gate:action:): @MainActor init(_ text: Binding<String>, gate: Gate, action: @escaping EventHandler)
 swift.init Button.init(_:gate:action:): @MainActor init(_ text: String, gate: Gate, action: @escaping EventHandler)
-swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ text: Binding<String>, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
-swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ text: String, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
+swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ text: Binding<String>, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ text: String, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(_:policy:action:): @MainActor init(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler)
 swift.init Button.init(_:policy:action:): @MainActor init(_ text: String, policy: GatePolicy, action: @escaping EventHandler)
-swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
-swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping (ControlFace<Button>) -> Content) where Content : Views
+swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init CalendarDate.init(_:): init?(_ text: String)
 swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
@@ -1871,10 +1870,10 @@ swift.init Link.init(_:address:): @MainActor init(_ text: Binding<String>, addre
 swift.init Link.init(_:address:): @MainActor init(_ text: Binding<String>, address: String)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: Binding<String>)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: String)
-swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Binding<String>, address: Binding<String>, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content) where Content : Views
-swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Binding<String>, address: String, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content) where Content : Views
-swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: Binding<String>, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content) where Content : Views
-swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: String, @ViewBuilder content: @escaping (ControlFace<Link>) -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Binding<String>, address: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Binding<String>, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init(_ catalog: Catalog.Type, language: Catalog.CatalogLanguage? = nil, formatLocale: LanguageTag? = nil, timeZone: TimeZoneName? = nil)
 swift.init Map.init(): @MainActor init()
 swift.init Map.init(region:): @MainActor init(region: MapRegion)
@@ -1983,10 +1982,10 @@ swift.init Toggle.init(_:isOn:): @MainActor init(_ text: Binding<String>, isOn: 
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: Binding<String>, isOn: Bool)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
-swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content) where Content : Views
-swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content) where Content : Views
-swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content) where Content : Views
-swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Toolbar.init(_:): @MainActor init(@ToolbarBuilder _ content: () -> ToolbarContent)
 swift.init ToolbarGroup.init(items:): @MainActor init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent)
 swift.init Transition.init(enter:exit:): init(enter: TransitionEffect, exit: TransitionEffect)
@@ -14096,7 +14095,6 @@ swift.property ClockTime.text: var text: String { get }
 swift.property ColorPicker.body: @MainActor var body: Never { get }
 swift.property Connectivity.networkAccess: @MainActor var networkAccess: NetworkAccess { get }
 swift.property Connectivity.transports: @MainActor var transports: [NetworkTransport] { get }
-swift.property ControlFace.text: @MainActor let text: Text
 swift.property ControlState.name: var name: String { get }
 swift.property DatePicker.body: @MainActor var body: Never { get }
 swift.property DebugInspector.body: @MainActor var body: some View { get }
@@ -14483,7 +14481,6 @@ swift.struct Clipboard: @MainActor struct Clipboard
 swift.struct ClockTime: struct ClockTime
 swift.struct Color: struct Color
 swift.struct ColorPicker: @MainActor struct ColorPicker
-swift.struct ControlFace: @MainActor struct ControlFace<Owner> where Owner : ControlContentElement
 swift.struct ControlState: struct ControlState<Target>
 swift.struct ConversionSources: @MainActor struct ConversionSources<Out, Sources> where Out : CarriedValue
 swift.struct DatePicker: @MainActor struct DatePicker

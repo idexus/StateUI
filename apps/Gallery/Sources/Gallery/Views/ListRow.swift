@@ -62,7 +62,7 @@ struct ListRow: View {
 
         // Pressed as a button is: lit by its style while the press stands over
         // it. The handle is worked out from the title - see Handle.swift.
-        return Button(title, policy: .ignoreWhileRunning, action: action) { face in
+        return Button(title, policy: .ignoreWhileRunning, action: action) {
             ZStack {
                 Rectangle()
                     .fill(Palette.outline)
@@ -83,7 +83,7 @@ struct ListRow: View {
                         // color, the line under it a caption: each platform's
                         // own steps, so the name stands as large as the page's
                         // words and clear of the line under it.
-                        face.text
+                        Text(title)
                             .font(.body)
                             .textColor(Palette.text)
 

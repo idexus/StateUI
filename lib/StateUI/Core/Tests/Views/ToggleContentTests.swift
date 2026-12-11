@@ -21,8 +21,8 @@ private struct StatedPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.wrappedValue) { [builds] face in
-                VStack { face.text; Dimmed(builds: builds) }
+            Toggle("Notifications", isOn: on.wrappedValue) { [builds] in
+                VStack { Text("Notifications"); Dimmed(builds: builds) }
             }
         }
     }
@@ -54,7 +54,7 @@ final class ToggleContentTests: XCTestCase {
         let before = SaidOnce.shared.everySaid.count
         let (page, bar, menu) = (Count(), Count(), Count())
         func toggle(_ count: Count) -> Toggle {
-            Toggle("Notifications", isOn: true) { face in count.built += 1; return face.text }
+            Toggle("Notifications", isOn: true) { count.built += 1; return Text("Notifications") }
         }
 
         let shown = Renders().settled(VStack { toggle(page) }.node)
@@ -78,7 +78,7 @@ final class ToggleContentTests: XCTestCase {
         let built = Count()
         let renders = Renders()
         let first = renders.settled(VStack {
-            Toggle("Notifications", isOn: on.projectedValue) { [built] _ in
+            Toggle("Notifications", isOn: on.projectedValue) { [built] in
                 built.built += 1
                 return Text("Sound and badge")
                     .controlState(.on, of: Toggle.self) { $0.opacity(1) }
@@ -116,8 +116,8 @@ final class ToggleContentTests: XCTestCase {
     func testAPartFollowingATogglesPressIsSaidOnce() {
         let before = SaidOnce.shared.everySaid.count
         _ = Renders().settled(VStack {
-            Toggle("Wi-Fi", isOn: true) { face in
-                face.text.controlState(.pressed, of: Toggle.self) { $0.opacity(0.5) }
+            Toggle("Wi-Fi", isOn: true) {
+                Text("Wi-Fi").controlState(.pressed, of: Toggle.self) { $0.opacity(0.5) }
             }
         }.node)
         XCTAssertEqual(said(since: before, "pressed state of the Toggle").count, 1)
@@ -128,12 +128,12 @@ final class ToggleContentTests: XCTestCase {
     /// a toggle of no words takes none.
     func testAToggleShowingContentWithNoWordsIsSaidToNeedALabel() {
         let before = SaidOnce.shared.everySaid.count
-        _ = Renders().settled(VStack { Toggle("", isOn: true) { _ in Text("Wi-Fi") } }.node)
+        _ = Renders().settled(VStack { Toggle("", isOn: true) { Text("Wi-Fi") } }.node)
         XCTAssertEqual(said(since: before, "has no words to name it").count, 1)
 
         let labeled = SaidOnce.shared.everySaid.count
-        _ = Renders().settled(VStack { Toggle("", isOn: true) { _ in Text("Wi-Fi") }.accessibilityLabel("Wi-Fi") }.node)
-        _ = Renders().settled(VStack { Toggle("Wi-Fi", isOn: true) { face in face.text } }.node)
+        _ = Renders().settled(VStack { Toggle("", isOn: true) { Text("Wi-Fi") }.accessibilityLabel("Wi-Fi") }.node)
+        _ = Renders().settled(VStack { Toggle("Wi-Fi", isOn: true) { Text("Wi-Fi") } }.node)
         XCTAssertTrue(said(since: labeled, "has no words to name it").isEmpty)
     }
 }

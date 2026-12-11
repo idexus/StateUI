@@ -13,7 +13,7 @@ private struct LinkRow: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Link(words.projectedValue, address: "https://example.com/docs") { _ in
+                Link(words.projectedValue, address: "https://example.com/docs") {
                     VStack {
                         Text("Documentation").id("words")
                         Text("example.com")
@@ -53,8 +53,8 @@ enum LinkContentCases {
         ]) { s in
             s.start {
                 VStack {
-                    Link("Documentation", address: "https://example.com") { face in
-                        face.text.id("part").controlState(.hovered, of: Link.self) { $0.opacity(0.7) }
+                    Link("Documentation", address: "https://example.com") {
+                        Text("Documentation").id("part").controlState(.hovered, of: Link.self) { $0.opacity(0.7) }
                     }
                     .id("row")
                 }
