@@ -40,6 +40,7 @@ enum LinkContentCases {
     private static let stands = VerdictSubject(ControlContentContract.self)
     private static let opens = VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)
     private static let name = VerdictSubject(VisualElementContract.accessibilityLabel, on: ButtonContract.self)
+    private static let address = VerdictSubject(ButtonContract.address)
 
     /// The cases proving the link stands its content: its name, its words changing under it, its words once it goes.
     @MainActor
@@ -109,7 +110,7 @@ enum LinkContentCases {
     @MainActor
     static var gone: ConformanceCase {
         ConformanceCase("Link.contentGoneTheLinkShowsItsWords", proves: [shows], needs: [
-            opens, VerdictSubject(TextElementContract.text, on: ButtonContract.self),
+            opens, address, VerdictSubject(TextElementContract.text, on: ButtonContract.self),
         ]) { s in
             let (holds, heard) = (State(wrappedValue: true), Received<String>())
             s.start { LinkRow(holds: holds, words: State(wrappedValue: "Documentation"), heard: heard) }
@@ -121,8 +122,10 @@ enum LinkContentCases {
             s.expect(try s.held(TextElementContract.text, on: s.element("row")), "Documentation", "its words again")
             try s.settle { try s.place(of: s.element("row")).width > 0 }
             try s.perform(.activate, on: s.element("row"))
-            s.settle { heard.values == ["opened"] }
-            s.expect(heard.values, ["opened"], "and it opens still")
+            try s.settle { try s.launched() == ["https://example.com/docs"] && heard.values == ["opened"] }
+            s.turn()
+            s.expect(try s.launched(), ["https://example.com/docs"], "and it opens its address still, once")
+            s.expect(heard.values, ["opened"], "its click heard once")
 
             holds.wrappedValue = true
             try s.settle { try s.isShown("words") }
@@ -133,7 +136,7 @@ enum LinkContentCases {
     /// The content's parts stand inside the link, and the link opens once as the user chooses it, its content standing.
     @MainActor
     static var opensWithIt: ConformanceCase {
-        ConformanceCase("Link.aLinksContentStandsInItAsItOpens", proves: [stands], needs: [opens]) { s in
+        ConformanceCase("Link.aLinksContentStandsInItAsItOpens", proves: [stands], needs: [opens, address]) { s in
             let heard = Received<String>()
             s.start { LinkRow(holds: State(wrappedValue: true), words: State(wrappedValue: "Documentation"), heard: heard) }
             let (row, words) = (try s.element("row"), try s.element("words"))
@@ -145,9 +148,10 @@ enum LinkContentCases {
                 true, "its words inside the link: \(inner) in \(outer)")
 
             try s.perform(.activate, on: row)
-            s.settle { !heard.values.isEmpty }
+            try s.settle { try !s.launched().isEmpty && !heard.values.isEmpty }
             s.turn()
-            s.expect(heard.values, ["opened"], "opened once")
+            s.expect(try s.launched(), ["https://example.com/docs"], "its address opened once")
+            s.expect(heard.values, ["opened"], "its click heard once")
             s.expect(try s.place(of: s.element("words")).width > 0, true, "its content standing as it opens")
         }
     }

@@ -38,7 +38,30 @@ private struct ContentRow: View {
 
     public static var cases: [ConformanceCase] {
         ContentHolder.allCases.flatMap { [follows($0), named($0), gone($0)] } + ToggleContentCases.showing
-            + LinkContentCases.showing
+            + LinkContentCases.showing + [inPlaceOfItsPicture]
+    }
+
+    /// The content stands in place of the control's words and its picture: a button holding content shows no picture
+    /// of its own beside it. A plain button's picture beside it says the picture is read at all. (In a menu the same
+    /// button is the menu's entry, its words and its picture - the core's projection, proved there.)
+    @MainActor
+    static var inPlaceOfItsPicture: ConformanceCase {
+        ConformanceCase("Button.itsContentStandsInPlaceOfItsPicture", proves: [shows], needs: [
+            VerdictSubject(IconElementContract.icon, on: ButtonContract.self),
+        ]) { s in
+            s.start {
+                VStack {
+                    Button("Account") {} content: { Text("My account").id("words") }.icon("test_dot.png").id("row")
+                    Button("Plain") {}.icon("test_dot.png").id("plain")
+                }
+                .horizontalAlignment(.start)
+            }
+            let (row, plain) = (try s.element("row"), try s.element("plain"))
+            try s.settle { try s.place(of: s.element("words")).width > 0 }
+            try s.settle { try s.held(IconElementContract.icon, on: plain) == "test_dot.png" }
+            s.expect(try s.held(IconElementContract.icon, on: plain), "test_dot.png", "a plain button's picture is read")
+            s.expect(try s.held(IconElementContract.icon, on: row), nil, "no picture of its own beside its content")
+        }
     }
 
     /// A part of the content wears its look in its control's press and its own again once let go.

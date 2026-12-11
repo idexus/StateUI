@@ -162,6 +162,7 @@ winui BackgroundElement 4
 winui EnabledElement 3
 winui HoverElement 3
 winui IconElement 3
+android IconElement 2
 winui ShortcutElement 2
 winui StyledElement 3
 winui TextElement 2
@@ -180,11 +181,12 @@ IconPlacementElement 3
 winui IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
-ControlContentElement 9
+ControlContentElement 11
 uikit ControlContentElement 2
 winui ControlContentElement 2
+android ControlContentElement 2
 web ControlContentElement 2
-ControlContent 7
+ControlContent 8
 winui ControlContent 2
 web ControlContent 2
 ClickElement 2

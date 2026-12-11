@@ -34,7 +34,7 @@ See [the dictionary](README.md) for how a mark is given.
 <thead><tr><th>Host</th><th>Created</th><th>Members (119)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>70 ✅ · 3 ☑️ · 40 ✓ · 4 –</td><td><code>NSButton</code>; in a link's form with no bezel, in the link color, the link role</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>69 ✅ · 2 ☑️ · 42 ✓ · 5 –</td><td><code>UIButton</code>; in a link's form plain, in the link color, the link trait</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>89 ✅ · 7 ☑️ · 14 ✓ · 5 –</td><td><code>Button</code>; in a link's form a <code>TextView</code> in the theme's link color, underlined</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>90 ✅ · 7 ☑️ · 14 ✓ · 5 –</td><td><code>Button</code>; in a link's form a <code>TextView</code> in the theme's link color, underlined</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>79 ✅ · 3 ☑️ · 31 ✓ · 6 –</td><td><code>Button</code>; in a link's form <code>HyperlinkButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>81 ✅ · 3 ☑️ · 28 ✓ · 7 –</td><td><code>GtkButton</code>; in a link's form <code>GtkLinkButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>92 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;button&gt;</code>; holding an address <code>&lt;a href&gt;</code></td></tr></tbody>
@@ -254,8 +254,8 @@ The picture an element shows beside or for its words: a button's, a toolbar labe
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>icon</code></td><td>property</td><td><code>ImageSource</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
-<tr><td colspan="9">Android Views: cannot read icon of Button - Android's driver has no path for it yet<br>GTK 4: only through the host's own: read icon of Button: the file the host's own panel draws: GTK's snapshot holds no picture's name</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>icon</code></td><td>property</td><td><code>ImageSource</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tr><td colspan="9">GTK 4: only through the host's own: read icon of Button: the file the host's own panel draws: GTK's snapshot holds no picture's name</td></tr></tbody>
 </table>
 
 ## From [BackgroundElement](tiers/BackgroundElement.md)

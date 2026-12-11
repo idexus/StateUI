@@ -115,7 +115,10 @@ extension UIKitDriver {
         guard let configuration = button.configuration else { return nil }
         if let held = faceHolds(property, configuration) { return held }
         switch property {
-        case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
+        case .icon:
+            // No picture shown is a reading too: a button holding content, or one given none, shows nothing.
+            guard let image = configuration.image else { return MemberValue.nothing }
+            return image.accessibilityIdentifier.map { .string($0) }
         case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
         case .showsMenuArrow: return button.showsMenuMark.memberValue
         case .shows: return TextAndIconReading.said(text: button.showsWordsForTesting, icon: configuration.image != nil)

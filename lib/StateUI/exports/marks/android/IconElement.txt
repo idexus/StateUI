@@ -1,5 +1,5 @@
-# revision 9.1
-Button.icon: cannot read icon of Button - Android's driver has no path for it yet
+# revision 9.2
+Button.icon: ✅
 Menu.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.
 MenuItem.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.
 MenuToggle.icon: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.

@@ -29,6 +29,9 @@ final class AndroidButtonView: AndroidTextualView {
     /// Whether a picture is handed to the native button, which draws it.
     var showsPictureForTesting: Bool { icon.picture != nil }
 
+    /// The picture it shows, by its source; nil where it shows none.
+    var pictureForTesting: HostPicture? { icon.picture == nil ? nil : icon.source }
+
     /// Whether the button has words in sight: without them its icon stands alone in the middle.
     private var hasWords = false
 

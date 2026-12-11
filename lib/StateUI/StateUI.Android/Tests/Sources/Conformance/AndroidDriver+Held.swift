@@ -53,6 +53,11 @@ extension AndroidDriver {
         case (.isOn, let toggle as AndroidToggleView): return toggle.isOn.memberValue
         case (.shows, let button as AndroidToggleButtonView):
             return TextAndIconReading.said(text: !button.text.isEmpty, icon: button.showsPictureForTesting)
+        // A Button's picture as it shows it; none shown - a button holding content, or one given none - is nothing.
+        case (.icon, let button as AndroidButtonView):
+            guard let shown = button.pictureForTesting else { return MemberValue.nothing }
+            guard case .file(let name) = shown else { return nil }
+            return .string(name)
         // A toggle's button shows the picture of the state it stands in: its off picture only while off.
         case (.icon, let button as AndroidToggleButtonView), (.offIcon, let button as AndroidToggleButtonView):
             if property == .offIcon, button.isOn { throw DriverCannot("read the off picture while it stands on") }

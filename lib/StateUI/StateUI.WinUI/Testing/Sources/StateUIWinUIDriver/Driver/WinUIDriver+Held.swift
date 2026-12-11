@@ -69,7 +69,9 @@ extension WinUIDriver {
             return popover.flyoutShows.memberValue
         case .button where property.memberName == "icon":
             guard let view else { throw cannot }
-            return Self.picture(try read(view, "icon"), named: element)
+            // No picture shown is none: a button holding content, or one given none - as a toggle's button reads.
+            let shown = try read(view, "icon")
+            return shown.isEmpty ? nil : Self.picture(shown, named: element)
         // A toggle's button shows the picture of the state it stands in: its off picture only while off.
         case .toggle where ["icon", "offIcon"].contains(property.memberName) && view is WinUIToggleButtonView:
             let button = view as! WinUIToggleButtonView
