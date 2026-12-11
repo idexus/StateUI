@@ -27,7 +27,11 @@ among them - do the same thing by hand.
 A modifier reads alike wherever it is written, in the editor's hint as much
 as in code. A state it borrows is named `state` - `isOn(_ state:)`,
 `Text(_ state:)` - whatever the property it carries, since the binding is
-the thing handed over. A modifier of what carries properties - a control, a
+the thing handed over. An initializer taking more beside it names each
+parameter for what it holds - `Toggle(_ text:isOn:)`, `Link(_ text:address:)` -
+as the same parameter is named where it comes as a value: two bindings in
+one hint, one of them `state`, say nothing of which is the words and which
+the value. A modifier of what carries properties - a control, a
 tier, a style, a run of text - gives back `Modified`, which for a control is
 the control itself and for a composed view a `ModifiedContent`, so a chain
 offers the same modifiers after it as before. The library's own composed

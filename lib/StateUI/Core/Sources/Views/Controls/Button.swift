@@ -65,20 +65,20 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// `action` when it is chosen.
     ///
     ///     Button($title) { save() }
-    public init(_ state: Binding<String>, action: @escaping @MainActor () throws -> Void) {
-        self.init(state)
+    public init(_ text: Binding<String>, action: @escaping @MainActor () throws -> Void) {
+        self.init(text)
         node.addHandler(ClickElementContract.clicked.token, action)
     }
 
     /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
-    public init(_ state: Binding<String>, policy: GatePolicy, action: @escaping EventHandler) {
-        self.init(state)
+    public init(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler) {
+        self.init(text)
         node.addHandler(ClickElementContract.clicked.token, gate: .own(policy), action)
     }
 
     /// The same, through `gate`, which every action and task written with it shares.
-    public init(_ state: Binding<String>, gate: Gate, action: @escaping EventHandler) {
-        self.init(state)
+    public init(_ text: Binding<String>, gate: Gate, action: @escaping EventHandler) {
+        self.init(text)
         node.addHandler(ClickElementContract.clicked.token, gate: .shared(gate), action)
     }
 
@@ -125,29 +125,29 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// A button whose words are carried from a state, running `action` when it is chosen and showing `content` in
     /// place of its words, which name it still.
     public init<Content: Views>(
-        _ state: Binding<String>, action: @escaping @MainActor () throws -> Void,
+        _ text: Binding<String>, action: @escaping @MainActor () throws -> Void,
         @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
     ) {
-        self.init(state, action: action)
-        node.stand(content: content, words: .carried(state))
+        self.init(text, action: action)
+        node.stand(content: content, words: .carried(text))
     }
 
     /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
     public init<Content: Views>(
-        _ state: Binding<String>, policy: GatePolicy, action: @escaping EventHandler,
+        _ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler,
         @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
     ) {
-        self.init(state, policy: policy, action: action)
-        node.stand(content: content, words: .carried(state))
+        self.init(text, policy: policy, action: action)
+        node.stand(content: content, words: .carried(text))
     }
 
     /// The same, through `gate`, which every action and task written with it shares.
     public init<Content: Views>(
-        _ state: Binding<String>, gate: Gate, action: @escaping EventHandler,
+        _ text: Binding<String>, gate: Gate, action: @escaping EventHandler,
         @ViewBuilder content: @escaping (ControlFace<Button>) -> Content
     ) {
-        self.init(state, gate: gate, action: action)
-        node.stand(content: content, words: .carried(state))
+        self.init(text, gate: gate, action: action)
+        node.stand(content: content, words: .carried(text))
     }
 
     /// A button of the words `text` and no action: a specimen a host's tests are handed, and the button a `Menu`

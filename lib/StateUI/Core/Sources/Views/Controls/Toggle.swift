@@ -47,22 +47,22 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     /// A toggle with its words beside it, two-way: shows what the binding holds, and writes back what is flipped.
     ///
     ///     Toggle("Wi-Fi", isOn: $wifi)
-    public init(_ text: String, isOn state: Binding<Bool>) {
-        self = Toggle(state).text(text)
+    public init(_ text: String, isOn: Binding<Bool>) {
+        self = Toggle(isOn).text(text)
     }
 
     /// A toggle whose words are carried from a state, written by the host as they change, at no render; on or off.
     /// One-way: the flip goes nowhere without `.onToggled`.
-    public init(_ state: Binding<String>, isOn: Bool) {
-        self = Toggle(isOn).text(state)
+    public init(_ text: Binding<String>, isOn: Bool) {
+        self = Toggle(isOn).text(text)
     }
 
     /// A toggle whose words are carried from a state, two-way: shows what the binding holds, and writes back what is
     /// flipped.
     ///
     ///     Toggle($label, isOn: $wifi)
-    public init(_ state: Binding<String>, isOn: Binding<Bool>) {
-        self = Toggle(isOn).text(state)
+    public init(_ text: Binding<String>, isOn: Binding<Bool>) {
+        self = Toggle(isOn).text(text)
     }
 
     /// A toggle showing `content` where its words stand - which name it still - its switch or its box beside them;
@@ -87,26 +87,26 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     /// The content is passive views - words, pictures, shapes and the layouts holding them. It is handed the
     /// toggle's face - `face.text`, its words as a text - or takes it unnamed, `{ _ in … }`.
     public init<Content: Views>(
-        _ text: String, isOn state: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
+        _ text: String, isOn: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
     ) {
-        self.init(text, isOn: state)
+        self.init(text, isOn: isOn)
         node.stand(content: content, words: .written(text))
     }
 
     /// The same, its words carried from a state; on or off.
     public init<Content: Views>(
-        _ state: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
+        _ text: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
     ) {
-        self.init(state, isOn: isOn)
-        node.stand(content: content, words: .carried(state))
+        self.init(text, isOn: isOn)
+        node.stand(content: content, words: .carried(text))
     }
 
     /// The same, its words carried from a state, two-way.
     public init<Content: Views>(
-        _ state: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
+        _ text: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping (ControlFace<Toggle>) -> Content
     ) {
-        self.init(state, isOn: isOn)
-        node.stand(content: content, words: .carried(state))
+        self.init(text, isOn: isOn)
+        node.stand(content: content, words: .carried(text))
     }
 
     /// Its form: the platform's own for an on/off setting where unsaid - among a toolbar's tools a button - a switch, a

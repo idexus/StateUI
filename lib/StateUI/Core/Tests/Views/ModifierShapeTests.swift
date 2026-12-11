@@ -4,13 +4,15 @@
 import Foundation
 import XCTest
 
-/// Every modifier reads alike in the editor's hint: a state it borrows is named `state`, and a modifier of what
+/// Every modifier reads alike in the editor's hint: a state it borrows alone is named `state`, and a modifier of what
 /// carries properties - a control, a tier, a style - gives back `Modified`. What configures itself gives back `Self`,
 /// each kind of it listed here with why.
 /// Design: docs/design/views/modifiers.md#one-shape
 @MainActor
 final class ModifierShapeTests: XCTestCase {
-    /// A binding handed to a modifier or an initializer is named `state`, whatever the property it carries.
+    /// A binding handed to a modifier, or to an initializer taking nothing beside it, is named `state`, whatever the
+    /// property it carries. An initializer taking more names each parameter for what it holds
+    /// (`InitializerParameterNamesTests`), and is passed by here.
     func testEveryStateAViewBorrowsIsNamedState() throws {
         var offenders: [String] = []
         var read = 0
@@ -20,6 +22,7 @@ final class ModifierShapeTests: XCTestCase {
                 guard line.range(of: #"public (func \w+|init)(<[^>]*>)?\(_ \w+: Binding<"#, options: .regularExpression)
                     != nil
                 else { continue }
+                if line.contains("public init"), Self.standsBesideAnother(line) { continue }
                 read += 1
                 if !line.contains("(_ state: Binding<") { offenders.append("\(source.path):\(index + 1)") }
             }
@@ -27,6 +30,18 @@ final class ModifierShapeTests: XCTestCase {
 
         XCTAssertGreaterThan(read, 100, "the walk read almost no binding")
         XCTAssertEqual(offenders, [], "a binding a view borrows is named `state`")
+    }
+
+    /// Whether the binding `line` declares first stands beside another parameter: a comma follows its type.
+    private static func standsBesideAnother(_ line: Substring) -> Bool {
+        guard let binding = line.range(of: ": Binding<") else { return false }
+        var depth = 1
+        var index = binding.upperBound
+        while index < line.endIndex, depth > 0 {
+            if line[index] == "<" { depth += 1 } else if line[index] == ">" { depth -= 1 }
+            index = line.index(after: index)
+        }
+        return line[index...].drop { $0 == " " }.first == ","
     }
 
     /// A state only the platform writes - registered `.in`, or set from an event - is handed `into:`, and a state

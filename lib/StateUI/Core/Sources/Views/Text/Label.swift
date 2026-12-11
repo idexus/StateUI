@@ -46,8 +46,8 @@ public struct Label: View {
 
     /// Words carried from a state, `$x`, with a picture before them: the host writes each new text, and no view is
     /// built again.
-    public init(_ state: Binding<String>, icon: ImageSource) {
-        words = Text(state)
+    public init(_ text: Binding<String>, icon: ImageSource) {
+        words = Text(text)
         self.icon = icon
     }
 

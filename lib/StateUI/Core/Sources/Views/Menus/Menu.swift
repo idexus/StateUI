@@ -45,8 +45,8 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     }
 
     /// A menu captioned from a state, `$x`, holding whatever the closure lists: its words read as it is shown.
-    public init(_ state: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
-        node = Self.opening(Button(state), items)
+    public init(_ text: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
+        node = Self.opening(Button(text), items)
     }
 
     /// The menu `node` describes - a menu given its place on a bar, as written.

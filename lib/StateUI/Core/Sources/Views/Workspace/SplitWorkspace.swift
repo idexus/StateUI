@@ -30,10 +30,10 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     private var address: (@MainActor (SplitSelection<Item>) -> String?)?
     private var written = WrittenOnView()
 
-    /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
-    public init(_ state: Binding<SplitLayout<Item>>,
+    /// A workspace presenting the layout in `layout`, which describes each opening's tab and content with `tab`.
+    public init(_ layout: Binding<SplitLayout<Item>>,
                 tab: @escaping @MainActor (SplitTabContext<Item>) -> SplitTab<Content>) {
-        layout = state
+        self.layout = layout
         self.tab = tab
     }
 
