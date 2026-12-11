@@ -40,6 +40,31 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertEqual(Text("Words").node.buttonKind, .button, "nothing but a button has a form")
     }
 
+    /// A BUTTON AND A LINK UNDER ONE ID ARE TWO CONTROLS, TWO ADDRESSES ONE: a link written where a button stood, or a
+    /// button where a link stood, is made anew - a host stands another native control for each - while a link's
+    /// address, written anew or carried from a state, changes in place.
+    func testAButtonAndALinkAreMadeAnewAnAddressChangesInPlace() throws {
+        let renders = Renders()
+        _ = renders.render(VStack { Button("Docs") {}.id("docs") }.node)
+        let linked = renders.render(VStack { Link("Docs", address: "https://stateui.dev").id("docs") }.node)
+        XCTAssertEqual(linked.children.first?.replace, true, "a link where a button stood")
+
+        let moved = renders.render(VStack { Link("Docs", address: "https://stateui.dev/docs").id("docs") }.node)
+        XCTAssertNotEqual(moved.children.first?.replace, true, "another address, the same control")
+        XCTAssertEqual(moved.subtree.first { $0.type == .button }?.properties[Self.address], .string("https://stateui.dev/docs"))
+
+        let back = renders.render(VStack { Button("Docs") {}.id("docs") }.node)
+        XCTAssertEqual(back.children.first?.replace, true, "a button where a link stood")
+
+        let address = State(wrappedValue: "https://stateui.dev")
+        let bound = Renders()
+        bound.settled(VStack { Link("Docs", address: address.projectedValue).id("docs") }.node)
+        Renderer.shared.clearInvalidation()
+        address.wrappedValue = "https://stateui.dev/docs"
+        let carried = bound.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertFalse(carried.subtree.contains { $0.replace }, "an address from a state moves, the same control")
+    }
+
     /// A LINK TAKES WHAT A BUTTON TAKES BUT ITS MENU AND ITS ROLE, method by method as the API records them, and hears
     /// its click by `onClicked` where a button takes its action: a method a button gains, a link gains or is named here.
     func testALinkTakesWhatAButtonTakesButItsMenuAndItsRole() throws {
