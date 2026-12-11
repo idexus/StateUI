@@ -25,14 +25,22 @@ extension MountedElement {
 
     /// `property` as the element's view presents it: its own value - but `isEnabled` false in a disabled branch,
     /// `isRefreshEnabled` true where the element hears the pull and says nothing of it and false where it is
-    /// disabled, and `ignoresInput` true while it fades out.
+    /// disabled, `ignoresInput` true while it fades out, and no picture on a button or a toggle standing content.
     public func presented(_ property: PropertyKey) -> MemberValue? {
         switch property {
         case .isEnabled where parent?.isEffectivelyEnabled == false: .bool(false)
         case .isRefreshEnabled: isEffectivelyEnabled ? offeredRefresh : offeredRefresh.map { _ in .bool(false) }
         case .ignoresInput where isFadingOut: .bool(true)
+        // A control standing content in place of its words and picture presents no picture of its own.
+        // Design: docs/design/host/tree.md#a-controls-content
+        case .icon where standsContent, .offIcon where standsContent: nil
         default: value(property)
         }
+    }
+
+    /// Whether a button or a toggle stands content in place of its words and picture.
+    private var standsContent: Bool {
+        showsContent && (type == .button || type == .toggle)
     }
 
     /// The branch's enablement turned: every element in it presents again what follows its enablement.

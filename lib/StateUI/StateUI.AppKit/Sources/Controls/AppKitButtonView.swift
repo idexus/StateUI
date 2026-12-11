@@ -150,7 +150,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         wraps: Bool,
         enabled: Bool
     ) {
-        self.image = contentLayout == nil ? Self.picture(image, in: textColor) : nil
+        self.image = Self.picture(image, in: textColor)
         self.font = font
         isEnabled = enabled
         cell?.lineBreakMode = lineBreakMode

@@ -94,7 +94,7 @@ final class WebToggleButtonView: WebDOMView {
         let wordsShown = shown.text && contentLayout == nil
         caption.attribute("hidden", wordsShown ? nil : "")
         attribute("aria-label", wordsShown || words.isEmpty ? nil : words)
-        if let source = shown.picture, contentLayout == nil {
+        if let source = shown.picture {
             let image = picture ?? WebImageView()
             if picture == nil { WebRelay.insert(image.node, into: node, at: 0) }
             picture = image

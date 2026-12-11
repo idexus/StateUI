@@ -291,7 +291,6 @@ final class AndroidButtonView: AndroidTextualView {
             self.showsWords = showsWords
             showWords()
         }
-        let source = contentHolder == nil ? source : nil
         if source != icon.source {
             letGoOfIcon()
             icon.source = source

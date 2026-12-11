@@ -190,7 +190,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
         showsWords: Bool
     ) {
         self.showsWords = showsWords
-        guard contentLayout == nil, let source = HostPicture(source, dark: false) else {
+        guard let source = HostPicture(source, dark: false) else {
             picture?.release()
             picture = nil
             showAlone()

@@ -181,7 +181,7 @@ IconPlacementElement 3
 winui IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
-ControlContentElement 11
+ControlContentElement 12
 uikit ControlContentElement 2
 winui ControlContentElement 2
 android ControlContentElement 2

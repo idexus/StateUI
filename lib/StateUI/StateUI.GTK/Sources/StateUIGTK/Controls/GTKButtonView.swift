@@ -320,7 +320,6 @@ final class GTKButtonView: GTKView {
         showsWords: Bool = true
     ) {
         self.showsWords = showsWords
-        guard contentLayout == nil else { return }
         guard let source else {
             guard picture != nil else { return }
             picture = nil

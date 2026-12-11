@@ -38,7 +38,7 @@ private struct ContentRow: View {
 
     public static var cases: [ConformanceCase] {
         ContentHolder.allCases.flatMap { [follows($0), named($0), gone($0)] } + ToggleContentCases.showing
-            + LinkContentCases.showing + [inPlaceOfItsPicture]
+            + LinkContentCases.showing + [inPlaceOfItsPicture, inPlaceOfATogglesPicture]
     }
 
     /// The content stands in place of the control's words and its picture: a button holding content shows no picture
@@ -60,6 +60,30 @@ private struct ContentRow: View {
             try s.settle { try s.place(of: s.element("words")).width > 0 }
             try s.settle { try s.held(IconElementContract.icon, on: plain) == "test_dot.png" }
             s.expect(try s.held(IconElementContract.icon, on: plain), "test_dot.png", "a plain button's picture is read")
+            s.expect(try s.held(IconElementContract.icon, on: row), nil, "no picture of its own beside its content")
+        }
+    }
+
+    /// A toggle's button holding content shows no picture of its own beside it, as a button does; a plain toggle's
+    /// button's picture beside it says the picture is read at all.
+    @MainActor
+    static var inPlaceOfATogglesPicture: ConformanceCase {
+        ConformanceCase("Toggle.itsContentStandsInPlaceOfItsPicture", proves: [
+            VerdictSubject(ControlContentElementContract.showsContent, on: ToggleContract.self),
+        ], needs: [
+            VerdictSubject(IconElementContract.icon, on: ToggleContract.self),
+        ]) { s in
+            s.start {
+                VStack {
+                    Toggle("Lock", isOn: true) { Text("Locked").id("words") }.kind(.button).icon("test_dot.png").id("row")
+                    Toggle("Plain", isOn: true).kind(.button).icon("test_dot.png").id("plain")
+                }
+                .horizontalAlignment(.start)
+            }
+            let (row, plain) = (try s.element("row"), try s.element("plain"))
+            try s.settle { try s.place(of: s.element("words")).width > 0 }
+            try s.settle { try s.held(IconElementContract.icon, on: plain) == "test_dot.png" }
+            s.expect(try s.held(IconElementContract.icon, on: plain), "test_dot.png", "a plain toggle's picture is read")
             s.expect(try s.held(IconElementContract.icon, on: row), nil, "no picture of its own beside its content")
         }
     }

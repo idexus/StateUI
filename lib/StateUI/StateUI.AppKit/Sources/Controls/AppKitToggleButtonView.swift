@@ -103,7 +103,7 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
         } else {
             self.title = title
         }
-        image = contentLayout == nil ? shown.picture : nil
+        image = shown.picture
         contentTintColor = words.color
         imageScaling = .scaleProportionallyDown
         imagePosition = image == nil ? .noImage : title.isEmpty ? .imageOnly : side

@@ -97,6 +97,15 @@ alone (`wordsOutOfSight`); the content is out of a reader's way and deaf to
 the hand by the values the tree gives it, so the hand and the reader meet the
 control.
 
+Its picture is none: a button or a toggle standing content presents no
+picture of its own to its registration - `icon` and `offIcon` are nil in
+`MountedElement.presented` - so no host decides it again, and a native
+control is never handed a picture to put beside the content. A menu's entry
+and a bar's item made of the same control keep theirs: they are other
+elements, and the content is never made there. Where a host's control holds
+its words and its picture in the one child the content takes (WinUI's
+`Content`, GTK's child), the host still writes no words over the content.
+
 ## Standing values
 
 An integer member is read through its contract's `Int(memberValue:)`, also

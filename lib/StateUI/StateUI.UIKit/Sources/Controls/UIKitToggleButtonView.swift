@@ -86,9 +86,9 @@ final class UIKitToggleButtonView: UIButton {
     /// Its words, its title where they stand in sight, naming it either way; the picture of the state it stands in.
     private func showFace() {
         let shown = face.shown(isOn: isSelected)
-        // Holding content it shows that in place of its words and picture, which name it still.
+        // Holding content it shows that in place of its words, which name it still; the host layer hands it no picture.
         configuration?.title = words.isEmpty || !shown.text || contentLayout != nil ? nil : words
-        configuration?.image = contentLayout == nil ? shown.picture : nil
+        configuration?.image = shown.picture
         configuration?.imagePlacement = UIKitButtonView.placement(of: side)
         configuration?.imagePadding = spacing ?? 8
         accessibilityLabel = words.isEmpty ? nil : words
