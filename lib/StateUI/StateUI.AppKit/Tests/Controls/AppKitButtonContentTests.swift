@@ -17,12 +17,14 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") {}.id("row").padding(padded ? 10 : 0).content {
+                Button("My account") {} content: {
                     VStack {
                         Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
+                .id("row")
+                .padding(padded ? 10 : 0)
             } else {
                 Button("My account") {}.id("row")
             }
@@ -31,17 +33,11 @@ private struct AccountPage: View {
     }
 }
 
-/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+/// A row choosing a sorting: a button with a click of its own and its menu apart.
 private struct SortPage: View {
-    let splits: Bool
-
     var body: some View {
         VStack {
-            if splits {
-                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
-            } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
-            }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -121,7 +117,7 @@ final class AppKitButtonContentTests: XCTestCase {
         let host = autoreleasepool {
             AppKitRuntime.running {
                 VStack {
-                    Button("My account") {}.background(.transparent).lineWidth(0).padding(0).content { Text("My account") }
+                    Button("My account") {} content: { Text("My account") }.background(.transparent).lineWidth(0).padding(0)
                 }
                 .horizontalAlignment(.start)
             }
@@ -166,38 +162,15 @@ final class AppKitButtonContentTests: XCTestCase {
 
     // MARK: - A button holding a menu
 
-    private func sorting(splits: Bool) throws -> (host: AppKitRuntime, button: AppKitButtonView, layout: NSView) {
-        let host = autoreleasepool { AppKitRuntime.running { SortPage(splits: splits) } }
+    private func sorting() throws -> (host: AppKitRuntime, button: AppKitButtonView, layout: NSView) {
+        let host = autoreleasepool { AppKitRuntime.running { SortPage() } }
         let button = try button(host)
         return (host, button, try XCTUnwrap(button.contentLayout))
     }
 
-    /// A MENU'S BUTTON STANDS ITS MARK AFTER ITS CONTENT, at its far edge: the content keeps clear of it, and the
-    /// mark stands over none of it.
-    func testAMenusMarkStandsAfterItsContentAtTheFarEdge() throws {
-        let (host, button, layout) = try sorting(splits: false)
-        defer { host.finish() }
-        let mark = try XCTUnwrap(button.subviews.first { $0 is NSImageView }, "the mark saying its click opens a menu")
-        let end = try XCTUnwrap(host.nativeViews(AppKitTextView.self).last)
-
-        XCTAssertTrue(button.showsMenuMark)
-        XCTAssertEqual(button.frame.width, 240, accuracy: 1)
-        XCTAssertGreaterThanOrEqual(mark.frame.minX, layout.frame.maxX, "after the content")
-        XCTAssertLessThanOrEqual(mark.frame.maxX, button.bounds.maxX)
-        XCTAssertFalse(mark.frame.intersects(button.convert(end.bounds, from: end)), "over none of its parts")
-        XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
-
-        // From right to left the far edge is the left one: the mark before the content there.
-        button.userInterfaceLayoutDirection = .rightToLeft
-        button.needsLayout = true
-        button.layoutSubtreeIfNeeded()
-        XCTAssertLessThanOrEqual(mark.frame.maxX, layout.frame.minX, "from right to left, at the content's other side")
-        XCTAssertGreaterThanOrEqual(mark.frame.minX, button.bounds.minX)
-    }
-
     /// A SPLIT BUTTON'S ARROW PART STANDS BESIDE ITS CONTENT, at its far edge, the content clear of it.
     func testASplitsArrowStandsBesideItsContent() throws {
-        let (host, button, layout) = try sorting(splits: true)
+        let (host, button, layout) = try sorting()
         defer { host.finish() }
         let part = try XCTUnwrap(button.subviews.first { $0 is NSButton }, "the arrow's part")
 

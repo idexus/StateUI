@@ -12,8 +12,9 @@
 ///
 /// Its words are its own: a screen reader names the toggle by them, and a tap on them flips it where the platform's
 /// own words do - a check box's everywhere, a switch's but on Windows, whose switch says its words over its track.
-/// `.content { }` stands views of the author's in their place, the switch or the box kept beside them. A `Picker`
-/// presented as radio buttons (`.kind(.radio)`) is what to reach for once there are more than two answers.
+/// Content written after `isOn:` stands views of the author's in their place, the switch or the box kept beside
+/// them. A `Picker` presented as radio buttons (`.kind(.radio)`) is what to reach for once there are more than two
+/// answers.
 public struct Toggle: ElementView, TextualElement, FontElement, TintElement, FocusElement, TextAndIconElement,
     ShortcutElement, ToggleElement, BorderElement, IconPlacementElement, PaddingElement, ControlContentElement {
     /// The node this control describes.
@@ -62,6 +63,47 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     ///     Toggle($label, isOn: $wifi)
     public init(_ state: Binding<String>, isOn: Binding<Bool>) {
         self = Toggle(isOn).text(state)
+    }
+
+    /// A toggle showing `content` where its words stand - which name it still - its switch or its box beside them;
+    /// on or off. One-way: the flip goes nowhere without `.onToggled`.
+    public init<Content: Views>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping () -> Content) {
+        self.init(text, isOn: isOn)
+        node.stand(content: content)
+    }
+
+    /// A toggle showing `content` where its words stand - which name it still - its switch or its box beside them,
+    /// two-way: shows what the binding holds, and writes back what is flipped.
+    ///
+    ///     Toggle("Notifications", isOn: $notifications) {
+    ///         VStack {
+    ///             Text("Notifications")
+    ///             Text("Sound and badge")
+    ///         }
+    ///     }
+    ///
+    /// The content is passive views - words, pictures, shapes and the layouts holding them.
+    public init<Content: Views>(
+        _ text: String, isOn state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, isOn: state)
+        node.stand(content: content)
+    }
+
+    /// The same, its words carried from a state; on or off.
+    public init<Content: Views>(
+        _ state: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(state, isOn: isOn)
+        node.stand(content: content)
+    }
+
+    /// The same, its words carried from a state, two-way.
+    public init<Content: Views>(
+        _ state: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(state, isOn: isOn)
+        node.stand(content: content)
     }
 
     /// Its form: the platform's own for an on/off setting where unsaid - among a toolbar's tools a button - a switch, a

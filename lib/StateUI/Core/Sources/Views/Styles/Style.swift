@@ -153,7 +153,7 @@ extension Styling where Scope == StyleScope.Whole {
     ///
     /// - Parameters:
     ///   - state: which of the owner's states these setters describe.
-    ///   - owner: the kind of control holding the view - `Button.self`, `Menu.self`.
+    ///   - owner: the kind of control holding the view - `Button.self`, `Toggle.self`, `Link.self`.
     ///   - setters: the property values in force while the owner is there.
     public func controlState<Owner: ControlContentElement>(
         _ state: ControlState<Owner>,

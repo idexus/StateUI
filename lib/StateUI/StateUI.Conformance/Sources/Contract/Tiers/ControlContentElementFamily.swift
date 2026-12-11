@@ -29,7 +29,7 @@ private struct ContentRow: View {
 /// `ControlContentElementContract` on a host: a control showing content shows it as the tree says - a part of it
 /// following the control's press, with the content standing - is named by its words with its content out of a
 /// screen reader's way, and shows its words again once the content goes, its action and its menu its own both
-/// ways; each case for a button, a menu's button and a button with a menu apart.
+/// ways; each case for a button and a button with a menu apart.
 @_spi(Host) public enum ControlContentElementFamily: ConformanceFamily {
     public static let name = "ControlContentElement"
 
@@ -49,10 +49,7 @@ private struct ContentRow: View {
             VerdictSubject(PressElementContract.released, on: ButtonContract.self),
             VerdictSubject(VisualElementContract.opacity, on: TextContract.self),
         ]) { s in
-            // A menu's button is named as its author wrote it; on a page both name the button's node.
-            let mark = form == .menu
-                ? Text(">").id("part").controlState(.pressed, of: Menu.self) { $0.opacity(0.5) }
-                : Text(">").id("part").controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
+            let mark = Text(">").id("part").controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
             s.start {
                 VStack {
                     form.control("Account", id: "row") {
@@ -118,11 +115,11 @@ private struct ContentRow: View {
         ] + form.needs) { s in
             let holds = State(wrappedValue: true)
             let heard = Received<String>()
-            // What the control answers by: its own click, or - a menu's button - an entry of its menu chosen.
-            let answer = form.clicks ? "opened" : "entry"
+            // What the control answers by: its own click.
+            let answer = "opened"
             let ask: @MainActor () throws -> Void = {
                 if form != .button { s.expect(try s.buttonMenu(of: s.element("row")), "Entry", "its menu its own") }
-                try s.perform(.activate, on: s.element(form.clicks ? "row" : "entry"))
+                try s.perform(.activate, on: s.element("row"))
             }
             s.start { ContentRow(form: form, holds: holds, heard: heard) }
             try s.settle { try s.place(of: s.element("words")).width > 0 }

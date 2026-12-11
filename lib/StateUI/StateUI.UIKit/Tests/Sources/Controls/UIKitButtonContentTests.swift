@@ -16,12 +16,14 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") {}.id("row").padding(padded ? 10 : 4).content {
+                Button("My account") {} content: {
                     VStack {
                         Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
                     }
                 }
+                .id("row")
+                .padding(padded ? 10 : 4)
             } else {
                 Button("My account") {}.id("row")
             }
@@ -30,17 +32,11 @@ private struct AccountPage: View {
     }
 }
 
-/// A row choosing a sorting: a menu's button, or a button with a tap of its own and the menu apart.
+/// A row choosing a sorting: a button with a tap of its own and its menu apart.
 private struct SortPage: View {
-    let splits: Bool
-
     var body: some View {
         VStack {
-            if splits {
-                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
-            } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
-            }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -130,23 +126,21 @@ final class UIKitButtonContentTests: XCTestCase {
         XCTAssertNil(plain.contentLayout)
         XCTAssertTrue(plain.showsWordsForTesting)
     }
-    /// A MENU'S MARK AND A SPLIT'S ARROW STAND AT THE BUTTON'S FAR EDGE, ITS CONTENT CLEAR OF THEM: the content
-    /// takes the rest of the button's inside, and the menu stays the button's own.
-    func testAMenusMarkAndASplitsArrowStandClearOfTheContent() throws {
-        for splits in [false, true] {
-            let host = UIKitRuntime.running { SortPage(splits: splits) }
-            defer { host.finish() }
-            host.layOut()
-            let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
-            let layout = try XCTUnwrap(button.contentLayout)
-            let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first, "the arrow (splits: \(splits))")
+    /// A SPLIT'S ARROW STANDS AT THE BUTTON'S FAR EDGE, ITS CONTENT CLEAR OF IT: the content takes the rest of the
+    /// button's inside, and the menu stays the button's own.
+    func testASplitsArrowStandsClearOfTheContent() throws {
+        let host = UIKitRuntime.running { SortPage() }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let layout = try XCTUnwrap(button.contentLayout)
+        let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first, "the arrow")
 
-            XCTAssertEqual(button.frame.width, 240, accuracy: 1)
-            XCTAssertEqual(button.showsMenuMark, !splits)
-            XCTAssertNotNil(button.offeredMenu, "its menu its own")
-            XCTAssertLessThanOrEqual(layout.frame.maxX, arrow.frame.minX + 0.5, "the content clear of the arrow (splits: \(splits))")
-            XCTAssertLessThanOrEqual(arrow.frame.maxX, button.bounds.maxX + 0.5, "the arrow inside the button")
-            XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
-        }
+        XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+        XCTAssertFalse(button.showsMenuMark, "a split's arrow, no mark")
+        XCTAssertNotNil(button.offeredMenu, "its menu its own")
+        XCTAssertLessThanOrEqual(layout.frame.maxX, arrow.frame.minX + 0.5, "the content clear of the arrow")
+        XCTAssertLessThanOrEqual(arrow.frame.maxX, button.bounds.maxX + 0.5, "the arrow inside the button")
+        XCTAssertGreaterThan(layout.frame.width, 150, "the content across the button's inside")
     }
 }

@@ -13,15 +13,15 @@ private struct LinkRow: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Link(words.projectedValue, address: "https://example.com/docs").id("row")
-                    .onClicked { heard.values.append("opened") }
-                    .content {
-                        VStack {
-                            Text("Documentation").id("words")
-                            Text("example.com")
-                        }
-                        .id("content")
+                Link(words.projectedValue, address: "https://example.com/docs") {
+                    VStack {
+                        Text("Documentation").id("words")
+                        Text("example.com")
                     }
+                    .id("content")
+                }
+                .id("row")
+                .onClicked { heard.values.append("opened") }
             } else {
                 Link(words.projectedValue, address: "https://example.com/docs").id("row")
                     .onClicked { heard.values.append("opened") }
@@ -53,9 +53,10 @@ enum LinkContentCases {
         ]) { s in
             s.start {
                 VStack {
-                    Link("Documentation", address: "https://example.com").id("row").content {
+                    Link("Documentation", address: "https://example.com") {
                         Text("Documentation").id("part").controlState(.hovered, of: Link.self) { $0.opacity(0.7) }
                     }
+                    .id("row")
                 }
                 .horizontalAlignment(.start)
             }

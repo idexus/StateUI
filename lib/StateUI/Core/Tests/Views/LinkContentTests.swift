@@ -21,7 +21,7 @@ final class LinkContentTests: XCTestCase {
         let before = SaidOnce.shared.everySaid.count
         let (page, bar, menu) = (Count(), Count(), Count())
         func link(_ count: Count) -> Link {
-            Link("Documentation", address: "https://example.com").content {
+            Link("Documentation", address: "https://example.com") {
                 count.built += 1
                 return Text("Documentation")
             }
@@ -48,7 +48,7 @@ final class LinkContentTests: XCTestCase {
         XCTAssertEqual(Link.contentOwner, Button.contentOwner)
         let before = SaidOnce.shared.everySaid.count
         _ = Renders().settled(VStack {
-            Link("Documentation", address: "https://example.com").content {
+            Link("Documentation", address: "https://example.com") {
                 Text("Documentation").controlState(.pressed, of: Link.self) { $0.opacity(0.5) }
             }
         }.node)

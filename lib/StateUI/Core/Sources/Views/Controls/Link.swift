@@ -71,6 +71,46 @@ public struct Link: ElementView, TextualElement, LetterSpacingElement, FontEleme
         self = words(ButtonContract.address, by: address).setValue(TextElementContract.text, on: state, as: .oneWay)
     }
 
+    /// A link opening `address` and showing `content` in place of its words, which name it still.
+    ///
+    ///     Link("StateUI's documentation", address: "https://stateui.dev/docs") {
+    ///         HStack {
+    ///             Image(.link)
+    ///             Text("Documentation")
+    ///         }
+    ///     }
+    ///
+    /// The content is passive views - words, pictures, shapes and the layouts holding them; a click on them is the
+    /// link's.
+    public init<Content: Views>(_ text: String, address: String, @ViewBuilder content: @escaping () -> Content) {
+        self.init(text, address: address)
+        node.stand(content: content)
+    }
+
+    /// The same, opening the address a state holds.
+    public init<Content: Views>(
+        _ text: String, address: Binding<String>, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, address: address)
+        node.stand(content: content)
+    }
+
+    /// The same, its words carried from a state.
+    public init<Content: Views>(
+        _ state: Binding<String>, address: String, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(state, address: address)
+        node.stand(content: content)
+    }
+
+    /// The same, its words and its address each carried from a state.
+    public init<Content: Views>(
+        _ state: Binding<String>, address: Binding<String>, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(state, address: address)
+        node.stand(content: content)
+    }
+
     /// The form it takes: `.link`, the platform's link, as a link of no kind is; `.button`, the platform's button,
     /// opening its address as it is chosen. Another kind is another native control, made anew.
     ///

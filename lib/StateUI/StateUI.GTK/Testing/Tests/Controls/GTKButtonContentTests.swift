@@ -18,7 +18,7 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") }.content {
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
                         Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
@@ -32,17 +32,11 @@ private struct AccountPage: View {
     }
 }
 
-/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+/// A row choosing a sorting: a button with a click of its own and its menu apart.
 private struct SortPage: View {
-    let splits: Bool
-
     var body: some View {
         VStack {
-            if splits {
-                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
-            } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
-            }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -121,25 +115,21 @@ final class GTKButtonContentTests: XCTestCase {
             XCTAssertEqual(plain.shownWords, "My account")
         }
     }
-    /// A MENU'S BUTTON AND A SPLIT TAKE THE CONTENT AS THEIR OWN CHILD, BESIDE THEIR ARROW: GTK's menu button and
-    /// libadwaita's split button stand it where their words would stand, across their inside, the arrow's room
-    /// kept clear of it.
-    func testAMenusButtonAndASplitTakeTheContentBesideTheirArrow() throws {
+    /// A SPLIT TAKES THE CONTENT AS ITS OWN CHILD, BESIDE ITS ARROW: libadwaita's split button stands it where its
+    /// words would stand, across its inside, the arrow's room kept clear of it.
+    func testASplitTakesTheContentBesideItsArrow() throws {
         try onUIThread {
-            for splits in [false, true] {
-                let host = GTKRuntime.running { SortPage(splits: splits) }
-                host.layOut()
-                let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
-                let layout = try XCTUnwrap(button.contentLayout)
-                let content = try XCTUnwrap(host.views(GTKStackView.self).last)
+            let host = GTKRuntime.running { SortPage() }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            let layout = try XCTUnwrap(button.contentLayout)
+            let content = try XCTUnwrap(host.views(GTKStackView.self).last)
 
-                XCTAssertEqual(button.opening, splits ? .arrow : .click)
-                XCTAssertTrue(button.child == layout.widget, "the layout is the button's own child (splits: \(splits))")
-                if !splits { XCTAssertTrue(button.showsArrow, "the arrow saying its click opens a menu") }
-                XCTAssertEqual(button.frame.width, 240, accuracy: 1)
-                XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside (splits: \(splits))")
-                XCTAssertLessThan(content.frame.width, 240 - 24, "its arrow's room kept clear (splits: \(splits))")
-            }
+            XCTAssertEqual(button.opening, .arrow)
+            XCTAssertTrue(button.child == layout.widget, "the layout is the button's own child")
+            XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+            XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside")
+            XCTAssertLessThan(content.frame.width, 240 - 24, "its arrow's room kept clear")
         }
     }
     /// THE CONTENT WEARS NONE OF THE BUTTON'S WORDS' LOOK: the theme writes a button's words heavier and a widget's
@@ -149,20 +139,16 @@ final class GTKButtonContentTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("My account") {}
+                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                         .font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
-                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
-                    Menu("Sort") { Button("By name") {} }
-                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
-                    Button("Save") {}.menu { Button("Save as") {} }
-                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("Save") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }.menu { Button("Save as") {} }
                     Text("Manage your profile").horizontalAlignment(.start)
                 }
                 .horizontalAlignment(.start)
             }
             host.layOut()
             let texts = host.views(GTKTextView.self)
-            XCTAssertEqual(texts.count, 4)
+            XCTAssertEqual(texts.count, 3)
             let page = try XCTUnwrap(texts.last)
 
             let color: @MainActor (GTKTextView) -> [Float] = { text in
@@ -170,7 +156,7 @@ final class GTKButtonContentTests: XCTestCase {
                 gtk_widget_get_color(text.widget, &color)
                 return [color.red, color.green, color.blue, color.alpha]
             }
-            for (held, form) in zip(texts.dropLast(), ["a button", "a menu's button", "a split"]) {
+            for (held, form) in zip(texts.dropLast(), ["a button", "a split"]) {
                 XCTAssertEqual(held.frame.width, page.frame.width, accuracy: 1, "in \(form), as wide as the page's own")
                 XCTAssertEqual(held.frame.height, page.frame.height, accuracy: 1, "and as tall")
                 XCTAssertEqual(color(held), color(page), "in \(form), in the page's own color")

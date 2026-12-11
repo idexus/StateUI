@@ -18,12 +18,15 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).isEnabled(enabled).content {
+            Toggle("Notifications", isOn: on.projectedValue) {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
                 }
             }
+            .kind(kind)
+            .width(300)
+            .isEnabled(enabled)
         }
         .horizontalAlignment(.start)
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
@@ -38,13 +41,11 @@ private struct ContentLookPage: View {
     var body: some View {
         VStack {
             if let kind {
-                Toggle("Notifications", isOn: false).kind(kind)
+                Toggle("Notifications", isOn: false) { VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
                     .font(.size(22).weight(.bold)).textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
             } else {
-                Link("Documentation", address: "https://example.com")
+                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
                     .textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
             }
             Text("Outside").horizontalAlignment(.start)
         }

@@ -311,13 +311,28 @@ the button holds one.
 
 ## A control's own content
 
-`Button.content { … }` writes a slot, `ControlContent`, after the button's
-children, holding the views the button shows in place of its words and
-picture; written again it stands in for the last. The slot holds its builder
-and runs it where the differ describes it (`ControlContentSlot`), so a button
-written in a menu or on a bar never makes its content: there the projection
-leaves the slot out by name, `content`, and the entry shows the button's
-words and picture (`Projection`).
+A control's content is written in its initializer, after what the control is
+for - `Button("…") { action } content: { … }`, `Toggle("…", isOn: $x) { … }`,
+`Link("…", address: "…") { … }`: content is what the control is built of, as
+a container's children and a menu's entries are, and no modifier writes it.
+The initializer writes a slot, `ControlContent`, after the control's
+children, holding the views it shows in place of its words and picture
+(`Node.stand(content:)`). The slot holds its builder and runs it where the
+differ describes it (`ControlContentSlot`), so a button written in a menu or
+on a bar never makes its content: there the projection leaves the slot out by
+name, `content`, and the entry shows the button's words and picture
+(`Projection`).
+
+A button's first closure is its action, whatever it holds. One view written
+there - `Button("Open") { Text("Open") }` - compiles through an initializer
+that stands deprecated, its message saying where content goes: the trap is
+the builder, which builds no views from an empty closure, so an initializer
+taking any views (`Views`) would win every empty action `{}` - a closure
+that does not throw is converted to the action's type, which costs it the
+tie. The two catching initializers take one view (`View`); two views
+written loose where the action goes are the compiler's own "result unused".
+A toggle's and a link's content follows their words: a toggle of no words
+takes none.
 
 The control keeps everything that makes it one: its action, its name to
 assistive technology - the words of its initializer - its frame, padding,
@@ -347,14 +362,14 @@ would have the view tell the control holding it, which is described before
 it, within the same render - and a state written while the differ walks
 joins no message.
 
-A `Menu` on a page is the button opening it - one node of a button's, its
-menu a slot of it and its click opening it - so it holds content as a button
-does, with no member of its own: the slot, the name, the leaving out on the
-menu bar, inside another menu and on a bar are the node's. A button with an
-action of its own keeps its `.menu` apart beside its content. A host may
-stand another native control for a button holding a menu, so every case of a
-control's content runs for a button, a menu's button and a split
-(`ContentHolder`).
+A `Menu` holds no content: its face is its words and its picture, and what
+its closure lists is what it opens. A button with an action of its own keeps
+its `.menu` apart beside its content. A host may stand another native control
+for a button holding a menu, so every case of a control's content runs for a
+button and a split (`ContentHolder`). No road writes content on a button
+whose click opens its menu, and no host holds code of that pair's own: the
+arrow saying a click opens a menu is every menu button's, placed after what
+the button shows.
 
 ## A part in its control's state
 
@@ -365,7 +380,7 @@ kind holding the view in its content, found by its node type; with none, the
 rule is left out and said once. `of:` takes a kind of control that can hold
 content (`ControlContentElement`): any other does not compile. The kind says
 the node type that owns its content (`contentOwner`): a button's own, and a
-menu's its button's, so `of: Menu.self` and `of: Button.self` declare one
+link's its button's, so `of: Link.self` and `of: Button.self` declare one
 state of one owner.
 
 A control holding content hears what its parts may follow - the press, the

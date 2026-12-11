@@ -33,14 +33,16 @@ private struct SettingRow: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Toggle("Notifications", isOn: on.projectedValue).kind(form.kind).id("row")
-                    .onToggled { heard.values.append($0) }.content {
+                Toggle("Notifications", isOn: on.projectedValue) {
                     VStack {
                         Text("Notifications").id("words")
                         Text("Sound and badge").id("part").controlState(.off, of: Toggle.self) { $0.opacity(0.5) }
                     }
                     .id("content")
                 }
+                .kind(form.kind)
+                .id("row")
+                .onToggled { heard.values.append($0) }
             } else {
                 Toggle("Notifications", isOn: on.projectedValue).kind(form.kind).id("row")
             }
@@ -98,9 +100,11 @@ enum ToggleContentCases {
         ]) { s in
             s.start {
                 VStack {
-                    Toggle("Notifications", isOn: false).kind(form.kind).id("row").content {
+                    Toggle("Notifications", isOn: false) {
                         Text("Notifications").id("part").controlState(.hovered, of: Toggle.self) { $0.opacity(0.7) }
                     }
+                    .kind(form.kind)
+                    .id("row")
                 }
                 .horizontalAlignment(.start)
             }

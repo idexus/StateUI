@@ -72,6 +72,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
         if anchors { attribute("draggable", "false") }
         // A button holding content stands its layout where its words would stand; the pointer on it is the button's.
         contentLayout?.setIgnoresInput(true)
+        // A link's line and color are its words': holding content it says so, and its style draws neither.
+        if contentLayout != nil, self.kind == .link { control.attribute("data-content", "") }
         WebRelay.insert((contentLayout ?? words).node, into: control.node, at: 0)
         control.listen("click") { [weak self] in
             guard let self else { return }

@@ -18,13 +18,14 @@ private struct DocumentationPage: View {
 
     var body: some View {
         VStack {
-            Link("Documentation", address: "https://example.com/docs").onClicked { heard.values.append("opened") }
-                .isEnabled(enabled).content {
-                    VStack {
-                        Text("Documentation")
-                        Text("example.com")
-                    }
+            Link("Documentation", address: "https://example.com/docs") {
+                VStack {
+                    Text("Documentation")
+                    Text("example.com")
                 }
+            }
+            .onClicked { heard.values.append("opened") }
+            .isEnabled(enabled)
         }
         .horizontalAlignment(.start)
     }

@@ -7,14 +7,13 @@ The views a control stands in place of its words and picture.
 ```swift
 @State var opened = 0
 
-Button("My account") { opened += 1 }
-    .content {
-        HStack {
-            Text("My account")
-            Spacer()
-            Image(.forward)
-        }
+Button("My account") { opened += 1 } content: {
+    HStack {
+        Text("My account")
+        Spacer()
+        Image(.forward)
     }
+}
 ```
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.

@@ -781,21 +781,23 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.barForegroundColor`, `.barButtonStyle`, `.barGroupSpacing`, `Style<Toolbar>`), its items wear the styles of a
   bar at a page's foot, and holding nothing it takes no room.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md#a-toolbar-in-content)
-- **A button's own content.** `Button("My account", action: open).content { … }` stands views of your own in place
-  of the button's words and picture - passive ones: words, pictures, shapes and their layouts - while the button
-  stays one control, pressed through its content and named by its words; in a menu and on a bar it shows its words
-  and its `.icon`. `.controlState(_:of:)`, on a view or in its style, says how a part looks while the button holding
-  it is in a state, with no content made again. A host makes the control anew as content comes or goes
-  (`ControlContentElement.showsContent`). A `Menu` on a page - the button opening it - and a button with a `.menu`
-  take content the same way, the arrow beside it; a part names a menu's button by `of: Menu.self` or
-  `of: Button.self`. A control of your own that holds content says its `contentOwner`.
+- **A button's own content.** `Button("My account", action: open) { … }` stands views of your own in place of the
+  button's words and picture - passive ones: words, pictures, shapes and their layouts - while the button stays one
+  control, pressed through its content and named by its words; in a menu and on a bar it shows its words and its
+  `.icon`. Content is written in the initializer, after the action - `Button("…") { action } content: { … }` where
+  the action is written in place; a button's first closure is always its action, and one view written there is a
+  deprecation the compiler says by name. `.controlState(_:of:)`, on a view or in its style, says how a part looks
+  while the button holding it is in a state, with no content made again. A host makes the control anew as content
+  comes or goes (`ControlContentElement.showsContent`). A button with a `.menu` takes content the same way, the
+  arrow beside it; a `Menu` shows its words and its picture, and holds none. A control of your own that holds
+  content says its `contentOwner`.
   [Interaction and actions](docs/interface/interaction-and-actions.md#a-controls-own-content)
-- **A toggle's own content.** `Toggle("Notifications", isOn: $on).content { … }` stands views of your own where the
+- **A toggle's own content.** `Toggle("Notifications", isOn: $on) { … }` stands views of your own where the
   toggle's words stand - its switch or its box beside them in every form, its button's face in `.kind(.button)` - on
   every platform. A tap on the content does what a tap on the words does; a part follows the toggle's value with
-  `.controlState(.on, of: Toggle.self)` and `.off`; a toggle with no words is named by `.accessibilityLabel`, said once
-  where it has none. In a menu and on a bar the toggle shows its words.
-- **A link's own content.** `Link("Documentation", address: a).content { … }` stands views of your own in place of
+  `.controlState(.on, of: Toggle.self)` and `.off`; content follows a toggle's words, so a toggle of no words takes
+  none. In a menu and on a bar the toggle shows its words.
+- **A link's own content.** `Link("Documentation", address: a) { … }` stands views of your own in place of
   the link's words on every platform; its address, its one opening and its name - its words, named anew as they
   change, the content left standing - stay the link's. In a menu and on a bar the link shows its words.
 - **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,

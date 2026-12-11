@@ -3358,43 +3358,36 @@ enum Listings {
                     .font(.size(14))
 
                 // One control: its words name it to a screen reader, and a press on its content is its own.
-                Button("My account", action: open)
-                    .accessibilityIdentifier("content.row")
-                    .content {
-                        HStack {
-                            VStack {
-                                Text("My account")
-                                Text("Manage your profile")
-                                    .font(.size(12))
-                                    .textColor(Palette.subtle)
-                            }
-                            .spacing(2)
-
-                            Spacer()
-
-                            // A part's look while the button holding it is pressed: no content is made again.
-                            Image(.forward)
-                                .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
+                Button("My account", action: open) {
+                    HStack {
+                        VStack {
+                            Text("My account")
+                            Text("Manage your profile")
+                                .font(.size(12))
+                                .textColor(Palette.subtle)
                         }
-                        .spacing(12)
+                        .spacing(2)
+
+                        Spacer()
+
+                        // A part's look while the button holding it is pressed: no content is made again.
+                        Image(.forward)
+                            .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
                     }
+                    .spacing(12)
+                }
+                .accessibilityIdentifier("content.row")
 
                 Text("Opened \(opened) times")
                     .font(.size(13))
                     .textColor(Palette.accent)
 
-                Text("Choose a sorting: the row shows it.")
+                Text("Choose a sorting: the row shows it. Its click takes the next one, its arrow opens them all.")
                     .font(.size(14))
 
-                // A menu's button shows content the same way: its click opens the menu, its arrow stands beside the
-                // content, and a screen reader hears "Sort" with the value the row shows.
-                Menu("Sort") {
-                    Button("Name") { sorting = "Name" }
-                    Button("Date") { sorting = "Date" }
-                }
-                .accessibilityIdentifier("content.sort")
-                .accessibilityValue($sorting)
-                .content {
+                // A button with a menu beside it shows content the same way: its click is its own, its arrow opens the
+                // menu, and a screen reader hears "Sort" with the value the row shows.
+                Button("Sort", action: sortNext) {
                     HStack {
                         Text("Sort")
                         Spacer()
@@ -3403,47 +3396,55 @@ enum Listings {
                     }
                     .spacing(12)
                 }
+                .menu {
+                    Button("Name") { sorting = "Name" }
+                    Button("Date") { sorting = "Date" }
+                }
+                .accessibilityIdentifier("content.sort")
+                .accessibilityValue($sorting)
 
                 Text("Turn the setting: its detail dims while it is off.")
                     .font(.size(14))
 
                 // A toggle shows content where its words stand, its switch or its box beside it.
-                Toggle("Notifications", isOn: $notifications)
-                    .accessibilityIdentifier("content.setting")
-                    .content {
+                Toggle("Notifications", isOn: $notifications) {
+                    VStack {
+                        Text("Notifications")
+                        Text("Sound and badge")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
+                            .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
+                    }
+                    .spacing(2)
+                }
+                .accessibilityIdentifier("content.setting")
+
+                // A link shows content too: its address and its one opening stay its own, its words name it.
+                Link("StateUI's documentation", address: "https://stateui.dev/docs") {
+                    HStack {
+                        Image(.link)
                         VStack {
-                            Text("Notifications")
-                            Text("Sound and badge")
+                            Text("Documentation")
+                                .textColor(Palette.accent)
+                            Text("stateui.dev")
                                 .font(.size(12))
                                 .textColor(Palette.subtle)
-                                .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
                         }
                         .spacing(2)
                     }
-
-                // A link shows content too: its address and its one opening stay its own, its words name it.
-                Link("StateUI's documentation", address: "https://stateui.dev/docs")
-                    .accessibilityIdentifier("content.link")
-                    .content {
-                        HStack {
-                            Image(.link)
-                            VStack {
-                                Text("Documentation")
-                                    .textColor(Palette.accent)
-                                Text("stateui.dev")
-                                    .font(.size(12))
-                                    .textColor(Palette.subtle)
-                            }
-                            .spacing(2)
-                        }
-                        .spacing(8)
-                    }
+                    .spacing(8)
+                }
+                .accessibilityIdentifier("content.link")
             }
             .spacing(16)
         }
 
         private func open() {
             opened += 1
+        }
+
+        private func sortNext() {
+            sorting = sorting == "Name" ? "Date" : "Name"
         }
         """#,
         "ControlStateSample": #"""

@@ -17,14 +17,13 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") }
-                    .onPressed { heard.values.append("pressed") }
-                    .content {
-                        VStack {
-                            Text("My account")
-                            if detail.wrappedValue { Text("Manage your profile") }
-                        }
+                Button("My account") { heard.values.append("clicked") } content: {
+                    VStack {
+                        Text("My account")
+                        if detail.wrappedValue { Text("Manage your profile") }
                     }
+                }
+                .onPressed { heard.values.append("pressed") }
             } else {
                 Button("My account") { heard.values.append("clicked") }
             }
@@ -33,17 +32,11 @@ private struct AccountPage: View {
     }
 }
 
-/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+/// A row choosing a sorting: a button with a click of its own and its menu apart.
 private struct SortPage: View {
-    let splits: Bool
-
     var body: some View {
         VStack {
-            if splits {
-                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
-            } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
-            }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -166,25 +159,23 @@ final class AndroidButtonContentTests: XCTestCase {
             XCTAssertGreaterThan(Java.callInt(plain.reference, TestJava.getTextLength), 0, "its words again")
         }
     }
-    /// THE CONTENT KEEPS CLEAR OF THE ARROW A MENU OPENS BY: a mark's room and a split's arrow's are the button's
-    /// right padding's, and the content stands inside the padding, across the rest of the button.
+    /// THE CONTENT KEEPS CLEAR OF THE ARROW A MENU OPENS BY: a split's arrow's room is the button's right padding's,
+    /// and the content stands inside the padding, across the rest of the button.
     func testTheContentKeepsClearOfTheMenusArrow() throws {
         try onMainActor {
-            for splits in [false, true] {
-                let host = AndroidRuntime.running(reducesMotion: true) { SortPage(splits: splits) }
-                host.layOut()
-                let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
-                let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
-                let left = Java.callInt(button.reference, JavaAPI.getPaddingLeft)
-                let right = Java.callInt(button.reference, JavaAPI.getPaddingRight)
+            let host = AndroidRuntime.running(reducesMotion: true) { SortPage() }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
+            let left = Java.callInt(button.reference, JavaAPI.getPaddingLeft)
+            let right = Java.callInt(button.reference, JavaAPI.getPaddingRight)
 
-                XCTAssertEqual(button.opening, splits ? .arrow : .click)
-                XCTAssertGreaterThan(right, left, "the arrow's room in the right padding (splits: \(splits))")
-                XCTAssertEqual(content.frame.x, left, accuracy: 1)
-                XCTAssertEqual(content.frame.x + content.frame.width, button.frame.width - right, accuracy: 1,
-                               "the content up to the arrow's room (splits: \(splits))")
-                XCTAssertGreaterThan(content.frame.width * 2, button.frame.width, "across the button's inside")
-            }
+            XCTAssertEqual(button.opening, .arrow)
+            XCTAssertGreaterThan(right, left, "the arrow's room in the right padding")
+            XCTAssertEqual(content.frame.x, left, accuracy: 1)
+            XCTAssertEqual(content.frame.x + content.frame.width, button.frame.width - right, accuracy: 1,
+                           "the content up to the arrow's room")
+            XCTAssertGreaterThan(content.frame.width * 2, button.frame.width, "across the button's inside")
         }
     }
     /// THE CONTENT IS DRAWN OVER THE BUTTON'S FACE, a raised and opaque one too: Android draws a raised view over the
@@ -194,9 +185,10 @@ final class AndroidButtonContentTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("My account") {}.background(.firebrick).content {
+                    Button("My account") {} content: {
                         Text("My account").textColor(.white).font(.size(24))
                     }
+                    .background(.firebrick)
                 }
                 .horizontalAlignment(.start)
             }
@@ -227,9 +219,11 @@ final class AndroidButtonContentTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("My account") {}.background(.firebrick).padding(12).content {
+                    Button("My account") {} content: {
                         HStack { Text("My account").textColor(.white).font(.size(24)) }.background(.navy)
                     }
+                    .background(.firebrick)
+                    .padding(12)
                 }
                 .horizontalAlignment(.start)
             }

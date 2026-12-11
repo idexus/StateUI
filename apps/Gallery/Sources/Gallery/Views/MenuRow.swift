@@ -66,27 +66,26 @@ struct MenuRow: View {
         // The style says what a row is; the fill under it says what the CURRENT
         // one is. A control's own value wins over its style, per property,
         // which is what lets one style serve both.
-        return Button(title, policy: .ignoreWhileRunning, action: action)
-            .style(.menuRow)
-            .background(current ? Palette.currentRow : .transparent)
-            .accessibilityIdentifier(handle("menu", title))
-            .content {
-                HStack {
-                    // Hidden rather than absent where a row has no picture: an
-                    // invisible view is not measured, so the caption starts at
-                    // the edge instead of after a gap - which is what a row
-                    // somewhere other than the menu wants. See the Search sample.
-                    Image(picture)
-                        .width(20)
-                        .height(20)
-                        .isVisible(!picture.isEmpty)
-                        .verticalAlignment(.center)
+        return Button(title, policy: .ignoreWhileRunning, action: action) {
+            HStack {
+                // Hidden rather than absent where a row has no picture: an
+                // invisible view is not measured, so the caption starts at
+                // the edge instead of after a gap - which is what a row
+                // somewhere other than the menu wants. See the Search sample.
+                Image(picture)
+                    .width(20)
+                    .height(20)
+                    .isVisible(!picture.isEmpty)
+                    .verticalAlignment(.center)
 
-                    Text(title)
-                        .style(.menuRowText)
-                }
-                .spacing(touch ? 14 : 10)
-                .padding(horizontal: touch ? 18 : 10, vertical: touch ? 13 : 8)
+                Text(title)
+                    .style(.menuRowText)
             }
+            .spacing(touch ? 14 : 10)
+            .padding(horizontal: touch ? 18 : 10, vertical: touch ? 13 : 8)
+        }
+        .style(.menuRow)
+        .background(current ? Palette.currentRow : .transparent)
+        .accessibilityIdentifier(handle("menu", title))
     }
 }

@@ -1017,30 +1017,29 @@ the menu its held press opens
 
 ### A control's own content
 
-A button shows its words, and a picture beside them. `.content { }` stands
-views of your own in their place - words, pictures, shapes and the layouts
-holding them - while the button stays one control: its action, its frame and
-padding, its focus and its press, and its name to assistive technology, the
-words of its initializer:
+A button shows its words, and a picture beside them. Content written in its
+initializer, after its action, stands views of your own in their place -
+words, pictures, shapes and the layouts holding them - while the button stays
+one control: its action, its frame and padding, its focus and its press, and
+its name to assistive technology, the words of its initializer:
 
 ```swift
 struct Settings: View {
     @State private var opened = 0
 
     var body: some View {
-        Button("My account", action: openAccount)
-            .content {
-                HStack {
-                    VStack {
-                        Text("My account")
-                        Text("Opened \(opened) times").font(.size(12))
-                    }
-                    Spacer()
-                    Image(.forward)
-                        .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
+        Button("My account", action: openAccount) {
+            HStack {
+                VStack {
+                    Text("My account")
+                    Text("Opened \(opened) times").font(.size(12))
                 }
-                .spacing(12)
+                Spacer()
+                Image(.forward)
+                    .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
             }
+            .spacing(12)
+        }
     }
 
     private func openAccount() {
@@ -1049,6 +1048,12 @@ struct Settings: View {
 }
 ```
 
+- The content is the closure after the action. An action written in place
+  comes first and the content is named:
+  `Button("My account") { opened += 1 } content: { … }`. A button's first
+  closure is always its action: one view written there -
+  `Button("Open") { Text("Open") }` - is a deprecation the compiler says by
+  name.
 - Content holds passive views. A view that takes input itself - a control, a
   view hearing a gesture, words the user selects - is left out, said once by
   its name; the rest stands.
@@ -1062,63 +1067,82 @@ struct Settings: View {
 - The button's look is its style's as before: a flat row writes
   `.background(.transparent).lineWidth(0)`.
 
-A `Menu` on a page is the button opening it, and shows content the same way:
-its click still opens the menu, its arrow stands beside the content, and a
-button with an action of its own keeps its `.menu` apart. What the content
-shows beyond the words - the value chosen - is told to a screen reader by
-`.accessibilityValue`:
+A button with a `.menu` beside its action shows content the same way, its
+arrow beside the content. A `Menu` - the button whose click only opens a
+menu - shows its words and its picture, and holds no content. What the
+content shows beyond the words - the value chosen - is told to a screen
+reader by `.accessibilityValue`:
 
 ```swift
 struct Sorting: View {
     @State private var sorting = "Name"
 
     var body: some View {
-        Menu("Sort") {
-            Button("Name") { sorting = "Name" }
-            Button("Date") { sorting = "Date" }
-        }
-        .accessibilityValue($sorting)
-        .content {
+        Button("Sort", action: sortNext) {
             HStack {
                 Text("Sort")
                 Spacer()
                 Text($sorting)
-                    .controlState(.pressed, of: Menu.self) { $0.opacity(0.5) }
+                    .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
             }
             .spacing(12)
         }
+        .menu {
+            Button("Name") { sorting = "Name" }
+            Button("Date") { sorting = "Date" }
+        }
+        .accessibilityValue($sorting)
+    }
+
+    private func sortNext() {
+        sorting = sorting == "Name" ? "Date" : "Name"
     }
 }
 ```
 
-A part names the menu's button by either kind: `of: Menu.self` and
-`of: Button.self` are one owner there. On the menu bar, inside another menu
-and on a bar a menu shows its words, as a button does.
-
-A `Toggle` shows content where its words stand, its switch or its box kept
-beside it in every form, and its button's face in `.kind(.button)`. A tap on
-the content does what a tap on the toggle's words does on its platform - it
-turns a box everywhere, and a switch but on Windows, whose switch says its
-words over its track. A part follows the toggle's value with `.on` and
-`.off`, its `.disabled` state and the pointer over it, `.hovered`; no
-platform reports a toggle's or a link's press, so a part following it is said
-once.
-A toggle with no words names itself by `.accessibilityLabel`:
+A `Toggle` shows content where its words stand, written after `isOn:`, its
+switch or its box kept beside it in every form, and its button's face in
+`.kind(.button)`. A tap on the content does what a tap on the toggle's words
+does on its platform - it turns a box everywhere, and a switch but on
+Windows, whose switch says its words over its track. A part follows the
+toggle's value with `.on` and `.off`, its `.disabled` state and the pointer
+over it, `.hovered`; no platform reports a toggle's press, so a part
+following it is said once. Content follows a toggle's words: a toggle of no
+words takes none.
 
 ```swift
 struct Notifications: View {
     @State private var enabled = true
 
     var body: some View {
-        Toggle("Notifications", isOn: $enabled)
-            .content {
-                VStack {
-                    Text("Notifications")
-                    Text("Sound and badge")
-                        .font(.size(12))
-                        .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
-                }
+        Toggle("Notifications", isOn: $enabled) {
+            VStack {
+                Text("Notifications")
+                Text("Sound and badge")
+                    .font(.size(12))
+                    .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
             }
+        }
+    }
+}
+```
+
+A `Link` shows content in place of its words the same way, written after its
+address: its address and its one opening stay the link's, its words name it
+to a screen reader - and changed later, they name it anew and leave the
+content standing. Its color and underline are the content's own, written on
+its `Text`:
+
+```swift
+struct Documentation: View {
+    var body: some View {
+        Link("Documentation", address: "https://example.com/docs") {
+            HStack {
+                Text("Documentation").textDecorations(.underline)
+                Image(.link)
+            }
+            .spacing(4)
+        }
     }
 }
 ```
@@ -1145,26 +1169,6 @@ struct Search: View {
             default: row += press.key == .upArrow ? -1 : 1
             }
         }
-    }
-}
-```
-
-A `Link` shows content in place of its words the same way: its address and
-its one opening stay the link's, its words name it to a screen reader - and
-changed later, they name it anew and leave the content standing. Its color
-and underline are the content's own, written on its `Text`:
-
-```swift
-struct Documentation: View {
-    var body: some View {
-        Link("Documentation", address: "https://example.com/docs")
-            .content {
-                HStack {
-                    Text("Documentation").textDecorations(.underline)
-                    Image(.link)
-                }
-                .spacing(4)
-            }
     }
 }
 ```

@@ -16,12 +16,16 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).id("row").width(300).isEnabled(enabled).content {
+            Toggle("Notifications", isOn: on.projectedValue) {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
                 }
             }
+            .kind(kind)
+            .id("row")
+            .width(300)
+            .isEnabled(enabled)
         }
         .horizontalAlignment(.start)
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)

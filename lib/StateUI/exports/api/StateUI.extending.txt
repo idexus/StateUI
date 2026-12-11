@@ -570,7 +570,6 @@ swift.conformance MemberValue: Swift.Equatable
 swift.conformance MemberValue: Swift.Sendable
 swift.conformance Menu: StateUI.AutomationElement
 swift.conformance Menu: StateUI.BorderElement
-swift.conformance Menu: StateUI.ControlContentElement
 swift.conformance Menu: StateUI.Element
 swift.conformance Menu: StateUI.ElementView
 swift.conformance Menu: StateUI.FocusElement

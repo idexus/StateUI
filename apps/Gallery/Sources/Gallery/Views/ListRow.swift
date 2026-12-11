@@ -62,57 +62,56 @@ struct ListRow: View {
 
         // Pressed as a button is: lit by its style while the press stands over
         // it. The handle is worked out from the title - see Handle.swift.
-        return Button(title, policy: .ignoreWhileRunning, action: action)
-            .style(.listRow)
-            .accessibilityIdentifier(handle("row", title))
-            .accessibilityHint(summary)
-            .content {
-                ZStack {
-                    Rectangle()
-                        .fill(Palette.outline)
-                        .height(1)
-                        .margin(start: 16, top: 0, end: 0, bottom: 0)
-                        .verticalAlignment(.start)
-                        .isVisible(isSeparated)
+        return Button(title, policy: .ignoreWhileRunning, action: action) {
+            ZStack {
+                Rectangle()
+                    .fill(Palette.outline)
+                    .height(1)
+                    .margin(start: 16, top: 0, end: 0, bottom: 0)
+                    .verticalAlignment(.start)
+                    .isVisible(isSeparated)
 
-                    Grid {
-                        Image(picture)
-                            .width(24)
-                            .height(24)
-                            .isVisible(!picture.isEmpty)
-                            .verticalAlignment(.center)
-
-                        VStack {
-                            // The name in the platform's body and the words' own
-                            // color, the line under it a caption: each platform's
-                            // own steps, so the name stands as large as the page's
-                            // words and clear of the line under it.
-                            Text(title)
-                                .font(.body)
-                                .textColor(Palette.text)
-
-                            Text(summary)
-                                .font(.caption)
-                                .textColor(Palette.subtle)
-                                .maximumLines(2)
-                        }
-                        .gridColumn(1)
-                        .spacing(2)
-                        .horizontalAlignment(.fill)
+                Grid {
+                    Image(picture)
+                        .width(24)
+                        .height(24)
+                        .isVisible(!picture.isEmpty)
                         .verticalAlignment(.center)
 
-                        Text("›")
-                            .gridColumn(2)
-                            .font(.size(20))
-                            .textColor(Palette.disabled)
-                            .verticalAlignment(.center)
+                    VStack {
+                        // The name in the platform's body and the words' own
+                        // color, the line under it a caption: each platform's
+                        // own steps, so the name stands as large as the page's
+                        // words and clear of the line under it.
+                        Text(title)
+                            .font(.body)
+                            .textColor(Palette.text)
+
+                        Text(summary)
+                            .font(.caption)
+                            .textColor(Palette.subtle)
+                            .maximumLines(2)
                     }
-                    .columnSpacing(12)
-                    // The TEXT is the star column: a star column is given what the
-                    // others left, and a Text given a width wraps to it.
-                    .columns(.automatic, .fill, .automatic)
-                    .padding(horizontal: 16, vertical: 11)
+                    .gridColumn(1)
+                    .spacing(2)
+                    .horizontalAlignment(.fill)
+                    .verticalAlignment(.center)
+
+                    Text("›")
+                        .gridColumn(2)
+                        .font(.size(20))
+                        .textColor(Palette.disabled)
+                        .verticalAlignment(.center)
                 }
+                .columnSpacing(12)
+                // The TEXT is the star column: a star column is given what the
+                // others left, and a Text given a width wraps to it.
+                .columns(.automatic, .fill, .automatic)
+                .padding(horizontal: 16, vertical: 11)
             }
+        }
+        .style(.listRow)
+        .accessibilityIdentifier(handle("row", title))
+        .accessibilityHint(summary)
     }
 }

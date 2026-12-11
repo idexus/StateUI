@@ -18,7 +18,7 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") }.content {
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
                         Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
@@ -32,22 +32,18 @@ private struct AccountPage: View {
     }
 }
 
-/// A row choosing a sorting - a menu's button, or a button with a click of its own and the menu apart - its content
-/// on demand.
+/// A row choosing a sorting - a button with a click of its own and its menu apart - its content on demand.
 private struct SortPage: View {
-    let splits: Bool
     let holds: State<Bool>
     let heard: Received<String>
 
     var body: some View {
         VStack {
-            if splits, holds.wrappedValue {
-                Button("Sort") { heard.values.append("clicked") }.id("row").width(240)
-                    .menu { Button("By name") {} }.content { self.parts }
-            } else if splits {
-                Button("Sort") { heard.values.append("clicked") }.id("row").width(240).menu { Button("By name") {} }
+            if holds.wrappedValue {
+                Button("Sort") { heard.values.append("clicked") } content: { self.parts }.id("row").width(240)
+                    .menu { Button("By name") {} }
             } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
+                Button("Sort") { heard.values.append("clicked") }.id("row").width(240).menu { Button("By name") {} }
             }
         }
         .horizontalAlignment(.start)
@@ -120,25 +116,21 @@ final class WinUIButtonContentTests: XCTestCase {
             XCTAssertEqual(plain.text, "My account")
         }
     }
-    /// A MENU'S BUTTON AND A SPLIT STAND THEIR CONTENT BESIDE THEIR ARROW: WinUI's own drop-down and split buttons
-    /// take the content as a button does, lay it out across their inside and keep their arrow's room clear of it.
-    func testAMenusButtonAndASplitStandTheirContentBesideTheirArrow() throws {
+    /// A SPLIT STANDS ITS CONTENT BESIDE ITS ARROW: WinUI's own split button takes the content as a button does,
+    /// lays it out across its inside and keeps its arrow's room clear of it.
+    func testASplitStandsItsContentBesideItsArrow() throws {
         try onUIThread {
-            for splits in [false, true] {
-                let host = WinUIRuntime.running {
-                    SortPage(splits: splits, holds: State(wrappedValue: true), heard: Received<String>())
-                }
-                let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
-                host.settle { button.frame.width > 0 && (host.views(WinUIStackView.self).last?.frame.width ?? 0) > 0 }
-                let content = try XCTUnwrap(host.views(WinUIStackView.self).last)
+            let host = WinUIRuntime.running { SortPage(holds: State(wrappedValue: true), heard: Received<String>()) }
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            host.settle { button.frame.width > 0 && (host.views(WinUIStackView.self).last?.frame.width ?? 0) > 0 }
+            let content = try XCTUnwrap(host.views(WinUIStackView.self).last)
 
-                XCTAssertEqual(button.opening, splits ? .arrow : .click)
-                XCTAssertNotNil(button.contentLayout)
-                XCTAssertEqual(button.menus, "By name", "its menu its own (splits: \(splits))")
-                XCTAssertEqual(button.frame.width, 240, accuracy: 1)
-                XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside (splits: \(splits))")
-                XCTAssertLessThan(content.frame.width, 240 - 28, "its arrow's room kept clear (splits: \(splits))")
-            }
+            XCTAssertEqual(button.opening, .arrow)
+            XCTAssertNotNil(button.contentLayout)
+            XCTAssertEqual(button.menus, "By name", "its menu its own")
+            XCTAssertEqual(button.frame.width, 240, accuracy: 1)
+            XCTAssertGreaterThan(content.frame.width, 150, "the content across the button's inside")
+            XCTAssertLessThan(content.frame.width, 240 - 28, "its arrow's room kept clear")
         }
     }
 
@@ -147,7 +139,7 @@ final class WinUIButtonContentTests: XCTestCase {
     func testASplitMadeAnewAsItsContentGoesKeepsItsClick() throws {
         try onUIThread {
             let (holds, heard) = (State(wrappedValue: true), Received<String>())
-            let host = WinUIRuntime.running { SortPage(splits: true, holds: holds, heard: heard) }
+            let host = WinUIRuntime.running { SortPage(holds: holds, heard: heard) }
             let made = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             host.settle { made.frame.width > 0 }
             XCTAssertTrue(made.press())
@@ -173,9 +165,8 @@ final class WinUIButtonContentTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("My account") {}
+                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                         .role(.destructive).font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
-                        .content { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
                     Text("Manage your profile").horizontalAlignment(.start)
                     Text("Manage your profile").horizontalAlignment(.start).textColor(.red)
                 }

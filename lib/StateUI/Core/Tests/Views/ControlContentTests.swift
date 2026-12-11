@@ -38,7 +38,7 @@ final class ControlContentTests: XCTestCase {
     }
 
     private func row(_ words: String, _ count: Count) -> Button {
-        Button(words) {}.id(words).content { self.made(count, words) }
+        Button(words) {} content: { self.made(count, words) }.id(words)
     }
 
     /// The patches that say anything of a property.
@@ -108,19 +108,40 @@ final class ControlContentTests: XCTestCase {
         XCTAssertEqual(root.properties[.accessibilityPresence], AccessibilityPresence.hiddenWithContents.memberValue)
     }
 
-    /// CONTENT WRITTEN AGAIN STANDS IN PLACE OF THE FIRST.
-    func testContentWrittenAgainStandsInPlaceOfTheFirst() {
-        let node = Button("Save") {}.content { Text("one") }.content { Text("two") }.node
-        XCTAssertEqual(node.children.filter { $0.type == .controlContent }.count, 1)
-        let shown = Renders().settled(VStack { Button("Save") {}.content { Text("one") }.content { Text("two") } }.node)
-        XCTAssertEqual(shown.subtree.filter { $0.type == .text }.map { $0.properties["text"] }, [.string("two")])
+    /// AN EMPTY ACTION IS AN ACTION, NOT CONTENT: a button's first closure runs when it is chosen, whatever it
+    /// holds - nothing, a call, an assignment - and stands no content; content is the closure written after it.
+    func testAnEmptyActionIsAnActionNotContent() {
+        var taps = 0
+        let buttons = [Button("Save") {}, Button("Save") { taps += 1 }, Button("Save", policy: .ignoreWhileRunning) {}]
+        for button in buttons {
+            XCTAssertNotNil(button.node.events[ClickElementContract.clicked.token], "its click is heard")
+            XCTAssertTrue(button.node.children.isEmpty, "no content stands")
+        }
+        let row = Button("Save") {} content: { Text("Save") }
+        XCTAssertNotNil(row.node.events[ClickElementContract.clicked.token])
+        XCTAssertEqual(row.node.children.map(\.type), [.controlContent])
+        XCTAssertEqual(taps, 0)
+    }
+
+    /// CONTENT WRITTEN WHERE THE ACTION GOES IS NAMED: the two initializers taking one view in the action's place
+    /// stand deprecated with the words that say where content goes - on one view (`Content: View`), since a closure
+    /// of no views is an empty action. What the compiler says of them is proved outside the tree, where a warning
+    /// breaks no build.
+    func testContentWhereTheActionGoesIsNamedByADeprecation() throws {
+        let source = try SourceTree.text(in: "Button.swift")
+        let marked = source.components(separatedBy: "@available(*, deprecated, message: \"a button's first closure is its action")
+        XCTAssertEqual(marked.count - 1, 2, "one for words, one for words from a state")
+        for declaration in marked.dropFirst() {
+            let signature = declaration.components(separatedBy: "\n").dropFirst().first ?? ""
+            XCTAssertTrue(signature.contains("init<Content: View>("), "one view, never `Views`: \(signature)")
+        }
     }
 
     /// CONTENT COMING OR GOING MAKES THE CONTROL ANEW: a host stands another native control for one holding views.
     func testContentComingOrGoingMakesTheControlAnew() throws {
         let renders = Renders()
         renders.settled(VStack { Button("Save") {}.id("save") }.node)
-        let gained = renders.render(VStack { Button("Save") {}.id("save").content { Text("Save") } }.node)
+        let gained = renders.render(VStack { Button("Save") {} content: { Text("Save") }.id("save") }.node)
         XCTAssertEqual(gained.subtree.first { $0.type == .button }?.replace, true, "content came")
         let lost = renders.render(VStack { Button("Save") {}.id("save") }.node)
         XCTAssertEqual(lost.subtree.first { $0.type == .button }?.replace, true, "content went")
@@ -131,7 +152,7 @@ final class ControlContentTests: XCTestCase {
     func testAViewTakingInputIsLeftOutOfTheContentAlone() throws {
         let before = SaidOnce.shared.everySaid.count
         let shown = Renders().settled(VStack {
-            Button("Account") {}.content {
+            Button("Account") {} content: {
                 HStack {
                     Text("Account")
                     Toggle("Mute", isOn: false)
@@ -193,7 +214,7 @@ final class ControlContentTests: XCTestCase {
         let (content, part) = (Count(), Count())
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {}.content { [content, part] in
+            Button("Account") {} content: { [content, part] in
                 content.built += 1
                 return HStack { Text("Account"); Chevron(builds: part) }
             }
@@ -210,7 +231,7 @@ final class ControlContentTests: XCTestCase {
     func testAPartsOwnStateWinsOverItsOwners() throws {
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {}.content {
+            Button("Account") {} content: {
                 Text(">").isEnabled(false)
                     .controlState(.pressed, of: Button.self) { $0.opacity(0.5).textColor(.red) }
                     .controlState(.disabled) { $0.opacity(0.2) }
@@ -229,9 +250,10 @@ final class ControlContentTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {}.isEnabled(enabled.projectedValue).content {
+            Button("Account") {} content: {
                 Text(">").controlState(.disabled, of: Button.self) { $0.opacity(0.3) }
             }
+            .isEnabled(enabled.projectedValue)
         }.node)
         XCTAssertNil(first.subtree.first { $0.type == .text }?.properties["opacity"])
 
@@ -246,10 +268,11 @@ final class ControlContentTests: XCTestCase {
     func testAControlADragTakesShowsItsPartsLookWhileDragged() throws {
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Carry") {}.interaction(.drag(.all)).content {
+            Button("Carry") {} content: {
                 Text(">").controlState(.dragging, of: Button.self) { $0.opacity(0.6) }
             }
-            Button("Stay") {}.content { Text(">") }
+            .interaction(.drag(.all))
+            Button("Stay") {} content: { Text(">") }
         }.node)
         let buttons = first.subtree.filter { $0.type == .button }
         XCTAssertNil(buttons[1].events?[.heldChanged], "no drag takes it: nothing of one is heard")
@@ -266,14 +289,14 @@ final class ControlContentTests: XCTestCase {
         let sheet = StyleSheet { Style<Text>(.chevron).controlState(.pressed, of: Button.self) { $0.opacity(0.4) } }
         let renders = Renders()
         let first = renders.settled(VStack {
-            Button("Account") {}.content { Text(">").style(.chevron) }
+            Button("Account") {} content: { Text(">").style(.chevron) }
         }.node, styles: sheet)
         let button = try XCTUnwrap(first.subtree.first { $0.type == .button })
 
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?[.pressed])))
         let down = changed(renders.render(VStack {
-            Button("Account") {}.content { Text(">").style(.chevron) }
+            Button("Account") {} content: { Text(">").style(.chevron) }
         }.node, styles: sheet, changed: Renderer.shared.pendingChanges))
         XCTAssertEqual(down.first { $0.type == .text }?.properties["opacity"], .number(0.4))
     }
@@ -283,10 +306,9 @@ final class ControlContentTests: XCTestCase {
     /// A BUTTON'S SLOTS STAND IN ONE ORDER, whatever order their modifiers were written in - its content, its menu,
     /// its context menu - so either writing is the same patch.
     func testAButtonsSlotsStandInOneOrderHoweverWritten() throws {
-        let one = Button("Save") {}.id("save")
-            .content { Text("Save") }.menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }
-        let other = Button("Save") {}.id("save")
-            .contextMenu { Button("Copy") {} }.menu { Button("Save as") {} }.content { Text("Save") }
+        let one = Button("Save") {} content: { Text("Save") }.id("save").menu { Button("Save as") {} }.contextMenu { Button("Copy") {} }
+        let other = Button("Save") {} content: { Text("Save") }.id("save")
+            .contextMenu { Button("Copy") {} }.menu { Button("Save as") {} }
         let order: [NodeType] = [.controlContent, .buttonMenu, .contextMenu]
 
         XCTAssertEqual(one.node.children.map(\.type), order)
@@ -296,77 +318,6 @@ final class ControlContentTests: XCTestCase {
             let made = try XCTUnwrap(shown.subtree.first { $0.type == .button })
             XCTAssertEqual(made.subtree.map(\.type).filter(order.contains), order)
         }
-    }
-
-    /// A MENU ON A PAGE SHOWS CONTENT AS THE BUTTON OPENING IT: one node of a button's, its content beside its menu,
-    /// its click still the menu's.
-    func testAMenuShowsContentAsTheButtonOpeningIt() throws {
-        let menu = Menu("Sort") { Button("By name") {} }.content { Text("Sort"); Text("By name") }
-        XCTAssertEqual(menu.node.type, .button)
-        XCTAssertEqual(menu.node.children.map(\.type), [.controlContent, .buttonMenu])
-
-        let shown = Renders().settled(VStack { menu }.node)
-        let button = try XCTUnwrap(shown.subtree.first { $0.type == .button })
-        XCTAssertEqual(button.properties[.showsContent], .bool(true))
-        XCTAssertEqual(button.properties[.menuOpening], MenuOpening.click.memberValue, "its click opens its menu")
-        let slot = try XCTUnwrap(button.subtree.first { $0.type == .controlContent })
-        XCTAssertEqual(slot.subtree.filter { $0.type == .text }.count, 2, "its views under the slot")
-        XCTAssertEqual(button.subtree.filter { $0.type == .buttonMenu }.count, 1, "its menu beside them")
-    }
-
-    /// A MENU'S CONTENT IS MADE ON A PAGE ALONE: on the menu bar, inside another menu, in a context menu and on a
-    /// bar a menu shows its words, and its content is never made.
-    func testAMenusContentIsMadeOnAPageAlone() throws {
-        let before = SaidOnce.shared.everySaid.count
-        let builds = Count()
-        func made() -> Text {
-            builds.built += 1
-            return Text("Sort")
-        }
-        func sort() -> Menu {
-            Menu("Sort") { Button("By name") {} }.content { made() }
-        }
-
-        let places: [(String, Node)] = [
-            ("a menu bar", VStack { Text("Page").menuBar { sort() } }.node),
-            ("another menu", VStack { Menu("View") { sort() } }.node),
-            ("a context menu", VStack { Text("Page").contextMenu { sort() } }.node),
-            ("a bar", VStack { Text("Page").toolbar { sort() } }.node),
-        ]
-        for (place, node) in places {
-            let shown = Renders().render(node)
-            XCTAssertNil(shown.subtree.first { $0.type == .controlContent }, "no content in \(place)")
-        }
-        XCTAssertEqual(builds.built, 0, "never made off a page")
-        XCTAssertFalse(said(since: before, "content").isEmpty, "left out by name")
-    }
-
-    /// A PART NAMES A MENU'S BUTTON BY EITHER KIND: `of: Menu.self` and `of: Button.self` declare one state of one
-    /// owner, on a view and in a style, and a part of a menu's content follows its press by either.
-    func testAPartNamesAMenusButtonByEitherKind() throws {
-        let byMenu = Text(">").controlState(.pressed, of: Menu.self) { $0.opacity(0.5) }.node.controlStates
-        let byButton = Text(">").controlState(.pressed, of: Button.self) { $0.opacity(0.5) }.node.controlStates
-        XCTAssertEqual(byMenu.map(\.key), byButton.map(\.key))
-        XCTAssertEqual(byMenu.map(\.owner), [ButtonContract.nodeType])
-        XCTAssertEqual(byMenu.map(\.owner), byButton.map(\.owner))
-        XCTAssertEqual(
-            Style<Text>().controlState(.focused, of: Menu.self) { $0.opacity(0.5) }.states.map(\.owner),
-            Style<Text>().controlState(.focused, of: Button.self) { $0.opacity(0.5) }.states.map(\.owner))
-
-        let renders = Renders()
-        func page() -> Node {
-            VStack {
-                Menu("Sort") { Button("By name") {} }.content {
-                    Text(">").controlState(.pressed, of: Menu.self) { $0.opacity(0.5) }
-                }
-            }.node
-        }
-        let first = renders.settled(page())
-        let button = try XCTUnwrap(first.subtree.first { $0.type == .button })
-        Renderer.shared.clearInvalidation()
-        XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?[.pressed], "a menu's button holding content hears its press")))
-        let down = changed(renders.render(page(), changed: Renderer.shared.pendingChanges))
-        XCTAssertEqual(down.first { $0.type == .text }?.properties["opacity"], .number(0.5))
     }
 
     /// A PART NAMING A CONTROL NO ONE HOLDS IT IN leaves the rule out, said once, and stands as it is.

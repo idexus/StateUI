@@ -174,8 +174,11 @@ namespace stateui {
     /// Design: docs/design/platforms/winui/pages.md#a-destructive-entry
     void markDestructive(xaml::FrameworkElement const &entry, std::vector<std::wstring> const &names);
 
-    /// Whether the entry is marked so: its own theme dictionaries name its words' brush `name`.
+    /// Whether the entry is marked so: a theme dictionary of its own holding the mark names its words' brush `name`.
     bool isDestructive(xaml::FrameworkElement const &entry, wchar_t const *name);
+
+    /// Takes the mark naming `name` away from the entry, and no other naming of that brush.
+    void unmarkDestructive(xaml::FrameworkElement const &entry, wchar_t const *name);
 
     /// Paints a panel clear while its view listens for the user or offers a context menu, so it is hit across its
     /// bounds and not only where its children stand; takes that away once neither holds. An author's background

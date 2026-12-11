@@ -434,6 +434,15 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(mark.frame.minX, wordsEnd, "after the words: \(mark.frame), \(words)")
         XCTAssertLessThanOrEqual(mark.frame.maxX, button.bounds.maxX - 8, "inside the padding: \(mark.frame)")
         XCTAssertEqual(cell.accessibilityRole(), .menuButton)
+
+        // From right to left the far edge is the left one: the mark before the words there.
+        button.userInterfaceLayoutDirection = .rightToLeft
+        button.needsLayout = true
+        button.layoutSubtreeIfNeeded()
+        let turned = cell.titleRect(forBounds: button.bounds)
+        let wordsStart = turned.midX - button.attributedTitle.size().width / 2
+        XCTAssertLessThanOrEqual(mark.frame.maxX, wordsStart, "from right to left, before the words: \(mark.frame), \(turned)")
+        XCTAssertGreaterThanOrEqual(mark.frame.minX, button.bounds.minX)
     }
 
     /// A split button's click is its own; its arrow is a part of its own at its trailing edge, set off by a line, its

@@ -15,7 +15,7 @@ private struct AccountPage: View {
     var body: some View {
         VStack {
             if holds.wrappedValue {
-                Button("My account") { heard.values.append("clicked") }.content {
+                Button("My account") { heard.values.append("clicked") } content: {
                     VStack {
                         Text("My account")
                         if detail.wrappedValue { Text("Manage your profile") }
@@ -33,13 +33,14 @@ private struct AccountPage: View {
 private struct WideRowPage: View {
     var body: some View {
         VStack {
-            Button("My account") {}.width(300).content {
+            Button("My account") {} content: {
                 HStack {
                     Text("My account")
                     Spacer()
                     Text("Open")
                 }
             }
+            .width(300)
         }
         .horizontalAlignment(.start)
     }
@@ -49,28 +50,21 @@ private struct WideRowPage: View {
 private struct LookPage: View {
     var body: some View {
         VStack {
-            Button("My account") {}
+            Button("My account") {} content: { Text("Inside") }
                 .font(.size(22).weight(.bold))
                 .textColor(.red)
                 .letterSpacing(2)
-                .content { Text("Inside") }
             Text("Outside")
         }
         .horizontalAlignment(.start)
     }
 }
 
-/// A row choosing a sorting: a menu's button, or a button with a click of its own and the menu apart.
+/// A row choosing a sorting: a button with a click of its own and its menu apart.
 private struct SortPage: View {
-    let splits: Bool
-
     var body: some View {
         VStack {
-            if splits {
-                Button("Sort") {}.id("row").width(240).menu { Button("By name") {} }.content { self.parts }
-            } else {
-                Menu("Sort") { Button("By name") {} }.id("row").width(240).content { self.parts }
-            }
+            Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
         .horizontalAlignment(.start)
     }
@@ -195,27 +189,18 @@ final class WebButtonContentTests: XCTestCase {
         XCTAssertNil(plain.contentLayout)
         XCTAssertEqual(try WebBrowser.evaluate("e.textContent.trim()", on: plain.node), "My account")
     }
-    /// A MENU'S BUTTON AND A SPLIT STAND THEIR CONTENT BESIDE THEIR ARROW: the content's layout takes the button's
-    /// inside up to the mark saying its click opens a menu, or - a split - fills the split's button beside its arrow.
-    func testAMenusButtonAndASplitStandTheirContentBesideTheirArrow() throws {
-        for splits in [false, true] {
-            WebRuntime.shared?.finish()
-            let host = WebRuntime.running { SortPage(splits: splits) }
-            for _ in 0..<5 { host.step() }
-            let button = try XCTUnwrap(host.views(WebButtonView.self).first)
-            let layout = try XCTUnwrap(button.contentLayout)
+    /// A SPLIT STANDS ITS CONTENT BESIDE ITS ARROW: the content's layout fills the split's button beside its arrow.
+    func testASplitStandsItsContentBesideItsArrow() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { SortPage() }
+        for _ in 0..<5 { host.step() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let layout = try XCTUnwrap(button.contentLayout)
+        let arrow = try XCTUnwrap(button.arrow, "a split's arrow")
 
-            XCTAssertEqual(try box(button, "width"), 240, accuracy: 1)
-            XCTAssertGreaterThan(try box(layout, "width"), 150, "the content across the button's inside (splits: \(splits))")
-            if let arrow = button.arrow {
-                XCTAssertLessThanOrEqual(try box(layout, "right"), try box(arrow, "left") + 0.5, "the content clear of the arrow")
-                XCTAssertEqual(try box(arrow, "right"), try box(button, "right"), accuracy: 1, "the arrow at the far edge")
-            } else {
-                XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('data-menu') ?? ''", on: button.node), "opens")
-                let mark = "(() => parseFloat(getComputedStyle(e, '::after').width) || 0)()"
-                XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number(mark, on: button.node)), 0, "the mark after its content")
-                XCTAssertLessThan(try box(layout, "right"), try box(button, "right") - 8, "the mark's room kept clear")
-            }
-        }
+        XCTAssertEqual(try box(button, "width"), 240, accuracy: 1)
+        XCTAssertGreaterThan(try box(layout, "width"), 150, "the content across the button's inside")
+        XCTAssertLessThanOrEqual(try box(layout, "right"), try box(arrow, "left") + 0.5, "the content clear of the arrow")
+        XCTAssertEqual(try box(arrow, "right"), try box(button, "right"), accuracy: 1, "the arrow at the far edge")
     }
 }

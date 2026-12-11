@@ -628,14 +628,13 @@ extension ControlDictionary {
         (ControlContentContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 }
-                .content {
-                    HStack {
-                        Text("My account")
-                        Spacer()
-                        Image(.forward)
-                    }
+            Button("My account") { opened += 1 } content: {
+                HStack {
+                    Text("My account")
+                    Spacer()
+                    Image(.forward)
                 }
+            }
             """#),
 
         (ToolbarContract.self, #"""
@@ -1159,14 +1158,13 @@ extension ControlDictionary {
         (ControlContentElementContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 }
-                .content {
-                    HStack {
-                        Text("My account")
-                        Image(.forward)
-                            .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
-                    }
+            Button("My account") { opened += 1 } content: {
+                HStack {
+                    Text("My account")
+                    Image(.forward)
+                        .controlState(.pressed, of: Button.self) { $0.opacity(0.5) }
                 }
+            }
             """#),
 
         (ButtonMenuElementContract.self, #"""

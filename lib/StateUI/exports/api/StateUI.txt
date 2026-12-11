@@ -1794,10 +1794,18 @@ swift.init Binding.init(_:): @MainActor init(_ state: State<Value>)
 swift.init Binding.init(projectedValue:): @MainActor init(projectedValue: Binding<Value>)
 swift.init Button.init(_:action:): @MainActor init(_ state: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void)
 swift.init Button.init(_:action:): @MainActor init(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void)
+swift.init Button.init(_:action:content:): @MainActor init<Content>(_ state: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:action:content:): @MainActor init<Content>(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:content:): @MainActor init<Content>(_ state: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : View
+swift.init Button.init(_:content:): @MainActor init<Content>(_ text: String, @ViewBuilder content: @escaping () -> Content) where Content : View
 swift.init Button.init(_:gate:action:): @MainActor init(_ state: Binding<String>, gate: Gate, action: @escaping EventHandler)
 swift.init Button.init(_:gate:action:): @MainActor init(_ text: String, gate: Gate, action: @escaping EventHandler)
+swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ state: Binding<String>, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:gate:action:content:): @MainActor init<Content>(_ text: String, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(_:policy:action:): @MainActor init(_ state: Binding<String>, policy: GatePolicy, action: @escaping EventHandler)
 swift.init Button.init(_:policy:action:): @MainActor init(_ text: String, policy: GatePolicy, action: @escaping EventHandler)
+swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ state: Binding<String>, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init CalendarDate.init(_:): init?(_ text: String)
 swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
@@ -1864,6 +1872,10 @@ swift.init Link.init(_:address:): @MainActor init(_ state: Binding<String>, addr
 swift.init Link.init(_:address:): @MainActor init(_ state: Binding<String>, address: String)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: Binding<String>)
 swift.init Link.init(_:address:): @MainActor init(_ text: String, address: String)
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ state: Binding<String>, address: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ state: Binding<String>, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init(_ catalog: Catalog.Type, language: Catalog.CatalogLanguage? = nil, formatLocale: LanguageTag? = nil, timeZone: TimeZoneName? = nil)
 swift.init Map.init(): @MainActor init()
 swift.init Map.init(region:): @MainActor init(region: MapRegion)
@@ -1972,6 +1984,10 @@ swift.init Toggle.init(_:isOn:): @MainActor init(_ state: Binding<String>, isOn:
 swift.init Toggle.init(_:isOn:): @MainActor init(_ state: Binding<String>, isOn: Bool)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn state: Binding<Bool>)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ state: Binding<String>, isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ state: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Toolbar.init(_:): @MainActor init(@ToolbarBuilder _ content: () -> ToolbarContent)
 swift.init ToolbarGroup.init(items:): @MainActor init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent)
 swift.init Transition.init(enter:exit:): init(enter: TransitionEffect, exit: TransitionEffect)
@@ -2420,7 +2436,6 @@ swift.method Button.background(_:): @MainActor func background(_ value: Color) -
 swift.method Button.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Button.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method Button.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Button.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Button.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -3261,7 +3276,6 @@ swift.method Control.reload(): @MainActor func reload() async throws in extensio
 swift.method Control.scroll(to:alignment:): @MainActor func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
 swift.method Control.show(_:): @MainActor func show(_ region: MapRegion) async throws in extension where Target == Map
 swift.method Control.unfocus(): @MainActor func unfocus() async throws in extension where Target : FocusElement
-swift.method ControlContentElement.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method ConversionSources.convert(_:back:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, back: @escaping (Out) -> (A, B), file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, ()), A : CarriedValue, B : CarriedValue
 swift.method ConversionSources.convert(_:file:line:column:): @MainActor func convert<A, B, each More>(_ transform: @escaping (A, B, repeat each More) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, (repeat each More))
 swift.method CorneredShape.lineJoin(_:): @MainActor func lineJoin(_ state: Binding<LineJoin>) -> Self.Modified
@@ -5632,7 +5646,6 @@ swift.method Link.background(_:): @MainActor func background(_ value: Color) -> 
 swift.method Link.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method Link.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Link.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Link.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
@@ -6094,7 +6107,6 @@ swift.method Menu.background(_:): @MainActor func background(_ value: Color) -> 
 swift.method Menu.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method Menu.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Menu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Menu.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Menu.debugInfo(): @MainActor func debugInfo() -> String
@@ -12669,7 +12681,6 @@ swift.method Toggle.background(_:): @MainActor func background(_ value: Color) -
 swift.method Toggle.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method Toggle.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
 swift.method Toggle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Toggle.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Toggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
@@ -15149,7 +15160,6 @@ swift.type.property MapMarkerContract.meaning: static let meaning: ElementProper
 swift.type.property MapMarkerContract.name: static var name: String { get }
 swift.type.property MapMarkerContract.selected: static let selected: ElementEvent<MapMarkerContract, Void>
 swift.type.property MapMarkerContract.subtitle: static let subtitle: ElementProperty<MapMarkerContract, String>
-swift.type.property Menu.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property MenuBarContract.name: static var name: String { get }
 swift.type.property MenuBarContract.order: static let order: ElementProperty<MenuBarContract, Int>
 swift.type.property MenuContract.name: static var name: String { get }

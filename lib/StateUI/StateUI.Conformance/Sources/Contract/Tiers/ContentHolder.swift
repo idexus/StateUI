@@ -4,24 +4,20 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// The forms a control holding content stands in on a page: a button, a menu's button - its click opening the menu -
-/// and a button with a click of its own and its menu apart. A host may stand another native control for each, so
-/// every case of a control's content runs for each form.
+/// The forms a button holding content stands in on a page: a button, and a button with its menu apart, its click
+/// its own in both. A host may stand another native control for each, so every case of a control's content runs
+/// for each form. A menu's button holds none: a menu's face is its words and its picture.
 enum ContentHolder: CaseIterable {
-    case button, menu, split
+    case button, split
 
     /// A case's name for the form, after `element` where the family names one.
     func name(_ base: String, of element: String? = nil) -> String {
         let form: String? = switch self {
         case .button: nil
-        case .menu: "openingAMenu"
         case .split: "withAMenuApart"
         }
         return [element, form, base].compactMap { $0 }.joined(separator: ".")
     }
-
-    /// Whether the control's click is its own action: a menu's button's opens its menu.
-    var clicks: Bool { self != .menu }
 
     /// The room the form may keep at its far edge beyond a button's own, for the arrow its menu opens by.
     var arrowRoom: Double { self == .button ? 0 : 48 }
@@ -42,14 +38,12 @@ enum ContentHolder: CaseIterable {
     ) -> AnyView {
         switch self {
         case .button:
-            Self.dressed(Button(text, action: action).id(id), width, lettered, pressed, content)
-        case .menu:
-            Self.dressed(
-                Menu(text) { Button("Entry", action: entry).id("entry") }.id(id), width, lettered, pressed, content)
+            Self.dressed(Button(text, action: action, content: content).id(id), width, lettered, pressed)
         case .split:
             Self.dressed(
-                Button(text, action: action).menu { Button("Entry", action: entry).id("entry") }.id(id), width,
-                lettered, pressed, content)
+                Button(text, action: action, content: content).menu { Button("Entry", action: entry).id("entry") }
+                    .id(id),
+                width, lettered, pressed)
         }
     }
 
@@ -60,19 +54,15 @@ enum ContentHolder: CaseIterable {
     ) -> AnyView {
         switch self {
         case .button: AnyView(Button(text, action: action).id(id))
-        case .menu: AnyView(Menu(text) { Button("Entry", action: entry).id("entry") }.id(id))
         case .split: AnyView(Button(text, action: action).menu { Button("Entry", action: entry).id("entry") }.id(id))
         }
     }
 
     @MainActor
-    private static func dressed<
-        Control: ElementView & ControlContentElement & PressElement & FontElement & LetterSpacingElement, Content: Views
-    >(
-        _ control: Control, _ width: Double?, _ lettered: Bool, _ pressed: (@MainActor @Sendable () -> Void)?,
-        _ content: @escaping () -> Content
+    private static func dressed<Control: ElementView & PressElement & FontElement & LetterSpacingElement>(
+        _ control: Control, _ width: Double?, _ lettered: Bool, _ pressed: (@MainActor @Sendable () -> Void)?
     ) -> AnyView {
-        var control = control.content(content)
+        var control = control
         if let width { control = control.width(width) }
         if lettered { control = control.font(.size(22).weight(.bold)).letterSpacing(2) }
         if let pressed { control = control.onPressed(pressed) }

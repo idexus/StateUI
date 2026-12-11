@@ -21,7 +21,7 @@ private struct StatedPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.wrappedValue).content { [builds] in
+            Toggle("Notifications", isOn: on.wrappedValue) { [builds] in
                 VStack { Text("Notifications"); Dimmed(builds: builds) }
             }
         }
@@ -54,7 +54,7 @@ final class ToggleContentTests: XCTestCase {
         let before = SaidOnce.shared.everySaid.count
         let (page, bar, menu) = (Count(), Count(), Count())
         func toggle(_ count: Count) -> Toggle {
-            Toggle("Notifications", isOn: true).content { count.built += 1; return Text("Notifications") }
+            Toggle("Notifications", isOn: true) { count.built += 1; return Text("Notifications") }
         }
 
         let shown = Renders().settled(VStack { toggle(page) }.node)
@@ -78,7 +78,7 @@ final class ToggleContentTests: XCTestCase {
         let built = Count()
         let renders = Renders()
         let first = renders.settled(VStack {
-            Toggle("Notifications", isOn: on.projectedValue).content { [built] in
+            Toggle("Notifications", isOn: on.projectedValue) { [built] in
                 built.built += 1
                 return Text("Sound and badge")
                     .controlState(.on, of: Toggle.self) { $0.opacity(1) }
@@ -116,23 +116,24 @@ final class ToggleContentTests: XCTestCase {
     func testAPartFollowingATogglesPressIsSaidOnce() {
         let before = SaidOnce.shared.everySaid.count
         _ = Renders().settled(VStack {
-            Toggle("Wi-Fi", isOn: true).content {
+            Toggle("Wi-Fi", isOn: true) {
                 Text("Wi-Fi").controlState(.pressed, of: Toggle.self) { $0.opacity(0.5) }
             }
         }.node)
         XCTAssertEqual(said(since: before, "pressed state of the Toggle").count, 1)
     }
 
-    /// A TOGGLE SHOWING CONTENT WITH NO WORDS NEEDS A LABEL: a reader meets the toggle alone, so with neither words
-    /// nor `.accessibilityLabel` it is said once; with a label, nothing.
+    /// A TOGGLE SHOWING CONTENT WITH NO WORDS NEEDS A LABEL: a reader meets the toggle alone, so with empty words and
+    /// no `.accessibilityLabel` it is said once; with a label, nothing. Content is written after the toggle's words:
+    /// a toggle of no words takes none.
     func testAToggleShowingContentWithNoWordsIsSaidToNeedALabel() {
         let before = SaidOnce.shared.everySaid.count
-        _ = Renders().settled(VStack { Toggle(true).content { Text("Wi-Fi") } }.node)
+        _ = Renders().settled(VStack { Toggle("", isOn: true) { Text("Wi-Fi") } }.node)
         XCTAssertEqual(said(since: before, "has no words to name it").count, 1)
 
         let labeled = SaidOnce.shared.everySaid.count
-        _ = Renders().settled(VStack { Toggle(true).accessibilityLabel("Wi-Fi").content { Text("Wi-Fi") } }.node)
-        _ = Renders().settled(VStack { Toggle("Wi-Fi", isOn: true).content { Text("Wi-Fi") } }.node)
+        _ = Renders().settled(VStack { Toggle("", isOn: true) { Text("Wi-Fi") }.accessibilityLabel("Wi-Fi") }.node)
+        _ = Renders().settled(VStack { Toggle("Wi-Fi", isOn: true) { Text("Wi-Fi") } }.node)
         XCTAssertTrue(said(since: labeled, "has no words to name it").isEmpty)
     }
 }

@@ -266,20 +266,8 @@ extern "C" void stateui_winui_button_set_critical(StateUIObjectRef handle, bool 
         auto button = as<controls::Control>(handle);
         auto name = buttonKeys(button) + L"Foreground";
         if (critical == isDestructive(button, name.c_str())) return;
-        auto merged = button.Resources().MergedDictionaries();
-        if (critical) {
-            markDestructive(button, {name, name + L"PointerOver", name + L"Pressed"});
-        } else {
-            for (uint32_t index = merged.Size(); index-- > 0;) {
-                for (auto const &theme : merged.GetAt(index).ThemeDictionaries()) {
-                    auto dictionary = theme.Value().try_as<xaml::ResourceDictionary>();
-                    if (dictionary && ownBrush(dictionary, name)) {
-                        merged.RemoveAt(index);
-                        break;
-                    }
-                }
-            }
-        }
+        if (critical) markDestructive(button, {name, name + L"PointerOver", name + L"Pressed"});
+        else unmarkDestructive(button, name.c_str());
         readThemeAgain(button);
     } catch (...) {
         report("marking a button destructive");
@@ -383,6 +371,17 @@ extern "C" void stateui_winui_button_set_view(StateUIObjectRef handle, StateUIOb
         button.HorizontalContentAlignment(xaml::HorizontalAlignment::Stretch);
         button.VerticalContentAlignment(xaml::VerticalAlignment::Stretch);
         button.Content(as<xaml::UIElement>(content));
+        // A link hands its accent down to what stands in it: holding content, its keys name the theme's words'
+        // color, so the content's words stand as the page's own.
+        // Design: docs/design/platforms/winui/controls.md#a-link
+        if (auto link = button.try_as<controls::HyperlinkButton>()) {
+            nameThemedBrushes(link, {
+                {L"HyperlinkButtonForeground", L"{ThemeResource TextFillColorPrimary}"},
+                {L"HyperlinkButtonForegroundPointerOver", L"{ThemeResource TextFillColorPrimary}"},
+                {L"HyperlinkButtonForegroundPressed", L"{ThemeResource TextFillColorSecondary}"},
+            });
+            readThemeAgain(link);
+        }
     } catch (...) {
         report("standing a button's content");
     }

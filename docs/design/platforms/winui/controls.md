@@ -154,8 +154,12 @@ reads keys of its own - `HyperlinkButtonForeground`,
 the pointer and pressed - and the relay names a button's keys in one place
 (`buttonKeys`), so the tree's color, fill and outline stand in a link as in
 a button ([a button's words](#a-buttons-words)), its disabled state the
-template's. It is held down and let go as a button is. A button opening a
-menu by its click or its arrow is WinUI's menu button whatever form it says.
+template's. It is held down and let go as a button is. A link hands its
+accent down to what stands in it, so a link holding content names the theme's
+words' color under its own keys (`TextFillColorPrimary`, read again as the
+theme turns): its content's words stand as the page's own, and dim with the
+link while it cannot be chosen. A button opening a menu by its click or its
+arrow is WinUI's menu button whatever form it says.
 
 ## A color picker
 

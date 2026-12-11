@@ -5,8 +5,8 @@
 @_spi(Host) import StateUIHost
 
 /// `ControlContentContract` on a host: the views a control holds stand inside it in place of its words and take the
-/// room it is given, a press on them is the control's, and its action runs once - for a button, for a menu's
-/// button, whose menu stands beside its content, and for a button with a menu apart.
+/// room it is given, a press on them is the control's, and its action runs once - for a button, and for a button
+/// with a menu apart, whose menu stands beside its content.
 @_spi(Host) public enum ControlContentFamily: ConformanceFamily {
     public static let name = "ControlContent"
 
@@ -127,12 +127,10 @@
             s.turn()
 
             heard.values = []
-            if form.clicks {
-                try s.perform(.activate, on: row)
-                s.settle { heard.values.contains("opened") }
-                s.turn()
-                s.expect(heard.values.filter { $0 == "opened" }, ["opened"], "its action, once")
-            }
+            try s.perform(.activate, on: row)
+            s.settle { heard.values.contains("opened") }
+            s.turn()
+            s.expect(heard.values.filter { $0 == "opened" }, ["opened"], "its action, once")
             guard form != .button else { return }
             heard.values = []
             s.expect(try s.buttonMenu(of: row), "Entry", "its menu stands beside its content")

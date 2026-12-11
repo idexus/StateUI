@@ -17,12 +17,14 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).isEnabled(enabled).content {
+            Toggle("Notifications", isOn: on.projectedValue) {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
                 }
             }
+            .kind(kind)
+            .isEnabled(enabled)
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)
@@ -33,17 +35,19 @@ private struct SettingPage: View {
 /// page shows beside it.
 private struct ContentLookPage: View {
     let kind: ToggleKind?
+    /// Whether the control's words are written red; a link's own color stands where they are not.
+    var colored = true
 
     var body: some View {
         VStack {
             if let kind {
-                Toggle("Notifications", isOn: false).kind(kind)
+                Toggle("Notifications", isOn: false) { VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
                     .font(.size(22).weight(.bold)).textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
-            } else {
-                Link("Documentation", address: "https://example.com")
+            } else if colored {
+                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
                     .textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
+            } else {
+                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
             }
             Text("Outside").horizontalAlignment(.start)
         }
@@ -57,13 +61,14 @@ private struct RightToLeftPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: false).kind(kind).content {
+            Toggle("Notifications", isOn: false) {
                 HStack {
                     Text("first")
                     Text("second")
                 }
                 .spacing(8)
             }
+            .kind(kind)
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)
@@ -125,10 +130,13 @@ final class WinUIToggleContentTests: XCTestCase {
     /// content: its words measure as the page's own, and no red of the control's words reaches their pixels.
     func testTheContentWearsNoneOfItsWordsLook() throws {
         try onUIThread {
-            for kind in [ToggleKind.switch, .checkbox, .button, nil] {
-                let host = WinUIRuntime.running { ContentLookPage(kind: kind) }
+            let forms: [(kind: ToggleKind?, colored: Bool)] = [
+                (.switch, true), (.checkbox, true), (.button, true), (nil, true), (nil, false),
+            ]
+            for (kind, colored) in forms {
+                let host = WinUIRuntime.running { ContentLookPage(kind: kind, colored: colored) }
                 host.settle { host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 } }
-                let said = kind.map { "\($0)" } ?? "link"
+                let said = kind.map { "\($0)" } ?? (colored ? "link" : "a link in its own color")
                 let words = { (text: String) in host.views(WinUITextView.self).first { $0.text == text } }
                 let (inside, outside) = (try XCTUnwrap(words("Inside"), said), try XCTUnwrap(words("Outside"), said))
                 XCTAssertEqual(inside.frame.height, outside.frame.height, accuracy: 1, "\(said): as tall as the page's own")
@@ -139,6 +147,12 @@ final class WinUIToggleContentTests: XCTestCase {
                     return alpha > 0x40 && red > 2 * green + 0x30 && red > 2 * blue + 0x30
                 }.count
                 XCTAssertEqual(reddish, 0, "\(said): none of its words' red on the content")
+                // Nor the control's own color where the tree writes none - a link's accent among them.
+                let color = { (text: WinUITextView) in WinUIStrings.read { stateui_winui_read(text.handle, "foreground", $0, $1) } }
+                // The control's template reads its theme again a pass after it is made.
+                host.settle { color(inside) == color(outside) }
+                XCTAssertFalse(color(outside).isEmpty, "\(said): the page's color read")
+                XCTAssertEqual(color(inside), color(outside), "\(said): in the page's own color")
             }
         }
     }

@@ -14,12 +14,15 @@ private struct SettingPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: on.projectedValue).kind(kind).width(300).isEnabled(enabled).content {
+            Toggle("Notifications", isOn: on.projectedValue) {
                 VStack {
                     Text("Notifications")
                     Text("Sound and badge")
                 }
             }
+            .kind(kind)
+            .width(300)
+            .isEnabled(enabled)
         }
         .horizontalAlignment(.start)
     }
@@ -33,13 +36,11 @@ private struct ContentLookPage: View {
     var body: some View {
         VStack {
             if let kind {
-                Toggle("Notifications", isOn: false).kind(kind)
+                Toggle("Notifications", isOn: false) { VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
                     .font(.size(22).weight(.bold)).textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
             } else {
-                Link("Documentation", address: "https://example.com")
+                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
                     .textColor(.red)
-                    .content { VStack { Text("Inside").horizontalAlignment(.start) } }
             }
             Text("Outside").horizontalAlignment(.start)
         }
@@ -53,13 +54,14 @@ private struct RightToLeftPage: View {
 
     var body: some View {
         VStack {
-            Toggle("Notifications", isOn: false).kind(kind).content {
+            Toggle("Notifications", isOn: false) {
                 HStack {
                     Text("first")
                     Text("second")
                 }
                 .spacing(8)
             }
+            .kind(kind)
         }
         .horizontalAlignment(.start)
         .layoutDirection(.rightToLeft)
@@ -182,6 +184,13 @@ final class WebToggleContentTests: XCTestCase {
                 return try XCTUnwrap(WebBrowser.evaluate(read, on: view.node))
             }
             XCTAssertEqual(try look("Inside"), try look("Outside"), "\(kind.map { "\($0)" } ?? "link")")
+            // A line under a link's words is drawn under all it holds, whatever each view computes: holding content,
+            // the link itself draws none.
+            if kind == nil, let link = host.views(WebButtonView.self).first {
+                XCTAssertEqual(
+                    try WebBrowser.evaluate("getComputedStyle(e).textDecorationLine", on: link.node), "none",
+                    "a link holding content draws no line of its own")
+            }
         }
     }
 

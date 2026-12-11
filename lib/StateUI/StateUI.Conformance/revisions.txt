@@ -22,6 +22,7 @@ ToolbarGroup 13
 TitleView 3
 MenuBar 5
 MenuItem 4
+winui MenuItem 2
 MenuSeparator 3
 Window 16
 Scene 4
@@ -37,7 +38,7 @@ ButtonMenu 6
 ButtonMenuElement 6
 appkit Button 2
 uikit Button 2
-winui Button 3
+winui Button 4
 FontElement 9
 winui PageElement 2
 DatePicker 6
@@ -127,6 +128,7 @@ MapMarker 4
 MenuToggle 5
 Sheet 2
 ActionElement 2
+winui ActionElement 2
 Menu 4
 ToolbarLabel 3
 ContentModeElement 3
@@ -144,7 +146,7 @@ winui NavigationStack 2
 winui Page 2
 winui Scene 2
 winui SidebarView 2
-winui ToolbarButton 2
+winui ToolbarButton 3
 winui ToolbarGroup 2
 winui ToolbarToggle 2
 winui Window 3
@@ -178,9 +180,13 @@ IconPlacementElement 3
 winui IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
-ControlContentElement 8
+ControlContentElement 9
 uikit ControlContentElement 2
-ControlContent 6
+winui ControlContentElement 2
+web ControlContentElement 2
+ControlContent 7
+winui ControlContent 2
+web ControlContent 2
 ClickElement 2
 LetterSpacingElement 2
 PressElement 2
