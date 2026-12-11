@@ -1249,6 +1249,9 @@ void stateui_winui_items_set_entries(StateUIObjectRef items, char const *const *
 /// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid - `spacing` DIPs apart.
 void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth);
 
+/// The room the entries keep clear inside the scroller, in DIPs: the first and last scroll out from under it.
+void stateui_winui_items_set_padding(StateUIObjectRef items, double left, double top, double right, double bottom);
+
 /// How many items the user may select - none (0), one (1), many (2) - the identities selected, and whether an item
 /// is invoked.
 void stateui_winui_items_set_selection(StateUIObjectRef items, int32_t mode, char const *const *selected, int32_t count,

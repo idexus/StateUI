@@ -58,6 +58,11 @@ final class WinUIElement: NativeElement {
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
+        // A panel's content standing against its header otherwise: its workspace places it again.
+        // Design: docs/design/host/workspace.md#content-under-a-header
+        if changed.contains(.ignoresSafeArea) {
+            (element.headerWorkspace?.winUI.view as? WinUILayoutView)?.invalidateMeasurements()
+        }
         applyProperties(changed: changed)
         speakLanguage(changed: changed)
         if let view, let host { element.applyDrawnChildren(to: view, through: WinUIRegistrations.registry, in: host.runtime) }

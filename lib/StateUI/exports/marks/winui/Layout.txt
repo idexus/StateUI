@@ -1,25 +1,25 @@
-# revision 16.3
+# revision 17.3
 Grid.clipsContent: ✅
-Grid.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: not realized
 MotionLayout.clipsContent: ✅
-MotionLayout.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: not realized
 SplitView.clipsContent: ✅
-SplitView.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+SplitView.ignoresSafeArea: ✅
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: not realized
 SplitWorkspace.clipsContent: ✅
-SplitWorkspace.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+SplitWorkspace.ignoresSafeArea: ✅
 SplitWorkspace.layoutBodies: ✅
 SplitWorkspace.letsInputThrough: not realized
 Stack.clipsContent: ✅
-Stack.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅
 Stack.letsInputThrough: not realized
 ZStack.clipsContent: ✅
-ZStack.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+ZStack.ignoresSafeArea: ✅
 ZStack.layoutBodies: ✅
 ZStack.letsInputThrough: not realized

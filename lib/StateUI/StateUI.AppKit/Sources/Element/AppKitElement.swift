@@ -125,10 +125,11 @@ final class AppKitElement: NSObject, NativeElement {
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
-        // A page's content standing against the safe area otherwise: its window, and a sidebar view's panes, lay their
-        // pages again.
+        // A page's content standing against the safe area otherwise: its window, a panel's workspace and a sidebar view's
+        // panes lay their content again.
         if changed.contains(.ignoresSafeArea) {
             view?.window?.contentView?.needsLayout = true
+            element.headerWorkspace?.appKit.view?.needsLayout = true
             var holder = view?.superview
             while let each = holder {
                 (each as? AppKitPaneView)?.needsLayout = true

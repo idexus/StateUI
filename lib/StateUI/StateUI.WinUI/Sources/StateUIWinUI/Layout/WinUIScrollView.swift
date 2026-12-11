@@ -55,8 +55,13 @@ final class WinUIScrollView: WinUILayoutView {
         didSet {
             document.direction = direction
             wrapper.direction = direction
+            padDocument()
         }
     }
+
+    /// The author's padding, and what the scroller keeps clear of a view standing over it (`keepClear`).
+    private var padding = Insets(0)
+    private var clearance = Clearance.none
 
     override init() {
         super.init()
@@ -100,12 +105,24 @@ final class WinUIScrollView: WinUILayoutView {
             bars = (verticalBar, horizontalBar)
             configure()
         }
-        document.padding = padding
+        self.padding = padding
+        padDocument()
         document.orientations = orientations
 
         if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
+    }
+
+    /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
+    func keepClear(_ clearance: Clearance) {
+        guard clearance != self.clearance else { return }
+        self.clearance = clearance
+        padDocument()
+    }
+
+    private func padDocument() {
+        document.padding = SafeAreaArithmetic.padding(padding, keeping: clearance, direction: direction)
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

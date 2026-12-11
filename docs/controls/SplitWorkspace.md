@@ -40,8 +40,8 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 2 ☑️ · 41 ✓ · 1 –</td><td>the split view's scrollable <code>NSView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>53 ✅ · 3 ☑️ · 43 ✓ · 1 –</td><td>the split view's scrollable <code>UIView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>76 ✅ · 5 ☑️ · 15 ✓ · 2 –</td><td>the split view's scrollable <code>ViewGroup</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 33 ✓ · 7 –</td><td>the split view's scrollable <code>Panel</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 2 ☑️ · 27 ✓ · 8 –</td><td>the split view's scrollable GTK layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>59 ✅ · 3 ☑️ · 33 ✓ · 6 –</td><td>the split view's scrollable <code>Panel</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>62 ✅ · 2 ☑️ · 27 ✓ · 7 –</td><td>the split view's scrollable GTK layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>74 ✅ · 2 ☑️ · 24 ✓ · 3 –</td><td>the split view's scrollable DOM layout</td></tr></tbody>
 </table>
 
@@ -219,8 +219,7 @@ What every layout has: the edges it runs under what stands over its page on, whe
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
-<tr><td colspan="9">WinUI 3: A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.<br>GTK 4: A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>clipsContent</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>letsInputThrough</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">◐</td><td align="center">◐</td><td align="center">◐</td><td align="center"></td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: cannot read letsInputThrough of SplitWorkspace - AppKit's driver has no path for it yet<br>UIKit: cannot read letsInputThrough of SplitWorkspace - UIKit's driver has no path for it yet<br>Android Views: cannot read letsInputThrough of SplitWorkspace - a workspace's panels stand over all of it: no press in it lands where it holds nothing<br>WinUI 3: not realized</td></tr></tbody>

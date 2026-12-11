@@ -269,6 +269,94 @@ extension SplitWorkspacePresentationTests {
         XCTAssertNil(surface.clearances[clear], "a content saying nothing keeps nothing clear")
     }
 
+    /// EACH CONTENT'S SCROLLER IS HANDED WHAT IT KEEPS CLEAR: the header's depth where its content reaches under it,
+    /// nothing where it does not - so a content turning back clears its scroller.
+    func testEachContentsScrollerIsHandedWhatItKeepsClear() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab("\(tab.item)") {
+                    if tab.item == .a {
+                        VStack { ScrollView { Rectangle() } }.ignoresSafeArea(.top)
+                    } else {
+                        VStack { ScrollView { Rectangle() } }
+                    }
+                }
+            }
+            // A header here measures nothing (no native view): the room under it is the depth kept clear.
+            .headerSpacing(8)
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 600, height: 400))
+        let handed = split.takeClearances()
+        XCTAssertEqual(handed.count, 2, "one scroller for each content")
+        XCTAssertTrue(handed.allSatisfy { $0.scroller.type == ScrollViewContract.nodeType })
+        XCTAssertEqual(handed.filter { $0.clearance.top == 8 }.count, 1, "the one under its header keeps it clear")
+        XCTAssertEqual(handed.filter { $0.clearance == .none }.count, 1, "the other keeps nothing")
+    }
+
+    /// A panel's content names the workspace whose header it stands under - which places it again as its safe area
+    /// edges change - and nothing within it, nor the workspace, names one.
+    func testAPanelsContentNamesTheWorkspaceItStandsUnder() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab("\(tab.item)") { VStack { Rectangle() }.id("content-\(tab.item)") }
+            }
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let content = try XCTUnwrap(holder.first(id: .named("content-a")))
+        XCTAssertTrue(content.headerWorkspace === holder)
+        XCTAssertNil(content.arrangedChildren.first?.headerWorkspace, "a view within the content")
+        XCTAssertNil(holder.headerWorkspace, "the workspace")
+    }
+
+    /// A scroller that kept its header clear and is no longer its content's scroller - the content holds more beside
+    /// it - is handed nothing to keep clear once, and then no more.
+    func testAScrollerNoLongerAContentsIsHandedNothingToKeepClear() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let more = State(wrappedValue: false)
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab("\(tab.item)") {
+                    VStack {
+                        ScrollView { Rectangle() }
+                        if more.wrappedValue { Rectangle() }
+                    }
+                    .ignoresSafeArea(.top)
+                }
+            }
+            .headerSpacing(8)
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 600, height: 400)
+        _ = split.places(in: room)
+        let first = split.takeClearances()
+        XCTAssertEqual(first.map(\.clearance.top), [8, 8], "both under their headers")
+
+        more.wrappedValue = true
+        runtime.pump.turn()
+        _ = split.places(in: room)
+        let then = split.takeClearances()
+        XCTAssertEqual(then.count, 2, "each scroller once more")
+        XCTAssertTrue(then.allSatisfy { $0.clearance == .none }, "with nothing to keep clear")
+        XCTAssertEqual(Set(then.map { ObjectIdentifier($0.scroller) }), Set(first.map { ObjectIdentifier($0.scroller) }))
+
+        _ = split.places(in: room)
+        XCTAssertTrue(split.takeClearances().isEmpty, "and then no more")
+    }
+
     /// A workspace's header spacing reaches its presentation, followed from a state through the host's channel:
     /// a write of the state is the presentation's next value, with no body described again.
     func testTheHeaderSpacingFollowsItsStateThroughTheChannel() throws {

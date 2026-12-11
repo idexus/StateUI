@@ -15,6 +15,7 @@ final class AndroidSplitWorkspaceTests: XCTestCase {
             ("testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing", testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing),
             ("testAFieldInATabIsTheKindThatRefusesAPartsDrag", testAFieldInATabIsTheKindThatRefusesAPartsDrag),
             ("testATabsEditorStaysOneNativeEditorThroughEveryEdit", testATabsEditorStaysOneNativeEditorThroughEveryEdit),
+            ("testAListUnderItsHeaderIsPaddedClearOfIt", testAListUnderItsHeaderIsPaddedClearOfIt),
         ]
     }
 
@@ -118,5 +119,38 @@ final class AndroidSplitWorkspaceTests: XCTestCase {
             let refusing = Java.findClass("stateui/android/StateUITextInput")
             XCTAssertTrue(Java.frame { Java.jni.IsInstanceOf(Java.env, view.reference, refusing) != 0 })
         }
+    }
+}
+
+extension AndroidSplitWorkspaceTests {
+    /// A list under its panel's header is padded by the header's depth, its first row standing clear of it.
+    func testAListUnderItsHeaderIsPaddedClearOfIt() throws {
+        try onMainActor {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one]), .group([.two]))))
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab("\(tab.item)") {
+                        VStack { ItemsView(0..<20) { _ in Rectangle().fill(.blue).height(40) }.height(150) }
+                            .ignoresSafeArea(.top)
+                    }
+                }
+                .headerSpacing(8)
+            }
+            for _ in 0..<3 {
+                host.runtime.pump.turn()
+                host.layOut()
+            }
+            let lists = host.runtime.tree.root.map { Self.all(.itemsView, in: $0) } ?? []
+            XCTAssertEqual(lists.count, 2)
+            for list in lists {
+                let view = try XCTUnwrap((list.native as? AndroidElement)?.view as? AndroidItemsView)
+                let padding = AndroidDriver.read(view.reference, "padding")?.split(separator: ",").compactMap { Double($0) } ?? []
+                XCTAssertGreaterThan(padding.count > 1 ? padding[1] / view.density : 0, 8, "padded below the header: \(padding)")
+            }
+        }
+    }
+
+    @MainActor private static func all(_ type: NodeType, in element: MountedElement) -> [MountedElement] {
+        (element.type == type ? [element] : []) + element.children.flatMap { all(type, in: $0) }
     }
 }

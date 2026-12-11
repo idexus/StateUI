@@ -231,6 +231,31 @@ The trap is the place's wrapper: a tab's content stands in a clipping stack
 of the workspace's own, so what the author said is read from the wrapper's
 one child, not from the place.
 
+Each host hands each content's scroller - the ScrollView or ItemsView it
+holds alone - what it keeps clear once the panes are placed
+(`SplitPresentation.takeClearances`). A scroller that kept something clear
+and is no longer a content's scroller is handed nothing once, so no padding
+outlives the content that asked for it. A page seeks no scroller of its own
+inside a workspace (`MountedElement.pageScroller` stops there): the page's
+bars and a panel's header never both pad one scroller. As a content's edges
+change, the workspace it stands in places it again
+(`MountedElement.headerWorkspace`) - a toolkit that measures again only what
+changed size would otherwise leave the room where it stood.
+
+How each toolkit keeps the depth clear:
+
+| Host | ScrollView | ItemsView |
+| --- | --- | --- |
+| AppKit | content insets | content insets |
+| UIKit | content inset | content inset |
+| Android Views | its document's padding | the recycler's padding, its items kept where they stood (`StateUIItemsView.pad`) |
+| WinUI 3 | its document's padding | `Padding`, which the template gives its repeater inside the scroller |
+| GTK 4 | its document's padding | a CSS padding, the list making its rows on through it |
+| Web | padding and scroll padding | padding and scroll padding |
+
+A document's padding is the author's padding with the depth added
+(`SafeAreaArithmetic.padding`), so neither replaces the other.
+
 ## The group worked in
 
 The keyboard's focus coming into a group's content - its shown tab's, or

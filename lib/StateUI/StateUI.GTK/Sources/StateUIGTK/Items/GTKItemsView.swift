@@ -155,6 +155,8 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         gtk_scrolled_window_set_child(scroller.widget.opaque, made)
         list = made
         itemsSpans = nil
+        clearanceClass = nil
+        padList()
     }
 
     /// A selection over the identities as `mode` says: none, one the user may take back, or many.
@@ -483,6 +485,24 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         self.glide = nil
         adw_animation_pause(glide)
         g_object_unref(UnsafeMutableRawPointer(glide))
+    }
+
+    /// What the list keeps clear of a view standing over it (`keepClear`), and the class padding the list by it.
+    private var clearance = Clearance.none
+    private var clearanceClass: String?
+
+    func keepClear(_ clearance: Clearance) {
+        guard clearance != self.clearance else { return }
+        self.clearance = clearance
+        padList()
+    }
+
+    /// Pads the list view by its clearance: its first row stands clear at rest, and scrolled rows go on under it.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    private func padList() {
+        guard let list else { return }
+        let sides = SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: .leftToRight).sides(in: .leftToRight)
+        swapClass(&clearanceClass, to: clearance == .none ? nil : GTKStyleSheet.padding(sides), on: list)
     }
 
     /// Whether a glide to an item is under way.

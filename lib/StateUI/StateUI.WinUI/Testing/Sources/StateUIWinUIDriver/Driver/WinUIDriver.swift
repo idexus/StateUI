@@ -26,6 +26,9 @@ final class WinUIDriver: HostDriver {
     let host = "WinUI 3"
     let cannot = ["read padding of SplitWorkspace": "WinUI's driver has no path for it yet"]
     let platformHasNone = [
+        "stand a page under what stands over it":
+            "A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content",
+        "stand the window under a keyboard": "Windows docks no keyboard over a desktop window",
         "notch on MotionLayout":
             "A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch",
         "read submitLabel of TextField": WinUIDriver.noReturnWord,

@@ -352,6 +352,23 @@ extern "C" void stateui_winui_items_set_layout(
     }
 }
 
+extern "C" void stateui_winui_items_set_padding(
+    StateUIObjectRef handle, double left, double top, double right, double bottom
+) {
+    try {
+        auto list = borrow<controls::ItemsView>(handle);
+        auto cells = cellsOf(list);
+        winrt::weak_ref<controls::ItemsView> weak = list;
+        // The template's repeater takes the padding as its margin, inside the scroller: the first rows scroll out
+        // from under what stands over the list.
+        cells->change([weak, left, top, right, bottom] {
+            if (auto list = weak.get()) list.Padding({left, top, right, bottom});
+        });
+    } catch (...) {
+        report("setting an ItemsView's padding");
+    }
+}
+
 extern "C" void stateui_winui_items_set_selection(
     StateUIObjectRef handle, int32_t mode, char const *const *selected, int32_t count, bool invokable
 ) {

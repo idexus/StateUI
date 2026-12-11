@@ -150,6 +150,10 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 pane.follow(local, from: oldOffset)
             }
         }
+        // A panel's content under its header keeps it clear. Design: docs/design/host/workspace.md#content-under-a-header
+        for (scroller, clearance) in split.takeClearances() {
+            (scroller.uiKit.view as? UIKitPageScroller)?.keepClear(clearance)
+        }
     }
 }
 

@@ -251,6 +251,25 @@ final class StateUIItemsView extends RecyclerView {
     }
 
     /**
+     * Pads the list by what it keeps clear, in pixels, its items standing where they stood counted from the padding's
+     * edge - at its start, its first item clear of the padding. A list laid out again holds its first item where it
+     * stands, so a new padding alone would leave that item under what the padding keeps clear.
+     */
+    void pad(int left, int top, int right, int bottom) {
+        LayoutManager manager = getLayoutManager();
+        View first = getChildCount() == 0 ? null : getChildAt(0);
+        int position = first == null ? NO_POSITION : getChildAdapterPosition(first);
+        if (!(manager instanceof LinearLayoutManager) || position == NO_POSITION) {
+            setPadding(left, top, right, bottom);
+            return;
+        }
+        int along = layoutKind == ROW ? manager.getDecoratedLeft(first) - getPaddingLeft()
+                : manager.getDecoratedTop(first) - getPaddingTop();
+        setPadding(left, top, right, bottom);
+        ((LinearLayoutManager) manager).scrollToPositionWithOffset(position, along);
+    }
+
+    /**
      * How far along the list stands at its farthest, in pixels, its last item clear of its padding: exact while the
      * last item is laid out, the recycler's estimate from the items it measured before.
      */

@@ -186,6 +186,38 @@
         return frames
     }
 
+    /// What each panel's content scroller keeps clear as the surface last placed them: its header's depth where the
+    /// content reaches under it, nothing where it does not - what a host hands each scroller once its children stand.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    /// A scroller handed something to keep clear before, and no longer a content's, is handed nothing once.
+    public func takeClearances() -> [(scroller: MountedElement, clearance: Clearance)] {
+        var handed: [(scroller: MountedElement, clearance: Clearance)] = []
+        if let surface, let arrangement, let owner {
+            let contents = Set(Self.contents(of: arrangement.root))
+            handed = owner.arrangedChildren.compactMap { child in
+                guard contents.contains(child.id), let scroller = child.pageScroller else { return nil }
+                return (scroller, surface.clearances[child.id] ?? .none)
+            }
+        }
+        let now = Set(handed.map { ObjectIdentifier($0.scroller) })
+        let left = keepingClear.compactMap { $0.value.object }.filter { !now.contains(ObjectIdentifier($0)) }
+        keepingClear = Dictionary(uniqueKeysWithValues: handed.filter { $0.clearance != .none }.map {
+            (ObjectIdentifier($0.scroller), Weak($0.scroller))
+        })
+        return handed + left.map { ($0, .none) }
+    }
+
+    /// The scrollers last handed something to keep clear.
+    private var keepingClear: [ObjectIdentifier: Weak<MountedElement>] = [:]
+
+    /// Every group's content place in `node`.
+    private static func contents(of node: SplitWorkspaceNode) -> [ElementID] {
+        switch node {
+        case .group(let group): group.content.map { [$0] } ?? []
+        case .branch(let branch): branch.children.flatMap { contents(of: $0.content) }
+        }
+    }
+
     /// The places whose content reaches under its panel's header: each whose content ignores the top of its safe area
     /// - the place holds the content an author wrote as its one child.
     /// Design: docs/design/host/workspace.md#content-under-a-header
@@ -264,5 +296,16 @@
                   let handler = owner.handler(SplitWorkspaceContract.variantChanged.token) else { return }
             tree.raise(handler, [wanted.memberValue])
         }
+    }
+}
+
+extension MountedElement {
+    /// The workspace whose panel header this element - a panel's content - stands under, which places it again as the
+    /// edges it ignores the safe area on change; nil for any other element.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    public var headerWorkspace: MountedElement? {
+        guard let place = parent, place.arrangedChildren.first === self, let workspace = place.parent,
+              workspace.type == .splitWorkspace else { return nil }
+        return workspace
     }
 }

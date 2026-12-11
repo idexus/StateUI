@@ -130,6 +130,15 @@ final class WebSplitView: WebLayoutView {
         }
         orderChildren()
         if travels { placing?.arrange(self) }
+        keepContentsClear(split)
+    }
+
+    /// Hands each panel's content scroller what it keeps clear of its header.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    private func keepContentsClear(_ split: SplitPresentation) {
+        for (scroller, clearance) in split.takeClearances() {
+            (scroller.web.view as? WebPageScroller)?.keepClear(clearance)
+        }
     }
 
     private func measuredRoom(for split: SplitPresentation) -> Size {

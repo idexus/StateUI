@@ -64,6 +64,20 @@ final class SafeAreaTests: XCTestCase {
         XCTAssertEqual(SafeAreaArithmetic.offset(native: Point(x: 5, y: 7), clearance: .none), Point(x: 5, y: 7))
     }
 
+    /// A scroller whose toolkit keeps nothing clear pads its document: the author's padding with the depth kept clear
+    /// added on each edge, the start and the end its direction's.
+    func testAScrollerPadsItsDocumentWithWhatItKeepsClear() {
+        let clear = Clearance(top: 60, left: 20, bottom: 30, right: 4)
+        let padding = Insets(start: 1, top: 2, end: 3, bottom: 5)
+        XCTAssertEqual(
+            SafeAreaArithmetic.padding(padding, keeping: clear, direction: .leftToRight),
+            Insets(start: 21, top: 62, end: 7, bottom: 35))
+        XCTAssertEqual(
+            SafeAreaArithmetic.padding(padding, keeping: clear, direction: .rightToLeft),
+            Insets(start: 5, top: 62, end: 23, bottom: 35), "right to left, the start is the right edge")
+        XCTAssertEqual(SafeAreaArithmetic.padding(padding, keeping: .none, direction: .leftToRight), padding)
+    }
+
     /// A page's scroller is its content when that scrolls - a ScrollView, or an ItemsView's collection - or the
     /// scroller its content holds alone; content holding more than one view has none.
     @MainActor
@@ -76,6 +90,19 @@ final class SafeAreaTests: XCTestCase {
             runtime.tree.apply(Self.layout(["rows", "foot"], scroller: scroller), complete: true)
             XCTAssertNil(runtime.tree.root?.pageScroller, "a layout holding two views holds no page's scroller")
         }
+    }
+
+    /// A workspace keeps its panels' scrollers its own: a page holding one group alone has no page's scroller, so the
+    /// page's bars and a panel's header never both pad one scroller.
+    @MainActor
+    func testAPageSeeksNoScrollerInsideAWorkspace() {
+        let runtime = HostRuntime.still()
+        var holder = HostPatch(id: .named("holder"), type: .splitWorkspace)
+        holder.children = .arranged([Self.layout(["rows"], scroller: .scrollView)])
+        var page = HostPatch(id: .named("page"), type: .page)
+        page.children = .arranged([holder])
+        runtime.tree.apply(page, complete: true)
+        XCTAssertNil(runtime.tree.root?.pageScroller)
     }
 
     /// A room seeks its scroller through its content and each view down from it a layout holds alone - views whose

@@ -94,6 +94,11 @@ final class AndroidSplitView: AndroidLayoutView {
     private func layOutPanes(in bounds: Rect) {
         guard let split else { return }
         let frames = split.places(in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
+        // A panel's content under its header keeps it clear, its padding laid out with the panes.
+        // Design: docs/design/host/workspace.md#content-under-a-header
+        for (scroller, clearance) in split.takeClearances() {
+            (scroller.android.view as? AndroidPageScroller)?.keepClear(clearance)
+        }
         panes.present(frames, split: split)
     }
 }

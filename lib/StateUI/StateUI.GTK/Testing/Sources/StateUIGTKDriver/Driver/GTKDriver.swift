@@ -32,6 +32,9 @@ final class GTKDriver: HostDriver {
     /// what StateUI measures, what the host cuts - each proven by its effect in another case - and a clock's format.
     private static func none() -> [String: String] {
         var none = [
+            "stand a page under what stands over it":
+                "a GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it",
+            "stand the window under a keyboard": "GNOME docks no keyboard over a desktop window",
             "read an accent of the application's":
                 "this desktop lets the user choose the accent - GNOME 47 on - and the user's stands",
             "read submitLabel of TextField": "GTK gives an entry no word for the return key of a keyboard on the screen",

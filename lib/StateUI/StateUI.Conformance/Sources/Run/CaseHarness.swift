@@ -302,8 +302,10 @@
     }
 
     /// The platform's bars over the window's edges, as a phone's stand, where the host's test window stands under
-    /// none (`HostDriver.standUnderSystemBars`).
-    public func standUnderSystemBars(top: Double, bottom: Double) {
+    /// none (`HostDriver.standUnderSystemBars`); on a platform where nothing stands over a page, a stand it has none of.
+    public func standUnderSystemBars(top: Double, bottom: Double) throws {
+        let ability = "stand a page under what stands over it"
+        if driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
         driver.standUnderSystemBars(top: top, bottom: bottom)
         driver.step()
     }

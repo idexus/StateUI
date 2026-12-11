@@ -109,3 +109,59 @@ final class GTKSplitWorkspaceTests: XCTestCase {
         }
     }
 }
+
+extension GTKSplitWorkspaceTests {
+    /// A list under its panel's header reaches under it and stands its first row clear of it; scrolled, GTK makes its
+    /// rows on under the header, in the padding that keeps the header's depth clear.
+    func testAListUnderItsHeaderKeepsItsFirstRowClearAndMakesRowsUnderIt() throws {
+        try onUIThread {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one]), .group([.two]))))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab("\(tab.item)") {
+                        VStack { ItemsView(0..<100) { Text("Item \($0)").padding(12).height(40) } }.ignoresSafeArea(.top)
+                    }
+                }
+                .headerSpacing(8)
+            }
+            host.layOut()
+            let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
+            host.settle { list.rowPlaces.count > 2 }
+            let first = try XCTUnwrap(list.rowPlaces.first)
+            XCTAssertGreaterThan(first.top, 8, "the first row clear of the header, its spacing and more")
+
+            // Scrolled two rows and the header's depth on: row 2 stands at the list's top, in the band under the header.
+            let clear = first.top
+            list.scrollDown(to: clear + 2 * (first.bottom - first.top))
+            host.settle { list.rowPlaces.contains { abs($0.top) < 1 } }
+            XCTAssertTrue(list.rowPlaces.contains { abs($0.top) < 1 }, "a row made under the header: \(list.rowPlaces.map(\.top))")
+        }
+    }
+}
+
+private extension GTKItemsView {
+    /// Where the rows GTK shows stand down the view, in order.
+    var rowPlaces: [(top: Double, bottom: Double)] {
+        guard let list else { return [] }
+        var places: [(top: Double, bottom: Double)] = []
+        var row = gtk_widget_get_first_child(list)
+        while let each = row {
+            var bounds = graphene_rect_t()
+            if gtk_widget_get_mapped(each) != 0, gtk_widget_compute_bounds(each, widget, &bounds) != 0 {
+                places.append((Double(bounds.origin.y), Double(bounds.origin.y + bounds.size.height)))
+            }
+            row = gtk_widget_get_next_sibling(each)
+        }
+        return places.sorted { $0.top < $1.top }
+    }
+
+    /// Scrolls the list down to `offset`, as the user's wheel would.
+    func scrollDown(to offset: Double) {
+        var scrolled = gtk_widget_get_first_child(widget)
+        while let each = scrolled, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_scrolled_window_get_type()) == 0 {
+            scrolled = gtk_widget_get_first_child(each)
+        }
+        guard let scrolled, let down = gtk_scrolled_window_get_vadjustment(scrolled.opaque) else { return }
+        gtk_adjustment_set_value(down, offset)
+    }
+}

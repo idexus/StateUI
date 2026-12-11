@@ -101,9 +101,26 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         super.setDirection(direction)
         self.direction = direction
         list.setDirection(direction)
+        padList()
     }
 
     override var directionHolder: WinUIView? { list }
+
+    /// What the list keeps clear of a view standing over it (`keepClear`).
+    private var clearance = Clearance.none
+
+    func keepClear(_ clearance: Clearance) {
+        guard clearance != self.clearance else { return }
+        self.clearance = clearance
+        padList()
+    }
+
+    /// The list's padding keeping its clearance clear: WinUI mirrors its sides right to left, so they are the start's
+    /// and the end's.
+    private func padList() {
+        let padding = SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
+        stateui_winui_items_set_padding(list.handle, padding.start, padding.top, padding.end, padding.bottom)
+    }
 
     /// An entry's size would change: the cell holding it is measured again.
     func remeasure(_ item: MountedElement) {

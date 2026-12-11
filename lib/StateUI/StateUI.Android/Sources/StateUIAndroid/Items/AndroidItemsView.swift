@@ -191,14 +191,15 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// What the list keeps clear of the bars over it, in points: the recycler's own padding, its items drawn through.
     private var kept = Clearance.none
 
-    /// Keeps `clearance` clear: its first and last items scroll out from under the bars.
+    /// Keeps `clearance` clear: its first and last items scroll out from under the bars, the items standing where they
+    /// stood counted from its edge.
     /// Design: docs/design/platforms/android/items.md#scrolling-to-an-item
     func keepClear(_ clearance: Clearance) {
         guard clearance != kept else { return }
         kept = clearance
         Java.call(reference, JavaAPI.setClipToPadding, .bool(false))
         Java.call(
-            reference, JavaAPI.setPadding, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
+            reference, JavaAPI.itemsPad, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
             .int(pixels(clearance.right)), .int(pixels(clearance.bottom)))
     }
 

@@ -183,4 +183,15 @@ final class WebItemsView: WebDOMView {
         content.release()
         super.release()
     }
+
+    /// What the list keeps clear of a view standing over it (`keepClear`).
+    private var clearance = Clearance.none
+
+    func keepClear(_ clearance: Clearance) {
+        guard clearance != self.clearance else { return }
+        self.clearance = clearance
+        let (padding, scroll) = padding(keeping: clearance)
+        for (side, length) in WebCSS.sides(padding) { style("padding-\(side)", length) }
+        for (side, length) in WebCSS.sides(scroll) { style("scroll-padding-\(side)", length) }
+    }
 }

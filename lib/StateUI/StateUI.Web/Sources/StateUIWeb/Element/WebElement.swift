@@ -91,7 +91,12 @@ final class WebElement: NativeElement {
             standInTheSafeArea()
             element.roomSeekingScroller?.web.standInTheSafeArea()
         }
-        if changed.contains(.ignoresSafeArea) { element.parent?.web.standInTheSafeArea() }
+        // A page's content, or a panel's, standing against what stands over it otherwise: its page, or its workspace,
+        // stands it again. Design: docs/design/host/workspace.md#content-under-a-header
+        if changed.contains(.ignoresSafeArea) {
+            element.parent?.web.standInTheSafeArea()
+            (element.headerWorkspace?.web.view as? WebSplitView)?.arrange()
+        }
         listenForTheUser()
         offerContextMenu()
         offerButtonMenu()

@@ -88,6 +88,15 @@
     public static func native(offset: Point, clearance: Clearance) -> Point {
         Point(x: offset.x - clearance.left, y: offset.y - clearance.top)
     }
+
+    /// The padding of a scroller's document keeping `clearance` clear where its toolkit keeps nothing clear itself:
+    /// the author's `padding` with each edge's depth added. The start and the end are `direction`'s.
+    public static func padding(_ padding: Insets, keeping clearance: Clearance, direction: LayoutDirection) -> Insets {
+        let (start, end) = direction == .rightToLeft ? (clearance.right, clearance.left) : (clearance.left, clearance.right)
+        return Insets(
+            start: padding.start + start, top: padding.top + clearance.top, end: padding.end + end,
+            bottom: padding.bottom + clearance.bottom)
+    }
 }
 
 extension MountedElement {
@@ -119,13 +128,14 @@ extension MountedElement {
     }
 
     /// The views a room's scroller is sought through: its content - or this element, for no room - then the one view
-    /// each holds alone, to a scroller or to a layout holding more.
+    /// each holds alone, to a scroller, to a layout holding more, or to a workspace, whose panels' scrollers keep their
+    /// headers clear and no page's bars.
     private var scrollerWalk: [MountedElement] {
         var walk: [MountedElement] = []
         var held = isRoom ? arrangedChildren.first : self
         while let element = held {
             walk.append(element)
-            guard !element.isScroller, element.arrangedChildren.count == 1 else { break }
+            guard !element.isScroller, element.type != .splitWorkspace, element.arrangedChildren.count == 1 else { break }
             held = element.arrangedChildren.first
         }
         return walk

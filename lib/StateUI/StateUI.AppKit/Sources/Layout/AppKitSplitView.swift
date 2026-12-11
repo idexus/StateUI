@@ -122,6 +122,10 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 pane.follow(local, from: oldOffset)
             }
         }
+        // A panel's content under its header keeps it clear. Design: docs/design/host/workspace.md#content-under-a-header
+        for (scroller, clearance) in split.takeClearances() {
+            (scroller.appKit.view as? AppKitPageScroller)?.keepClear(clearance)
+        }
     }
 }
 

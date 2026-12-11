@@ -906,7 +906,10 @@ struct Header: View {
 Words under the bars are hidden by them, so a layout that runs under them
 pads its words clear. A bar a platform stands beside the page rather than
 over it has nothing to run under, and a desktop window with nothing over its
-content has its whole room safe. `clipsContent` controls whether descendants may draw
+content has its whole room safe. A `SplitWorkspace` panel's header stands
+over its content as a page's bar does, on every platform: a tab's content
+ignoring `.top` stands from the panel's top, and the scroller it holds
+keeps its first row clear of the header. `clipsContent` controls whether descendants may draw
 outside the assigned rectangle, cut to the layout's shape where it names one.
 The [platform contract](../platform-contract.md) says where each is realized.
 
