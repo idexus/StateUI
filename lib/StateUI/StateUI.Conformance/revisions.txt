@@ -168,7 +168,7 @@ winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
 LanguageElement 10
-StyledElement 10
+StyledElement 11
 SplitView 12
 DividedElement 2
 SplitDivider 4

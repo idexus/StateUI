@@ -8,9 +8,11 @@
 /// the like - each dimming its view to half its opacity, and a page that gives the application that sheet.
 @MainActor
 enum Styled {
-    /// The name of the style for `element` - every form of it alike.
+    /// The name of the style for `element` - every form of it alike, but a button in a link's form: it wears a
+    /// link's styles, so it asks for a link's key.
     static func key(_ element: String) -> String {
-        "Conformance.\(Specimens.element(of: element))"
+        if element == Specimens.name(ButtonContract.kind, ButtonKind.link) { return "Conformance.\(Link.nodeType.name)" }
+        return "Conformance.\(Specimens.element(of: element))"
     }
 
     /// Every kind's style.
