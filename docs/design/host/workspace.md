@@ -214,6 +214,23 @@ the layout is not edited, so a room that widens again shows every group as
 the tree places them. A tree of one group has nothing to choose between and is
 never narrow, and a room not measured yet - no width or no height - is none.
 
+## Content under a header
+
+A panel's header stands over the top of its content's safe area, as a page's
+bar stands over a page's. A tab's content that ignores the top
+(`.ignoresSafeArea(.top)` on the content its author wrote) stands from the
+panel's top, the whole panel's height, under its header; its scroller keeps
+the header and the room under it clear, so its first rows scroll out from
+under them (`SplitWorkspacePlacement.clearances`). Content saying nothing
+stands under its header, keeping nothing clear, as it always has. The
+header is StateUI's own composition, so the rule is the same on every host,
+whether or not a host's own bars stand over its pages
+(`SplitPresentation.underHeader`, `SplitWorkspaceArithmetic.places`).
+
+The trap is the place's wrapper: a tab's content stands in a clipping stack
+of the workspace's own, so what the author said is read from the wrapper's
+one child, not from the place.
+
 ## The group worked in
 
 The keyboard's focus coming into a group's content - its shown tab's, or

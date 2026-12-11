@@ -28,14 +28,18 @@
 
     /// Every place's frame and every divider's slot in physical coordinates, the arrangement filling `bounds`.
     /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves; each
-    /// divider takes `dividerThickness`, and `headerSpacing` stands between each panel's header and its content.
+    /// divider takes `dividerThickness`, and `headerSpacing` stands between each panel's header and its content. A
+    /// content in `underHeader` - one ignoring the top of its safe area - reaches under its header and keeps it clear.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
     @MainActor
     public static func places(of arrangement: SplitWorkspaceArrangement, in bounds: Rect, padding: Insets,
                               direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
                               preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil, dividerThickness: Double,
-                              headerSpacing: Double = 0, measure: @escaping Measure) -> SplitWorkspacePlacement {
+                              headerSpacing: Double = 0, underHeader: Set<ElementID> = [],
+                              measure: @escaping Measure) -> SplitWorkspacePlacement {
         var tree = Tree(arrangement: arrangement, dividerThickness: dividerThickness, headerSpacing: headerSpacing,
                         measure: measure)
+        tree.underHeader = underHeader
         var result = SplitWorkspacePlacement()
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
@@ -93,6 +97,8 @@
         let headerSpacing: Double
         /// The picker standing before a header's tabs, in a room that shows one group alone.
         var picker: ElementID?
+        /// The contents reaching under their panel's header.
+        var underHeader: Set<ElementID> = []
 
         init(arrangement: SplitWorkspaceArrangement, dividerThickness: Double, headerSpacing: Double,
              measure: @escaping Measure) {
@@ -244,8 +250,14 @@
                 placeHeader(group, in: strip, direction: direction, into: &result)
                 if let content = group.content {
                     let gap = min(headerSpacing, max(0, rect.height - 2 * inset - top))
-                    result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top + gap, width: width,
-                                                  height: max(0, rect.height - 2 * inset - top - gap))
+                    if underHeader.contains(content) {
+                        result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset, width: width,
+                                                      height: max(0, rect.height - 2 * inset))
+                        result.clearances[content] = Clearance(top: top + gap, left: 0, bottom: 0, right: 0)
+                    } else {
+                        result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top + gap, width: width,
+                                                      height: max(0, rect.height - 2 * inset - top - gap))
+                    }
                 }
                 result.groups[group.node] = rect
             case .branch(let branch):

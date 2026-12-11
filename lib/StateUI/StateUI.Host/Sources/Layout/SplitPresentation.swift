@@ -186,6 +186,13 @@
         return frames
     }
 
+    /// The places whose content reaches under its panel's header: each whose content ignores the top of its safe area
+    /// - the place holds the content an author wrote as its one child.
+    /// Design: docs/design/host/workspace.md#content-under-a-header
+    static func underHeader(_ children: [MountedElement]) -> Set<ElementID> {
+        Set(children.compactMap { $0.arrangedChildren.first?.ignoresSafeArea.contains(.top) == true ? $0.id : nil })
+    }
+
     private func measurer(of children: [MountedElement]) -> SplitWorkspaceArithmetic.Measure {
         let byID = Dictionary(children.map { ($0.id, Pane(element: $0)) }, uniquingKeysWith: { first, _ in first })
         return { id, width, height in byID[id]?.size(offered: width, height: height) ?? .zero }
@@ -207,9 +214,10 @@
         placedOnce = true
         let measure = measurer(of: children)
         let reading = owner.layoutDirection
+        let under = Self.underHeader(children)
         var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
                                                  sizings: &sizings, dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                 measure: measure)
+                                                 underHeader: under, measure: measure)
         if let held = drag, let branch = held.branch {
             if plan.allocations[branch] == held.original, bounds == room, reading == direction {
                 var preview = held.start
@@ -218,7 +226,7 @@
                     plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
                                                          sizings: &scratch, preview: (branch, preview),
                                                          dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                         measure: measure)
+                                                         underHeader: under, measure: measure)
                 }
             } else { drag = nil }
         }

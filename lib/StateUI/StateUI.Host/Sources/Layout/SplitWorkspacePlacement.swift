@@ -19,6 +19,8 @@
     public internal(set) var extent = Size.zero
     /// Whether the room shows the active group alone, its picker before its tabs.
     public internal(set) var isNarrow = false
+    /// What each content reaching under its panel's header keeps clear: the header and the room under it.
+    public internal(set) var clearances: [ElementID: Clearance] = [:]
 }
 
 /// A divider between two children of one workspace branch.

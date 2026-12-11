@@ -80,6 +80,31 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(size(6).height, size(0).height + 6, "the group asks for the room too")
     }
 
+    /// A PANEL'S CONTENT REACHES UNDER ITS HEADER WHERE IT IGNORES THE TOP: it stands from the header's top, the whole
+    /// panel's height, and keeps the header and the room under it clear - its first rows scroll out from under them;
+    /// content that does not stands where it stood, keeping nothing clear.
+    func testAContentIgnoringTheTopReachesUnderItsHeader() throws {
+        let root = group(1, header: 24, headerWidth: 60, content: Size(width: 100, height: 50))
+        guard case .group(let parts) = root, let content = parts.content else { return XCTFail("a group with content") }
+        let arrangement = SplitWorkspaceArrangement(root: root, inset: 4, preview: .named("preview"))
+        func laid(under: Set<ElementID>) -> SplitWorkspacePlacement {
+            var sizings: [SplitNodeID: SplitSizing] = [:]
+            return SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 300, height: 200),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings,
+                                                   dividerThickness: 8, headerSpacing: 6, underHeader: under,
+                                                   measure: measure)
+        }
+        let clear = laid(under: [])
+        XCTAssertEqual(clear.places[content], Rect(x: 4, y: 34, width: 292, height: 162), "under its header, as it stood")
+        XCTAssertNil(clear.clearances[content], "nothing kept clear")
+
+        let under = laid(under: [content])
+        XCTAssertEqual(under.places[content], Rect(x: 4, y: 4, width: 292, height: 192), "from the header's top")
+        XCTAssertEqual(under.clearances[content], Clearance(top: 30, left: 0, bottom: 0, right: 0),
+                       "the header and the room under it kept clear")
+        XCTAssertEqual(under.places[parts.header!], clear.places[parts.header!], "the header where it stood")
+    }
+
     func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {
         let root = branch(10, .horizontal, [child(1, group(1)), child(2, group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]

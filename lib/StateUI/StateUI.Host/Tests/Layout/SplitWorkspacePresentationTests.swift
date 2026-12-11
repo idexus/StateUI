@@ -234,6 +234,41 @@ private struct Desk: View {
 }
 
 extension SplitWorkspacePresentationTests {
+    /// A TAB'S CONTENT IGNORING THE TOP REACHES UNDER ITS PANEL'S HEADER, read from the content the author wrote: its
+    /// place keeps the header clear; a content saying nothing keeps nothing clear.
+    func testATabsContentIgnoringTheTopReachesUnderItsHeader() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab("\(tab.item)") {
+                    if tab.item == .a { VStack { Rectangle() }.ignoresSafeArea(.top) } else { VStack { Rectangle() } }
+                }
+            }
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 600, height: 400))
+        let surface = try XCTUnwrap(split.surface)
+        func groups(_ node: SplitWorkspaceNode) -> [SplitWorkspaceGroup] {
+            switch node {
+            case .group(let group): [group]
+            case .branch(let branch): branch.children.flatMap { groups($0.content) }
+            }
+        }
+        let shown = try XCTUnwrap(arrangement), parts = groups(shown.root)
+        XCTAssertEqual(parts.count, 2)
+        let (under, clear) = (try XCTUnwrap(parts[0].content), try XCTUnwrap(parts[1].content))
+        let (first, second) = (try XCTUnwrap(surface.groups[parts[0].node]), try XCTUnwrap(surface.groups[parts[1].node]))
+        // A header here measures nothing (no native view); the depth kept clear is the arithmetic's own test's.
+        XCTAssertEqual(surface.places[under]?.y, first.y + shown.inset, "from its panel's top")
+        XCTAssertNotNil(surface.clearances[under], "its header kept clear")
+        XCTAssertEqual(surface.places[clear]?.y, second.y + shown.inset, "under a header of no height")
+        XCTAssertNil(surface.clearances[clear], "a content saying nothing keeps nothing clear")
+    }
+
     /// A workspace's header spacing reaches its presentation, followed from a state through the host's channel:
     /// a write of the state is the presentation's next value, with no body described again.
     func testTheHeaderSpacingFollowsItsStateThroughTheChannel() throws {
