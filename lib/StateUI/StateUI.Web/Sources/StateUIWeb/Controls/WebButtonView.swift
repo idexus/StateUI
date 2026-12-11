@@ -85,8 +85,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
         writeRole()
     }
 
-    /// The address it stands for: the page's own where the button can be chosen and the page may open it
-    /// (`WebFileToolkit.launches`); none leaves a link no address.
+    /// The address it stands for: the page's own where the button can be chosen, the host layer opens it as it is
+    /// chosen (`HostAddress`) and the page may open it (`WebFileToolkit.launches`); none leaves a link no address.
     func setAddress(_ address: String?) {
         self.address = address
         showAddress()
@@ -94,7 +94,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     private func showAddress() {
         guard anchors else { return }
-        attribute("href", isEnabled ? address.flatMap { WebFileToolkit.launches($0) ? $0 : nil } : nil)
+        let opened = address.flatMap { HostAddress.namesItsScheme($0) && WebFileToolkit.launches($0) ? $0 : nil }
+        attribute("href", isEnabled ? opened : nil)
     }
 
     /// The padding the application writes: around a split's words and arrow as around a plain button's - its start

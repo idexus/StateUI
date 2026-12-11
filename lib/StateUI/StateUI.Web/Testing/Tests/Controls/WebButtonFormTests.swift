@@ -73,6 +73,23 @@ final class WebButtonFormTests: XCTestCase {
         ])
     }
 
+    /// A LINK WHOSE ADDRESS OPENS NOTHING GIVES THE BROWSER NOTHING TO FOLLOW: one naming no scheme - an empty one, one
+    /// with spaces before its scheme - opens nothing as it is chosen (`HostAddress`), and holds no `href` either.
+    func testALinkOpeningNothingHoldsNoAddress() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            VStack {
+                Link("Padded", address: "  https://example.com/docs")
+                Link("Empty", address: "")
+                Link("Docs", address: "https://example.com/docs")
+            }
+        }
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(try host.views(WebButtonView.self).map(shape), [
+            "a - link - -", "a - link - -", "a https://example.com/docs link - -",
+        ])
+    }
+
     /// A LINK WHOSE ADDRESS A STATE HOLDS IS THE PAGE'S `<a>` TOO, its `href` following each write of the state.
     func testALinkFollowsTheAddressItsStateHolds() throws {
         WebRuntime.shared?.finish()
