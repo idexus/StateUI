@@ -11,7 +11,8 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, movesByTheMenu, standsTheTools,
+         followsTheFocus, choosesATab, spacesTheHeader, groundsTheHeader, keepsItsHeight, movesByTheMenu,
+         standsTheTools,
          mirrorsAToggle]
     }
 
@@ -359,6 +360,49 @@ extension SplitWorkspaceFamily {
             s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under - 4)), false,
                      "a press on the ground reaches nothing under it")
             s.expect(try s.reaches(scroller, at: Point(x: 20, y: first - under + 60)), true, "below it, row 1 takes it")
+        }
+    }
+
+    /// A workspace standing as tall as its panels ask stands as tall with its content under its header: what the content
+    /// keeps clear of the header is room it already has.
+    @MainActor
+    private static var keepsItsHeight: ConformanceCase {
+        ConformanceCase("aWorkspaceStandsAsTallWithItsContentUnderItsHeader", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(LayoutContract.ignoresSafeArea, on: "Stack"),
+            VerdictSubject(ViewContract.presentationFrameChanged, on: SplitWorkspaceContract.self),
+            VerdictSubject(ViewContract.layoutFrameChanged, on: "Stack"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            let edges = State<SafeAreaEdges>(wrappedValue: [])
+            let frames = Received<[Double]>()
+            let rooms = Received<[Double]>()
+            // The panels stand at once where they are placed: what is read is where they rest.
+            s.start(reducesMotion: true) {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            VStack { ScrollView { VStack { ForEach(0..<3) { _ in Rectangle().fill(.blue).height(40) } } } }
+                                .ignoresSafeArea(edges.wrappedValue)
+                                .onEvent(ViewContract.layoutFrameChanged) { rooms.values.append($0) }
+                        }
+                    }
+                    .headerSpacing(8)
+                    .width(240)
+                    .onEvent(ViewContract.presentationFrameChanged) { frames.values.append($0) }
+                }
+                .verticalAlignment(.start)
+            }
+            let tall = { frames.values.last.map { ViewFrameReport.size($0)[1] } }
+            let top = { rooms.values.last.map { ViewFrameReport.inWindow($0)[1] } }
+            s.settle { (tall() ?? 0) > 0 && top() != nil }
+            let (clear, below) = (tall() ?? 0, top() ?? 0)
+            edges.wrappedValue = [.top]
+            // Its content under its header, the workspace as it then stands.
+            s.settle { (top() ?? below) < below - 8 }
+            s.frame()
+            s.expect(tall().map { abs($0 - clear) <= 1 } ?? false, true, "as tall: \(tall() ?? 0) beside \(clear)")
         }
     }
 

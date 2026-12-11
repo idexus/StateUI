@@ -172,7 +172,7 @@ StyledElement 11
 SplitView 12
 DividedElement 2
 SplitDivider 4
-SplitWorkspace 16
+SplitWorkspace 17
 uikit ContentModeElement 2
 ShortcutElement 4
 Spacer 3

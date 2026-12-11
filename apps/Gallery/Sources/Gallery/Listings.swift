@@ -11459,8 +11459,9 @@ enum Listings {
         @State private var under = true
 
         var body: some View {
-            VStack {
-                Toggle("Under the headers", isOn: $under).kind(.switch)
+            // The switch as tall as it asks, the workspace filling the rest of the room.
+            Grid {
+                Toggle("Under the headers", isOn: $under).kind(.switch).gridRow(0)
                 SplitWorkspace($layout) { tab in
                     SplitTab(tab.item == .files ? "Files" : "Note") {
                         // A grid's one cell fills the panel, so its list stands as tall as the panel.
@@ -11475,8 +11476,10 @@ enum Listings {
                     }
                 }
                 .panelShape(.roundedRectangle(12))
+                .gridRow(1)
             }
-            .spacing(12)
+            .rows(.automatic, .fill)
+            .rowSpacing(12)
         }
         """#,
         "PersistentStateSample": #"""

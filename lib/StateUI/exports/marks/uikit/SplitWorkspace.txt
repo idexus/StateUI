@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 SplitWorkspace: ✅
 SplitWorkspace.arrangement: ✅
 SplitWorkspace.branchResized: ✓ pan on a part of SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
