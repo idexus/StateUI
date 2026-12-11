@@ -48,7 +48,7 @@ final class AndroidLinkContentTests: XCTestCase {
             let heard = Heard()
             let host = AndroidRuntime.running(reducesMotion: true) { DocumentationPage(heard: heard) }
             host.layOut()
-            let link = try XCTUnwrap(host.views(AndroidLinkView.self).first)
+            let link = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             let holder = try XCTUnwrap(link.contentHolder)
             let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
 
@@ -71,7 +71,7 @@ final class AndroidLinkContentTests: XCTestCase {
             let heard = Heard()
             let host = AndroidRuntime.running(reducesMotion: true) { DocumentationPage(heard: heard, enabled: false) }
             host.layOut()
-            let link = try XCTUnwrap(host.views(AndroidLinkView.self).first)
+            let link = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             let holder = try XCTUnwrap(link.contentHolder)
             let content = try XCTUnwrap(host.views(AndroidStackView.self).last)
             let (x, y) = (Float(content.frame.x + content.frame.width / 2), Float(content.frame.y + content.frame.height / 2))

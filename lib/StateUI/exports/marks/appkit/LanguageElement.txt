@@ -1,4 +1,4 @@
-# revision 9.1
+# revision 10.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -9,7 +9,6 @@ Grid.language: – AppKit gives a view no language of its own: VoiceOver reads i
 Image.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 ItemsView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Line.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-Link.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Map.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 MotionLayout.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Path.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

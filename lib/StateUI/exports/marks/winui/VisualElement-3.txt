@@ -1,29 +1,30 @@
-# revision 44.5
+# revision 46.5
+Button.accessibilityPresence: ✅
 Button.layoutFrame: ✅
 Button.rotation: ✅
-Canvas.accessibilityPresence: ✅
-Canvas.scaleX: ✅
-Capsule.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-ColorPicker.accessibilityHeading: ✅
-ColorPicker.isVisible: ✅
-DatePicker.maximumHeight: ✅
-DatePicker.maximumWidth: ✅
-DatePicker.pivotX: ✅
-Ellipse.rotationY: ✓ read rotationY of Ellipse: the host's own tip, checked against the projection it laid on the element
-Ellipse.zIndex: ✅
-Grid.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Image.accessibilityPresence: ✅
-Image.opacity: ✅
-ItemsView.ignoresInput: ✅
-ItemsView.pivotY: ✅
-Line.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Line.accessibilityActions: – UI Automation offers no action of an application's own words.
-Link.accessibilityPresence: ✅
-Link.opacity: ✅
+Button.scaleX: ✅
+Canvas.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Capsule.accessibilityHeading: ✅
+Capsule.isVisible: ✅
+ColorPicker.maximumHeight: ✅
+ColorPicker.maximumWidth: ✅
+ColorPicker.pivotX: ✅
+DatePicker.rotationY: ✓ read rotationY of DatePicker: the host's own tip, checked against the projection it laid on the element
+DatePicker.zIndex: ✅
+Ellipse.accessibilityHint: ✅
+Ellipse.translationX: ✅
+Grid.accessibilityPresence: ✅
+Grid.height: ✅
+Grid.width: ✅
+Image.ignoresInput: ✅
+Image.pivotY: ✅
+ItemsView.accessibilityHeading: ✅
+ItemsView.scale: ✅
+Line.accessibilityPresence: ✅
+Line.opacity: ✅
 Map.ignoresInput: 🧩
 Map.pivotY: 🧩
-MotionLayout.accessibilityHint: ✅
-MotionLayout.translationX: ✅
+MotionLayout.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Path.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Path.translationY: ✅
 Picker.tooltip: ✅
@@ -58,10 +59,9 @@ SplitWorkspace.scale: ✅
 Stack.tooltip: ✅
 Stepper.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Stepper.translationY: ✅
-Surface.accessibilityHint: ✅
-Surface.translationX: ✅
-Text.accessibilityHeading: ✅
-Text.scale: ✅
+Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Text.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Text.translationY: ✅
 TextEditor.accessibilityLabel: ✅
 TextEditor.scaleY: ✅
 TextField.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.

@@ -1156,10 +1156,6 @@ extension ControlDictionary {
             ColorPicker($tint)
             """#),
 
-        (LinkContract.self, #"""
-            Link("Terms of use", address: "https://stateui.dev/terms")
-            """#),
-
         (ControlContentElementContract.self, #"""
             @State var opened = 0
 

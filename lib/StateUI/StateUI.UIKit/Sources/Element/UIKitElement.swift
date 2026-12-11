@@ -142,6 +142,8 @@ final class UIKitElement: NativeElement {
 
     func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
+        // Words a state carries name a control holding content anew, as described ones do.
+        if element.changesAccessibility(changed) { applyAccessibility() }
         if changed.contains(.isPresented) { configurePopover() }
         if changed.contains(.showsSidebarToggle) { offerSidebarToggle() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = controller as? UIKitSidebarViewController {

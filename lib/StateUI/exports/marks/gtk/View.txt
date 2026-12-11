@@ -1,4 +1,4 @@
-# revision 63.1
+# revision 64.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -429,49 +429,6 @@ Line.transition: ✅
 Line.transitionID: ✅
 Line.transitionScope: ✅
 Line.verticalAlignment: ✅
-Link.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.area: ✅
-Link.dismissed: ✅
-Link.dragEnded: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragStarting: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragText: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.droppedFileTypes: ✓ dropFiles on Link: the drop target's signal told the driver's files, no drag GTK began
-Link.filesDropped: ✓ dropFiles on Link: the drop target's signal told the driver's files, no drag GTK began
-Link.gridColumn: ✅
-Link.gridColumnSpan: ✅
-Link.gridRow: ✅
-Link.gridRowSpan: ✅
-Link.heldChanged: ✅
-Link.horizontalAlignment: ✅
-Link.interaction: ✅
-Link.isDraggable: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.layoutBody: ✅
-Link.layoutFrameChanged: ✅
-Link.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Link.longPressed: ✅
-Link.margin: ✅
-Link.panTouchCount: ✅
-Link.panUpdated: ✅
-Link.pinchUpdated: ✓ pinch on Link: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Link.pointerMoved: ✅
-Link.pointerPressed: ✅
-Link.pointerReleased: ✅
-Link.presentationFrameChanged: ✅
-Link.presentationSample: ✅
-Link.rotationUpdated: ✓ rotate on Link: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Link.splitLength: ✅
-Link.swipeDirections: ✅
-Link.swipeThreshold: ✅
-Link.swiped: ✅
-Link.tapCount: ✅
-Link.tapped: ✅
-Link.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.transition: ✅
-Link.transitionID: ✅
-Link.transitionScope: ✅
-Link.verticalAlignment: ✅
 Map.allowsDrop: 🧩
 Map.area: 🧩
 Map.dismissed: 🧩

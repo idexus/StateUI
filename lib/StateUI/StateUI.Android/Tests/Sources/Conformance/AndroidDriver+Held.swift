@@ -62,6 +62,10 @@ extension AndroidDriver {
         case (ToggleContract.kind.token, is AndroidSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AndroidCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (ToggleContract.kind.token, is AndroidToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the control is: Android's `Button`, or a link's text view, which is none.
+        case (ButtonContract.kind.token, let button as AndroidButtonView):
+            let plain = Java.jni.IsInstanceOf(Java.env, button.reference, JavaAPI.button) != 0
+            return (plain ? ButtonKind.button : .link).memberValue
         case (LanguageElementContract.language.token, let words as AndroidTextualView): return Self.textLocale(of: words)
         case (.isPresented, let popover as AndroidPopoverView): return popover.windowShows.memberValue
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing

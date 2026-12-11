@@ -107,7 +107,6 @@ of its members each meets, and why a cell is empty.
 | [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ItemsView](controls/ItemsView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Line](controls/Line.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Link](controls/Link.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Map](controls/Map.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
 | [MapMarker](controls/MapMarker.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
 | [Menu](controls/Menu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -246,8 +245,7 @@ contract.
 | `Grid` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid |
 | `ScrollView` | `NSScrollView` | `UIScrollView` | `ScrollView` / `HorizontalScrollView` | `ScrollViewer` | `GtkScrolledWindow` | `overflow: auto` |
 | `Text` / `TextSpans` / `TextSpan` | `NSTextField` label; `NSAttributedString` runs | `UILabel`; `NSAttributedString` runs | `TextView`; `SpannableStringBuilder` spans | `TextBlock`; `Run` inlines | `GtkLabel`; `PangoAttrList` runs | `<span>`; `<span>` runs |
-| `Button` | `NSButton` | `UIButton` | `Button` | `Button` | `GtkButton` | `<button>` |
-| `Link` | a borderless `NSButton` in the link color, the link role | a plain `UIButton` in the link color, the link trait | a `TextView` in the theme's link color, underlined | `HyperlinkButton` | `GtkLinkButton` | `<a href>` |
+| `Button` | `NSButton`; in a link's form with no bezel, in the link color, the link role | `UIButton`; in a link's form plain, in the link color, the link trait | `Button`; in a link's form a `TextView` in the theme's link color, underlined | `Button`; in a link's form `HyperlinkButton` | `GtkButton`; in a link's form `GtkLinkButton` | `<button>`; holding an address `<a href>` |
 | `Image` | `NSImageView` | `UIImageView` | `ImageView` | `Image` | custom `GtkWidget` drawing a `GdkTexture` | `<img>` |
 | `TextField` | `NSTextField` / `NSSecureTextField` | `UITextField` | `EditText` | `TextBox` / `PasswordBox` | `GtkEntry` | `<input type=text>` / `<input type=password>` |
 | `TextEditor` | `NSTextView` in an `NSScrollView` | `UITextView` | multi-line `EditText` | multi-line `TextBox` | `GtkTextView` in a `GtkScrolledWindow` | `<textarea>` |
@@ -492,7 +490,7 @@ Every control, and every part an application, its windows and its pages are made
 
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Button](controls/Button.md) | 117 | 69 ✅ · 3 ☑️ · 39 ✓ · 4 – | 68 ✅ · 2 ☑️ · 41 ✓ · 5 – | 88 ✅ · 7 ☑️ · 13 ✓ · 5 – | 78 ✅ · 3 ☑️ · 30 ✓ · 6 – | 80 ✅ · 3 ☑️ · 27 ✓ · 7 – | 91 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Button](controls/Button.md) | 119 | 70 ✅ · 3 ☑️ · 40 ✓ · 4 – | 69 ✅ · 2 ☑️ · 42 ✓ · 5 – | 89 ✅ · 7 ☑️ · 14 ✓ · 5 – | 79 ✅ · 3 ☑️ · 31 ✓ · 6 – | 81 ✅ · 3 ☑️ · 28 ✓ · 7 – | 92 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Canvas](controls/Canvas.md) | 84 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 3 – | 45 ✅ · 3 ☑️ · 29 ✓ · 6 – | 52 ✅ · 3 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 58 ✅ · 4 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [ColorPicker](controls/ColorPicker.md) | 91 | 49 ✅ · 3 ☑️ · 37 ✓ · 2 – | 44 ✅ · 3 ☑️ · 39 ✓ · 5 – | 91 – | 54 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 3 ☑️ · 24 ✓ · 7 – | 64 ✅ · 2 ☑️ · 21 ✓ · 4 – |
@@ -502,7 +500,6 @@ Every control, and every part an application, its windows and its pages are made
 | [Image](controls/Image.md) | 87 | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 47 ✅ · 2 ☑️ · 30 ✓ · 7 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [ItemsView](controls/ItemsView.md) | 101 | 52 ✅ · 3 ☑️ · 41 ✓ · 5 – | 50 ✅ · 3 ☑️ · 43 ✓ · 5 – | 79 ✅ · 5 ☑️ · 13 ✓ · 3 – | 61 ✅ · 3 ☑️ · 28 ✓ · 9 – | 64 ✅ · 2 ☑️ · 24 ✓ · 10 – | 71 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [Line](controls/Line.md) | 92 | 51 ✅ · 3 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 37 ✓ · 1 – | 74 ✅ · 5 ☑️ · 10 ✓ · 2 – | 53 ✅ · 2 ☑️ · 30 ✓ · 7 – | 60 ✅ · 3 ☑️ · 22 ✓ · 7 – | 66 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Link](controls/Link.md) | 94 | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 46 ✅ · 3 ☑️ · 40 ✓ · 5 – | 70 ✅ · 6 ☑️ · 13 ✓ · 4 – | 56 ✅ · 3 ☑️ · 29 ✓ · 6 – | 59 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 91 | 48 ✅ · 3 ☑️ · 38 ✓ · 2 – | 48 ✅ · 3 ☑️ · 38 ✓ · 2 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [MotionLayout](controls/MotionLayout.md) | 99 | 54 ✅ · 2 ☑️ · 37 ✓ · 2 – | 53 ✅ · 3 ☑️ · 39 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 3 – | 59 ✅ · 3 ☑️ · 28 ✓ · 8 – | 60 ✅ · 2 ☑️ · 24 ✓ · 9 – | 72 ✅ · 2 ☑️ · 21 ✓ · 4 – |
 | [Path](controls/Path.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 37 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 61 ✅ · 4 ☑️ · 22 ✓ · 7 – | 67 ✅ · 3 ☑️ · 21 ✓ · 3 – |
@@ -530,10 +527,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 87 | 41 ✅ · 4 ☑️ · 37 ✓ · 5 – | 43 ✅ · 3 ☑️ · 37 ✓ · 4 – | 64 ✅ · 6 ☑️ · 10 ✓ · 6 – | 46 ✅ · 4 ☑️ · 28 ✓ · 8 – | 52 ✅ · 4 ☑️ · 22 ✓ · 9 – | 60 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 2 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1996 | 1946 | 2705 | 2120 | 2275 | 2548 |
-| ✓ |  | 1421 | 1465 | 411 | 1053 | 878 | 779 |
-| – |  | 98 | 106 | 200 | 257 | 283 | 147 |
-| **Met** | 3670 | **3515** | **3517** | **3316** | **3430** | **3436** | **3474** |
+| ✅ |  | 1946 | 1901 | 2636 | 2065 | 2217 | 2482 |
+| ✓ |  | 1384 | 1426 | 399 | 1025 | 854 | 758 |
+| – |  | 96 | 101 | 196 | 251 | 276 | 144 |
+| **Met** | 3578 | **3426** | **3428** | **3231** | **3341** | **3347** | **3384** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -657,7 +654,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | Element | Members | Count | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [BottomView](controls/BottomView.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [Button](controls/Button.md) | `role` | 1 | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Button](controls/Button.md) | `role`, `kind`, `address` | 3 | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 1 ✅ · 1 ☑️ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ |
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
@@ -665,7 +662,6 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 1 ✅ |  | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [Link](controls/Link.md) | `address` | 1 | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ |
 | [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
 | [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `meaning`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
@@ -716,8 +712,8 @@ realizes the element and each of its members.
 
 `Anchor`, `Application`, `BottomView`, `Button`, `ButtonMenu`, `Canvas`,
 `Capsule`, `ColorPicker`, `ContextMenu`, `ControlContent`, `DatePicker`,
-`Ellipse`, `Grid`, `Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`,
-`Menu`, `MenuBar`, `MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`,
+`Ellipse`, `Grid`, `Image`, `ItemsView`, `Line`, `Map`, `MapMarker`, `Menu`,
+`MenuBar`, `MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`,
 `MenuToggle`, `MotionLayout`, `NavigationStack`, `Overlay`, `Page`, `Path`,
 `Picker`, `Polygon`, `Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`,
 `ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`,

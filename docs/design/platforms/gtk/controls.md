@@ -117,11 +117,15 @@ still clicks.
 
 ## A link
 
-A link is GTK's `GtkLinkButton` holding an empty address, its words in the
-theme's link color or, by Pango attributes, the tree's. Its `activate-link`
-is the host's and answers that it took the link, so GTK opens nothing and
-marks nothing visited; the host layer opens the address
-(`host/runtime.md#a-link-chosen`).
+A link is the button in a link's form (`GTKButtonView.kind`): GTK's
+`GtkLinkButton` holding an empty address, its words in the theme's link
+color or, by Pango attributes, the tree's. Its `activate-link` is the host's
+and answers that it took the link, so GTK opens nothing and marks nothing
+visited; its `clicked` is heard as a button's, and the host layer opens the
+address (`host/runtime.md#a-link-chosen`). It is a `GtkButton`, so the
+button view's child, picture and box are its own. A button that stays
+pressed, or opens a menu by its click or its arrow, is GTK's own control for
+that whatever form it says.
 
 ## A color picker
 

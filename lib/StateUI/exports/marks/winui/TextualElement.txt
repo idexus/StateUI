@@ -1,6 +1,5 @@
-# revision 7.1
+# revision 8.1
 Button.textCase: ✅
-Link.textCase: ✅
 SearchField.textCase: ✅
 Text.textCase: ✅
 TextEditor.textCase: ✅

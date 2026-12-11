@@ -42,12 +42,11 @@ final class GTKLinkContentTests: XCTestCase {
             let host = GTKRuntime.running { DocumentationPage(words: words, heard: heard) }
             host.layOut()
             host.fileToolkit.holdsForTesting = true
-            let link = try XCTUnwrap(host.views(GTKLinkView.self).first)
+            let link = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let layout = try XCTUnwrap(link.contentLayout)
             let content = try XCTUnwrap(host.views(GTKStackView.self).last)
 
             XCTAssertTrue(gtk_button_get_child(link.widget.of(GtkButton.self)) == layout.widget, "the layout is its own child")
-            XCTAssertNil(link.label, "no label of words")
             words.wrappedValue = "Guides"
             host.runtime.pump.turn()
             host.layOut()
@@ -78,7 +77,7 @@ final class GTKLinkContentTests: XCTestCase {
             }
             host.layOut()
             host.fileToolkit.holdsForTesting = true
-            let link = try XCTUnwrap(host.views(GTKLinkView.self).first)
+            let link = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let layout = try XCTUnwrap(link.contentLayout)
             let content = try XCTUnwrap(host.views(GTKStackView.self).last)
             XCTAssertEqual(gtk_widget_is_sensitive(layout.widget), 0, "its content takes no pointer")

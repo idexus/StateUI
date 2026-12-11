@@ -1,4 +1,4 @@
-# revision 13.3
+# revision 15.4
 Button.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the canvas with its first color alone.
 Capsule.background: – A WinUI shape is its figure alone: it paints no ground around it.
@@ -9,7 +9,6 @@ Grid.background: ☑️ An element's acrylic is not drawn yet: a blur or glass s
 Image.background: – WinUI's picture paints the picture alone, no ground around it.
 ItemsView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Line.background: – A WinUI shape is its figure alone: it paints no ground around it.
-Link.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Map.background: 🧩
 MotionLayout.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 NavigationStack.background: ✅

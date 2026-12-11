@@ -1,29 +1,30 @@
-# revision 44.1
+# revision 46.1
+Button.accessibilityLabel: ✅
 Button.accessibilityPresence: ✅
-Canvas.accessibilityLabel: ✅
-Capsule.maximumHeight: ✅
-Capsule.maximumWidth: ✅
-Capsule.minimumHeight: ✅
-Capsule.minimumWidth: ✅
-Capsule.scale: ✓ read scale of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.accessibilityPresence: ✅
-DatePicker.accessibilityLabel: ✅
-Ellipse.maximumHeight: ✅
-Ellipse.maximumWidth: ✅
-Ellipse.minimumHeight: ✅
-Ellipse.minimumWidth: ✅
-Ellipse.scale: ✓ read scale of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.accessibilityLabel: ✅
-Image.height: ✅
-Image.rotationY: ✓ read rotationY of Image: the host's own transform, checked against the layer it composed itself
-Image.width: ✅
-ItemsView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Line.accessibilityAdjusted: ✅
-Link.zIndex: ✅
+Canvas.maximumHeight: ✅
+Canvas.maximumWidth: ✅
+Canvas.minimumHeight: ✅
+Canvas.minimumWidth: ✅
+Canvas.scale: ✓ read scale of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.accessibilityPresence: ✅
+ColorPicker.accessibilityLabel: ✅
+DatePicker.maximumHeight: ✅
+DatePicker.maximumWidth: ✅
+DatePicker.minimumHeight: ✅
+DatePicker.minimumWidth: ✅
+DatePicker.scale: ✓ read scale of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.accessibilityPresence: ✅
+Grid.maximumHeight: ✅
+Grid.maximumWidth: ✅
+Grid.minimumHeight: ✅
+Grid.minimumWidth: ✅
+Grid.scale: ✓ read scale of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+ItemsView.accessibilityPresence: ✅
+Line.zIndex: ✅
 Map.isVisible: ✅
 Map.rotation: ✓ read rotation of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.opacity: ✅
-MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own transform, checked against the layer it composed itself
+MotionLayout.tooltip: ✅
 Path.zIndex: ✅
 Picker.isVisible: ✅
 Picker.rotation: ✓ read rotation of Picker: the host's own transform, checked against the layer it composed itself
@@ -51,8 +52,10 @@ SplitWorkspace.maximumWidth: ✅
 SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityHint: ✅
 Stepper.accessibilityPresence: ✅
-Surface.accessibilityPresence: ✅
-Text.accessibilityPresence: ✅
+Surface.accessibilityLabel: ✅
+Text.height: ✅
+Text.rotationY: ✓ read rotationY of Text: the host's own transform, checked against the layer it composed itself
+Text.width: ✅
 TextEditor.accessibilityHint: ✅
 TextField.maximumHeight: ✅
 TextField.maximumWidth: ✅

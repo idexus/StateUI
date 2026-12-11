@@ -11,7 +11,8 @@ extension UIKitRegistrations {
     /// user's tap as its click, and the press as it goes down and is let go.
     static func buttons(_ registry: Registry<UIView>) {
         registry.add(ButtonContract.self, create: { reports in
-            let button = UIKitButtonView(holdsContent: ControlContent.shows(made: reports.made))
+            let button = UIKitButtonView(
+                kind: ButtonForm.made(reports.made), holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
             button.onReleased = { reports.raise(PressElementContract.released) }
@@ -72,6 +73,9 @@ extension UIKitRegistrations {
                 case .normal, nil: .normal
                 }
             }
+            // Its form is read as it is made, and its address is the host layer's to open as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { _, _ in }
             button.declares(ClickElementContract.clicked)
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)

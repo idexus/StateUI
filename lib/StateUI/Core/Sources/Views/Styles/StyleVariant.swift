@@ -23,6 +23,6 @@ struct StyleVariant: Equatable {
 
     /// Whether `node` holds the value.
     func worn(by node: Node) -> Bool {
-        node.type == target && (node.properties[member] ?? unsaid) == value
+        node.styleTarget == target && (node.properties[member] ?? unsaid) == value
     }
 }

@@ -7,9 +7,10 @@
 import UIKit
 import XCTest
 
-/// A link stands as large as its words, so a touch on them reaches it, and grays while it cannot be chosen.
+/// A button in a link's form stands as large as its words, so a touch on them reaches it, and grays while it
+/// cannot be chosen.
 @MainActor
-final class UIKitLinkViewTests: XCTestCase {
+final class UIKitLinkFormTests: XCTestCase {
     /// A touch on each link's words reaches that link where links stand with other controls in a scrolled page.
     func testATouchOnEachLinksWordsReachesItInAPage() throws {
         let page = State(wrappedValue: "https://www.swift.org")
@@ -27,7 +28,7 @@ final class UIKitLinkViewTests: XCTestCase {
         }
         defer { host.finish() }
         host.layOut()
-        let links = host.views(UIKitLinkView.self)
+        let links = host.views(UIKitButtonView.self)
         XCTAssertEqual(links.count, 3)
         host.settle { links.allSatisfy { $0.bounds.height > 0 } }
         for link in links {
@@ -35,7 +36,9 @@ final class UIKitLinkViewTests: XCTestCase {
             let words = try XCTUnwrap(link.titleLabel)
             let middle = words.convert(CGPoint(x: words.bounds.midX, y: words.bounds.midY), to: window)
             let hit = window.hitTest(middle, with: nil)
-            XCTAssertTrue(hit === link, "\(link.wordsForTesting): \(link.frame), words at \(middle), hit \(String(describing: hit))")
+            XCTAssertTrue(
+                hit === link,
+                "\(link.configuration?.title ?? ""): \(link.frame), words at \(middle), hit \(String(describing: hit))")
         }
     }
 
@@ -47,7 +50,7 @@ final class UIKitLinkViewTests: XCTestCase {
         }
         defer { host.finish() }
         host.layOut()
-        let link = try XCTUnwrap(host.views(UIKitLinkView.self).first)
+        let link = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         link.layoutIfNeeded()
         let chosen = try XCTUnwrap(link.titleLabel?.textColor)
 

@@ -1,26 +1,29 @@
-# revision 44.1
+# revision 46.1
+Button.accessibilityPresence: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.scaleX: ✓ read scaleX of Button: the host's own transform, checked against the layer it composed itself
-Canvas.accessibilityPresence: ✅
-Capsule.accessibilityHint: ✅
-ColorPicker.maximumHeight: ✅
-ColorPicker.maximumWidth: ✅
-ColorPicker.scaleX: ✓ read scaleX of ColorPicker: the host's own transform, checked against the layer it composed itself
-DatePicker.accessibilityPresence: ✅
-Ellipse.accessibilityHint: ✅
-Grid.accessibilityPresence: ✅
-Image.accessibilityLabel: ✅
-ItemsView.maximumHeight: ✅
-ItemsView.maximumWidth: ✅
-ItemsView.minimumHeight: ✅
-ItemsView.minimumWidth: ✅
-ItemsView.scale: ✓ read scale of ItemsView: the host's own transform, checked against the layer it composed itself
-Line.opacity: ✅
-Line.rotationX: ✓ read rotationX of Line: the host's own transform, checked against the layer it composed itself
-Link.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Canvas.accessibilityHint: ✅
+Capsule.maximumHeight: ✅
+Capsule.maximumWidth: ✅
+Capsule.scaleX: ✓ read scaleX of Capsule: the host's own transform, checked against the layer it composed itself
+ColorPicker.accessibilityPresence: ✅
+DatePicker.accessibilityHint: ✅
+Ellipse.maximumHeight: ✅
+Ellipse.maximumWidth: ✅
+Ellipse.scaleX: ✓ read scaleX of Ellipse: the host's own transform, checked against the layer it composed itself
+Grid.accessibilityHint: ✅
+Image.maximumHeight: ✅
+Image.maximumWidth: ✅
+Image.minimumHeight: ✅
+Image.minimumWidth: ✅
+Image.scale: ✓ read scale of Image: the host's own transform, checked against the layer it composed itself
+ItemsView.accessibilityPresence: ✅
+Line.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Map.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-MotionLayout.accessibilityPresence: ✅
+MotionLayout.height: ✅
+MotionLayout.rotationY: ✓ read rotationY of MotionLayout: the host's own transform, checked against the layer it composed itself
+MotionLayout.width: ✅
 Path.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Picker.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Polygon.opacity: ✅
@@ -43,10 +46,8 @@ SplitWorkspace.accessibilityRole: ✅
 Stack.layoutDirection: ✅
 Stepper.ignoresInput: ✅
 Stepper.scaleY: ✓ read scaleY of Stepper: the host's own transform, checked against the layer it composed itself
-Surface.maximumHeight: ✅
-Surface.maximumWidth: ✅
-Surface.scaleX: ✓ read scaleX of Surface: the host's own transform, checked against the layer it composed itself
-Text.accessibilityPresence: ✅
+Surface.accessibilityPresence: ✅
+Text.accessibilityLabel: ✅
 TextEditor.layoutDirection: ✅
 TextField.accessibilityRole: ✅
 TimePicker.ignoresInput: ✅

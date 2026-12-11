@@ -1,4 +1,5 @@
 Button
+  address
   contentMode
   fontAttributes
   fontFamily
@@ -9,6 +10,7 @@ Button
   iconSize
   iconSpacing
   isFontAutoScalingEnabled
+  kind
   letterSpacing
   lineBreak
   lineWidth
@@ -99,12 +101,6 @@ Line
   lineWidth
   stroke
   to
-Link
-  address
-  text
-  textCase
-  textColor
-  clicked()
 MotionLayout
   clipsContent
   ignoresInput

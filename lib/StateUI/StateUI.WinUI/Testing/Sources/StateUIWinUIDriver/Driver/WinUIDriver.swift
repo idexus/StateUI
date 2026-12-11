@@ -400,9 +400,6 @@ final class WinUIDriver: HostDriver {
         case let button as WinUIButtonView:
             stateui_winui_button_invoke(button.handle)
             return
-        case let link as WinUILinkView:
-            stateui_winui_button_invoke(link.handle)
-            return
         case let view? where view.hearing.contains(.taps):
             guard stateui_winui_press(view.handle) else { throw DriverCannot(.activate, on: element) }
             return

@@ -76,11 +76,12 @@ final class WebScreenReaderTests: XCTestCase {
             }
         }
         for _ in 0..<5 { host.step() }
+        // The button met, the one left out, and the link, a button in a link's form, left out with what it holds.
         let buttons = host.views(WebButtonView.self)
-        XCTAssertEqual(try buttons.map(met), ["button Save", ""])
+        XCTAssertEqual(try buttons.map(met), ["button Save", "", ""])
 
         let controls: [WebDOMView] = [buttons[1]] + host.views(WebToggleView.self) + host.views(WebTextInputView.self)
-            + host.views(WebSliderView.self) + host.views(WebProgressBarView.self) + host.views(WebLinkView.self)
+            + host.views(WebSliderView.self) + host.views(WebProgressBarView.self) + [buttons[2]]
             + host.views(WebSpinnerView.self)
         XCTAssertEqual(controls.count, 7)
         for control in controls {

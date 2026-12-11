@@ -1,30 +1,30 @@
-# revision 44.5
+# revision 46.5
 Button.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Button.accessibilityActions: – UI Automation offers no action of an application's own words.
-Canvas.accessibilityPresence: ✅
-Canvas.opacity: ✅
-Capsule.ignoresInput: ✅
-Capsule.pivotY: ✅
-ColorPicker.accessibilityHeading: ✅
-ColorPicker.scale: ✅
-DatePicker.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-DatePicker.translationY: ✅
-Ellipse.tooltip: ✅
-Grid.presentationFrame: ✅
-Grid.rotationX: ✓ read rotationX of Grid: the host's own tip, checked against the projection it laid on the element
-Image.accessibilityPresence: ✅
-Image.scaleX: ✅
-ItemsView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Line.layoutFrame: ✅
-Line.rotation: ✅
-Link.accessibilityPresence: ✅
-Link.scaleX: ✅
+Button.accessibilityPresence: ✅
+Button.opacity: ✅
+Canvas.ignoresInput: ✅
+Canvas.pivotY: ✅
+Capsule.accessibilityHeading: ✅
+Capsule.scale: ✅
+ColorPicker.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+ColorPicker.translationY: ✅
+DatePicker.tooltip: ✅
+Ellipse.layoutDirection: ✓ read layoutDirection of Ellipse: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+Ellipse.maximumHeight: ✅
+Ellipse.maximumWidth: ✅
+Ellipse.minimumHeight: ✅
+Ellipse.minimumWidth: ✅
+Grid.accessibilityLabel: ✅
+Grid.scaleY: ✅
+Image.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+ItemsView.accessibilityHeading: ✅
+ItemsView.isVisible: ✅
+Line.accessibilityPresence: ✅
+Line.scaleX: ✅
 Map.accessibilityValue: 🧩
-MotionLayout.layoutDirection: ✓ read layoutDirection of MotionLayout: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.minimumHeight: ✅
-MotionLayout.minimumWidth: ✅
+MotionLayout.presentationFrame: ✅
+MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own tip, checked against the projection it laid on the element
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.pivotX: ✅
@@ -59,13 +59,11 @@ Stack.zIndex: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.pivotX: ✅
-Surface.layoutDirection: ✓ read layoutDirection of Surface: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Surface.maximumHeight: ✅
-Surface.maximumWidth: ✅
-Surface.minimumHeight: ✅
-Surface.minimumWidth: ✅
-Text.accessibilityHeading: ✅
-Text.isVisible: ✅
+Surface.presentationFrame: ✅
+Surface.rotationX: ✓ read rotationX of Surface: the host's own tip, checked against the projection it laid on the element
+Text.maximumHeight: ✅
+Text.maximumWidth: ✅
+Text.pivotX: ✅
 TextEditor.accessibilityPresence: ✅
 TextEditor.height: ✅
 TextEditor.width: ✅

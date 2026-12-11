@@ -34,7 +34,7 @@
                 s.expect(heard.values, [1, 2], "each click heard once")
                 s.expect(try s.held(TextElementContract.text, on: s.element("label")), "count 2")
             },
-            ConformanceCase("Link.aChosenLinkIsHeardOnce", proves: [VerdictSubject(ClickElementContract.clicked, on: LinkContract.self)]) { s in
+            ConformanceCase("Link.aChosenLinkIsHeardOnce", proves: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let heard = Received<Bool>()
                 s.start {
                     VStack {
@@ -49,6 +49,6 @@
                 s.expect(heard.values, [true], "its handler ran once")
             },
         ] + Specimens.wearing(ActionElementContract.self).map(ActionElementFamily.chosen)
-            + (ButtonFamily.written + LinkFamily.written).proving(ClickElementContract.self)
+            + ButtonFamily.written.proving(ClickElementContract.self)
     }
 }

@@ -10,7 +10,7 @@ What a control the user chooses reports: a button, a link, a menu's entry, a too
 Button(saved ? "Saved" : "Save") { saved = true }
 ```
 
-Worn by: [Button](../Button.md) · [Link](../Link.md) · [MenuItem](../MenuItem.md) · [ToolbarButton](../ToolbarButton.md)
+Worn by: [Button](../Button.md) · [MenuItem](../MenuItem.md) · [ToolbarButton](../ToolbarButton.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ClickElementContract.swift`.
 

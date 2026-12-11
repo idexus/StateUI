@@ -47,6 +47,11 @@ public struct PlacedButton: VisualElement, TextualElement, LetterSpacingElement,
         with(button.role(role))
     }
 
+    /// The form it takes on a page, as `Button.kind(_:)`: a bar's action stands in the bar's own form.
+    public func kind(_ kind: ButtonKind) -> PlacedButton {
+        with(button.kind(kind))
+    }
+
     /// The keyed style it wears, as `Button.style(_:)`: on a bar the one its key names, else the look of the bar's actions
     /// (`.toolbarButton`); nil for theirs.
     public func style(_ key: StyleKey<Button>?) -> PlacedButton {

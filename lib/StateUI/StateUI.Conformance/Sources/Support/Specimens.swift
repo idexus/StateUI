@@ -48,7 +48,6 @@
         case "Text": return dressing.dress(Text())
         case "Toolbar": return dressing.dress(Toolbar { Button("Item") {} })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
-        case "Link": return dressing.dress(Link("Swift", address: "https://www.swift.org"))
         case "Map": return dressing.dress(Map())
         case "Path": return dressing.dress(Bare(contract: PathContract.self))
         case "Picker": return dressing.dress(Picker(["One"], selection: State(wrappedValue: "One").projectedValue))
@@ -73,6 +72,11 @@
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
         default:
+            if let form = ButtonKind.allCases.first(where: { Self.name(ButtonContract.kind, $0) == element }) {
+                // A link's form stands as a link does - holding an address, the page's own `<a>` on the Web.
+                let button = Button().kind(form)
+                return dressing.dress(form == .link ? button.setValue(ButtonContract.address, "https://www.swift.org") : button)
+            }
             let form = ToggleKind.allCases.first { Self.name(ToggleContract.kind, $0) == element }
             return form.map { dressing.dress(Bare(contract: ToggleContract.self).setValue(ToggleContract.kind, $0)) }
         }
@@ -83,6 +87,7 @@
     /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
     static let forms: [String: [String]] = [
         ToggleContract.name: ToggleForm.allCases.map { name(ToggleContract.kind, $0.kind) },
+        ButtonContract.name: ButtonKind.allCases.map { name(ButtonContract.kind, $0) },
     ]
 
     /// The name of a specimen of the element `kind` belongs to, made in `form`: `Toggle(switch)`.

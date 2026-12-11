@@ -45,7 +45,7 @@ final class WebLinkContentTests: XCTestCase {
         let heard = Heard()
         let host = WebRuntime.running { DocumentationPage(heard: heard) }
         for _ in 0..<5 { host.step() }
-        let link = try XCTUnwrap(host.views(WebLinkView.self).first)
+        let link = try XCTUnwrap(host.views(WebButtonView.self).first)
         let layout = try XCTUnwrap(link.contentLayout)
 
         XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('aria-label') ?? ''", on: link.node), "Documentation")
@@ -65,7 +65,7 @@ final class WebLinkContentTests: XCTestCase {
         let heard = Heard()
         let host = WebRuntime.running { DocumentationPage(heard: heard, enabled: false) }
         for _ in 0..<5 { host.step() }
-        let layout = try XCTUnwrap(host.views(WebLinkView.self).first?.contentLayout)
+        let layout = try XCTUnwrap(host.views(WebButtonView.self).first?.contentLayout)
         _ = try WebBrowser.evaluate("""
             (() => { const r = e.getBoundingClientRect();
               const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

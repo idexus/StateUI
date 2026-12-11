@@ -297,7 +297,6 @@ extension WinUIDriver {
             case let text as WinUITextualView: return .string(text.text)
             case let field as WinUITextInputView: return .string(field.text)
             case let button as WinUIButtonView: return .string(button.text)
-            case let link as WinUILinkView: return .string(link.text)
             case let toggle as WinUIToggleView: return .string(toggle.text)
             default: return nil
             }
@@ -442,6 +441,10 @@ extension WinUIDriver {
         case ("kind", is WinUISwitchView): return ToggleForm.switch.kind.memberValue
         case ("kind", is WinUICheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case ("kind", is WinUIToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the control is: WinUI's HyperlinkButton, or any other button.
+        case ("kind", let button as WinUIButtonView):
+            let link = try read(button, "class") == "Microsoft.UI.Xaml.Controls.HyperlinkButton"
+            return (link ? ButtonKind.link : .button).memberValue
         case ("showsMenuArrow", let button as WinUIButtonView): return (try read(button, "showsMenuArrow") == "1").memberValue
         case ("shows", let button as WinUIButtonView):
             return TextAndIconReading.said(text: !button.text.isEmpty, icon: !(try read(button, "icon")).isEmpty)

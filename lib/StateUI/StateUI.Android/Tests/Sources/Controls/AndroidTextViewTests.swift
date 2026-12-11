@@ -59,7 +59,7 @@ final class AndroidTextViewTests: XCTestCase {
                 }
             }
             host.layOut()
-            let links = host.views(AndroidLinkView.self)
+            let links = host.views(AndroidButtonView.self)
             XCTAssertEqual(links.count, 2)
             let alpha = links.map { UInt32(bitPattern: Java.callInt($0.reference, AndroidDriver.getCurrentTextColor)) >> 24 }
 

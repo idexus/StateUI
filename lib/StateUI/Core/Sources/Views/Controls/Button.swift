@@ -110,6 +110,16 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     public func role(_ role: ButtonRole) -> Modified {
         setValue(ButtonContract.role, role)
     }
+
+    /// The form it takes: `.button`, the platform's button, as a button of no kind is; `.link`, the platform's
+    /// link - its words drawn as a link's, a link to assistive technology - running its action as a button does.
+    /// Another kind is another native control, made anew; a button opening a menu is the platform's menu button in
+    /// either.
+    ///
+    ///     Button("Forgot password?") { reset() }.kind(.link)
+    public func kind(_ kind: ButtonKind) -> Modified {
+        setValue(ButtonContract.kind, kind)
+    }
 }
 
 /// Which side of a button's caption its picture is on.

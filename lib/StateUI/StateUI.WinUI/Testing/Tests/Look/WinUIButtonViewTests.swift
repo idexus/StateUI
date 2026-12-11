@@ -142,6 +142,31 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// A destructive action drawn as a link stands in the theme's critical color too, not a link's own: the mark
+    /// stands in the keys a link's style reads.
+    func testADestructiveLinksWordsStandInTheCriticalColor() {
+        onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Delete").kind(.link).role(.destructive).horizontalAlignment(.start)
+                    Button("Open").kind(.link).horizontalAlignment(.start)
+                }
+            }
+            let links = host.views(WinUIButtonView.self)
+            XCTAssertEqual(links.map(\.kind), [.link, .link])
+            guard links.count == 2 else { return }
+            host.settle { links[0].isCritical && !Self.words(of: links[1]).isEmpty }
+            for _ in 0..<30 { host.step() }
+            let (critical, plain) = (Self.words(of: links[0]), Self.words(of: links[1]))
+            XCTAssertTrue(links[0].isCritical, "marked destructive")
+            XCTAssertFalse(plain.isEmpty, "a link's own color read")
+            XCTAssertNotEqual(critical, plain, "not a link's own color")
+            let argb = UInt32(critical.dropFirst(), radix: 16) ?? 0
+            let (red, green, blue) = ((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF)
+            XCTAssertTrue(red > green + 60 && red > blue + 40, "in the critical color: \(critical)")
+        }
+    }
+
     /// A button is named by its words, alone or beside a picture: its content is a text block, not the words.
     func testAButtonIsNamedByItsWords() {
         onUIThread {
@@ -343,6 +368,45 @@ final class WinUIButtonViewTests: XCTestCase {
             XCTAssertEqual(shown().restore, shown().faded, "faded, its color given again: \(shown())")
             turn({ enabled.wrappedValue = true }, until: { shown().restore != shown().faded })
             XCTAssertEqual(shown().restore, "#FF0000FF", "its color given while it could not be chosen")
+        }
+    }
+
+    /// A link wearing a words color fades as the platform's links do while it cannot be chosen - its color written
+    /// again meanwhile - shows its color once it can, and keeps it under the pointer: its style and its template read
+    /// keys of its own, which the color stands in.
+    func testAColoredLinkFadesWhileItCannotBeChosen() {
+        onUIThread {
+            let color = State(wrappedValue: Color(hex: 0xFF0000))
+            let enabled = State(wrappedValue: false)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Link("Plain", address: "https://example.com").isEnabled(false)
+                    Link("Keep", address: "https://example.com").textColor(color.wrappedValue)
+                    Link("Restore", address: "https://example.com").textColor(color.wrappedValue)
+                        .isEnabled(enabled.wrappedValue)
+                }
+            }
+            let links = host.views(WinUIButtonView.self)
+            XCTAssertEqual(links.map(\.kind), [.link, .link, .link])
+            guard links.count == 3 else { return }
+            let shown = { (faded: Self.words(of: links[0]), chosen: Self.words(of: links[1]), restore: Self.words(of: links[2])) }
+            host.settle { !shown().restore.isEmpty }
+            for _ in 0..<30 { host.step() }
+            XCTAssertEqual(shown().chosen, "#FFFF0000", "the color written")
+            XCTAssertEqual(shown().restore, shown().faded, "created faded: \(shown())")
+
+            color.wrappedValue = Color(hex: 0x00FF00)
+            host.settle { shown().chosen == "#FF00FF00" }
+            for _ in 0..<30 { host.step() }
+            XCTAssertEqual(shown().restore, shown().faded, "faded, its color written again: \(shown())")
+
+            enabled.wrappedValue = true
+            host.settle { shown().restore != shown().faded }
+            XCTAssertEqual(shown().restore, "#FF00FF00", "its color once it can be chosen")
+
+            XCTAssertTrue(stateui_winui_go_to_state(links[1].handle, "PointerOver"))
+            host.layOut()
+            XCTAssertEqual(shown().chosen, "#FF00FF00", "its color under the pointer, not the theme's")
         }
     }
 

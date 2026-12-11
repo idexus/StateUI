@@ -82,7 +82,7 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
                     // A button asking for no look of its own wears the panel's tools' plain one; a toggle saying no
                     // form takes a toolbar's, a button that stays pressed while it is on, as plain as the tools.
                     let unstyled = scoped.properties[StyledElementContract.style.token] == nil
-                    if scoped.type == ButtonContract.nodeType, unstyled {
+                    if scoped.type == ButtonContract.nodeType, scoped.buttonKind == .button, unstyled {
                         scoped.properties[StyledElementContract.style.token] = .name(StyleKey<Button>.panelTool.name)
                     }
                     let kind = scoped.properties[ToggleContract.kind.token].flatMap(ToggleKind.init(memberValue:))

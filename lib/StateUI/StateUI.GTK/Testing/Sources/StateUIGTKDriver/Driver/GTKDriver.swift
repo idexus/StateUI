@@ -328,7 +328,6 @@ final class GTKDriver: HostDriver {
         switch (act, view) {
         // GTK lets a click reach no button that cannot be chosen.
         case (.activate, let button as GTKButtonView): if gtk_widget_is_sensitive(button.widget) != 0 { button.click() }
-        case (.activate, let link as GTKLinkView): if gtk_widget_is_sensitive(link.widget) != 0 { GTKTestHost.click(link.widget) }
         // What the dialog does as the user chooses: the button takes the color.
         case (.pickColor(let color), let picker as GTKColorPickerView):
             let held = color.memberValue.fractions ?? (0, 0, 0, 1)
@@ -414,6 +413,11 @@ final class GTKDriver: HostDriver {
         case (ToggleContract.kind.token, is GTKSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is GTKCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (ToggleContract.kind.token, is GTKToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the control is: GTK's link button, or any other button.
+        case (ButtonContract.kind.token, let button as GTKButtonView):
+            let link = ([button.widget] + GTKTestHost.descendants(of: button.widget))
+                .contains { GTKTestHost.holds($0, gtk_link_button_get_type()) }
+            return (link ? ButtonKind.link : .button).memberValue
         case (.shows, let button as GTKToggleButtonView):
             let shown = [button.widget] + GTKTestHost.descendants(of: button.widget)
             return TextAndIconReading.said(
@@ -477,7 +481,6 @@ final class GTKDriver: HostDriver {
         case (.contentMode, let image as GTKImageView): return image.aspect.memberValue
         case (.text, let check as GTKCheckBoxView): return check.text.memberValue
         case (.text, let button as GTKToggleButtonView): return button.text.memberValue
-        case (.text, let link as GTKLinkView): return link.text.memberValue
         case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
         case (.showsSidebar, let split as GTKSidebarView): return split.showsSidebar.memberValue
         // The toggle at the start of the bar over a detail standing in no stack of its own.

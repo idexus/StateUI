@@ -32,7 +32,6 @@ extension AppKitDriver {
             return bar(shown: scroll.hasVerticalScroller, hides: scroll.autohidesScrollers).memberValue
         case (.horizontalScrollIndicator, let scroll as NSScrollView):
             return bar(shown: scroll.hasHorizontalScroller, hides: scroll.autohidesScrollers).memberValue
-        case (.text, let link as AppKitLinkView): return link.attributedTitle.string.memberValue
         case (ImageContract.isAnimating.token, let image as AppKitImageView): return image.animationPlaying.memberValue
         case (.contentMode, let image as AppKitImageView): return aspect(of: image).memberValue
         case (.horizontalTextAlignment, let picker as AppKitPickerView):

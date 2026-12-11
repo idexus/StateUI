@@ -17,8 +17,18 @@ final class UIKitButtonView: UIButton {
 
     private var look = TextLook()
 
+    /// The form it is made in: UIKit's button, or a link - UIKit has no control of its own for one, so the plain
+    /// button with no room of its own, its words underlined in the system's link color, a link to VoiceOver.
+    /// Design: docs/design/platforms/uikit/controls.md#a-link
+    let kind: ButtonKind
+
+    /// The room a button of this form keeps where the tree gives none: the plain button's, and none around a link.
+    private var ownPadding: NSDirectionalEdgeInsets {
+        kind == .link ? .zero : UIButton.Configuration.plain().contentInsets
+    }
+
     /// The room between the button's edge and what it shows, as the tree gives it.
-    private var padding = UIButton.Configuration.plain().contentInsets
+    private lazy var padding = ownPadding
 
     /// The arrow of a button holding a menu: a split button's at its trailing edge set off by a line, opening the
     /// menu; a mark after the words of a button whose tap opens it. Nil for a plain button.
@@ -47,8 +57,9 @@ final class UIKitButtonView: UIButton {
     /// Design: docs/design/host/tree.md#a-controls-content
     let contentLayout: UIKitSingleChildView?
 
-    /// A button; `holdsContent` makes it for the views it stands in place of its words.
-    init(holdsContent: Bool = false) {
+    /// A button in the form `kind` says; `holdsContent` makes it for the views it stands in place of its words.
+    init(kind: ButtonKind = .button, holdsContent: Bool = false) {
+        self.kind = kind
         contentLayout = holdsContent ? UIKitSingleChildView() : nil
         super.init(frame: .zero)
         if let contentLayout {
@@ -56,7 +67,13 @@ final class UIKitButtonView: UIButton {
             contentLayout.isUserInteractionEnabled = false
             addSubview(contentLayout)
         }
-        configuration = .plain()
+        var plain = UIButton.Configuration.plain()
+        if kind == .link {
+            plain.contentInsets = .zero
+            plain.baseForegroundColor = .link
+            accessibilityTraits = .link
+        }
+        configuration = plain
         followTextSize()
         addAction(UIAction { [weak self] _ in self?.onClicked?() }, for: .primaryActionTriggered)
         addAction(UIAction { [weak self] _ in self?.onPressed?() }, for: .touchDown)
@@ -161,7 +178,7 @@ final class UIKitButtonView: UIButton {
     /// Stands the words in the system's red, as UIKit marks an action that destroys something, or in the
     /// configuration's own color.
     func setCriticalWords(_ critical: Bool) {
-        let words: UIColor? = critical ? .systemRed : nil
+        let words: UIColor? = critical ? .systemRed : kind == .link ? .link : nil
         if configuration?.baseForegroundColor != words { configuration?.baseForegroundColor = words }
     }
 
@@ -175,7 +192,7 @@ final class UIKitButtonView: UIButton {
     func setPadding(_ insets: Insets?) {
         padding = insets.map {
             NSDirectionalEdgeInsets(top: $0.top, leading: $0.start, bottom: $0.bottom, trailing: $0.end)
-        } ?? UIButton.Configuration.plain().contentInsets
+        } ?? ownPadding
         showPadding()
     }
 
@@ -281,7 +298,15 @@ final class UIKitButtonView: UIButton {
     }
 
     private func showLook() {
-        configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
+        let written = look.titleTransformer(color: tintColor)
+        // A link's words stand underlined, whatever look the tree gives them.
+        configuration?.titleTextAttributesTransformer = kind == .link
+            ? UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = written(incoming)
+                outgoing.uiKit.underlineStyle = .single
+                return outgoing
+            }
+            : written
         // An icon is drawn in the words' color where the tree writes one, with words or alone; so is the arrow.
         let words = look.color.flatMap(UIColor.init(stateUI:))
         configuration?.imageColorTransformer = words.map { color in UIConfigurationColorTransformer { _ in color } }

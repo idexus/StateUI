@@ -1,4 +1,4 @@
-# revision 18.1
+# revision 19.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -9,7 +9,6 @@ Grid.isEnabled: ✅
 Image.isEnabled: ✅
 ItemsView.isEnabled: ✅
 Line.isEnabled: ✅
-Link.isEnabled: ✅
 Map.isEnabled: ✅
 Menu.isEnabled: ☑️ UIKit holds no menu out of reach itself: each of its entries is.
 MenuItem.isEnabled: ✅

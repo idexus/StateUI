@@ -36,10 +36,10 @@ private struct LinkRow: View {
 /// the user chooses it.
 /// Design: docs/design/views/controls.md#a-controls-own-content
 enum LinkContentCases {
-    private static let shows = VerdictSubject(ControlContentElementContract.showsContent, on: LinkContract.self)
+    private static let shows = VerdictSubject(ControlContentElementContract.showsContent, on: ButtonContract.self)
     private static let stands = VerdictSubject(ControlContentContract.self)
-    private static let opens = VerdictSubject(ClickElementContract.clicked, on: LinkContract.self)
-    private static let name = VerdictSubject(VisualElementContract.accessibilityLabel, on: LinkContract.self)
+    private static let opens = VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)
+    private static let name = VerdictSubject(VisualElementContract.accessibilityLabel, on: ButtonContract.self)
 
     /// The cases proving the link stands its content: its name, its words changing under it, its words once it goes.
     @MainActor
@@ -108,7 +108,7 @@ enum LinkContentCases {
     @MainActor
     static var gone: ConformanceCase {
         ConformanceCase("Link.contentGoneTheLinkShowsItsWords", proves: [shows], needs: [
-            opens, VerdictSubject(TextElementContract.text, on: LinkContract.self),
+            opens, VerdictSubject(TextElementContract.text, on: ButtonContract.self),
         ]) { s in
             let (holds, heard) = (State(wrappedValue: true), Received<String>())
             s.start { LinkRow(holds: holds, words: State(wrappedValue: "Documentation"), heard: heard) }

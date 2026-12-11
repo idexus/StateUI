@@ -1,35 +1,35 @@
-# revision 63.3
+# revision 64.3
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Canvas.pinchUpdated: ✓ pinch on Canvas: the relay's report of the manipulation handed to the host, no touch sent
-Canvas.presentationFrameChanged: ✅
-Capsule.layoutBody: ✅
-Capsule.splitLength: ✅
+Button.pinchUpdated: ✓ pinch on Button: the relay's report of the manipulation handed to the host, no touch sent
+Button.presentationFrameChanged: ✅
+Canvas.layoutBody: ✅
+Canvas.splitLength: ✅
+Capsule.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Capsule.transitionScope: ✅
 ColorPicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-ColorPicker.transitionScope: ✅
-DatePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Ellipse.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Ellipse.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Ellipse.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Ellipse.gridColumn: ✅
-Ellipse.gridRow: ✅
-Ellipse.layoutFrameChanged: ✅
-Ellipse.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Grid.dismissed: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
-Image.horizontalAlignment: ✅
+DatePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+DatePicker.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+DatePicker.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+DatePicker.gridColumn: ✅
+DatePicker.gridRow: ✅
+DatePicker.layoutFrameChanged: ✅
+DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Ellipse.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+Ellipse.transition: ✅
+Grid.horizontalAlignment: ✅
+Grid.layoutFrameChanged: ✅
+Grid.pointerMoved: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
+Grid.pointerPressed: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
+Grid.pointerReleased: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
+Grid.verticalAlignment: ✅
 Image.layoutFrameChanged: ✅
-Image.pointerMoved: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
-Image.pointerPressed: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
-Image.pointerReleased: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
-Image.verticalAlignment: ✅
-ItemsView.layoutFrameChanged: ✅
-ItemsView.tapped: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
-Line.layoutBody: ✅
-Line.splitLength: ✅
-Link.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Link.transitionScope: ✅
+Image.tapped: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
+ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Line.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Line.transitionScope: ✅
 Map.interaction: 🧩
-MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the relay's report of the manipulation handed to the host, no touch sent
-MotionLayout.presentationFrameChanged: ✅
+MotionLayout.layoutBody: ✅
+MotionLayout.splitLength: ✅
 Path.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Path.transition: ✅
 Picker.dismissed: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
@@ -79,9 +79,9 @@ Stack.longPressDuration: – WinUI's long press comes after the system's own tim
 Stack.transition: ✅
 Stepper.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Stepper.transition: ✅
-Surface.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
-Surface.transition: ✅
-Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Surface.dismissed: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Text.pinchUpdated: ✓ pinch on Text: the relay's report of the manipulation handed to the host, no touch sent
+Text.presentationFrameChanged: ✅
 TextEditor.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 TextField.pinchUpdated: ✓ pinch on TextField: the relay's report of the manipulation handed to the host, no touch sent
 TextField.presentationFrameChanged: ✅

@@ -359,11 +359,16 @@ menu, as it pops a view's menu up late.
 
 ## A link
 
-AppKit has no link control of its own. A link is a borderless `NSButton`, its
-words in the system's link color - or the tree's - and underlined, the
-pointing hand over it, and its role to assistive technology a link, which
-VoiceOver names by its words. Its click is the button's; the host layer opens
-the address (`host/runtime.md#a-link-chosen`).
+AppKit has no link control of its own. A link is the button in a link's form
+(`AppKitButtonView.kind`, made so from the first): AppKit's `NSButton` with
+no bezel, its words in the system's link color - or the tree's - and
+underlined, the pointing hand over it, and its role to assistive technology
+a link, said on its cell where a button's accessibility is, so a role the
+tree gives stands over it. Everything else is the button's - its font, its
+picture, its box, its press. A button's box painting nothing hands the bezel
+back to the platform; a link's leaves it bare (`AppKitButtonBox.bare`), so a
+link given a fill and then none is a link still. Its click is the button's;
+the host layer opens the address (`host/runtime.md#a-link-chosen`).
 
 ## A color picker
 

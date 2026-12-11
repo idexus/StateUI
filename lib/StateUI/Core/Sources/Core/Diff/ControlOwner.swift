@@ -94,8 +94,8 @@ enum ControlContentRules {
             + "not its content: give it words or `.accessibilityLabel`."
     }
 
-    /// The states of a toggle and of a link no host reports: their press.
-    static let unheardOfAToggleOrALink: Set<InternedName> = [ControlStateName.pressed]
+    /// The states of a toggle no host reports: its press.
+    static let unheardOfAToggle: Set<InternedName> = [ControlStateName.pressed]
 
     /// What the author is told once of a part following a state of its toggle that no host reports.
     static func unheard(_ state: InternedName, of owner: NodeType) -> String {
@@ -150,8 +150,8 @@ extension Differ {
                 continue
             }
             let declared = Set(node.controlStates.filter { $0.owner == kind }.map(\.key))
-            if kind == ToggleContract.nodeType || kind == LinkContract.nodeType {
-                for state in declared.intersection(ControlContentRules.unheardOfAToggleOrALink).sorted() {
+            if kind == ToggleContract.nodeType {
+                for state in declared.intersection(ControlContentRules.unheardOfAToggle).sorted() {
                     complain(ControlContentRules.unheard(state, of: kind))
                 }
             }

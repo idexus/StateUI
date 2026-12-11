@@ -1,33 +1,31 @@
-# revision 44.5
+# revision 46.5
 Button.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Button.tooltip: ✅
 Button.translationY: ✅
-Canvas.tooltip: ✅
-Capsule.layoutDirection: ✓ read layoutDirection of Capsule: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Capsule.maximumHeight: ✅
-Capsule.maximumWidth: ✅
-Capsule.minimumHeight: ✅
-Capsule.minimumWidth: ✅
-ColorPicker.presentationFrame: ✅
-ColorPicker.rotationX: ✓ read rotationX of ColorPicker: the host's own tip, checked against the projection it laid on the element
-DatePicker.accessibilityLabel: ✅
-DatePicker.scaleY: ✅
-Ellipse.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Ellipse.accessibilityActions: – UI Automation offers no action of an application's own words.
-Grid.ignoresInput: ✅
-Grid.pivotY: ✅
-Image.rotationY: ✓ read rotationY of Image: the host's own tip, checked against the projection it laid on the element
-Image.zIndex: ✅
-ItemsView.accessibilityHint: ✅
-ItemsView.translationX: ✅
-Line.maximumHeight: ✅
-Line.maximumWidth: ✅
-Line.pivotX: ✅
-Link.rotationY: ✓ read rotationY of Link: the host's own tip, checked against the projection it laid on the element
-Link.zIndex: ✅
+Canvas.layoutDirection: ✓ read layoutDirection of Canvas: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+Canvas.maximumHeight: ✅
+Canvas.maximumWidth: ✅
+Canvas.minimumHeight: ✅
+Canvas.minimumWidth: ✅
+Capsule.presentationFrame: ✅
+Capsule.rotationX: ✓ read rotationX of Capsule: the host's own tip, checked against the projection it laid on the element
+ColorPicker.accessibilityLabel: ✅
+ColorPicker.scaleY: ✅
+DatePicker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+DatePicker.accessibilityActions: – UI Automation offers no action of an application's own words.
+Ellipse.accessibilityPresence: ✅
+Ellipse.opacity: ✅
+Grid.accessibilityHeading: ✅
+Grid.scale: ✅
+Image.accessibilityHint: ✅
+Image.translationX: ✅
+ItemsView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Line.rotationY: ✓ read rotationY of Line: the host's own tip, checked against the projection it laid on the element
+Line.zIndex: ✅
 Map.accessibilityHint: 🧩
 Map.translationX: 🧩
-MotionLayout.accessibilityPresence: ✅
-MotionLayout.opacity: ✅
+MotionLayout.ignoresInput: ✅
+MotionLayout.pivotY: ✅
 Path.accessibilityPresence: ✅
 Path.height: ✅
 Path.width: ✅
@@ -60,9 +58,11 @@ Stack.rotation: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.height: ✅
 Stepper.width: ✅
-Surface.accessibilityPresence: ✅
-Surface.opacity: ✅
-Text.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Surface.ignoresInput: ✅
+Surface.pivotY: ✅
+Text.accessibilityPresence: ✅
+Text.height: ✅
+Text.width: ✅
 TextEditor.accessibilityHeading: ✅
 TextEditor.isVisible: ✅
 TextField.maximumHeight: ✅

@@ -27,7 +27,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         let entry = try XCTUnwrap(patch.subtree.first { $0.id == .named("swift") })
         XCTAssertEqual(entry.type, MenuItemContract.nodeType)
         XCTAssertEqual(entry.properties[.text], .string("Swift"))
-        XCTAssertNil(entry.properties[LinkContract.address.token], "the address is the command's, no member of the entry")
+        XCTAssertNil(entry.properties[ButtonContract.address.token], "the address is the command's, no member of the entry")
 
         _ = launched()
         XCTAssertTrue(renders.fire(entry.events?[clicked] ?? -1))
@@ -43,7 +43,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
             Link("Swift", address: address.projectedValue).id("swift")
         }.node)
         let entry = try XCTUnwrap(patch.subtree.first { $0.id == .named("swift") })
-        XCTAssertNil(entry.driven?.attachments[LinkContract.address.token], "no state handed on")
+        XCTAssertNil(entry.driven?.attachments[ButtonContract.address.token], "no state handed on")
 
         address.wrappedValue = "https://www.swift.org/blog"
         _ = launched()
@@ -103,7 +103,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
             return XCTFail("the workspace stands as one group")
         }
         let tools = try XCTUnwrap(holder.subtree.first { $0.id == group.tools })
-        XCTAssertEqual(tools.children.map(\.type), [LinkContract.nodeType], "the header holds the link as written")
+        XCTAssertEqual(tools.children.map(\.type), [ButtonContract.nodeType], "the header holds the link as written")
         let menu = try XCTUnwrap(holder.subtree.first { $0.id == group.menu })
         let entry = try XCTUnwrap(menu.subtree.first {
             $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Help")
@@ -120,7 +120,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         let address = State(wrappedValue: "https://www.swift.org")
         var link = Link("Swift", address: address.projectedValue).node
         XCTAssertNotNil(MenuItem(mirroring: link), "an address from a state it reads stands")
-        link.driven[LinkContract.address.token]?.current = nil
+        link.driven[ButtonContract.address.token]?.current = nil
         XCTAssertNil(MenuItem(mirroring: link))
         XCTAssertEqual(Link.entry(of: link, on: Node(contract: MenuItemContract.self)).refusing, ["address"])
     }
@@ -178,7 +178,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         XCTAssertEqual(heard.withLock { $0 }.filter { $0 == ToolbarContent.placeLeftOutOfAHeader }.count, 1,
                        "\(heard.withLock { $0 })")
         let holder = try XCTUnwrap(panel.children.first { $0.type == SplitWorkspaceContract.nodeType })
-        XCTAssertTrue(holder.subtree.contains { $0.type == LinkContract.nodeType }, "the header holds the link")
+        XCTAssertTrue(holder.subtree.contains { $0.type == ButtonContract.nodeType }, "the header holds the link")
         XCTAssertTrue(holder.subtree.contains { $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Help") },
                       "and its `…` the command opening it")
     }

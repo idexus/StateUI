@@ -214,10 +214,12 @@ namespace {
     /// (StateUI's IconSide), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
     /// a DropDownButton, showing the arrow its menu opens by, and whether its click opens a flyout.
     std::optional<std::string> button(IInspectable const &object, std::string_view what) {
-        auto shown = object.try_as<controls::Button>();
-        if (!shown) return std::nullopt;
+        // A Button, or a link's HyperlinkButton, which shows its words and picture as one.
+        auto plain = object.try_as<controls::Button>();
+        if (!plain && !object.try_as<controls::HyperlinkButton>()) return std::nullopt;
+        auto shown = object.as<controls::ContentControl>();
         if (what == "showsMenuArrow") return flag(object.try_as<controls::DropDownButton>() != nullptr);
-        if (what == "opensFlyout") return flag(shown.Flyout() != nullptr);
+        if (what == "opensFlyout") return flag(plain && plain.Flyout() != nullptr);
         if (what == "captionBottom") {
             auto caption = captionOf(object);
             if (!caption) return std::string();
@@ -847,6 +849,7 @@ namespace {
         }
         if (auto element = object.try_as<xaml::FrameworkElement>()) {
             if (what == "automationName") return narrow(xaml::Automation::AutomationProperties::GetName(metOf(object)));
+            if (what == "class") return narrow(winrt::get_class_name(object));
             if (what == "flowDirection") return number(static_cast<int32_t>(element.FlowDirection()));
             if (what == "language") return narrow(element.Language());
             if (what == "hitTestable") return flag(element.IsHitTestVisible());

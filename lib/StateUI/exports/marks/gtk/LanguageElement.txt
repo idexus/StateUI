@@ -1,4 +1,4 @@
-# revision 9.1
+# revision 10.1
 Button.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Canvas.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Capsule.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
@@ -9,7 +9,6 @@ Grid.language: – GTK gives a widget no language of its own: Orca reads it in t
 Image.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 ItemsView.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Line.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
-Link.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Map.language: 🧩
 MotionLayout.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Path.language: – GTK gives a widget no language of its own: Orca reads it in the system's.

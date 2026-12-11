@@ -48,17 +48,27 @@ final class WinUIButtonView: WinUIView {
     /// How the button opens its menu, which WinUI makes a control of its own of.
     let opening: MenuOpening
 
+    /// The form it is made in: WinUI's `Button`, or its `HyperlinkButton` holding no address.
+    /// Design: docs/design/platforms/winui/controls.md#a-link
+    let kind: ButtonKind
+
     /// A button - or, holding a menu, WinUI's DropDownButton opening it where it shows its arrow, a Button opening its
     /// flyout where it shows none, its SplitButton, its click its own and its menu behind the arrow, or a Button
     /// holding it as its context menu: press and hold, or the mouse's other button.
     /// Design: docs/design/platforms/winui/controls.md#a-buttons-menu
-    init(menu opening: MenuOpening = .none, showsArrow: Bool = false, holdsContent: Bool = false) {
+    init(
+        kind form: ButtonKind = .button, menu opening: MenuOpening = .none, showsArrow: Bool = false,
+        holdsContent: Bool = false
+    ) {
         self.opening = opening
+        // WinUI's `HyperlinkButton` is a button whose click is its own: one opening a menu by it is none.
+        let form = ButtonForm.form(form, opening: opening)
+        self.kind = form
         contentLayout = holdsContent ? WinUISingleChildView() : nil
         let kind: StateUIButtonKind = switch opening {
         case .arrow: .split
         case .click where showsArrow: .dropDown
-        case .none, .click, .longPress: .button
+        case .none, .click, .longPress: form == .link ? .link : .button
         }
         super.init { number in stateui_winui_button_make(number, kind) }
         if let contentLayout { stateui_winui_button_set_view(handle, contentLayout.handle) }

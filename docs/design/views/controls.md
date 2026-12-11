@@ -123,6 +123,41 @@ a tint - is recorded on that form alone, and the toggle's cell is ☑️
 naming it (`docs/design/contracts/dictionary.md`, a form never having a
 member).
 
+## A button's form
+
+`.kind(.button/.link)` says which control a button is: the platform's button,
+or its link - words drawn as the platform draws a link and met as one by
+assistive technology, pressed and reached by the keyboard as a button is.
+Each is another control, so another kind makes the button anew (`remakes`).
+A button saying none is the platform's button.
+
+The form is a button's whose click is its own. A button opening a menu by
+its click or by an arrow beside it is the platform's menu button whatever
+kind it says - a toolkit has one control for each, never both - and a menu
+a long press opens leaves the form as it is. The rule is the host layer's
+(`ButtonForm.form(_:opening:)`): a host asks what a button is made as from
+the patch it is made from (`ButtonForm.made`) and makes that control, so
+every member a button has stands in either form and none is a form's alone
+by design. Where a platform's link lacks one, the host records it on that
+form (`.notPlanned(_:where:is:reason:)`), as a toggle's forms do.
+
+A menu's entry and a bar's action stand in their context's own form: the
+kind is passed by there, and nothing is said of it.
+
+A button may hold an address (`ButtonContract.address`), which it opens as
+it is chosen, before its click is heard: the host layer opens it in one
+place for every host (`ButtonForm.address`, `MountedElement.send`), so a
+native link is handed none and opens nothing itself. A host knows the
+address, and the Web writes it as the link's own, which the browser opens in
+a new tab. The kind and the address are two members: a link may stand as the
+platform's button, and a button with an action of its own as its link. To
+assistive technology a button is what its form is - a link in a link's form,
+a button in a button's - and in a browser one holding an address is the
+page's link in either form, as the browser says of it. A
+button in a link's form saying no alignment stands at the start of its slot,
+at its words' size - read and clicked on its words, as every platform's
+link is (`MountedElement.layoutValues`).
+
 ## A search field
 
 A `SearchField` is a control of its own beside a `TextField`: each platform

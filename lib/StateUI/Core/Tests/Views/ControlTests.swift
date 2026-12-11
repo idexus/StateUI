@@ -152,6 +152,7 @@ final class ControlTests: XCTestCase {
                     .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
+                    .kind(.button)
                     .onPressed {}
                     .onReleased {}),
 
@@ -239,6 +240,7 @@ final class ControlTests: XCTestCase {
                     .text("Terms of use")
                     .textCase(.uppercase)
                     .textColor(.firebrick)
+                    .kind(.link)
                     .onClicked {}),
 
             ControlCase("Slider", source: "Slider.swift",
@@ -965,7 +967,9 @@ final class ControlTests: XCTestCase {
             .filter { value in
                 let parts = value.split(separator: "|")
                 let name = parts[1].split(separator: ":")[0]
-                let owner = parts[0].split(separator: "/").last.map { $0.split(separator: ".")[0].split(separator: "+")[0] }
+                let file = parts[0].split(separator: "/").last.map { $0.split(separator: ".")[0].split(separator: "+")[0] }
+                // A link is a view over the button's node: what remakes a button remakes it.
+                let owner = file.map { $0 == "Link" ? "Button" : String($0) }
                 // A brush is handed whole only as a value: its stops are no lane a state rides.
                 return !twins.contains(value) && !allowed.contains(String(name)) && !value.hasSuffix(":Brush")
                     && !remaking.contains("\(owner ?? "").\(name)")

@@ -1,30 +1,29 @@
-# revision 44.5
+# revision 46.5
+Button.accessibilityHeading: ✅
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Canvas.accessibilityHeading: ✅
-Canvas.isVisible: ✅
-Capsule.maximumHeight: ✅
-Capsule.maximumWidth: ✅
-Capsule.pivotX: ✅
-ColorPicker.rotationY: ✓ read rotationY of ColorPicker: the host's own tip, checked against the projection it laid on the element
-ColorPicker.zIndex: ✅
-DatePicker.accessibilityHint: ✅
-DatePicker.translationX: ✅
-Ellipse.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Grid.layoutFrame: ✅
-Grid.rotation: ✅
-Image.accessibilityHeading: ✅
-Image.scale: ✅
-ItemsView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-ItemsView.translationY: ✅
-Line.ignoresInput: ✅
-Line.pivotY: ✅
-Link.accessibilityHeading: ✅
-Link.scale: ✅
+Button.isVisible: ✅
+Canvas.maximumHeight: ✅
+Canvas.maximumWidth: ✅
+Canvas.pivotX: ✅
+Capsule.rotationY: ✓ read rotationY of Capsule: the host's own tip, checked against the projection it laid on the element
+Capsule.zIndex: ✅
+ColorPicker.accessibilityHint: ✅
+ColorPicker.translationX: ✅
+DatePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Ellipse.accessibilityPresence: ✅
+Ellipse.height: ✅
+Ellipse.width: ✅
+Grid.accessibilityPresence: ✅
+Grid.scaleX: ✅
+Image.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Image.translationY: ✅
+ItemsView.tooltip: ✅
+Line.accessibilityHeading: ✅
+Line.scale: ✅
 Map.accessibilityRole: 🧩
 Map.translationY: 🧩
-MotionLayout.accessibilityPresence: ✅
-MotionLayout.height: ✅
-MotionLayout.width: ✅
+MotionLayout.layoutFrame: ✅
+MotionLayout.rotation: ✅
 Path.layoutDirection: ✓ read layoutDirection of Path: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
@@ -63,10 +62,13 @@ Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.minimumHeight: ✅
 Stepper.minimumWidth: ✅
-Surface.accessibilityPresence: ✅
-Surface.height: ✅
-Surface.width: ✅
-Text.tooltip: ✅
+Surface.layoutFrame: ✅
+Surface.rotation: ✅
+Text.layoutDirection: ✅
+Text.maximumHeight: ✅
+Text.maximumWidth: ✅
+Text.minimumHeight: ✅
+Text.minimumWidth: ✅
 TextEditor.accessibilityPresence: ✅
 TextEditor.opacity: ✅
 TextField.ignoresInput: ✅

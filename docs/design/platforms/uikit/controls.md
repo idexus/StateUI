@@ -143,12 +143,14 @@ left out leaves its words and its arrow out with it.
 
 ## A link
 
-UIKit has no link control of its own. A link is a plain `UIButton`, its title
-underlined in the configuration's foreground - the link color, or the tree's -
-with the link trait, which VoiceOver names by its words. The color stays the
+UIKit has no link control of its own. A link is the button in a link's form
+(`UIKitButtonView.kind`): the plain `UIButton` with no room of its own, its
+title underlined - by a transformer over the one the tree's look writes - in
+the configuration's foreground, the link color or the tree's, with the link
+trait, which VoiceOver names by its words. The color stays the
 configuration's, not the title's own, so the button grays it while the link
-cannot be chosen. Its tap is the button's; the host layer opens the address
-(`host/runtime.md#a-link-chosen`).
+cannot be chosen. Everything else is the button's. Its tap is the button's;
+the host layer opens the address (`host/runtime.md#a-link-chosen`).
 
 ## A color picker
 

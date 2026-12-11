@@ -1,22 +1,23 @@
-# revision 44.1
+# revision 46.1
 Button.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Canvas.zIndex: ✅
-Capsule.isVisible: ✅
-Capsule.rotation: ✓ read rotation of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-DatePicker.zIndex: ✅
-Ellipse.isVisible: ✅
-Ellipse.rotation: ✓ read rotation of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.layoutDirection: ✅
-Grid.zIndex: ✅
-Image.pivotY: ✓ read pivotY of Image: the host's own transform, checked against the layer it composed itself
-ItemsView.accessibilityActionPerformed: ✅
-ItemsView.accessibilityActions: ✅
-Line.accessibilityRole: ✅
-Link.ignoresInput: ✅
-Link.scaleY: ✓ read scaleY of Link: the host's own transform, checked against the layer it composed itself
+Button.zIndex: ✅
+Canvas.isVisible: ✅
+Canvas.rotation: ✓ read rotation of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.accessibilityAdjusted: ✅
+ColorPicker.zIndex: ✅
+DatePicker.isVisible: ✅
+DatePicker.rotation: ✓ read rotation of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.accessibilityAdjusted: ✅
+Grid.isVisible: ✅
+Grid.rotation: ✓ read rotation of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityActionPerformed: ✅
+Image.accessibilityActions: ✅
+ItemsView.presentationFrame: ✅
+ItemsView.translationY: ✓ read translationY of ItemsView: the host's own transform, checked against the layer it composed itself
+Line.ignoresInput: ✅
+Line.scaleY: ✓ read scaleY of Line: the host's own transform, checked against the layer it composed itself
 Map.layoutDirection: ✅
-MotionLayout.pivotX: ✓ read pivotX of MotionLayout: the host's own transform, checked against the layer it composed itself
+MotionLayout.accessibilityValue: ✅
 Path.ignoresInput: ✅
 Path.scaleY: ✓ read scaleY of Path: the host's own transform, checked against the layer it composed itself
 Picker.layoutDirection: ✅
@@ -40,9 +41,8 @@ SplitWorkspace.opacity: ✅
 SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Stepper.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-Surface.accessibilityAdjusted: ✅
-Text.presentationFrame: ✅
-Text.translationY: ✓ read translationY of Text: the host's own transform, checked against the layer it composed itself
+Surface.zIndex: ✅
+Text.pivotY: ✓ read pivotY of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 TextField.opacity: ✅
 TextField.rotationX: ✓ read rotationX of TextField: the host's own transform, checked against the layer it composed itself

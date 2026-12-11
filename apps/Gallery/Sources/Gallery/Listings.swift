@@ -8576,6 +8576,17 @@ enum Listings {
                 Picker(Self.pages, selection: $page) { $0 }
                     .placeholder("Page")
 
+                // A link standing as the platform's button, a picture beside its words: it opens its address still.
+                Link("Swift on GitHub", address: "https://github.com/swiftlang/swift")
+                    .kind(.button)
+                    .icon(.link)
+                    .isEnabled(enabled)
+                    .onClicked { opened += 1 }
+
+                // An action drawn as the platform draws a link.
+                Button("Start the count again") { opened = 0 }
+                    .kind(.link)
+
                 Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
                     .font(.size(14))
 

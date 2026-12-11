@@ -25,8 +25,11 @@ final class PresentationLifetimeTests: XCTestCase {
     /// A stack of a link, a field whose return hands the keyboard on, and the field after it.
     private func mounted(_ runtime: HostRuntime) -> (link: MountedElement, field: MountedElement) {
         var root = HostPatch(id: .named("root"), type: .stack)
-        var link = HostPatch(id: .named("link"), type: .link)
-        link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
+        var link = HostPatch(id: .named("link"), type: .button)
+        link.properties = [
+            ButtonContract.address.token: .string("https://www.swift.org"), .text: .string("Swift"),
+            ButtonContract.kind.token: ButtonKind.link.memberValue,
+        ]
         var first = HostPatch(id: .named("first"), type: .textField)
         first.properties = [.submitLabel: SubmitLabel.next.memberValue]
         let second = HostPatch(id: .named("second"), type: .textField)

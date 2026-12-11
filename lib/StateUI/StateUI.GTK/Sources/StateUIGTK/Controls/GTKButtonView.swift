@@ -22,20 +22,35 @@ final class GTKButtonView: GTKView {
     /// its menu button, or libadwaita's split button.
     let opening: MenuOpening
 
+    /// The form it is made in: GTK's button, or its `GtkLinkButton` holding no address - its words in the theme's
+    /// link color, a link to assistive technology.
+    /// Design: docs/design/platforms/gtk/controls.md#a-link
+    let kind: ButtonKind
+
     /// A button, or one that stays pressed in while what it turns on is on - or, holding a menu, GTK's menu button
     /// opening it, libadwaita's split button, its click its own and its menu behind the arrow, or GTK's button
     /// opening it on a long press.
     /// Design: docs/design/views/controls.md#a-buttons-menu
-    init(toggles: Bool = false, menu opening: MenuOpening = .none, holdsContent: Bool = false) {
+    init(
+        kind: ButtonKind = .button, toggles: Bool = false, menu opening: MenuOpening = .none, holdsContent: Bool = false
+    ) {
         press = gtk_gesture_drag_new()!
         self.opening = opening
+        // GTK's link button is a button whose click is its own: one opening a menu, or staying pressed, is none.
+        let kind = toggles ? .button : ButtonForm.form(kind, opening: opening)
+        self.kind = kind
         contentLayout = holdsContent ? GTKSingleChildView() : nil
         super.init { _ in
             switch opening {
-            case .none, .longPress: toggles ? gtk_toggle_button_new() : gtk_button_new()
+            case .none, .longPress:
+                toggles ? gtk_toggle_button_new() : kind == .link ? gtk_link_button_new("") : gtk_button_new()
             case .click: gtk_menu_button_new()
             case .arrow: adw_split_button_new()
             }
+        }
+        if kind == .link {
+            // GTK opens nothing of its own: a link's address is the host layer's, opened as its click is heard.
+            connectAnswering(UnsafeMutableRawPointer(widget), "activate-link", number: number) { _, _ in 1 }
         }
         if opening == .click { gtk_menu_button_set_always_show_arrow(widget.opaque, 1) }
         if opening != .click {
@@ -52,6 +67,8 @@ final class GTKButtonView: GTKView {
         gtk_widget_add_controller(widget, press)
         if let contentLayout {
             gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent)
+            // A link's words' color stops at its content too.
+            if kind == .link { gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.linkContent) }
             setChild(contentLayout.widget)
         }
     }

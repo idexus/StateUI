@@ -28,6 +28,11 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     /// How the button opens its menu, which it is made for; none for a button holding no menu.
     let opening: MenuOpening
 
+    /// The form it is made in: AppKit's button, or a link - AppKit has no control of its own for one, so the button
+    /// with no bezel, its words underlined in the system's link color under the pointing hand, a link to VoiceOver.
+    /// Design: docs/design/platforms/appkit/views.md#a-link
+    let kind: ButtonKind
+
     /// The menu the button offers, its entries as they stand.
     private let offered = NSMenu()
 
@@ -73,15 +78,25 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     /// Design: docs/design/host/tree.md#a-controls-content
     let contentLayout: AppKitSingleChildView?
 
-    /// A button opening its menu as `opening` says, showing the arrow after its words where its click opens it and
-    /// `showsArrow`; `holdsContent` makes it for the views it stands in place of its words.
-    init(menu opening: MenuOpening = .none, showsArrow: Bool = false, holdsContent: Bool = false) {
+    /// A button in the form `kind` says, opening its menu as `opening` says, showing the arrow after its words where
+    /// its click opens it and `showsArrow`; `holdsContent` makes it for the views it stands in place of its words.
+    init(
+        kind: ButtonKind = .button, menu opening: MenuOpening = .none, showsArrow: Bool = false,
+        holdsContent: Bool = false
+    ) {
+        self.kind = kind
         self.opening = opening
         contentLayout = holdsContent ? AppKitSingleChildView() : nil
         super.init(frame: .zero)
         if let contentLayout { addSubview(contentLayout) }
         box.button = self
+        box.bare = kind == .link
         bezelStyle = .push
+        if kind == .link {
+            isBordered = false
+            // Its own role, which the tree's stands over: said on the cell, where a button's accessibility is.
+            cell?.setAccessibilityRole(.link)
+        }
         // The icon keeps beside the words, the two in the middle together, however wide the button stands.
         imageHugsTitle = true
         target = self
@@ -144,8 +159,9 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
             invalidateMeasurements()
         }
         let former = words
-        words = NSAttributedString(
-            string: text, attributes: [.font: font, .foregroundColor: textColor, .kern: letterSpacing])
+        var look: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: textColor, .kern: letterSpacing]
+        if kind == .link { look[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+        words = NSAttributedString(string: text, attributes: look)
         // New words while some are held back show at once.
         if text != former.string, heldWords != nil {
             heldWords = nil
@@ -169,6 +185,11 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         keyEquivalentModifierMask = spelled.modifiers
         bezelColor = role == .primary ? .controlAccentColor : nil
         hasDestructiveAction = role == .destructive
+    }
+
+    /// A link stands under the pointing hand.
+    override func resetCursorRects() {
+        if kind == .link { addCursorRect(bounds, cursor: .pointingHand) } else { super.resetCursorRects() }
     }
 
     /// The height of AppKit's push button, above which a button stands in the flexible push button's bezel.

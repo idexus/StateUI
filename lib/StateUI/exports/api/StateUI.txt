@@ -130,6 +130,11 @@ swift.conformance Button: StateUI.Views
 swift.conformance Button: Swift.Sendable
 swift.conformance ButtonContract: StateUI.WornContract
 swift.conformance ButtonContract: Swift.Sendable
+swift.conformance ButtonKind: Swift.CaseIterable
+swift.conformance ButtonKind: Swift.Equatable
+swift.conformance ButtonKind: Swift.Hashable
+swift.conformance ButtonKind: Swift.RawRepresentable
+swift.conformance ButtonKind: Swift.Sendable
 swift.conformance ButtonMenuContract: StateUI.WornContract
 swift.conformance ButtonMenuContract: Swift.Sendable
 swift.conformance ButtonMenuElementContract: StateUI.Tier
@@ -515,8 +520,6 @@ swift.conformance LineJoin: Swift.Sendable
 swift.conformance Link: StateUI.View
 swift.conformance Link: StateUI.Views
 swift.conformance Link: Swift.Sendable
-swift.conformance LinkContract: StateUI.WornContract
-swift.conformance LinkContract: Swift.Sendable
 swift.conformance Localization: Swift.Sendable
 swift.conformance Map: StateUI.View
 swift.conformance Map: StateUI.Views
@@ -1221,6 +1224,7 @@ swift.enum BorderElementContract: enum BorderElementContract
 swift.enum BottomViewContract: enum BottomViewContract
 swift.enum BoxShape: enum BoxShape
 swift.enum ButtonContract: enum ButtonContract
+swift.enum ButtonKind: enum ButtonKind
 swift.enum ButtonMenuContract: enum ButtonMenuContract
 swift.enum ButtonMenuElementContract: enum ButtonMenuElementContract
 swift.enum ButtonRole: enum ButtonRole
@@ -1288,7 +1292,6 @@ swift.enum LineCap: enum LineCap
 swift.enum LineContract: enum LineContract
 swift.enum LineHeightElementContract: enum LineHeightElementContract
 swift.enum LineJoin: enum LineJoin
-swift.enum LinkContract: enum LinkContract
 swift.enum MapContract: enum MapContract
 swift.enum MapImagery: enum MapImagery
 swift.enum MapMarkerBuilder: @resultBuilder enum MapMarkerBuilder
@@ -1483,6 +1486,8 @@ swift.enum.case BoxShape.capsule: case capsule
 swift.enum.case BoxShape.ellipse: case ellipse
 swift.enum.case BoxShape.rectangle: case rectangle
 swift.enum.case BoxShape.roundedRectangle(_:): case roundedRectangle(Double)
+swift.enum.case ButtonKind.button: case button
+swift.enum.case ButtonKind.link: case link
 swift.enum.case ButtonRole.cancel: case cancel
 swift.enum.case ButtonRole.destructive: case destructive
 swift.enum.case ButtonRole.normal: case normal
@@ -2456,6 +2461,7 @@ swift.method Button.isFocused(into:): @MainActor func isFocused(into state: Bind
 swift.method Button.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
+swift.method Button.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> Button.Modified
 swift.method Button.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Button.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method Button.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -5627,6 +5633,7 @@ swift.method Link.background(_:): @MainActor func background(_ value: Material) 
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.content(_:): @MainActor func content<Content>(@ViewBuilder _ content: @escaping () -> Content) -> Self.Modified where Content : Views
+swift.method Link.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Link.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Link.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
@@ -5640,6 +5647,11 @@ swift.method Link.engine(following:_:priority:_:): @MainActor func engine<First,
 swift.method Link.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method Link.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method Link.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Link.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method Link.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -5647,6 +5659,10 @@ swift.method Link.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<
 swift.method Link.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
 swift.method Link.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Link.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
+swift.method Link.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Link.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -5654,9 +5670,15 @@ swift.method Link.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<
 swift.method Link.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
 swift.method Link.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.isFocused(into:): @MainActor func isFocused(into state: Binding<Bool>) -> Self.Modified
+swift.method Link.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method Link.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
+swift.method Link.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> Link.Modified
 swift.method Link.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Link.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Link.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
+swift.method Link.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
 swift.method Link.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method Link.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
@@ -5754,6 +5776,12 @@ swift.method Link.onPointerPressed(policy:_:): @MainActor func onPointerPressed(
 swift.method Link.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
 swift.method Link.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
 swift.method Link.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Link.onPressed(_:): @MainActor func onPressed(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Link.onPressed(gate:_:): @MainActor func onPressed(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Link.onPressed(policy:_:): @MainActor func onPressed(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Link.onReleased(_:): @MainActor func onReleased(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Link.onReleased(gate:_:): @MainActor func onReleased(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Link.onReleased(policy:_:): @MainActor func onReleased(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Link.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
 swift.method Link.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
 swift.method Link.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
@@ -5765,6 +5793,9 @@ swift.method Link.onTapped(count:gate:_:): @MainActor func onTapped(count: Int =
 swift.method Link.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Link.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method Link.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method Link.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Link.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method Link.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
 swift.method Link.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
 swift.method Link.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
@@ -5786,8 +5817,10 @@ swift.method Link.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyP
 swift.method Link.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method Link.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Link.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Link.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Link.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
 swift.method Link.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
@@ -5797,6 +5830,7 @@ swift.method Link.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ v
 swift.method Link.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Link.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Link.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Link.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -7360,6 +7394,7 @@ swift.method PlacedButton.isEnabled(_:): @MainActor func isEnabled(_ state: Bind
 swift.method PlacedButton.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedButton.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
+swift.method PlacedButton.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> PlacedButton
 swift.method PlacedButton.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
 swift.method PlacedButton.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
@@ -7433,6 +7468,7 @@ swift.method PlacedLink.background(_:): @MainActor func background(_ state: Bind
 swift.method PlacedLink.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method PlacedLink.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method PlacedLink.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method PlacedLink.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedLink
 swift.method PlacedLink.controlState(_:): @MainActor func controlState(_ state: ControlState<Link>) -> PlacedLink
 swift.method PlacedLink.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Link>, _ setters: (Styling<Link, StyleScope.InControlState>) -> Styling<Link, StyleScope.InControlState>) -> PlacedLink
@@ -7442,13 +7478,28 @@ swift.method PlacedLink.engine(following:_:priority:_:): @MainActor func engine<
 swift.method PlacedLink.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method PlacedLink.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method PlacedLink.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method PlacedLink.font(_:): @MainActor func font(_ value: Font) -> Self.Modified
+swift.method PlacedLink.font(attributes:): @MainActor func font(attributes state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.font(size:): @MainActor func font(size state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
+swift.method PlacedLink.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
+swift.method PlacedLink.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PlacedLink.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method PlacedLink.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedLink.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method PlacedLink.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
+swift.method PlacedLink.kind(_:): @MainActor func kind(_ kind: ButtonKind) -> PlacedLink
 swift.method PlacedLink.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method PlacedLink.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
+swift.method PlacedLink.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
@@ -7470,7 +7521,16 @@ swift.method PlacedLink.onClicked(gate:_:): @MainActor func onClicked(gate: Gate
 swift.method PlacedLink.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
 swift.method PlacedLink.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
 swift.method PlacedLink.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.onPressed(_:): @MainActor func onPressed(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method PlacedLink.onPressed(gate:_:): @MainActor func onPressed(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.onPressed(policy:_:): @MainActor func onPressed(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.onReleased(_:): @MainActor func onReleased(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method PlacedLink.onReleased(gate:_:): @MainActor func onReleased(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PlacedLink.onReleased(policy:_:): @MainActor func onReleased(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method PlacedLink.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method PlacedLink.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method PlacedLink.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
@@ -7482,6 +7542,9 @@ swift.method PlacedLink.samples(_:into:_:): @MainActor func samples<Value>(_ key
 swift.method PlacedLink.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedLink.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method PlacedLink.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method PlacedLink.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
+swift.method PlacedLink.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<Link>?) -> PlacedLink
 swift.method PlacedLink.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedLink.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -14813,6 +14876,8 @@ swift.type.property BorderElementContract.stroke: static let stroke: ElementProp
 swift.type.property BottomViewContract.name: static var name: String { get }
 swift.type.property BottomViewContract.scrollEdge: static let scrollEdge: ElementProperty<BottomViewContract, ScrollEdgeTreatment>
 swift.type.property Button.contentOwner: @MainActor static var contentOwner: NodeType { get }
+swift.type.property ButtonContract.address: static let address: ElementProperty<ButtonContract, String>
+swift.type.property ButtonContract.kind: static let kind: ElementProperty<ButtonContract, ButtonKind>
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
@@ -15069,8 +15134,6 @@ swift.type.property LineContract.to: static let to: ElementProperty<LineContract
 swift.type.property LineHeightElementContract.lineHeight: static let lineHeight: ElementProperty<LineHeightElementContract, Double>
 swift.type.property LineHeightElementContract.name: static let name: String
 swift.type.property Link.contentOwner: @MainActor static var contentOwner: NodeType { get }
-swift.type.property LinkContract.address: static let address: ElementProperty<LinkContract, String>
-swift.type.property LinkContract.name: static var name: String { get }
 swift.type.property MapContract.imagery: static let imagery: ElementProperty<MapContract, MapImagery>
 swift.type.property MapContract.isScrollEnabled: static let isScrollEnabled: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.isZoomEnabled: static let isZoomEnabled: ElementProperty<MapContract, Bool>

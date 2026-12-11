@@ -6,30 +6,38 @@
 ///
 ///     Link("Terms of use", address: "https://stateui.dev/terms")
 ///     Link("Write to us", address: "mailto:hello@stateui.dev")
+///     Link("Open on GitHub", address: repository).kind(.button)
 ///
-/// It stands as the platform's own link where it has one, and as a button
-/// drawn as one elsewhere; a screen reader names it by its words, and calls
-/// it a link where the platform's accessibility has the role. An address the
-/// platform will not open opens nothing. It stands at its words' size at the
-/// start of its slot unless an alignment says otherwise. In a menu, on a bar
-/// or among a panel's tools it is the command opening its address.
-public struct Link: ElementView, TextualElement, FocusElement, ClickElement, ControlContentElement {
-    /// The node this control describes.
+/// It stands as the platform's own link where it has one, and as a button drawn as one elsewhere; a screen reader
+/// names it by its words, and calls it a link where the platform's accessibility has the role. Given `.kind(.button)`
+/// it stands as the platform's button and opens its address still - a button to a screen reader, and in a browser
+/// the page's link drawn as a button, a link to one. A host knows the address, so a page's link is one the browser
+/// opens in a new tab. An address the platform will not open opens nothing. In a link's form it
+/// stands at its words' size at the start of its slot unless an alignment says otherwise. In a menu, on a bar or
+/// among a panel's tools it is the command opening its address.
+///
+/// It is the button's node holding an address, so it takes what a button's words and box take - a font, a picture
+/// beside its words, room inside, an outline, a shortcut - and nothing of a button's menu or its role in a window.
+public struct Link: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
+    ControlContentElement, ContentModeElement, ButtonProperties, IconPlacementElement, TextAndIconElement, FocusElement,
+    PressElement, ShortcutElement, LineBreakElement, ClickElement {
+    /// The node this control describes: a button's, in a link's form, holding the address.
     public var node: Node
 
-    /// A part's `of: Link.self` names the link holding it.
-    public static var contentOwner: NodeType { LinkContract.nodeType }
+    /// A link is the button holding its address: that button owns its content.
+    public static var contentOwner: NodeType { ButtonContract.nodeType }
 
-    /// Empty, for an initializer to fill.
+    /// A link with no words and no address, for an initializer to fill.
     init() {
-        node = Node(contract: LinkContract.self)
+        node = Node(contract: ButtonContract.self)
+        node.write(ButtonContract.kind, .link)
     }
 
     /// A link saying `text` and opening `address`.
     public init(_ text: String, address: String) {
-        node = Node(contract: LinkContract.self)
+        self.init()
         node.write(TextElementContract.text, text)
-        node.write(LinkContract.address, address)
+        node.write(ButtonContract.address, address)
     }
 
     /// A link saying `text` and opening the address a state holds, written by
@@ -39,16 +47,16 @@ public struct Link: ElementView, TextualElement, FocusElement, ClickElement, Con
     ///   - text: its words.
     ///   - address: the state the address is read from.
     public init(_ text: String, address: Binding<String>) {
-        node = Node(contract: LinkContract.self)
+        self.init()
         node.write(TextElementContract.text, text)
-        self = words(LinkContract.address, by: address)
+        self = words(ButtonContract.address, by: address)
     }
 
     /// A link saying what a state holds, `$x`, and opening `address`: the host writes each new text, and no view is
     /// built again.
     public init(_ state: Binding<String>, address: String) {
-        node = Node(contract: LinkContract.self)
-        node.write(LinkContract.address, address)
+        self.init()
+        node.write(ButtonContract.address, address)
         self = setValue(TextElementContract.text, on: state, as: .oneWay)
     }
 
@@ -59,7 +67,15 @@ public struct Link: ElementView, TextualElement, FocusElement, ClickElement, Con
     ///   - state: the state its words are read from.
     ///   - address: the state the address is read from.
     public init(_ state: Binding<String>, address: Binding<String>) {
-        node = Node(contract: LinkContract.self)
-        self = words(LinkContract.address, by: address).setValue(TextElementContract.text, on: state, as: .oneWay)
+        self.init()
+        self = words(ButtonContract.address, by: address).setValue(TextElementContract.text, on: state, as: .oneWay)
+    }
+
+    /// The form it takes: `.link`, the platform's link, as a link of no kind is; `.button`, the platform's button,
+    /// opening its address as it is chosen. Another kind is another native control, made anew.
+    ///
+    ///     Link("Open on GitHub", address: repository).kind(.button)
+    public func kind(_ kind: ButtonKind) -> Modified {
+        setValue(ButtonContract.kind, kind)
     }
 }

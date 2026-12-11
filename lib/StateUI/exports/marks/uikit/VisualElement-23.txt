@@ -1,24 +1,24 @@
-# revision 44.1
+# revision 46.1
 Button.accessibilityValue: ✅
-Canvas.layoutFrame: ✅
-Canvas.translationX: ✓ read translationX of Canvas: the host's own transform, checked against the layer it composed itself
-Capsule.pivotX: ✓ read pivotX of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.accessibilityValue: ✅
-DatePicker.layoutFrame: ✅
-DatePicker.translationX: ✓ read translationX of DatePicker: the host's own transform, checked against the layer it composed itself
-Ellipse.pivotX: ✓ read pivotX of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.layoutFrame: ✅
-Grid.translationX: ✓ read translationX of Grid: the host's own transform, checked against the layer it composed itself
-Image.layoutDirection: ✅
-ItemsView.accessibilityRole: ✅
-Line.accessibilityLabel: ✅
-Link.maximumHeight: ✅
-Link.maximumWidth: ✅
-Link.minimumHeight: ✅
-Link.minimumWidth: ✅
-Link.scale: ✓ read scale of Link: the host's own transform, checked against the layer it composed itself
+Button.layoutFrame: ✅
+Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
+Canvas.pivotX: ✓ read pivotX of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.accessibilityValue: ✅
+ColorPicker.layoutFrame: ✅
+ColorPicker.translationX: ✓ read translationX of ColorPicker: the host's own transform, checked against the layer it composed itself
+DatePicker.pivotX: ✓ read pivotX of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.accessibilityValue: ✅
+Grid.pivotX: ✓ read pivotX of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityRole: ✅
+ItemsView.ignoresInput: ✅
+ItemsView.scaleY: ✓ read scaleY of ItemsView: the host's own transform, checked against the layer it composed itself
+Line.maximumHeight: ✅
+Line.maximumWidth: ✅
+Line.minimumHeight: ✅
+Line.minimumWidth: ✅
+Line.scale: ✓ read scale of Line: the host's own transform, checked against the layer it composed itself
 Map.accessibilityPresence: ✅
-MotionLayout.accessibilityPresence: ✅
+MotionLayout.accessibilityHint: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.minimumHeight: ✅
@@ -49,9 +49,9 @@ Stack.presentationFrame: ✅
 Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅
-Surface.accessibilityValue: ✅
-Text.ignoresInput: ✅
-Text.scaleY: ✓ read scaleY of Text: the host's own transform, checked against the layer it composed itself
+Surface.layoutFrame: ✅
+Surface.translationX: ✓ read translationX of Surface: the host's own transform, checked against the layer it composed itself
+Text.layoutDirection: ✅
 TextEditor.presentationFrame: ✅
 TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself

@@ -1,4 +1,4 @@
-# revision 9.1
+# revision 10.1
 Button.language: ✅
 Canvas.language: ✅
 Capsule.language: ✅
@@ -9,7 +9,6 @@ Grid.language: ✅
 Image.language: ✅
 ItemsView.language: ✅
 Line.language: ✅
-Link.language: ✅
 Map.language: 🧩
 MotionLayout.language: ✅
 Path.language: ✅

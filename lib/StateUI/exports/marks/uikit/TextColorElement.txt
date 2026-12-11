@@ -1,7 +1,6 @@
-# revision 8.1
+# revision 9.1
 Button.textColor: ✅
 DatePicker.textColor: – UIKit's date picker draws its words in its own font and color: it takes neither.
-Link.textColor: ✅
 Picker.textColor: ✅
 SearchField.textColor: ✅
 Text.textColor: ✅

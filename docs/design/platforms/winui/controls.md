@@ -142,11 +142,20 @@ arrow or not makes the button anew.
 
 ## A link
 
-A link is WinUI's `HyperlinkButton` in its own look, holding no
-`NavigateUri`: its `Click` is heard as a button's, and the host layer opens
-the address (`host/runtime.md#a-link-chosen`). Its words stand in a text
-block, as a button's caption does, so the tree's color and the words read
-back alike.
+A link is the button in a link's form (`WinUIButtonView.kind`): WinUI's
+`HyperlinkButton` in its own look, which the relay makes as one of a
+button's kinds, holding no `NavigateUri`. Its `Click` is heard as a
+button's, and the host layer opens the address
+(`host/runtime.md#a-link-chosen`). Its words stand in a text block, as a
+button's caption does, so the tree's color and the words read back alike,
+and what a button's content, picture and box take, it takes. Its style
+reads keys of its own - `HyperlinkButtonForeground`,
+`HyperlinkButtonBackground` and `HyperlinkButtonBorderBrush`, at rest, under
+the pointer and pressed - and the relay names a button's keys in one place
+(`buttonKeys`), so the tree's color, fill and outline stand in a link as in
+a button ([a button's words](#a-buttons-words)), its disabled state the
+template's. It is held down and let go as a button is. A button opening a
+menu by its click or its arrow is WinUI's menu button whatever form it says.
 
 ## A color picker
 

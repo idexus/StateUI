@@ -19,6 +19,7 @@ extension AppKitRegistrations {
         registry.add(ButtonContract.self, create: { reports in
             // A button holding a menu is made as it opens it from the first; another opening is made again.
             let button = AppKitButtonView(
+                kind: ButtonForm.made(reports.made),
                 menu: ButtonMenu.opening(made: reports.made), showsArrow: ButtonMenu.showsArrow(made: reports.made),
                 holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
@@ -69,7 +70,8 @@ extension AppKitRegistrations {
                     values[ButtonContract.role], fills: background != nil,
                     colorsWords: values[TextColorElementContract.textColor] != nil)
                 let textColor: NSColor = values[TextColorElementContract.textColor]
-                    .flatMap { nsColor($0.memberValue) } ?? (look.wordsInCritical ? .systemRed : .controlTextColor)
+                    .flatMap { nsColor($0.memberValue) }
+                    ?? (look.wordsInCritical ? .systemRed : view.kind == .link ? .linkColor : .controlTextColor)
                 let stroke = values[BorderElementContract.stroke]?.memberValue
                 let lineWidth = BoxArithmetic.outlineWidth(
                     stroke: stroke, width: values[BorderElementContract.lineWidth])
@@ -99,6 +101,9 @@ extension AppKitRegistrations {
                 let shortcut = KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role)
                 control.applyKeys(shortcut, role: role)
             }
+            // Its form is read as it is made, and its address is the host layer's to open as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { _, _ in }
             button.declares(ClickElementContract.clicked)
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)

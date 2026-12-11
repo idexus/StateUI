@@ -1,29 +1,32 @@
-# revision 44.5
+# revision 46.5
 Button.accessibilityHeading: ✅
 Button.isVisible: ✅
-Canvas.maximumHeight: ✅
-Canvas.maximumWidth: ✅
-Canvas.pivotX: ✅
-Capsule.rotationY: ✓ read rotationY of Capsule: the host's own tip, checked against the projection it laid on the element
-Capsule.zIndex: ✅
-ColorPicker.accessibilityHint: ✅
-ColorPicker.translationX: ✅
-DatePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Ellipse.accessibilityPresence: ✅
-Ellipse.height: ✅
-Ellipse.width: ✅
-Grid.accessibilityPresence: ✅
-Grid.scaleX: ✅
-Image.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-Image.translationY: ✅
-ItemsView.tooltip: ✅
-Line.accessibilityHeading: ✅
-Line.scale: ✅
-Link.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-Link.translationY: ✅
+Button.maximumHeight: ✅
+Button.maximumWidth: ✅
+Button.pivotX: ✅
+Canvas.rotationY: ✓ read rotationY of Canvas: the host's own tip, checked against the projection it laid on the element
+Canvas.zIndex: ✅
+Capsule.accessibilityHint: ✅
+Capsule.translationX: ✅
+ColorPicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+DatePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
+DatePicker.height: ✅
+DatePicker.width: ✅
+Ellipse.layoutFrame: ✅
+Ellipse.rotation: ✅
+Grid.accessibilityValue: ✅
+Grid.layoutDirection: ✅
+Image.tooltip: ✅
+ItemsView.layoutDirection: ✅
+ItemsView.maximumHeight: ✅
+ItemsView.maximumWidth: ✅
+ItemsView.minimumHeight: ✅
+ItemsView.minimumWidth: ✅
+Line.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Line.translationY: ✅
 Map.tooltip: 🧩
-MotionLayout.layoutFrame: ✅
-MotionLayout.rotation: ✅
+MotionLayout.accessibilityPresence: ✅
+MotionLayout.scaleX: ✅
 Path.presentationFrame: ✅
 Path.rotationX: ✓ read rotationX of Path: the host's own tip, checked against the projection it laid on the element
 Picker.accessibilityLabel: ✅
@@ -63,13 +66,10 @@ Stack.accessibilityLabel: ✅
 Stack.scaleY: ✅
 Stepper.presentationFrame: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own tip, checked against the projection it laid on the element
-Surface.layoutFrame: ✅
-Surface.rotation: ✅
-Text.layoutDirection: ✅
-Text.maximumHeight: ✅
-Text.maximumWidth: ✅
-Text.minimumHeight: ✅
-Text.minimumWidth: ✅
+Surface.accessibilityPresence: ✅
+Surface.scaleX: ✅
+Text.presentationFrame: ✅
+Text.rotationX: ✓ read rotationX of Text: the host's own tip, checked against the projection it laid on the element
 TextEditor.ignoresInput: ✅
 TextEditor.pivotY: ✅
 TextField.accessibilityHeading: ✅

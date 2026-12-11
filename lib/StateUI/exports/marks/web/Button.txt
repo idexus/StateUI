@@ -1,3 +1,5 @@
-# revision 17.1
+# revision 19.1
 Button: ✅
+Button.address: ✓ read what was launched: the relay's own record of what it would open, which a test holds back
+Button.kind: ✅
 Button.role: ✅

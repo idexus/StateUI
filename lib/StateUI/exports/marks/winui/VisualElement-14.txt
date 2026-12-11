@@ -1,30 +1,31 @@
-# revision 44.5
+# revision 46.5
+Button.layoutDirection: ✅
+Button.maximumHeight: ✅
+Button.maximumWidth: ✅
+Button.minimumHeight: ✅
+Button.minimumWidth: ✅
 Button.tooltip: ✅
-Canvas.layoutDirection: ✓ read layoutDirection of Canvas: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Canvas.maximumHeight: ✅
-Canvas.maximumWidth: ✅
-Canvas.minimumHeight: ✅
-Canvas.minimumWidth: ✅
-Capsule.presentationFrame: ✅
-Capsule.rotationX: ✓ read rotationX of Capsule: the host's own tip, checked against the projection it laid on the element
-ColorPicker.accessibilityLabel: ✅
-ColorPicker.scaleY: ✅
-DatePicker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-DatePicker.accessibilityActions: – UI Automation offers no action of an application's own words.
-Ellipse.accessibilityPresence: ✅
-Ellipse.opacity: ✅
-Grid.accessibilityHeading: ✅
-Grid.scale: ✅
-Image.accessibilityHint: ✅
-Image.translationX: ✅
-ItemsView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Line.rotationY: ✓ read rotationY of Line: the host's own tip, checked against the projection it laid on the element
-Line.zIndex: ✅
-Link.accessibilityHint: ✅
-Link.translationX: ✅
+Canvas.presentationFrame: ✅
+Canvas.rotationX: ✓ read rotationX of Canvas: the host's own tip, checked against the projection it laid on the element
+Capsule.accessibilityLabel: ✅
+Capsule.scaleY: ✅
+ColorPicker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+ColorPicker.accessibilityActions: – UI Automation offers no action of an application's own words.
+DatePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
+DatePicker.opacity: ✅
+Ellipse.ignoresInput: ✅
+Ellipse.pivotY: ✅
+Grid.accessibilityRole: ✅
+Grid.translationY: ✅
+Image.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+ItemsView.accessibilityPresence: ✅
+ItemsView.height: ✅
+ItemsView.width: ✅
+Line.accessibilityHint: ✅
+Line.translationX: ✅
 Map.accessibilityAdjusted: 🧩
-MotionLayout.ignoresInput: ✅
-MotionLayout.pivotY: ✅
+MotionLayout.accessibilityHeading: ✅
+MotionLayout.scale: ✅
 Path.layoutFrame: ✅
 Path.rotation: ✅
 Picker.accessibilityPresence: ✅
@@ -59,11 +60,10 @@ Stack.accessibilityPresence: ✅
 Stack.scaleX: ✅
 Stepper.layoutFrame: ✅
 Stepper.rotation: ✅
-Surface.ignoresInput: ✅
-Surface.pivotY: ✅
-Text.accessibilityPresence: ✅
-Text.height: ✅
-Text.width: ✅
+Surface.accessibilityHeading: ✅
+Surface.scale: ✅
+Text.layoutFrame: ✅
+Text.rotation: ✅
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
 TextEditor.pivotX: ✅

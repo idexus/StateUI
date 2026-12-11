@@ -32,13 +32,13 @@ NavigationStack 3
 uikit WebView 2
 android WebView 3
 winui WebView 2
-Button 17
+Button 19
 ButtonMenu 6
-ButtonMenuElement 5
+ButtonMenuElement 6
 appkit Button 2
 uikit Button 2
 winui Button 3
-FontElement 8
+FontElement 9
 winui PageElement 2
 DatePicker 6
 TimePicker 6
@@ -47,14 +47,14 @@ ChoiceElement 4
 Image 7
 Page 10
 PageElement 8
-IconElement 8
-BackgroundElement 13
-View 63
+IconElement 9
+BackgroundElement 15
+View 64
 RefreshElement 2
-EnabledElement 18
-VisualElement 44
+EnabledElement 19
+VisualElement 46
 Shape 6
-BorderElement 19
+BorderElement 21
 TextInput 10
 Application 16
 TextSpan 6
@@ -63,12 +63,14 @@ Separator 4
 Canvas 4
 Rectangle 6
 Stepper 8
-KeyboardElement 14
-LineBreakElement 2
+KeyboardElement 15
+LineBreakElement 3
+winui LineBreakElement 2
 LineHeightElement 2
 TextAlignmentElement 2
 Text 6
-TextColorElement 8
+TextColorElement 9
+winui TextColorElement 2
 TintElement 7
 ContextMenu 7
 winui VisualElement 5
@@ -88,18 +90,18 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 20
+AutomationElement 21
 Layout 16
-PaddingElement 9
+PaddingElement 10
 MotionLayout 29
-FocusElement 14
+FocusElement 15
 ScrollView 9
 Slider 5
 Spinner 2
 Capsule 2
 Toggle 2
 ToggleElement 7
-TextElement 6
+TextElement 7
 web TextElement 2
 Ellipse 2
 Grid 2
@@ -115,9 +117,8 @@ TabView 5
 WebView 6
 ZStack 3
 Popover 6
-TextualElement 7
-Link 5
-TextAndIconElement 8
+TextualElement 8
+TextAndIconElement 9
 BottomView 9
 appkit MotionLayout 2
 gtk MotionLayout 2
@@ -128,9 +129,10 @@ Sheet 2
 ActionElement 2
 Menu 4
 ToolbarLabel 3
-ContentModeElement 2
+ContentModeElement 3
+winui ContentModeElement 2
 RangeElement 9
-HoverElement 11
+HoverElement 12
 PresentedElement 2
 Anchor 2
 CorneredShape 2
@@ -149,31 +151,36 @@ winui Window 3
 winui ButtonMenuElement 2
 winui PopupElement 2
 winui PresentedElement 2
-winui PressElement 2
+winui PressElement 3
 winui SessionElement 2
-winui TextAndIconElement 2
+winui TextAndIconElement 3
 winui ToggleElement 2
 winui View 3
-winui BackgroundElement 3
+winui BackgroundElement 4
 winui EnabledElement 3
 winui HoverElement 3
-winui IconElement 2
+winui IconElement 3
 winui ShortcutElement 2
 winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
-LanguageElement 9
-StyledElement 9
+LanguageElement 10
+StyledElement 10
 SplitView 12
 DividedElement 2
 SplitDivider 4
 SplitWorkspace 15
 uikit ContentModeElement 2
-ShortcutElement 3
+ShortcutElement 4
 Spacer 3
 ToolbarSpacer 2
-IconPlacementElement 2
+IconPlacementElement 3
+winui IconPlacementElement 2
 PlaceholderElement 2
 SubmitElement 2
-ControlContentElement 7
+ControlContentElement 8
+uikit ControlContentElement 2
 ControlContent 6
+ClickElement 2
+LetterSpacingElement 2
+PressElement 2

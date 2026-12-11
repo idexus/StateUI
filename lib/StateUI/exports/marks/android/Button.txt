@@ -1,3 +1,5 @@
-# revision 17.1
+# revision 19.1
 Button: ✅
+Button.address: ✓ read what was launched: the relay's own record of what it handed the system, which a test holds back from launching
+Button.kind: ✅
 Button.role: ☑️ Android draws the main action's colored button and a destructive action's words in the theme's error color; the way out has no look of its own.

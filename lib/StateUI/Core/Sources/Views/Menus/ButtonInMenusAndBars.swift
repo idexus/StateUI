@@ -15,7 +15,8 @@ extension Button {
         let target = fresh.contract ?? MenuItemContract.self
         let role = ButtonContract.role.token
         var made = button.projected(onto: fresh, by: ProjectionRules(
-            own: [TextElementContract.text.token, role],
+            // Its form is a page's: a menu's entry and a bar's action stand in their context's own.
+            own: [TextElementContract.text.token, role, ButtonContract.kind.token],
             carried: ProjectionRules.worn(by: target),
             readStates: [EnabledElementContract.isEnabled.token],
             carriedEvents: [ClickElementContract.clicked.token],

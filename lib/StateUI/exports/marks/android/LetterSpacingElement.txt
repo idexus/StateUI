@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 2.1
 Button.letterSpacing: ✅
 Text.letterSpacing: ✅
 TextSpan.letterSpacing: – Android spaces the letters of a whole text: no span spaces a run's own.

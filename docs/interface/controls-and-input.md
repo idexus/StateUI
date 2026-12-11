@@ -878,6 +878,41 @@ words' size at the start of its slot - read and clicked on its words, as
 every platform's own link is - where another view fills it; it fills or
 centers as any view does when told, `.horizontalAlignment(.center)`.
 
+A link is a button holding an address, so it takes what a button's words and
+box take - `font`, a picture beside its words with `.icon`, `padding`, a
+`shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed -
+and nothing of a button's menu or its role in a window, which do not compile
+on it. Its form is a `ButtonKind`, as a button's is: `.link`, the platform's
+link, where it says none, and `.button`, the platform's button, opening its
+address still; a `Button` takes `.kind(.link)` the other way, an action
+drawn as the platform draws a link and met as one by assistive technology.
+Another kind is another native control, made anew, and a button opening a
+menu is the platform's menu button in either.
+
+```swift
+@State var resets = 0
+
+VStack {
+    Link("Open on GitHub", address: "https://github.com")
+        .kind(.button)
+        .font(.size(13))
+        .shape(.capsule)
+        .padding(horizontal: 14, vertical: 6)
+
+    Link("Documentation", address: "https://www.swift.org/documentation")
+        .icon(.link)
+        .font(.weight(.semibold))
+
+    Button("Forgot password?") { resets += 1 }
+        .kind(.link)
+}
+```
+
+A host knows a link's address. On the Web a link is the page's own
+`<a href>` in either form, so the browser opens it in a new tab, copies its
+address and shows it as the pointer passes; a link that cannot be chosen
+keeps no address.
+
 ## Web content
 
 `WebView` puts a page of the web in the tree: one fetched from an address, or

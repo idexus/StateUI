@@ -6,7 +6,8 @@
 
 /// A Button: the browser's `<button>` holding its words and its picture beside them, its look the browser's own until
 /// the application gives its box a fill, an outline or a shape. A split is two buttons standing as one - the button,
-/// and its arrow beside it opening its menu - in an element wearing the box.
+/// and its arrow beside it opening its menu - in an element wearing the box. One holding an address is the page's
+/// own `<a href>` in either form, which the browser opens in a new tab; in a link's form it wears a link's look.
 /// Design: docs/design/platforms/web/controls.md#a-button
 @MainActor
 final class WebButtonView: WebDOMView, WebWordsView {
@@ -37,13 +38,25 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// Design: docs/design/platforms/web/controls.md#a-buttons-content
     let contentLayout: WebLayoutView?
 
-    /// A button, or a split - its arrow beside it, which a split's view is made with, as the patch it is made from
-    /// says; `holdsContent` makes it for the views it stands in place of its words.
-    init(split: Bool = false, holdsContent: Bool = false) {
+    /// The form it is made in, and whether it is the page's `<a>`: a button holding an address as it is made.
+    /// Design: docs/design/platforms/web/controls.md#a-link
+    let kind: ButtonKind
+    let anchors: Bool
+
+    /// The address the tree gives it; nil for a button holding none.
+    private var address: String?
+
+    /// A button in the form `kind` says - an `<a>` where it `anchors` - or a split, its arrow beside it, which a
+    /// split's view is made with, as the patch it is made from says; `holdsContent` makes it for the views it
+    /// stands in place of its words.
+    init(kind: ButtonKind = .button, anchors: Bool = false, split: Bool = false, holdsContent: Bool = false) {
+        let anchors = anchors && !split
+        self.kind = split ? .button : kind
+        self.anchors = anchors
         inner = split ? WebDOMView(tag: "button") : nil
         arrow = split ? WebDOMView(tag: "button") : nil
         contentLayout = holdsContent ? WebLayoutView(arrangement: .single) : nil
-        super.init(tag: split ? "span" : "button")
+        super.init(tag: split ? "span" : anchors ? "a" : "button")
         if let inner, let arrow {
             attribute("class", "stateui-split-button")
             WebRelay.insert(inner.node, into: node, at: 0)
@@ -53,15 +66,33 @@ final class WebButtonView: WebDOMView, WebWordsView {
             arrow.attribute("aria-haspopup", "menu")
             arrow.attribute("aria-label", ButtonMenu.arrowWords(for: .arrow))
         }
-        control.attribute("type", "button")
-        control.attribute("class", "stateui-button")
+        if !anchors { control.attribute("type", "button") }
+        control.attribute("class", self.kind == .link ? "stateui-button stateui-link" : "stateui-button")
+        // A hand moving over a link is the tree's, not the browser's drag of its address.
+        if anchors { attribute("draggable", "false") }
         // A button holding content stands its layout where its words would stand; the pointer on it is the button's.
         contentLayout?.setIgnoresInput(true)
         WebRelay.insert((contentLayout ?? words).node, into: control.node, at: 0)
         control.listen("click") { [weak self] in
-            guard let self, menu?.takes() != true else { return }
+            guard let self else { return }
+            // The host layer opens a link's address, as a launched one opens, in place of the browser's following.
+            if self.anchors { WebRelay.takeEvent() }
+            guard isEnabled, menu?.takes() != true else { return }
             onClicked()
         }
+        writeRole()
+    }
+
+    /// The address it stands for: the page's own where the button can be chosen and the page may open it
+    /// (`WebFileToolkit.launches`); none leaves a link no address.
+    func setAddress(_ address: String?) {
+        self.address = address
+        showAddress()
+    }
+
+    private func showAddress() {
+        guard anchors else { return }
+        attribute("href", isEnabled ? address.flatMap { WebFileToolkit.launches($0) ? $0 : nil } : nil)
     }
 
     /// The padding the application writes: around a split's words and arrow as around a plain button's - its start
@@ -205,8 +236,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
         control.style("gap", WebCSS.pixels(spacing ?? 8))
     }
 
-    /// A button is a button of itself.
-    override var role: String? { nil }
+    /// A button is a button of itself and the page's link a link; the browser's button in a link's form says so.
+    override var role: String? { kind == .link && !anchors ? "link" : nil }
 
     override var isControl: Bool { true }
 
@@ -229,7 +260,13 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     override func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
-        for part in [control, arrow].compactMap({ $0 }) { part.attribute("disabled", enabled ? nil : "") }
+        // The page's link takes no `disabled`: it says so to assistive technology and keeps no address.
+        if anchors {
+            super.setEnabled(enabled)
+            showAddress()
+        } else {
+            for part in [control, arrow].compactMap({ $0 }) { part.attribute("disabled", enabled ? nil : "") }
+        }
     }
 
     /// The box the application draws in place of the browser's: its fill, its outline and its shape; with none of

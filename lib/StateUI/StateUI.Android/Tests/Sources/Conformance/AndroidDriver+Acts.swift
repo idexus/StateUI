@@ -42,7 +42,6 @@ extension AndroidDriver {
             openedMenu = said
         // A touch clicks no view that is not enabled; `performClick` would.
         case (.activate, let button as AndroidButtonView): if Java.callBool(button.reference, JavaAPI.isEnabled) { button.click() }
-        case (.activate, let link as AndroidLinkView): if Java.callBool(link.reference, JavaAPI.isEnabled) { link.click() }
         case (.toggle, let toggle as AndroidToggleView): toggle.click()
         case (.toggle, let split as AndroidSidebarView):
             // The scrim's tap hides the sidebar, the bar's button shows it: both the host's own entry.

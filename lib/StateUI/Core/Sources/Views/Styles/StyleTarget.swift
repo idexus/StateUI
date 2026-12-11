@@ -32,8 +32,8 @@ extension Button: StyleTarget {
     public static var nodeType: NodeType { ButtonContract.nodeType }
 }
 extension Link: StyleTarget {
-    /// Link's node type.
-    public static var nodeType: NodeType { LinkContract.nodeType }
+    /// The name a link's style is filed under: a button in a link's form wears it, never a button's.
+    public static var nodeType: NodeType { Node.linkStyle }
 }
 extension ColorPicker: StyleTarget {
     /// ColorPicker's node type.

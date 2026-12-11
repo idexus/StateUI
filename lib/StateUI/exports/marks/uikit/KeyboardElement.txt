@@ -1,4 +1,4 @@
-# revision 14.1
+# revision 15.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the window's or the main menu's key command performed, no key pressed
@@ -9,8 +9,6 @@ Grid.keyPressed: ✓ pressKeys on Grid: the window's or the main menu's key comm
 Grid.keysTaken: ✓ pressKeys on Grid: the window's or the main menu's key command performed, no key pressed
 ItemsView.keyPressed: ✓ pressKeys on ItemsView: the window's or the main menu's key command performed, no key pressed
 ItemsView.keysTaken: ✓ pressKeys on ItemsView: the window's or the main menu's key command performed, no key pressed
-Link.keyPressed: ✓ pressKeys on Link: the window's or the main menu's key command performed, no key pressed
-Link.keysTaken: ✓ pressKeys on Link: the window's or the main menu's key command performed, no key pressed
 MotionLayout.keyPressed: ✓ pressKeys on MotionLayout: the window's or the main menu's key command performed, no key pressed
 MotionLayout.keysTaken: ✓ pressKeys on MotionLayout: the window's or the main menu's key command performed, no key pressed
 Picker.keyPressed: ✓ pressKeys on Picker: the window's or the main menu's key command performed, no key pressed

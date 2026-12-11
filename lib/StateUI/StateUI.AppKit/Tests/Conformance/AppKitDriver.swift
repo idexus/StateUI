@@ -311,6 +311,10 @@ final class AppKitDriver: HostDriver {
         case (ToggleContract.kind.token, is AppKitSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is AppKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (ToggleContract.kind.token, is AppKitToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the control is: a link is the button with no bezel that VoiceOver meets as a link.
+        case (ButtonContract.kind.token, let button as AppKitButtonView):
+            let link = !button.isBordered && button.cell?.accessibilityRole() == .link
+            return (link ? ButtonKind.link : .button).memberValue
         case (.value, let slider as AppKitSliderView): return slider.doubleValue.memberValue
         case (RangeElementContract.minimum.token, let slider as AppKitSliderView): return slider.minValue.memberValue
         case (RangeElementContract.maximum.token, let slider as AppKitSliderView): return slider.maxValue.memberValue

@@ -111,6 +111,21 @@ wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.
 
+## A link's look
+
+A `Link` is a button's node in a link's form, and a style is found by the
+form a button stands in, not by its node's type (`Node.styleTarget`): a
+button in a link's form wears `Style<Link>()`, its keyed styles and its
+states, and a button's implicit style, its role's and its picker-like
+variants never reach it - an application's `Style<Button>()` with a
+background would otherwise paint every link as a button. The other way holds
+too: a link standing as the platform's button, `.kind(.button)`, wears a
+button's styles. A style a control asks for by its key is found under either
+name, so a key of `Link` asked for by a link in a button's form is honored.
+On a bar a link's action asks for its own keyed styles by the name a link's
+are filed under (`BarStanding.author`), and wears the bar's look else, as
+every action does. `Link` is that name alone: no node has its type.
+
 ## Control states
 
 A control state is a named state a control can be in - Normal, Disabled,

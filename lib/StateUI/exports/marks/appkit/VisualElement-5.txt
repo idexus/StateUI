@@ -1,28 +1,24 @@
-# revision 44.1
+# revision 46.1
+Button.accessibilityHint: ✅
 Button.accessibilityPresence: ✅
-Canvas.accessibilityHint: ✅
-Capsule.maximumHeight: ✅
-Capsule.maximumWidth: ✅
-Capsule.scaleX: ✓ read scaleX of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.accessibilityPresence: ✅
-DatePicker.accessibilityHint: ✅
-Ellipse.maximumHeight: ✅
-Ellipse.maximumWidth: ✅
-Ellipse.scaleX: ✓ read scaleX of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.accessibilityHint: ✅
-Image.maximumHeight: ✅
-Image.maximumWidth: ✅
-Image.minimumHeight: ✅
-Image.minimumWidth: ✅
-Image.scale: ✓ read scale of Image: the host's own transform, checked against the layer it composed itself
-ItemsView.accessibilityPresence: ✅
-Line.tooltip: ✅
-Link.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Canvas.maximumHeight: ✅
+Canvas.maximumWidth: ✅
+Canvas.scaleX: ✓ read scaleX of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.accessibilityPresence: ✅
+ColorPicker.accessibilityHint: ✅
+DatePicker.maximumHeight: ✅
+DatePicker.maximumWidth: ✅
+DatePicker.scaleX: ✓ read scaleX of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.accessibilityPresence: ✅
+Grid.maximumHeight: ✅
+Grid.maximumWidth: ✅
+Grid.scaleX: ✓ read scaleX of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityPresence: ✅
+ItemsView.accessibilityLabel: ✅
+Line.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Map.opacity: ✅
 Map.rotationX: ✓ read rotationX of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.height: ✅
-MotionLayout.rotationY: ✓ read rotationY of MotionLayout: the host's own transform, checked against the layer it composed itself
-MotionLayout.width: ✅
+MotionLayout.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Path.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Picker.opacity: ✅
 Picker.rotationX: ✓ read rotationX of Picker: the host's own transform, checked against the layer it composed itself
@@ -46,8 +42,12 @@ SplitWorkspace.ignoresInput: ✅
 SplitWorkspace.scaleY: ✓ read scaleY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityRole: ✅
 Stepper.layoutDirection: ✅
-Surface.accessibilityPresence: ✅
-Text.accessibilityLabel: ✅
+Surface.accessibilityHint: ✅
+Text.maximumHeight: ✅
+Text.maximumWidth: ✅
+Text.minimumHeight: ✅
+Text.minimumWidth: ✅
+Text.scale: ✓ read scale of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.accessibilityRole: ✅
 TextField.ignoresInput: ✅
 TextField.scaleY: ✓ read scaleY of TextField: the host's own transform, checked against the layer it composed itself

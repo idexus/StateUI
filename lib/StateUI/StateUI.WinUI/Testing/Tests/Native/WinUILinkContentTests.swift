@@ -37,6 +37,39 @@ private struct DocumentationPage: View {
 /// A link holding content stands it as the `HyperlinkButton`'s own content, and a real click on it opens it once.
 /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
 final class WinUILinkContentTests: XCTestCase {
+    /// A LINK HELD DOWN BY THE POINTER AND LET GO TELLS ITS PRESS AND ITS RELEASE, as a button does.
+    func testALinkHeldDownTellsItsPressAndItsRelease() throws {
+        try onUIThread {
+            let heard = Heard()
+            let host = WinUIRuntime.running {
+                VStack {
+                    Link("Documentation", address: "https://example.com/docs")
+                        .onPressed { heard.values.append("pressed") }
+                        .onReleased { heard.values.append("released") }
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            let window = try XCTUnwrap(host.window).handle
+            // The address is held, never handed to Windows: no browser opens for a test.
+            host.fileToolkit.holdsLaunchesForTesting = true
+            let link = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            host.settle { link.frame.width > 0 }
+            guard stateui_winui_window_bring_forward(window) else {
+                return XCTFail("not in front - in front stood \(WinUIDriver.NotInFront.named(GetForegroundWindow()))")
+            }
+            WinUITestHost.pump(0.3)
+
+            let (x, y) = (link.frame.width / 2, link.frame.height / 2)
+            XCTAssertTrue(stateui_winui_send_mouse(window, link.handle, x, y, true), "the mouse reaches it")
+            host.settle { !heard.values.isEmpty }
+            XCTAssertEqual(heard.values, ["pressed"], "held down")
+            XCTAssertTrue(stateui_winui_send_mouse(window, link.handle, x, y, false))
+            host.settle { heard.values.count > 1 }
+            XCTAssertEqual(heard.values, ["pressed", "released"], "and let go")
+        }
+    }
+
     /// A LINK STANDS ITS CONTENT AS ITS OWN, no words of its own, and a real click on it opens it once.
     func testALinkStandsItsContentAndTakesAClickOnIt() throws {
         try onUIThread {
@@ -45,7 +78,7 @@ final class WinUILinkContentTests: XCTestCase {
             let window = try XCTUnwrap(host.window).handle
             // The address is held, never handed to Windows: no browser opens for a test.
             host.fileToolkit.holdsLaunchesForTesting = true
-            let link = try XCTUnwrap(host.views(WinUILinkView.self).first)
+            let link = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             let layout = try XCTUnwrap(link.contentLayout)
             host.settle { layout.frame.width > 0 }
             guard stateui_winui_window_bring_forward(window) else {
@@ -73,7 +106,7 @@ final class WinUILinkContentTests: XCTestCase {
             let host = WinUIRuntime.running { DocumentationPage(heard: heard, enabled: false) }
             let window = try XCTUnwrap(host.window).handle
             host.fileToolkit.holdsLaunchesForTesting = true
-            let link = try XCTUnwrap(host.views(WinUILinkView.self).first)
+            let link = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             let layout = try XCTUnwrap(link.contentLayout)
             host.settle { layout.frame.width > 0 }
             guard stateui_winui_window_bring_forward(window) else {

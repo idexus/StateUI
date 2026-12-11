@@ -1,3 +1,5 @@
-# revision 17.2
+# revision 19.2
 Button: ✅
+Button.address: ✓ read what was launched: the host's own record of what it handed macOS, which a test holds back from launching
+Button.kind: ✅
 Button.role: ✅

@@ -1,27 +1,22 @@
-# revision 44.1
+# revision 46.1
+Button.accessibilityRole: ✅
 Button.layoutDirection: ✅
-Canvas.accessibilityRole: ✅
-Capsule.ignoresInput: ✅
-Capsule.scaleY: ✓ read scaleY of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.layoutDirection: ✅
-DatePicker.accessibilityRole: ✅
-Ellipse.ignoresInput: ✅
-Ellipse.scaleY: ✓ read scaleY of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.accessibilityRole: ✅
-Image.maximumHeight: ✅
-Image.maximumWidth: ✅
-Image.scaleX: ✓ read scaleX of Image: the host's own transform, checked against the layer it composed itself
-ItemsView.accessibilityPresence: ✅
-Line.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Link.accessibilityPresence: ✅
+Canvas.ignoresInput: ✅
+Canvas.scaleY: ✓ read scaleY of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.layoutDirection: ✅
+ColorPicker.accessibilityRole: ✅
+DatePicker.ignoresInput: ✅
+DatePicker.scaleY: ✓ read scaleY of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.layoutDirection: ✅
+Grid.ignoresInput: ✅
+Grid.scaleY: ✓ read scaleY of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityPresence: ✅
+ItemsView.accessibilityHint: ✅
+Line.accessibilityPresence: ✅
 Map.height: ✅
 Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
 Map.width: ✅
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.minimumHeight: ✅
-MotionLayout.minimumWidth: ✅
-MotionLayout.scale: ✓ read scale of MotionLayout: the host's own transform, checked against the layer it composed itself
+MotionLayout.accessibilityPresence: ✅
 Path.accessibilityPresence: ✅
 Picker.height: ✅
 Picker.rotationY: ✓ read rotationY of Picker: the host's own transform, checked against the layer it composed itself
@@ -46,8 +41,10 @@ SplitWorkspace.layoutFrame: ✅
 SplitWorkspace.translationX: ✓ read translationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityValue: ✅
 Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
-Surface.layoutDirection: ✅
-Text.accessibilityHint: ✅
+Surface.accessibilityRole: ✅
+Text.maximumHeight: ✅
+Text.maximumWidth: ✅
+Text.scaleX: ✓ read scaleX of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.accessibilityValue: ✅
 TextField.layoutFrame: ✅
 TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself

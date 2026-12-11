@@ -34,6 +34,8 @@ extension WebRegistrations {
 
         registry.add(ButtonContract.self, create: { reports in
             let button = WebButtonView(
+                kind: ButtonForm.made(reports.made),
+                anchors: ButtonForm.holdsAddress(made: reports.made),
                 split: ButtonMenu.opening(made: reports.made) == .arrow, holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.listenForHolding(
@@ -67,6 +69,9 @@ extension WebRegistrations {
                     shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
+            // Its form is read as it is made; its address is the page's own, opened by the host layer as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { view, address in view.setAddress(address) }
             // The page holds a shortcut on no control - the one stated, else the role's: the window's keys reach it,
             // and assistive technology is told. The role is the document's own for the main action, a submit, and
             // the page's look for each.

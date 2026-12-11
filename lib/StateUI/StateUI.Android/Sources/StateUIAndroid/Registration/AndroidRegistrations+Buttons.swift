@@ -8,7 +8,7 @@ extension AndroidRegistrations {
     /// A Button: its caption and its icon, its look, and the three moments of a press.
     static func buttons(_ registry: Registry<AndroidView>) {
         registry.add(ButtonContract.self, create: { reports in
-            let button = AndroidButtonView(holdsContent: ControlContent.shows(made: reports.made))
+            let button = AndroidButtonView(kind: ButtonForm.made(reports.made), holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
             button.onReleased = { reports.raise(PressElementContract.released) }
@@ -47,6 +47,9 @@ extension AndroidRegistrations {
             }
             // The role's look; its key is the window's (`KeyboardShortcuts.pressing`).
             button.property(ButtonContract.role) { view, role in view.setRole(role) }
+            // Its form is read as it is made, and its address is the host layer's to open as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { _, _ in }
             button.declares(ClickElementContract.clicked)
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)

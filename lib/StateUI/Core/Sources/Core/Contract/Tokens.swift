@@ -38,7 +38,6 @@ extension NodeType {
     static let canvas = CanvasContract.nodeType
     static let grid = GridContract.nodeType
     static let image = ImageContract.nodeType
-    static let link = LinkContract.nodeType
     static let colorPicker = ColorPickerContract.nodeType
     static let itemsView = ItemsViewContract.nodeType
     static let text = TextContract.nodeType
@@ -140,7 +139,7 @@ extension NodeType {
     static let shape = BorderElementContract.shape.token
     static let showsClearButton = TextFieldElementContract.showsClearButton.token
     static let shows = TextAndIconElementContract.shows.token
-    static let address = LinkContract.address.token
+    static let address = ButtonContract.address.token
     static let columns = GridContract.columns.token
     static let columnSpacing = GridContract.columnSpacing.token
     static let rowSpacing = GridContract.rowSpacing.token

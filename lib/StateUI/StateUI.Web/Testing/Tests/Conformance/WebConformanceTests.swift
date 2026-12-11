@@ -133,7 +133,6 @@ final class WebConformanceTests: XCTestCase {
     func testToolbar() { conform(ToolbarFamily.self) }
     func testActionElement() { conform(ActionElementFamily.self) }
     func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }
-    func testLink() { conform(LinkFamily.self) }
     func testTextAndIconElement() { conform(TextAndIconElementFamily.self) }
     func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     func testPageElement() { conform(PageElementFamily.self) }

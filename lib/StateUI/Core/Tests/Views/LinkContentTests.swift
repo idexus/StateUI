@@ -28,7 +28,7 @@ final class LinkContentTests: XCTestCase {
         }
 
         let shown = Renders().settled(VStack { link(page) }.node)
-        let made = try XCTUnwrap(shown.subtree.first { $0.type == .link })
+        let made = try XCTUnwrap(shown.subtree.first { $0.type == .button })
         XCTAssertEqual(made.properties["showsContent"], .bool(true))
         let slot = try XCTUnwrap(shown.subtree.first { $0.type == .controlContent })
         let words = try XCTUnwrap(slot.subtree.first { $0.type == .text })
@@ -42,14 +42,16 @@ final class LinkContentTests: XCTestCase {
         XCTAssertGreaterThan(SaidOnce.shared.everySaid.count, before, "left out by name")
     }
 
-    /// A PART FOLLOWING A LINK'S PRESS IS SAID ONCE: no host reports a link's press.
-    func testAPartFollowingALinksPressIsSaidOnce() {
+    /// A PART FOLLOWS ITS LINK'S PRESS AS A BUTTON'S: a link is a button holding an address, which reports its press,
+    /// so nothing is said of the rule - and a part naming `Link` or `Button` names the same owner.
+    func testAPartFollowsItsLinksPressAsAButtons() {
+        XCTAssertEqual(Link.contentOwner, Button.contentOwner)
         let before = SaidOnce.shared.everySaid.count
         _ = Renders().settled(VStack {
             Link("Documentation", address: "https://example.com").content {
                 Text("Documentation").controlState(.pressed, of: Link.self) { $0.opacity(0.5) }
             }
         }.node)
-        XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(before).filter { $0.contains("pressed state of the Link") }.count, 1)
+        XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(before).filter { $0.contains("pressed state") }, [])
     }
 }

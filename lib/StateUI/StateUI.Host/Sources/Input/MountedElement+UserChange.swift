@@ -23,7 +23,8 @@ extension MountedElement {
         // a release still ends a press begun before.
         // Design: docs/design/host/runtime.md#a-disabled-branch
         guard isTarget || !Self.handBeginnings.contains(event) else { return }
-        if event == .clicked, type == .link { runtime.toolkit?.open(link: string(.address) ?? "") }
+        // A button holding an address - a link - opens it before its click is heard.
+        if event == .clicked, let address = ButtonForm.address(of: self) { runtime.toolkit?.open(link: address) }
         if let handler = handler(event) { runtime.dispatch(handler, payload: values) }
         if event == .submitted, let next = NextField.after(self) { runtime.toolkit?.focus(next) }
     }

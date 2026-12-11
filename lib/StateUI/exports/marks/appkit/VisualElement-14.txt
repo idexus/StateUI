@@ -1,23 +1,26 @@
-# revision 44.1
+# revision 46.1
 Button.ignoresInput: ✅
+Button.layoutDirection: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself
-Canvas.layoutDirection: ✅
-Capsule.accessibilityRole: ✅
-ColorPicker.ignoresInput: ✅
-ColorPicker.scaleY: ✓ read scaleY of ColorPicker: the host's own transform, checked against the layer it composed itself
-DatePicker.layoutDirection: ✅
-Ellipse.accessibilityRole: ✅
-Grid.layoutDirection: ✅
-Image.accessibilityHint: ✅
-ItemsView.maximumHeight: ✅
-ItemsView.maximumWidth: ✅
-ItemsView.scaleX: ✓ read scaleX of ItemsView: the host's own transform, checked against the layer it composed itself
-Line.height: ✅
-Line.rotationY: ✓ read rotationY of Line: the host's own transform, checked against the layer it composed itself
-Line.width: ✅
-Link.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Canvas.accessibilityRole: ✅
+Capsule.ignoresInput: ✅
+Capsule.scaleY: ✓ read scaleY of Capsule: the host's own transform, checked against the layer it composed itself
+ColorPicker.layoutDirection: ✅
+DatePicker.accessibilityRole: ✅
+Ellipse.ignoresInput: ✅
+Ellipse.scaleY: ✓ read scaleY of Ellipse: the host's own transform, checked against the layer it composed itself
+Grid.accessibilityRole: ✅
+Image.maximumHeight: ✅
+Image.maximumWidth: ✅
+Image.scaleX: ✓ read scaleX of Image: the host's own transform, checked against the layer it composed itself
+ItemsView.accessibilityPresence: ✅
+Line.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Map.accessibilityPresence: ✅
-MotionLayout.accessibilityLabel: ✅
+MotionLayout.maximumHeight: ✅
+MotionLayout.maximumWidth: ✅
+MotionLayout.minimumHeight: ✅
+MotionLayout.minimumWidth: ✅
+MotionLayout.scale: ✓ read scale of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Picker.accessibilityPresence: ✅
 Polygon.height: ✅
@@ -44,9 +47,8 @@ SplitWorkspace.accessibilityValue: ✅
 Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.layoutFrame: ✅
 Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself
-Surface.ignoresInput: ✅
-Surface.scaleY: ✓ read scaleY of Surface: the host's own transform, checked against the layer it composed itself
-Text.accessibilityPresence: ✅
+Surface.layoutDirection: ✅
+Text.accessibilityHint: ✅
 TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.accessibilityValue: ✅
 TimePicker.layoutFrame: ✅

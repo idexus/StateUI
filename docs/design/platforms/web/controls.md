@@ -147,15 +147,23 @@ still - and is made again where its item comes to open its menu another way.
 
 ## A link
 
-A link is an `<a>` in the page's `LinkText` color, underlined. It holds its
-address as its `href` only where the page launches addresses, so the browser's
-own reading of a link - its address shown, copied - stays; its click's
+A button holding an address as it is made - by value, or from a state
+(`ButtonForm.holdsAddress(made:)`) - is the page's `<a>`, in either form, so
+the browser's own reading of a link stays - its address shown, copied, opened
+in a new tab: in a link's form in the page's `LinkText` color, underlined
+(`stateui-link`), and standing as a button in a button's box
+(`a.stateui-button`), still a link to assistive technology, as the browser
+says of an `<a href>`. A button in a link's form holding no address is the
+browser's `<button>` wearing a link's look, a link to assistive technology
+(`role="link"`, said as it is made). An `<a>` holds its address as its `href` only
+where the page launches addresses and the link can be chosen; its click's
 default is taken, and the host layer opens the address
-(`host/runtime.md#a-link-chosen`). It is not draggable: a press dragged over
-it moves what the hand moves, not the address. An `<a>` has no disabled state
-of its own: one that cannot be chosen is `aria-disabled`, grayed, holds no
-`href` - nothing for the browser to follow or Tab to stop at - and its click
-opens nothing.
+(`host/runtime.md#a-link-chosen`), while a click of the middle button is the
+browser's own, which opens the address and tells the page nothing. It is
+not draggable: a press dragged over it moves what the hand moves, not the
+address. An `<a>` has no disabled state of its own: one that cannot be
+chosen is `aria-disabled`, grayed, holds no `href` - nothing for the browser
+to follow or Tab to stop at - and its click opens nothing.
 
 ## A color picker
 

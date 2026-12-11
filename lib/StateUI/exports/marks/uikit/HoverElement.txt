@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.pointerEntered: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerExited: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerEntered: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
@@ -19,8 +19,6 @@ ItemsView.pointerEntered: ✓ hover on ItemsView: the view's listening handed th
 ItemsView.pointerExited: ✓ hover on ItemsView: the view's listening handed the recognizer's states, no touch sent
 Line.pointerEntered: ✓ hover on Line: the view's listening handed the recognizer's states, no touch sent
 Line.pointerExited: ✓ hover on Line: the view's listening handed the recognizer's states, no touch sent
-Link.pointerEntered: ✓ hover on Link: the view's listening handed the recognizer's states, no touch sent
-Link.pointerExited: ✓ hover on Link: the view's listening handed the recognizer's states, no touch sent
 Map.pointerEntered: ✓ hover on Map: the view's listening handed the recognizer's states, no touch sent
 Map.pointerExited: ✓ hover on Map: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.pointerEntered: ✓ hover on MotionLayout: the view's listening handed the recognizer's states, no touch sent

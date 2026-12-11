@@ -1,24 +1,25 @@
-# revision 44.1
+# revision 46.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
-Canvas.presentationFrame: ✅
-Canvas.translationY: ✓ read translationY of Canvas: the host's own transform, checked against the layer it composed itself
-Capsule.pivotY: ✓ read pivotY of Capsule: the host's own transform, checked against the layer it composed itself
-ColorPicker.accessibilityActionPerformed: ✅
-ColorPicker.accessibilityActions: ✅
-DatePicker.presentationFrame: ✅
-DatePicker.translationY: ✓ read translationY of DatePicker: the host's own transform, checked against the layer it composed itself
-Ellipse.pivotY: ✓ read pivotY of Ellipse: the host's own transform, checked against the layer it composed itself
-Grid.presentationFrame: ✅
-Grid.translationY: ✓ read translationY of Grid: the host's own transform, checked against the layer it composed itself
-Image.pivotX: ✓ read pivotX of Image: the host's own transform, checked against the layer it composed itself
-ItemsView.accessibilityValue: ✅
-Line.accessibilityHint: ✅
-Link.maximumHeight: ✅
-Link.maximumWidth: ✅
-Link.scaleX: ✓ read scaleX of Link: the host's own transform, checked against the layer it composed itself
+Button.presentationFrame: ✅
+Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
+Canvas.pivotY: ✓ read pivotY of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.accessibilityActionPerformed: ✅
+Capsule.accessibilityActions: ✅
+ColorPicker.presentationFrame: ✅
+ColorPicker.translationY: ✓ read translationY of ColorPicker: the host's own transform, checked against the layer it composed itself
+DatePicker.pivotY: ✓ read pivotY of DatePicker: the host's own transform, checked against the layer it composed itself
+Ellipse.accessibilityActionPerformed: ✅
+Ellipse.accessibilityActions: ✅
+Grid.pivotY: ✓ read pivotY of Grid: the host's own transform, checked against the layer it composed itself
+Image.accessibilityValue: ✅
+ItemsView.layoutFrame: ✅
+ItemsView.translationX: ✓ read translationX of ItemsView: the host's own transform, checked against the layer it composed itself
+Line.maximumHeight: ✅
+Line.maximumWidth: ✅
+Line.scaleX: ✓ read scaleX of Line: the host's own transform, checked against the layer it composed itself
 Map.accessibilityPresence: ✅
-MotionLayout.layoutDirection: ✅
+MotionLayout.accessibilityRole: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.scaleX: ✓ read scaleX of Path: the host's own transform, checked against the layer it composed itself
@@ -43,10 +44,9 @@ SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own tra
 Stack.layoutDirection: ✅
 Stack.zIndex: ✅
 Stepper.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Surface.accessibilityActionPerformed: ✅
-Surface.accessibilityActions: ✅
-Text.layoutFrame: ✅
-Text.translationX: ✓ read translationX of Text: the host's own transform, checked against the layer it composed itself
+Surface.presentationFrame: ✅
+Surface.translationY: ✓ read translationY of Surface: the host's own transform, checked against the layer it composed itself
+Text.pivotX: ✓ read pivotX of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.zIndex: ✅
 TextField.isVisible: ✅
 TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself

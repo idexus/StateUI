@@ -17,7 +17,7 @@ Button("My account") { opened += 1 }
     }
 ```
 
-Worn by: [Button](../Button.md) · [Link](../Link.md) · [Toggle](../Toggle.md)
+Worn by: [Button](../Button.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ControlContentElementContract.swift`.
 

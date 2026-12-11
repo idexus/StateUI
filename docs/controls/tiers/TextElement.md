@@ -10,7 +10,7 @@ The words an element shows: a control's caption, a text's or a field's words, a 
 Button("Clicked \(count) times") { count += 1 }
 ```
 
-Worn by: [Button](../Button.md) · [Link](../Link.md) · [MapMarker](../MapMarker.md) · [Menu](../Menu.md) · [MenuHeading](../MenuHeading.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarSearchField](../ToolbarSearchField.md) · [ToolbarToggle](../ToolbarToggle.md)
+Worn by: [Button](../Button.md) · [MapMarker](../MapMarker.md) · [Menu](../Menu.md) · [MenuHeading](../MenuHeading.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarSearchField](../ToolbarSearchField.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextElementContract.swift`.
 

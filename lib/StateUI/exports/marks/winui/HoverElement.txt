@@ -1,4 +1,4 @@
-# revision 11.3
+# revision 12.3
 Button.pointerEntered: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerExited: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.pointerEntered: ✓ hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent
@@ -19,8 +19,6 @@ ItemsView.pointerEntered: ✓ hover on ItemsView: the relay's report of the poin
 ItemsView.pointerExited: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
 Line.pointerEntered: ✓ hover on Line: the relay's report of the pointer handed to the host, no pointer sent
 Line.pointerExited: ✓ hover on Line: the relay's report of the pointer handed to the host, no pointer sent
-Link.pointerEntered: ✓ hover on Link: the relay's report of the pointer handed to the host, no pointer sent
-Link.pointerExited: ✓ hover on Link: the relay's report of the pointer handed to the host, no pointer sent
 Map.pointerEntered: 🧩
 Map.pointerExited: 🧩
 MotionLayout.pointerEntered: ✓ hover on MotionLayout: the relay's report of the pointer handed to the host, no pointer sent

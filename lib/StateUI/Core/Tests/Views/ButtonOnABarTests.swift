@@ -121,9 +121,12 @@ final class ButtonOnABarTests: XCTestCase {
     }
 
     /// Every member and every event a `Button` writes is the action's, left out or keeping it off - one of the
-    /// three; its words and role are its own, and being shown as a value is honored.
+    /// three; its words and role are its own, its form is its page's - a bar's action stands in the bar's - and
+    /// being shown as a value is honored.
     func testEveryMemberAndEventAButtonWritesHasOneFate() {
-        let own: Set<PropertyKey> = [TextElementContract.text.token, ButtonContract.role.token]
+        let own: Set<PropertyKey> = [
+            TextElementContract.text.token, ButtonContract.role.token, ButtonContract.kind.token,
+        ]
         for contract in ButtonContract.worn {
             for case let member as any DeclaredMember in contract.members {
                 let name = Node.memberName(member.memberKey.name)

@@ -343,12 +343,14 @@ button's foreground, which an icon standing alone shares.
 ## A link
 
 Android has no link control of its own, and a `URLSpan` would open its
-address itself through the text's movement method. A link is a `TextView` in
-the theme's link color (`getLinkTextColors`) - or the tree's color - dimmed
-while it cannot be chosen, as the host dims a color of its own (the theme's
-link colors dim nothing) -
-underlined by its paint's flag, focusable, its click heard as any view's; the
-host layer opens the address (`host/runtime.md#a-link-chosen`).
+address itself through the text's movement method. A link is the button's
+view in a link's form (`AndroidButtonView.kind`), made over a `TextView`
+where a button is made over a `Button`: in the theme's link color
+(`getLinkTextColors`) - or the tree's color - dimmed while it cannot be
+chosen, as the host dims a color of its own (the theme's link colors dim
+nothing) - underlined by its paint's flag, focusable, its click and its
+press heard as a button's, its picture, room and box the button view's own.
+The host layer opens the address (`host/runtime.md#a-link-chosen`).
 
 ## A color picker
 

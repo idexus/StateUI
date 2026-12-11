@@ -42,7 +42,7 @@ final class UIKitLinkContentTests: XCTestCase {
         defer { host.finish() }
         host.layOut()
         host.fileToolkit.holdsLaunchesForTesting = true
-        let link = try XCTUnwrap(host.views(UIKitLinkView.self).first)
+        let link = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
 
         XCTAssertNotNil(link.contentLayout)
@@ -63,7 +63,7 @@ final class UIKitLinkContentTests: XCTestCase {
         let host = UIKitRuntime.running { DocumentationPage(heard: Heard(), enabled: false) }
         defer { host.finish() }
         host.layOut()
-        let link = try XCTUnwrap(host.views(UIKitLinkView.self).first)
+        let link = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
         let middle = link.convert(CGPoint(x: words.bounds.midX, y: words.bounds.midY), from: words)
         XCTAssertFalse(link.isEnabled)

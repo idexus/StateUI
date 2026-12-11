@@ -78,7 +78,7 @@ extension SplitGroupMenu {
             return []
         }
         if let setting = MenuToggle(mirroring: tool) { return [setting.node] }
-        if tool.type == LinkContract.nodeType { return MenuItem(mirroring: tool).map { [$0.node] } ?? [] }
+        if tool.holdsAddress { return MenuItem(mirroring: tool).map { [$0.node] } ?? [] }
         if tool.type == PickerContract.nodeType {
             let group = Picker.menuGroup(of: tool, version: nil, saying: false)
             return group.refused ? [] : [apart(group.made)]
@@ -147,12 +147,10 @@ extension MenuItem {
     init?(mirroring tool: Node) {
         let fresh = Node(contract: MenuItemContract.self)
         let made: Projection
-        switch tool.type {
-        case ButtonContract.nodeType: made = Button.entry(of: tool, on: fresh)
-        case LinkContract.nodeType: made = Link.entry(of: tool, on: fresh)
-        default: return nil
-        }
-        guard !made.hidden, !made.wordless, tool.type != LinkContract.nodeType || Link.opens(tool) else { return nil }
+        guard tool.type == ButtonContract.nodeType else { return nil }
+        // A button holding an address is a link: its entry opens it.
+        made = tool.holdsAddress ? Link.entry(of: tool, on: fresh) : Button.entry(of: tool, on: fresh)
+        guard !made.hidden, !made.wordless, !tool.holdsAddress || Link.opens(tool) else { return nil }
         node = made.made
         // What names the tool - its id, its shortcut, its name for automation - stays the tool's, where it stands;
         // the entry is who it is by its place in the menu.

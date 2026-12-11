@@ -778,7 +778,8 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-scroller[data-bars="never"]::-webkit-scrollbar { display: none; }
 
 /* Controls, where the application gives them no look of their own - a bar's buttons at a page's foot the bar's. */
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)) {
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)),
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)) {
   font: inherit;
   font-weight: 550;
   min-height: 36px;
@@ -817,6 +818,14 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 /* A link in the color the page's theme gives links, underlined as a link is. */
 .stateui-link { color: LinkText; text-decoration: underline; cursor: pointer; }
 .stateui-link[aria-disabled="true"] { color: GrayText; cursor: default; }
+/* A button in a link's form: the page's `<a>`, or the browser's button with none of a button's box - a link's look,
+   no room of its own, its words where they stand. A link standing as a button keeps a button's look and no underline. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button.stateui-link {
+  min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font-weight: inherit;
+  color: LinkText; text-decoration: underline;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button.stateui-link:disabled { color: GrayText; opacity: 1; }
+a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing: border-box; }
 /* A button opening its menu says so, as a menu button does - a bar's too. */
 :is(.stateui-button, :is(.stateui-bar, .stateui-bottom-toolbar) button)[data-menu="opens"]:not([data-bare])::after {
   content: "▾";
@@ -870,10 +879,13 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button:has(> button:disabled) { opacity: 0.45; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > button:disabled { opacity: 1; filter: none; }
 @media (hover: hover) {
-  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):hover { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 30%, transparent); }
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):hover,
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)):hover:where(:not([aria-disabled="true"])) { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 30%, transparent); }
 }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):active { filter: brightness(0.92); }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):disabled { opacity: 0.45; cursor: default; filter: none; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):active,
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)):active:where(:not([aria-disabled="true"])) { filter: brightness(0.92); }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):disabled,
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link))[aria-disabled="true"] { opacity: 0.45; cursor: default; filter: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input:not([type="checkbox"], [type="radio"], [type="range"]), :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) select {
   font: inherit;
   min-height: 38px;

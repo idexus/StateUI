@@ -1,4 +1,4 @@
-# revision 14.1
+# revision 15.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 ColorPicker.keyPressed: ✅
@@ -9,8 +9,6 @@ Grid.keyPressed: ✅
 Grid.keysTaken: ✅
 ItemsView.keyPressed: ✅
 ItemsView.keysTaken: ✅
-Link.keyPressed: ✅
-Link.keysTaken: ✅
 MotionLayout.keyPressed: ✅
 MotionLayout.keysTaken: ✅
 Picker.keyPressed: ✅

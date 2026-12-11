@@ -110,6 +110,7 @@ swift.conformance Button: StateUI.VisualElement
 swift.conformance Button: StateUI.VisualElementProperties
 swift.conformance ButtonContract: StateUI.Contract
 swift.conformance ButtonContract: StateUI.ElementContract
+swift.conformance ButtonKind: StateUI.HostRepresentable
 swift.conformance ButtonMenuContract: StateUI.Contract
 swift.conformance ButtonMenuContract: StateUI.ElementContract
 swift.conformance ButtonMenuElement: StateUI.PropertyContainer
@@ -513,22 +514,31 @@ swift.conformance LineJoin: StateUI.HostRepresentable
 swift.conformance LineJoin: StateUI.LaneValue
 swift.conformance LineJoin: StateUI.StateChoice
 swift.conformance Link: StateUI.AutomationElement
+swift.conformance Link: StateUI.BorderElement
+swift.conformance Link: StateUI.ButtonProperties
 swift.conformance Link: StateUI.ClickElement
+swift.conformance Link: StateUI.ContentModeElement
 swift.conformance Link: StateUI.ControlContentElement
 swift.conformance Link: StateUI.Element
 swift.conformance Link: StateUI.ElementView
 swift.conformance Link: StateUI.FocusElement
+swift.conformance Link: StateUI.FontElement
+swift.conformance Link: StateUI.IconPlacementElement
 swift.conformance Link: StateUI.KeyboardElement
+swift.conformance Link: StateUI.LetterSpacingElement
+swift.conformance Link: StateUI.LineBreakElement
 swift.conformance Link: StateUI.ModifiableElement
+swift.conformance Link: StateUI.PaddingElement
+swift.conformance Link: StateUI.PressElement
 swift.conformance Link: StateUI.PropertyContainer
+swift.conformance Link: StateUI.ShortcutElement
 swift.conformance Link: StateUI.StyleTarget
+swift.conformance Link: StateUI.TextAndIconElement
 swift.conformance Link: StateUI.TextColorElement
 swift.conformance Link: StateUI.TextualElement
 swift.conformance Link: StateUI.ViewProperties
 swift.conformance Link: StateUI.VisualElement
 swift.conformance Link: StateUI.VisualElementProperties
-swift.conformance LinkContract: StateUI.Contract
-swift.conformance LinkContract: StateUI.ElementContract
 swift.conformance Map: StateUI.AutomationElement
 swift.conformance Map: StateUI.Element
 swift.conformance Map: StateUI.ElementView
@@ -716,10 +726,21 @@ swift.conformance PlacedButton: StateUI.TextualElement
 swift.conformance PlacedButton: StateUI.VisualElement
 swift.conformance PlacedButton: StateUI.VisualElementProperties
 swift.conformance PlacedLink: StateUI.AutomationElement
+swift.conformance PlacedLink: StateUI.BorderElement
+swift.conformance PlacedLink: StateUI.ButtonProperties
 swift.conformance PlacedLink: StateUI.ClickElement
+swift.conformance PlacedLink: StateUI.ContentModeElement
 swift.conformance PlacedLink: StateUI.Element
+swift.conformance PlacedLink: StateUI.FontElement
+swift.conformance PlacedLink: StateUI.IconPlacementElement
+swift.conformance PlacedLink: StateUI.LetterSpacingElement
+swift.conformance PlacedLink: StateUI.LineBreakElement
 swift.conformance PlacedLink: StateUI.ModifiableElement
+swift.conformance PlacedLink: StateUI.PaddingElement
+swift.conformance PlacedLink: StateUI.PressElement
 swift.conformance PlacedLink: StateUI.PropertyContainer
+swift.conformance PlacedLink: StateUI.ShortcutElement
+swift.conformance PlacedLink: StateUI.TextAndIconElement
 swift.conformance PlacedLink: StateUI.TextColorElement
 swift.conformance PlacedLink: StateUI.TextualElement
 swift.conformance PlacedLink: StateUI.VisualElement
@@ -1657,6 +1678,8 @@ swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue) in
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
 swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ButtonKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init ButtonKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
 swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
@@ -2538,6 +2561,7 @@ swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
 swift.property Button.nodes: @MainActor var nodes: [Node] { get }
+swift.property ButtonKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ButtonRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property CalendarDate.carried: var carried: CarriedForm { get }
 swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
@@ -2955,6 +2979,8 @@ swift.type.method BoxShape.list(from:): static func list(from value: MemberValue
 swift.type.method BoxShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Brush.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Brush.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ButtonKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ButtonKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ButtonRole.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ButtonRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method CalendarDate.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3372,12 +3398,6 @@ swift.type.property LineJoin.laneKind: static var laneKind: LaneKind { get }
 swift.type.property LineJoin.lanes: static var lanes: Int { get }
 swift.type.property LineJoin.moving: static var moving: MotionValues { get }
 swift.type.property Link.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property LinkContract.layer: static let layer: ElementLayer
-swift.type.property LinkContract.layer: static var layer: ElementLayer { get }
-swift.type.property LinkContract.members: static let members: [any ContractMember]
-swift.type.property LinkContract.nodeType: static let nodeType: NodeType
-swift.type.property LinkContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property LinkContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Map.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property MapContract.layer: static let layer: ElementLayer
 swift.type.property MapContract.layer: static var layer: ElementLayer { get }

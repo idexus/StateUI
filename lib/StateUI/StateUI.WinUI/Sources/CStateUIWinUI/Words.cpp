@@ -129,10 +129,13 @@ extern "C" void stateui_winui_set_foreground(StateUIObjectRef handle, bool has, 
                 // pointer and pressed - an accent button's of its own - and never as its own: its template's
                 // disabled state stands, the color written again while it cannot be chosen.
                 // Design: docs/design/platforms/winui/controls.md#a-buttons-words
-                if (control.try_as<controls::Button>()) {
+                auto link = control.try_as<controls::HyperlinkButton>();
+                if (link || control.try_as<controls::Button>()) {
                     control.ClearValue(controls::Control::ForegroundProperty());
                     std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
-                    for (std::wstring kind : {L"Button", L"AccentButton"})
+                    auto kinds = link ? std::vector<std::wstring>{L"HyperlinkButton"}
+                                      : std::vector<std::wstring>{L"Button", L"AccentButton"};
+                    for (auto const &kind : kinds)
                         for (std::wstring state : {L"", L"PointerOver", L"Pressed"})
                             brushes.emplace_back(kind + L"Foreground" + state, brush);
                     return writeResources(control, brushes);

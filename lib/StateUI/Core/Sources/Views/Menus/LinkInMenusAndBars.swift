@@ -10,14 +10,14 @@ extension Link {
     /// Design: docs/design/views/builders.md#a-link-in-a-menu-or-on-a-bar
     @MainActor
     static func entry(of link: Node, on fresh: Node) -> Projection {
-        let address = LinkContract.address.token
+        let address = ButtonContract.address.token
         let clicked = ClickElementContract.clicked.token
         var command = link
         command.properties[address] = nil
         command.driven[address] = nil
         var made = Button.entry(of: command, on: fresh)
         // On a bar its own key is a link's, its look the bar's actions'.
-        made.made.barStanding?.author = LinkContract.nodeType
+        made.made.barStanding?.author = Link.nodeType
         // The address as it stands when chosen: the host is handed no state an entry cannot follow.
         let opened: (() -> String)?
         if let tie = link.driven[address] {
@@ -40,7 +40,7 @@ extension Link {
     /// Whether a menu's or a bar's command can open the address `link` holds: written, or from a state read as it
     /// stands.
     static func opens(_ link: Node) -> Bool {
-        let address = LinkContract.address.token
+        let address = ButtonContract.address.token
         return link.driven[address].map { $0.current != nil } ?? (link.properties[address] != nil)
     }
 

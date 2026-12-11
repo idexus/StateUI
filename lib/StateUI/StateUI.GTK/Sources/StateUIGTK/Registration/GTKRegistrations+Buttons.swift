@@ -10,6 +10,7 @@ extension GTKRegistrations {
         registry.add(ButtonContract.self, create: { reports in
             // A button holding a menu is GTK's menu button or libadwaita's split button, made so from the first.
             let button = GTKButtonView(
+                kind: ButtonForm.made(reports.made),
                 menu: ButtonMenu.opening(made: reports.made), holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
@@ -53,6 +54,9 @@ extension GTKRegistrations {
             button.property(EnabledElementContract.isEnabled) { view, enabled in
                 view.setEnabled(enabled ?? true)
             }
+            // Its form is read as it is made, and its address is the host layer's to open as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { _, _ in }
             button.declares(ClickElementContract.clicked)
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)

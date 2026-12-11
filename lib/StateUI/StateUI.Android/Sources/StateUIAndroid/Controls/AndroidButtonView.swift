@@ -55,9 +55,39 @@ final class AndroidButtonView: AndroidTextualView {
     /// What a layout places: the holder of a button made for content, else the button.
     override var outermost: jobject { contentHolder?.reference ?? reference }
 
-    /// A button; `holdsContent` makes it for the views it stands in place of its words.
-    init(holdsContent: Bool = false) {
-        super.init { _ in Java.new(JavaAPI.button, JavaAPI.newButton, .object(AndroidRuntime.context)) }
+    /// The form it is made in: Android's `Button`, or a link - Android has no control of its own for one, so a
+    /// `TextView` in the theme's link colors, underlined, which a touch and the keyboard choose.
+    /// Design: docs/design/platforms/android/controls.md#a-link
+    let kind: ButtonKind
+
+    /// `Paint.UNDERLINE_TEXT_FLAG`.
+    private static let underline: Int32 = 8
+
+    /// A button in the form `kind` says; `holdsContent` makes it for the views it stands in place of its words.
+    init(kind: ButtonKind = .button, holdsContent: Bool = false) {
+        self.kind = kind
+        super.init { _ in
+            guard kind == .link else {
+                return Java.new(JavaAPI.button, JavaAPI.newButton, .object(AndroidRuntime.context))
+            }
+            let link = Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRuntime.context))
+            // Its words in the theme's link color, dimmed while the link cannot be chosen - the theme's link colors
+            // dim nothing - which the view then keeps as its own.
+            if let theme = Java.callObject(link.reference, JavaAPI.getLinkTextColors) {
+                let argb = Java.callInt(theme, JavaAPI.getDefaultColor)
+                Java.release(local: theme)
+                let colors = Java.callStaticObject(
+                    JavaAPI.views, JavaAPI.textColors, .object(AndroidRuntime.context), .int(argb))
+                Java.call(link.reference, JavaAPI.setTextColors, .object(colors))
+                Java.release(local: colors)
+            }
+            return link
+        }
+        if kind == .link {
+            let flags = Java.callInt(reference, JavaAPI.getPaintFlags)
+            Java.call(reference, JavaAPI.setPaintFlags, .int(flags | Self.underline))
+            Java.call(reference, JavaAPI.setFocusable, .bool(true))
+        }
         Java.call(reference, JavaAPI.setAllCaps, .bool(false))
         setLeastSize(width: 0, height: 0)
 

@@ -1,25 +1,24 @@
-# revision 44.1
+# revision 46.1
 Button.accessibilityPresence: ✅
-Canvas.height: ✅
-Canvas.rotationY: ✓ read rotationY of Canvas: the host's own transform, checked against the layer it composed itself
-Canvas.width: ✅
-Capsule.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-ColorPicker.accessibilityPresence: ✅
-DatePicker.height: ✅
-DatePicker.rotationY: ✓ read rotationY of DatePicker: the host's own transform, checked against the layer it composed itself
-DatePicker.width: ✅
-Ellipse.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Grid.height: ✅
-Grid.rotationY: ✓ read rotationY of Grid: the host's own transform, checked against the layer it composed itself
-Grid.width: ✅
-Image.tooltip: ✅
-ItemsView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Line.presentationFrame: ✅
-Line.translationY: ✓ read translationY of Line: the host's own transform, checked against the layer it composed itself
-Link.pivotY: ✓ read pivotY of Link: the host's own transform, checked against the layer it composed itself
+Button.height: ✅
+Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
+Button.width: ✅
+Canvas.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Capsule.accessibilityPresence: ✅
+ColorPicker.height: ✅
+ColorPicker.rotationY: ✓ read rotationY of ColorPicker: the host's own transform, checked against the layer it composed itself
+ColorPicker.width: ✅
+DatePicker.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Ellipse.accessibilityPresence: ✅
+Grid.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Image.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+ItemsView.opacity: ✅
+ItemsView.rotationX: ✓ read rotationX of ItemsView: the host's own transform, checked against the layer it composed itself
+Line.pivotY: ✓ read pivotY of Line: the host's own transform, checked against the layer it composed itself
 Map.accessibilityActionPerformed: ✅
 Map.accessibilityActions: ✅
-MotionLayout.accessibilityAdjusted: ✅
+MotionLayout.layoutDirection: ✅
+MotionLayout.zIndex: ✅
 Path.pivotY: ✓ read pivotY of Path: the host's own transform, checked against the layer it composed itself
 Picker.accessibilityActionPerformed: ✅
 Picker.accessibilityActions: ✅
@@ -49,9 +48,10 @@ Stack.minimumHeight: ✅
 Stack.minimumWidth: ✅
 Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityLabel: ✅
-Surface.accessibilityPresence: ✅
-Text.opacity: ✅
-Text.rotationX: ✓ read rotationX of Text: the host's own transform, checked against the layer it composed itself
+Surface.height: ✅
+Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
+Surface.width: ✅
+Text.tooltip: ✅
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
 TextEditor.minimumHeight: ✅

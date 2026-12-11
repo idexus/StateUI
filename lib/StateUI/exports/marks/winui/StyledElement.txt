@@ -1,4 +1,4 @@
-# revision 9.3
+# revision 10.3
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -9,7 +9,6 @@ Grid.style: ✅
 Image.style: ✅
 ItemsView.style: ✅
 Line.style: ✅
-Link.style: ✅
 Map.style: 🧩
 MotionLayout.style: ✅
 Path.style: ✅

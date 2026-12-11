@@ -1,4 +1,4 @@
-# revision 1.2
+# revision 2.3
 Button.pressed: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.released: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Slider.pressed: not realized

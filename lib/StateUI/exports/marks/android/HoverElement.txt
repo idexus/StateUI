@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -19,8 +19,6 @@ ItemsView.pointerEntered: ✅
 ItemsView.pointerExited: ✅
 Line.pointerEntered: ✅
 Line.pointerExited: ✅
-Link.pointerEntered: ✅
-Link.pointerExited: ✅
 Map.pointerEntered: 🧩
 Map.pointerExited: 🧩
 MotionLayout.pointerEntered: ✅

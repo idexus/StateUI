@@ -60,6 +60,10 @@ extension WebDriver {
             }
             return try picture("e.querySelector(':scope > img')", on: e)
         case (ToggleContract.kind.token, is WebToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the page holds: an element wearing a link's look, or a button's.
+        case (ButtonContract.kind.token, is WebButtonView):
+            let link = try WebBrowser.truth("e.classList.contains('stateui-link')", on: e)
+            return (link ? ButtonKind.link : .button).memberValue
         case (ToggleContract.kind.token, is WebToggleView):
             let slides = try WebBrowser.truth("e.querySelector('input').getAttribute('role') === 'switch'", on: e)
             return (slides ? ToggleForm.switch : .checkbox).kind.memberValue

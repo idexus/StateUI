@@ -1,6 +1,5 @@
-# revision 6.1
+# revision 7.1
 Button.text: ✅
-Link.text: ✅
 MapMarker.text: ✅
 Menu.text: ✅
 MenuHeading.text: ☑️ The iPad's menu bar shows no section's words - iPadOS draws no inline menu's title there - so a heading stands as its section's line; a context menu and a button's show them.

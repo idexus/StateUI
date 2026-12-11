@@ -1,4 +1,5 @@
 Button
+  address
   background
   contentMode
   fontAttributes
@@ -9,6 +10,7 @@ Button
   iconSide
   iconSize
   keyboardShortcut
+  kind
   letterSpacing
   lineBreak
   lineWidth
@@ -89,12 +91,6 @@ Line
   lineWidth
   stroke
   to
-Link
-  address
-  text
-  textCase
-  textColor
-  clicked()
 Map
   imagery
   isScrollEnabled

@@ -14,7 +14,6 @@
         SurfaceFamily.self,
         MotionLayoutFamily.self,
         ColorPickerFamily.self,
-        LinkFamily.self,
         DatePickerFamily.self,
         EllipseFamily.self,
         GridFamily.self,

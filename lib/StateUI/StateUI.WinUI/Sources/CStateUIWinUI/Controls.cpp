@@ -53,6 +53,13 @@ controls::TextBlock stateui::labelWords(StateUIObjectRef handle) {
     return words;
 }
 
+std::wstring stateui::buttonKeys(IInspectable const &button) {
+    if (button.try_as<controls::HyperlinkButton>()) return L"HyperlinkButton";
+    if (button.try_as<controls::SplitButton>()) return L"SplitButton";
+    if (winrt::get_class_name(button) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton") return L"ToggleButton";
+    return L"Button";
+}
+
 controls::TextBlock stateui::captionOf(IInspectable const &element) {
     // A button's, a split button's, a link's or a toggle's button's - not a check box's, a toggle button too - each
     // showing its words as a button does.
@@ -146,13 +153,11 @@ extern "C" StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButto
                 }));
             return detach(split);
         }
-        if (kind == StateUIButtonKindLink) {
-            controls::HyperlinkButton link;
-            link.Click(guarded("handling Click",
-                [view](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.clicked(view); }));
-            return detach(link);
-        }
-        controls::Button button = kind == StateUIButtonKindDropDown ? controls::DropDownButton() : controls::Button();
+        // A link's form is WinUI's HyperlinkButton, a button as the others: chosen and held alike.
+        controls::Primitives::ButtonBase button{nullptr};
+        if (kind == StateUIButtonKindLink) button = controls::HyperlinkButton();
+        else if (kind == StateUIButtonKindDropDown) button = controls::DropDownButton();
+        else button = controls::Button();
         button.Click(guarded("handling Click",
             [view](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.clicked(view); }));
         // Held down by a pointer or a key, and let go: what WinUI's own pressed look follows.
@@ -177,11 +182,12 @@ extern "C" void stateui_winui_button_set_look(
         auto button = as<controls::Control>(handle);
         // A split button's style reads keys of its own, and so does a toggle's button, on and off; what its template
         // reads is written as one, so a brush that comes or goes has its template read it again.
-        auto toggles = winrt::get_class_name(button) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton";
-        std::wstring kind = toggles ? L"ToggleButton" : button.try_as<controls::SplitButton>() ? L"SplitButton" : L"Button";
+        auto kind = buttonKeys(button);
+        auto toggles = kind == L"ToggleButton";
         // The accent's style reads its own keys: a main action's button wears the look written for it too. A toggle's
-        // button wears its look while on where it says so; its on look is its tint's else.
-        std::vector<std::wstring> styles = toggles ? std::vector<std::wstring>{L""} : std::vector<std::wstring>{L"", L"Accent"};
+        // button wears its look while on where it says so; its on look is its tint's else. A link has no accent.
+        std::vector<std::wstring> styles = toggles || kind == L"HyperlinkButton"
+            ? std::vector<std::wstring>{L""} : std::vector<std::wstring>{L"", L"Accent"};
         std::vector<std::wstring> states = toggles && whileOnToo ? std::vector<std::wstring>{L"", L"Checked"}
                                                                  : std::vector<std::wstring>{L""};
         std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
@@ -258,7 +264,7 @@ extern "C" void stateui_winui_button_set_critical(StateUIObjectRef handle, bool 
         // The theme's critical color under the button's words, as a destructive entry's: a color the tree writes
         // in the button's own resources stands over it.
         auto button = as<controls::Control>(handle);
-        std::wstring name = button.try_as<controls::SplitButton>() ? L"SplitButtonForeground" : L"ButtonForeground";
+        auto name = buttonKeys(button) + L"Foreground";
         if (critical == isDestructive(button, name.c_str())) return;
         auto merged = button.Resources().MergedDictionaries();
         if (critical) {
@@ -283,7 +289,7 @@ extern "C" void stateui_winui_button_set_critical(StateUIObjectRef handle, bool 
 extern "C" bool stateui_winui_button_critical(StateUIObjectRef handle) {
     try {
         auto button = as<controls::Control>(handle);
-        return isDestructive(button, button.try_as<controls::SplitButton>() ? L"SplitButtonForeground" : L"ButtonForeground");
+        return isDestructive(button, (buttonKeys(button) + L"Foreground").c_str());
     } catch (...) {
         report("reading whether a button is marked destructive");
         return false;

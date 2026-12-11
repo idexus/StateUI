@@ -44,7 +44,7 @@ final class AppKitLinkContentTests: XCTestCase {
         defer { host.finish() }
         for controller in host.windowsForTesting { controller.window?.contentView?.layoutSubtreeIfNeeded() }
         host.fileToolkit.holdsLaunchesForTesting = true
-        let link = try XCTUnwrap(host.nativeViews(AppKitLinkView.self).first)
+        let link = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         let words = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
 
         XCTAssertNotNil(link.contentLayout)
@@ -65,7 +65,7 @@ final class AppKitLinkContentTests: XCTestCase {
         defer { host.finish() }
         for controller in host.windowsForTesting { controller.window?.contentView?.layoutSubtreeIfNeeded() }
         host.fileToolkit.holdsLaunchesForTesting = true
-        let link = try XCTUnwrap(host.nativeViews(AppKitLinkView.self).first)
+        let link = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         let words = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
 
         let middle = words.convert(NSPoint(x: words.bounds.midX, y: words.bounds.midY), to: link.superview)

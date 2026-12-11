@@ -117,15 +117,19 @@ public struct StyleSheet {
         if let standing = node.barStanding, let role = BarRole.of(node.type) {
             return barStyle(asked: key, standing, role)
         }
-        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: node.type) }
-        if let key, let at = keyed[Filed(target: node.type, name: key)] {
+        // A button in a link's form wears a link's styles, and a link standing as a button a button's.
+        // Design: docs/design/views/styles.md#a-links-look
+        let target = node.styleTarget
+        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: target) }
+        if let key, let at = keyed[Filed(target: target, name: key)] ?? keyed[Filed(target: node.type, name: key)]
+            ?? (node.type == .button ? keyed[Filed(target: Node.linkStyle, name: key)] : nil) {
             return written[at]
         }
         if let at = variants.first(where: { $0.variant.worn(by: node) })?.at {
             return written[at]
         }
 
-        return implicit[node.type].map { written[$0] }
+        return implicit[target].map { written[$0] }
     }
 
     /// A bar's element's look: the style its own key names for the kind of view its author wrote, else its role's at

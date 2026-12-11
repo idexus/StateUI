@@ -1201,7 +1201,9 @@
         if let sides = value(.margin)?.numbers, sides.count >= 4 {
             values.margin = insets(.margin)
         }
-        values.horizontal = value(.horizontalAlignment)?.enumeration ?? NodeType.unsaidHorizontal[type] ?? 3
+        // An element saying no horizontal alignment fills its slot; a button in a link's form stands at its words'
+        // size at the start - read and clicked on its words, as every platform's link is.
+        values.horizontal = value(.horizontalAlignment)?.enumeration ?? (ButtonForm.of(self) == .link ? 0 : 3)
         values.vertical = value(.verticalAlignment)?.enumeration ?? 3
         values.width = stated(VisualElementContract.width.token)
         values.height = stated(VisualElementContract.height.token)

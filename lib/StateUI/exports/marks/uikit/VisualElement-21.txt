@@ -1,24 +1,26 @@
-# revision 44.1
+# revision 46.1
 Button.accessibilityHint: ✅
-Canvas.maximumHeight: ✅
-Canvas.maximumWidth: ✅
-Canvas.scaleX: ✓ read scaleX of Canvas: the host's own transform, checked against the layer it composed itself
-Capsule.accessibilityPresence: ✅
-ColorPicker.accessibilityHint: ✅
-DatePicker.maximumHeight: ✅
-DatePicker.maximumWidth: ✅
-DatePicker.scaleX: ✓ read scaleX of DatePicker: the host's own transform, checked against the layer it composed itself
-Ellipse.accessibilityPresence: ✅
-Grid.maximumHeight: ✅
-Grid.maximumWidth: ✅
-Grid.scaleX: ✓ read scaleX of Grid: the host's own transform, checked against the layer it composed itself
-Image.accessibilityPresence: ✅
-ItemsView.accessibilityLabel: ✅
-Line.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Link.opacity: ✅
-Link.rotationX: ✓ read rotationX of Link: the host's own transform, checked against the layer it composed itself
+Button.maximumHeight: ✅
+Button.maximumWidth: ✅
+Button.scaleX: ✓ read scaleX of Button: the host's own transform, checked against the layer it composed itself
+Canvas.accessibilityPresence: ✅
+Capsule.accessibilityHint: ✅
+ColorPicker.maximumHeight: ✅
+ColorPicker.maximumWidth: ✅
+ColorPicker.scaleX: ✓ read scaleX of ColorPicker: the host's own transform, checked against the layer it composed itself
+DatePicker.accessibilityPresence: ✅
+Ellipse.accessibilityHint: ✅
+Grid.accessibilityPresence: ✅
+Image.accessibilityLabel: ✅
+ItemsView.maximumHeight: ✅
+ItemsView.maximumWidth: ✅
+ItemsView.minimumHeight: ✅
+ItemsView.minimumWidth: ✅
+ItemsView.scale: ✓ read scale of ItemsView: the host's own transform, checked against the layer it composed itself
+Line.opacity: ✅
+Line.rotationX: ✓ read rotationX of Line: the host's own transform, checked against the layer it composed itself
 Map.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-MotionLayout.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+MotionLayout.accessibilityPresence: ✅
 Path.opacity: ✅
 Path.rotationX: ✓ read rotationX of Path: the host's own transform, checked against the layer it composed itself
 Picker.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
@@ -40,12 +42,10 @@ SplitWorkspace.layoutDirection: ✅
 Stack.ignoresInput: ✅
 Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityRole: ✅
-Surface.accessibilityHint: ✅
-Text.maximumHeight: ✅
-Text.maximumWidth: ✅
-Text.minimumHeight: ✅
-Text.minimumWidth: ✅
-Text.scale: ✓ read scale of Text: the host's own transform, checked against the layer it composed itself
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.scaleX: ✓ read scaleX of Surface: the host's own transform, checked against the layer it composed itself
+Text.accessibilityPresence: ✅
 TextEditor.ignoresInput: ✅
 TextEditor.scaleY: ✓ read scaleY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.layoutDirection: ✅

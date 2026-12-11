@@ -10,7 +10,9 @@
 ///         Link("Documentation", address: "https://www.swift.org/documentation")
 ///             .placement(at: .overflow)
 ///     }
-public struct PlacedLink: VisualElement, TextualElement, ClickElement {
+public struct PlacedLink: VisualElement, TextualElement, LetterSpacingElement, FontElement, PaddingElement,
+    BorderElement, ContentModeElement, ButtonProperties, IconPlacementElement, TextAndIconElement, PressElement,
+    ShortcutElement, LineBreakElement, ClickElement {
     /// The link's node, which every modifier writes on as it would before its place.
     public var node: Node
 
@@ -36,6 +38,11 @@ public struct PlacedLink: VisualElement, TextualElement, ClickElement {
         var item = ToolbarButton(projecting: link)
         item.alone.properties.merge(place.properties) { _, said in said }
         return item
+    }
+
+    /// The form it takes on a page, as `Link.kind(_:)`: a bar's action stands in the bar's own form.
+    public func kind(_ kind: ButtonKind) -> PlacedLink {
+        with(link.kind(kind))
     }
 
     /// The keyed style it wears, as `Link.style(_:)`: on a bar the one its key names, else the look of the bar's actions

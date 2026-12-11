@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.pointerEntered: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerExited: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerEntered: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
@@ -19,8 +19,6 @@ ItemsView.pointerEntered: ✓ hover on ItemsView: handed to the host's recognize
 ItemsView.pointerExited: ✓ hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 Line.pointerEntered: ✓ hover on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.pointerExited: ✓ hover on Line: handed to the host's recognizer or handler, no NSEvent sent
-Link.pointerEntered: ✓ hover on Link: handed to the host's recognizer or handler, no NSEvent sent
-Link.pointerExited: ✓ hover on Link: handed to the host's recognizer or handler, no NSEvent sent
 Map.pointerEntered: ✓ hover on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.pointerExited: ✓ hover on Map: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pointerEntered: ✓ hover on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent

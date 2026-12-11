@@ -757,9 +757,24 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   Style<Text>().fontSize(15)                                         // before
   Style<Text>().font(.size(15))                                      // now
   ```
+- **A link is a button holding an address.** `Link("…", address: …)` is written as before, and stands as before; its
+  node is a button's, in a link's form. So a link takes what a button's words and box take - `font`, `.icon`,
+  `padding`, a `shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed - and a part of its
+  content follows its press, `.controlState(.pressed, of: Link.self)`, where no host reported one. A button's menu
+  and its role in a window do not compile on a link. `Style<Link>()` is a link's look as before: a button's style
+  never reaches a link. For an extension and a host, `LinkContract` is gone: a link's address is
+  `ButtonContract.address`, its form `ButtonContract.kind`, where they were `LinkContract.address` and a node type
+  of its own; a host's verdicts for a link stand in the button's families, and its link stands in its button's
+  view. [Links](docs/interface/controls-and-input.md#links)
 
 ### New
 
+- **A button's form.** `.kind(_:)` takes a `ButtonKind`: `Link("Open on GitHub", address: repository).kind(.button)`
+  stands as the platform's button and opens its address still - a button to assistive technology, and on the Web
+  the page's own `<a href>`, a link still, which the browser opens in a new tab - and
+  `Button("Forgot password?") { reset() }.kind(.link)` is an action drawn as the
+  platform draws a link, met as one by assistive technology. Another kind is another native control; a button
+  opening a menu is the platform's menu button in either. [Links](docs/interface/controls-and-input.md#links)
 - **A toolbar standing in content.** `Toolbar { … }` is a page's bar as a view: it stands where it is written, as
   wide as its room, and holds what `.toolbar { }` holds - buttons, toggles, menus, words, room and groups, an action
   behind More - each platform showing it with its own bar. Its look is a bar's (`.barBackground`,

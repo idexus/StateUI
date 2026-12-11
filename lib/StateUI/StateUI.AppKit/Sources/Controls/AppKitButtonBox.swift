@@ -15,6 +15,9 @@ final class AppKitButtonBox {
     /// The button the box is painted on.
     weak var button: NSButton?
 
+    /// Whether the button has no bezel of the platform's - a link's form: a box painting nothing leaves it bare.
+    var bare = false
+
     /// The shape the box follows: a layer's corners round a rectangle, the button draws an oval itself.
     private(set) var shape = BoxShape.rectangle
 
@@ -43,7 +46,7 @@ final class AppKitButtonBox {
         self.outline = outline
         guard let button else { return }
         button.wantsLayer = fill != nil || outline != nil || shape != .rectangle
-        button.isBordered = !paints
+        button.isBordered = !paints && !bare
         paint()
     }
 

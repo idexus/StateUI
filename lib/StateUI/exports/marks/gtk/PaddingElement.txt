@@ -1,4 +1,4 @@
-# revision 9.1
+# revision 10.1
 Button.padding: ✓ read padding of Button: the class of the host's style sheet the widget wears: GTK reads back no padding
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.

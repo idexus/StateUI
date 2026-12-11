@@ -108,6 +108,10 @@ namespace stateui {
     /// other element.
     controls::TextBlock captionOf(IInspectable const &element);
 
+    /// The word a button's theme keys begin with, which its style and its template read: `HyperlinkButton` for a
+    /// link's form, `SplitButton`, `ToggleButton`, and `Button` for any other.
+    std::wstring buttonKeys(IInspectable const &button);
+
     /// What assistive technology meets of an element: a label's words, a picture's image or icon, or the element itself.
     xaml::UIElement metOf(IInspectable const &element);
 

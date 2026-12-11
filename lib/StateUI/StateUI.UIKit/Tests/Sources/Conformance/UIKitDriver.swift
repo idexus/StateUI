@@ -312,7 +312,6 @@ final class UIKitDriver: HostDriver {
         case (.scroll(let target), let items as UIKitItemsView): items.scrollForTesting(to: target)
         // UIKit lets a touch reach no control that is not enabled.
         case (.activate, let button as UIKitButtonView): if button.isEnabled { button.sendActions(for: .primaryActionTriggered) }
-        case (.activate, let link as UIKitLinkView): if link.isEnabled { link.sendActions(for: .primaryActionTriggered) }
         case (.type(let words), let editor as UIKitTextEditorView):
             // UIKit asks the editor's delegate before any change a key makes.
             let whole = NSRange(location: 0, length: editor.text.utf16.count)
@@ -597,7 +596,6 @@ final class UIKitDriver: HostDriver {
         case (.selectedItems, let items as UIKitItemsView): return .strings(items.selectedForTesting)
         case (.selectionMode, let items as UIKitItemsView): return items.modeForTesting.memberValue
         case (.text, let label as UIKitTextView): return (label.text ?? "").memberValue
-        case (.text, let link as UIKitLinkView): return (link.configuration?.attributedTitle.map { String($0.characters) } ?? "").memberValue
         case (.text, let label as UIKitSelectableTextView): return (label.text ?? "").memberValue
         // A label selects nothing; selectable words stand in a text view.
         case (.isSelectable, is UIKitTextView): return false.memberValue
@@ -645,6 +643,9 @@ final class UIKitDriver: HostDriver {
         case (ToggleContract.kind.token, is UIKitSwitchView): return ToggleForm.switch.kind.memberValue
         case (ToggleContract.kind.token, is UIKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (ToggleContract.kind.token, is UIKitToggleButtonView): return ToggleForm.button.kind.memberValue
+        // What the control is: a link is the button VoiceOver meets as a link.
+        case (ButtonContract.kind.token, let button as UIKitButtonView):
+            return (button.accessibilityTraits.contains(.link) ? ButtonKind.link : .button).memberValue
         case (.text, let button as UIKitToggleButtonView): return (button.configuration?.title ?? "").memberValue
         case (.text, let check as UIKitCheckBoxView): return (check.configuration?.title ?? "").memberValue
         case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").memberValue
