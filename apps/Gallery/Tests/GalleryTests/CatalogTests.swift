@@ -1618,7 +1618,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// And the home page's groups answer the gallery's, one a card; the banner
-    /// over them answers its own, opening StateUI's home.
+    /// over them is one link, holding StateUI's home as its address.
     ///
     /// A `GalleryView` is swiped to choose and tapped to open: the hand and a
     /// tap both land on the card itself.
@@ -1626,16 +1626,18 @@ final class CatalogTests: XCTestCase {
         let (shown, nav) = (catalog(), Place().nav)
         let page = Renders().laid { HomePage(catalog: shown, nav: nav).node }
         var carriers: [String] = []
+        var links: [String] = []
 
         func walk(_ node: RenderedNode) {
             if node.events[.tapped] != nil { carriers.append(node.type.name) }
+            if let address = node.properties[ButtonContract.address.token]?.string { links.append(address) }
             node.children.forEach(walk)
         }
 
         walk(page)
 
-        XCTAssertEqual(carriers, ["ZStack"] + Array(repeating: "Grid", count: shown.groups.count),
-                       "the banner opens StateUI's home, each card its own group")
+        XCTAssertEqual(carriers, Array(repeating: "Grid", count: shown.groups.count), "each card opens its own group")
+        XCTAssertEqual(links, ["https://github.com/idexus/StateUI"], "the banner is one link to StateUI's home")
     }
 
     /// Finds what answers a tap and insists there is one per thing listed, each

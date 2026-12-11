@@ -24,9 +24,6 @@ struct HomePage: View {
     /// The gallery this page is in - its scene.
     @Environment(\.scene) var scene
 
-    /// The application, which launches the repository's address.
-    @Environment(\.application) private var application
-
     let catalog: Catalog
 
     /// Where the gallery is - a card pushes its group.
@@ -76,9 +73,6 @@ struct HomePage: View {
     /// nothing is built again for it. Two things read it: the engine below, which is what sizes
     /// the run, and the entrance, which waits for it to hold still.
     @State private var room = Rect(x: 0, y: 0, width: 0, height: 0)
-
-    /// The library's home opening: the panel and its button go through it, so a tap both hear opens it once.
-    @State private var opening = Gate(.ignoreWhileRunning)
 
     /// Where StateUI lives.
     private static let repository = "https://github.com/idexus/StateUI"
@@ -133,52 +127,58 @@ struct HomePage: View {
         return Grid {
             VStack {
 
-                // The mark, the name and what it is, on the identity gradient -
-                // the one place in the app that says all three at once.
+                // The mark, the name and what it is, on the identity gradient - the one
+                // place in the app that says all three at once - and the library's home:
+                // the whole panel is one link, the panel its content.
                 //
-                // The panel paints its own background and takes away its
-                // edge: the Card style draws a hairline, which would show
-                // around the gradient.
-                ZStack {
-                    VStack {
-                        Image("stateui_mark.png")
-                            .width(84)
-                            .height(84)
-                            .horizontalAlignment(.start)
+                // The panel paints its own background and takes away its edge: the Card
+                // style draws a hairline, which would show around the gradient.
+                Link("StateUI Gallery - native interfaces, written in Swift. Open on GitHub", address: Self.repository) {
+                    ZStack {
+                        VStack {
+                            Image("stateui_mark.png")
+                                .width(84)
+                                .height(84)
+                                .horizontalAlignment(.start)
 
-                        Text("StateUI Gallery")
-                            .font(.size(34).weight(.bold))
-                            .letterSpacing(-0.5)
-                            .textColor(Palette.onBrand)
+                            Text("StateUI Gallery")
+                                .font(.size(34).weight(.bold))
+                                .letterSpacing(-0.5)
+                                .textColor(Palette.onBrand)
 
-                        Text("Native interfaces, written in Swift")
-                            .font(.size(15))
-                            .textColor(Palette.onBrand)
-                            .opacity(0.85)
-                    }
-                    .spacing(10)
-                    .padding(22)
+                            Text("Native interfaces, written in Swift")
+                                .font(.size(15))
+                                .textColor(Palette.onBrand)
+                                .opacity(0.85)
+                        }
+                        .spacing(10)
+                        .padding(22)
 
-                    // The library's home, at the panel's top right; the whole panel opens it too.
-                    VStack {
-                        Button("Open on GitHub", gate: opening) { try await application.launch(Self.repository) }
-                            .font(.size(13))
-                            .textColor(Palette.onBrand)
+                        // Where the link leads, at the panel's top right: a part of the link, brighter under
+                        // the pointer.
+                        VStack {
+                            VStack {
+                                Text("Open on GitHub")
+                                    .font(.size(13))
+                                    .textColor(Palette.onBrand)
+                            }
                             .background(Color(hex: 0xFFFFFF, opacity: 0.2))
-                            .stroke(.transparent)
                             .shape(.capsule)
                             .padding(horizontal: 14, vertical: 6)
+                            .controlState(.hovered, of: Link.self) { $0.background(Color(hex: 0xFFFFFF, opacity: 0.32)) }
+                        }
+                        .padding(14)
+                        .horizontalAlignment(.end)
+                        .verticalAlignment(.start)
                     }
-                    .padding(14)
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.start)
+                    .style(.card)
+                    .background(Palette.identity)
+                    .stroke(.transparent)
+                    .lineWidth(0)
+                    .shape(.roundedRectangle(18))
                 }
-                .onTapped(gate: opening) { try await application.launch(Self.repository) }
-                .style(.card)
-                .background(Palette.identity)
-                .stroke(.transparent)
-                .lineWidth(0)
-                .shape(.roundedRectangle(18))
+                .padding(0)
+                .horizontalAlignment(.fill)
 
                 SectionTitle("\(catalog.sampleCount(on: device)) SAMPLES "
                     + "IN \(groups.count) GROUPS")
