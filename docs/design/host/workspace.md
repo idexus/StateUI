@@ -272,8 +272,9 @@ header - the same rule a page's bar shows its edge by (`ToolbarEdge.covers`):
 content scrolling none always, a scroller once it stands past its start. A host
 gives the presentation how it reads a scroller's standing
 (`SplitPresentation.scrollerStanding`) and hands each scroller, with its
-clearance, a follower its moves call (`handClearances`): the panels are laid
-out again only as an edge turns (`edgeTurned`), never on every move.
+clearance, a follower its moves call (`handClearances`): the follower reads
+its own scroller alone, and the panels are laid out again only as that
+scroller's edge turns, never on every move.
 
 ## The group worked in
 
