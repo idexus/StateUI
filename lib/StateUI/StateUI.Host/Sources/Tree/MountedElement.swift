@@ -412,6 +412,7 @@
     /// Design: docs/design/host/runtime.md#the-mounts-stack
     static func make(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) -> MountedElement {
         let element = MountedElement(patch, tree: tree, parent: parent)
+        if patch.scopedIdentity { tree.scopedElements[element.id] = Weak(element) }
         element.apply(patch)
         if !element.isRemade { tree.shared.made(element) }
         return element
@@ -782,13 +783,21 @@
 
     /// The child `patch` describes: `standing` applied where it is the same kind of element, made anew otherwise.
     private func mounted(_ patch: HostPatch, continuing standing: MountedElement?, tree: MountedTree) -> MountedElement {
-        if let child = standing, child.type == patch.type, !patch.replace {
+        let source = patch.scopedIdentity ? tree.movingScopedElements[patch.id] : nil
+        if let child = standing ?? source, child.type == patch.type, !patch.replace {
             child.parent = self
             child.apply(patch)
             return child
         }
 
         return MountedElement.make(patch, tree: tree, parent: self)
+    }
+
+    /// Unlinks a scoped child before either branch applies its new arrangement.
+    func takeScopedChild(_ child: MountedElement) {
+        children.removeAll { $0 === child }
+        slots.removeAll { $0 === child }
+        presentedOrder?.removeAll { $0 === child }
     }
 
     /// Whether this element is an arrangement of pages, whose children are its pages alone.

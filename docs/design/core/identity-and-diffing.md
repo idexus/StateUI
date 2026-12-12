@@ -738,3 +738,20 @@ transition never counts on its own, since it names a property in
 `properties`. A changed set of driven states counts, an emptied set included,
 because it is the only field that says "untie". `HostRenderTests` names every
 field of a patch, so a new one is told before it can be left out.
+
+## Identity across branches
+
+A view's `identityScope(keeping:)` reserves its listed keys for the subtree.
+The differ matches those keys against the scope's previous declarations
+before reconciling individual parents. A scoped mount has a unique numeric
+element ID. Moving it describes its complete subtree at the new location
+so its handles, providers and inherited state follow its destination.
+The previous parent can disappear in the same update. Ordinary identities
+and identities belonging to another scope keep their own matching rules.
+
+The scope creates content on first appearance. A reserved view with no
+current declaration lives under the scope's hidden, disabled holder. Its
+last declaration carries the providers it had when visible. Closing it
+removes its declaration and its reservation. The normal removal path then
+revokes its handlers and releases its mount. A duplicate visible declaration
+for a reserved key reports a diagnostic and the first occurrence stands.

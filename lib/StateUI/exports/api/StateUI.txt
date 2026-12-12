@@ -2033,6 +2033,7 @@ swift.method @SwiftNever.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: B
 swift.method @SwiftNever.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method @SwiftNever.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method @SwiftNever.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method @SwiftNever.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method @SwiftNever.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method @SwiftNever.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -2221,6 +2222,7 @@ swift.method AnyView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method AnyView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method AnyView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method AnyView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method AnyView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method AnyView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method AnyView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -2457,6 +2459,7 @@ swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<Icon
 swift.method Button.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Button.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Button.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Button.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -2681,6 +2684,7 @@ swift.method Canvas.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Canvas.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Canvas.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Canvas.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Canvas.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Canvas.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Canvas.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -2884,6 +2888,7 @@ swift.method Capsule.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Capsule.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Capsule.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Capsule.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Capsule.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Capsule.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Capsule.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -3091,6 +3096,7 @@ swift.method ColorPicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: B
 swift.method ColorPicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ColorPicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ColorPicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ColorPicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ColorPicker.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ColorPicker.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -3317,6 +3323,7 @@ swift.method DatePicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bi
 swift.method DatePicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DatePicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method DatePicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method DatePicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method DatePicker.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method DatePicker.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -3530,6 +3537,7 @@ swift.method DebugInspector.gridRowSpan(_:): @MainActor func gridRowSpan(_ state
 swift.method DebugInspector.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DebugInspector.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method DebugInspector.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method DebugInspector.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method DebugInspector.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method DebugInspector.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -3738,6 +3746,7 @@ swift.method Either.height(_:): @MainActor func height(_ value: Double) -> Self.
 swift.method Either.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Either.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Either.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Either.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Either.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Either.ignoresInput(_:): @MainActor func ignoresInput(_ value: Bool) -> Self.Modified
 swift.method Either.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -3963,6 +3972,7 @@ swift.method Ellipse.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Ellipse.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Ellipse.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Ellipse.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Ellipse.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Ellipse.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Ellipse.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -4179,6 +4189,7 @@ swift.method GalleryView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: B
 swift.method GalleryView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method GalleryView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method GalleryView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method GalleryView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method GalleryView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method GalleryView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -4379,6 +4390,7 @@ swift.method GeometryReader.gridRowSpan(_:): @MainActor func gridRowSpan(_ state
 swift.method GeometryReader.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method GeometryReader.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method GeometryReader.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method GeometryReader.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method GeometryReader.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method GeometryReader.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -4574,6 +4586,7 @@ swift.method Grid.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<
 swift.method Grid.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Grid.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Grid.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Grid.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Grid.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method Grid.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -4794,6 +4807,7 @@ swift.method Image.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding
 swift.method Image.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Image.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Image.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Image.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Image.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Image.isAnimating(_:): @MainActor func isAnimating(_ state: Binding<Bool>) -> Image.Modified
@@ -5006,6 +5020,7 @@ swift.method ItemsView.header(_:): @MainActor func header<Content>(@ViewBuilder 
 swift.method ItemsView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ItemsView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ItemsView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ItemsView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ItemsView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ItemsView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -5232,6 +5247,7 @@ swift.method Label.iconSize(_:): @MainActor func iconSize(_ value: Double) -> La
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Label
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Label
 swift.method Label.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Label.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Label.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Label.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Label.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -5454,6 +5470,7 @@ swift.method Line.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<
 swift.method Line.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Line.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Line.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Line.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Line.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Line.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -5666,6 +5683,7 @@ swift.method Link.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSi
 swift.method Link.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Link.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Link.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Link.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -5897,6 +5915,7 @@ swift.method Map.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<I
 swift.method Map.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Map.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Map.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Map.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Map.imagery(_:): @MainActor func imagery(_ state: Binding<MapImagery>) -> Map.Modified
 swift.method Map.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -6120,6 +6139,7 @@ swift.method Menu.horizontalAlignment(_:): @MainActor func horizontalAlignment(_
 swift.method Menu.icon(_:): @MainActor func icon(_ value: ImageSource) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Menu.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Menu.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Menu.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Menu.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -6353,6 +6373,7 @@ swift.method ModifiedContent.gridRowSpan(_:): @MainActor func gridRowSpan(_ stat
 swift.method ModifiedContent.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ModifiedContent.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ModifiedContent.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ModifiedContent.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ModifiedContent.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ModifiedContent.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -6549,6 +6570,7 @@ swift.method MotionLayout.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: 
 swift.method MotionLayout.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method MotionLayout.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method MotionLayout.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method MotionLayout.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method MotionLayout.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.interpolation(_:): @MainActor func interpolation(_ curve: some LayoutInterpolation) -> MotionLayout<Items, ID, Parameters>
@@ -6770,6 +6792,7 @@ swift.method NavigationStack.gridRowSpan(_:): @MainActor func gridRowSpan(_ stat
 swift.method NavigationStack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method NavigationStack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method NavigationStack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method NavigationStack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method NavigationStack.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method NavigationStack.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -6973,6 +6996,7 @@ swift.method Path.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<
 swift.method Path.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Path.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Path.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Path.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Path.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Path.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -7178,6 +7202,7 @@ swift.method Picker.height(_:): @MainActor func height(_ state: Binding<Double>)
 swift.method Picker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Picker.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Picker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Picker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Picker.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Picker.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -7793,6 +7818,7 @@ swift.method Polygon.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Polygon.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polygon.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Polygon.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Polygon.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Polygon.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Polygon.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -8002,6 +8028,7 @@ swift.method Polyline.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bind
 swift.method Polyline.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polyline.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Polyline.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Polyline.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Polyline.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Polyline.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -8216,6 +8243,7 @@ swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingle
 swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingleItem(_ value: Bool) -> PositionDots
 swift.method PositionDots.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method PositionDots.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method PositionDots.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method PositionDots.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method PositionDots.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method PositionDots.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -8418,6 +8446,7 @@ swift.method ProgressBar.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: B
 swift.method ProgressBar.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ProgressBar.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ProgressBar.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ProgressBar.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ProgressBar.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ProgressBar.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -8631,6 +8660,7 @@ swift.method Rectangle.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bin
 swift.method Rectangle.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Rectangle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Rectangle.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Rectangle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Rectangle.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Rectangle.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -8843,6 +8873,7 @@ swift.method ScrollView.height(_:): @MainActor func height(_ state: Binding<Doub
 swift.method ScrollView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ScrollView.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
 swift.method ScrollView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ScrollView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ScrollView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ScrollView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ScrollView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -9070,6 +9101,7 @@ swift.method SearchField.height(_:): @MainActor func height(_ state: Binding<Dou
 swift.method SearchField.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SearchField.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SearchField.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SearchField.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method SearchField.inputPurpose(_:): @MainActor func inputPurpose(_ state: Binding<InputPurpose>) -> Self.Modified
 swift.method SearchField.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -9291,6 +9323,7 @@ swift.method Separator.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bin
 swift.method Separator.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Separator.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Separator.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Separator.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Separator.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Separator.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -9504,6 +9537,7 @@ swift.method SidebarView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: B
 swift.method SidebarView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SidebarView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SidebarView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SidebarView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method SidebarView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method SidebarView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -9708,6 +9742,7 @@ swift.method Slider.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Slider.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Slider.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Slider.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Slider.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Slider.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Slider.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -9918,6 +9953,7 @@ swift.method Spacer.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Spacer.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spacer.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Spacer.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Spacer.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Spacer.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Spacer.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -10119,6 +10155,7 @@ swift.method Spinner.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Spinner.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Spinner.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Spinner.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Spinner.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Spinner.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -10348,6 +10385,7 @@ swift.method SplitView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bin
 swift.method SplitView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SplitView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SplitView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method SplitView.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method SplitView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -10560,6 +10598,7 @@ swift.method SplitWorkspace.headerSpacing(_:): @MainActor func headerSpacing(_ s
 swift.method SplitWorkspace.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitWorkspace.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SplitWorkspace.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SplitWorkspace.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method SplitWorkspace.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method SplitWorkspace.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -10761,6 +10800,7 @@ swift.method Stack.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding
 swift.method Stack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Stack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Stack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stack.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method Stack.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -10979,6 +11019,7 @@ swift.method Stepper.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Stepper.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stepper.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Stepper.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Stepper.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stepper.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Stepper.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -11339,6 +11380,7 @@ swift.method Surface.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Surface.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Surface.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Surface.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Surface.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Surface.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Surface.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -11543,6 +11585,7 @@ swift.method TabView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method TabView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TabView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method TabView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TabView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method TabView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method TabView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -11744,6 +11787,7 @@ swift.method Text.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value
 swift.method Text.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Text.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Text.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Text.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Text.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Text.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -11969,6 +12013,7 @@ swift.method TextEditor.height(_:): @MainActor func height(_ state: Binding<Doub
 swift.method TextEditor.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextEditor.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method TextEditor.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TextEditor.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextEditor.inputPurpose(_:): @MainActor func inputPurpose(_ state: Binding<InputPurpose>) -> Self.Modified
 swift.method TextEditor.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -12194,6 +12239,7 @@ swift.method TextField.height(_:): @MainActor func height(_ state: Binding<Doubl
 swift.method TextField.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextField.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method TextField.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TextField.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextField.inputPurpose(_:): @MainActor func inputPurpose(_ state: Binding<InputPurpose>) -> Self.Modified
 swift.method TextField.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -12473,6 +12519,7 @@ swift.method TimePicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bi
 swift.method TimePicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TimePicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method TimePicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TimePicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method TimePicker.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method TimePicker.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -12698,6 +12745,7 @@ swift.method Toggle.iconSide(_:): @MainActor func iconSide(_ state: Binding<Icon
 swift.method Toggle.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Toggle.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Toggle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toggle.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Toggle.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -12925,6 +12973,7 @@ swift.method Toolbar.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method Toolbar.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toolbar.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Toolbar.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Toolbar.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Toolbar.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method Toolbar.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -13195,6 +13244,7 @@ swift.method View.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method View.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method View.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method View.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method View.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method View.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method View.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
 swift.method View.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
@@ -13352,6 +13402,7 @@ swift.method ViewScope.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bin
 swift.method ViewScope.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ViewScope.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ViewScope.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ViewScope.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ViewScope.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method ViewScope.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -13633,6 +13684,7 @@ swift.method WebView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindi
 swift.method WebView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method WebView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method WebView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method WebView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method WebView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method WebView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -13865,6 +13917,7 @@ swift.method ZStack.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method ZStack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ZStack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method ZStack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ZStack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method ZStack.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method ZStack.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified

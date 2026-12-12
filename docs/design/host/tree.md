@@ -504,3 +504,13 @@ whole, then its children's, apart by commas; what is left out says nothing,
 and an element hidden by itself says nothing of its own - not its label, not
 its words - while what it holds still speaks, as it is still met.
 
+
+## An element moving between parents
+
+A scoped identity can arrive under a new parent in the same patch that removes
+its old parent. The tree identifies these transfers before applying either
+arrangement and holds each moving mount for its destination. Its native view
+remains the same object. After the new parents have arranged their children,
+a toolkit that dropped the keyboard focus during the move can restore it in
+a visible, enabled destination. Removing the logical opening releases it
+through the regular lifetime path.

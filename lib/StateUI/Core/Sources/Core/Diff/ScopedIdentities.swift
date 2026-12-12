@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// The previous and current declarations of the identities reserved by one enclosing layout.
+@MainActor
+final class ScopedIdentities {
+    struct Entry {
+        let written: Node
+        let rendered: RenderedNode
+        let parent: [ElementID]
+        let providers: [(key: ObjectIdentifier, object: AnyObject)]
+    }
+
+    private let keys: [AuthoredIdentity]
+    private let reserved: Set<AuthoredIdentity>
+    let keysChanged: Bool
+    let previous: [AuthoredIdentity: Entry]
+    var current: [AuthoredIdentity: Entry] = [:]
+    private var claimed: Set<AuthoredIdentity> = []
+
+    init(keys: [AuthoredIdentity], before: RenderedNode?) {
+        var unique: Set<AuthoredIdentity> = []
+        self.keys = keys.filter { unique.insert($0).inserted }
+        reserved = unique
+        keysChanged = keys != before?.identityKeys
+        previous = before?.scopedEntries ?? [:]
+    }
+
+    func reserves(_ key: AuthoredIdentity) -> Bool { reserved.contains(key) }
+
+    func claim(_ key: AuthoredIdentity) -> Bool {
+        guard claimed.insert(key).inserted else {
+            complain("an identity scope shows the identity \"\(Node.described(key))\" in two places")
+            return false
+        }
+        return true
+    }
+
+    var parked: [Node] {
+        keys.compactMap { key in
+            guard !claimed.contains(key), let entry = previous[key] else { return nil }
+            var written = entry.written
+            written.environments.insert(contentsOf: entry.providers, at: 0)
+            return written
+        }
+    }
+
+    func keeps(_ node: RenderedNode) -> Bool {
+        guard let key = node.identity, reserved.contains(key) else { return false }
+        return previous[key]?.rendered === node
+    }
+}

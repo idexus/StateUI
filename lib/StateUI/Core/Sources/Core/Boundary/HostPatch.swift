@@ -35,6 +35,9 @@
     /// typed boundary.
     var fresh = false
 
+    /// This numbered element continues in its identity scope, including across parent layouts.
+    public internal(set) var scopedIdentity = false
+
     /// Only the properties that changed. All of them when `replace` is set, the
     /// element is new, or on a resync.
     public var properties: [PropertyKey: MemberValue] = [:]

@@ -250,6 +250,8 @@ public struct Node {
     /// The value the element is written as, compared as that value: what matches it with the element it continues.
     /// Design: docs/design/core/identity-and-diffing.md#keys
     var identity: AuthoredIdentity?
+    var identityKeys: [AuthoredIdentity]?
+    var parksScopedViews = false
 
     /// Writes `value` as who this element is.
     mutating func identify(_ value: some Hashable) {

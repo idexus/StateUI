@@ -106,6 +106,8 @@ final class RenderedNode {
     /// The runs of what its walks found to run, kept while it is the same element.
     var runs = ElementRuns()
     var splitSizes: SplitSizeRecord?
+    var identityKeys: [AuthoredIdentity]?
+    var scopedEntries: [AuthoredIdentity: ScopedIdentities.Entry]?
 
     /// The numbers its engines are registered under, in written order; the closures live on the board.
     var engines: [Int] = []

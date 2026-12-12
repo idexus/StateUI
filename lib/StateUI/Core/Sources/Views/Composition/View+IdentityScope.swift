@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+extension View {
+    /// Keeps the views identified by `keys` alive as they move between branches of this view.
+    /// Each key can appear at one place in the scope. A view first appears when a branch shows it.
+    /// While its key stays in the collection, hiding every occurrence keeps the view for its next
+    /// appearance. Removing the key and its occurrence ends its life.
+    public func identityScope<ID: Hashable>(keeping keys: [ID]) -> some View {
+        var scope = ZStack { self }
+        scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }
+        var hidden = ZStack().isVisible(false).isEnabled(false).accessibilityPresence(.hiddenWithContents)
+        hidden.node.parksScopedViews = true
+        scope.node.children.append(hidden.node)
+        return scope
+    }
+}

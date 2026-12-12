@@ -44,6 +44,10 @@ extension Differ {
 
         if let carried = expand(work) { return carried }
         prepareOwn(work)
+        let reserved = work.node.identityKeys.map { ScopedIdentities(keys: $0, before: work.previous) }
+        if let reserved { identityScopes.append(reserved) }
+        defer { if reserved != nil { identityScopes.removeLast() } }
+        if work.node.parksScopedViews { work.node.children = identityScopes.last?.parked ?? [] }
         if let described = describedChildren(work) { return finish(work, children: described) }
 
         describesPageRoot = standsAPageRootsView(work)
@@ -51,7 +55,10 @@ extension Differ {
             of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
         describeHeld(work, children: children)
         describesPageRoot = false
-        return finish(work, children: children)
+        let result = finish(work, children: children)
+        result.node.scopedEntries = reserved?.current
+        result.node.identityKeys = work.node.identityKeys
+        return result
     }
 
     /// The element's own steps before its children: a page's view described, a split's room prepared, its own
@@ -194,7 +201,7 @@ extension Differ {
                     work.seen = snapshot()
                     work.branch = enablements.compactMap(\.key) + owners.compactMap(\.key)
 
-                    if let rendered = rendered, !forced, !describeAll, !stylesMoved, !buildsEveryView,
+                    if let rendered = rendered, identityScopes.last?.keysChanged != true, rendered.scopedEntries == nil, !forced, !describeAll, !stylesMoved, !buildsEveryView,
                         let kept = rendered.views.first,
                         kept.type == stateful.viewType,
                         rendered.seen == work.seen,
@@ -272,7 +279,7 @@ extension Differ {
         // Design: docs/design/core/identity-and-diffing.md#the-clean-walk
         if !work.views.isEmpty {
             work.madeByViews = node
-            if !node.describedReads.isEmpty { work.expanded = node }
+            if !node.describedReads.isEmpty || node.identityKeys != nil { work.expanded = node }
         }
 
         // What the view says of its page: the page takes it where this is the view it shows, an arrangement standing

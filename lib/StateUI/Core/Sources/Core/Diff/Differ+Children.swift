@@ -25,7 +25,16 @@ extension Differ {
         var patches: [HostPatch] = []
 
         for index in node.children.indices {
-            let next = identified(node.children[index], at: index, by: matching, under: patch.id)
+            let written = node.children[index]
+            if let scoped = identityScopes.last, let key = written.identity, scoped.reserves(key) {
+                guard scoped.claim(key) else { continue }
+                describesPagePlacer = placer
+                let child = scopedChild(written, key: key, scope: scoped, matching: matching, scopedParking: node.parksScopedViews)
+                children.append(child.node)
+                patches.append(child.patch)
+                continue
+            }
+            let next = identified(written, at: index, by: matching, under: patch.id)
             describesPagePlacer = placer
             let (child, childPatch) = element(id: next.id, rendered: next.match, node: next.node)
 
@@ -50,6 +59,26 @@ extension Differ {
         }
         arranged(children, patches, after: matching, into: &patch)
         return children
+    }
+
+    private func scopedChild(_ written: Node, key: AuthoredIdentity, scope: ScopedIdentities, matching: ChildMatching, scopedParking: Bool)
+        -> (node: RenderedNode, patch: HostPatch) {
+        let old = scope.previous[key]
+        let previous = old?.rendered
+        let id = previous?.id ?? .numbered(allocateElementId())
+        matching.claimed.insert(id)
+        let complete = describeAll
+        let moved = old.map { $0.parent != standing } ?? false
+        if moved { describeAll = true }
+        var child = element(id: id, rendered: previous, node: written, forced: moved)
+        describeAll = complete
+        child.patch.scopedIdentity = moved || previous == nil || complete
+        if let old, scopedParking {
+            scope.current[key] = .init(written: old.written, rendered: child.node, parent: standing, providers: old.providers)
+        } else {
+            scope.current[key] = .init(written: written, rendered: child.node, parent: standing, providers: self.scope)
+        }
+        return child
     }
 
     /// The child `written` at `index` as the walk goes on with it: its identity - its own, its builder path's, its

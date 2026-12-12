@@ -28,7 +28,7 @@ final class Differ {
 
     /// Whether this walk describes every element in full, for a resync.
     /// Design: docs/design/core/identity-and-diffing.md#a-resync-keeps-matching
-    private(set) var describeAll = false
+    var describeAll = false
 
     /// The style sheet this walk resolves every element against.
     private(set) var styles: StyleSheet?
@@ -81,6 +81,7 @@ final class Differ {
 
     /// The elements the walk is inside, outermost first (Differ+Element.swift).
     var standing: [ElementID] = []
+    var identityScopes: [ScopedIdentities] = []
 
     /// Where each `@Environment` slot met this walk last stood, built or kept, and what it resolved to there.
     /// Design: docs/design/core/identity-and-diffing.md#one-value-in-two-places
@@ -207,7 +208,23 @@ final class Differ {
         walking: Bool = true,
         standingAlready: Bool = false
     ) -> (node: RenderedNode, patch: HostPatch) {
+        if !standingAlready, let scoped = identityScopes.last, let key = rendered.identity,
+           let old = scoped.previous[key], old.rendered === rendered, scoped.reserves(key) {
+            _ = scoped.claim(key)
+            let result = revisitContents(rendered, walking: walking, standingAlready: false)
+            scoped.current[key] = .init(written: old.written, rendered: result.node, parent: standing, providers: scope)
+            return result
+        }
+        return revisitContents(rendered, walking: walking, standingAlready: standingAlready)
+    }
+
+    private func revisitContents(_ rendered: RenderedNode, walking: Bool, standingAlready: Bool)
+        -> (node: RenderedNode, patch: HostPatch) {
         if let placeholder = rendered.placeholder {
+            if rendered.scopedEntries != nil {
+                return element(id: rendered.id, rendered: rendered, node: placeholder, forced: true,
+                               from: Self.start(of: rendered, changed: changed))
+            }
             let moved = !rendered.reads.isDisjoint(with: changed)
             let from = moved
                 ? Self.start(of: rendered, changed: changed)
@@ -309,7 +326,8 @@ final class Differ {
     /// Drops the handlers and engines of an element that left the tree, and of
     /// everything under it, and books its `.onDestroying` - a page standing
     /// shown its `.onDisappearing` first.
-    func forget(_ node: RenderedNode) {
+    func forget(_ node: RenderedNode, replacing: Bool = false) {
+        if !replacing, identityScopes.contains(where: { $0.keeps(node) }) { return }
         if !node.shown.isEmpty { readsChanged = true }
         for reading in node.shown { reading.end() }
         if shownPages.remove(node.id) != nil, let id = node.events[.disappearing], let registration = handlers[id] {

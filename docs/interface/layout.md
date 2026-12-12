@@ -468,6 +468,47 @@ The divider owns input and accessibility for its decoration. Try both layouts
 under **Layout → SplitView** in the Gallery. `SidebarView` presents an adaptive sidebar and detail
 at the root of a window or sheet. [Sidebar view](navigation-and-presentation.md#sidebar-view)
 
+### Moving an editor between panels
+
+Give the editor an ID and reserve that ID on the layout that contains both
+panels. When `show` changes, the same editor appears in the other panel. Its
+local state and its lifetime follow the ID across the two branches.
+
+```swift
+import StateUI
+
+struct MovingEditor: View {
+    @State private var show = true
+    @State private var draft = "First draft"
+
+    var body: some View {
+        let view = TextEditor($draft)
+
+        VStack {
+            Toggle("Editor on the left", isOn: $show)
+            SplitView(.horizontal) {
+                SplitView(.vertical) {
+                    if show {
+                        view.id("1")
+                    }
+                }
+                SplitView(.vertical) {
+                    if !show {
+                        view.id("1")
+                    }
+                }
+            }
+            .identityScope(keeping: ["1"])
+        }
+    }
+}
+```
+
+A key can appear in one branch at a time. In a tabbed editor, pass the IDs
+of **all open tabs** to `keeping:`. A visited tab that has no visible branch
+keeps its editor until it is shown again. Closing a tab removes its ID and
+its view. Each window can give its own editor the same ID in its own scope.
+
 ## Grid
 
 A grid owns row and column definitions; each child states its cell and spans:

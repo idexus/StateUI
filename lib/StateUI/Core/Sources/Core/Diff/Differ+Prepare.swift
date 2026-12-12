@@ -209,7 +209,7 @@ extension Differ {
         }
 
         if replace, let rendered = rendered {
-            forget(rendered)
+            forget(rendered, replacing: true)
         }
 
         // Armed once the old element is let go: a replaced one starts its engines over under fresh numbers.

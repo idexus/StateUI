@@ -91,6 +91,7 @@ MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift 713db065fa5ff081
 MotionLawSample.swift 8a5d28b8a1ddba62
 MotionLayoutSample.swift b2586d0c2ec81b07
+MovingEditorSample.swift 26472de7adac325f
 MultiWindowSample.swift 070f44c46bd3ea6c
 NavigationSample.swift 882d6446f00ffd4f
 NextFieldSample.swift e81342fc982329ec

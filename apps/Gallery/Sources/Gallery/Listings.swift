@@ -10433,6 +10433,34 @@ enum Listings {
         }
 
         """#,
+        "MovingEditorSample": #"""
+        // Sources/Samples/Layout/MovingEditorSample.swift
+        @State private var left = true
+        @State private var draft = "Select a word and move the editor."
+
+        var body: some View {
+            VStack {
+                Button("Move editor") { left.toggle() }
+                    .accessibilityIdentifier("movingEditor.move")
+                SplitView(.horizontal) {
+                    VStack {
+                        Text("Original")
+                        if left { editor.id("draft") }
+                    }
+                    VStack {
+                        Text("Review")
+                        if !left { editor.id("draft") }
+                    }
+                }
+                .identityScope(keeping: ["draft"])
+                .height(180)
+            }
+        }
+
+        private var editor: some View {
+            TextEditor($draft).accessibilityIdentifier("movingEditor.draft")
+        }
+        """#,
         "MultiWindowSample": #"""
         // Sources/Samples/Windows/MultiWindowSample.swift
         /// The look every gallery window wears, which the Fonts and Colors

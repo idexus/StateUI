@@ -54,6 +54,10 @@
     /// Presents one frame's `changed` properties; what that asks of the elements around it is the host layer's.
     func presentFrame(_ changed: Set<PropertyKey>)
 
+    /// Captures the keyboard focus held inside this element for a move between native parents.
+    /// The returned action restores it once the destination has arranged its children.
+    func keepFocusAcrossMove() -> (@MainActor () -> Void)?
+
     /// Places the element's children again.
     func arrangeChildren()
 
@@ -113,6 +117,9 @@
 }
 
 @_spi(Host) extension NativeElement {
+    /// No focus needs restoring on an element without a native responder.
+    public func keepFocusAcrossMove() -> (@MainActor () -> Void)? { nil }
+
     /// No tab selected apart from the tree.
     public var selectedTabIndex: Int? { nil }
 
@@ -197,6 +204,9 @@
     private let reducesMotion: () -> Bool
     let makeNative: (MountedElement) -> any NativeElement
     private var nextMount: UInt64 = 0
+
+    var scopedElements: [ElementID: Weak<MountedElement>] = [:]
+    var movingScopedElements: [ElementID: MountedElement] = [:]
 
     /// Every element mounted, by its mount, and the elements presenting each state a frame carries, by its number:
     /// what a frame presents, with no walk of the tree.
@@ -432,6 +442,14 @@
             consumersChanged()
         }
 
+        var focus: [(MountedElement, @MainActor () -> Void)] = []
+        if !scopedElements.isEmpty {
+            takeScopedElements(in: patch, standing: root, parent: nil)
+            for view in movingScopedElements.values.sorted(by: { $0.mount < $1.mount }) {
+                if let restore = view.native.keepFocusAcrossMove() { focus.append((view, restore)) }
+            }
+        }
+        defer { movingScopedElements.removeAll(keepingCapacity: true) }
         if let root, holdsRoot(of: patch), !patch.replace {
             root.apply(patch)
         } else if root == nil || complete || patch.replace {
@@ -440,8 +458,26 @@
         } else {
             intake.drifted("a sparse message describes a root '\(patch.id)' the tree does not hold")
         }
+        for (element, restore) in focus where element.lifecycle == .active && element.isEffectivelyEnabled {
+            restore()
+        }
         if let root { KeyboardShortcuts.complainOfRepeats(in: root, after: patch) }
         LeftOutAmongViews.complain(in: root, after: patch)
+    }
+
+    private func takeScopedElements(in patch: HostPatch, standing: MountedElement?, parent: MountedElement?) {
+        var current = standing
+        if patch.scopedIdentity, !patch.replace, let kept = scopedElements[patch.id]?.object,
+           kept.type == patch.type, kept.parent !== parent || parent == nil && standing == nil {
+            movingScopedElements[patch.id] = kept
+            kept.parent?.takeScopedChild(kept)
+            current = kept
+        }
+        if patch.replace { current = nil }
+        for child in patch.children {
+            let previous = current?.held.first { $0.id == child.id }
+            takeScopedElements(in: child, standing: previous, parent: current)
+        }
     }
 
     /// Whether the root standing is the element `patch` describes, which a message can change; a message describing
@@ -591,6 +627,7 @@
 
     /// Nothing of `element` is drawn any more: no frame finds it again.
     func released(_ element: MountedElement) {
+        if scopedElements[element.id]?.object === element { scopedElements[element.id] = nil }
         byMount[element.mount] = nil
         describedMotions.remove(mount: element.mount)
     }

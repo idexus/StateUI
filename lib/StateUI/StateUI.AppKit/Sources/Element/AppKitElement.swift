@@ -76,6 +76,16 @@ final class AppKitElement: NSObject, NativeElement {
     /// array AppKit hands back is drained at once, so counting holds no view.
     static var liveViewCount: Int { autoreleasepool { views.allObjects.count } }
 
+    func keepFocusAcrossMove() -> (@MainActor () -> Void)? {
+        guard let view, let window = view.window, let responder = window.firstResponder,
+              AppKitFocus.holds(view, responder) else { return nil }
+        return { [weak window, weak view, weak responder] in
+            guard let window, let view, let responder, view.window === window,
+                  !view.isHiddenOrHasHiddenAncestor, window.firstResponder !== responder else { return }
+            window.makeFirstResponder(responder)
+        }
+    }
+
     // MARK: - The element's tree, read through its mounted element
 
     var id: ElementID { element.id }
