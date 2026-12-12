@@ -14,6 +14,9 @@ final class AndroidElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: AndroidView?
 
+    /// The view its layout places.
+    var placedView: (any PlacedView)? { view }
+
     weak var host: AndroidRuntime?
 
     /// Whether a text shows its spans' runs rather than its own words.

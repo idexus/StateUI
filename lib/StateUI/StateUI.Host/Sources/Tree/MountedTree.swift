@@ -45,6 +45,9 @@
     /// Whether the element shows a view of its own; one without is drawn by its parent's.
     var presentsView: Bool { get }
 
+    /// The view its layout places: the element itself where it is one, else its view; nil for none.
+    var placedView: (any PlacedView)? { get }
+
     /// The value `property` stands at natively before a change animates it; nil where the tree's stands.
     func standingValue(_ property: PropertyKey) -> MemberValue?
 
@@ -120,6 +123,9 @@
 }
 
 @_spi(Host) extension NativeElement {
+    /// The element itself, where it is the view its layout places.
+    public var placedView: (any PlacedView)? { self as? any PlacedView }
+
     /// No focus needs restoring on an element without a native responder.
     public func prepareToMove() -> (@MainActor (Bool) -> Void)? { nil }
 

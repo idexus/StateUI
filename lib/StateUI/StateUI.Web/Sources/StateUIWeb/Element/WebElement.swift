@@ -14,6 +14,9 @@ final class WebElement: NativeElement {
     /// The element's view; nil for an element with none of its own.
     private(set) var view: WebDOMView?
 
+    /// The view its layout places.
+    var placedView: (any PlacedView)? { view }
+
     weak var host: WebRuntime?
 
     /// The kinds of the user's input the view listens for already.

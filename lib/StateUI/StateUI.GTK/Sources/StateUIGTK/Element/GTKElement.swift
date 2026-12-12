@@ -15,6 +15,9 @@ final class GTKElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: GTKView?
 
+    /// The view its layout places.
+    var placedView: (any PlacedView)? { view }
+
     weak var host: GTKRuntime?
 
     /// Whether a text shows its spans' runs in place of its own words.

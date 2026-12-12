@@ -185,7 +185,7 @@ extension PlacedView {
     private static func wordsBoxes(under element: MountedElement) -> [UInt64: Size] {
         var boxes: [UInt64: Size] = [:]
         func read(_ child: MountedElement) {
-            if child.layoutValues.words != .none, let view = child.native as? any PlacedView, view.takesWordsFrame {
+            if child.layoutValues.words != .none, let view = child.native?.placedView, view.takesWordsFrame {
                 boxes[child.mount] = Size(width: view.placedFrame.width, height: view.placedFrame.height)
             }
             child.children.forEach(read)
