@@ -92,8 +92,11 @@ device process launch --console --terminate-existing` - with
 `--start-stopped` for a debugger - starts it, what the run hands it in its
 environment, and follows its console until it ends. In console mode `devicectl` does not say the process, so once it
 says the application launched, the run finds it among the device's
-processes (`devicectl device info processes`) by its program,
-`<Product>.app/<Product>`. Stopping the run ends the application by that
+processes (`devicectl device info processes`): its program in the bundle
+`devicectl device info apps --bundle-id` says it was installed as. The
+program's name alone is not it - an application installed under an older
+identifier, still on the device, runs a program of the same name, and a stop
+would end that one. Stopping the run ends the application by that
 process (`devicectl device process terminate --kill`), then `devicectl`.
 A debugger reaches the process through the device: `device select <id>`,
 `device process attach --pid <process>`, its symbols read from the bundle

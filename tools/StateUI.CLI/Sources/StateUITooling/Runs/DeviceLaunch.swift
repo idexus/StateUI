@@ -82,26 +82,43 @@ struct DeviceLaunch {
         return RunResult(launched: LaunchedApplication(build: built, process: process, held: held), exitStatus: nil)
     }
 
-    /// The process the application runs as on the device: its program found among the device's processes.
+    /// The process the application runs as on the device: its program in the bundle it was installed as, found among
+    /// the device's processes - another application's program of the same name is not it.
     private func find() async -> Int? {
         let product = bundle.deletingPathExtension().lastPathComponent
-        let listed = FileManager.default.temporaryDirectory.appendingPathComponent("processes-\(UUID().uuidString).json")
+        let listed = FileManager.default.temporaryDirectory.appendingPathComponent("listed-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: listed) }
+        _ = await ToolOutput.standardOutput(
+            .name("xcrun"),
+            ["devicectl", "device", "info", "apps", "--device", device.id, "--bundle-id", identifier, "--quiet", "--json-output", listed.path])
+        guard let data = try? Data(contentsOf: listed), let installed = Self.installed(identifier, in: data) else { return nil }
         for _ in 0..<20 where !Task.isCancelled {
             _ = await ToolOutput.standardOutput(
                 .name("xcrun"), ["devicectl", "device", "info", "processes", "--device", device.id, "--quiet", "--json-output", listed.path])
-            if let data = try? Data(contentsOf: listed), let found = Self.process(of: product, in: data) { return found }
+            if let data = try? Data(contentsOf: listed), let found = Self.process(of: product, installedAt: installed, in: data) {
+                return found
+            }
             try? await Task.sleep(for: .milliseconds(500))
         }
         return nil
     }
 
-    /// The process whose program is `<product>.app/<product>` in what `devicectl device info processes` wrote.
-    static func process(of product: String, in json: Data) -> Int? {
+    /// Where `devicectl device info apps` says the application `identifier` is installed: its bundle's URL.
+    static func installed(_ identifier: String, in json: Data) -> String? {
+        guard let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let apps = (root["result"] as? [String: Any])?["apps"] as? [[String: Any]]
+        else { return nil }
+        return apps.first { ($0["bundleIdentifier"] as? String) == identifier }?["url"] as? String
+    }
+
+    /// The process whose program is `product` in the bundle at `bundle`, in what `devicectl device info processes`
+    /// wrote.
+    static func process(of product: String, installedAt bundle: String, in json: Data) -> Int? {
         guard let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
               let running = (root["result"] as? [String: Any])?["runningProcesses"] as? [[String: Any]]
         else { return nil }
-        return running.first { ($0["executable"] as? String)?.hasSuffix("/\(product).app/\(product)") == true }?["processIdentifier"] as? Int
+        let program = (bundle.hasSuffix("/") ? bundle : bundle + "/") + product
+        return running.first { ($0["executable"] as? String) == program }?["processIdentifier"] as? Int
     }
 }
 #endif
