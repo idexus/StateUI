@@ -1634,12 +1634,13 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertEqual(toolbar.actionTitlesForTesting, [])
     }
 
-    /// A detail's words beside a sidebar the window's button folds away or opens stand laid out as they will once it
-    /// rests, from its start, while their box follows the divider - every box's width travels, only the words stand
-    /// where they are going - and stand by themselves once it rests.
+    /// As the window's button folds the sidebar away or opens it, every box of the detail's page travels to the place
+    /// it will have once the fold rests - a text's box among them, taking the widths between - and the words stand
+    /// laid out where they rest from the start; resting, they stand by themselves.
     @MainActor
     func testADetailsWordsStandWhereTheSidebarRests() throws {
-        let host = AppKitRuntime.running {
+        var now = 0.0
+        let host = AppKitRuntime.running(clock: { now }) {
             SidebarView { Text("Folders") } detail: {
                 VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
             }
@@ -1657,14 +1658,20 @@ final class AppKitPageTests: XCTestCase {
         for name in ["folding", "opening"] {
             split.splitController.toggleSidebar(nil)
             window.layoutIfNeeded()
+            now += 125
+            host.advanceAnimationsForTesting()
+            window.layoutIfNeeded()
             let (box, words) = (text.frame.width, text.wordsFrame?.width)
-            RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+            now += 2_000
+            host.advanceAnimationsForTesting()
             window.layoutIfNeeded()
             let rests = text.frame.width
 
             XCTAssertGreaterThan(abs(rests - stood), 100, "\(name), the sidebar changed the detail's room")
-            XCTAssertEqual(box, stood, accuracy: 0.5, "\(name), its box sets out from where it stood")
-            XCTAssertEqual(words ?? -1, rests, accuracy: 0.5, "\(name), its words laid out where it rests")
+            XCTAssertTrue(box > min(stood, rests) + 1 && box < max(stood, rests) - 1, "\(name), its box on the way: \(box)")
+            let extent = text.fittingContentSize(width: rests).width
+            XCTAssertEqual(words ?? -1, extent, accuracy: 0.5, "\(name), its words laid out where it rests")
             XCTAssertNil(text.wordsFrame, "\(name) rested, the words stand by themselves")
             stood = rests
         }
