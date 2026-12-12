@@ -26,25 +26,23 @@ extension Differ {
 
         for index in node.children.indices {
             let written = node.children[index]
+            let child: RenderedNode
+            let childPatch: HostPatch
+            describesPagePlacer = placer
             if let scoped = identityScopes.last, let key = written.identity, scoped.reserves(key) {
                 guard scoped.claim(key) else { continue }
-                describesPagePlacer = placer
-                let child = scopedChild(written, key: key, scope: scoped, matching: matching, scopedParking: node.parksScopedViews)
-                children.append(child.node)
-                patches.append(child.patch)
-                continue
+                (child, childPatch) = scopedChild(written, key: key, scope: scoped, matching: matching,
+                                                 scopedParking: node.parksScopedViews)
+            } else {
+                let next = identified(written, at: index, by: matching, under: patch.id)
+                (child, childPatch) = element(id: next.id, rendered: next.match, node: next.node)
             }
-            let next = identified(written, at: index, by: matching, under: patch.id)
-            describesPagePlacer = placer
-            let (child, childPatch) = element(id: next.id, rendered: next.match, node: next.node)
-
-            // An arrangement where no page stands, and a toolbar on a stack or tabs, is left out
-            // (Differ+Arrangements.swift).
             guard standsWhereItMay(child, under: node.type, placedBy: placer) else {
-                forget(child)
+                if let key = child.identity { identityScopes.last?.current[key] = nil }
+                forget(child, replacing: true)
                 continue
             }
-            saysAPlaceForAnotherLayout(child, under: node.type)
+            if !node.parksScopedViews { saysAPlaceForAnotherLayout(child, under: node.type) }
 
             children.append(child)
             patches.append(childPatch)

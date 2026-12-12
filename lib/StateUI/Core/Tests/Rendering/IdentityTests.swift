@@ -55,6 +55,18 @@ private struct OneNamedApplication: Application {
 /// Who a view is: the value an identity was written from, compared as that value, and its name in the patch.
 @MainActor
 final class IdentityTests: XCTestCase {
+    func testReservingAnIdentityKeepsTheParentsPlacementRules() {
+        let path = State(wrappedValue: [Int]())
+        let view = ZStack {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .id("navigation")
+        }
+        .identityScope(keeping: ["navigation"])
+        let patch = Renders().render(view.nodes[0])
+        XCTAssertFalse(patch.subtree.contains { $0.type == .navigationStack })
+        XCTAssertTrue(hasComplained("was left out of ZStack"))
+    }
+
     /// A RENDER THAT MAKES NO ELEMENT SPELLS NO IDENTITY: walk paths, builder paths, conversion sites, layout slots,
     /// routes and authors' identities are worked as numbers and values; a text is made only as an element is born.
     func testARenderThatMakesNoElementSpellsNoIdentity() {
