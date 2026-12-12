@@ -356,19 +356,19 @@ the toolkit last stood. A split leaving the tree takes its slide with it:
 the tree tells the runtime the element left, and the slide stops where it
 stands, telling nothing more, whatever host showed it.
 
-While a sidebar slides, the page beside it travels to the room it will rest
-in, as a layout travels: as the slide sets out, the page is laid out once
-in that room under the slide's own law (`TravelingLayouts.roomLaw`), so
-every box in it, at every depth, travels from where it stands to where it
-will rest, taking the sizes between - a text's box as any, never measured
-at the widths the slide passes, so a row grows smoothly rather than by
-whole lines - and each text's words stand laid out where they will rest,
-framed in their box and cut by it ([words on the way](#words-on-the-way)).
-The page's own box follows the slide frame by frame; its layout stays bound
-for the room it rests in until the slide rests. The words box shown differs
+While a sidebar slides, the page beside it follows the slide live: every
+box is laid out frame by frame where the room stands, as it always is, and
+only a text is different. Its box grows from the one it stood in to the one
+it will rest in with the slide's progress (`TravelingLayouts.roomProgress`,
+`boundSize`) - never measured at the widths between, so a row grows smoothly
+rather than by whole lines - and its words are laid out once, as the slide
+sets out, in that resting box, framed in the growing box and cut by it
+(`TravelingLayouts.bindWords(under:restingAt:)`); the words box shown differs
 from the box the layout sees while the room travels, and is one with it at
-rest. A button holding content stands no words of its own: its content's
-boxes travel as any.
+rest, when the words are let go. A host finds the resting boxes as the slide
+sets out by laying the page out once in the room it will rest in, and back in
+its own before anything draws. A button holding content stands no words: its
+content's boxes follow the room as any.
 
 ## Words on the way
 

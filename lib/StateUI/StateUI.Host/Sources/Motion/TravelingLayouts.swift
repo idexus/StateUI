@@ -129,11 +129,70 @@ extension PlacedView {
     /// The application's law, which a layout that says nothing of its own animates under.
     public var applicationLaw: MotionLaw = .none
 
-    /// The law a room traveling by itself - a page beside a sliding sidebar - sets every box under it out by: while
-    /// set, an arrangement in the room it goes to travels there rather than arrives, every box taking the places
-    /// between and the words standing laid out where they will rest; nil for none.
+    /// The words children under a room traveling by itself - a page beside a sliding sidebar - by mount: the box each
+    /// stood in as the room set out, and the one it will rest in.
+    private var boundWords: [UInt64: (from: Size, to: Size)] = [:]
+
+    /// How far a room traveling by itself has come: 0 where it set out, 1 where it rests.
+    public var roomProgress = 0.0
+
+    /// Binds the words of every child under `element` that stands its words in a frame while the room around them
+    /// travels by itself, every other box following the room live: the boxes they stand in are read, `rest` lays the
+    /// room out once where it will rest, and they are read again. Each such box grows from the first to the second
+    /// with `roomProgress` - never measured at the widths between - its words laid out in the second from the start.
     /// Design: docs/design/host/motion.md#a-sidebar-sliding
-    public var roomLaw: MotionLaw?
+    public func bindWords(under element: MountedElement, restingAt rest: () -> Void) {
+        let from = Self.wordsBoxes(under: element)
+        // Measured at rest as it stands there, not as a binding before it would.
+        boundWords = [:]
+        rest()
+        let to = Self.wordsBoxes(under: element)
+        bindWords(from.reduce(into: [:]) { bound, box in
+            if let end = to[box.key] { bound[box.key] = (box.value, end) }
+        })
+    }
+
+    /// Binds each child's words in `bound`, by mount, to the box it stood in and the one it will rest in.
+    func bindWords(_ bound: [UInt64: (from: Size, to: Size)]) {
+        boundWords = bound
+        roomProgress = 0
+    }
+
+    /// Lets the words go as the room rests: a child standing still stands its words itself at once; one traveling
+    /// keeps its own frame.
+    public func letWordsGo() {
+        let released = boundWords.keys
+        boundWords = [:]
+        for mount in released {
+            guard let seat = seats[mount], seat.standing == nil, let view = seat.view else { continue }
+            Self.stand(view, wordsIn: nil)
+        }
+    }
+
+    /// The size a words child bound while its room travels is measured at: its box between the one it stood in and
+    /// the one it will rest in, at the room's progress, no wider than `width` offers; nil for any other child.
+    public func boundSize(of mount: UInt64, offered width: Double?) -> Size? {
+        guard let bound = boundWords[mount] else { return nil }
+        let progress = min(max(roomProgress, 0), 1)
+        let along = bound.from.width + (bound.to.width - bound.from.width) * progress
+        return Size(
+            width: width.map { min(along, $0) } ?? along,
+            height: bound.from.height + (bound.to.height - bound.from.height) * progress)
+    }
+
+    /// The box each child under `element` that stands its words in a frame stands in, by mount: a button holding
+    /// content stands no words.
+    private static func wordsBoxes(under element: MountedElement) -> [UInt64: Size] {
+        var boxes: [UInt64: Size] = [:]
+        func read(_ child: MountedElement) {
+            if child.layoutValues.words != .none, let view = child.native as? any PlacedView, view.takesWordsFrame {
+                boxes[child.mount] = Size(width: view.placedFrame.width, height: view.placedFrame.height)
+            }
+            child.children.forEach(read)
+        }
+        read(element)
+        return boxes
+    }
 
     /// Called when an animation starts, so the frame clock is held while it runs.
     public var onStart: () -> Void = {}
@@ -149,7 +208,6 @@ extension PlacedView {
     /// own width changed. Whether a frame is read changes nothing: a reader of the layout stage is told the
     /// destination, one of the presentation stage each place on the way.
     public func arrangement(said: Bool, resized: Bool, layoutMotion: HostLayoutMotion?) -> ArrangementMotion {
-        if let roomLaw, roomLaw.animates, !reducesMotion() { return ArrangementMotion(law: roomLaw, lanes: .all, joins: said) }
         let lanes = layoutMotion?.lanes ?? .all
 
         guard said, !lanes.isEmpty, let law = law(of: layoutMotion) else { return ArrangementMotion(joins: said) }
@@ -396,7 +454,13 @@ extension PlacedView {
         view.heldWords = nil
         view.travels(to: nil)
         view.placedFrame = target
-        Self.stand(view, wordsIn: nil)
+        // Words bound while their room travels stand laid out in the box they will rest in, with each place of theirs.
+        let bound = boundWords[mount].map {
+            WordsOnTheWay.frame(
+                box: Size(width: target.width, height: target.height), words: $0.to,
+                anchor: seats[mount]?.anchor ?? WordsOnTheWay.Anchor(across: 0, down: 0))
+        }
+        Self.stand(view, wordsIn: bound)
     }
 
     /// Where a child laying out words of the natural size `words` stands while its place passes `standing` on its
