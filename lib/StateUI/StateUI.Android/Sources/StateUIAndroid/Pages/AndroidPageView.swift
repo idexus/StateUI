@@ -35,6 +35,18 @@ final class AndroidPageView: AndroidSingleChildView {
     /// The page's bar at its foot, Android's toolbar holding its actions; nil while it holds none.
     private(set) var toolbar: AndroidBarView?
 
+    /// The top toolbar of a window showing this page directly.
+    private var actionBar: AndroidBarView?
+
+    func actionBar(taking words: AndroidBarView.Words?) -> AndroidBarView? {
+        guard actionBar?.words != words else { return actionBar }
+        actionBar?.detach()
+        actionBar = words.map { AndroidBarView(words: $0) }
+        holdChildren()
+        invalidateMeasurements()
+        return actionBar
+    }
+
     init(page: MountedElement) {
         self.page = page
         super.init()
@@ -68,27 +80,33 @@ final class AndroidPageView: AndroidSingleChildView {
     override func detach() {
         super.detach()
         toolbar?.detach()
+        actionBar?.detach()
     }
 
     override func heldViews() -> [AndroidView] {
-        super.heldViews() + (barView.map { [$0] } ?? []) + (toolbar.map { [$0] } ?? [])
+        (actionBar.map { [$0] } ?? []) + super.heldViews() + (barView.map { [$0] } ?? []) + (toolbar.map { [$0] } ?? [])
             + (barView != nil || toolbar != nil ? [line] : []) + [topLine]
     }
 
     override func arrange(in bounds: Rect) {
         guard let item = items.first, item.isShown else { return }
 
+        let (barInsets, pageInsets) = actionBar == nil ? (.none, roomInsets) : roomInsets.underABarAtTheTop
+        actionBar?.pad(barInsets)
+        let top = actionBar?.height(width: bounds.width) ?? 0
+        actionBar?.layout(Rect(x: bounds.x, y: bounds.y, width: bounds.width, height: top))
+        let pageBounds = Rect(x: bounds.x, y: bounds.y + top, width: bounds.width, height: max(0, bounds.height - top))
         let safe = Rect(
-            x: bounds.x + roomInsets.left, y: bounds.y + roomInsets.top,
-            width: max(0, bounds.width - roomInsets.left - roomInsets.right),
-            height: max(0, bounds.height - roomInsets.top - roomInsets.bottom))
+            x: pageBounds.x + pageInsets.left, y: pageBounds.y + pageInsets.top,
+            width: max(0, pageBounds.width - pageInsets.left - pageInsets.right),
+            height: max(0, pageBounds.height - pageInsets.top - pageInsets.bottom))
         let barItem = bar?.android.layoutItem.flatMap { $0.isShown ? $0 : nil }
         let viewHeight = barItem.map { SingleChildArithmetic.size(of: $0, width: safe.width).height } ?? 0
         let toolbarHeight = toolbar?.height(width: bounds.width) ?? 0
         let place = barItem != nil || toolbar != nil
-            ? BottomViewPlace(height: viewHeight + toolbarHeight, safe: safe, whole: bounds) : nil
+            ? BottomViewPlace(height: viewHeight + toolbarHeight, safe: safe, whole: pageBounds) : nil
         // The bar stands beside the content, as the bar at the top does: the content's room ends above it.
-        let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (bounds, safe)
+        let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (pageBounds, safe)
         let room = SafeAreaArithmetic.room(
             safe: clear, whole: whole, edges: page?.contentIgnoresSafeArea ?? [],
             direction: page?.layoutDirection ?? direction)

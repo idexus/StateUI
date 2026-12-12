@@ -459,6 +459,22 @@ final class PagesTests: XCTestCase {
         XCTAssertFalse(first.place(600, breakpoint: 700, shown: true).closes, "placed over from the start")
     }
 
+    func testASingleWindowPageShowsItsBarOnlyForTopContent() throws {
+        let action = node("keep", .toolbarButton, [.text: .string("Keep")])
+        let top = node("top", .toolbarGroup, children: [action])
+        let bottom = node("foot", .toolbarGroup, [.barEdge: ToolbarEdge.bottom.memberValue], children: [action])
+        let title = node("heading", .titleView, children: [node("title", .text, [.text: .string("Desk")])])
+        func shows(_ slots: [HostPatch], _ properties: [PropertyKey: MemberValue] = [:]) throws -> Bool {
+            let host = runtime(node("page", .page, properties, children: slots)) { _ in }
+            return try XCTUnwrap(host.tree.root).showsWindowPageBar
+        }
+        XCTAssertFalse(try shows([]))
+        XCTAssertFalse(try shows([bottom]))
+        XCTAssertTrue(try shows([top]))
+        XCTAssertTrue(try shows([title]))
+        XCTAssertFalse(try shows([top], [.showsNavigationBar: .bool(false)]))
+    }
+
     /// An action's words stand on the bar beside its picture only where it says so, and always where it has none.
     func testAnActionShowsItsWordsBesideItsPictureWhereItSaysSo() throws {
         let runtime = runtime(node("page", .page, children: [

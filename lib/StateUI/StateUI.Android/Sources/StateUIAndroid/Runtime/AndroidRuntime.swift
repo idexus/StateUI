@@ -63,10 +63,12 @@ final class AndroidRuntime {
     /// Gives the status bar the words of the bar under it - the window's visible stack's, where it shows one - as
     /// the window shows and as a bar is shown again.
     func showStatusWords() {
-        let words = shownWindow.arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
+        let arrangement = shownWindow.arrangement
+        let standalone = arrangement?.showsWindowPageBar == true ? AndroidBarView.Words(on: arrangement?.barColors.background) : .platform
+        let words = arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
             guard stack.arrangedChildren.last?.showsTheStacksBar ?? true else { return .platform }
             return AndroidBarView.Words(on: (stack.visiblePage?.barColors ?? stack.barColors).background)
-        } ?? .platform
+        } ?? standalone
         guard words != statusWords else { return }
         statusWords = words
         Java.callStatic(JavaAPI.views, JavaAPI.statusWords, .object(context.reference), .int(words.rawValue))
@@ -355,7 +357,7 @@ final class AndroidRuntime {
         sheets.standAtTheirSizes()
         standUnderTheWindowsInsets()
         showStatusWords()
-        showFeet(of: window)
+        showPageBars(of: window)
 
         // The window's overlays lie over its arrangement and under its sheets, the first lowest; they take no touch
         // beside what they hold, which goes on to the page under them.
@@ -446,12 +448,13 @@ final class AndroidRuntime {
         shownWindow.arrangement?.android.refreshBars()
         shownWindow.sheets.forEach { $0.android.refreshBars() }
         refreshBack()
-        showFeet(of: window)
+        showPageBars(of: window)
     }
 
     /// Each page's bottom view and edges as they stand - a bottom view's edge from a state too. The pages losing
     /// their bottom view let go of it before the one shown takes it: one view stands in one place.
-    private func showFeet(of window: MountedElement) {
+    private func showPageBars(of window: MountedElement) {
+        shownWindow.arrangement?.android.refreshWindowPageBar()
         for page in window.pages.sorted(by: { $0.chromeBottomView == nil && $1.chromeBottomView != nil }) {
             (page.native as? AndroidElement)?.showBottomView()
             (page.native as? AndroidElement)?.showTopEdge()

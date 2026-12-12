@@ -13,6 +13,7 @@ final class AndroidPagesTests: XCTestCase {
         [
             ("testADrawerStandsAtTheEdgeTheLanguageStartsFrom", testADrawerStandsAtTheEdgeTheLanguageStartsFrom),
             ("testABarsActionShowingItsWordsAloneStandsWithoutItsPicture", testABarsActionShowingItsWordsAloneStandsWithoutItsPicture),
+            ("testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange", testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange),
             ("testAStackShowsItsTopPageUnderItsBarAndGoesBack", testAStackShowsItsTopPageUnderItsBarAndGoesBack),
             ("testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone", testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone),
             ("testAPageStandsOnItsWindowsColor", testAPageStandsOnItsWindowsColor),
@@ -60,6 +61,38 @@ final class AndroidPagesTests: XCTestCase {
             ("testAnArrangementTheWindowShowsInsteadAppears", testAnArrangementTheWindowShowsInsteadAppears),
             ("testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough", testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough),
         ]
+    }
+
+    func testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange() {
+        onMainActor {
+            let showsTop = State(wrappedValue: true), showsFoot = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                Text("Desk")
+                    .toolbar { if showsTop.wrappedValue { Button("Keep layout") {} } }
+                    .toolbar(.bottom) { if showsFoot.wrappedValue { Text("Saved") } }
+            }
+            defer { host.finish() }
+            let toolbar = Java.findClass("android/widget/Toolbar")
+            @MainActor func count(in view: jobject) -> Int {
+                if Java.jni.IsInstanceOf(Java.env, view, toolbar) != 0 { return 1 }
+                guard Java.jni.IsInstanceOf(Java.env, view, JavaAPI.viewGroup) != 0 else { return 0 }
+                return (0..<Java.callInt(view, TestJava.getChildCount)).reduce(0) { result, index in
+                    result + (Java.callObject(view, TestJava.getChildAt, .int(index)).map { count(in: $0) } ?? 0)
+                }
+            }
+            @MainActor func attached() -> Int { Java.frame { count(in: host.root.reference) } }
+            host.layOut()
+            XCTAssertEqual(attached(), 2, "the native action bar and status toolbar")
+            showsTop.wrappedValue = false
+            host.settle { attached() == 1 }
+            XCTAssertEqual(attached(), 1)
+            showsFoot.wrappedValue = false
+            host.settle { attached() == 0 }
+            XCTAssertEqual(attached(), 0, "a page with no toolbar items shows no bar")
+            showsTop.wrappedValue = true
+            host.settle { attached() == 1 }
+            XCTAssertEqual(attached(), 1, "the same page's action bar comes back")
+        }
     }
 
     /// The root under a bar with its title and no way back; a pushed page with the way back; back pops it.

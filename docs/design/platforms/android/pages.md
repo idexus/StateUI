@@ -24,6 +24,11 @@ would not mix.
 
 ## The bar
 
+A window showing one page places its native top toolbar above that page's
+content when the page declares toolbar actions, a search field or a title
+view. Its status toolbar occupies the foot. Each bar can appear and disappear
+while the content stays attached to the same page.
+
 A stack's bar is Android's own toolbar - a setting among its actions a
 checkable item, its state shown on the bar by its picture alone and by its
 check behind the overflow. It carries the title of the page the

@@ -162,11 +162,7 @@ final class UIKitWindowController {
             return
         }
         let navigation = singlePageNavigation ?? UIKitNavigationController()
-        navigation.showsBar = { [weak page] _ in
-            guard let page, page.value(PageContract.showsNavigationBar.token)?.bool != false else { return false }
-            let actions = page.chromeActions
-            return !actions.isEmpty || actions.search != nil || page.chromeTitleView != nil
-        }
+        navigation.showsBar = { [weak page] _ in page?.showsWindowPageBar == true }
         singlePageNavigation = navigation
         navigation.setPages([controller], reducingMotion: true)
         root.show(navigation)

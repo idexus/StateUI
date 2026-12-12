@@ -135,6 +135,21 @@ extension AndroidElement {
         guard type == .navigationStack, let navigation = view as? AndroidNavigationStackView else { return }
         let page = element.visiblePage
         let colors = page?.barColors ?? element.barColors
+        navigation.setShowsBar(element.arrangedChildren.last?.showsTheStacksBar ?? true)
+        AndroidRuntime.shared?.showStatusWords()
+        let bar = navigation.bar(taking: AndroidBarView.Words(on: colors.background))
+        showBar(bar, page: page)
+    }
+
+    /// The activity's single page owns its top toolbar when it has actions to show.
+    func refreshWindowPageBar() {
+        guard let page = view as? AndroidPageView else { return }
+        let words = element.showsWindowPageBar ? AndroidBarView.Words(on: element.barColors.background) : nil
+        if let bar = page.actionBar(taking: words) { showBar(bar, page: element) }
+    }
+
+    private func showBar(_ bar: AndroidBarView, page: MountedElement?) {
+        let colors = page?.barColors ?? element.barColors
 
         var content = AndroidBarView.Content()
         // A page showing no title leaves the bar's place for it empty; the window keeps its name.
@@ -156,9 +171,6 @@ extension AndroidElement {
             content.navigation = way
         }
 
-        navigation.setShowsBar(element.arrangedChildren.last?.showsTheStacksBar ?? true)
-        AndroidRuntime.shared?.showStatusWords()
-        let bar = navigation.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
         bar.showTitleView(page?.chromeTitleView?.android.layoutItem?.view)
         bar.showSearch(page?.chromeActions.search?.android.layoutItem?.view)

@@ -613,6 +613,10 @@ the way back from the page above it; the chrome shows none for it. A host whose 
 own takes the same parts page by page: a page's actions (`chromeActions`),
 its title view (`chromeTitleView`) and its bar's colors.
 
+A mobile window showing a single page presents a top bar for its actions,
+search field or title view (`showsWindowPageBar`). The page can hide this bar.
+Its bottom toolbar is independent.
+
 A stack shows its bar over what stands on it once (`showsTheStacksBar`): over
 a page that keeps its bar, and over tabs or a sidebar view only where the page
 they show stands in no stack of their own - that stack's bar is the one, so

@@ -7,6 +7,13 @@
 /// its own: its actions, its title view, its menus, and its bar's colors and title area.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 extension MountedElement {
+    /// Whether a window showing this page on its own has content for a top bar.
+    public var showsWindowPageBar: Bool {
+        guard type == PageContract.nodeType, value(.showsNavigationBar)?.bool != false else { return false }
+        let actions = chromeActions
+        return !actions.isEmpty || actions.search != nil || chromeTitleView != nil
+    }
+
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
     /// bar - the sidebar view's groups and the other column's page's standing there; none where the page hides its bar.
     /// Design: docs/design/host/pages.md#a-pages-actions
