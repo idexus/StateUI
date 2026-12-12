@@ -231,7 +231,17 @@ focus moves.
 An application that names its link schemes (`WinUIHost.run(linkSchemes:)`)
 registers them for the user as it starts
 (`ActivationRegistrationManager.RegisterForProtocolActivation`), as an
-application with no package must, and is its one instance: a second start finds
+application with no package must - under its own name, the program's picture
+its own. The system registers a scheme apart for each program path it is
+given, so every copy of an application built or kept elsewhere would stand in
+the system's chooser of a link beside the others. The application therefore
+keeps a ledger of the programs it registered from, per user, by its identity
+(`WinUILinks`, `HKEY_CURRENT_USER\Software\StateUI\Links`): a start takes
+away the registrations of every program the ledger holds but its own - a case
+variant of its own path among them, which the system registered apart too -
+registers its own, and keeps its own alone, so the copy that started last owns
+the links. It never takes away a registration it did not record, and reads
+nothing of the system's own keys. And it is its one instance: a second start finds
 the first by its key and hands it its activation
 (`AppInstance.RedirectActivationToAsync`, waited for on a thread of its own, as
 the UI thread may not wait), then ends. The first hears a protocol's address at

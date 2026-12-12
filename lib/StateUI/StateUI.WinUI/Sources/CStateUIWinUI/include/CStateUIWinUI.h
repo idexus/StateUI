@@ -498,9 +498,18 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIFacts;
 
 /// Starts the Windows App SDK and WinUI on this thread and runs its loop until the last window closes. Where
-/// `schemes` - UTF-8, one a line - names any, the application registers them as its links and is its one instance:
-/// a second start hands what it was started with to the first, and ends at once with 0.
-int32_t stateui_winui_run(StateUIWinUICallbacks const *callbacks, char const *schemes);
+/// `schemes` - UTF-8, one a line - names any, the application takes away what the copies `stale` names registered,
+/// one a line, registers them as its links under its `name` and is its one instance: a second start hands what it
+/// was started with to the first, and ends at once with 0.
+int32_t stateui_winui_run(StateUIWinUICallbacks const *callbacks, char const *schemes, char const *name,
+    char const *stale);
+
+/// Takes away what the programs `stale` names - UTF-8, one a line - registered of `schemes`, one a line, and registers
+/// each for the user as a link of the program at `path`, shown under `name`: whether it did.
+bool stateui_winui_register_links(char const *schemes, char const *name, char const *stale, char const *path);
+
+/// Takes away the registration of `scheme` for the program at `path`.
+void stateui_winui_unregister_link(char const *scheme, char const *path);
 
 /// Makes this thread hold WinUI elements with no loop of WinUI's running - a test process's thread.
 int32_t stateui_winui_embed(StateUIWinUICallbacks const *callbacks);

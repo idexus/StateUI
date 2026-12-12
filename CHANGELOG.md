@@ -1201,6 +1201,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the selection names, the platform shows another - the one at its place, else the last - and the selection now
   takes it, where it kept naming a tab that was gone; with no tabs it keeps its value. No observer of the user's
   selection hears it. [Tabs](docs/interface/navigation-and-presentation.md#tabs)
+- **On Windows a link reaches the copy of an application that started last.** Every program an application had
+  started from - a debug and a release build, a copy elsewhere - stood in Windows' chooser of a link as one more row
+  named by the link's scheme. A start now takes away the registrations of the application's other copies - only
+  those it recorded itself - and registers its links under the application's own name and picture.
 - **A tab moved stays shown.** Tabs described in another order kept showing the PLACE the tab shown stood at -
   another tab, which nobody chose - where no selection was bound; the tab shown now stays shown, at its new place, on
   every platform. [Tabs](docs/interface/navigation-and-presentation.md#tabs)

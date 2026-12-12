@@ -102,23 +102,45 @@ namespace stateui {
             return winrt::to_string(protocol.Uri().AbsoluteUri());
         }
 
-        /// Registers `schemes` - one a line - as the application's links and makes the process its one instance: a
-        /// second start hands its activation to the first, waiting on a thread of its own as the STA may not wait.
-        /// Whether this process goes on; a start with no schemes always does.
-        /// Design: docs/design/platforms/winui/runtime.md#a-link-opened
-        bool soleInstance(std::string const &schemes) {
+        /// The lines of `text`, each as Windows' words, empty ones left out.
+        std::vector<winrt::hstring> linesOf(std::string const &text) {
             std::vector<winrt::hstring> named;
-            std::istringstream lines(schemes);
+            std::istringstream lines(text);
             for (std::string line; std::getline(lines, line);) {
                 if (!line.empty()) named.push_back(winrt::to_hstring(line));
             }
+            return named;
+        }
+
+        /// Takes away what the programs `stale` names - one a line - registered of `schemes`, and registers each
+        /// scheme for the program at `path`, shown under `name`, its picture the program's.
+        /// Design: docs/design/platforms/winui/runtime.md#a-link-opened
+        void registerLinks(std::vector<winrt::hstring> const &schemes, std::string const &name, std::string const &stale,
+            winrt::hstring const &path) {
+            for (auto const &scheme : schemes) {
+                // A copy's registration taken away by other means is no failure of this start.
+                for (auto const &gone : linesOf(stale)) {
+                    try {
+                        lifecycle::ActivationRegistrationManager::UnregisterForProtocolActivation(scheme, gone);
+                    } catch (...) {}
+                }
+                lifecycle::ActivationRegistrationManager::RegisterForProtocolActivation(
+                    scheme, path, name.empty() ? scheme : winrt::to_hstring(name), path);
+            }
+        }
+
+        /// Registers `schemes` - one a line - as the application's links under its `name`, after taking away the
+        /// registrations of the copies `stale` names, and makes the process its one instance: a second start hands its
+        /// activation to the first, waiting on a thread of its own as the STA may not wait. Whether this process goes
+        /// on; a start with no schemes always does.
+        /// Design: docs/design/platforms/winui/runtime.md#a-link-opened
+        bool soleInstance(std::string const &schemes, std::string const &name, std::string const &stale) {
+            auto named = linesOf(schemes);
             if (named.empty()) return true;
 
             wchar_t path[MAX_PATH]{};
             GetModuleFileNameW(nullptr, path, MAX_PATH);
-            for (auto const &scheme : named) {
-                lifecycle::ActivationRegistrationManager::RegisterForProtocolActivation(scheme, L"", scheme, path);
-            }
+            registerLinks(named, name, stale, path);
             auto activation = lifecycle::AppInstance::GetCurrent().GetActivatedEventArgs();
             auto first = lifecycle::AppInstance::FindOrRegisterForKey(L"stateui.main");
             if (!first.IsCurrent()) {
@@ -175,17 +197,37 @@ namespace stateui {
 
 using namespace stateui;
 
-extern "C" int32_t stateui_winui_run(StateUIWinUICallbacks const *given, char const *schemes) {
+extern "C" int32_t stateui_winui_run(
+    StateUIWinUICallbacks const *given, char const *schemes, char const *name, char const *stale) {
     callbacks = *given;
     writeToTheStartingConsole();
     try {
         loadRuntime();
         winrt::init_apartment(winrt::apartment_type::single_threaded);
-        if (!soleInstance(schemes ? schemes : "")) return 0;
+        if (!soleInstance(schemes ? schemes : "", name ? name : "", stale ? stale : "")) return 0;
         xaml::Application::Start(guarded("starting the application", [](auto &&) { winrt::make<StateUIApplication>(false); }));
         return 0;
     } catch (...) {
         return report("starting WinUI");
+    }
+}
+
+extern "C" bool stateui_winui_register_links(char const *schemes, char const *name, char const *stale, char const *path) {
+    try {
+        registerLinks(linesOf(schemes), name, stale, winrt::to_hstring(path));
+        return true;
+    } catch (...) {
+        report("registering links");
+        return false;
+    }
+}
+
+extern "C" void stateui_winui_unregister_link(char const *scheme, char const *path) {
+    try {
+        lifecycle::ActivationRegistrationManager::UnregisterForProtocolActivation(
+            winrt::to_hstring(scheme), winrt::to_hstring(path));
+    } catch (...) {
+        report("taking a link away");
     }
 }
 

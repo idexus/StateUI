@@ -27,11 +27,20 @@ public enum WinUIHost {
     ///     WinUIHost.run(linkSchemes: ["notes"])
     ///
     /// - Parameter linkSchemes: the schemes of the links the application opens - `notes://` - which it registers
-    ///   for the user as it starts; naming any makes it its one instance, a second start handing its link to the
-    ///   first.
+    ///   for the user as it starts, under its name, taking them from another copy of it; naming any makes it its one
+    ///   instance, a second start handing its link to the first.
     public static func run(linkSchemes: [String] = []) -> Never {
         var callbacks = WinUICallbacks.table
-        exit(linkSchemes.joined(separator: "\n").withCString { stateui_winui_run(&callbacks, $0) })
+        // The thread that starts the host is the one WinUI runs on.
+        let application = MainActor.assumeIsolated { WinUIEnvironment.application() }
+        let stale = WinUILinks.takingOver(
+            for: application.map { $0.packageName.isEmpty ? $0.name : $0.packageName } ?? "", schemes: linkSchemes)
+        let (schemes, name) = (linkSchemes.joined(separator: "\n"), application?.name ?? "")
+        exit(schemes.withCString { schemes in
+            name.withCString { name in
+                stale.joined(separator: "\n").withCString { stale in stateui_winui_run(&callbacks, schemes, name, stale) }
+            }
+        })
     }
 }
 
