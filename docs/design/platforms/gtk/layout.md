@@ -127,6 +127,12 @@ A viewport owns its child: a view whose parent is not a StateUI panel is not
 taken out by the view as it goes, and the scroller takes its document out of
 the viewport before it goes itself.
 
+GTK's scrolled window and its viewport cut what they hold by themselves. A
+split's pane is such a scroller, and a pane cuts only while it scrolls
+([resizable splits](../../host/layout.md#resizable-splits)): while its child
+fits, the pane shows no bar - so GTK asks no room for one and the pane stands
+no larger than its place - and both widgets are told to cut nothing.
+
 ## Whole pixels
 
 GTK measures, allocates and places in 32-bit whole pixels, and keeps a

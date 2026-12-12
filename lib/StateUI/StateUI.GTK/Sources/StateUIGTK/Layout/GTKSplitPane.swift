@@ -11,7 +11,7 @@ final class GTKSplitPane {
     private var alignment: Point?
     /// The bars the pane shows: none while its child fits, so GTK's scroller asks no room for a bar and the pane stands
     /// no taller than its place; and it cuts nothing then, as a pane that does not scroll.
-    /// Design: docs/design/host/layout.md#resizable-splits
+    /// Design: docs/design/platforms/gtk/layout.md#scrolling
     private var bars = ScrollIndicatorVisibility.never
 
     init() {

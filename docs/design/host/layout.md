@@ -302,8 +302,7 @@ that reach a limit. An unbounded offer uses natural lengths. A pane that
 cannot fit in a fixed slot scrolls locally (`SplitPanePlacement.overflows`),
 and only a pane that scrolls cuts what it holds: a pane its child fits shows
 what the child draws past its edge, as the split itself does where it does
-not clip - GTK's scroller, which cuts by itself, is told not to. The split
-scrolls when the slots themselves need more room. Each viewport belongs to the mounted pane through
+not clip. The split scrolls when the slots themselves need more room. Each viewport belongs to the mounted pane through
 resizing and axis changes. A pane the user scrolled keeps their position as
 its aligned offset moves - a right-to-left pane narrowed by ten points moves
 ten from where the user left it - on every host by one rule
