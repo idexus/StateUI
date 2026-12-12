@@ -77,7 +77,8 @@ extension PlacedView {
         /// The place its layout last gave the child, and the room that layout laid out in.
         var placed = Rect(x: 0, y: 0, width: 0, height: 0)
         var room: Size?
-        /// The natural size of the words a traveling child lays out; nil for one laying out none.
+        /// The natural size of the words a traveling child lays out; nil for one laying out none, or standing words
+        /// in a frame whose box only moves.
         var words: Size?
         /// Whether the child holds its new words back, its box growing with its former ones.
         var holds = false
@@ -276,17 +277,20 @@ extension PlacedView {
         }
 
         let standing = Self.rect(start)
-        // Words framed are measured once for each place they are bound for, at its width.
+        let startAnchor = framesWords ? Self.anchor(start) : nil
+        // Words framed are measured once for each place they are bound for, at its width - where the box's size or
+        // their anchor travels: a box only moving holds them as they stand.
+        let reframes = framesWords && (abs(standing.width - target.width) > 0.5
+            || abs(standing.height - target.height) > 0.5 || startAnchor != anchor)
         let measured: Size? = switch (words, framesWords) {
         case (.none, _): nil
-        case (_, true): seat.destination == target && seat.words != nil ? seat.words : natural(target.width)
+        case (_, true): reframes ? (seat.destination == target && seat.words != nil ? seat.words : natural(target.width)) : nil
         case (_, false): natural(nil)
         }
         let holds = !framesWords && words == .boxed && measured.map { $0.width > standing.width + 0.5 } == true
         if running != nil { ended?(mount, .superseded) }
         animator.start(animation, for: key)
         born?(mount)
-        let startAnchor = framesWords ? Self.anchor(start) : nil
         seats[mount]?.standing = standing
         seats[mount]?.standingAnchor = startAnchor
         seats[mount]?.destination = target

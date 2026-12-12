@@ -195,6 +195,23 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(centered.wordsFrame)
     }
 
+    /// A child laying out words whose box only moves - its size and its words' anchor standing - stands them itself
+    /// the whole way: they are measured not, and it is told of no frame.
+    func testWordsOfABoxThatOnlyMovesStandAsTheyStand() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 60, height: 21))], measured: [1], words: words)
+        let measures = layout.measuredAt[1]?.count ?? 0
+
+        layout.arrange([(caption, 1, Rect(x: 0, y: 40, width: 60, height: 21))], measured: [1], words: words)
+        XCTAssertNil(caption.wordsFrame, "told of no frame as it sets out")
+        layout.frame(at: 100)
+        XCTAssertEqual(caption.placedFrame.y, 20, accuracy: 1e-9, "on its way")
+        XCTAssertNil(caption.wordsFrame, "nor on the way")
+        XCTAssertEqual(layout.measuredAt[1]?.count ?? 0, measures, "its words measured not")
+    }
+
     /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box
     /// standing still - and nothing stands framed once they arrive.
     func testAnAlignmentChangedMovesTheWordsWithTheBoxStill() {
