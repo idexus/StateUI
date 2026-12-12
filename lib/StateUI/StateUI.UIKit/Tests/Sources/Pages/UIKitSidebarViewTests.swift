@@ -66,9 +66,9 @@ final class UIKitSidebarViewTests: XCTestCase {
         XCTAssertEqual(frame.maxX, window.maxX, accuracy: 0.5, "out to the trailing edge")
     }
 
-    /// A detail's words beside a sidebar that slides away stand where the slide will rest from its start - the page's
-    /// layout bound for the room it will have, its own box traveling with the sidebar - so they never break at the
-    /// widths the slide passes.
+    /// A detail's words beside a sidebar that slides stand laid out as they will once the slide rests, from its start,
+    /// while their box follows the slide - every box's width travels, only the words stand where they are going - and
+    /// stand by themselves once it rests.
     @MainActor
     func testADetailsWordsStandWhereTheSlideRests() throws {
         let clock = DriverClock()
@@ -84,36 +84,28 @@ final class UIKitSidebarViewTests: XCTestCase {
         let notes = { (host.runtime.tree.root?.first(id: .named("notes"))?.native as? UIKitElement)?.view }
         host.settle { split.view.window != nil && notes()?.window != nil && split.displayMode != .secondaryOnly }
         guard split.displayMode == .oneBesideSecondary else { throw XCTSkip("a phone's sidebar slides over the detail") }
-        let text = try XCTUnwrap(notes())
-        let narrow = text.bounds.width
+        let text = try XCTUnwrap(notes() as? UIKitTextView)
+        var stood = text.bounds.width
 
-        menuOpen.wrappedValue = false
-        host.runtime.pump.turn()
-        host.settle { split.displayMode == .secondaryOnly }
-        clock.now += 100
-        host.frame()
-        host.layOut()
-        let midway = text.bounds.width
-        clock.now += 2_000
-        host.frame()
-        host.layOut()
-        let wide = text.bounds.width
+        for (shown, name) in [(false, "out"), (true, "in")] {
+            menuOpen.wrappedValue = shown
+            host.runtime.pump.turn()
+            host.settle { split.displayMode == (shown ? .oneBesideSecondary : .secondaryOnly) }
+            clock.now += 100
+            host.frame()
+            host.layOut()
+            let (box, words) = (text.bounds.width, text.wordsFrame?.width)
+            clock.now += 2_000
+            host.frame()
+            host.layOut()
+            let rests = text.bounds.width
 
-        menuOpen.wrappedValue = true
-        host.runtime.pump.turn()
-        host.settle { split.displayMode == .oneBesideSecondary }
-        clock.now += 100
-        host.frame()
-        host.layOut()
-        let back = text.bounds.width
-        clock.now += 2_000
-        host.frame()
-        host.layOut()
-
-        XCTAssertGreaterThan(wide, narrow + 100, "the sidebar gave the detail its room")
-        XCTAssertEqual(midway, wide, accuracy: 0.5, "laid out where the slide rests, from its start")
-        XCTAssertEqual(back, narrow, accuracy: 0.5, "and as it slides back in")
-        XCTAssertEqual(text.bounds.width, narrow, accuracy: 0.5)
+            XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the sidebar changed the detail's room")
+            XCTAssertTrue(box > min(stood, rests) + 1 && box < max(stood, rests) - 1, "sliding \(name), its box on the way: \(box)")
+            XCTAssertEqual(words ?? -1, rests, accuracy: 0.5, "sliding \(name), its words laid out where it rests")
+            XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
+            stood = rests
+        }
     }
 
     /// A sidebar whose page says no title names its column's bar by the application's name; the detail stays
