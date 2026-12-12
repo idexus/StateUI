@@ -11,6 +11,9 @@ extension UIKitRegistrations {
     /// it as its children are arranged (`UIKitElement.arrangeChildren`).
     static func toolbars(_ registry: Registry<UIView>) {
         registry.add(ToolbarContract.self, create: { _ in UIKitToolbarView() }) { bar in
+            bar.applies(BarElementContract.barButtonStyle) { view, values in
+                view.wear(buttonStyle: values[BarElementContract.barButtonStyle] ?? .automatic)
+            }
             bar.applies(BarElementContract.barBackground, BarElementContract.barForegroundColor) { view, values in
                 view.wear(
                     material: HostMaterial(values[BarElementContract.barBackground]?.memberValue),

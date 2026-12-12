@@ -29,7 +29,9 @@
                 holds(BarElementContract.barGroupSpacing, on: element, 6, then: 14),
             ]
             // An arrangement's bar is its pages' and a sheet's they present; a toolbar's look is its own alone.
-            + (element == ToolbarContract.nodeType.name ? [] : [crossesASheet(on: element)])
+            + (element == ToolbarContract.nodeType.name
+                ? [holds(BarElementContract.barButtonStyle, on: element, .plain, then: .glass, aspect: "choosesPlainOrSharedGlass")]
+                : [crossesASheet(on: element)])
         }
     }
 

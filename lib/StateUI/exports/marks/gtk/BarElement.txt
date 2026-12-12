@@ -1,4 +1,4 @@
-# revision 19.1
+# revision 20.1
 NavigationStack.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 NavigationStack.barButtonStyle: – A bar's buttons keep libadwaita's own look.
 NavigationStack.barForegroundColor: ✅

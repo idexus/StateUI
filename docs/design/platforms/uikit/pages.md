@@ -149,6 +149,11 @@ the overflow they are an action nobody can choose.
 
 ## A toolbar standing in content
 
+A plain bar sets `hidesSharedBackground` on its native items, including More.
+Glass and automatic keep UIKit’s shared background. The items used for
+measurement wear the same style, so changing the look also updates the
+toolbar’s natural width.
+
 A `Toolbar` is a `UIToolbar` of its own (`UIKitToolbarView`), holding the
 items a page's foot is made of - built by the foot's own builder
 (`UIKitBottomToolbar.items()`), made again only where they say something

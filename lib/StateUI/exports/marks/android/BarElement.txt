@@ -1,4 +1,4 @@
-# revision 19.2
+# revision 20.2
 NavigationStack.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
 NavigationStack.barButtonStyle: – The toolbar's actions keep Android's own look.
 NavigationStack.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.

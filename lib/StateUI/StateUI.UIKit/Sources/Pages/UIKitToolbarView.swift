@@ -14,6 +14,7 @@ final class UIKitToolbarView: UIToolbar {
     /// What its items last said: they are made again only where they say something else.
     private var said: [[UIKitToolbarAction.Said]]?
     private var measuringItems: [UIBarButtonItem] = []
+    private var buttonStyle = BarButtonStyle.automatic
     private var naturalWidth: CGFloat?
     private var measuredTraits: UITraitCollection?
 
@@ -36,8 +37,28 @@ final class UIKitToolbarView: UIToolbar {
         said = bar.itemsSaid
         measuringItems = bar.items(measuring: true)
         naturalWidth = nil
-        setItems(bar.items(), animated: false)
+        setItems(styled(bar.items()), animated: false)
+        styled(measuringItems)
         invalidateIntrinsicContentSize()
+    }
+
+    func wear(buttonStyle: BarButtonStyle) {
+        guard buttonStyle != self.buttonStyle else { return }
+        self.buttonStyle = buttonStyle
+        styled(items ?? [])
+        styled(measuringItems)
+        naturalWidth = nil
+        invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    @discardableResult
+    private func styled(_ items: [UIBarButtonItem]) -> [UIBarButtonItem] {
+        let plain = buttonStyle == .plain
+        for item in items where item.customView == nil && item.hidesSharedBackground != plain {
+            item.hidesSharedBackground = plain
+        }
+        return items
     }
 
     /// Wears a bar's look: the material it stands on, and the color of what stands on it - UIKit's own where nil.

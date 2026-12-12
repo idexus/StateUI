@@ -1,4 +1,4 @@
-# revision 19.1
+# revision 20.1
 NavigationStack.barBackground: ✅
 NavigationStack.barButtonStyle: – The bar's buttons keep iOS's own look.
 NavigationStack.barForegroundColor: ✅
@@ -12,6 +12,6 @@ TabView.barButtonStyle: – The bar's buttons keep iOS's own look.
 TabView.barForegroundColor: ✅
 TabView.barGroupSpacing: – A bar's items stand in the system's own look.
 Toolbar.barBackground: ✅
-Toolbar.barButtonStyle: – The bar's buttons keep iOS's own look.
+Toolbar.barButtonStyle: ☑️ Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance.
 Toolbar.barForegroundColor: ✅
 Toolbar.barGroupSpacing: – A bar's items stand in the system's own look.

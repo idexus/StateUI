@@ -405,6 +405,7 @@ Toggle
   toggled()
 Toolbar
   barBackground
+  barButtonStyle
   barForegroundColor
 ToolbarSearchField
   placeholder

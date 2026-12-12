@@ -4,8 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// How the buttons on a bar stand where the host draws them itself - the
-/// Web; every native bar keeps its platform's own.
+/// The appearance of a bar’s buttons. Web bars offer every style. An inline UIKit toolbar
+/// offers plain buttons and native shared glass.
 ///
 ///     SidebarView {
 ///         MenuPage()

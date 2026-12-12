@@ -557,6 +557,16 @@ final class UIKitDriver: HostDriver {
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if element.type == .window { return try windowHolds(property, element) }
+        if element.type == .toolbar, property == BarElementContract.barButtonStyle.token {
+            if element.value(property).flatMap(BarButtonStyle.init(memberValue:)) == .rounded {
+                throw DriverCannot("draw a flat rounded toolbar button", because: "UIKit offers shared glass or a plain item.")
+            }
+            guard let bar = (element.native as? UIKitElement)?.view as? UIKitToolbarView,
+                  let item = bar.items?.first(where: { $0.primaryAction != nil }) else {
+                throw DriverCannot(reading: property, of: element)
+            }
+            return (item.hidesSharedBackground ? BarButtonStyle.plain : .glass).memberValue
+        }
         if property == .language, let view = (element.native as? UIKitElement)?.view {
             // The language VoiceOver speaks the view's words in.
             let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view

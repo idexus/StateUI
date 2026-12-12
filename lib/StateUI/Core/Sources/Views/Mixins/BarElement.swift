@@ -50,10 +50,8 @@ extension BarElement {
         barBackground(.gradient(value))
     }
 
-    /// How the bar's buttons stand where the host draws them itself - the
-    /// Web: `.glass`, `.plain`, `.rounded`, or the platform's own,
-    /// `.automatic`, unless said - the look the bar's actions' style
-    /// (`.toolbarButton`) writes over. Native bars keep their platform's buttons.
+    /// The appearance of the bar’s buttons. Web bars offer glass, plain and rounded styles.
+    /// On an inline UIKit toolbar, plain removes the shared background and glass restores it.
     ///
     ///     .barButtonStyle(.plain)
     public func barButtonStyle(_ value: BarButtonStyle) -> Modified {

@@ -1,4 +1,4 @@
-# revision 19.1
+# revision 20.1
 NavigationStack.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
 NavigationStack.barButtonStyle: – The toolbar's items keep the Mac's own look.
 NavigationStack.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.

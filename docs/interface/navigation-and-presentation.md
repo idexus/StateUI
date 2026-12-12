@@ -858,6 +858,11 @@ cover, under a floating sidebar's glass too, with the page's title in
 look. What the window shows around the bars is its own background
 (`window.background`).
 
+An inline `Toolbar` on iPhone and iPad uses shared glass by default.
+Choose `.barButtonStyle(.plain)` for bare actions or `.barButtonStyle(.glass)`
+for shared backgrounds. Each toolbar follows its own style. Studio uses
+plain actions for its panel tools.
+
 Where the host draws the bar's buttons itself - the Web - `barButtonStyle` says
 how they stand: `.glass`, each on a round glass; `.plain`, no background until
 the pointer is over one; `.rounded`, a flat rounded rectangle; or the
