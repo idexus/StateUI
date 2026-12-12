@@ -827,6 +827,37 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// THE SIDEBAR'S LEADING ACTION STANDS AT ITS PANE HEAD'S START, the rest at its end - as a foot's and a toolbar's
+    /// in content do.
+    func testTheSidebarsLeadingActionStandsAtItsPaneHeadsStart() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                        .toolbar {
+                            Button("Bold") {}.placement(at: .start)
+                            Button("Save") {}
+                        }
+                } detail: {
+                    Text("Detail words")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            defer { host.finish() }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle {
+                let fit = Self.fit(split.sidebar.handle, "paneFit")
+                return fit.items.count == 2 && fit.items.allSatisfy { $0.right > 0 }
+            }
+            WinUITestHost.pump(0.4)
+            let fit = Self.fit(split.sidebar.handle, "paneFit")
+            let (leading, trailing) = (fit.items.first { $0.edge == "L" }?.right ?? -1, fit.items.first { $0.edge == "T" }?.right ?? -1)
+
+            XCTAssertLessThan(leading, fit.room / 2, "the leading action at the start: \(fit)")
+            XCTAssertGreaterThan(trailing, fit.room / 2, "the rest at the end: \(fit)")
+        }
+    }
+
     /// AT THE PAGE'S FOOT EVERY BUTTON STANDS BARE: the groups the title bar stands on capsules - a group of one too -
     /// stand at the foot on none, each button clear at rest and filled under the pointer, told apart by room alone.
     func testAtThePagesFootEveryButtonStandsBare() throws {

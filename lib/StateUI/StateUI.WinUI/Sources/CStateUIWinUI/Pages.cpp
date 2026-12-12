@@ -136,6 +136,8 @@ namespace {
         head.Visibility(xaml::Visibility::Collapsed);
         auto leading = actionBar(), trailing = actionBar();
         leading.Visibility(xaml::Visibility::Collapsed);
+        // A command bar draws its commands from its far end: the leading one hugs the start of its column.
+        leading.HorizontalAlignment(xaml::HorizontalAlignment::Left);
         controls::Grid::SetColumn(trailing, 1);
         head.Children().Append(leading);
         head.Children().Append(trailing);
