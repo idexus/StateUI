@@ -25,6 +25,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheBarOpensTheSidebarAndBackClosesIt", testTheBarOpensTheSidebarAndBackClosesIt),
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
+            ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
             ("testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack", testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack),
             ("testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle),
             ("testTheSidebarsBarStandsAsHighAsTheDetails", testTheSidebarsBarStandsAsHighAsTheDetails),
@@ -617,6 +618,49 @@ final class AndroidPagesTests: XCTestCase {
                 XCTAssertTrue((-column + 1..<0).contains(across), "the sidebar moving by its own width: \(across)")
                 XCTAssertEqual(shifted, 0, "nothing on the detail's bar slides")
                 XCTAssertEqual(detail.frame.width, to, "where the move ends")
+            }
+        }
+    }
+
+    /// Beside the detail, the detail's words stand laid out where the sidebar rests from the start of its move - the
+    /// detail laid out once at its end width, Android's transition moving its bounds alone - never at the widths
+    /// between, where they would break onto other lines.
+    func testTheDetailsWordsStandWhereTheSidebarRests() throws {
+        try onMainActor {
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("notes") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
+            TestWindow.run(for: 300)
+            let window = try XCTUnwrap(Java.callObject(host.root.reference, AndroidDriver.getParent))
+            let (width, height) = (Java.callInt(window, TestJava.getWidth), Java.callInt(window, TestJava.getHeight))
+            Java.release(local: window)
+            guard Double(width) / 2 >= AndroidSidebarView.sideBySide else {
+                throw XCTSkip("the window is too narrow for the sidebar beside the detail")
+            }
+            host.layOut(width: width, height: height)
+            TestWindow.run(for: 300)
+            let words = try XCTUnwrap(host.view(id: .named("notes")))
+            var stood = words.frame.width
+
+            for (shows, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                host.layOut(width: width, height: height)
+                TestWindow.run(for: 80)
+                let moving = words.frame.width
+                TestWindow.run(for: 500)
+                let rests = words.frame.width
+
+                XCTAssertGreaterThan(abs(Double(rests - stood)), 100, "sliding \(name), the detail's room changed")
+                XCTAssertEqual(moving, rests, "sliding \(name), the words laid out where it rests")
+                stood = rests
             }
         }
     }
