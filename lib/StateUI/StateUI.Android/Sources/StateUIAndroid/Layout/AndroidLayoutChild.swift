@@ -27,7 +27,6 @@ struct AndroidLayoutChild: LayoutChild {
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
-        if let held = view.heldWords { return held }
         let widthSpec = values.offer(width).map {
             AndroidViewConstants.spec(
                 values.width == nil ? AndroidViewConstants.atMost : AndroidViewConstants.exactly,

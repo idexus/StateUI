@@ -29,7 +29,8 @@ final class AndroidLayoutMotionTests: XCTestCase {
     static var allTests: [(String, (AndroidLayoutMotionTests) -> () throws -> Void)] {
         [
             ("testATextsWordsStandAtTheWidthItTravelsTo", testATextsWordsStandAtTheWidthItTravelsTo),
-            ("testAButtonsGrownWordsShowOnceItsBoxHoldsThem", testAButtonsGrownWordsShowOnceItsBoxHoldsThem),
+            ("testAButtonsGrownWordsShowAtOnceInItsGrowingBox", testAButtonsGrownWordsShowAtOnceInItsGrowingBox),
+            ("testAButtonThatTraveledStandsAsItsTwinOnceItLands", testAButtonThatTraveledStandsAsItsTwinOnceItLands),
             ("testALabelInAStackThatTravelsKeepsItsWordsOnOneLine", testALabelInAStackThatTravelsKeepsItsWordsOnOneLine),
             ("testAChildAPatchMovesTravelsToItsNewPlace", testAChildAPatchMovesTravelsToItsNewPlace),
             ("testAChildThatJoinsAStandingStackFadesIn", testAChildThatJoinsAStandingStackFadesIn),
@@ -108,74 +109,139 @@ final class AndroidLayoutMotionTests: XCTestCase {
         }
     }
 
-    /// A label whose width travels lays its words out at the width it is bound for: midway, its view is already as
-    /// wide as it lands, so words that fit there on one line never break at the widths its place passes through.
+    /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box as
+    /// the box stands - the box travels its own width and cuts them - measured as it stands with no frame, and stands
+    /// them itself once it lands.
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onMainActor {
-            func caption(_ text: String) -> HostPatch {
-                var stack = HostPatch(id: .named("stack"), type: .stack)
-                stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-                var label = HostPatch(id: .named("caption"), type: .text)
-                label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
-                stack.children = .arranged([label])
-                return stack
-            }
             let clock = DriverClock()
-            let host = AndroidRuntime.bare(clock: clock)
-            host.apply(caption("Text"))
-            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let long = State(wrappedValue: false)
+            let host = AndroidRuntime.running(clock: clock) {
+                VStack { Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption") }
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                    .width(300)
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+            }
+            host.layOut()
             let label = try XCTUnwrap(host.view(id: .named("caption")))
-            layout.layOut(width: 600, height: 400)
             let start = label.frame.width
+            let unspecified = AndroidViewConstants.unspecified
 
-            host.apply(caption("Text & typing"))
-            layout.layOut(width: 600, height: 400)
+            long.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
             clock.now = 100
             host.frame()
-            let midway = label.frame.width
+            let (midway, wordsMidway, cutMidway) = (label.frame.width, Self.wordsWidth(of: label), Self.cuts(label))
+            let measuredMidway = label.measure(width: unspecified, height: unspecified)
             clock.now = 200
             host.frame()
 
             XCTAssertGreaterThan(label.frame.width, start + 2, "the caption grew")
-            XCTAssertEqual(midway, label.frame.width, "its words at the width it is bound for")
+            XCTAssertEqual(Double(midway), Double(start + label.frame.width) / 2, accuracy: 2, "its box halfway")
+            XCTAssertEqual(wordsMidway, Self.wordsWidth(of: label), "its words laid out at the width it is bound for")
+            XCTAssertTrue(cutMidway, "the box cuts its words on the way")
+            XCTAssertFalse(Self.cuts(label), "and cuts nothing standing")
+            let measured = label.measure(width: unspecified, height: unspecified)
+            XCTAssertTrue(measuredMidway == measured, "measured on the way as it stands: \(measuredMidway) for \(measured)")
         }
     }
 
-    /// A button whose new words need more than its box keeps showing its former words while the box grows, and
-    /// shows the new ones as it lands.
-    func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
+    /// A button whose new words need more than its box shows them at once, laid out for the box it is bound for and
+    /// standing in its middle while the box grows - cut by it - and as it lands.
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
         try onMainActor {
-            func row(_ words: String) -> HostPatch {
-                var stack = HostPatch(id: .named("stack"), type: .stack)
-                stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-                var button = HostPatch(id: .named("toggle"), type: .button)
-                button.properties = [
-                    .text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue),
-                ]
-                stack.children = .arranged([button])
-                return stack
-            }
             let clock = DriverClock()
-            let host = AndroidRuntime.bare(clock: clock)
-            host.apply(row("On"))
-            let layout = try XCTUnwrap(host.view(id: .named("stack")))
+            let enabled = State(wrappedValue: true)
+            let host = AndroidRuntime.running(clock: clock) {
+                VStack { Button(enabled.wrappedValue ? "On" : "Switched off") {}.horizontalAlignment(.center).id("toggle") }
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                    .width(300)
+                    .verticalAlignment(.start)
+            }
+            host.layOut()
             let button = try XCTUnwrap(host.view(id: .named("toggle")) as? AndroidButtonView)
-            layout.layOut(width: 600, height: 400)
             let start = button.frame.width
 
-            host.apply(row("Switched off"))
-            layout.layOut(width: 600, height: 400)
+            enabled.wrappedValue = false
+            host.runtime.pump.turn()
+            host.layOut()
             clock.now = 100
             host.frame()
-            let (midway, saidMidway) = (button.frame.width, button.text)
+            let (midway, saidMidway, wordsMidway) = (button.frame.width, button.text, Self.wordsWidth(of: button))
+            let (left, right) = (
+                Java.callInt(button.reference, JavaAPI.getPaddingLeft), Java.callInt(button.reference, JavaAPI.getPaddingRight))
             clock.now = 200
             host.frame()
 
-            XCTAssertEqual(saidMidway, "On", "midway, its former words")
-            XCTAssertEqual(midway, (start + button.frame.width) / 2, accuracy: 1, "in a box halfway grown")
-            XCTAssertEqual(button.text, "Switched off", "and the new ones as it lands")
+            XCTAssertEqual(saidMidway, "Switched off", "midway, its new words")
+            XCTAssertEqual(Double(midway), Double(start + button.frame.width) / 2, accuracy: 2, "in a box halfway grown")
+            XCTAssertEqual(wordsMidway, Self.wordsWidth(of: button), "laid out as they land")
+            XCTAssertLessThan(left, 0, "reaching past the box's start")
+            XCTAssertEqual(left, right, accuracy: 1, "standing in its middle")
+            XCTAssertFalse(Self.cuts(button), "and cutting nothing as it lands")
+            XCTAssertEqual(button.text, "Switched off")
             XCTAssertGreaterThan(button.frame.width, start + 10)
         }
+    }
+
+    /// A button whose box traveled stands, once it lands, as its twin that never traveled: its padding is its
+    /// background's and its icon's room again, with nothing of its words' frame left in it.
+    func testAButtonThatTraveledStandsAsItsTwinOnceItLands() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let long = State(wrappedValue: false)
+            let host = AndroidRuntime.running(clock: clock) {
+                VStack {
+                    Button(long.wrappedValue ? "Log out now" : "Log out").icon("test_wide.png").horizontalAlignment(.start)
+                        .id("traveled")
+                    Button("Log out now").icon("test_wide.png").horizontalAlignment(.start).id("twin")
+                }
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                .width(300)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            long.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now = 100
+            host.frame()
+            let traveled = try XCTUnwrap(host.view(id: .named("traveled")))
+            let (midway, midwayWidth) = (Self.padding(of: traveled), traveled.frame.width)
+            clock.now = 200
+            host.frame()
+            host.layOut()
+
+            let twin = try XCTUnwrap(host.view(id: .named("twin")))
+            XCTAssertLessThan(midwayWidth, twin.frame.width, "its box on the way")
+            XCTAssertNotEqual(midway, Self.padding(of: twin), "its words' frame in its padding on the way")
+            XCTAssertEqual(Self.padding(of: traveled), Self.padding(of: twin), "and nothing of it once it lands")
+            XCTAssertTrue(traveled.frame.width == twin.frame.width, "in a box as wide")
+        }
+    }
+
+    /// The padding a view stands with, in pixels: left, top, right, bottom.
+    @MainActor
+    private static func padding(of view: AndroidView) -> [Int32] {
+        [JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop, JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom]
+            .map { Java.callInt(view.reference, $0) }
+    }
+
+    /// The width a text view's words are laid out for, in pixels.
+    @MainActor
+    private static func wordsWidth(of view: AndroidView) -> Int32 {
+        Java.frame {
+            guard let words = Java.callObject(view.reference, JavaAPI.getTextLayout) else { return -1 }
+            return Java.callInt(words, Java.method(JavaAPI.textLayout, "getWidth", "()I"))
+        }
+    }
+
+    /// Whether the view draws cut to bounds of its own.
+    @MainActor
+    private static func cuts(_ view: AndroidView) -> Bool {
+        Java.frame { Java.callObject(view.reference, Java.method(JavaAPI.view, "getClipBounds", "()Landroid/graphics/Rect;")) != nil }
     }
 
     /// A label filling a stack whose width travels lays its words out at the width the stack is bound for: the

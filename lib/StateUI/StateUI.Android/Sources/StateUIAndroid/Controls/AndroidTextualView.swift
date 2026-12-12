@@ -196,8 +196,66 @@ class AndroidTextualView: AndroidView {
         let platform = platformPadding
         let sides = padding.map { $0.sides(in: direction) }
             .map { (pixels($0.left), pixels($0.top), pixels($0.right), pixels($0.bottom)) } ?? platform
-        let right = Int32(exactly: Int64(sides.2) + Int64(rightRoom)) ?? 0
-        Java.call(reference, JavaAPI.setPadding, .int(sides.0), .int(sides.1), .int(right), .int(sides.3))
+        let reach = framedReach
+        appliedReach = reach
+        func plus(_ side: Int32, _ more: Int32) -> Int32 { Int32(exactly: Int64(side) + Int64(more)) ?? 0 }
+        Java.call(
+            reference, JavaAPI.setPadding, .int(plus(sides.0, reach.left)), .int(plus(sides.1, reach.top)),
+            .int(plus(plus(sides.2, rightRoom), reach.right)), .int(plus(sides.3, reach.bottom)))
+    }
+
+    override var takesWordsFrame: Bool { true }
+
+    /// What the words' frame adds to its padding on each side, in pixels: negative where it reaches past the box.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    var framedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) {
+        guard let wordsFrame, let box = placedSize else { return (0, 0, 0, 0) }
+        let (left, top) = (pixels(wordsFrame.x), pixels(wordsFrame.y))
+        // Words as large as the box they are bound for take the pixels that box will be laid out at.
+        let bound = destination.flatMap { place in
+            abs(place.width - wordsFrame.width) < 0.5 && abs(place.height - wordsFrame.height) < 0.5
+                ? AndroidPixels.frame(place, density: density) : nil
+        }
+        let width = bound.map { $0.right - $0.left } ?? pixels(wordsFrame.width)
+        let height = bound.map { $0.bottom - $0.top } ?? pixels(wordsFrame.height)
+        return (left, top, box.width - left - width, box.height - top - height)
+    }
+
+    /// Where its place travels, as it set out; nil standing.
+    private var destination: Rect?
+
+    override func travels(to destination: Rect?) {
+        self.destination = destination
+    }
+
+    /// The words laid out for their frame's size, standing in it, cut to the box while it travels: laid out again
+    /// where it stands, as its padding changed.
+    override func frameWords() {
+        applyPadding()
+        guard let box = placedSize else { return }
+        Java.frame {
+            guard wordsFrame != nil else { return Java.call(reference, JavaAPI.setClipBounds, .object(nil)) }
+            let bounds = Java.new(JavaAPI.graphicsRect, JavaAPI.newGraphicsRect, .int(0), .int(0), .int(box.width), .int(box.height))
+            withExtendedLifetime(bounds) { Java.call(reference, JavaAPI.setClipBounds, .object(bounds.reference)) }
+        }
+        layout(placedFrame)
+    }
+
+    /// The reach its padding holds now: a box placed anew is measured before its frame follows it.
+    private var appliedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) = (0, 0, 0, 0)
+
+    /// Measured as it stands with no words' frame: the padding the frame added taken back.
+    override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        let reach = appliedReach
+        let (across, down) = (Int64(reach.left) + Int64(reach.right), Int64(reach.top) + Int64(reach.bottom))
+        guard across != 0 || down != 0 else { return super.measure(width: width, height: height) }
+        func widened(_ spec: Int32, by more: Int64) -> Int32 {
+            let mode = spec & AndroidViewConstants.modes
+            guard mode != AndroidViewConstants.unspecified else { return spec }
+            return AndroidViewConstants.spec(mode, AndroidPixels.size(Double(Int64(AndroidViewConstants.size(spec)) + more)))
+        }
+        let measured = super.measure(width: widened(width, by: across), height: widened(height, by: down))
+        return (AndroidPixels.size(Double(Int64(measured.width) - across)), AndroidPixels.size(Double(Int64(measured.height) - down)))
     }
 
     /// The padding the view was made with, the platform's, read before the first change.

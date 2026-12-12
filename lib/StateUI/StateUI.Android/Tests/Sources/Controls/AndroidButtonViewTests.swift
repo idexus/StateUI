@@ -645,12 +645,13 @@ final class AndroidButtonViewTests: XCTestCase {
         }
     }
 
-    /// A wide button whose padding the tree gives and takes back stands as its twin that never had one: the padding
-    /// it goes back to is the platform's, not the room it added beside its icon.
+    /// A wide button whose padding the tree gives and takes back stands as its twin that never had one, once its box
+    /// lands: the padding it goes back to is the platform's, not the room it added beside its icon.
     func testAWideButtonWhosePaddingGoesStandsAsItsTwin() throws {
         try onMainActor {
+            let clock = DriverClock()
             let padded = State(wrappedValue: false)
-            let host = AndroidRuntime.running {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     if padded.wrappedValue {
                         Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).padding(4)
@@ -667,6 +668,8 @@ final class AndroidButtonViewTests: XCTestCase {
                 host.runtime.pump.turn()
                 host.layOut()
             }
+            clock.now = 10_000
+            host.frame()
             @MainActor func padding(_ id: String) throws -> [Int32] {
                 let button = try XCTUnwrap(host.view(id: .named(id)))
                 return [JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop, JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom]

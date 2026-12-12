@@ -501,14 +501,17 @@ class AndroidView {
     /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
     func travels(to destination: Rect?) {}
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? {
-        didSet { holdWords(heldWords != nil) }
+    /// The frame its words stand in while its box travels (`PlacedView`), in points in its own coordinates; nil
+    /// standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        didSet { frameWords() }
     }
 
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Whether it stands its words in the frame the host layer gives it; most views lay out none.
+    var takesWordsFrame: Bool { false }
+
+    /// Stands its words in their frame, or as it stands; most views lay out none.
+    func frameWords() {}
 
     /// The size the view was last placed at, in pixels; nil before its first place.
     var placedSize: (width: Int32, height: Int32)? {
