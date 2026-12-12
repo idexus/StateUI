@@ -102,16 +102,15 @@ final class UIKitSidebarViewTests: XCTestCase {
 
             XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the sidebar changed the detail's room")
             XCTAssertTrue(box > min(stood, rests) + 1 && box < max(stood, rests) - 1, "sliding \(name), its box on the way: \(box)")
-            let extent = text.sizeThatFits(CGSize(width: rests, height: .greatestFiniteMagnitude)).width
-            XCTAssertEqual(words ?? -1, extent, accuracy: 0.5, "sliding \(name), its words laid out where it rests")
+            XCTAssertEqual(words ?? -1, rests, accuracy: 0.5, "sliding \(name), its words laid out in the box it rests in")
             XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
             stood = rests
         }
     }
 
-    /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, rows on grounds of their own - every
-    /// box beside a sliding sidebar follows the slide, a row's and a text's alike, and only the words stand laid out
-    /// as they will once it rests.
+    /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, a row a button holding content - every
+    /// box beside a sliding sidebar follows the slide live, a text's growing between the box it stood in and the one
+    /// it rests in, and only the words stand laid out as they will once it rests.
     @MainActor
     func testEveryBoxOfAScrolledPageFollowsTheSlide() throws {
         let clock = DriverClock()
@@ -170,8 +169,7 @@ final class UIKitSidebarViewTests: XCTestCase {
                 midway.summary > min(stood.summary, rests.summary) + 1
                     && midway.summary < max(stood.summary, rests.summary) - 1,
                 "sliding \(name), the text's box on the way: \(midway.summary)")
-            let extent = summary.sizeThatFits(CGSize(width: rests.summary, height: .greatestFiniteMagnitude)).width
-            XCTAssertEqual(midway.words ?? -1, extent, accuracy: 0.5, "sliding \(name), its words where it rests")
+            XCTAssertEqual(midway.words ?? -1, rests.summary, accuracy: 0.5, "sliding \(name), its words where it rests")
             XCTAssertTrue(
                 midway.rowWords > min(stood.rowWords, rests.rowWords) + 1
                     && midway.rowWords < max(stood.rowWords, rests.rowWords) - 1,

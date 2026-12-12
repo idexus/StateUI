@@ -284,10 +284,11 @@ themselves ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)): as
 the display mode changes, a `SidebarSlide` follows UIKit's own spring - its
 time, never slowed - and each frame stands every shown page's content as far
 from its leading edge as the sidebar has come, in place of the safe area's
-inset; resting, the page takes its safe area again. As the slide sets out,
-the page is laid out once under the slide's spring in its room at rest - its
-leading edge at the safe area's inset UIKit gives then, read once and again
-only as the slide turns back - so every box travels there with the slide. The
+inset; resting, the page takes its safe area again. As the slide sets out -
+at once, as UIKit lays the detail out in the safe area of where the sidebar
+goes before the slide's first frame - the pages stand where the sidebar
+stands, and each is laid out once in its room at rest, its leading edge at
+the safe area's inset UIKit gives then, to bind its texts there. The
 sidebar's column
 moves under UIKit's presentation modifiers, with no animation to read, so a
 page following where the column is drawn stands a frame behind it: the

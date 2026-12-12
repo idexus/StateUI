@@ -78,6 +78,7 @@ extension UIKitElement {
         item.mount = element.mount
         item.placed = self
         item.drawing = drawing
+        item.layouts = host?.runtime.travelingLayouts
         if entersMoving {
             item.enter = { [weak self] entry in self?.enter(entry) }
         }

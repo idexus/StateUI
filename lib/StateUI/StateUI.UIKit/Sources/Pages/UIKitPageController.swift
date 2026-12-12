@@ -183,29 +183,34 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         slidingInset = inset
     }
 
-    /// The room the page's layout is bound for while a sidebar slides beside it - the one it rests in - and where the
-    /// sidebar went as it was read.
-    private var resting: (room: Size, showing: Bool?)?
+    /// The room the page rests in once the sidebar sliding beside it rests, the width it stood at as the slide set
+    /// out, and where the sidebar went as they were read.
+    private var resting: (room: Size, from: Double, showing: Bool?)?
 
-    /// Sets every box of the page out for the place it will have once the slide rests - the page laid out there
-    /// once under the slide's law, each box traveling with the slide, the words standing as they will - and binds
-    /// its layout to that room until the slide rests; told nil, lets it stand in its own.
+    /// As a slide sets out, binds the page's texts while every box follows the slide live: their boxes grow from the
+    /// ones they stand in to the ones they will rest in - the page laid out once there to read them - their words
+    /// laid out there from the start; each frame, says how far the room has come; told nil, lets them go.
     /// Design: docs/design/host/motion.md#a-sidebar-sliding
-    private func travel(resting room: Size?) {
+    private func bindWords(resting room: Size?, standing width: Double) {
         guard let page, let layouts = page.host?.runtime.travelingLayouts else { return }
         guard let room else {
-            if resting != nil { page.travels(to: nil) }
+            if resting != nil { layouts.letWordsGo() }
             resting = nil
             return
         }
         // Read once as the slide sets out, when UIKit gives the safe area of where the sidebar goes; again only as it
         // turns back.
-        guard resting == nil || resting?.showing != slidesTo else { return }
-        resting = (room, slidesTo)
-        layouts.roomLaw = UIKitSidebarViewController.sidebarMotion
-        page.travels(to: Rect(x: 0, y: 0, width: room.width, height: room.height))
-        page.view?.layoutIfNeeded()
-        layouts.roomLaw = nil
+        if let resting, resting.showing == slidesTo {
+            let span = resting.room.width - resting.from
+            layouts.roomProgress = abs(span) < 0.5 ? 1 : (width - resting.from) / span
+            return
+        }
+        resting = (room, width, slidesTo)
+        layouts.bindWords(under: page.element) {
+            page.travels(to: Rect(x: 0, y: 0, width: room.width, height: room.height))
+            page.view?.layoutIfNeeded()
+            page.travels(to: nil)
+        }
     }
 
     /// Whether the page's leading edge is its right one.
@@ -258,9 +263,11 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         let room = SafeAreaArithmetic.room(
             safe: safe, whole: wholeRect,
             edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
-        // While a sidebar slides beside it, every box of the page travels to where it rests with the slide - UIKit
-        // gives the safe area of where the sidebar is going at once - the words standing as they will there.
-        travel(resting: slidingInset.map { Size(width: room.width + Double($0) - leadingSafeInset, height: room.height) })
+        // While a sidebar slides beside it, every box of the page follows the slide live and each text's words stand
+        // laid out where they rest - UIKit gives the safe area of where the sidebar is going at once.
+        bindWords(
+            resting: slidingInset.map { Size(width: room.width + Double($0) - leadingSafeInset, height: room.height) },
+            standing: room.width)
         page?.placedFrame = room
         let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
         let standing = { [self] in

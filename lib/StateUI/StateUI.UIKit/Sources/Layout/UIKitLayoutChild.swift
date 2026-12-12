@@ -26,6 +26,9 @@ struct UIKitLayoutChild: LayoutChild {
 
     var enter: ((LayoutEntry) -> Void)?
 
+    /// The layouts its runtime places with, which bind a text's box while its room travels by itself.
+    weak var layouts: TravelingLayouts?
+
     init(view: UIView, values: LayoutValues = LayoutValues(), isShown: Bool = true) {
         self.view = view
         self.values = values
@@ -38,6 +41,8 @@ struct UIKitLayoutChild: LayoutChild {
 
     func size(offered width: Double?, height: Double?) -> Size {
         let offer = values.offer(width)
+        // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
+        if let bound = layouts?.boundSize(of: mount, offered: offer) { return values.sized(bound) }
         if let layout = view as? UIKitLayoutView { return values.sized(layout.measuredSize(width: offer, height: values.offerHeight(height))) }
         let fitted = view.sizeThatFits(CGSize(width: offer ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
         return values.sized(Size(width: fitted.width, height: fitted.height))
