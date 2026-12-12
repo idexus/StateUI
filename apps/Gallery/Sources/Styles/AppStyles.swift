@@ -251,10 +251,12 @@ enum AppStyles {
                 .controlState(.disabled) { $0.opacity(0.4) }
             // listing: end
 
+            // A row fills its line: lit edge to edge, its group rounding the corners.
             Style<Button>(.listRow)
                 .background(.transparent)
                 .lineWidth(0)
                 .padding(0)
+                .shape(.rectangle)
                 .controlState(.pressed) { $0
                     .background(Palette.selected)
                 }
