@@ -149,6 +149,12 @@ items a page's foot is made of - built by the foot's own builder
 else. A page's foot is its navigation controller's toolbar, which stands
 nowhere but the foot; a view needs a bar it owns.
 
+It is read in its element's direction. The bar's items stand in views of the
+bar's own, which take a direction from the traits they inherit, never from
+the bar's semantic content - so the bar's direction is a trait it overrides
+(`traitOverrides.layoutDirection`), and read right to left its leading items
+stand at the right.
+
 It asks the width it is offered by UIKit's own height for a bar, what UIKit
 fits its items in where none is offered (`sizeThatFits`, `ToolbarRoom`);
 holding nothing it is hidden by the host layer's rule. It wears

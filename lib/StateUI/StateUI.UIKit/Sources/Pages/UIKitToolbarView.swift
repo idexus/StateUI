@@ -18,6 +18,15 @@ final class UIKitToolbarView: UIToolbar {
     private(set) var material = HostMaterial(nil)
     private(set) var foreground: UIColor?
 
+    /// The bar is read in its element's direction: its items stand in views of the bar's own, which take the
+    /// direction from the bar's traits, never from its semantic content.
+    /// Design: docs/design/platforms/uikit/pages.md#a-toolbar-standing-in-content
+    override var semanticContentAttribute: UISemanticContentAttribute {
+        didSet {
+            traitOverrides.layoutDirection = semanticContentAttribute == .forceRightToLeft ? .rightToLeft : .leftToRight
+        }
+    }
+
     /// Shows `bar`'s items, made by the builder the foot's bar is made by.
     func show(_ bar: UIKitBottomToolbar) {
         guard bar.itemsSaid != said else { return }

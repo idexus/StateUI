@@ -33,6 +33,21 @@ private struct EditorPage: View {
 
 /// What a test heard, in order.
 @MainActor
+/// A toolbar read right to left, a leading action and another.
+private struct RightToLeftPage: View {
+    let heard: Received
+
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") { heard.values.append("bold") }.placement(at: .start)
+                Button("Share") { heard.values.append("share") }
+            }
+            .layoutDirection(.rightToLeft)
+        }
+    }
+}
+
 private final class Received {
     var values: [String] = []
 }
@@ -118,5 +133,20 @@ final class UIKitToolbarViewTests: XCTestCase {
         XCTAssertEqual(heard.values, ["bold"])
         XCTAssertEqual(bar.standardAppearance.backgroundColor, UIColor(stateUI: Color.navy.memberValue))
         XCTAssertEqual(bar.foreground, UIColor(stateUI: Color.white.memberValue))
+    }
+
+    /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT: a touch at the bar's right end reaches it.
+    func testReadRightToLeftItsLeadingActionStandsAtTheRight() throws {
+        let heard = Received()
+        let host = UIKitRuntime.running { RightToLeftPage(heard: heard) }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(UIKitToolbarView.self).first)
+        bar.layoutIfNeeded()
+        let hit = bar.hitTest(CGPoint(x: bar.bounds.maxX - 40, y: bar.bounds.midY), with: nil)
+        let control = sequence(first: hit, next: { $0?.superview }).prefix { $0 != nil && $0 !== bar }
+            .compactMap { $0 as? UIControl }.first
+
+        try XCTUnwrap(control, "a touch at its right end reaches a control").sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(heard.values, ["bold"], "the leading action at the right")
     }
 }
