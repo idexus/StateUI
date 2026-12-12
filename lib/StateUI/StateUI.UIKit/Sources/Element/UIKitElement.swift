@@ -195,10 +195,12 @@ extension UIKitElement: PlacedView {
         }
     }
 
-    var heldWords: Size? {
-        get { (view as? UIKitButtonView)?.heldWords }
-        set { (view as? UIKitButtonView)?.heldWords = newValue }
+    var wordsFrame: Rect? {
+        get { (view as? UIKitWordsFraming)?.wordsFrame.map { Rect(x: $0.minX, y: $0.minY, width: $0.width, height: $0.height) } }
+        set { (view as? UIKitWordsFraming)?.wordsFrame = newValue.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) } }
     }
+
+    var takesWordsFrame: Bool { view is UIKitWordsFraming }
 
     func travels(to destination: Rect?) {
         (view as? UIKitLayoutView)?.arrangementRoom = destination.map { CGSize(width: $0.width, height: $0.height) }
@@ -208,4 +210,15 @@ extension UIKitElement: PlacedView {
 extension MountedElement {
     var uiKit: UIKitElement { native as! UIKitElement }
 }
+
+/// A view laying out words that stands them in the frame the host layer gives it while its box travels.
+/// Design: docs/design/host/motion.md#words-on-the-way
+@MainActor
+protocol UIKitWordsFraming: AnyObject {
+    /// The frame its words stand in, in its own coordinates; nil standing.
+    var wordsFrame: CGRect? { get set }
+}
+
+extension UIKitTextView: UIKitWordsFraming {}
+extension UIKitButtonView: UIKitWordsFraming {}
 #endif

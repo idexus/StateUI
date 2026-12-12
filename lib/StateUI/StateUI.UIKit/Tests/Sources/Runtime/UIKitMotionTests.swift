@@ -12,8 +12,8 @@ import XCTest
 /// the frame says.
 @MainActor
 final class UIKitMotionTests: XCTestCase {
-    /// A label whose width travels lays its words out at the width it is bound for: midway, its view is already as
-    /// wide as it lands, so words that fit there on one line never break at the widths its place passes through.
+    /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box as
+    /// the box stands - the box travels its own width and cuts them - and stands them itself once it lands.
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         let clock = DriverClock()
@@ -28,7 +28,7 @@ final class UIKitMotionTests: XCTestCase {
             .verticalAlignment(.start)
         }
         defer { host.finish() }
-        let label = try XCTUnwrap(Self.view(of: "caption", in: host))
+        let label = try XCTUnwrap(Self.view(of: "caption", in: host) as? UIKitTextView)
         let start = label.bounds.width
 
         long.wrappedValue = true
@@ -37,19 +37,22 @@ final class UIKitMotionTests: XCTestCase {
         clock.now = 100
         host.frame()
         host.layOut()
-        let midway = label.bounds.width
+        let (midway, framedMidway) = (label.bounds.width, label.wordsFrame)
         clock.now = 200
         host.frame()
         host.layOut()
 
         XCTAssertGreaterThan(label.bounds.width, start + 1, "the caption grew")
-        XCTAssertEqual(midway, label.bounds.width, accuracy: 0.5, "its words at the width it is bound for")
+        XCTAssertEqual(midway, (start + label.bounds.width) / 2, accuracy: 1, "its box halfway")
+        XCTAssertEqual(framedMidway?.width ?? 0, label.bounds.width, accuracy: 0.5, "its words at the width it is bound for")
+        XCTAssertEqual(framedMidway?.minX ?? -1, 0, accuracy: 0.5, "standing at the box's start")
+        XCTAssertNil(label.wordsFrame, "and standing as it lands")
     }
 
-    /// A button whose new words need more than its box keeps showing its former words while the box grows, and
-    /// shows the new ones as it lands - never on a second line on the way.
+    /// A button whose new words need more than its box shows them at once, laid out for the box it is bound for and
+    /// standing in its middle while the box grows - cut by it, never on a second line - and as it lands.
     @MainActor
-    func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
         let clock = DriverClock()
         let enabled = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
@@ -61,23 +64,34 @@ final class UIKitMotionTests: XCTestCase {
             .verticalAlignment(.start)
         }
         defer { host.finish() }
-        let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIButton)
+        let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIKitButtonView)
         let start = button.bounds.width
 
         enabled.wrappedValue = false
         host.runtime.pump.turn()
         host.layOut()
+        let natural = button.sizeThatFits(CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude))
         clock.now = 100
         host.frame()
+        XCTAssertEqual(
+            button.sizeThatFits(CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude)), natural,
+            "measured on the way as it stands with no words' frame - to the pixel, or a layout would land it there")
         host.layOut()
+        button.layoutIfNeeded()
         let (midway, saidMidway) = (button.bounds.width, button.configuration?.title)
+        let wordsMidway = button.titleLabel.map { $0.convert($0.bounds, to: button) }
         clock.now = 200
         host.frame()
         host.layOut()
+        button.layoutIfNeeded()
+        let wordsLanded = button.titleLabel?.bounds.width ?? 0
 
-        XCTAssertEqual(saidMidway, "On", "midway, its former words")
+        XCTAssertEqual(saidMidway, "Switched off", "midway, its new words")
         XCTAssertEqual(midway, (start + button.bounds.width) / 2, accuracy: 1, "in a box halfway grown")
-        XCTAssertEqual(button.configuration?.title, "Switched off", "and the new ones as it lands")
+        XCTAssertEqual(wordsMidway?.width ?? 0, wordsLanded, accuracy: 1, "laid out as they land, on one line")
+        XCTAssertEqual(wordsMidway?.midX ?? 0, midway / 2, accuracy: 1, "standing in the middle of the box")
+        XCTAssertNil(button.wordsFrame, "and standing as it lands")
+        XCTAssertEqual(button.configuration?.title, "Switched off")
         XCTAssertGreaterThan(button.bounds.width, start + 10)
     }
 

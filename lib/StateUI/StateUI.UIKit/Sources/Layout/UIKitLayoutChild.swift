@@ -37,8 +37,6 @@ struct UIKitLayoutChild: LayoutChild {
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
-        // A view holding new words back is measured at their size.
-        if let held = placed?.heldWords { return held }
         let offer = values.offer(width)
         if let layout = view as? UIKitLayoutView { return values.sized(layout.measuredSize(width: offer, height: values.offerHeight(height))) }
         let fitted = view.sizeThatFits(CGSize(width: offer ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))

@@ -90,33 +90,59 @@ final class UIKitButtonView: UIButton {
     private var words = ""
     private var showsWords = true
 
-    /// The words shown before the tree's last ones.
-    private var formerWords: String?
-
-    /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
-    /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? {
+    /// The frame its words stand in while its box travels, in its own coordinates: its content's room reaches it -
+    /// insets past its edges where it is wider - so the words are laid out for the box it is bound for, cut to the
+    /// box unless the button casts a shadow. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: CGRect? {
         didSet {
-            if heldWords == nil { formerWords = nil }
-            showWords()
+            // Given again with each frame of the box's: its reach follows the box's bounds too.
+            showPadding()
+            clipsToBounds = wordsFrame != nil && layer.shadowOpacity == 0
         }
     }
 
-    /// The button's words; new ones while some are held back show at once.
+    /// What the words' frame adds to the content's room on each side: negative where it reaches past the box. On
+    /// whole pixels, as UIKit sizes the button: its size less this reach is then its size with none.
+    private var framedReach: NSDirectionalEdgeInsets {
+        guard let wordsFrame else { return .zero }
+        let scale = max(traitCollection.displayScale, 1)
+        func pixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
+        let (left, right) = (pixels(wordsFrame.minX), pixels(bounds.width - wordsFrame.maxX))
+        let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return NSDirectionalEdgeInsets(
+            top: pixels(wordsFrame.minY), leading: rightToLeft ? right : left,
+            bottom: pixels(bounds.height - wordsFrame.maxY), trailing: rightToLeft ? left : right)
+    }
+
+    /// The reach its insets hold now: a box placed anew is measured before its frame follows it.
+    private var appliedReach = NSDirectionalEdgeInsets.zero
+
+    /// UIKit's size for its words offered `size`, as it would stand with no words' frame: the room the frame added
+    /// taken back.
+    func wordsSizeThatFits(_ size: CGSize) -> CGSize {
+        let reach = appliedReach
+        let (across, down) = (reach.leading + reach.trailing, reach.top + reach.bottom)
+        guard across != 0 || down != 0 else { return super.sizeThatFits(size) }
+        let fitted = super.sizeThatFits(CGSize(width: size.width + across, height: size.height + down))
+        return CGSize(width: fitted.width - across, height: fitted.height - down)
+    }
+
+    /// UIKit's own size for its words, as it would stand with no words' frame.
+    var wordsIntrinsicSize: CGSize {
+        let reach = appliedReach
+        let natural = super.intrinsicContentSize
+        return CGSize(width: natural.width - reach.leading - reach.trailing, height: natural.height - reach.top - reach.bottom)
+    }
+
+    /// The button's words.
     func setText(_ text: String) {
-        let former = words
         words = text
-        if text != former, heldWords != nil {
-            heldWords = nil
-        } else {
-            if text != former { formerWords = former }
-            showWords()
-        }
+        showWords()
         showLook()
     }
 
     private func showWords() {
-        let shown = heldWords == nil ? words : formerWords ?? words
+        let shown = words
         // A button holding content stands it in place of its words, which the host layer names it by.
         let title = shown.isEmpty || !showsWords || contentLayout != nil ? nil : shown
         if configuration?.title != title { configuration?.title = title }
@@ -273,6 +299,10 @@ final class UIKitButtonView: UIButton {
     private func showPadding() {
         var room = padding
         if let arrow { room.trailing += arrow.splits ? Self.arrowWidth : Self.markWidth + Self.markGap }
+        let reach = framedReach
+        appliedReach = reach
+        (room.top, room.leading, room.bottom, room.trailing) = (
+            room.top + reach.top, room.leading + reach.leading, room.bottom + reach.bottom, room.trailing + reach.trailing)
         configuration?.contentInsets = room
         if contentLayout != nil {
             invalidateIntrinsicContentSize()

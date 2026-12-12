@@ -49,11 +49,11 @@ extension UIKitButtonView {
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         let width = size.width.isFinite && size.width < .greatestFiniteMagnitude ? size.width : nil
-        return contentSize(width: width) ?? super.sizeThatFits(size)
+        return contentSize(width: width) ?? wordsSizeThatFits(size)
     }
 
     override var intrinsicContentSize: CGSize {
-        contentSize(width: nil) ?? super.intrinsicContentSize
+        contentSize(width: nil) ?? wordsIntrinsicSize
     }
 }
 #endif

@@ -138,8 +138,14 @@ final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAcc
         super.draw(rect)
     }
 
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out at that frame's size,
+    /// drawn there, cut to the box; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: CGRect? {
+        didSet { if wordsFrame != oldValue { setNeedsDisplay() } }
+    }
+
     override func drawText(in rect: CGRect) {
-        let room = rect.inset(by: padding)
+        let room = (wordsFrame ?? rect).inset(by: padding)
         let fitted = textRect(forBounds: room, limitedToNumberOfLines: numberOfLines)
         let top: CGFloat = switch shown.vertical {
         case .start: room.minY
