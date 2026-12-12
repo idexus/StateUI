@@ -121,6 +121,24 @@ final class WebLeaveTests: XCTestCase {
         XCTAssertEqual(WebRelay.listenerCount, before.1, "and its listener")
     }
 
+    /// A control holding content - a button, a toggle's button, a link - lets go of the layout its content stands in
+    /// with itself.
+    func testAControlsContentLeavesWithIt() throws {
+        WebRuntime.shared?.finish()
+        let before = WebDOMView.liveCount
+        let host = WebRuntime.running {
+            VStack {
+                Button("Account") {} content: { Text("Account") }
+                Toggle("Ruler", isOn: false) { Text("Ruler") }
+                Toggle("Grid", isOn: false) { Text("Grid") }.kind(.button)
+                Link("Docs", address: "https://example.com") { Text("Docs") }
+            }
+        }
+        host.step()
+        host.finish()
+        XCTAssertEqual(WebDOMView.liveCount, before, "a control's content layout outlived it")
+    }
+
     /// A VIEW KEPT AS IT LEAVES STANDS WHERE IT WAS DRAWN, OUT OF ITS STACK'S FLOW, until its exit lands: the view
     /// under it is laid out in its place at once, the leaving one fades deaf to input and met by no assistive
     /// technology - and with its exit landed it is on the page no more, and its view is let go of.

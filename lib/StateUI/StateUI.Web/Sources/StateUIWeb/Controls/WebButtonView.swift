@@ -252,6 +252,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     override func release() {
         menu?.release()
         picture?.release()
+        contentLayout?.release()
         words.release()
         inner?.release()
         arrow?.release()
