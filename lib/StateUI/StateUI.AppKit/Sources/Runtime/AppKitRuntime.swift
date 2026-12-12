@@ -243,11 +243,24 @@ extension AppKitElement: PlacedView {
         (view as? AppKitTravelingLayout)?.arrangementRoom = destination.map { NSSize(width: $0.width, height: $0.height) }
     }
 
-    var heldWords: Size? {
-        get { (view as? AppKitButtonView)?.heldWords }
-        set { (view as? AppKitButtonView)?.heldWords = newValue }
+    var wordsFrame: Rect? {
+        get { (view as? AppKitWordsFraming)?.wordsFrame?.placed }
+        set { (view as? AppKitWordsFraming)?.wordsFrame = newValue.map { NSRect(placed: $0) } }
     }
+
+    var takesWordsFrame: Bool { view is AppKitWordsFraming }
 }
+
+/// A view laying out words that stands them in the frame the host layer gives it while its box travels.
+/// Design: docs/design/host/motion.md#words-on-the-way
+@MainActor
+protocol AppKitWordsFraming: AnyObject {
+    /// The frame its words stand in, in its own coordinates; nil standing.
+    var wordsFrame: NSRect? { get set }
+}
+
+extension AppKitTextView: AppKitWordsFraming {}
+extension AppKitButtonView: AppKitWordsFraming {}
 
 extension AppKitRuntime: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {

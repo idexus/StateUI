@@ -32,9 +32,8 @@ final class AppKitLayoutMotionTests: XCTestCase {
         return stack
     }
 
-    /// A label whose width travels lays its words out at the width it is bound
-    /// for: midway, its view is already as wide as it lands, so words that fit
-    /// there on one line never break at the widths its place passes through.
+    /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box
+    /// as the box stands - the box travels its own width and cuts them - and stands them itself once it lands.
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         var now = 0.0
@@ -55,7 +54,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         }
         host.applyForTesting(caption("Text"))
         let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
-        let label = try XCTUnwrap(host.viewForTesting(id: .named("caption")))
+        let label = try XCTUnwrap(host.viewForTesting(id: .named("caption")) as? AppKitTextView)
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = label.frame.width
@@ -65,13 +64,16 @@ final class AppKitLayoutMotionTests: XCTestCase {
         now = 100
         host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
-        let midway = label.frame.width
+        let (midway, wordsMidway, cutMidway) = (label.frame.width, label.textFrame.width, label.clipsToBounds)
         now = 200
         host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
 
         XCTAssertGreaterThan(label.frame.width, start + 1, "the caption grew")
-        XCTAssertEqual(midway, label.frame.width, accuracy: 0.5, "its words at the width it is bound for")
+        XCTAssertEqual(midway, (start + label.frame.width) / 2, accuracy: 1, "its box halfway")
+        XCTAssertEqual(wordsMidway, label.textFrame.width, accuracy: 0.5, "its words at the width it is bound for")
+        XCTAssertTrue(cutMidway, "the box cuts its words on the way")
+        XCTAssertFalse(label.clipsToBounds, "and cuts nothing standing")
     }
 
     /// A button whose room widens around words that already fit grows its box the whole way - a button taking a
@@ -116,10 +118,10 @@ final class AppKitLayoutMotionTests: XCTestCase {
         XCTAssertEqual(midway, (start + 300) / 2, accuracy: 1, "halfway, its box halfway: started at \(start)")
     }
 
-    /// A button whose new words need more than its box keeps showing its former words while the box grows, and
-    /// shows the new ones as it lands.
+    /// A button whose new words need more than its box shows them at once, laid out for the box it is bound for and
+    /// standing in its middle while the box grows - cut by it - and stands them itself as it lands.
     @MainActor
-    func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
         var now = 0.0
         let host = testRuntime(
             resourceDirectory: nil,
@@ -149,13 +151,17 @@ final class AppKitLayoutMotionTests: XCTestCase {
         host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         let (midway, saidMidway) = (button.frame.width, button.title)
+        let framedMidway = (button as? AppKitButtonView)?.wordsFrame
         now = 200
         host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
 
-        XCTAssertEqual(saidMidway, "On", "midway, its former words")
+        XCTAssertEqual(saidMidway, "Switched off", "midway, its new words")
         XCTAssertEqual(midway, (start + button.frame.width) / 2, accuracy: 1, "in a box halfway grown")
-        XCTAssertEqual(button.title, "Switched off", "and the new ones as it lands")
+        XCTAssertEqual(framedMidway?.width ?? 0, button.frame.width, accuracy: 0.5, "laid out for the box it lands as")
+        XCTAssertEqual(framedMidway?.midX ?? 0, midway / 2, accuracy: 0.5, "standing in the middle of the box it stands as")
+        XCTAssertNil((button as? AppKitButtonView)?.wordsFrame, "landed, it stands its words itself")
+        XCTAssertEqual(button.title, "Switched off")
         XCTAssertGreaterThan(button.frame.width, start + 10)
     }
 

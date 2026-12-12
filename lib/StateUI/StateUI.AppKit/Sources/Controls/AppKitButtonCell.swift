@@ -19,6 +19,19 @@ final class AppKitButtonCell: NSButtonCell {
         didSet { if !NSEdgeInsetsEqual(padding, oldValue) { controlView?.needsDisplay = true } }
     }
 
+    /// The frame the button's words stand in while its box travels, in its coordinates: they are drawn where the
+    /// button laid out at that frame draws them, cut to its inside. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: NSRect?
+
+    override func drawTitle(_ title: NSAttributedString, withFrame frame: NSRect, in controlView: NSView) -> NSRect {
+        guard let wordsFrame else { return super.drawTitle(title, withFrame: frame, in: controlView) }
+        let bound = titleRect(forBounds: wordsFrame)
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSBezierPath(rect: drawingRect(forBounds: controlView.bounds)).addClip()
+        return super.drawTitle(title, withFrame: NSRect(x: bound.minX, y: frame.minY, width: bound.width, height: frame.height), in: controlView)
+    }
+
     /// `rect` inside the padding, without the room kept for the arrow.
     func clear(of rect: NSRect) -> NSRect {
         var inside = NSRect(

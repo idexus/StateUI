@@ -46,26 +46,27 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         didSet { arrow?.enable(isEnabled) }
     }
 
-    /// The words the tree gives, those shown before them, and those shown now.
+    /// The words the tree gives, and those shown now.
     private var words = NSAttributedString()
-    private var formerWords: NSAttributedString?
     private var shownWords: NSAttributedString?
 
     /// Whether the tree says the caption wraps, which stands it on as many lines as the width offered takes.
     /// Design: docs/design/platforms/appkit/views.md#a-buttons-wrapped-caption
     private(set) var captionWraps = false
 
-    /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
-    /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? {
-        didSet {
-            if heldWords == nil { formerWords = nil }
-            showWords()
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out for the box it is
+    /// bound for, drawn there, cut to its inside; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: NSRect? {
+        get { (cell as? AppKitButtonCell)?.wordsFrame }
+        set {
+            guard let cell = cell as? AppKitButtonCell, cell.wordsFrame != newValue else { return }
+            cell.wordsFrame = newValue
+            needsDisplay = true
         }
     }
 
     private func showWords() {
-        let shown = heldWords == nil ? words : formerWords ?? words
+        let shown = words
         guard shown !== shownWords else { return }
         shownWords = shown
         // A button holding content shows it in place of its words, which name it to assistive technology still.
@@ -158,18 +159,11 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
             captionWraps = wraps
             invalidateMeasurements()
         }
-        let former = words
         var look: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: textColor, .kern: letterSpacing]
         if kind == .link { look[.underlineStyle] = NSUnderlineStyle.single.rawValue }
         words = NSAttributedString(string: text, attributes: look)
-        // New words while some are held back show at once.
-        if text != former.string, heldWords != nil {
-            heldWords = nil
-        } else {
-            if text != former.string { formerWords = former }
-            shownWords = nil
-            showWords()
-        }
+        shownWords = nil
+        showWords()
         arrow?.tint(textColor)
         self.imagePosition = image == nil ? .noImage : imagePosition
         self.imageScaling = imageScaling

@@ -176,14 +176,25 @@ final class AppKitTextView: AppKitPanelView, AppKitWidthConstrainedMeasuring, Ap
         padding.top + textField.firstBaselineOffsetFromTop
     }
 
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out at that frame's size,
+    /// cut to the box; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: NSRect? {
+        didSet {
+            guard wordsFrame != oldValue else { return }
+            clipsToBounds = wordsFrame != nil
+            needsLayout = true
+        }
+    }
+
     override func layout() {
         super.layout()
+        let box = wordsFrame ?? bounds
         let content = NSRect(
-            x: bounds.minX + padding.left,
-            y: bounds.minY + padding.top,
-            width: max(0, bounds.width - padding.left - padding.right),
-            height: max(0, bounds.height - padding.top - padding.bottom))
-        let measured = fittingContentSize(width: bounds.width)
+            x: box.minX + padding.left,
+            y: box.minY + padding.top,
+            width: max(0, box.width - padding.left - padding.right),
+            height: max(0, box.height - padding.top - padding.bottom))
+        let measured = fittingContentSize(width: box.width)
         let naturalHeight = max(0, measured.height - padding.top - padding.bottom)
         let height = min(content.height, naturalHeight)
         let y: CGFloat = switch verticalTextAlignment {
