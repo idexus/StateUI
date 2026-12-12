@@ -63,6 +63,20 @@ private struct HiddenPage: View {
     }
 }
 
+/// A toolbar read right to left, a leading action and another.
+private struct RightToLeftPage: View {
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") {}.placement(at: .start)
+                Button("Share") {}
+            }
+            .layoutDirection(.rightToLeft)
+        }
+        .width(400)
+    }
+}
+
 /// A toolbar standing in content is the bar a page's foot stands, as a view the browser lays out: as wide as its
 /// room, between its neighbors, on the ground and in the color it is given, and gone while it holds nothing.
 /// Design: docs/design/platforms/web/pages.md#a-toolbar-standing-in-content
@@ -74,6 +88,21 @@ final class WebToolbarViewTests: XCTestCase {
 
     private func box(_ view: WebDOMView, _ side: String) throws -> Double {
         try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
+    }
+
+    /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT, the reading's start.
+    func testReadRightToLeftItsLeadingActionStandsAtTheRight() throws {
+        let host = WebRuntime.running { RightToLeftPage() }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        // How far the leading run's middle stands right of the bar's.
+        let leadingRight = """
+            (() => { const r = e.querySelector('.stateui-bar-actions[data-edge="start"]').getBoundingClientRect(),
+              b = e.getBoundingClientRect(); return (r.left + r.width / 2) - (b.left + b.width / 2) })()
+            """
+        host.settle { (try? self.box(bar, "width")).map { $0 > 0 } == true }
+
+        XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number(leadingRight, on: bar.node)), 0, "the leading action at the right")
     }
 
     /// IT STANDS IN ITS LAYOUT AS WIDE AS ITS ROOM, between the words above it and below, its two items on it; it
