@@ -512,5 +512,9 @@ its old parent. The tree identifies these transfers before applying either
 arrangement and holds each moving mount for its destination. Its native view
 remains the same object. After the new parents have arranged their children,
 a toolkit that dropped the keyboard focus during the move can restore it in
-a visible, enabled destination. Removing the logical opening releases it
-through the regular lifetime path.
+a visible, enabled destination. The last visible rectangle is taken in window
+coordinates before the move.
+The destination layout converts it to its coordinates on its first placement.
+An in-flight move keeps its velocity. A hidden opening reappears directly at
+the new position. Removing the logical opening releases its layout motion and
+native subtree through the regular lifetime path.

@@ -6,6 +6,8 @@ extension View {
     /// Each key can appear at one place in the scope. A view first appears when a branch shows it.
     /// While its key stays in the collection, hiding every occurrence keeps the view for its next
     /// appearance. Removing the key and its occurrence ends its life.
+    /// A visible view moves from its current place under the destination layout’s motion.
+    /// An opening that was hidden appears at its destination.
     public func identityScope<ID: Hashable>(keeping keys: [ID]) -> some View {
         var scope = ZStack { self }
         scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }

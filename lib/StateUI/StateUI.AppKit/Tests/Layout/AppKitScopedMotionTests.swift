@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#if os(macOS)
+import AppKit
+import XCTest
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIAppKit
+
+@MainActor
+final class AppKitScopedMotionTests: XCTestCase {
+    func testVisibleContentTravelsToItsNewPanel() throws {
+        var time = 0.0
+        let right = State(wrappedValue: false)
+        func tile() -> some View { VStack { Surface(.blue).height(80).id("surface") }.id("opening") }
+        let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
+            SplitView(.horizontal) {
+                VStack { if !right.wrappedValue { tile() } }
+                VStack { if right.wrappedValue { tile() } }
+            }
+            .identityScope(keeping: ["opening"]).width(600).height(240)
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("surface")))
+        func x() -> CGFloat {
+            content.layoutSubtreeIfNeeded()
+            return view.convert(view.bounds, to: content).minX
+        }
+        let from = x()
+        XCTAssertGreaterThan(view.bounds.height, 0)
+        right.wrappedValue = true
+        host.runtime.pump.turn()
+        let start = x()
+        time = 100
+        host.advanceAnimationsForTesting()
+        let during = x()
+        time = 5000
+        host.advanceAnimationsForTesting()
+        let end = x()
+        XCTAssertGreaterThan(end - from, 100)
+        XCTAssertEqual(start, from, accuracy: 1, "start \(start), middle \(during), end \(end)")
+        XCTAssertGreaterThan(during, from + 1)
+        XCTAssertLessThan(during, end - 1)
+
+        right.wrappedValue = false
+        host.runtime.pump.turn()
+        _ = x()
+        time += 100
+        host.advanceAnimationsForTesting()
+        let returning = x()
+        right.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertEqual(x(), returning, accuracy: 1)
+        time += 5000
+        host.advanceAnimationsForTesting()
+        XCTAssertEqual(x(), end, accuracy: 1)
+    }
+
+    func testAnOpeningReturningFromHiddenAppearsInItsDestinationImmediately() throws {
+        var time = 0.0
+        let position = State(wrappedValue: 0)
+        func tile() -> some View { VStack { Surface(.blue).height(80).id("surface") }.id("opening") }
+        let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
+            SplitView(.horizontal) {
+                VStack { if position.wrappedValue == 0 { tile() } }
+                VStack { if position.wrappedValue == 1 { tile() } }
+            }
+            .identityScope(keeping: ["opening"]).width(600).height(240)
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("surface")))
+        let content = try XCTUnwrap(view.window?.contentView)
+        content.layoutSubtreeIfNeeded()
+        let from = view.convert(view.bounds, to: content).minX
+        for place in [2, 1] {
+            position.wrappedValue = place
+            host.runtime.pump.turn()
+            content.layoutSubtreeIfNeeded()
+        }
+        let shown = view.convert(view.bounds, to: content).minX
+        XCTAssertGreaterThan(shown - from, 100)
+        time += 5000
+        host.advanceAnimationsForTesting()
+        content.layoutSubtreeIfNeeded()
+        XCTAssertEqual(view.convert(view.bounds, to: content).minX, shown, accuracy: 1)
+    }
+}
+#endif

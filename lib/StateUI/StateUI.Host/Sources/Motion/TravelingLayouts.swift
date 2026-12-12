@@ -78,6 +78,7 @@ extension PlacedView {
     private let animator: Animator
     private let now: () -> Double
     private let reducesMotion: () -> Bool
+    private var transfers: [UInt64: ScopedLayoutMove] = [:]
     private var seats: [UInt64: Seat] = [:]
 
     /// How many views have a seat.
@@ -166,6 +167,17 @@ extension PlacedView {
         }
         placing?(mount)
 
+        let transfer = transfers[mount].flatMap { $0.starting(from: view.placedFrame) }
+        if transfer != nil { transfers[mount] = nil }
+        var arrangement = arrangement
+        if let transfer {
+            let motion = ArrangementMotion(law: law(of: transfer.motion) ?? .none,
+                                           lanes: transfer.motion?.lanes ?? .all, joins: true)
+            arrangement = transfer.body.map { self.arrangement(of: $0, said: true, resized: false, among: motion) } ?? motion
+            if seats[mount] == nil { seats[mount] = Seat(view: view) }
+            seats[mount]?.hidden = false
+        }
+
         // A child with no seat yet is already where it belongs, and enters there.
         guard let seat = seats[mount] else {
             var seat = Seat(view: view)
@@ -190,12 +202,12 @@ extension PlacedView {
         let running = animator.animation(for: key)
 
         // The same place asked for again keeps its animation rather than starting it over.
-        if let running, running.destination == destination {
+        if transfer == nil, let running, running.destination == destination {
             if let standing = seat.standing { view.placedFrame = seat.frame(standing) }
             return
         }
 
-        let from = seat.standing ?? view.placedFrame
+        let from = transfer?.frame ?? seat.standing ?? view.placedFrame
         let lanes = arrangement.lanes.subtracting(stated)
 
         guard !lanes.isEmpty, Self.isReal(from), Self.isReal(target) else {
@@ -205,7 +217,7 @@ extension PlacedView {
 
         // A running animation bends from where it has reached, at the speed it has.
         let position = running?.position(at: now())
-        var start = position?.value ?? Self.lanes(from)
+        var start = transfer == nil ? (position?.value ?? Self.lanes(from)) : Self.lanes(from)
         var velocity = position?.velocity ?? [0, 0, 0, 0]
 
         for (index, lane) in Self.order.enumerated() where !lanes.contains(lane) {
@@ -285,8 +297,14 @@ extension PlacedView {
         seats[mount]?.view?.travels(to: nil)
     }
 
+    func moving(_ element: MountedElement) {
+        transfers[element.mount] = ScopedLayoutMove(element)
+        if transfers[element.mount] == nil { hide(element.mount) }
+    }
+
     /// Forgets the place of an element that leaves the tree.
     public func remove(mount: UInt64) {
+        transfers[mount] = nil
         seats[mount] = nil
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }
         animator.halt(.placed(mount))

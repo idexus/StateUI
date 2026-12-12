@@ -470,6 +470,7 @@
         if patch.scopedIdentity, !patch.replace, let kept = scopedElements[patch.id]?.object,
            kept.type == patch.type, kept.parent !== parent || parent == nil && standing == nil {
             movingScopedElements[patch.id] = kept
+            travelingLayouts.moving(kept)
             kept.parent?.takeScopedChild(kept)
             current = kept
         }
