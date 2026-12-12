@@ -364,8 +364,12 @@ final class AndroidButtonView: AndroidTextualView {
             default: max(measured, least)
             }
         }
+        // The padding as it stands with no words' frame: what the frame reaches into it taken back.
+        let reach = appliedReach
         let across = Int64(Java.callInt(reference, JavaAPI.getPaddingLeft)) + Int64(Java.callInt(reference, JavaAPI.getPaddingRight))
+            - Int64(reach.left) - Int64(reach.right)
         let down = Int64(Java.callInt(reference, JavaAPI.getPaddingTop)) + Int64(Java.callInt(reference, JavaAPI.getPaddingBottom))
+            - Int64(reach.top) - Int64(reach.bottom)
         return (
             holding(width, measured.width, AndroidPixels.size(Double(Int64(size.width) + across))),
             holding(height, measured.height, AndroidPixels.size(Double(Int64(size.height) + down))))

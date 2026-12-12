@@ -31,6 +31,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
             ("testATextsWordsStandAtTheWidthItTravelsTo", testATextsWordsStandAtTheWidthItTravelsTo),
             ("testAButtonsGrownWordsShowAtOnceInItsGrowingBox", testAButtonsGrownWordsShowAtOnceInItsGrowingBox),
             ("testAButtonThatTraveledStandsAsItsTwinOnceItLands", testAButtonThatTraveledStandsAsItsTwinOnceItLands),
+            ("testAPictureAloneThatShrinksIsMeasuredAsItLands", testAPictureAloneThatShrinksIsMeasuredAsItLands),
             ("testALabelInAStackThatTravelsKeepsItsWordsOnOneLine", testALabelInAStackThatTravelsKeepsItsWordsOnOneLine),
             ("testAChildAPatchMovesTravelsToItsNewPlace", testAChildAPatchMovesTravelsToItsNewPlace),
             ("testAChildThatJoinsAStandingStackFadesIn", testAChildThatJoinsAStandingStackFadesIn),
@@ -219,6 +220,40 @@ final class AndroidLayoutMotionTests: XCTestCase {
             XCTAssertNotEqual(midway, Self.padding(of: twin), "its words' frame in its padding on the way")
             XCTAssertEqual(Self.padding(of: traveled), Self.padding(of: twin), "and nothing of it once it lands")
             XCTAssertTrue(traveled.frame.width == twin.frame.width, "in a box as wide")
+        }
+    }
+
+    /// A button showing its picture alone whose box shrinks is measured on the way as it lands: what its words'
+    /// frame reaches into its padding is taken back from the picture's room too.
+    func testAPictureAloneThatShrinksIsMeasuredAsItLands() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let large = State(wrappedValue: true)
+            let host = AndroidRuntime.running(clock: clock) {
+                VStack {
+                    Button("Info").icon(.info).shows(.iconOnly).iconSize(large.wrappedValue ? 40 : 15)
+                        .horizontalAlignment(.start).id("info")
+                }
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                .width(300)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.view(id: .named("info")))
+            let unspecified = AndroidViewConstants.unspecified
+
+            large.wrappedValue = false
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now = 100
+            host.frame()
+            let (wide, measured) = (button.frame.width, button.measure(width: unspecified, height: unspecified))
+            clock.now = 200
+            host.frame()
+
+            XCTAssertGreaterThan(wide, button.frame.width + 2, "its box on the way")
+            let landed = button.measure(width: unspecified, height: unspecified)
+            XCTAssertTrue(measured == landed, "measured on the way as it lands: \(measured) for \(landed)")
         }
     }
 

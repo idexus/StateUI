@@ -242,7 +242,7 @@ class AndroidTextualView: AndroidView {
     }
 
     /// The reach its padding holds now: a box placed anew is measured before its frame follows it.
-    private var appliedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) = (0, 0, 0, 0)
+    private(set) var appliedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) = (0, 0, 0, 0)
 
     /// Measured as it stands with no words' frame: the padding the frame added taken back.
     override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
