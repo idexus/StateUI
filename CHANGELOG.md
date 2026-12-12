@@ -1506,6 +1506,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - A Web suite's filter naming nothing fails, as a run of none proves nothing; it ran nothing and passed.
 - A launch a simulator refuses is asked once more, once the simulator says it has booted, and the run says so; a
   launch refused again says what launchd lists of the application and the last of what it wrote to each stream.
+- A command hears its interrupt before its work starts: `stateui serve` told to end just after its first answer
+  could lose the signal and serve on.
 - An Android run wakes the device's screen before it starts the application - a key, no setting changed - so a
   dozing device shows it; such a run waited two minutes and ended `adb -s refused`. A step adb refuses is named by
   what it was asked past the device, its shell's by the program the shell ran (`adb shell am`).

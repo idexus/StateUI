@@ -20,16 +20,24 @@ enum Interruption {
     private static let count = Mutex(0)
     private static let work = Mutex<Task<Void, any Error>?>(nil)
 
-    /// Runs `body` as the command's work; an interrupted command ends with status 130 once its work has stopped.
+    /// Runs `body` as the command's work, once the interrupts are heard; an interrupted command ends with status 130
+    /// once its work has stopped.
+    /// Design: docs/design/tooling/command-line.md#an-interrupt
     static func run(_ body: sending @escaping () async throws -> Void) async throws {
-        let task = Task { try await body() }
-        work.withLock { $0 = task }
+        // Heard before the work starts: an interrupt that follows the work's first answer finds them standing.
         #if os(Windows)
         listen()
         #else
         let signals = listen()
         defer { for each in signals { each.cancel() } }
         #endif
+        let task = Task { try await body() }
+        // An interrupt heard before the work stood cancels it as it starts.
+        let early = work.withLock { work in
+            work = task
+            return count.withLock { $0 } > 0
+        }
+        if early { task.cancel() }
         // Whatever the work ends with once interrupted - a service's lost client among it - the interrupt is said.
         do {
             try await task.value

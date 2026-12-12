@@ -48,3 +48,9 @@ with every program it started, and the tool ends with status `130` once they
 are gone. A second interrupt ends the tool at once, with what is still
 running left as it stands. On Windows the console's Ctrl+C and Ctrl+Break are
 the interrupt.
+
+The interrupts are heard before the work starts. Listening for one sets its
+default aside first and starts the listener after, so a signal between the
+two is lost; started before them, a service could answer, be told to end in
+that gap, and wait on. An interrupt heard before the work stands cancels it
+as it starts.
