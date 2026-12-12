@@ -329,6 +329,8 @@ two modifiers.
 
 ## Split views
 
+[Review desk](#review-desk) shows an editor with its own tools beside a preview.
+
 For an editable tree of regions, groups and tab openings, see
 [Workspace layout values](workspace-layout.md). Every member of both, each in
 use: [Split views and workspaces, member by member](split-view-and-workspace-api.md).
@@ -1819,3 +1821,39 @@ nought ([Testing an application](testing.md)).
 [Platform contract](../platform-contract.md); `GalleryView` behaves as far as
 the rows it uses - the motion layout and frame reporting - are checked
 there.
+
+## Review desk
+
+Save copies the draft into the preview. Lock makes the editor read-only. Drag
+the divider to resize the panels, then choose Reset sizes on the page toolbar
+to restore the editor’s two shares and the preview’s one.
+
+```swift
+import StateUI
+
+struct ReviewDesk: View {
+    @State private var sizes = SplitViewLayout()
+    @State private var draft = "First draft"
+    @State private var saved = ""
+    @State private var locked = false
+
+    var body: some View {
+        SplitView(.horizontal, layout: $sizes) {
+            VStack {
+                Toolbar {
+                    Button("Save") { saved = draft }
+                    Toggle("Lock", isOn: $locked)
+                }
+                TextEditor($draft).isReadOnly(locked)
+            }
+            .id("editor")
+            .splitLength(.proportional(2))
+
+            ScrollView { Text(saved) }.id("preview")
+        }
+        .toolbar {
+            Button("Reset sizes") { sizes = SplitViewLayout() }
+        }
+    }
+}
+```
