@@ -163,12 +163,13 @@ page changes - pushed, popped, its edges said anew.
 
 The window's sidebar button folds the sidebar away and opens it in AppKit's
 own animation (`AppKitSidebarSplit.toggleSidebar`), by its animator in a
-group of its own whose time and curve it sets: the system's toggle inside
-such a group ends nothing it is told of. As it sets out, the detail's
-visible page lays its content out once, under the same time and curve, in
-the width it will have once the fold rests, so every box travels there with
-the divider ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding));
-as the group completes, the content stands in its own room again.
+group of its own: the system's toggle inside such a group ends nothing it is
+told of. As it sets out, the detail's visible page lays its content out once
+in the width it will have once the fold rests - the whole split's, or the
+width it last stood at beside the sidebar - to bind its texts there, while
+every box follows the divider; each layout of the pane says how far the fold
+has come ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)); as
+the group completes, the words are let go.
 
 ## A view kept as it leaves
 

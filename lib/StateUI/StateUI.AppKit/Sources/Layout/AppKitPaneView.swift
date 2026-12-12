@@ -76,7 +76,12 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
             edges: page?.contentIgnoresSafeArea ?? [], direction: page?.layoutDirection ?? .leftToRight)
     }
 
+    /// What the pane does as it is laid out at its width, before its column: a sidebar folding beside it says how
+    /// far it has come.
+    var laysOut: ((Double) -> Void)?
+
     override func layout() {
+        laysOut?(Double(bounds.width))
         super.layout()
         let place = bottomViewPlace
         let scroller = column?.visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller

@@ -23,6 +23,9 @@ struct AppKitLayoutChild: LayoutChild {
     /// Brings the view in as it is given its first place; nil for a view that simply appears.
     var enter: ((LayoutEntry) -> Void)?
 
+    /// The layouts its runtime places with, which bind a text's box while its room travels by itself.
+    weak var layouts: TravelingLayouts?
+
     /// How the view is drawn over its frame, for a layout that places it.
     var drawing: AppKitViewDrawing?
 
@@ -43,7 +46,9 @@ struct AppKitLayoutChild: LayoutChild {
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
-        Size(fittingSize(width: width.map { CGFloat($0) }, height: height.map { CGFloat($0) }))
+        // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
+        if let bound = layouts?.boundSize(of: mount, offered: values.offer(width)) { return values.sized(bound) }
+        return Size(fittingSize(width: width.map { CGFloat($0) }, height: height.map { CGFloat($0) }))
     }
 
     func firstBaseline(offered width: Double?) -> Double? {

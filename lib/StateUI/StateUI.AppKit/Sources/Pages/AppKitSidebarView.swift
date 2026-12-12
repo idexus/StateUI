@@ -62,6 +62,7 @@ final class AppKitSidebarView: AppKitPanelView {
         splitController.addSplitViewItem(sidebarItem)
         splitController.addSplitViewItem(detailItem)
         splitController.folding = { [weak self] opens in self?.fold(opens) }
+        detailSurface.laysOut = { [weak self] width in self?.paneLaysOut(width) }
         splitController.splitView.isVertical = true
         splitController.splitView.dividerStyle = .thin
         splitController.splitView.translatesAutoresizingMaskIntoConstraints = true
@@ -236,25 +237,40 @@ final class AppKitSidebarView: AppKitPanelView {
         onPresentationChanged?(presented)
     }
 
-    /// As the window's button sets the sidebar out, sets every box of the detail's visible page out for the place it
-    /// will have once the fold rests - the page's content laid out once, under the fold's law, in the width it will
-    /// have: the pane's as it rests, the whole split's or the width it last stood at beside the sidebar - each box
-    /// traveling with the divider, the words standing as they will; as AppKit's animation rests, told nil, the
-    /// content stands in its own room. Design: docs/design/host/motion.md#a-sidebar-sliding
+    /// As the window's button sets the sidebar out, binds the texts of the detail's visible page while every box
+    /// follows the divider live: their boxes grow from the ones they stand in to the ones they will rest in - the
+    /// page's content laid out once in the width it will have, the pane's as it rests: the whole split's or the width
+    /// it last stood at beside the sidebar - their words laid out there from the start; as AppKit's animation rests,
+    /// told nil, lets them go. Design: docs/design/host/motion.md#a-sidebar-sliding
     private func fold(_ opens: Bool?) {
-        guard let content = detailSurface.column?.visiblePage?.arrangedChildren.first,
+        guard let column = detailSurface.column, let content = column.visiblePage?.arrangedChildren.first,
               let element = content.native as? AppKitElement,
               let layouts = element.host?.runtime.travelingLayouts else { return }
         folds = opens != nil
-        guard let opens else { return element.travels(to: nil) }
+        guard let opens else {
+            folding = nil
+            return layouts.letWordsGo()
+        }
         let split = splitController.splitView
         let pane = Double(opens ? detailBeside ?? split.bounds.width - sidebarWidth - split.dividerThickness : split.bounds.width)
         let room = element.placedFrame
-        layouts.roomLaw = AppKitSidebarSplit.foldMotion
-        element.travels(to: Rect(
-            x: 0, y: 0, width: room.width + pane - Double(detailSurface.bounds.width), height: room.height))
-        detailSurface.layoutSubtreeIfNeeded()
-        layouts.roomLaw = nil
+        let standing = Double(detailSurface.bounds.width)
+        folding = (from: standing, to: pane, layouts: layouts)
+        layouts.bindWords(under: column) {
+            element.travels(to: Rect(x: 0, y: 0, width: room.width + pane - standing, height: room.height))
+            detailSurface.layoutSubtreeIfNeeded()
+            element.travels(to: nil)
+        }
+    }
+
+    /// The detail's pane's width as the fold set out and as it rests, while the window's button folds the sidebar.
+    private var folding: (from: Double, to: Double, layouts: TravelingLayouts)?
+
+    /// Says how far the fold has come as the pane is laid out `width` wide on its way.
+    private func paneLaysOut(_ width: Double) {
+        guard let folding else { return }
+        let span = folding.to - folding.from
+        folding.layouts.roomProgress = abs(span) < 0.5 ? 1 : (width - folding.from) / span
     }
 
     /// The detail's pane's width beside the shown sidebar, as it last stood there.
