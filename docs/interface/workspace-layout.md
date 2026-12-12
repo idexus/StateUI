@@ -280,6 +280,12 @@ struct ShelfPage: View {
 }
 ```
 
+The header's ground is the panel's own until a style says otherwise, so a
+panel whose `.panel` style fills it with a see-through color or a material
+shows its rows through the header as they pass under it. A
+`Style<Surface>(.panelHeader)` that fills it with a solid color, or with a
+material the platform blurs, keeps the header's words apart from the rows.
+
 ## Turn and maximize
 
 A layout can arrange the same openings twice: once for a workspace wider than
