@@ -1,4 +1,4 @@
-# revision 66.3
+# revision 67.3
 Button.area: ✅
 Button.dragEnded: ✓ dragAndDrop on Button: the relay's drag reports told by the driver, no drag WinUI began
 Button.dragStarting: ✓ dragAndDrop on Button: the relay's drag reports told by the driver, no drag WinUI began

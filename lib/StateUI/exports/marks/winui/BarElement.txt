@@ -1,4 +1,4 @@
-# revision 19.1
+# revision 20.1
 NavigationStack.barBackground: ☑️ WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient out from a point is drawn over the bar's box as an ellipse.
 NavigationStack.barButtonStyle: – The bar's buttons keep WinUI's own look.
 NavigationStack.barForegroundColor: ✅

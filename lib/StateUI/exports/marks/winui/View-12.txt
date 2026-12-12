@@ -1,4 +1,4 @@
-# revision 66.3
+# revision 67.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.pinchUpdated: ✓ pinch on Button: the relay's report of the manipulation handed to the host, no touch sent
 Button.presentationFrameChanged: ✅

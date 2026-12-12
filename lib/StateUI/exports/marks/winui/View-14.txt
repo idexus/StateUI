@@ -1,4 +1,4 @@
-# revision 66.3
+# revision 67.3
 Button.horizontalAlignment: ✅
 Button.layoutFrameChanged: ✅
 Button.pointerMoved: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent

@@ -1,4 +1,4 @@
-# revision 66.3
+# revision 67.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Button.transition: ✅
