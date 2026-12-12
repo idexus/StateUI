@@ -86,6 +86,38 @@ final class WebToolbarViewTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testANarrowToolbarStillMeasuresTheFullSetOfInlineActions() throws {
+        for explicitOverflow in [false, true] {
+            let width = State(wrappedValue: 760.0)
+            let host = WebRuntime.running(reducesMotion: true) {
+                ZStack {
+                    ZStack {
+                        Toolbar {
+                            Button("Save this document") {}
+                            Button("Open another preview") {}
+                            Button("Change the settings") {}
+                            if explicitOverflow { Button("Archive") {}.placement(at: .overflow) }
+                        }.id("bar")
+                    }.id("wrapper")
+                }.width(width.wrappedValue).height(50)
+            }
+            defer { host.finish() }
+            let wrapper = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("wrapper"))?.native as? WebElement)
+            let bar = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("bar"))?.native as? WebElement)
+            let native = try XCTUnwrap(bar.view as? WebBottomToolbar)
+            host.settle { (try? self.box(native, "width")) == 760 }
+            let wide = [bar, wrapper].map { $0.measured(width: nil, height: nil).size.width }
+            XCTAssertTrue(wide.allSatisfy { $0 > 250 }, "full actions together: \(wide)")
+            width.wrappedValue = 80
+            host.settle { (try? self.box(native, "width")) == 80 }
+            let before = try WebBrowser.evaluate("[...e.querySelectorAll('.stateui-bar-group, .stateui-bar-actions > button')].map(b => b.hidden).join(',')", on: native.node)
+            XCTAssertTrue(try WebBrowser.truth("!e.hidden", on: native.more.node), "the crowded bar offers More")
+            let narrow = [bar, wrapper].map { $0.measured(width: nil, height: nil).size.width }
+            XCTAssertEqual(narrow, wide, "a layout measures its actions even while the bar folds them into More")
+            XCTAssertEqual(try WebBrowser.evaluate("[...e.querySelectorAll('.stateui-bar-group, .stateui-bar-actions > button')].map(b => b.hidden).join(',')", on: native.node), before)
+        }
+    }
+
     private func box(_ view: WebDOMView, _ side: String) throws -> Double {
         try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
     }

@@ -125,6 +125,7 @@ final class WebBottomToolbar: WebDOMView {
         buttons = kept
         runs = BarPart.groups(of: actions.start) + BarPart.groups(of: actions.end)
         placed = actions.overflowSections
+        attribute("data-placed-overflow", placed.isEmpty ? nil : "")
         WebRelay.insert(more.node, into: trailing.node, at: ending.count)
         standByWhatItHolds()
         fit()

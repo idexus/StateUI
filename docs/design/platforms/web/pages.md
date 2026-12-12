@@ -168,7 +168,10 @@ variables (`--stateui-bar-background`, `--stateui-bar-filter`,
 `--stateui-bar-foreground`), and none of its own where it is given none.
 Its buttons' style and its groups' spacing are the foot's. It shows its
 groups as its children are arranged, and the browser lays it out as wide as
-its room.
+its room. An unbounded measurement of an in-content toolbar, including one inside another
+layout, measures its full inline groups. More takes space in that measurement only when
+the author placed commands in the overflow. The fitted bar resumes its previous visibility
+when the read finishes.
 
 A page's foot holding nothing hides itself (`hidden`). A toolbar standing
 in content writes nothing of its showing: `hidden` is what the host layer's
