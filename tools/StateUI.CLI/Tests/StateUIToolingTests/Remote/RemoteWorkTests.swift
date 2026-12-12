@@ -195,8 +195,10 @@ final class RemoteWorkTests: XCTestCase {
         XCTAssertEqual(office.machineHosts, [own], "its hosts kept as its service said them")
         office.hosts = [HostPlace(host: own, place: .machine)]
 
-        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office])
-        let reached = try await work.reached("office", host: own, checkout: state, reporter: BuildReporter())
+        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office], permit: BuildPermit(folder: state.appendingPathComponent("permit")))
+        let turn = try await work.turn("office", host: own, checkout: state, work: "a look", reporter: BuildReporter())
+        defer { turn.end() }
+        let reached = turn.reached
         XCTAssertEqual(reached.name, "office")
         XCTAssertEqual(reached.destination.kind, .remote)
         XCTAssertEqual(reached.destination.version, Machine.current.system)
@@ -206,12 +208,30 @@ final class RemoteWorkTests: XCTestCase {
         XCTAssertEqual(opening.server.version, Release.version)
 
         do {
-            _ = try await work.reached("nowhere", host: own, checkout: state, reporter: BuildReporter())
+            _ = try await work.turn("nowhere", host: own, checkout: state, work: "a look", reporter: BuildReporter())
             XCTFail("a machine of no name was reached")
         } catch let error as ToolingError {
             XCTAssertEqual(error.code, .invalidConfiguration)
             XCTAssertTrue(error.message.contains("nowhere"), error.message)
         }
+    }
+
+    /// A machine is held by one identity whichever road reaches it: a guest by its own identifier, through its service
+    /// too - a pairing bears the guest's name - and a machine paired alone by the identity its service said.
+    func testAMachineIsHeldByOneIdentityWhicheverRoadReachesIt() {
+        var ubuntu = guest("ubuntu")
+        (ubuntu.id, ubuntu.name) = ("{6584}", "Ubuntu")
+        let pairing = RemoteMachine(
+            name: "Ubuntu", address: "10.211.55.11", port: 7979, client: "c", token: "t", service: "s", identity: "ubuntu-identity")
+        var office = RemoteMachine(
+            name: "office", address: "10.0.0.2", port: 7979, client: "c", token: "t", service: "s", identity: "office-identity")
+        let guests = [ubuntu]
+        XCTAssertEqual(RemoteWork.identity(of: .guest(ubuntu, paired: nil), among: guests), "guest {6584}")
+        XCTAssertEqual(RemoteWork.identity(of: .guest(ubuntu, paired: pairing), among: guests), "guest {6584}")
+        XCTAssertEqual(RemoteWork.identity(of: .paired(pairing), among: guests), "guest {6584}", "the guest on its devices' road")
+        XCTAssertEqual(RemoteWork.identity(of: .paired(office), among: guests), "paired office-identity")
+        office.identity = nil
+        XCTAssertEqual(RemoteWork.identity(of: .paired(office), among: nil), "paired 10.0.0.2:7979")
     }
 
     /// A machine works one command at a time: a second command's turn there - so its copy, which only a turn makes -

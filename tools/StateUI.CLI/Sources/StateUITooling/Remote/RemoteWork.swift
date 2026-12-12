@@ -348,45 +348,43 @@ public struct RemoteWork: Sendable {
         return (project, application, library)
     }
 
-    /// The machine `device` names - for `host`'s work, or any work of the checkout where none is given - its stateui
-    /// of the StateUI checkout `checkout` where this Mac lays it in its guest, answering this tool's work: a guest of
-    /// this Mac, through its service where it is paired and answers, else `prlctl exec`; a machine paired, through its
-    /// service.
-    func reached(
-        _ device: String?, host: HostFamily?, onItsDevice: Bool = false, checkout: URL, reporter: BuildReporter
-    ) async throws -> Reached {
-        try await reached(try await machines().named(device, for: host, onItsDevice: onItsDevice), checkout: checkout, reporter: reporter)
-    }
-
     /// The machine `device` names reached in this command's turn for `work`: waited for while another command of this
     /// machine works there, the reporter told for whom.
     func turn(
         _ device: String?, host: HostFamily?, onItsDevice: Bool = false, checkout: URL, work: String, reporter: BuildReporter
     ) async throws -> Turn {
-        let machine = try await machines().named(device, for: host, onItsDevice: onItsDevice)
-        let lease = try await permit.hold(.machine(Self.identity(of: machine)), for: "\(work) on \(device ?? "")", reporter: reporter)
+        let machines = await machines()
+        let machine = try machines.named(device, for: host, onItsDevice: onItsDevice)
+        let lease = try await permit.hold(
+            .machine(Self.identity(of: machine, among: machines.guests)), for: "\(work) on \(device ?? "")", reporter: reporter)
         do {
-            return Turn(reached: try await reached(machine, checkout: checkout, reporter: reporter), lease: lease)
+            return Turn(reached: try await reached(machine, checkout: checkout, holding: lease, reporter: reporter), lease: lease)
         } catch {
             lease.release()
             throw error
         }
     }
 
-    /// The identity a machine is held by, whichever road reaches it: a guest's own identifier, a paired machine's
-    /// identity as its service said it.
-    static func identity(of machine: OtherMachine) -> String {
+    /// The identity a machine is held by, whichever road reaches it: a guest's own identifier - through its pairing
+    /// too, which bears the guest's name among `guests` - a machine paired alone by the identity its service said.
+    static func identity(of machine: OtherMachine, among guests: [ParallelsGuests.Guest]?) -> String {
         switch machine {
         case .guest(let guest, _): "guest \(guest.id)"
-        case .paired(let paired): "paired \(paired.identity ?? "\(paired.address):\(paired.port)")"
+        case .paired(let paired):
+            guests?.first { $0.name == paired.name }.map { "guest \($0.id)" }
+                ?? "paired \(paired.identity ?? "\(paired.address):\(paired.port)")"
         }
     }
 
-    /// `machine` reached, its stateui of the StateUI checkout `checkout` answering this tool's work.
-    private func reached(_ machine: OtherMachine, checkout: URL, reporter: BuildReporter) async throws -> Reached {
+    /// `machine` reached - held, `held` - its stateui of the StateUI checkout `checkout` where this Mac lays it in its
+    /// guest, answering this tool's work: a guest of this Mac, through its service where it is paired and answers,
+    /// else `prlctl exec`; a machine paired, through its service.
+    private func reached(
+        _ machine: OtherMachine, checkout: URL, holding held: BuildPermit.Lease, reporter: BuildReporter
+    ) async throws -> Reached {
         switch machine {
         case .guest(let guest, let paired):
-            let readied = try await self.readied(guest, checkout: checkout, reporter: reporter)
+            let readied = try await self.readied(guest, checkout: checkout, holding: held, reporter: reporter)
             var (served, road, through) = (readied.served, "prlctl exec", RemoteMachine?.none)
             if let paired {
                 let network = ServedTool(remote: paired, workspaceUri: readied.places.uri(of: readied.places.root))
@@ -408,8 +406,11 @@ public struct RemoteWork: Sendable {
     }
 
     /// `guest` running, its stateui - of the StateUI checkout `checkout` - laid where it stands not, was laid from other
-    /// sources or speaks not this tool's work, and answering over `prlctl exec`.
-    func readied(_ guest: ParallelsGuests.Guest, checkout: URL, reporter: BuildReporter) async throws -> Readied {
+    /// sources or speaks not this tool's work, and answering over `prlctl exec`: in a command's hold of the guest
+    /// alone, `held`, so no laying replaces the stateui another command works through.
+    func readied(
+        _ guest: ParallelsGuests.Guest, checkout: URL, holding held: BuildPermit.Lease, reporter: BuildReporter
+    ) async throws -> Readied {
         guard let prlctl = guests.prlctl else {
             throw ToolingError(.missingToolchain, "Parallels Desktop's prlctl is not here: its Pro or Business edition has it.")
         }

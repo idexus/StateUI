@@ -40,9 +40,12 @@ A device, a simulator or an emulator is held too, by its identifier: a
 suite from its install until what it proved is taken off the device, an
 application's launch from its install until it has started (`DeviceUse`) -
 an application started on a device a suite's tests stand on would take its
-screen. A folder several builds share is held while it is made: WinUI's
-projection is checked again once the wait is over, so the second build finds
-the first's. A NuGet package is unpacked beside its place and put there at
+screen. Another machine - a guest, a machine paired - is held by its identity
+while a command works there, from before it is reached until its work is
+done ([One command at a time](service.md#one-command-at-a-time)): the copy
+there is one folder every such command writes. A folder several builds
+share is held while it is made: WinUI's projection is checked again once the
+wait is over, so the second build finds the first's. A NuGet package is unpacked beside its place and put there at
 once (`WinUIPackages.place`), so one found is one finished.
 
 Each is a lock the system holds on a file of the resource under `builds` in

@@ -19,7 +19,12 @@ struct GuestPairing: Sendable {
         guard let found = await guests.list().first(where: { $0.name == device || $0.id == device }) else {
             throw ToolingError(.invalidConfiguration, "No guest named \(device) stands here: `stateui devices` lists them.")
         }
-        let readied = try await RemoteWork(guests: guests, remotes: []).readied(found, checkout: checkout, reporter: reporter)
+        let work = RemoteWork(guests: guests, remotes: [])
+        let held = try await work.permit.hold(
+            .machine(RemoteWork.identity(of: .guest(found, paired: nil), among: nil)), for: "a pairing on \(found.name)",
+            reporter: reporter)
+        defer { held.release() }
+        let readied = try await work.readied(found, checkout: checkout, holding: held, reporter: reporter)
         let (commands, tool) = (readied.commands, readied.places.tool)
         let environment = await commands.sessionEnvironment()
         func command(_ arguments: [String]) -> (String, [String]) {
