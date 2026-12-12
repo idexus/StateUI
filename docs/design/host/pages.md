@@ -80,6 +80,14 @@ another tab that exists, and says which tab showed before it. The tab shown
 among the tabs there are is one answer for the view and its row alike: the
 selected one while it is there, else the last there is (`shown(among:)`).
 
+The tree asks among its tabs by their elements, so a tab the user sees stays
+shown as the tabs move: before the tree's request is taken, the tab shown -
+chosen, or the first while none is - is selected at its new place where its
+element still stands (`follow`). The order is the type's: one call takes the
+tabs and the request, so no host follows a move after the tree's request has
+already moved the selection. Where the tab shown went, its place stays shown,
+as above; a tab the tree asks for anew is shown however the tabs moved.
+
 Where the tree's selection names a tab that went - the tree says -1 - while
 tabs stand, the host shows one of them by that rule and tells the tree which
 (`ask`, `tabShownInstead`), so the selection follows what the user sees: the

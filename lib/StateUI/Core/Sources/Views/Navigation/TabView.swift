@@ -40,7 +40,7 @@
 /// a tab the user selects is written back into it. Tabs are data: describing
 /// another array adds or removes tabs, and when the showing tab is removed the
 /// platform shows another and the binding follows it - nothing while there
-/// are no tabs.
+/// are no tabs. A tab moved stays shown, at its new place.
 ///
 /// Each tab must be a distinct value. A page is keyed by its tab alone, so tabs
 /// can be reordered without their pages being rebuilt.

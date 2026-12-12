@@ -78,7 +78,7 @@ extension AndroidElement {
             row.color = .color(red: 255, green: 255, blue: 255, alpha: 170)
         }
         if let written = colors.foreground { row.selectedColor = written }
-        if let shownInstead = tabs.show(row, requested: element.whole(.selectedTab)) {
+        if let shownInstead = tabs.show(row, requested: element.whole(.selectedTab), among: element.arrangedChildren.map(\.id)) {
             host?.runtime.tabShownInstead(element, shownInstead)
         }
         tabs.onSelection = { [weak self] previous, selected in self?.selectTab(from: previous, to: selected) }

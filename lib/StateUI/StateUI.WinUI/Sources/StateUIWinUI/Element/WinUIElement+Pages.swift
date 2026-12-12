@@ -24,7 +24,9 @@ extension WinUIElement {
         case .tabView:
             guard let tabs = view as? WinUITabView else { return }
             tabs.tabsShownByWindow = element.tabsStandInWindow
-            if let shownInstead = tabs.show(arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab)) {
+            if let shownInstead = tabs.show(
+                arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab),
+                among: element.arrangedChildren.map(\.id)) {
                 host?.runtime.tabShownInstead(element, shownInstead)
             }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }

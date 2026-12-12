@@ -15663,7 +15663,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Text("Present the tabs, change tabs, press each tab's actions and close Drafts while it shows.")
+                Text("Present the tabs, change and swap them, press each tab's actions and close Drafts while it shows.")
                     .font(.size(12))
                     .textColor(Palette.subtle)
 
@@ -15746,6 +15746,9 @@ enum Listings {
                     // `onSelectionChanged` stays silent.
                     Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
                         .accessibilityIdentifier("tabs.drafts.\(name.lowercased())")
+                    // Moved, the tab shown stays shown at its new place.
+                    Button("Swap the tabs") { offered.reverse() }
+                        .accessibilityIdentifier("tabs.swap.\(name.lowercased())")
                 }
                 .spacing(16)
                 .padding(24)

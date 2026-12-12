@@ -40,7 +40,7 @@ extension AppKitElement {
         let shownInstead = tabs.setItems(
             element.arrangedChildren.map(\.appKit).compactMap { child in
                 child.layoutItem.map {
-                    AppKitTab(layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
+                    AppKitTab(id: child.element.id, layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
                 }
             },
             requestedIndex: element.whole(.selectedTab))

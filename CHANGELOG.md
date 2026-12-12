@@ -1199,6 +1199,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the selection names, the platform shows another - the one at its place, else the last - and the selection now
   takes it, where it kept naming a tab that was gone; with no tabs it keeps its value. No observer of the user's
   selection hears it. [Tabs](docs/interface/navigation-and-presentation.md#tabs)
+- **A tab moved stays shown.** Tabs described in another order kept showing the PLACE the tab shown stood at -
+  another tab, which nobody chose - where no selection was bound; the tab shown now stays shown, at its new place, on
+  every platform. [Tabs](docs/interface/navigation-and-presentation.md#tabs)
 - **The bar at a page's foot takes the room between its groups.** On the Web its groups stand as far apart as
   `.barGroupSpacing(_:)` says, a value or a state, as the window's bar does; they stood the stylesheet's room apart.
 - **A bar's item stays itself as another comes before it.** An item with an `.id` standing alone on a bar was made

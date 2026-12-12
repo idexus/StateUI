@@ -159,6 +159,28 @@
                 s.turn()
                 s.expect(heard.values, [1], "a choice of the user's heard once")
             },
+            ConformanceCase("aTabMovedStaysShown", proves: [
+                VerdictSubject(TabViewContract.self),
+            ], needs: [VerdictSubject(TabViewContract.selectedTabChanged)]) { s in
+                let offered = State(wrappedValue: [0, 1, 2])
+                s.start(reducesMotion: true) {
+                    TabView(offered.wrappedValue) { tab in VStack { Text("Tab \(tab)") }.id("tab\(tab)") }
+                }
+                let tabs = try s.element(ofType: TabViewContract.nodeType)
+                try s.perform(.choose(1), on: tabs)
+                try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 1 }
+
+                offered.wrappedValue = [2, 0, 1]
+                for _ in 0..<5 { s.turn() }
+                s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 2, "the tab the user chose, at its new place")
+                s.expect(try s.held(VisualElementContract.isVisible, on: s.element("tab1")), true, "its page shown")
+
+                offered.wrappedValue = [2, 0]
+                s.settle { tabs.children.count == 2 }
+                for _ in 0..<5 { s.turn() }
+                s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 1,
+                    "the tab shown gone: the tab at its place, else the last")
+            },
         ]
     }
 }

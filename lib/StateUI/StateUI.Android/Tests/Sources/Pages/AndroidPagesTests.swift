@@ -717,8 +717,9 @@ final class AndroidPagesTests: XCTestCase {
             let pages = host.views(AndroidSingleChildView.self)
             var row = AndroidTabView.Row()
             row.tabs = (0..<3).map { AndroidTabView.Tab(title: "Tab \($0)", picture: nil) }
+            let tabbed = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
 
-            tabs.show(row, requested: 5)
+            tabs.show(row, requested: 5, among: tabbed.arrangedChildren.map(\.id))
             host.layOut()
             XCTAssertEqual(tabs.markedTab, 2, "the row marks the tab shown")
             XCTAssertTrue(tabs.heldViews().first === pages.last, "the last there is")

@@ -122,7 +122,7 @@ private struct TabsInASheet: ExampleContent {
 
     var body: some View {
         VStack {
-            Text("Present the tabs, change tabs, press each tab's actions and close Drafts while it shows.")
+            Text("Present the tabs, change and swap them, press each tab's actions and close Drafts while it shows.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
@@ -144,7 +144,7 @@ private struct TabsInASheet: ExampleContent {
     var notes: (any View)? {
         Text("Each tab is a stack of its own: its bar, its actions and its pushed pages stay with it as the tabs "
             + "change, and the sheet's close button stands on every tab's bar. A tab closed while it shows leaves "
-            + "the other shown, and the selection follows it.")
+            + "the other shown, and the selection follows it; swapped, the tab shown stays shown.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }
@@ -216,6 +216,9 @@ private struct MailSheet: View {
             // `onSelectionChanged` stays silent.
             Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
                 .accessibilityIdentifier("tabs.drafts.\(name.lowercased())")
+            // Moved, the tab shown stays shown at its new place.
+            Button("Swap the tabs") { offered.reverse() }
+                .accessibilityIdentifier("tabs.swap.\(name.lowercased())")
         }
         .spacing(16)
         .padding(24)

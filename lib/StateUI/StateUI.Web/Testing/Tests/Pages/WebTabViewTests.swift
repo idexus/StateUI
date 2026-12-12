@@ -16,7 +16,7 @@ final class WebTabViewTests: XCTestCase {
         tabs.onSelection = { told.append(($0, $1)) }
 
         tabs.setTabs([first, second])
-        tabs.show(["Example", "In Code"], icons: [], requested: 0)
+        tabs.show(["Example", "In Code"], icons: [], requested: 0, among: [.named("example"), .named("code")])
         XCTAssertNil(WebPage.attribute(of: first.node, "data-covered"))
         XCTAssertEqual(WebPage.attribute(of: second.node, "data-covered"), "")
 

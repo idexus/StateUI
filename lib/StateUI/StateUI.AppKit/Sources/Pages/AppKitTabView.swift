@@ -9,6 +9,7 @@ import AppKit
 /// One page offered by a native AppKit tab bar.
 @MainActor
 struct AppKitTab {
+    let id: ElementID
     let layout: AppKitLayoutChild
     let title: String?
     let image: NSImage?
@@ -79,7 +80,7 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     /// Design: docs/design/host/pages.md#tabs
     @discardableResult
     func setItems(_ items: [AppKitTab], requestedIndex: Int?) -> Int? {
-        let asked = selection.ask(requestedIndex, among: items.count)
+        let asked = selection.ask(requestedIndex, among: items.map(\.id))
         // THE TABS IT HAS, SELECTED AS THEY ARE: a patch on its way to a page
         // applies this view again, and that asks nothing of it.
         guard asked.changed || asked.tell != nil || !Self.sameTabs(self.items, items) else { return nil }

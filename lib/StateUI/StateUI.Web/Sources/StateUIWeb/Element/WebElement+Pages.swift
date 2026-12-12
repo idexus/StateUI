@@ -50,7 +50,7 @@ extension WebElement {
             let shownInstead = tabs.show(
                 element.arrangedChildren.map { $0.value(PageElementContract.title.token)?.string ?? "" },
                 icons: element.arrangedChildren.map { HostPicture($0.value(.icon)) },
-                requested: element.whole(.selectedTab))
+                requested: element.whole(.selectedTab), among: element.arrangedChildren.map(\.id))
             if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         }

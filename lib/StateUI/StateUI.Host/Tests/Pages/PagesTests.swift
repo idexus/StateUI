@@ -360,36 +360,63 @@ final class PagesTests: XCTestCase {
     /// saying nothing.
     func testATreeNamingNoTabIsToldTheOneShownOnce() {
         var selection = TabSelection()
-        XCTAssertEqual(selection.ask(-1, among: 3).tell, 0, "a first description naming none: the first shown")
-        XCTAssertNil(selection.ask(-1, among: 3).tell, "said again, told once")
-        let named = selection.ask(1, among: 3)
+        XCTAssertEqual(selection.ask(-1, among: tabs(3)).tell, 0, "a first description naming none: the first shown")
+        XCTAssertNil(selection.ask(-1, among: tabs(3)).tell, "said again, told once")
+        let named = selection.ask(1, among: tabs(3))
         XCTAssertTrue(named.changed)
         XCTAssertNil(named.tell, "a tab it names")
-        XCTAssertEqual(selection.ask(-1, among: 2).tell, 1, "the named tab gone: another at its place")
-        XCTAssertNil(selection.ask(-1, among: 2).tell, "told once")
-        XCTAssertNil(selection.ask(0, among: 2).tell, "a tab named anew in the same write")
-        XCTAssertEqual(selection.ask(-1, among: 2).tell, 0, "named none again after naming one: told anew")
+        XCTAssertEqual(selection.ask(-1, among: tabs(2)).tell, 1, "the named tab gone: another at its place")
+        XCTAssertNil(selection.ask(-1, among: tabs(2)).tell, "told once")
+        XCTAssertNil(selection.ask(0, among: tabs(2)).tell, "a tab named anew in the same write")
+        XCTAssertEqual(selection.ask(-1, among: tabs(2)).tell, 0, "named none again after naming one: told anew")
 
         var shrunk = TabSelection()
-        _ = shrunk.ask(2, among: 3)
-        XCTAssertEqual(shrunk.ask(-1, among: 2).tell, 1, "the last there is")
+        _ = shrunk.ask(2, among: tabs(3))
+        XCTAssertEqual(shrunk.ask(-1, among: tabs(2)).tell, 1, "the last there is")
 
         var emptied = TabSelection()
-        _ = emptied.ask(1, among: 2)
-        XCTAssertNil(emptied.ask(-1, among: 0).tell, "no tabs, nothing to tell")
-        XCTAssertEqual(emptied.ask(-1, among: 2).tell, 1, "refilled, the tab shown told")
+        _ = emptied.ask(1, among: tabs(2))
+        XCTAssertNil(emptied.ask(-1, among: []).tell, "no tabs, nothing to tell")
+        XCTAssertEqual(emptied.ask(-1, among: tabs(2)).tell, 1, "refilled, the tab shown told")
 
         var unsaid = TabSelection()
-        XCTAssertNil(unsaid.ask(nil, among: 3).tell, "a tree saying nothing")
+        XCTAssertNil(unsaid.ask(nil, among: tabs(3)).tell, "a tree saying nothing")
     }
 
-    /// With no selection held, a tab moved before the one shown leaves the PLACE shown - whichever tab stands there
-    /// now, not the tab: the rule as it stands while the question of keeping the tab is open (open-questions.md,
-    /// 2026-12-09).
-    func testATabMovedBeforeTheOneShownLeavesItsPlaceShown() {
-        var selection = TabSelection()
-        XCTAssertEqual(selection.select(1, of: 3), 0)
-        XCTAssertEqual(selection.shown(among: 3), 1, "the place shown, the tabs moved under it")
+    /// A TAB MOVED STAYS SHOWN: the tab the user sees - chosen, or the first while none is - is selected at its new
+    /// place; where it went, its place stays shown; tabs standing as they stood change nothing; a tab the tree asks
+    /// for anew is shown however the tabs moved.
+    func testATabMovedStaysShown() {
+        let (a, b, c) = (ElementID.named("a"), ElementID.named("b"), ElementID.named("c"))
+        var chosen = TabSelection()
+        _ = chosen.ask(nil, among: [a, b, c])
+        XCTAssertEqual(chosen.select(1, of: 3), 0)
+        XCTAssertTrue(chosen.ask(nil, among: [c, a, b]).changed, "the selection follows its tab")
+        XCTAssertEqual(chosen.shown(among: 3), 2, "b at its new place")
+        XCTAssertFalse(chosen.ask(nil, among: [c, a, b]).changed, "standing as they stood")
+
+        var first = TabSelection()
+        _ = first.ask(nil, among: [a, b, c])
+        _ = first.ask(nil, among: [c, a, b])
+        XCTAssertEqual(first.shown(among: 3), 1, "the first shown, none chosen: a at its new place")
+
+        var gone = TabSelection()
+        _ = gone.ask(nil, among: [a, b, c])
+        _ = gone.select(1, of: 3)
+        _ = gone.ask(nil, among: [a, c])
+        XCTAssertEqual(gone.shown(among: 2), 1, "b gone: the tab at its place")
+
+        var bound = TabSelection()
+        _ = bound.ask(1, among: [a, b, c])
+        XCTAssertTrue(bound.ask(2, among: [c, a, b]).changed)
+        XCTAssertEqual(bound.shown(among: 3), 2, "the tree's own tab, where it moved")
+        XCTAssertTrue(bound.ask(0, among: [b, c, a]).changed, "another tab asked for as they move")
+        XCTAssertEqual(bound.shown(among: 3), 0)
+    }
+
+    /// Tabs `0..<count`, each an element of its own.
+    private func tabs(_ count: Int) -> [ElementID] {
+        (0..<count).map { ElementID.named("tab\($0)") }
     }
 
     /// The tab shown among the tabs there are: the selected one while it is there, else the last - one answer for the

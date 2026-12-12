@@ -4,7 +4,8 @@
 @_spi(Host) import StateUI
 
 /// Which tab a tabbed view shows, the same on every host: none selected until the tree or the user selects one; a tab
-/// the tree asks for anew is selected; the user's selection stands where it is another tab there is.
+/// the tree asks for anew is selected; the user's selection stands where it is another tab there is; the tab shown
+/// stays shown as the tabs move.
 /// Design: docs/design/host/pages.md#tabs
 @_spi(Host) public struct TabSelection: Equatable, Sendable {
     /// The tab selected; nil until one is.
@@ -35,18 +36,35 @@
     /// The tab told the tree last, where it named none there is; nil once it names one.
     public private(set) var told: Int?
 
-    /// The tree asks `requested` among `count` tabs - an index, -1 for a selection naming no tab there is, nil for
-    /// none said: whether the selection changed, and the tab to tell the tree where it named none while tabs stand -
-    /// the one shown, once, until it names a tab again.
-    public mutating func ask(_ requested: Int?, among count: Int) -> (changed: Bool, tell: Int?) {
-        guard let requested else { return (false, nil) }
+    /// The tabs asked among last, by their elements.
+    private var tabs: [ElementID] = []
+
+    /// The tree asks `requested` among `tabs`, by their elements - an index, -1 for a selection naming no tab there
+    /// is, nil for none said: whether the selection changed, and the tab to tell the tree where it named none while
+    /// tabs stand - the one shown, once, until it names a tab again. The tab shown moves with its element first.
+    /// Design: docs/design/host/pages.md#tabs
+    public mutating func ask(_ requested: Int?, among tabs: [ElementID]) -> (changed: Bool, tell: Int?) {
+        let followed = follow(tabs)
+        guard let requested else { return (followed, nil) }
         guard requested < 0 else {
             told = nil
-            return (request(requested), nil)
+            return (request(requested) || followed, nil)
         }
-        guard let shown = shown(among: count), shown != told else { return (false, nil) }
+        guard let shown = shown(among: tabs.count), shown != told else { return (followed, nil) }
         told = shown
-        return (false, shown)
+        return (followed, shown)
+    }
+
+    /// The tabs stand as `tabs` now: the tab shown is selected at its new place where it is still there; where it
+    /// went, its place stays shown.
+    private mutating func follow(_ tabs: [ElementID]) -> Bool {
+        defer { self.tabs = tabs }
+        guard let shown = shown(among: self.tabs.count), let place = tabs.firstIndex(of: self.tabs[shown]),
+              place != shown
+        else { return false }
+
+        selected = place
+        return true
     }
 
     /// The user selects tab `index` of `count`: the tab shown before, where the selection changed; nil where it did

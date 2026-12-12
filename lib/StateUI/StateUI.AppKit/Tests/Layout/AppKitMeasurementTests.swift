@@ -370,7 +370,7 @@ final class AppKitMeasurementTests: XCTestCase {
         page.setItem(AppKitLayoutChild(view: label))
         let tabs = AppKitTabView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
         tabs.setItems(
-            [AppKitTab(layout: AppKitLayoutChild(view: page), title: "One", image: nil)],
+            [AppKitTab(id: .named("one"), layout: AppKitLayoutChild(view: page), title: "One", image: nil)],
             requestedIndex: 0)
         tabs.layoutSubtreeIfNeeded()
 

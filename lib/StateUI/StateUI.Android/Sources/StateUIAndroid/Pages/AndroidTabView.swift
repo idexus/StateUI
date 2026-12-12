@@ -43,12 +43,12 @@ final class AndroidTabView: AndroidLayoutView {
         (selectedItem.map { [$0.view] } ?? []) + [row]
     }
 
-    /// Shows `row` and the tab the tree asks for, where the user has not selected another since; answers the tab shown
-    /// instead of one the tree named that went, to tell it.
+    /// Shows `row` and the tab the tree asks for among `elements`, where the user has not selected another since;
+    /// answers the tab shown instead of one the tree named that went, to tell it.
     /// Design: docs/design/host/pages.md#tabs
     @discardableResult
-    func show(_ row: Row, requested: Int?) -> Int? {
-        let asked = selection.ask(requested, among: row.tabs.count)
+    func show(_ row: Row, requested: Int?, among elements: [ElementID]) -> Int? {
+        let asked = selection.ask(requested, among: elements)
         if asked.changed {
             holdChildren()
             invalidateMeasurements()
