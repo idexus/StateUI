@@ -21,7 +21,8 @@ final class WinUIDriverLifetimeTests: XCTestCase {
             defer { try? nextWindow.closeNow() }
             let button = try XCTUnwrap(next.runtime?.views(WinUIButtonView.self).first)
             stateui_winui_button_invoke(button.handle)
-            let appearanceDeadline = ContinuousClock.now + .seconds(5)
+            // The shell's first dialog in a process stands late beside other work: the wait ends as it stands.
+            let appearanceDeadline = ContinuousClock.now + .seconds(60)
             while stateui_winui_file_dialog() < 0, ContinuousClock.now < appearanceDeadline { next.step() }
             XCTAssertGreaterThanOrEqual(stateui_winui_file_dialog(), 0, "the successor's native file dialog appeared")
             guard stateui_winui_file_dialog() >= 0 else { return }
