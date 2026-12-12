@@ -212,29 +212,37 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(layout.measuredAt[1]?.count ?? 0, measures, "its words measured not")
     }
 
-    /// A words child under a room that travels by itself - a page beside a sliding sidebar - stands its words laid out
-    /// at the size they will have once the room rests, every box following the room as it goes, until they are let go.
-    func testWordsBoundForTheirRestingSizeStandThereAsTheirRoomTravels() {
+    /// Under a room traveling by itself - a page beside a sliding sidebar - an arrangement in the room it goes to
+    /// travels there under the room's law rather than arrives: every box takes the places between, a text's as any -
+    /// never measured at the widths between - and the words stand laid out where they will rest.
+    func testARoomTravelingByItselfTakesItsBoxesAlong() {
         let layout = HandWoundLayout()
         let caption = Placed(takingWordsFrame: true)
-        let words: [UInt64: Size] = [1: Size(width: 100, height: 21)]
-        func arrange(_ width: Double, height: Double = 21, room: Double) {
-            layout.arrange(
-                [(caption, 1, Rect(x: 0, y: 0, width: width, height: height))], width: room, patched: false,
-                measured: [1], words: words)
+        let row = Placed()
+        let words: [UInt64: Size] = [1: Size(width: 100, height: 42)]
+        func arrange(_ width: Double, height: Double, room: Double) {
+            layout.arrange([
+                (caption, 1, Rect(x: 0, y: 0, width: width, height: height)),
+                (row, 2, Rect(x: 0, y: 60, width: width, height: 30)),
+            ], width: room, patched: false, measured: [1, 2], words: words)
         }
-        arrange(100, room: 300)
-        layout.travelingLayouts.bindWords([1: Size(width: 60, height: 42)])
-        arrange(90, room: 290)
-        XCTAssertEqual(caption.placedFrame.width, 90, "its box follows the room")
-        XCTAssertEqual(caption.wordsFrame, Rect(x: 0, y: 0, width: 60, height: 42), "its words at the size they rest at")
-        arrange(70, room: 270)
-        XCTAssertEqual(caption.wordsFrame, Rect(x: 0, y: 0, width: 60, height: 42), "with each place of its box")
+        arrange(200, height: 21, room: 300)
+        layout.travelingLayouts.roomLaw = .eased(.milliseconds(200), curve: .linear)
+        arrange(100, height: 42, room: 200)
+        layout.travelingLayouts.roomLaw = nil
+        let measures = layout.measuredAt[1]?.count ?? 0
 
-        layout.travelingLayouts.bindWords([:])
-        XCTAssertNil(caption.wordsFrame, "let go, it stands its words itself at once")
-        arrange(60, height: 42, room: 260)
-        XCTAssertNil(caption.wordsFrame)
+        layout.frame(at: 100)
+        arrange(100, height: 42, room: 200)
+        XCTAssertEqual(row.placedFrame.width, 150, accuracy: 1e-9, "a box takes the places between")
+        XCTAssertEqual(caption.placedFrame.width, 150, accuracy: 1e-9, "a text's box too")
+        XCTAssertEqual(caption.placedFrame.height, 31.5, accuracy: 1e-9, "its height growing smoothly, not by lines")
+        XCTAssertEqual(caption.wordsFrame, Rect(x: 0, y: 0, width: 100, height: 42), "its words laid out where they rest")
+        XCTAssertEqual(layout.measuredAt[1]?.count ?? 0, measures, "measured once, where it is bound")
+
+        layout.frame(at: 200)
+        XCTAssertEqual(row.placedFrame.width, 100)
+        XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
     }
 
     /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box

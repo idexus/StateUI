@@ -356,15 +356,19 @@ the toolkit last stood. A split leaving the tree takes its slide with it:
 the tree tells the runtime the element left, and the slide stops where it
 stands, telling nothing more, whatever host showed it.
 
-While a sidebar slides, every box beside it follows the room frame by frame,
-as the layout lays it out where the room stands, and only words stand still:
-each words child stands its words laid out at the size they will have once
-the slide rests, framed in its box by their anchor and cut by it
-(`TravelingLayouts.bindWords`), so they never break at the widths the slide
-passes. The words box shown differs from the one the layout sees while the
-room travels, and is one with it at rest, when the words are let go. A host
-finds those sizes as the slide sets out by laying the page out once in the
-room it will rest in, and back in its own before anything draws.
+While a sidebar slides, the page beside it travels to the room it will rest
+in, as a layout travels: as the slide sets out, the page is laid out once
+in that room under the slide's own law (`TravelingLayouts.roomLaw`), so
+every box in it, at every depth, travels from where it stands to where it
+will rest, taking the sizes between - a text's box as any, never measured
+at the widths the slide passes, so a row grows smoothly rather than by
+whole lines - and each text's words stand laid out where they will rest,
+framed in their box and cut by it ([words on the way](#words-on-the-way)).
+The page's own box follows the slide frame by frame; its layout stays bound
+for the room it rests in until the slide rests. The words box shown differs
+from the box the layout sees while the room travels, and is one with it at
+rest. A button holding content stands no words of its own: its content's
+boxes travel as any.
 
 ## Words on the way
 
