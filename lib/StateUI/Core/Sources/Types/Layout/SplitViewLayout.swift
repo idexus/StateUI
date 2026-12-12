@@ -24,37 +24,16 @@ public struct SplitViewLayout: Equatable, Sendable {
 /// The sizes the user gave along one axis: each panel's, in the panels' order, and the share left at the end.
 struct SplitViewAxisSizes: Equatable, Sendable {
     let orientation: Orientation
-    let panels: [SplitViewPanelSize]
-    let slack: Double
+    var panels: [SplitViewPanelSize] = []
+    var slack: Double = 0
+    // An empty list applies an authored share to any panels. Older archives infer the panels from their sizes.
+    var slackPanels: [SplitPanelKey]?
 }
 
 /// One panel's size: who it is, the length it declared, and the length the user gave it.
 struct SplitViewPanelSize: Equatable, Sendable {
     let key: SplitPanelKey
-    let declared: GridLength
-    let value: GridLength
-}
-
-/// Who a panel is across launches: its `id(_:)`'s own text or number, else its place among the panels - never a
-/// hash, which a process seeds anew.
-/// Design: docs/design/host/layout.md#a-split-views-layout-kept
-enum SplitPanelKey: Hashable, Sendable {
-    case text(String)
-    case number(Int)
-    case position(Int)
-
-    /// The key of a panel identified by `identity`, standing `position`th among the panels.
-    init(_ identity: AnyHashable?, position: Int) {
-        func spelled(_ value: Any) -> SplitPanelKey? {
-            if let text = value as? String { return .text(text) }
-            if let number = value as? Int { return .number(number) }
-            return nil
-        }
-        guard let base = identity?.base else { self = .position(position); return }
-        if let key = spelled(base) { self = key; return }
-        let raw = (base as? any RawRepresentable)?.rawValue
-        self = raw.flatMap(spelled) ?? .position(position)
-    }
+    let adjustment: SplitPanelAdjustment
 }
 
 extension SplitViewLayout: Codable {
@@ -64,35 +43,39 @@ extension SplitViewLayout: Codable {
             Coded.Axis(orientation: axis.orientation == .horizontal ? "horizontal" : "vertical", slack: axis.slack,
                        panels: axis.panels.map { panel in
                            var coded = Coded.Panel(
-                               declared: .init(panel.declared.archived), size: .init(panel.value.archived))
+                               declared: .init(panel.adjustment.declared.archived), size: .init(panel.adjustment.value.archived))
                            switch panel.key {
                            case .text(let text): coded.text = text
                            case .number(let number): coded.number = number
                            case .position(let position): coded.position = position
                            }
                            return coded
-                       })
+                       }, slackPanels: axis.slackPanels)
         }).encode(to: encoder)
     }
 
     /// The sizes the text holds; one of another version, or a size no split can take, throws.
     public init(from decoder: any Decoder) throws {
         let coded = try Coded(from: decoder)
-        guard coded.version == 1 else { throw SplitEditError.invalidArchive }
+        let invalid = DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Invalid split view sizes."))
+        guard coded.version == 1 else { throw invalid }
         axes = try coded.axes.map { axis in
             guard let orientation: Orientation = axis.orientation == "horizontal" ? .horizontal
                     : axis.orientation == "vertical" ? .vertical : nil,
-                  axis.slack.isFinite, axis.slack >= 0 else { throw SplitEditError.invalidArchive }
-            return SplitViewAxisSizes(orientation: orientation, panels: try axis.panels.map { panel in
+                  axis.slack.isFinite, axis.slack >= 0 else { throw invalid }
+            let panels = try axis.panels.map { panel in
                 guard let declared = GridLength(archived: panel.declared.kind, panel.declared.value),
                       let value = GridLength(archived: panel.size.kind, panel.size.value),
+                      let adjustment = SplitPanelAdjustment(declared: declared, value: value),
                       let key: SplitPanelKey = panel.text.map({ .text($0) }) ?? panel.number.map({ .number($0) })
                           ?? panel.position.map({ .position($0) })
-                else { throw SplitEditError.invalidArchive }
-                return SplitViewPanelSize(key: key, declared: declared, value: value)
-            }, slack: axis.slack)
+                else { throw invalid }
+                return SplitViewPanelSize(key: key, adjustment: adjustment)
+            }
+            guard Set(panels.map(\.key)).count == panels.count else { throw invalid }
+            return SplitViewAxisSizes(orientation: orientation, panels: panels, slack: axis.slack, slackPanels: axis.slackPanels)
         }
-        guard Set(axes.map(\.orientation)).count == axes.count else { throw SplitEditError.invalidArchive }
+        guard Set(axes.map(\.orientation)).count == axes.count else { throw invalid }
         axes.sort { $0.orientation.rawValue < $1.orientation.rawValue }
     }
 
@@ -105,6 +88,7 @@ extension SplitViewLayout: Codable {
             var orientation: String
             var slack: Double
             var panels: [Panel]
+            var slackPanels: [SplitPanelKey]?
         }
 
         struct Panel: Codable {

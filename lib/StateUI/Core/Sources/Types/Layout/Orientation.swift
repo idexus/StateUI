@@ -15,3 +15,15 @@ public enum Orientation: Int32, Equatable, Sendable {
 }
 
 extension Orientation: HostRepresentable {}
+
+extension Orientation {
+    var archived: String { self == .horizontal ? "horizontal" : "vertical" }
+
+    init?(archived: String) {
+        switch archived {
+        case "horizontal": self = .horizontal
+        case "vertical": self = .vertical
+        default: return nil
+        }
+    }
+}

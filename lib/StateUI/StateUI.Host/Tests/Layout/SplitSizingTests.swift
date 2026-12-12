@@ -139,6 +139,15 @@ final class SplitSizingTests: XCTestCase {
         assertLengths(replay.allocation(slots, orientation: .vertical, available: 600, divider: 0), [350, 250])
     }
 
+    func testCommittedTrailingSpaceSurvivesAChangeOfPanelKeysInTheSamePatch() {
+        var sizing = SplitSizing()
+        _ = sizing.allocation([slot(1), slot(2)], orientation: .horizontal, available: 300, divider: 0)
+        sizing.apply([SplitAdjustment(orientation: .horizontal, sizes: [], slackWeight: 1)])
+        let changed = sizing.allocation([slot(1), slot(3)], orientation: .horizontal, available: 300, divider: 0)
+        assertLengths(changed, [100, 100])
+        XCTAssertEqual(changed.slack, 100)
+    }
+
     func testReconciliationInvalidatesADragWhoseNeighborWasRemoved() {
         var sizing = SplitSizing()
         let start = sizing.allocation([slot(1), slot(2)], orientation: .horizontal, available: 200, divider: 0)

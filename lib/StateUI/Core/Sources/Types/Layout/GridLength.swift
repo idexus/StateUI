@@ -59,3 +59,36 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
         }
     }
 }
+
+extension GridLength {
+    var archived: (kind: String, value: Double) {
+        switch self {
+        case .automatic: ("automatic", 0)
+        case .proportional(let share): ("proportional", share)
+        case .fixed(let points): ("fixed", points)
+        }
+    }
+
+    /// The archived length, independent of the layout that uses it.
+    init?(archived kind: String, _ value: Double) {
+        guard value.isFinite, value >= 0 else { return nil }
+        switch kind {
+        case "automatic": self = .automatic
+        case "proportional": self = .proportional(value)
+        case "fixed": self = .fixed(value)
+        default: return nil
+        }
+    }
+}
+
+extension GridLength {
+    /// Whether a divider can record this length for a child declared as `declared`.
+    func adjusts(_ declared: GridLength) -> Bool {
+        switch (declared, self) {
+        case (.automatic, .fixed(let amount)): amount.isFinite && amount >= 0
+        case (.proportional(let weight), .proportional(let amount)): weight.isFinite && weight > 0 && amount.isFinite && amount >= 0
+        case (.automatic, .proportional(let weight)): weight.isFinite && weight >= 0
+        default: false
+        }
+    }
+}

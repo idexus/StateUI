@@ -14426,6 +14426,9 @@ enum Listings {
                 Toggle("Place working copy below", isOn: $vertical).kind(.switch)
                     .accessibilityIdentifier("splitview.vertical")
 
+                Button("Swap panel sizes", action: swapSizes)
+                    .accessibilityIdentifier("splitview.swap")
+
                 Button("Reset sizes") { comparison = SplitViewLayout() }
                     .isEnabled(comparison != SplitViewLayout())
                     .accessibilityIdentifier("splitview.reset")
@@ -14439,6 +14442,17 @@ enum Listings {
                     .accessibilityIdentifier("splitview.look")
             }
             .spacing(12)
+        }
+
+        private func swapSizes() {
+            let axis: Orientation = vertical ? .vertical : .horizontal
+            var sizes = comparison
+            let original = sizes[panel: .text("original"), along: axis]
+            let working = sizes[panel: .text("working"), along: axis]
+            guard original != working else { return }
+            sizes[panel: .text("original"), along: axis] = working
+            sizes[panel: .text("working"), along: axis] = original
+            comparison = sizes
         }
 
         private var panels: SplitView {

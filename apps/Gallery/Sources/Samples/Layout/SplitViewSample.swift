@@ -36,6 +36,9 @@ struct SplitViewSample: SampleContent, ExampleContent {
             Toggle("Place working copy below", isOn: $vertical).kind(.switch)
                 .accessibilityIdentifier("splitview.vertical")
 
+            Button("Swap panel sizes", action: swapSizes)
+                .accessibilityIdentifier("splitview.swap")
+
             Button("Reset sizes") { comparison = SplitViewLayout() }
                 .isEnabled(comparison != SplitViewLayout())
                 .accessibilityIdentifier("splitview.reset")
@@ -49,6 +52,17 @@ struct SplitViewSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("splitview.look")
         }
         .spacing(12)
+    }
+
+    private func swapSizes() {
+        let axis: Orientation = vertical ? .vertical : .horizontal
+        var sizes = comparison
+        let original = sizes[panel: .text("original"), along: axis]
+        let working = sizes[panel: .text("working"), along: axis]
+        guard original != working else { return }
+        sizes[panel: .text("original"), along: axis] = working
+        sizes[panel: .text("working"), along: axis] = original
+        comparison = sizes
     }
 
     private var panels: SplitView {
@@ -74,7 +88,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each axis remembers its divider positions; the comparison keeps them across launches until Reset sizes. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
+        Text("Resize the comparison, then choose Swap panel sizes to exchange the widths or heights on the current axis. Each axis remembers its divider positions across launches until Reset sizes. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
     }
 }
 

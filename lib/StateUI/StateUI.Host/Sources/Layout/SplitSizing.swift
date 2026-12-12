@@ -122,10 +122,13 @@
         var overrides: [ElementID: SplitElementAdjustment] = [:]
         var order: [ElementID] = []
         var slack = 0.0
+        // The renderer matches a committed share to the panels in its patch. A local drag still belongs to its old slots.
+        var slackIsCommitted = false
 
         mutating func apply(_ record: SplitAdjustment?) -> Bool {
             let updates = Dictionary((record?.sizes ?? []).map { ($0.element, $0) }, uniquingKeysWith: { _, last in last })
             let end = record?.slackWeight ?? 0
+            slackIsCommitted = true
             if overrides == updates && slack == end { return false }
             overrides = updates
             order = record?.sizes.map(\.element) ?? []
@@ -134,7 +137,7 @@
         }
 
         mutating func keep(_ ids: Set<ElementID>) {
-            if declarations.keys.contains(where: { !ids.contains($0) }) { slack = 0 }
+            if !slackIsCommitted && declarations.keys.contains(where: { !ids.contains($0) }) { slack = 0 }
             declarations = declarations.filter { ids.contains($0.key) }
             overrides = overrides.filter { ids.contains($0.key) }
             order.removeAll { !ids.contains($0) }
@@ -142,7 +145,7 @@
 
         mutating func reconcile(_ slots: [SplitSlot]) {
             let next = Dictionary(uniqueKeysWithValues: slots.map { ($0.id, $0.length) })
-            if !declarations.isEmpty && next != declarations { slack = 0 }
+            if !slackIsCommitted && next != declarations { slack = 0 }
             declarations = next
             overrides = overrides.filter { next[$0.key] == $0.value.declared }
             order = slots.map(\.id)
@@ -174,6 +177,7 @@
                 overrides[slot.id] = SplitElementAdjustment(element: slot.id, declared: declared, value: value)
             }
             slack = weights.weight(for: allocation.slack)
+            slackIsCommitted = false
         }
     }
 }

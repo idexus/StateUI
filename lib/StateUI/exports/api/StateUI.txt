@@ -885,6 +885,13 @@ swift.conformance SplitNodeID: Swift.Encodable
 swift.conformance SplitNodeID: Swift.Equatable
 swift.conformance SplitNodeID: Swift.Hashable
 swift.conformance SplitNodeID: Swift.Sendable
+swift.conformance SplitPanelAdjustment: Swift.Equatable
+swift.conformance SplitPanelAdjustment: Swift.Sendable
+swift.conformance SplitPanelKey: Swift.Decodable
+swift.conformance SplitPanelKey: Swift.Encodable
+swift.conformance SplitPanelKey: Swift.Equatable
+swift.conformance SplitPanelKey: Swift.Hashable
+swift.conformance SplitPanelKey: Swift.Sendable
 swift.conformance SplitRegionID: Swift.Decodable
 swift.conformance SplitRegionID: Swift.Encodable
 swift.conformance SplitRegionID: Swift.Equatable
@@ -1356,6 +1363,7 @@ swift.enum SplitDividerContract: enum SplitDividerContract
 swift.enum SplitDividerStyle: enum SplitDividerStyle
 swift.enum SplitEdge: enum SplitEdge
 swift.enum SplitEditError: enum SplitEditError
+swift.enum SplitPanelKey: enum SplitPanelKey
 swift.enum SplitRegionTreeView: indirect enum SplitRegionTreeView
 swift.enum SplitSource: enum SplitSource
 swift.enum SplitTarget: enum SplitTarget
@@ -1682,6 +1690,9 @@ swift.enum.case SplitEditError.staleTarget: case staleTarget
 swift.enum.case SplitEditError.tooDeep: case tooDeep
 swift.enum.case SplitEditError.unknownResource: case unknownResource
 swift.enum.case SplitEditError.unsupportedTarget: case unsupportedTarget
+swift.enum.case SplitPanelKey.number(_:): case number(Int)
+swift.enum.case SplitPanelKey.position(_:): case position(Int)
+swift.enum.case SplitPanelKey.text(_:): case text(String)
 swift.enum.case SplitRegionTreeView.branch(_:_:_:): case branch(SplitNodeID, Orientation, [SplitRegionTreeView])
 swift.enum.case SplitRegionTreeView.region(_:): case region(SplitRegionID)
 swift.enum.case SplitSource.node(_:): case node(SplitNodeID)
@@ -1926,6 +1937,7 @@ swift.init SplitInitialTab.init(_:_:): init(_ key: String, _ item: Item)
 swift.init SplitLayout.init(_:): init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain
 swift.init SplitLayout.init(openings:landscape:portrait:): init(openings: [SplitInitialTab<Item>], landscape: SplitArrangement<Item.Domain>, portrait: SplitArrangement<Item.Domain>)
 swift.init SplitLayout.init(regions:): init(regions: SplitRegions<Item>)
+swift.init SplitPanelAdjustment.init(declared:value:): init?(declared: GridLength, value: GridLength)
 swift.init SplitTab.init(_:content:): init(_ title: String, @ViewBuilder content: @escaping () -> Content)
 swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
 swift.init SplitView.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
@@ -14402,6 +14414,8 @@ swift.property SplitLayout.regionTree: var regionTree: SplitRegionTreeView { get
 swift.property SplitLayout.regions: var regions: [SplitRegionID] { get }
 swift.property SplitLayout.revision: var revision: UInt64 { get }
 swift.property SplitLayout.variant: var variant: SplitVariant { get }
+swift.property SplitPanelAdjustment.declared: let declared: GridLength
+swift.property SplitPanelAdjustment.value: let value: GridLength
 swift.property SplitSelection.single: var single: Item? { get }
 swift.property SplitSelection.source: let source: SplitSource
 swift.property SplitSelection.tabs: let tabs: [SplitTabContext<Item>]
@@ -14633,6 +14647,7 @@ swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem
 swift.struct SplitInitialTab: struct SplitInitialTab<Item> where Item : SplitItem
 swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
 swift.struct SplitNodeID: struct SplitNodeID
+swift.struct SplitPanelAdjustment: struct SplitPanelAdjustment
 swift.struct SplitRegionID: struct SplitRegionID
 swift.struct SplitRegions: struct SplitRegions<Item> where Item : SplitItem
 swift.struct SplitSelection: struct SplitSelection<Item> where Item : SplitItem
@@ -14683,6 +14698,8 @@ swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>
 swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any WritableKeyPath<Value, Subject> & Sendable) -> Binding<Subject> { get }
 swift.subscript LayoutSubviews.subscript(_:): subscript(index: Int) -> LayoutSubview<ID> { get }
 swift.subscript LayoutSubviews.subscript(id:): subscript(id id: ID) -> LayoutSubview<ID>? { get }
+swift.subscript SplitViewLayout.subscript(panel:along:): subscript(panel key: SplitPanelKey, along orientation: Orientation) -> SplitPanelAdjustment? { get set }
+swift.subscript SplitViewLayout.subscript(slackAlong:): subscript(slackAlong orientation: Orientation) -> Double { get set }
 swift.type.method Application.register(): @MainActor static func register()
 swift.type.method ApplicationBuilder.buildExpression(_:): @MainActor static func buildExpression<Declared>(_ scene: Declared) -> ApplicationBuilder.Declared where Declared : Scene
 swift.type.method ApplicationBuilder.buildFinalResult(_:): @MainActor static func buildFinalResult(_ declared: ApplicationBuilder.Declared) -> Scenes

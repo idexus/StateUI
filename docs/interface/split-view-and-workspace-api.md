@@ -99,6 +99,30 @@ struct Review: View {
 }
 ```
 
+### Editing a panel's size
+
+`layout[panel: key, along: axis]` reads or replaces one `SplitPanelAdjustment`.
+The key is the immediate child's string or integer ID (`.text` or `.number`), its
+raw value for an enum, or its zero-based `.position` for a child without such an
+ID. Each adjustment pairs the declared length with the effective length. An
+automatic panel can acquire a fixed length or a proportional share. A
+proportional panel can acquire a new share, including zero. Fixed panels keep
+their declared lengths.
+
+Assign an adjustment under a new key when a new panel inherits its slot.
+Assigning `nil` restores the declared length. The other axis keeps its own
+adjustments. `slackAlong:` gives the proportional share of space remaining
+after the last panel.
+
+```swift
+func transferWidth(in sizes: inout SplitViewLayout, from old: Int, to new: Int) {
+    guard old != new else { return }
+    let oldKey = SplitPanelKey.number(old)
+    sizes[panel: .number(new), along: .horizontal] = sizes[panel: oldKey, along: .horizontal]
+    sizes[panel: oldKey, along: .horizontal] = nil
+}
+```
+
 ## Declaring a workspace's layout
 
 | Type or member | What it is |

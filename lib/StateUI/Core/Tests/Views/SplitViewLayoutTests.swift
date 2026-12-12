@@ -70,7 +70,7 @@ final class SplitViewLayoutTests: XCTestCase {
 
         let axis = try XCTUnwrap(layout.wrappedValue.axes.first)
         XCTAssertEqual(axis.panels.map(\.key), [.text("source"), .number(7), .position(2), .text("files")])
-        XCTAssertEqual(axis.panels.map(\.value), [.proportional(1.5), .proportional(0.5), .proportional(1), .proportional(1)])
+        XCTAssertEqual(axis.panels.map(\.adjustment.value), [.proportional(1.5), .proportional(0.5), .proportional(1), .proportional(1)])
     }
 
     /// A layout the program writes - one read back from text another launch wrote - is shown on the panels its keys
@@ -113,6 +113,38 @@ final class SplitViewLayoutTests: XCTestCase {
         let again = renders.render(split(layout))
         let back = try XCTUnwrap([SplitAdjustment](memberValue: try XCTUnwrap(again.properties[.adjustments])))
         XCTAssertEqual(back.first?.sizes.count, 4, "every panel standing as sized again")
+    }
+
+    func testEditedAdjustmentsFollowPanelKeysAndReachTheRenderedSplit() throws {
+        let state = State(wrappedValue: SplitViewLayout())
+        let renders = Renders()
+        let root = renders.render(split(state))
+        let ids = panels(root)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(root.events?[.resized]), with: [made(ids, [2, 1, 1, 1], slack: 0.5)]))
+        var kept = state.wrappedValue
+        let source = try XCTUnwrap(kept[panel: .text("source"), along: .horizontal])
+        XCTAssertEqual(source.declared, .fill)
+        XCTAssertEqual(source.value, .proportional(2))
+        XCTAssertEqual(kept[slackAlong: .horizontal], 0.5)
+
+        kept[panel: .number(7), along: .vertical] = source
+        kept[panel: .text("source"), along: .horizontal] = SplitPanelAdjustment(declared: .fill, value: .proportional(3))
+        kept[slackAlong: .horizontal] = 0.75
+        let restored = try XCTUnwrap(SplitViewLayout(persistentValue: kept.persistentValue))
+        XCTAssertEqual(restored[panel: .number(7), along: .vertical], source)
+        XCTAssertEqual(restored, kept)
+        state.wrappedValue = restored
+        let rendered = renders.revisit(changed: [ObjectIdentifier(state.storage)])
+        let shown = try XCTUnwrap(rendered.properties[.adjustments].flatMap([SplitAdjustment].init(memberValue:)))
+        XCTAssertEqual(shown.first?.sizes.first?.value, .proportional(3))
+        XCTAssertEqual(shown.first?.slackWeight, 0.75)
+        kept[panel: .number(7), along: .vertical] = nil
+        XCTAssertNil(kept[panel: .number(7), along: .vertical])
+        XCTAssertNil(SplitPanelAdjustment(declared: .fixed(10), value: .fixed(20)))
+        XCTAssertNil(SplitPanelAdjustment(declared: .proportional(0), value: .fill))
+        XCTAssertNil(SplitPanelAdjustment(declared: .fill, value: .proportional(.infinity)))
+        XCTAssertNil(SplitPanelAdjustment(declared: .automatic, value: .fixed(-1)))
+        XCTAssertNotNil(SplitPanelAdjustment(declared: .automatic, value: .proportional(0)))
     }
 
     /// The sizes of each axis are kept: a split sized across, turned and sized down, keeps both, and shows each

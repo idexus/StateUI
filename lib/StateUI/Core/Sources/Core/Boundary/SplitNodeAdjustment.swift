@@ -30,15 +30,3 @@
         self.init(node: node, declared: declared, value: value)
     }
 }
-
-extension GridLength {
-    /// Whether a divider can record this length for a child declared as `declared`.
-    func adjusts(_ declared: GridLength) -> Bool {
-        switch (declared, self) {
-        case (.automatic, .fixed(let amount)): amount.isFinite && amount >= 0
-        case (.proportional(let weight), .proportional(let amount)): weight.isFinite && weight > 0 && amount.isFinite && amount >= 0
-        case (.automatic, .proportional(let weight)): weight.isFinite && weight >= 0
-        default: false
-        }
-    }
-}

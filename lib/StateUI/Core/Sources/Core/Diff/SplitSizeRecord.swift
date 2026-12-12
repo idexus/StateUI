@@ -24,11 +24,16 @@ final class SplitSizeRecord {
         let standing = Dictionary(panels.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         return layout.axes.compactMap { axis in
             let sizes = axis.panels.compactMap { size -> SplitElementAdjustment? in
-                guard let panel = standing[size.key], axis.orientation != orientation || panel.declared == size.declared
+                guard let panel = standing[size.key], axis.orientation != orientation || panel.declared == size.adjustment.declared
                 else { return nil }
-                return SplitElementAdjustment(element: panel.id, declared: size.declared, value: size.value)
+                return SplitElementAdjustment(element: panel.id, declared: size.adjustment.declared, value: size.adjustment.value)
             }
-            let slack = sizes.count == axis.panels.count && sizes.count == panels.count ? axis.slack : 0
+            let slack: Double
+            if let required = axis.slackPanels {
+                slack = required.isEmpty || (sizes.count == axis.panels.count && Set(required) == Set(standing.keys)) ? axis.slack : 0
+            } else {
+                slack = sizes.count == axis.panels.count && sizes.count == panels.count ? axis.slack : 0
+            }
             return sizes.isEmpty && slack == 0 ? nil : SplitAdjustment(orientation: axis.orientation, sizes: sizes, slackWeight: slack)
         }
     }
@@ -57,11 +62,19 @@ final class SplitSizeRecord {
         next.axes = next.axes.compactMap { axis in
             guard axis.orientation != change.orientation else { return nil }
             let kept = axis.panels.filter { standing.contains($0.key) }
-            return kept.isEmpty ? nil : SplitViewAxisSizes(
-                orientation: axis.orientation, panels: kept, slack: kept.count == axis.panels.count ? axis.slack : 0)
-        } + [SplitViewAxisSizes(orientation: change.orientation, panels: change.sizes.compactMap { size in
-            keys[size.element].map { SplitViewPanelSize(key: $0, declared: size.declared, value: size.value) }
-        }, slack: change.slackWeight)]
+            let keepsSlack = kept.count == axis.panels.count
+            let slack = keepsSlack ? axis.slack : 0
+            return kept.isEmpty && slack == 0 ? nil : SplitViewAxisSizes(
+                orientation: axis.orientation, panels: kept, slack: slack, slackPanels: keepsSlack ? axis.slackPanels : nil)
+        }
+        let sizes = change.sizes.compactMap { size -> SplitViewPanelSize? in
+            guard let key = keys[size.element], let adjustment = SplitPanelAdjustment(declared: size.declared, value: size.value)
+            else { return nil }
+            return SplitViewPanelSize(key: key, adjustment: adjustment)
+        }
+        let required = change.slackWeight > 0 && sizes.count != panels.count ? panels.map(\.key) : nil
+        next.axes.append(SplitViewAxisSizes(orientation: change.orientation, panels: sizes,
+                                           slack: change.slackWeight, slackPanels: required))
         next.axes.sort { $0.orientation.rawValue < $1.orientation.rawValue }
         guard next != layout else { return }
         if let lent {

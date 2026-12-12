@@ -332,7 +332,10 @@ place among the panels (`SplitPanelKey`) - never by a hash, which a process
 seeds anew, so text another launch wrote names the same panels. The layout is
 read for the panels standing now: a size whose panel is gone, or declared
 otherwise along the split's axis, is not shown, and an axis's share left at
-its end only while every panel it sized stands so. A render writes nothing
+its end only while every panel it sized stands so. A resize with trailing
+space records the full panel list when fixed or unchanged panels have no
+adjustment of their own. An application can also set that share explicitly,
+which applies it to the panels the application chooses. A render writes nothing
 into the layout - a lent one is the application's state - so a size that fits
 no panel now stays until the user's next completed resize of that axis, which
 writes the axis anew and drops the other axis's sizes of panels no longer
