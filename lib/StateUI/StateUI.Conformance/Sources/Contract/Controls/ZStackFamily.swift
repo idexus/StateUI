@@ -12,6 +12,7 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("ZStack"),
+            receivesLocalValue,
             ConformanceCase("itsChildrenStandOneOverAnotherInItsRoom", proves: [VerdictSubject(ZStackContract.self)]) { s in
                 let (back, front) = (Received<[Double]>(), Received<[Double]>())
                 s.start {

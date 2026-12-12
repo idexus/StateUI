@@ -175,3 +175,11 @@ started and, wherever it ended, ended. A view taking drops holds a
 where it takes files: its `enter` and `motion` say the drag is over it, its
 `leave` that it went, and its `drop` hands over the words or each file's
 path. The host layer's rule makes over once and no leave after a drop.
+
+A private drag starts on the deepest source under the pointer. GTK can also
+prepare a source on its parent after the child's drag has begun. The parent
+declines that preparation so its drag cannot cancel the child's. The
+starting position GTK reports is in the widget's content coordinates.
+StateUI counts from the border box, including CSS padding. The adapter
+converts the start once and uses GTK's widget coordinates to measure
+movement over the target.

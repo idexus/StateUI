@@ -57,6 +57,30 @@ final class WebKeyboardTests: XCTestCase {
         host.finish()
     }
 
+    func testADraggableButtonLeavesItsMousePressAvailableToTheBrowserAndReturnsTheEditorFocusAtRelease() throws {
+        let area = LocalDrag<Int>(), words = State(wrappedValue: "editing")
+        let host = WebRuntime.running {
+            ZStack {
+                VStack {
+                    TextEditor(words.projectedValue)
+                    Button("Move") {}.dragValue(1, in: area)
+                }
+            }
+            .onLocalDrop(in: area) { _, _, _, _ in }
+        }
+        defer { host.finish() }
+        host.step()
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("document.querySelector('textarea').focus()", on: button.node)
+        let took = try WebBrowser.truth("e.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))", on: button.node)
+        XCTAssertTrue(took, "the mouse press is available to start the browser's own drag")
+        try WebBrowser.run("e.focus()", on: button.node)
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === e", on: button.node),
+                      "taking the focus back during the press would cancel the native drag")
+        try WebBrowser.run("e.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))", on: button.node)
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === document.querySelector('textarea')", on: button.node))
+    }
+
     private func focused() throws -> String {
         try WebBrowser.evaluate("document.activeElement?.textContent ?? ''", on: 0) ?? ""
     }

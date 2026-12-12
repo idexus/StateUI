@@ -863,12 +863,10 @@ Choose `.barButtonStyle(.plain)` for bare actions or `.barButtonStyle(.glass)`
 for shared backgrounds. Each toolbar follows its own style. Studio uses
 plain actions for its panel tools.
 
-Where the host draws the bar's buttons itself - the Web - `barButtonStyle` says
-how they stand: `.glass`, each on a round glass; `.plain`, no background until
-the pointer is over one; `.rounded`, a flat rounded rectangle; or the
-platform's own, `.automatic`, unless said - plain on the Web. It is found along
-the path as the bar's colors are, and native bars keep their platform's
-buttons:
+On the Web, `.glass` gives actions a rounded glass background, `.plain`
+shows a background on hover, and `.rounded` uses a flat rounded rectangle.
+The Web default is `.plain`. A page toolbar looks up `barButtonStyle` along
+the same path as its colors. Native page toolbars use their platform's buttons.
 
 ```swift
 struct NotesPage: View {

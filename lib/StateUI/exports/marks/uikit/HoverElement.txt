@@ -1,4 +1,4 @@
-# revision 12.1
+# revision 13.1
 Button.pointerEntered: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerExited: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerEntered: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
@@ -49,8 +49,6 @@ Spinner.pointerEntered: ✓ hover on Spinner: the view's listening handed the re
 Spinner.pointerExited: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 SplitView.pointerEntered: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
 SplitView.pointerExited: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.pointerEntered: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
-SplitWorkspace.pointerExited: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
 Stack.pointerEntered: ✓ hover on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.pointerExited: ✓ hover on Stack: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerEntered: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent

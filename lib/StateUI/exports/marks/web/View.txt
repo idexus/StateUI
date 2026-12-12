@@ -1,4 +1,4 @@
-# revision 64.1
+# revision 67.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -19,6 +19,7 @@ Button.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 Button.isDraggable: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.layoutBody: ✅
 Button.layoutFrameChanged: ✅
+Button.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Button.longPressDuration: ✓ read longPressDuration of Button: the relay's own wait: a page hears no long press of the browser's
 Button.longPressed: ✅
 Button.margin: ✅
@@ -62,6 +63,7 @@ Canvas.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.layoutBody: ✅
 Canvas.layoutFrameChanged: ✅
+Canvas.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Canvas.longPressDuration: ✓ read longPressDuration of Canvas: the relay's own wait: a page hears no long press of the browser's
 Canvas.longPressed: ✅
 Canvas.margin: ✅
@@ -105,6 +107,7 @@ Capsule.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.layoutBody: ✅
 Capsule.layoutFrameChanged: ✅
+Capsule.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Capsule.longPressDuration: ✓ read longPressDuration of Capsule: the relay's own wait: a page hears no long press of the browser's
 Capsule.longPressed: ✅
 Capsule.margin: ✅
@@ -148,6 +151,7 @@ ColorPicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: 
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.layoutBody: ✅
 ColorPicker.layoutFrameChanged: ✅
+ColorPicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 ColorPicker.longPressDuration: ✓ read longPressDuration of ColorPicker: the relay's own wait: a page hears no long press of the browser's
 ColorPicker.longPressed: ✅
 ColorPicker.margin: ✅
@@ -191,6 +195,7 @@ DatePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: t
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.layoutBody: ✅
 DatePicker.layoutFrameChanged: ✅
+DatePicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 DatePicker.longPressDuration: ✓ read longPressDuration of DatePicker: the relay's own wait: a page hears no long press of the browser's
 DatePicker.longPressed: ✅
 DatePicker.margin: ✅
@@ -234,6 +239,7 @@ Ellipse.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.layoutBody: ✅
 Ellipse.layoutFrameChanged: ✅
+Ellipse.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Ellipse.longPressDuration: ✓ read longPressDuration of Ellipse: the relay's own wait: a page hears no long press of the browser's
 Ellipse.longPressed: ✅
 Ellipse.margin: ✅
@@ -277,6 +283,7 @@ Grid.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fin
 Grid.isDraggable: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.layoutBody: ✅
 Grid.layoutFrameChanged: ✅
+Grid.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Grid.longPressDuration: ✓ read longPressDuration of Grid: the relay's own wait: a page hears no long press of the browser's
 Grid.longPressed: ✅
 Grid.margin: ✅
@@ -320,6 +327,7 @@ Image.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fi
 Image.isDraggable: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.layoutBody: ✅
 Image.layoutFrameChanged: ✅
+Image.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Image.longPressDuration: ✓ read longPressDuration of Image: the relay's own wait: a page hears no long press of the browser's
 Image.longPressed: ✅
 Image.margin: ✅
@@ -363,6 +371,7 @@ ItemsView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: tw
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.layoutBody: ✅
 ItemsView.layoutFrameChanged: ✅
+ItemsView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 ItemsView.longPressDuration: ✓ read longPressDuration of ItemsView: the relay's own wait: a page hears no long press of the browser's
 ItemsView.longPressed: ✅
 ItemsView.margin: ✅
@@ -406,6 +415,7 @@ Line.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fin
 Line.isDraggable: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.layoutBody: ✅
 Line.layoutFrameChanged: ✅
+Line.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Line.longPressDuration: ✓ read longPressDuration of Line: the relay's own wait: a page hears no long press of the browser's
 Line.longPressed: ✅
 Line.margin: ✅
@@ -449,6 +459,7 @@ Map.interaction: 🧩
 Map.isDraggable: 🧩
 Map.layoutBody: 🧩
 Map.layoutFrameChanged: 🧩
+Map.localDragScope: 🧩
 Map.longPressDuration: 🧩
 Map.longPressed: 🧩
 Map.margin: 🧩
@@ -492,6 +503,7 @@ MotionLayout.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation:
 MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
 MotionLayout.layoutBody: ✅
 MotionLayout.layoutFrameChanged: ✅
+MotionLayout.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 MotionLayout.longPressDuration: ✓ read longPressDuration of MotionLayout: the relay's own wait: a page hears no long press of the browser's
 MotionLayout.longPressed: ✅
 MotionLayout.margin: ✅
@@ -535,6 +547,7 @@ Path.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fin
 Path.isDraggable: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.layoutBody: ✅
 Path.layoutFrameChanged: ✅
+Path.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Path.longPressDuration: ✓ read longPressDuration of Path: the relay's own wait: a page hears no long press of the browser's
 Path.longPressed: ✅
 Path.margin: ✅
@@ -578,6 +591,7 @@ Picker.interaction: – The browser's select opens its list at the user's press,
 Picker.isDraggable: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.layoutBody: ✅
 Picker.layoutFrameChanged: ✅
+Picker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Picker.longPressDuration: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.longPressed: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.margin: ✅
@@ -621,6 +635,7 @@ Polygon.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.layoutBody: ✅
 Polygon.layoutFrameChanged: ✅
+Polygon.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Polygon.longPressDuration: ✓ read longPressDuration of Polygon: the relay's own wait: a page hears no long press of the browser's
 Polygon.longPressed: ✅
 Polygon.margin: ✅
@@ -664,6 +679,7 @@ Polyline.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.layoutBody: ✅
 Polyline.layoutFrameChanged: ✅
+Polyline.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Polyline.longPressDuration: ✓ read longPressDuration of Polyline: the relay's own wait: a page hears no long press of the browser's
 Polyline.longPressed: ✅
 Polyline.margin: ✅
@@ -707,6 +723,7 @@ ProgressBar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: 
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.layoutBody: ✅
 ProgressBar.layoutFrameChanged: ✅
+ProgressBar.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 ProgressBar.longPressDuration: ✓ read longPressDuration of ProgressBar: the relay's own wait: a page hears no long press of the browser's
 ProgressBar.longPressed: ✅
 ProgressBar.margin: ✅
@@ -750,6 +767,7 @@ Rectangle.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: tw
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.layoutBody: ✅
 Rectangle.layoutFrameChanged: ✅
+Rectangle.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Rectangle.longPressDuration: ✓ read longPressDuration of Rectangle: the relay's own wait: a page hears no long press of the browser's
 Rectangle.longPressed: ✅
 Rectangle.margin: ✅
@@ -793,6 +811,7 @@ ScrollView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: t
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.layoutBody: ✅
 ScrollView.layoutFrameChanged: ✅
+ScrollView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 ScrollView.longPressDuration: ✓ read longPressDuration of ScrollView: the relay's own wait: a page hears no long press of the browser's
 ScrollView.longPressed: ✅
 ScrollView.margin: ✅
@@ -836,6 +855,7 @@ SearchField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: 
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.layoutBody: ✅
 SearchField.layoutFrameChanged: ✅
+SearchField.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 SearchField.longPressDuration: ✓ read longPressDuration of SearchField: the relay's own wait: a page hears no long press of the browser's
 SearchField.longPressed: ✅
 SearchField.margin: ✅
@@ -879,6 +899,7 @@ Separator.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: tw
 Separator.isDraggable: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.layoutBody: ✅
 Separator.layoutFrameChanged: ✅
+Separator.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Separator.longPressDuration: ✓ read longPressDuration of Separator: the relay's own wait: a page hears no long press of the browser's
 Separator.longPressed: ✅
 Separator.margin: ✅
@@ -922,6 +943,7 @@ Slider.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 Slider.isDraggable: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.layoutBody: ✅
 Slider.layoutFrameChanged: ✅
+Slider.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Slider.longPressDuration: ✓ read longPressDuration of Slider: the relay's own wait: a page hears no long press of the browser's
 Slider.longPressed: ✅
 Slider.margin: ✅
@@ -965,6 +987,7 @@ Spacer.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 Spacer.isDraggable: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
 Spacer.layoutBody: ✅
 Spacer.layoutFrameChanged: ✅
+Spacer.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Spacer.longPressDuration: ✓ read longPressDuration of Spacer: the relay's own wait: a page hears no long press of the browser's
 Spacer.longPressed: ✅
 Spacer.margin: ✅
@@ -1008,6 +1031,7 @@ Spinner.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.layoutBody: ✅
 Spinner.layoutFrameChanged: ✅
+Spinner.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Spinner.longPressDuration: ✓ read longPressDuration of Spinner: the relay's own wait: a page hears no long press of the browser's
 Spinner.longPressed: ✅
 Spinner.margin: ✅
@@ -1051,6 +1075,7 @@ SplitView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: tw
 SplitView.isDraggable: ✓ dragAndDrop on SplitView: the DOM's drag events dispatched by the driver, no drag the browser began
 SplitView.layoutBody: ✅
 SplitView.layoutFrameChanged: ✅
+SplitView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 SplitView.longPressDuration: ✓ read longPressDuration of SplitView: the relay's own wait: a page hears no long press of the browser's
 SplitView.longPressed: ✅
 SplitView.margin: ✅
@@ -1074,49 +1099,6 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 SplitView.transitionScope: ✅
 SplitView.verticalAlignment: ✅
-SplitWorkspace.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.area: ✅
-SplitWorkspace.dismissed: ✅
-SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.droppedFileTypes: ✓ dropFiles on SplitWorkspace: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-SplitWorkspace.filesDropped: ✓ dropFiles on SplitWorkspace: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-SplitWorkspace.gridColumn: ✅
-SplitWorkspace.gridColumnSpan: ✅
-SplitWorkspace.gridRow: ✅
-SplitWorkspace.gridRowSpan: ✅
-SplitWorkspace.heldChanged: ✅
-SplitWorkspace.horizontalAlignment: ✅
-SplitWorkspace.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.layoutBody: ✅
-SplitWorkspace.layoutFrameChanged: ✅
-SplitWorkspace.longPressDuration: ✓ read longPressDuration of SplitWorkspace: the relay's own wait: a page hears no long press of the browser's
-SplitWorkspace.longPressed: ✅
-SplitWorkspace.margin: ✅
-SplitWorkspace.panTouchCount: ✅
-SplitWorkspace.panUpdated: ✅
-SplitWorkspace.pinchUpdated: ✅
-SplitWorkspace.pointerMoved: ✅
-SplitWorkspace.pointerPressed: ✅
-SplitWorkspace.pointerReleased: ✅
-SplitWorkspace.presentationFrameChanged: ✅
-SplitWorkspace.presentationSample: ✅
-SplitWorkspace.rotationUpdated: ✅
-SplitWorkspace.splitLength: ✅
-SplitWorkspace.swipeDirections: ✅
-SplitWorkspace.swipeThreshold: ✅
-SplitWorkspace.swiped: ✅
-SplitWorkspace.tapCount: ✅
-SplitWorkspace.tapped: ✅
-SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-SplitWorkspace.transition: ✅
-SplitWorkspace.transitionID: ✅
-SplitWorkspace.transitionScope: ✅
-SplitWorkspace.verticalAlignment: ✅
 Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stack.area: ✅
 Stack.dismissed: ✅
@@ -1137,6 +1119,7 @@ Stack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fi
 Stack.isDraggable: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
 Stack.layoutBody: ✅
 Stack.layoutFrameChanged: ✅
+Stack.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Stack.longPressDuration: ✓ read longPressDuration of Stack: the relay's own wait: a page hears no long press of the browser's
 Stack.longPressed: ✅
 Stack.margin: ✅
@@ -1180,6 +1163,7 @@ Stepper.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.layoutBody: ✅
 Stepper.layoutFrameChanged: ✅
+Stepper.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Stepper.longPressDuration: ✓ read longPressDuration of Stepper: the relay's own wait: a page hears no long press of the browser's
 Stepper.longPressed: ✅
 Stepper.margin: ✅
@@ -1223,6 +1207,7 @@ Surface.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Surface.isDraggable: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
 Surface.layoutBody: ✅
 Surface.layoutFrameChanged: ✅
+Surface.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Surface.longPressDuration: ✓ read longPressDuration of Surface: the relay's own wait: a page hears no long press of the browser's
 Surface.longPressed: ✅
 Surface.margin: ✅
@@ -1266,6 +1251,7 @@ Text.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fin
 Text.isDraggable: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.layoutBody: ✅
 Text.layoutFrameChanged: ✅
+Text.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Text.longPressDuration: ✓ read longPressDuration of Text: the relay's own wait: a page hears no long press of the browser's
 Text.longPressed: ✅
 Text.margin: ✅
@@ -1309,6 +1295,7 @@ TextEditor.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: t
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.layoutBody: ✅
 TextEditor.layoutFrameChanged: ✅
+TextEditor.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 TextEditor.longPressDuration: ✓ read longPressDuration of TextEditor: the relay's own wait: a page hears no long press of the browser's
 TextEditor.longPressed: ✅
 TextEditor.margin: ✅
@@ -1352,6 +1339,7 @@ TextField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: tw
 TextField.isDraggable: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.layoutBody: ✅
 TextField.layoutFrameChanged: ✅
+TextField.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 TextField.longPressDuration: ✓ read longPressDuration of TextField: the relay's own wait: a page hears no long press of the browser's
 TextField.longPressed: ✅
 TextField.margin: ✅
@@ -1395,6 +1383,7 @@ TimePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: t
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.layoutBody: ✅
 TimePicker.layoutFrameChanged: ✅
+TimePicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 TimePicker.longPressDuration: ✓ read longPressDuration of TimePicker: the relay's own wait: a page hears no long press of the browser's
 TimePicker.longPressed: ✅
 TimePicker.margin: ✅
@@ -1438,6 +1427,7 @@ Toggle.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the DOM's drag events dispatched by the driver, no drag the browser began
 Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
+Toggle.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Toggle.longPressDuration: ✓ read longPressDuration of Toggle: the relay's own wait: a page hears no long press of the browser's
 Toggle.longPressed: ✅
 Toggle.margin: ✅
@@ -1481,6 +1471,7 @@ Toolbar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
 Toolbar.layoutBody: ✅
 Toolbar.layoutFrameChanged: ✅
+Toolbar.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 Toolbar.longPressDuration: ✓ read longPressDuration of Toolbar: the relay's own wait: a page hears no long press of the browser's
 Toolbar.longPressed: ✅
 Toolbar.margin: ✅
@@ -1524,6 +1515,7 @@ WebView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two 
 WebView.isDraggable: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.layoutBody: ✅
 WebView.layoutFrameChanged: ✅
+WebView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 WebView.longPressDuration: ✓ read longPressDuration of WebView: the relay's own wait: a page hears no long press of the browser's
 WebView.longPressed: ✅
 WebView.margin: ✅
@@ -1567,6 +1559,7 @@ ZStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two f
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.layoutBody: ✅
 ZStack.layoutFrameChanged: ✅
+ZStack.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
 ZStack.longPressDuration: ✓ read longPressDuration of ZStack: the relay's own wait: a page hears no long press of the browser's
 ZStack.longPressed: ✅
 ZStack.margin: ✅

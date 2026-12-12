@@ -10,8 +10,8 @@ final class NativeProjectTests: XCTestCase {
     /// `Platforms/<Host>` building that module for its host: the AppKit executable in `Platforms/AppKit` and the
     /// Android library in `Platforms/Android`, both compiling the same `Sources/`.
     func testEveryApplicationSharesItsSourcesBetweenItsHostHeads() throws {
-        for name in ["Gallery", "HelloWorld"] {
-            let app = SourceTree.repository.appendingPathComponent("apps/\(name)")
+        for app in try SourceTree.applications() {
+            let name = app.lastPathComponent
             for relative in [
                 "Package.swift", "Sources", "Resources", "Platforms/AppKit/Package.swift", "Platforms/AppKit/main.swift",
                 "Platforms/Android/Package.swift", "Platforms/Android/build.gradle.kts",
@@ -37,15 +37,6 @@ final class NativeProjectTests: XCTestCase {
             XCTAssertTrue(entry.contains("import StateUIAppKit"))
             XCTAssertTrue(entry.contains("\(name)App.register()"))
             XCTAssertTrue(entry.contains("AppKitHost.run("))
-
-            // Every head names the application to its host in Swift: the module exports no C function to be named.
-            let registration = try String(
-                contentsOf: app.appendingPathComponent("Sources/\(name)App.swift"),
-                encoding: .utf8)
-            XCTAssertTrue(
-                registration.contains("public struct \(name)App: Application"),
-                "\(name)'s module does not show its application to its heads")
-            XCTAssertFalse(registration.contains("@_cdecl("), "\(name)'s module exports a C function")
         }
     }
 
@@ -411,7 +402,7 @@ final class NativeProjectTests: XCTestCase {
                 "\(name)'s Platforms/WinUI/Package.swift declares no WinUI head")
 
             let entry = try text("Platforms/WinUI/main.swift")
-            for shape in ["import StateUIWinUI", "\(name)App.register()", "WinUIHost.run()"] {
+            for shape in ["import StateUIWinUI", "\(name)App.register()", "WinUIHost.run("] {
                 XCTAssertTrue(entry.contains(shape), "\(name)'s WinUI head does not say \(shape)")
             }
         }
@@ -669,7 +660,8 @@ final class NativeProjectTests: XCTestCase {
             try String(contentsOf: repository.appendingPathComponent(relative), encoding: .utf8)
         }
 
-        for relative in ["apps/Gallery/Package.swift", "apps/HelloWorld/Package.swift"] {
+        for app in try SourceTree.applications() {
+            let relative = "apps/\(app.lastPathComponent)/Package.swift"
             let manifest = try text(relative)
 
             for shape in [

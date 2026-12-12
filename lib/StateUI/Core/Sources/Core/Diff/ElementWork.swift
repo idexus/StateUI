@@ -72,6 +72,9 @@ final class ElementWork {
     var engines: [Int] = []
     var previous: RenderedNode?
     var splitSizes: SplitSizeRecord?
+    var scoped: ScopedIdentities?
+    var reservedKey: AuthoredIdentity?
+    var movedWithinScope = false
     var kept = ElementRuns()
     var events: [EventKey: Int] = [:]
     var driven: [PropertyKey: HostStateAttachment] = [:]

@@ -109,7 +109,9 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     /// What the list keeps clear of a view standing over it (`keepClear`).
     private var clearance = Clearance.none
 
-    func keepClear(_ clearance: Clearance) {
+    var scrollClearances = ScrollClearances()
+
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padList()
@@ -217,6 +219,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     /// The entries in view, told as the view or its extent changes: a bottom view beside the page follows them.
     func showing(_ places: ClosedRange<Int>) {
         guard !released else { return }
+        localEdgesChanged()
         standingChanged?()
         let identities = holders.identities
         holders.showing(places.clamped(to: 0...max(identities.count - 1, 0)).compactMap {

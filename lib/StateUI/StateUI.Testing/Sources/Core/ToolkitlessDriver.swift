@@ -187,7 +187,14 @@ final class ToolkitlessDriver: HostDriver {
     /// toolkit tells it.
     private func moveFocus(to element: MountedElement, in runtime: HostRuntime) {
         focused = element
-        runtime.tree.root?.reportFocus(in: runtime) { $0 === self.focused }
+        runtime.tree.root?.reportFocus(in: runtime) { holder in
+            var candidate = self.focused
+            while let view = candidate {
+                if view === holder { return true }
+                candidate = view.parent
+            }
+            return false
+        }
     }
 }
 

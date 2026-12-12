@@ -1,4 +1,4 @@
-# revision 15.4
+# revision 16.4
 Button.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the canvas with its first color alone.
 Capsule.background: – A WinUI shape is its figure alone: it paints no ground around it.
@@ -27,7 +27,6 @@ Slider.background: ☑️ An element's acrylic is not drawn yet: a blur or glass
 Spacer.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Spinner.background: – WinUI's progress ring paints its Background as its track, no ground under its frame.
 SplitView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-SplitWorkspace.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Stack.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Stepper.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Surface.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.

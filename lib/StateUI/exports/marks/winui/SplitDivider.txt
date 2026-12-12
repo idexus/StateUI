@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 SplitDivider: ✅
 SplitDivider.after: ✓ pan on SplitDivider: the relay's report of the press dragged handed to the host, no pointer sent
 SplitDivider.contextChanged: ✅

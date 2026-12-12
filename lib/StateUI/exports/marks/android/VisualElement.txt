@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -824,39 +824,6 @@ SplitView.translationX: ✅
 SplitView.translationY: ✅
 SplitView.width: ✅
 SplitView.zIndex: ✅
-SplitWorkspace.accessibilityActionPerformed: ✅
-SplitWorkspace.accessibilityActions: ✅
-SplitWorkspace.accessibilityAdjusted: ✅
-SplitWorkspace.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-SplitWorkspace.accessibilityHint: ✅
-SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.accessibilityPresence: ✅
-SplitWorkspace.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-SplitWorkspace.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-SplitWorkspace.height: ✅
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.isVisible: ✅
-SplitWorkspace.layoutDirection: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-SplitWorkspace.opacity: ✅
-SplitWorkspace.pivotX: ✅
-SplitWorkspace.pivotY: ✅
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.rotation: ✅
-SplitWorkspace.rotationX: ✅
-SplitWorkspace.rotationY: ✅
-SplitWorkspace.scale: ✅
-SplitWorkspace.scaleX: ✅
-SplitWorkspace.scaleY: ✅
-SplitWorkspace.tooltip: ✅
-SplitWorkspace.translationX: ✅
-SplitWorkspace.translationY: ✅
-SplitWorkspace.width: ✅
-SplitWorkspace.zIndex: ✅
 Stack.accessibilityActionPerformed: ✅
 Stack.accessibilityActions: ✅
 Stack.accessibilityAdjusted: ✅

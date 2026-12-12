@@ -58,7 +58,7 @@ public struct SplitView: Layout, DividedElement {
     ) -> Modified {
         modified {
             $0.split = SplitDescription(
-                dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement, layout: $0.split?.layout)
+                dividerDrawing: { appearance($0).nodes }, layout: $0.split?.layout)
         }
     }
 }

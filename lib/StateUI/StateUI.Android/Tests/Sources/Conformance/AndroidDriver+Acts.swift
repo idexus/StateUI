@@ -118,7 +118,7 @@ extension AndroidDriver {
         case (.rotate(let degrees, let point), let view?):
             let (width, height) = (Float(view.frame.width), Float(view.frame.height))
             TestTouches.rotate(view, x: Float(point.x) * width, y: Float(point.y) * height, by: Float(degrees))
-        // A part its workspace carries: its drag and drop's way, told as the listener tells it, step by step.
+        // A private value: its drag and drop's way, told as the listener tells it, step by step.
         case (.pressDown(let point), let view?) where view.carriesPart:
             view.partFrom = point
             view.partDragged(.began, x: 0, y: 0, from: point)

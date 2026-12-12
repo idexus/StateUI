@@ -14,10 +14,7 @@ import CStateUIAndroid
 @MainActor
 final class AndroidDriver: HostDriver {
     let host = "Android Views"
-    let cannot = [
-        "read letsInputThrough of SplitWorkspace":
-            "a workspace's panels stand over all of it: no press in it lands where it holds nothing",
-    ]
+    let cannot: [String: String] = [:]
     let platformHasNone = AndroidDriver.none()
 
     /// What Android holds none of: what StateUI draws in its own views' `onDraw` and drawables, where StateUI's

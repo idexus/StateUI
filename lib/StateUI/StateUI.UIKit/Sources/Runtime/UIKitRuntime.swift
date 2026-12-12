@@ -93,6 +93,7 @@ final class UIKitRuntime {
 
     /// The field or editor the user types in, as UIKit said it began; nil once it ended.
     private weak var typing: UIView?
+    private var focusReportQueued = false
 
     /// A field or an editor began or ended its typing: the focus moved with it.
     @objc func typingChanged(_ note: Notification) {
@@ -108,8 +109,14 @@ final class UIKitRuntime {
     /// The focus moved: every element following it hears where it is - on iOS a field or an editor holds it, or a
     /// view in it does.
     func focusMoved() {
-        runtime.tree.root?.reportFocus(in: runtime) { element in
-            (element.native as? UIKitElement)?.view.map(UIKitElement.holdsFocus)
+        guard !focusReportQueued else { return }
+        focusReportQueued = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            focusReportQueued = false
+            runtime.tree.root?.reportFocus(in: runtime) { element in
+                (element.native as? UIKitElement)?.view.map(UIKitElement.holdsFocus)
+            }
         }
     }
 
@@ -306,6 +313,7 @@ final class UIKitRuntime {
         acts.windowsOpen(roster.windows.map(\.element))
         for (element, controller) in roster.windows {
             controller.present(element, in: runtime)
+            if let window = controller.window { UIKitKeyboardPlace.follow(window, for: element) }
         }
         keepRecords()
         tellStandingPhases()

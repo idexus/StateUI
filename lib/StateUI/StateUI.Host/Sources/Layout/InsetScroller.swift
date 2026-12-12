@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+
+/// A scroller keeping clear both the page's bars and each local inset it stands under.
+@_spi(Host) @MainActor public protocol InsetScroller: AnyObject {
+    /// Where the content stands, measured from its first row clear of the bars.
+    var standing: (offset: Point, reach: Point) { get }
+    /// The contributions to the inset its native view shows.
+    var scrollClearances: ScrollClearances { get set }
+    /// Applies their sum to the platform's content and scroll indicators.
+    func applyClearance(_ value: Clearance)
+}
+
+extension InsetScroller {
+    /// Sets the safe area imposed by the enclosing page.
+    public func keepClear(_ clearance: Clearance) {
+        scrollClearances.page = clearance
+        applyClearance(scrollClearances.combined)
+    }
+
+    /// Tells local inset edges when their scroller moves or its content extent changes.
+    public func localEdgesChanged() {
+        for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }
+    }
+
+    /// The part contributed by a particular inset layout.
+    func keepLocal(_ clearance: Clearance, by mount: UInt64, follow: (@MainActor () -> Void)? = nil) {
+        scrollClearances.followers[mount] = follow
+        if clearance == .none { scrollClearances.local.removeValue(forKey: mount) }
+        else { scrollClearances.local[mount] = clearance }
+        applyClearance(scrollClearances.combined)
+    }
+}
+
+/// The safe-area clearances belonging to one scroller, retained independently by contributor.
+@_spi(Host) public struct ScrollClearances {
+    var followers: [UInt64: @MainActor () -> Void] = [:]
+    var page = Clearance.none
+    var local: [UInt64: Clearance] = [:]
+    /// A scroller with no insets.
+    public init() {}
+
+    var combined: Clearance {
+        local.keys.sorted().reduce(into: page) { sum, key in
+            guard let part = local[key] else { return }
+            sum.top += part.top
+            sum.bottom += part.bottom
+            sum.left += part.left
+            sum.right += part.right
+        }
+    }
+}

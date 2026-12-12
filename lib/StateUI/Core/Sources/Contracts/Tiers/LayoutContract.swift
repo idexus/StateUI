@@ -28,8 +28,11 @@ public enum LayoutContract: Tier {
     /// (`ViewContract.layoutBody`); where the layout says none, under the layout's motion.
     public static let layoutBodies = ElementProperty<Self, LayoutBody>("layoutBodies", layer: .stateUI, travels: false)
 
+    /// The keyboard focus entered or left this layout, including any view inside it.
+    public static let focusWithinChanged = ElementEvent<Self, Bool>("focusWithinChanged", layer: .adaptive)
+
     /// The tier's own members.
     public static let members: [any ContractMember] = [
-        ignoresSafeArea, clipsContent, letsInputThrough, layoutBodies,
+        ignoresSafeArea, clipsContent, letsInputThrough, layoutBodies, focusWithinChanged,
     ]
 }

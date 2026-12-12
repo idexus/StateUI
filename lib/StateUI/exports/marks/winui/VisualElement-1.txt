@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.pivotX: ✅
@@ -57,12 +57,10 @@ Spacer.presentationFrame: ✅
 Spacer.rotationX: ✓ read rotationX of Spacer: the host's own tip, checked against the projection it laid on the element
 Spinner.accessibilityHeading: ✅
 Spinner.isVisible: ✅
-SplitView.accessibilityLabel: ✅
-SplitView.scaleY: ✅
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
-Stack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Stack.accessibilityActions: – UI Automation offers no action of an application's own words.
+SplitView.presentationFrame: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own tip, checked against the projection it laid on the element
+Stack.accessibilityLabel: ✅
+Stack.scaleY: ✅
 Stepper.accessibilityLabel: ✅
 Stepper.scaleY: ✅
 Surface.accessibilityValue: ✅
@@ -84,8 +82,6 @@ Toolbar.maximumHeight: ✅
 Toolbar.maximumWidth: ✅
 Toolbar.minimumHeight: ✅
 Toolbar.minimumWidth: ✅
-WebView.accessibilityHeading: ✅
-WebView.isVisible: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.pivotX: ✅
+WebView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+ZStack.accessibilityHeading: ✅
+ZStack.isVisible: ✅

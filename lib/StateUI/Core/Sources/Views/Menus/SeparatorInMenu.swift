@@ -36,6 +36,7 @@ extension Node {
     /// Whether the node says its type and who it is, and nothing else an author writes on a view.
     var saysOnlyWhoItIs: Bool {
         properties.isEmpty && children.isEmpty && producer == nil && split == nil && events.isEmpty
+            && identityKeys == nil && !parksScopedViews
             && driven.isEmpty && motion == nil && motionDeclarations.isEmpty && watches.isEmpty
             && created.isEmpty && destroying.isEmpty && hostEvents.isEmpty && engines.isEmpty
             && programs.isEmpty && control == nil && itemIdentities == nil && shownReadings.isEmpty

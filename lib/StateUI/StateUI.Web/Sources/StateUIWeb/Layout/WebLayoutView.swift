@@ -74,6 +74,10 @@ class WebLayoutView: WebDOMView {
         didSet { if scrolls != oldValue { placeAll() } }
     }
 
+    func takeLocalValues(_ take: Bool) {
+        WebRelay.takeParts(node, take)
+    }
+
     init(tag: String = "div", arrangement: Arrangement) {
         self.arrangement = arrangement
         super.init(tag: tag)

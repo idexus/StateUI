@@ -1,4 +1,4 @@
-# revision 12.1
+# revision 13.1
 Button.pointerEntered: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerExited: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerEntered: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
@@ -49,8 +49,6 @@ Spinner.pointerEntered: ✓ hover on Spinner: handed to the host's recognizer or
 Spinner.pointerExited: ✓ hover on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.pointerEntered: ✓ hover on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.pointerExited: ✓ hover on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.pointerEntered: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
-SplitWorkspace.pointerExited: ✓ hover on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
 Stack.pointerEntered: ✓ hover on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.pointerExited: ✓ hover on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerEntered: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent

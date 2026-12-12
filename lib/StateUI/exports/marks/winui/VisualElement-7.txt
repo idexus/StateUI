@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityPresence: ✅
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Button.scaleX: ✅
@@ -52,14 +52,9 @@ Spacer.accessibilityRole: ✅
 Spacer.translationY: ✅
 Spinner.layoutFrame: ✅
 Spinner.rotation: ✅
-SplitView.tooltip: ✅
-SplitWorkspace.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-SplitWorkspace.translationY: ✅
-Stack.layoutDirection: ✓ read layoutDirection of Stack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
+SplitView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+SplitView.translationY: ✅
+Stack.tooltip: ✅
 Stepper.tooltip: ✅
 Surface.accessibilityPresence: ✅
 Surface.height: ✅
@@ -82,7 +77,8 @@ Toggle.rotationX: ✓ read rotationX of Toggle: the host's own tip, checked agai
 Toggle.scaleY: ✅
 Toolbar.accessibilityHeading: ✅
 Toolbar.scale: ✅
-WebView.layoutFrame: ✅
-WebView.rotation: ✅
-ZStack.accessibilityPresence: ✅
-ZStack.scaleX: ✅
+WebView.accessibilityPresence: ✅
+WebView.height: ✅
+WebView.width: ✅
+ZStack.layoutFrame: ✅
+ZStack.rotation: ✅

@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityPresence: ✅
 Button.height: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
@@ -40,13 +40,8 @@ Slider.minimumWidth: ✅
 Slider.scale: ✓ read scale of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityPresence: ✅
 Spinner.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-SplitView.accessibilityLabel: ✅
-SplitWorkspace.accessibilityPresence: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
-Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.accessibilityPresence: ✅
+Stack.accessibilityLabel: ✅
 Stepper.accessibilityLabel: ✅
 Surface.height: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
@@ -71,5 +66,7 @@ Toolbar.maximumWidth: ✅
 Toolbar.minimumHeight: ✅
 Toolbar.minimumWidth: ✅
 Toolbar.scale: ✓ read scale of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-ZStack.accessibilityPresence: ✅
+WebView.height: ✅
+WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
+WebView.width: ✅
+ZStack.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level

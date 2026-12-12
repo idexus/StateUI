@@ -155,11 +155,13 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
                 - points(viewport, JavaAPI.getHeight)))
     }
 
+    var scrollClearances = ScrollClearances()
+
     /// What the scroller keeps clear on each edge, in points - what a page's scroller reaches under - so its first
     /// and last content scroll out from under it: Android's own padding, the content drawn through it, the offset
     /// counted from the first content clear as Android counts it.
     /// Design: docs/design/platforms/android/pages.md#the-safe-area
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != kept else { return }
         kept = clearance
         writeClearance()
@@ -191,6 +193,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     /// Android moved the scroller: where to, joined to the moves before it until the display's next frame.
     func scrolled() {
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standingOffset) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)

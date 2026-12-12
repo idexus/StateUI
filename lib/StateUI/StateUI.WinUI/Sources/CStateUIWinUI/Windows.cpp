@@ -119,7 +119,7 @@ namespace {
         accelerate(VirtualKey::GoBack, VirtualKeyModifiers::None);
 
         // Every move of the keyboard's focus on the thread, a popup's included, heard once for every window.
-        // Design: docs/design/host/workspace.md#the-group-worked-in
+        // Design: docs/design/host/runtime.md#the-focus
         static bool hearsFocus = false;
         if (!hearsFocus) {
             hearsFocus = true;

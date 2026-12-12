@@ -13,10 +13,6 @@ import CStateUIAndroid
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
-        // Read as a press where the layout holds nothing, which a workspace's panels leave nowhere.
-        if property == .letsInputThrough, element.type == SplitWorkspaceContract.nodeType {
-            throw DriverCannot("read letsInputThrough of SplitWorkspace")
-        }
         if element.type == .menuPicker { return try rowsHold(property, element) }
         if [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try itemHolds(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {

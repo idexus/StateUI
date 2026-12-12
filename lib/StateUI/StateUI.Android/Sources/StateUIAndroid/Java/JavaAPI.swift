@@ -31,6 +31,8 @@ enum JavaAPI {
     static let setBackgroundColor = Java.method(view, "setBackgroundColor", "(I)V")
     static let getBackground = Java.method(view, "getBackground", "()Landroid/graphics/drawable/Drawable;")
     static let setBackground = Java.method(view, "setBackground", "(Landroid/graphics/drawable/Drawable;)V")
+    static let findFocus = Java.method(view, "findFocus", "()Landroid/view/View;")
+    static let requestFocus = Java.method(view, "requestFocus", "()Z")
     static let hasFocus = Java.method(view, "hasFocus", "()Z")
     static let colorDrawable = Java.findClass("android/graphics/drawable/ColorDrawable")
     static let newColorDrawable = Java.method(colorDrawable, "<init>", "(I)V")
@@ -226,9 +228,8 @@ enum JavaAPI {
         "(Landroid/content/Context;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;)V")
 
     static let drags = Java.findClass("stateui/android/StateUIDrags")
-    static let offerDrag = Java.staticMethod(drags, "offer", "(Landroid/view/View;JLjava/lang/String;ZZZ)V")
+    static let offerDrag = Java.staticMethod(drags, "offer", "(Landroid/view/View;JLjava/lang/String;ZZZZ)V")
     static let startPart = Java.staticMethod(drags, "startPart", "(Landroid/view/View;JFF)Z")
-    static let takeParts = Java.staticMethod(drags, "takeParts", "(Landroid/view/View;)V")
     static let startDrag = Java.staticMethod(drags, "start", "(Landroid/view/View;JLjava/lang/String;)Z")
 
     static let files = Java.findClass("stateui/android/StateUIFiles")

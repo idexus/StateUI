@@ -612,126 +612,6 @@ final class StyleTests: XCTestCase {
         XCTAssertNil(stack.properties["opacity"])
     }
 
-    /// A key the library's own controls ask by wears the library's plain look until a style is filed under it -
-    /// never the one every control of its type wears.
-    func testALibraryKeyWithNothingFiledWearsTheLibrarysPlainLook() {
-        let implicit = StyleSheet { Style<Button>().font(.size(14)) }
-        for key in [StyleKey<Button>.panelMenu, .panelPicker, .panelTool, .panelTabPicker] {
-            let style = implicit.style(for: Button("…").style(key).node)
-            XCTAssertEqual(style?.properties["background"], Color.transparent.memberValue, key.name)
-            XCTAssertNil(style?.properties["fontSize"], "\(key.name): nothing of the implicit style")
-            XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "\(key.name): lit under the pointer")
-        }
-        let filed = StyleSheet {
-            Style<Button>().font(.size(14))
-            Style<Button>(.panelMenu).font(.size(20))
-        }
-        XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
-        XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool", "PanelTabPicker", "WorkspacePanel",
-                                                "WorkspaceTab", "WorkspaceSelectedTab", "WorkspaceTabTitle",
-                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon", "WorkspacePanelHeader",
-                                                "WorkspacePanelHeaderEdge"],
-                       "every key the library asks by, once")
-    }
-
-    /// A style filed under a library key stands over the library's own look, member by member: what it writes
-    /// wins, what it leaves is the library's - the panel's buttons stay plain, in the platform's words color.
-    func testAStyleUnderALibraryKeyStandsOverTheLibrarysLook() {
-        let sheet = StyleSheet { Style<Button>(.panelTool).font(.size(20)).background(.red) }
-        let style = sheet.style(for: Button("Save").style(.panelTool).node)
-        XCTAssertEqual(style?.properties["fontSize"], .number(20), "its own")
-        XCTAssertEqual(style?.properties["background"], Color.red.memberValue, "its own over the library's")
-        XCTAssertEqual(style?.properties["BorderElement.lineWidth"], .number(0), "the library's, unwritten")
-        XCTAssertEqual(style?.properties["textColor"], Color.text.memberValue, "the platform's words color")
-        XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "lit as the library lights it")
-    }
-
-    /// A tab's title the application colors stands in that color alone: the library dims a title by its color, so a
-    /// color written over it leaves nothing of the library's dimming.
-    func testATabTitleColoredByTheApplicationIsNotDimmedAgain() {
-        let title = Text("TODO.md").style(.panelTabTitle).node
-        let library = StyleSheet.empty.style(for: title)
-        XCTAssertEqual(library?.properties["textColor"], Color.text.opacity(0.65).memberValue, "dimmed by its color")
-        let colored = StyleSheet { Style<Text>(.panelTabTitle).textColor(.red).font(.size(13)) }.style(for: title)
-        XCTAssertEqual(colored?.properties["textColor"], Color.red.memberValue)
-        XCTAssertNil(colored?.properties["opacity"], "no dimming over the application's color")
-    }
-
-    /// The button standing for a panel's tabs writes its words in the shown tab's font - the library's, or the
-    /// one the application files for the shown tab's title - unless its own style writes one.
-    func testATabPickerWearsTheShownTabsFont() {
-        let picker = Button("README.md").style(.panelTabPicker).node
-        let library = StyleSheet.empty.style(for: picker)
-        XCTAssertEqual(library?.properties["fontWeight"], FontWeight.semibold.memberValue, "the library's shown tab")
-
-        let tabs = StyleSheet { Style<Text>(.panelSelectedTabTitle).font(.family("Inter").size(13).weight(.bold)) }
-        let shown = tabs.style(for: picker)
-        XCTAssertEqual(shown?.properties["fontSize"], .number(13))
-        XCTAssertEqual(shown?.properties["fontWeight"], FontWeight.bold.memberValue)
-        XCTAssertEqual(shown?.properties["fontFamily"], Name("Inter").memberValue)
-        XCTAssertEqual(shown?.properties["background"], Color.transparent.memberValue, "still plain")
-
-        let own = StyleSheet {
-            Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.bold))
-            Style<Button>(.panelTabPicker).font(.size(17))
-        }.style(for: picker)
-        XCTAssertEqual(own?.properties["fontSize"], .number(17), "its own size")
-        XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
-    }
-
-    /// The ground under a panel's header is the panel's own ground - the library's, or the one the application files
-    /// for `.panel` - with nothing of its outline, unless a style filed under `.panelHeader` writes its own.
-    func testAPanelHeadersGroundIsThePanelsUntilItsOwnIsFiled() {
-        let ground = Surface().style(.panelHeader).node
-        let panel = Surface().style(.panel).node
-        let library = StyleSheet.empty.style(for: ground)
-        XCTAssertNotNil(library?.properties["background"])
-        XCTAssertEqual(library?.properties["background"], StyleSheet.empty.style(for: panel)?.properties["background"],
-                       "the library's panel ground")
-        XCTAssertNil(library?.properties[BorderElementContract.stroke.token], "nothing of the panel's outline")
-
-        let white = StyleSheet { Style<Surface>(.panel).background(.white).stroke(.lightGray) }
-        XCTAssertEqual(white.style(for: ground)?.properties["background"], Color.white.memberValue, "the application's panel")
-        XCTAssertNil(white.style(for: ground)?.properties[BorderElementContract.stroke.token])
-
-        let own = StyleSheet {
-            Style<Surface>(.panel).background(.white)
-            Style<Surface>(.panelHeader).background(.blur(.thin))
-        }
-        XCTAssertEqual(own.style(for: ground)?.properties["background"], Material.blur(.thin).memberValue, "its own ground")
-    }
-
-    /// The edge under a panel's header is drawn in the panel's outline color - the library's, or the one the
-    /// application files as `.panel`'s stroke.
-    func testAPanelHeadersEdgeIsThePanelsOutline() {
-        let edge = Surface().style(.panelHeaderEdge).node
-        let library = StyleSheet.empty.style(for: edge)?.properties["background"]
-        XCTAssertNotNil(library)
-        let outline = Color(light: Color(hex: 0xD1D1D6), dark: Color(hex: 0x3A3A3C))
-        XCTAssertEqual(library, Material.color(outline).memberValue, "the library's panel outline")
-        let gray = StyleSheet { Style<Surface>(.panel).stroke(.lightGray) }
-        XCTAssertEqual(gray.style(for: edge)?.properties["background"], Material.color(.lightGray).memberValue, "the application's")
-    }
-
-    /// A tab picker's picture stands as large as the tabs' pictures (`panelTabIcon`) show - the shorter of their
-    /// sides - unless its own look writes a size.
-    func testATabPickersIconStandsAtTheTabsIconSize() {
-        let picker = Button("README.md").icon(.share).style(.panelTabPicker).node
-        XCTAssertEqual(StyleSheet.empty.style(for: picker)?.properties["iconSize"], .number(16), "the library's tab")
-
-        let tabs = StyleSheet { Style<Image>(.panelTabIcon).width(14).height(14) }
-        XCTAssertEqual(tabs.style(for: picker)?.properties["iconSize"], .number(14), "the application's tab")
-
-        let flat = StyleSheet { Style<Image>(.panelTabIcon).height(12) }
-        XCTAssertEqual(flat.style(for: picker)?.properties["iconSize"], .number(12), "a fitted picture's shorter side")
-
-        let own = StyleSheet {
-            Style<Image>(.panelTabIcon).width(14).height(14)
-            Style<Button>(.panelTabPicker).iconSize(20)
-        }
-        XCTAssertEqual(own.style(for: picker)?.properties["iconSize"], .number(20), "its own size")
-    }
-
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key
     /// written before it.
     func testNoKeyWearsTheImplicitStyle() {
@@ -1015,7 +895,6 @@ final class StyleTests: XCTestCase {
             "MotionLayout.interpolation": "structure", "MotionLayout.layoutBodies": "structure",
             "MotionLayout.mirrorsRightToLeft": "structure",
             "ToolbarGroup.hidesWithSidebar": "placement", "ToolbarLabel.hidesWithSidebar": "placement",
-            "SplitWorkspace.panelShape": "held by the workspace's view for the panels it makes, not by its node",
         ]
         let styled = try SourceTree.text(in: "StyleTarget.swift").occurrences(between: "\nextension ", and: ": StyleTarget")
         let elements: Set = ["modified", "id", "placement", "isEnabled"]

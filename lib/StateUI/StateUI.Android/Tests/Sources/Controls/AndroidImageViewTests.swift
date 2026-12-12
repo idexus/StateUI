@@ -341,6 +341,7 @@ final class AndroidImageViewTests: XCTestCase {
     func testAnIconImageWithAWrittenSideHoldsItsLiveArea() throws {
         try onMainActor {
             let sized = State(wrappedValue: true)
+            let iconStyle = StyleKey<Image>("test.icon")
             let side = State(wrappedValue: 14.0)
             // A size taken away travels back to the picture's own; with motion reduced it stands there at once.
             let host = AndroidRuntime.running(reducesMotion: true) {
@@ -350,7 +351,7 @@ final class AndroidImageViewTests: XCTestCase {
                     Image(.info).width(14).height(14).horizontalAlignment(.start)
                     Image(.info).width(14).horizontalAlignment(.start)
                     Image(.info).horizontalAlignment(.start)
-                    Image(.info).style(.panelTabIcon).horizontalAlignment(.start)
+                    Image(.info).style(iconStyle).horizontalAlignment(.start)
                     Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
                     if sized.wrappedValue {
                         Image(.info).width(14).height(14).horizontalAlignment(.start).id("changing")
@@ -361,6 +362,8 @@ final class AndroidImageViewTests: XCTestCase {
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
             }
+            HostBoundary.application.styles = StyleSheet { Style<Image>(iconStyle).width(16).height(16) }
+            host.runtime.pump.turn()
             host.layOut()
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             let images = host.views(AndroidImageView.self)

@@ -10,7 +10,7 @@ extension SplitDividerStyle {
     @MainActor
     func drawing(_ context: SplitDividerContext) -> [Node] {
         // A divider's focus alone lights nothing: the keyboard reaching it is no hand on it.
-        let lit = context.isHovered || context.isResizing || context.isDropTarget
+        let lit = context.isHovered || context.isResizing
         let across = context.orientation == .vertical
         let color = lit ? Color.accent : Self.quiet
         let opacity: Double = lit || context.isRevealed ? 1 : 0
@@ -24,7 +24,7 @@ extension SplitDividerStyle {
                 : line.height(2).horizontalAlignment(.fill).verticalAlignment(.center).node]
         case .capsule:
             let scale = DividedElementContract.lookScale
-            let length = (context.isDropTarget ? 48 : 24) * scale, breadth = 3 * scale
+            let length = 24 * scale, breadth = 3 * scale
             return [Capsule().fill(color).width(across ? breadth : length).height(across ? length : breadth).opacity(opacity)
                 .horizontalAlignment(.center).verticalAlignment(.center).node]
         case .dots:

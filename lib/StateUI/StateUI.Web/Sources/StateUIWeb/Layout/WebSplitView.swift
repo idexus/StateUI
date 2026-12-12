@@ -16,12 +16,6 @@ final class WebSplitView: WebLayoutView {
     private var arranging = false
     private var alignmentOffset = 0.0
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each where it stands,
-    /// and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        WebRelay.takeParts(node)
-    }
 
     init() {
         super.init(arrangement: .layers)
@@ -43,7 +37,6 @@ final class WebSplitView: WebLayoutView {
         guard let split = owner.splitPresentation else { return }
         if element == nil {
             split.touchInput = WebRelay.touchScreen > 0
-            split.onScreenKeyboardStands = { [weak host = owner.web.host] in (host?.keyboard ?? 0) > 0 }
             split.invalidate = { [weak self] in self?.arrange() }
             split.viewportFrame = { [weak self] mount in self?.viewportFrame(of: mount) }
             viewport.listen("scroll") { [weak host = owner.web.host] in host?.runtime.frames.laidOut() }
@@ -100,7 +93,6 @@ final class WebSplitView: WebLayoutView {
         defer { arranging = false }
         let size = measuredRoom(for: split)
         // Where a content's scroller stands: the padding keeping its header clear stands before its first content.
-        split.scrollerStanding = { $0.web.view.map { (WebElement.standing($0), WebElement.reach($0)) } }
         let frames = split.places(in: Rect(x: 0, y: 0, width: size.width, height: size.height))
         let offset = owner.layoutDirection == .rightToLeft ? max(0, split.extent.width - size.width) : 0
         let oldScroll = offset != alignmentOffset && size.width > 0 && WebRelay.isLaidOut(node) ? WebRelay.scroll(of: viewport.node) : nil
@@ -132,18 +124,8 @@ final class WebSplitView: WebLayoutView {
         }
         orderChildren()
         if travels { placing?.arrange(self) }
-        keepContentsClear(split)
     }
 
-    /// Hands each panel's content scroller what it keeps clear of its header.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
-    private func keepContentsClear(_ split: SplitPresentation) {
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.web.view as? WebPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.arrange() })
-    }
 
     private func measuredRoom(for split: SplitPresentation) -> Size {
         let initial = WebRelay.size(of: node)

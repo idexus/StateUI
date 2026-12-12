@@ -103,7 +103,7 @@ of its members each meets, and why a cell is empty.
 | [ControlContent](controls/ControlContent.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Ellipse](controls/Ellipse.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ⌛ | ✅ | ✅ |
 | [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ItemsView](controls/ItemsView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Line](controls/Line.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -138,7 +138,6 @@ of its members each meets, and why a cell is empty.
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitDivider](controls/SplitDivider.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitView](controls/SplitView.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -160,7 +159,7 @@ of its members each meets, and why a cell is empty.
 | [ToolbarToggle](controls/ToolbarToggle.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [WebView](controls/WebView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Window](controls/Window.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ZStack](controls/ZStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ZStack](controls/ZStack.md) | native | ✅ | ✅ | ✅ | ⌛ | ✅ | ✅ |
 <!-- creation:end -->
 
 The AppKit sidebar view uses `NSSplitViewController`.
@@ -241,7 +240,6 @@ contract.
 | `Stack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
 | `SplitView` | scrollable `NSView` layout | scrollable `UIView` layout | scrollable `ViewGroup` | scrollable `Panel` | scrollable GTK layout | scrollable DOM layout |
 | `SplitDivider` | adjustable AppKit separator | adjustable UIKit view | adjustable Android view | adjustable WinUI control | adjustable GTK widget | ARIA separator |
-| `SplitWorkspace` | the split view's scrollable `NSView` layout | the split view's scrollable `UIView` layout | the split view's scrollable `ViewGroup` | the split view's scrollable `Panel` | the split view's scrollable GTK layout | the split view's scrollable DOM layout |
 | `Grid` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid |
 | `ScrollView` | `NSScrollView` | `UIScrollView` | `ScrollView` / `HorizontalScrollView` | `ScrollViewer` | `GtkScrolledWindow` | `overflow: auto` |
 | `Text` / `TextSpans` / `TextSpan` | `NSTextField` label; `NSAttributedString` runs | `UILabel`; `NSAttributedString` runs | `TextView`; `SpannableStringBuilder` spans | `TextBlock`; `Run` inlines | `GtkLabel`; `PangoAttrList` runs | `<span>`; `<span>` runs |
@@ -460,6 +458,7 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 | `horizontalAlignment` | [View](controls/tiers/View.md) | property |
 | `interaction` | [View](controls/tiers/View.md) | program |
 | `isDraggable` | [View](controls/tiers/View.md) | property |
+| `localDragScope` | [View](controls/tiers/View.md) | property |
 | `margin` | [View](controls/tiers/View.md) | property |
 | `panTouchCount` | [View](controls/tiers/View.md) | property |
 | `onPanUpdated` (`panUpdated`) | [View](controls/tiers/View.md) | event |
@@ -490,48 +489,47 @@ Every control, and every part an application, its windows and its pages are made
 
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Button](controls/Button.md) | 119 | 70 ✅ · 3 ☑️ · 40 ✓ · 4 – | 69 ✅ · 2 ☑️ · 42 ✓ · 5 – | 89 ✅ · 8 ☑️ · 14 ✓ · 5 – | 79 ✅ · 3 ☑️ · 31 ✓ · 6 – | 81 ✅ · 3 ☑️ · 28 ✓ · 7 – | 92 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [Canvas](controls/Canvas.md) | 84 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 3 – | 45 ✅ · 3 ☑️ · 29 ✓ · 6 – | 52 ✅ · 3 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Capsule](controls/Capsule.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 58 ✅ · 4 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [ColorPicker](controls/ColorPicker.md) | 91 | 49 ✅ · 3 ☑️ · 37 ✓ · 2 – | 44 ✅ · 3 ☑️ · 39 ✓ · 5 – | 91 – | 54 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 3 ☑️ · 24 ✓ · 7 – | 64 ✅ · 2 ☑️ · 21 ✓ · 4 – |
-| [DatePicker](controls/DatePicker.md) | 103 | 54 ✅ · 3 ☑️ · 38 ✓ · 8 – | 45 ✅ · 2 ☑️ · 39 ✓ · 13 – | 76 ✅ · 6 ☑️ · 15 ✓ · 4 – | 64 ✅ · 5 ☑️ · 28 ✓ · 6 – | 66 ✅ · 6 ☑️ · 24 ✓ · 7 – | 72 ✅ · 2 ☑️ · 21 ✓ · 7 – |
-| [Ellipse](controls/Ellipse.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 58 ✅ · 4 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [Grid](controls/Grid.md) | 97 | 56 ✅ · 2 ☑️ · 37 ✓ · 1 – | 53 ✅ · 3 ☑️ · 39 ✓ · 1 – | 78 ✅ · 5 ☑️ · 12 ✓ · 2 – | 61 ✅ · 3 ☑️ · 28 ✓ · 4 – | 64 ✅ · 2 ☑️ · 24 ✓ · 7 – | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Image](controls/Image.md) | 87 | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 47 ✅ · 2 ☑️ · 30 ✓ · 7 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [ItemsView](controls/ItemsView.md) | 101 | 52 ✅ · 3 ☑️ · 41 ✓ · 5 – | 50 ✅ · 3 ☑️ · 43 ✓ · 5 – | 79 ✅ · 5 ☑️ · 13 ✓ · 3 – | 61 ✅ · 3 ☑️ · 28 ✓ · 9 – | 64 ✅ · 2 ☑️ · 24 ✓ · 10 – | 71 ✅ · 2 ☑️ · 22 ✓ · 6 – |
-| [Line](controls/Line.md) | 92 | 51 ✅ · 3 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 37 ✓ · 1 – | 74 ✅ · 5 ☑️ · 10 ✓ · 2 – | 53 ✅ · 2 ☑️ · 30 ✓ · 7 – | 60 ✅ · 3 ☑️ · 22 ✓ · 7 – | 66 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Map](controls/Map.md) | 91 | 48 ✅ · 3 ☑️ · 38 ✓ · 2 – | 48 ✅ · 3 ☑️ · 38 ✓ · 2 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
-| [MotionLayout](controls/MotionLayout.md) | 99 | 54 ✅ · 2 ☑️ · 37 ✓ · 2 – | 53 ✅ · 3 ☑️ · 39 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 3 – | 60 ✅ · 3 ☑️ · 28 ✓ · 7 – | 61 ✅ · 2 ☑️ · 24 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 4 – |
-| [Path](controls/Path.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 37 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 61 ✅ · 4 ☑️ · 22 ✓ · 7 – | 67 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 105 | 58 ✅ · 3 ☑️ · 38 ✓ · 3 – | 50 ✅ · 4 ☑️ · 43 ✓ · 5 – | 77 ✅ · 6 ☑️ · 12 ✓ · 5 – | 68 ✅ · 3 ☑️ · 28 ✓ · 6 – | 65 ✅ · 3 ☑️ · 24 ✓ · 13 – | 59 ✅ · 1 ☑️ · 20 ✓ · 16 – |
-| [Polygon](controls/Polygon.md) | 95 | 54 ✅ · 3 ☑️ · 37 ✓ · 1 – | 53 ✅ · 4 ☑️ · 37 ✓ · 1 – | 76 ✅ · 6 ☑️ · 10 ✓ · 2 – | 55 ✅ · 3 ☑️ · 30 ✓ · 7 – | 62 ✅ · 4 ☑️ · 22 ✓ · 7 – | 68 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [Polyline](controls/Polyline.md) | 95 | 54 ✅ · 3 ☑️ · 37 ✓ · 1 – | 53 ✅ · 4 ☑️ · 37 ✓ · 1 – | 76 ✅ · 6 ☑️ · 10 ✓ · 2 – | 55 ✅ · 3 ☑️ · 30 ✓ · 7 – | 62 ✅ · 4 ☑️ · 22 ✓ · 7 – | 68 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [ProgressBar](controls/ProgressBar.md) | 85 | 42 ✅ · 3 ☑️ · 37 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 2 ☑️ · 28 ✓ · 7 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Rectangle](controls/Rectangle.md) | 94 | 55 ✅ · 3 ☑️ · 35 ✓ · 1 – | 54 ✅ · 4 ☑️ · 35 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 63 ✅ · 4 ☑️ · 20 ✓ · 7 – | 69 ✅ · 3 ☑️ · 19 ✓ · 3 – |
-| [ScrollView](controls/ScrollView.md) | 100 | 50 ✅ · 4 ☑️ · 38 ✓ · 8 – | 52 ✅ · 3 ☑️ · 39 ✓ · 4 – | 75 ✅ · 5 ☑️ · 13 ✓ · 6 – | 60 ✅ · 3 ☑️ · 28 ✓ · 9 – | 64 ✅ · 2 ☑️ · 24 ✓ · 10 – | 68 ✅ · 2 ☑️ · 21 ✓ · 9 – |
-| [SearchField](controls/SearchField.md) | 114 | 63 ✅ · 5 ☑️ · 37 ✓ · 6 – | 70 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 3 – | 70 ✅ · 7 ☑️ · 28 ✓ · 9 – | 73 ✅ · 5 ☑️ · 28 ✓ · 8 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Separator](controls/Separator.md) | 83 | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 65 ✅ · 5 ☑️ · 10 ✓ · 2 – | 44 ✅ · 3 ☑️ · 29 ✓ · 6 – | 51 ✅ · 3 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Slider](controls/Slider.md) | 95 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 41 ✓ · 5 – | 71 ✅ · 5 ☑️ · 12 ✓ · 6 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 58 ✅ · 3 ☑️ · 25 ✓ · 9 – | 69 ✅ · 1 ☑️ · 21 ✓ · 4 – |
-| [Spacer](controls/Spacer.md) | 88 | 48 ✅ · 2 ☑️ · 37 ✓ · 1 – | 47 ✅ · 3 ☑️ · 37 ✓ · 1 – | 71 ✅ · 5 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 4 – | 57 ✅ · 2 ☑️ · 22 ✓ · 7 – | 62 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 3 ☑️ · 29 ✓ · 7 – | 53 ✅ · 3 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitView](controls/SplitView.md) | 98 | 53 ✅ · 2 ☑️ · 37 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 76 ✅ · 5 ☑️ · 12 ✓ · 2 – | 59 ✅ · 3 ☑️ · 29 ✓ · 6 – | 61 ✅ · 2 ☑️ · 24 ✓ · 7 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitWorkspace](controls/SplitWorkspace.md) | 103 | 54 ✅ · 2 ☑️ · 41 ✓ · 1 – | 53 ✅ · 3 ☑️ · 43 ✓ · 1 – | 76 ✅ · 5 ☑️ · 15 ✓ · 2 – | 59 ✅ · 3 ☑️ · 33 ✓ · 6 – | 62 ✅ · 2 ☑️ · 27 ✓ · 7 – | 74 ✅ · 2 ☑️ · 24 ✓ · 3 – |
-| [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 80 ✅ · 5 ☑️ · 11 ✓ · 2 – | 63 ✅ · 3 ☑️ · 27 ✓ · 4 – | 66 ✅ · 2 ☑️ · 23 ✓ · 7 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 5 ☑️ · 12 ✓ · 6 – | 55 ✅ · 4 ☑️ · 28 ✓ · 6 – | 59 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 55 ✅ · 2 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Text](controls/Text.md) | 101 | 58 ✅ · 4 ☑️ · 37 ✓ · 1 – | 60 ✅ · 2 ☑️ · 37 ✓ · 1 – | 83 ✅ · 6 ☑️ · 10 ✓ · 1 – | 63 ✅ · 3 ☑️ · 29 ✓ · 6 – | 68 ✅ · 4 ☑️ · 23 ✓ · 6 – | 75 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [TextEditor](controls/TextEditor.md) | 112 | 68 ✅ · 4 ☑️ · 37 ✓ · 3 – | 68 ✅ · 3 ☑️ · 39 ✓ · 2 – | 90 ✅ · 6 ☑️ · 12 ✓ · 2 – | 74 ✅ · 4 ☑️ · 28 ✓ · 6 – | 72 ✅ · 5 ☑️ · 28 ✓ · 7 – | 86 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [TextField](controls/TextField.md) | 115 | 66 ✅ · 5 ☑️ · 37 ✓ · 4 – | 71 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 ✅ · 6 ☑️ · 12 ✓ · 3 – | 74 ✅ · 6 ☑️ · 28 ✓ · 6 – | 74 ✅ · 5 ☑️ · 28 ✓ · 8 – | 88 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
-| [Toggle](controls/Toggle.md) | 113 | 60 ✅ · 11 ☑️ · 37 ✓ · 4 – | 56 ✅ · 12 ☑️ · 40 ✓ · 5 – | 77 ✅ · 17 ☑️ · 13 ✓ · 4 – | 67 ✅ · 12 ☑️ · 28 ✓ · 6 – | 68 ✅ · 12 ☑️ · 26 ✓ · 7 – | 78 ✅ · 11 ☑️ · 21 ✓ · 3 – |
-| [Toolbar](controls/Toolbar.md) | 87 | 41 ✅ · 4 ☑️ · 37 ✓ · 5 – | 43 ✅ · 3 ☑️ · 37 ✓ · 4 – | 64 ✅ · 6 ☑️ · 10 ✓ · 6 – | 46 ✅ · 4 ☑️ · 28 ✓ · 8 – | 52 ✅ · 4 ☑️ · 22 ✓ · 9 – | 60 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 65 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
-| [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 57 ✅ · 3 ☑️ · 28 ✓ · 4 – | 60 ✅ · 2 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1946 | 1901 | 2636 | 2071 | 2223 | 2482 |
-| ✓ |  | 1384 | 1426 | 399 | 1025 | 854 | 758 |
-| – |  | 96 | 101 | 196 | 245 | 270 | 144 |
-| **Met** | 3578 | **3426** | **3428** | **3231** | **3341** | **3347** | **3384** |
-| 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
+| [Button](controls/Button.md) | 120 | 70 ✅ · 3 ☑️ · 41 ✓ · 4 – | 69 ✅ · 2 ☑️ · 43 ✓ · 5 – | 89 ✅ · 8 ☑️ · 15 ✓ · 5 – | 63 ✅ · 1 ☑️ · 7 ✓ · 5 – | 81 ✅ · 3 ☑️ · 29 ✓ · 7 – | 92 ✅ · 2 ☑️ · 23 ✓ · 3 – |
+| [Canvas](controls/Canvas.md) | 85 | 43 ✅ · 3 ☑️ · 38 ✓ · 1 – | 43 ✅ · 3 ☑️ · 38 ✓ · 1 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 29 ✅ · 1 ☑️ · 5 ✓ · 5 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Capsule](controls/Capsule.md) | 92 | 50 ✅ · 3 ☑️ · 38 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 1 – | 72 ✅ · 6 ☑️ · 11 ✓ · 2 – | 35 ✅ · 1 ☑️ · 6 ✓ · 6 – | 58 ✅ · 4 ☑️ · 23 ✓ · 7 – | 64 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [ColorPicker](controls/ColorPicker.md) | 92 | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 44 ✅ · 3 ☑️ · 40 ✓ · 5 – | 92 – | 38 ✅ · 1 ☑️ · 4 ✓ · 5 – | 57 ✅ · 3 ☑️ · 25 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 4 – |
+| [DatePicker](controls/DatePicker.md) | 104 | 54 ✅ · 3 ☑️ · 39 ✓ · 8 – | 45 ✅ · 2 ☑️ · 40 ✓ · 13 – | 76 ✅ · 6 ☑️ · 16 ✓ · 4 – | 48 ✅ · 3 ☑️ · 4 ✓ · 5 – | 66 ✅ · 6 ☑️ · 25 ✓ · 7 – | 72 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [Ellipse](controls/Ellipse.md) | 92 | 50 ✅ · 3 ☑️ · 38 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 1 – | 72 ✅ · 6 ☑️ · 11 ✓ · 2 – | 35 ✅ · 1 ☑️ · 6 ✓ · 6 – | 58 ✅ · 4 ☑️ · 23 ✓ · 7 – | 64 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Grid](controls/Grid.md) | 101 | 59 ✅ · 2 ☑️ · 38 ✓ · 1 – | 56 ✅ · 3 ☑️ · 40 ✓ · 1 – | 81 ✅ · 5 ☑️ · 13 ✓ · 2 – | 41 ✅ · 1 ☑️ · 4 ✓ · 3 – | 66 ✅ · 2 ☑️ · 25 ✓ · 7 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Image](controls/Image.md) | 88 | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 31 ✅ · 6 ✓ · 6 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [ItemsView](controls/ItemsView.md) | 102 | 52 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 44 ✓ · 5 – | 79 ✅ · 5 ☑️ · 14 ✓ · 3 – | 45 ✅ · 1 ☑️ · 4 ✓ · 8 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [Line](controls/Line.md) | 93 | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 74 ✅ · 5 ☑️ · 11 ✓ · 2 – | 37 ✅ · 6 ✓ · 6 – | 60 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Map](controls/Map.md) | 92 | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 🧩 | 48 🧩 | 92 🧩 | 92 🧩 |
+| [MotionLayout](controls/MotionLayout.md) | 101 | 55 ✅ · 2 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 77 ✅ · 5 ☑️ · 13 ✓ · 3 – | 44 ✅ · 1 ☑️ · 4 ✓ · 6 – | 61 ✅ · 2 ☑️ · 25 ✓ · 8 – | 73 ✅ · 2 ☑️ · 22 ✓ · 4 – |
+| [Path](controls/Path.md) | 95 | 53 ✅ · 3 ☑️ · 38 ✓ · 1 – | 52 ✅ · 4 ☑️ · 38 ✓ · 1 – | 75 ✅ · 6 ☑️ · 11 ✓ · 2 – | 38 ✅ · 1 ☑️ · 6 ✓ · 6 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Picker](controls/Picker.md) | 106 | 58 ✅ · 3 ☑️ · 39 ✓ · 3 – | 50 ✅ · 4 ☑️ · 44 ✓ · 5 – | 77 ✅ · 6 ☑️ · 13 ✓ · 5 – | 52 ✅ · 1 ☑️ · 4 ✓ · 5 – | 65 ✅ · 3 ☑️ · 25 ✓ · 13 – | 59 ✅ · 1 ☑️ · 21 ✓ · 16 – |
+| [Polygon](controls/Polygon.md) | 96 | 54 ✅ · 3 ☑️ · 38 ✓ · 1 – | 53 ✅ · 4 ☑️ · 38 ✓ · 1 – | 76 ✅ · 6 ☑️ · 11 ✓ · 2 – | 39 ✅ · 1 ☑️ · 6 ✓ · 6 – | 62 ✅ · 4 ☑️ · 23 ✓ · 7 – | 68 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Polyline](controls/Polyline.md) | 96 | 54 ✅ · 3 ☑️ · 38 ✓ · 1 – | 53 ✅ · 4 ☑️ · 38 ✓ · 1 – | 76 ✅ · 6 ☑️ · 11 ✓ · 2 – | 39 ✅ · 1 ☑️ · 6 ✓ · 6 – | 62 ✅ · 4 ☑️ · 23 ✓ · 7 – | 68 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [ProgressBar](controls/ProgressBar.md) | 86 | 42 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 32 ✅ · 4 ✓ · 6 – | 52 ✅ · 3 ☑️ · 24 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Rectangle](controls/Rectangle.md) | 95 | 55 ✅ · 3 ☑️ · 36 ✓ · 1 – | 54 ✅ · 4 ☑️ · 36 ✓ · 1 – | 75 ✅ · 6 ☑️ · 11 ✓ · 2 – | 38 ✅ · 1 ☑️ · 6 ✓ · 6 – | 63 ✅ · 4 ☑️ · 21 ✓ · 7 – | 69 ✅ · 3 ☑️ · 20 ✓ · 3 – |
+| [ScrollView](controls/ScrollView.md) | 101 | 50 ✅ · 4 ☑️ · 39 ✓ · 8 – | 52 ✅ · 3 ☑️ · 40 ✓ · 4 – | 75 ✅ · 5 ☑️ · 14 ✓ · 6 – | 44 ✅ · 1 ☑️ · 4 ✓ · 8 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 68 ✅ · 2 ☑️ · 22 ✓ · 9 – |
+| [SearchField](controls/SearchField.md) | 115 | 63 ✅ · 5 ☑️ · 38 ✓ · 6 – | 70 ✅ · 3 ☑️ · 40 ✓ · 2 – | 91 ✅ · 6 ☑️ · 13 ✓ · 3 – | 54 ✅ · 5 ☑️ · 4 ✓ · 8 – | 73 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Separator](controls/Separator.md) | 84 | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 65 ✅ · 5 ☑️ · 11 ✓ · 2 – | 28 ✅ · 1 ☑️ · 5 ✓ · 5 – | 51 ✅ · 3 ☑️ · 23 ✓ · 7 – | 57 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Slider](controls/Slider.md) | 96 | 50 ✅ · 3 ☑️ · 38 ✓ · 3 – | 46 ✅ · 3 ☑️ · 42 ✓ · 5 – | 71 ✅ · 5 ☑️ · 13 ✓ · 6 – | 40 ✅ · 1 ☑️ · 4 ✓ · 5 – | 58 ✅ · 3 ☑️ · 26 ✓ · 9 – | 69 ✅ · 1 ☑️ · 22 ✓ · 4 – |
+| [Spacer](controls/Spacer.md) | 89 | 48 ✅ · 2 ☑️ · 38 ✓ · 1 – | 47 ✅ · 3 ☑️ · 38 ✓ · 1 – | 71 ✅ · 5 ☑️ · 11 ✓ · 2 – | 35 ✅ · 1 ☑️ · 6 ✓ · 3 – | 57 ✅ · 2 ☑️ · 23 ✓ · 7 – | 62 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Spinner](controls/Spinner.md) | 86 | 41 ✅ · 3 ☑️ · 39 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 29 ✅ · 1 ☑️ · 5 ✓ · 6 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [SplitView](controls/SplitView.md) | 100 | 54 ✅ · 2 ☑️ · 38 ✓ · 1 – | 53 ✅ · 3 ☑️ · 40 ✓ · 1 – | 77 ✅ · 5 ☑️ · 13 ✓ · 2 – | 43 ✅ · 1 ☑️ · 5 ✓ · 5 – | 61 ✅ · 2 ☑️ · 25 ✓ · 7 – | 73 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Stack](controls/Stack.md) | 100 | 59 ✅ · 2 ☑️ · 37 ✓ · 1 – | 56 ✅ · 3 ☑️ · 39 ✓ · 1 – | 81 ✅ · 5 ☑️ · 12 ✓ · 2 – | 46 ✅ · 1 ☑️ · 4 ✓ · 3 – | 66 ✅ · 2 ☑️ · 24 ✓ · 7 – | 73 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Stepper](controls/Stepper.md) | 94 | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 46 ✅ · 3 ☑️ · 40 ✓ · 5 – | 69 ✅ · 5 ☑️ · 13 ✓ · 6 – | 39 ✅ · 2 ☑️ · 4 ✓ · 5 – | 59 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Surface](controls/Surface.md) | 87 | 46 ✅ · 2 ☑️ · 38 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 69 ✅ · 5 ☑️ · 11 ✓ · 2 – | 33 ✅ · 1 ☑️ · 6 ✓ · 3 – | 55 ✅ · 2 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Text](controls/Text.md) | 102 | 58 ✅ · 4 ☑️ · 38 ✓ · 1 – | 60 ✅ · 2 ☑️ · 38 ✓ · 1 – | 83 ✅ · 6 ☑️ · 11 ✓ · 1 – | 47 ✅ · 1 ☑️ · 5 ✓ · 5 – | 68 ✅ · 4 ☑️ · 24 ✓ · 6 – | 75 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextEditor](controls/TextEditor.md) | 113 | 68 ✅ · 4 ☑️ · 38 ✓ · 3 – | 68 ✅ · 3 ☑️ · 40 ✓ · 2 – | 90 ✅ · 6 ☑️ · 13 ✓ · 2 – | 58 ✅ · 2 ☑️ · 4 ✓ · 5 – | 72 ✅ · 5 ☑️ · 29 ✓ · 7 – | 86 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextField](controls/TextField.md) | 116 | 66 ✅ · 5 ☑️ · 38 ✓ · 4 – | 71 ✅ · 3 ☑️ · 40 ✓ · 2 – | 92 ✅ · 6 ☑️ · 13 ✓ · 3 – | 58 ✅ · 4 ☑️ · 4 ✓ · 5 – | 74 ✅ · 5 ☑️ · 29 ✓ · 8 – | 88 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TimePicker](controls/TimePicker.md) | 102 | 52 ✅ · 3 ☑️ · 39 ✓ · 8 – | 46 ✅ · 2 ☑️ · 40 ✓ · 10 – | 76 ✅ · 6 ☑️ · 14 ✓ · 4 – | 43 ✅ · 2 ☑️ · 4 ✓ · 5 – | 65 ✅ · 3 ☑️ · 26 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [Toggle](controls/Toggle.md) | 114 | 60 ✅ · 11 ☑️ · 38 ✓ · 4 – | 56 ✅ · 12 ☑️ · 41 ✓ · 5 – | 77 ✅ · 17 ☑️ · 14 ✓ · 4 – | 51 ✅ · 10 ☑️ · 4 ✓ · 5 – | 68 ✅ · 12 ☑️ · 27 ✓ · 7 – | 78 ✅ · 11 ☑️ · 22 ✓ · 3 – |
+| [Toolbar](controls/Toolbar.md) | 88 | 41 ✅ · 4 ☑️ · 38 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 3 – | 64 ✅ · 6 ☑️ · 11 ✓ · 6 – | 29 ✅ · 1 ☑️ · 4 ✓ · 5 – | 52 ✅ · 4 ☑️ · 23 ✓ · 9 – | 60 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [WebView](controls/WebView.md) | 100 | 56 ✅ · 3 ☑️ · 39 ✓ · 2 – | 54 ✅ · 3 ☑️ · 41 ✓ · 2 – | 76 ✅ · 5 ☑️ · 13 ✓ · 5 – | 44 ✅ · 3 ✓ · 8 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 6 – |
+| [ZStack](controls/ZStack.md) | 97 | 53 ✅ · 2 ☑️ · 40 ✓ · 1 – | 50 ✅ · 3 ☑️ · 42 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 2 – | 41 ✅ · 1 ☑️ · 4 ✓ · 3 – | 60 ✅ · 2 ☑️ · 27 ✓ · 7 – | 68 ✅ · 2 ☑️ · 24 ✓ · 3 – |
+| ✅ |  | 1899 | 1855 | 2567 | 1446 | 2163 | 2415 |
+| ✓ |  | 1381 | 1421 | 420 | 167 | 864 | 771 |
+| – |  | 95 | 99 | 195 | 188 | 263 | 141 |
+| **Met** | 3520 | **3375** | **3375** | **3182** | **1801** | **3290** | **3327** |
+| 🧩 |  | 0 | 0 | 92 | 48 | 92 | 92 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Application structure
@@ -552,15 +550,15 @@ Every control, and every part an application, its windows and its pages are made
 | [MenuPicker](controls/MenuPicker.md) | 6 | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 6 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 8 | 7 ✅ · 1 ☑️ | 7 ✅ · 1 ☑️ | 5 ✅ · 3 – | 8 ✅ | 5 ✅ · 3 – | 8 ✅ |
-| [NavigationStack](controls/NavigationStack.md) | 11 | 3 ✅ · 3 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 3 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](controls/NavigationStack.md) | 11 | 3 ✅ · 3 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 5 ✅ · 2 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | 14 | 10 ✅ · 1 ✓ | 13 ✅ · 1 ✓ | 12 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 1 – | 11 ✅ · 1 ✓ · 2 – | 12 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [SidebarView](controls/SidebarView.md) | 14 | 7 ✅ · 3 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 5 ✅ · 4 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
+| [SidebarView](controls/SidebarView.md) | 14 | 7 ✅ · 3 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 6 ✅ · 2 ☑️ · 2 ✓ | 5 ✅ · 4 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
-| [TabView](controls/TabView.md) | 13 | 5 ✅ · 3 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 5 ✅ · 2 ☑️ · 1 ✓ · 4 – | 11 ✅ · 1 ☑️ · 1 ✓ |
+| [TabView](controls/TabView.md) | 13 | 5 ✅ · 3 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 8 ✅ · 1 ✓ | 5 ✅ · 2 ☑️ · 1 ✓ · 4 – | 11 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TitleView](controls/TitleView.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -570,11 +568,11 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarSearchField](controls/ToolbarSearchField.md) | 6 | 5 ✅ · 1 – | 6 ✅ | 6 ✅ | 5 ✅ · 1 – | 4 ✅ · 2 – | 6 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
-| [Window](controls/Window.md) | 22 | 14 ✅ · 2 ☑️ · 5 ✓ | 3 ✅ · 1 ☑️ · 4 ✓ · 8 – | 2 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ | 8 ✅ · 3 ☑️ · 4 ✓ · 7 – | 3 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 128 | 132 | 108 | 147 | 118 | 204 |
+| [Window](controls/Window.md) | 23 | 14 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 8 – | 3 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ · 1 – | 8 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 14 – |
+| ✅ |  | 128 | 133 | 109 | 144 | 118 | 205 |
 | ✓ |  | 27 | 28 | 25 | 21 | 18 | 14 |
-| – |  | 68 | 73 | 91 | 69 | 91 | 16 |
-| **Met** | 249 | **223** | **233** | **224** | **237** | **227** | **234** |
+| – |  | 69 | 73 | 91 | 64 | 92 | 16 |
+| **Met** | 250 | **224** | **234** | **225** | **229** | **228** | **235** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -596,8 +594,8 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | --- | --- | --- |
 | [AutomationElement](controls/tiers/AutomationElement.md) | `accessibilityIdentifier` | 1 |
 | [VisualElement](controls/tiers/VisualElement.md) | `accessibilityActionPerformed`, `accessibilityActions`, `onAccessibilityAdjusted` (`accessibilityAdjusted`), `accessibilityHeading`, `accessibilityHint`, `accessibilityLabel`, `accessibilityPresence`, `accessibilityRole`, `accessibilityValue`, `layoutFrame`, `presentationFrame`, `height`, `ignoresInput`, `isVisible`, `layoutDirection`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `opacity`, `pivotX`, `pivotY`, `rotation`, `rotationX`, `rotationY`, `scale`, `scaleX`, `scaleY`, `tooltip`, `translationX`, `translationY`, `width`, `zIndex` | 33 |
-| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `layoutFrameChanged`, `presentationFrameChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `tapCount`, `onTapped` (`tapped`), `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 42 |
-| [Layout](controls/tiers/Layout.md) | `ignoresSafeArea`, `clipsContent`, `letsInputThrough`, `layoutBodies` | 4 |
+| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `layoutFrameChanged`, `presentationFrameChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `localDragScope`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `tapCount`, `onTapped` (`tapped`), `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 43 |
+| [Layout](controls/tiers/Layout.md) | `ignoresSafeArea`, `clipsContent`, `letsInputThrough`, `layoutBodies`, `onFocusWithinChanged` (`focusWithinChanged`) | 5 |
 | [StackElement](controls/tiers/StackElement.md) | `lineAlignment`, `lineSpacing`, `spacing`, `wraps` | 4 |
 | [TextInput](controls/tiers/TextInput.md) | `cursorPosition`, `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selectionLength`, `onTextChanged` (`textChanged`) | 9 |
 | [Shape](controls/tiers/Shape.md) | `geometryTransform`, `stroke`, `dashPhase`, `dash`, `lineCap`, `lineWidth` | 6 |
@@ -658,7 +656,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
-| [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
+| [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows`, `safeAreaInset`, `insetCoveredChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ |  | 6 ✅ | 6 ✅ |
 | [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 1 ✅ |  | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -680,7 +678,6 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `orientation`, `resized` | 3 | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `focusEntered`, `headerSpacing`, `preview`, `variantChanged` | 8 | 4 ✅ · 4 ✓ | 4 ✅ · 4 ✓ | 5 ✅ · 3 ✓ | 4 ✅ · 4 ✓ | 5 ✅ · 3 ✓ | 5 ✅ · 3 ✓ |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TabView](controls/TabView.md) | `selectedTab`, `onSelectionChanged` (`selectedTabChanged`), `tabShownInstead` | 3 | 2 ✅ · 1 ✓ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
@@ -692,7 +689,8 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | `width` | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
-| [Window](controls/Window.md) | `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 17 | 14 ✅ · 2 ✓ | 2 ✅ · 1 ✓ · 8 – | 2 ✅ · 1 ✓ · 12 – | 15 ✅ · 2 ✓ | 8 ✅ · 2 ✓ · 7 – | 2 ✅ · 1 ✓ · 14 – |
+| [Window](controls/Window.md) | `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 18 | 14 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 8 – | 3 ✅ · 1 ✓ · 12 – | 15 ✅ · 2 ✓ · 1 – | 8 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 14 – |
+| [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated` | 2 | 2 ✓ | 2 ✓ | 2 ✓ |  | 2 ✓ | 2 ✓ |
 <!-- members:end -->
 
 A one-axis `ScrollView` owns input along its enabled axis. When it is nested,
@@ -717,80 +715,80 @@ realizes the element and each of its members.
 `MenuToggle`, `MotionLayout`, `NavigationStack`, `Overlay`, `Page`, `Path`,
 `Picker`, `Polygon`, `Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`,
 `ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`,
-`Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`,
-`Stepper`, `Surface`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
-`TextSpans`, `TimePicker`, `TitleView`, `Toggle`, `Toolbar`, `ToolbarButton`,
-`ToolbarGroup`, `ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`,
-`ToolbarToggle`, `WebView`, `Window`, `ZStack`.
+`Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `Stack`, `Stepper`, `Surface`,
+`TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
+`TimePicker`, `TitleView`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
+`ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`, `ToolbarToggle`,
+`WebView`, `Window`, `ZStack`.
 
 ### Properties
 
 `accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
 `accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
 `accessibilityRole`, `accessibilityValue`, `address`, `adjustments`, `after`,
-`allowsDrop`, `area`, `arrangement`, `backButtonTitle`, `background`,
-`barBackground`, `barButtonStyle`, `barEdge`, `barForegroundColor`,
-`barGroupSpacing`, `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`,
-`columns`, `columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`,
-`dash`, `dashPhase`, `data`, `date`, `dividerStyle`, `dividerThickness`,
-`dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,
-`fillRule`, `floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`,
-`fontWeight`, `format`, `from`, `geometryTransform`, `gridColumn`,
-`gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `headerSpacing`,
-`height`, `hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
-`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconSide`,
-`iconSize`, `iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `imagery`,
-`inputPurpose`, `isAnimating`, `isDraggable`, `isEnabled`,
-`isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`, `isOn`, `isOpen`,
-`isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`, `isRefreshing`,
-`isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
-`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
-`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
-`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
-`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
-`lineJoin`, `lineSpacing`, `lineWidth`, `location`, `longPressDuration`,
-`margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
-`maximumWidth`, `meaning`, `menuOpening`, `minimum`, `minimumHeight`,
-`minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`,
-`options`, `optionsVersion`, `order`, `orientation`, `orientations`, `padding`,
-`pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
-`placeholderColor`, `points`, `position`, `preferredHeight`, `preferredWidth`,
-`presentationFrame`, `preview`, `progress`, `region`, `role`, `rotation`,
-`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
-`scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
-`selectionLength`, `selectionMode`, `shape`, `shows`, `showsBackButton`,
-`showsClearButton`, `showsCloseButton`, `showsContent`, `showsMenuArrow`,
-`showsNavigationBar`, `showsSidebar`, `showsSidebarToggle`, `showsTitle`,
-`showsTraffic`, `showsUserLocation`, `sidebarBackground`,
-`sidebarOverlayBackground`, `sidebarOverlays`, `source`, `spacing`,
-`splitLength`, `standsAlone`, `step`, `stroke`, `style`, `submitLabel`,
-`subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`, `text`, `textCase`,
-`textColor`, `textDecorations`, `textRole`, `time`, `tint`, `title`, `to`,
-`tooltip`, `transition`, `transitionID`, `transitionScope`, `translationX`,
-`translationY`, `userAgent`, `value`, `verticalAlignment`,
-`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
-`windowValue`, `wraps`, `x`, `y`, `zIndex`.
+`allowsDrop`, `area`, `backButtonTitle`, `background`, `barBackground`,
+`barButtonStyle`, `barEdge`, `barForegroundColor`, `barGroupSpacing`,
+`barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`, `columns`,
+`columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`, `dash`,
+`dashPhase`, `data`, `date`, `dividerStyle`, `dividerThickness`, `dragText`,
+`drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`,
+`floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`,
+`format`, `from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`,
+`gridRow`, `gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
+`hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
+`horizontalTextAlignment`, `icon`, `iconSide`, `iconSize`, `iconSpacing`,
+`ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`,
+`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
+`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
+`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
+`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
+`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
+`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
+`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
+`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`,
+`localDropScope`, `location`, `longPressDuration`, `margin`, `maximum`,
+`maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`, `meaning`,
+`menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`,
+`miterLimit`, `offIcon`, `opacity`, `options`, `optionsVersion`, `order`,
+`orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
+`pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
+`preferredHeight`, `preferredWidth`, `presentationFrame`, `progress`, `region`,
+`role`, `rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`,
+`safeAreaInset`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
+`selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
+`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
+`showsCloseButton`, `showsContent`, `showsMenuArrow`, `showsNavigationBar`,
+`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
+`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
+`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
+`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
+`swipeThreshold`, `tapCount`, `text`, `textCase`, `textColor`,
+`textDecorations`, `textRole`, `time`, `tint`, `title`, `to`, `tooltip`,
+`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
+`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
+`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
+`y`, `zIndex`.
 
 ### Events
 
 `accessibilityActionPerformed`, `accessibilityAdjusted`, `activated`,
-`appearing`, `branchResized`, `canGoBackChanged`, `canGoForwardChanged`,
-`clicked`, `closed`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
-`deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
-`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `dropped`,
-`dropTargetChanged`, `endReached`, `filesDropped`, `focusEntered`,
-`heldChanged`, `isFocusedChanged`, `isPresentedChanged`, `itemActivated`,
-`itemDismissed`, `itemDragUpdated`, `itemsReachChanged`, `keyPressed`,
-`layoutFrameChanged`, `linkOpened`, `locationTapped`, `longPressed`,
-`navigated`, `navigatedFrom`, `navigatedTo`, `navigating`, `navigatingFrom`,
-`opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`, `pointerExited`,
-`pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
+`appearing`, `canGoBackChanged`, `canGoForwardChanged`, `clicked`, `closed`,
+`colorChanged`, `contextChanged`, `created`, `dateChanged`, `deactivated`,
+`destroying`, `detailsClicked`, `disappearing`, `dismissed`, `dragEnded`,
+`dragEntered`, `dragExited`, `dragStarting`, `endReached`, `filesDropped`,
+`focusWithinChanged`, `heldChanged`, `insetCoveredChanged`, `isFocusedChanged`,
+`isPresentedChanged`, `itemActivated`, `itemDismissed`, `itemDragUpdated`,
+`itemsReachChanged`, `keyboardVisibilityChanged`, `keyPressed`,
+`layoutFrameChanged`, `linkOpened`, `localDropUpdated`, `locationTapped`,
+`longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`, `navigating`,
+`navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`,
+`pointerExited`, `pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
 `presentationFrameChanged`, `pressed`, `processTerminated`, `refreshRequested`,
 `released`, `resized`, `rotationUpdated`, `scrollStopped`, `selected`,
 `selectedIndexChanged`, `selectedItemsChanged`, `selectedTabChanged`, `settled`,
 `showsSidebarChanged`, `stopped`, `submitted`, `swiped`, `tabShownInstead`,
 `tapped`, `textChanged`, `textDropped`, `timeChanged`, `toggled`,
-`valueChanged`, `variantChanged`, `windowClosed`.
+`valueChanged`, `windowClosed`.
 
 ### Acts
 

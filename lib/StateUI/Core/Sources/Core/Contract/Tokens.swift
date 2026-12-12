@@ -56,7 +56,6 @@ extension NodeType {
     static let spacer = SpacerContract.nodeType
     static let splitDivider = SplitDividerContract.nodeType
     static let splitView = SplitViewContract.nodeType
-    static let splitWorkspace = SplitWorkspaceContract.nodeType
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let titleView = TitleViewContract.nodeType
@@ -95,12 +94,9 @@ extension NodeType {
 
 @_spi(Host) public extension PropertyKey {
     static let adjustments = SplitViewContract.adjustments.token
-    static let arrangement = SplitWorkspaceContract.arrangement.token
-    static let preview = SplitWorkspaceContract.preview.token
     static let after = SplitDividerContract.after.token
     static let dividerThickness = DividedElementContract.dividerThickness.token
     static let dividerStyle = DividedElementContract.dividerStyle.token
-    static let headerSpacing = SplitWorkspaceContract.headerSpacing.token
     static let splitLength = ViewContract.splitLength.token
     static let accessibilityActions = VisualElementContract.accessibilityActions.token
     static let accessibilityHeading = VisualElementContract.accessibilityHeading.token
@@ -119,6 +115,7 @@ extension NodeType {
     static let barForegroundColor = BarElementContract.barForegroundColor.token
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
     static let hidesWhenInactive = WindowContract.hidesWhenInactive.token
+    static let safeAreaInset = GridContract.safeAreaInset.token
     static let ignoresSafeArea = LayoutContract.ignoresSafeArea.token
     static let accessibilityPresence = VisualElementContract.accessibilityPresence.token
     static let items = ItemsViewContract.items.token
@@ -151,6 +148,8 @@ extension NodeType {
     static let cursorPosition = TextInputContract.cursorPosition.token
     static let data = PathContract.data.token
     static let date = DatePickerContract.date.token
+    static let localDragScope = ViewContract.localDragScope.token
+    static let localDropScope = ZStackContract.localDropScope.token
     static let dragText = ViewContract.dragText.token
     static let droppedFileTypes = ViewContract.droppedFileTypes.token
     static let drawing = CanvasContract.drawing.token
@@ -298,11 +297,6 @@ extension NodeType {
 @_spi(Host) public extension EventKey {
     static let contextChanged = SplitDividerContract.contextChanged.token
     static let resized = SplitViewContract.resized.token
-    static let branchResized = SplitWorkspaceContract.branchResized.token
-    static let dropTargetChanged = SplitWorkspaceContract.dropTargetChanged.token
-    static let dropped = SplitWorkspaceContract.dropped.token
-    static let focusEntered = SplitWorkspaceContract.focusEntered.token
-    static let variantChanged = SplitWorkspaceContract.variantChanged.token
     static let accessibilityActionPerformed = VisualElementContract.accessibilityActionPerformed.token
     static let accessibilityAdjusted = VisualElementContract.accessibilityAdjusted.token
     static let activated = SessionElementContract.activated.token
@@ -335,6 +329,10 @@ extension NodeType {
     static let dragEnded = ViewContract.dragEnded.token
     static let layoutFrameChanged = ViewContract.layoutFrameChanged.token
     static let presentationFrameChanged = ViewContract.presentationFrameChanged.token
+    static let focusWithinChanged = LayoutContract.focusWithinChanged.token
+    static let keyboardVisibilityChanged = WindowContract.keyboardVisibilityChanged.token
+    static let insetCoveredChanged = GridContract.insetCoveredChanged.token
+    static let localDropUpdated = ZStackContract.localDropUpdated.token
     static let isFocusedChanged = FocusElementContract.isFocusedChanged.token
     static let isPresentedChanged = PresentedElementContract.isPresentedChanged.token
     static let itemDismissed = MotionLayoutContract.itemDismissed.token

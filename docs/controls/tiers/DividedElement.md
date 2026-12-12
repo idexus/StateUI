@@ -12,7 +12,7 @@ SplitView(.horizontal) {
 .dividerThickness(10)
 ```
 
-Worn by: [SplitView](../SplitView.md) · [SplitWorkspace](../SplitWorkspace.md)
+Worn by: [SplitView](../SplitView.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/DividedElementContract.swift`.
 

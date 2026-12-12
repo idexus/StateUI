@@ -40,18 +40,31 @@ extension MountedElement {
             reportedFocus = focused
             send(.isFocusedChanged, [.bool(focused)], in: runtime)
         }
-        splitPresentation?.focusMoved(holds: holds)
+        reportFocusWithin(holds: holds)
         for child in held { child.reportFocus(in: runtime, holds: holds) }
     }
 
-    /// Tells every workspace this element holds - the sheet an arrangement keeps apart from its pages included -
-    /// where the focus now is: what a toolkit telling each view of its own focus asks as the focus moves anywhere in
-    /// a window, `holds` saying whether it stands in an element's view.
-    /// Design: docs/design/host/workspace.md#the-group-worked-in
-    public func tellWorkspacesTheFocusMoved(holds: (MountedElement) -> Bool?) {
+    /// Reports focus containment to the layouts in this window after a native focus change.
+    /// Design: docs/design/host/runtime.md#the-focus
+    public func reportLayoutFocus(holds: (MountedElement) -> Bool?) {
         guard lifecycle == .active else { return }
-        splitPresentation?.focusMoved(holds: holds)
-        for child in held { child.tellWorkspacesTheFocusMoved(holds: holds) }
+        reportFocusWithin(holds: holds)
+        for child in held { child.reportLayoutFocus(holds: holds) }
+    }
+
+    private func reportFocusWithin(holds: (MountedElement) -> Bool?) {
+        guard let handler = handler(LayoutContract.focusWithinChanged.token), let inside = holds(self),
+              inside != reportedFocusWithin else { return }
+        reportedFocusWithin = inside
+        tree?.raise(handler, [.bool(inside)])
+    }
+
+    /// Reports whether a docked on-screen keyboard covers part of this window.
+    public func reportOnScreenKeyboard(_ visible: Bool) {
+        guard type == WindowContract.nodeType, lifecycle == .active, visible != reportedKeyboardVisible,
+              let handler = handler(WindowContract.keyboardVisibilityChanged.token) else { return }
+        reportedKeyboardVisible = visible
+        tree?.raise(handler, [.bool(visible)])
     }
 
     /// A value the user changed: onto the state carrying it, then the event with it, where the element raises one.

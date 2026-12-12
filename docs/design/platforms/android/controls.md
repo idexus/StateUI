@@ -102,14 +102,10 @@ anything but plain text - and its drop asks the activity for leave to read
 them, kept while the application runs, and hands over each document's address
 and name.
 
-A tab or a header its workspace carries starts the same drag on a long press,
-carrying the part's kind alone, its shadow the part held where it was pressed.
-Only that workspace's surface takes the kind: a view taking files takes no
-part, and the host's field (`StateUITextInput`) refuses it as the drag starts -
-Android's editable `EditText` takes every drag, setting its caret under the
-finger and inserting the clip on a drop, and the surface would hear no way
-over a note. The surface tells where the part stands over it; the part's own
-listener tells the end, taken where the surface took the drop, else cancelled.
+A private local value uses the platform drag session and the source view's
+shadow. Its enclosing drop surface receives the position. Text fields
+decline the private payload, so a drag across an editor still reaches the
+surface. The source hears cancellation when the session ends outside it.
 
 ## A slider in steps
 

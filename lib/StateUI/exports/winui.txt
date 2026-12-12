@@ -75,8 +75,10 @@ Grid
   padding
   rowSpacing
   rows
+  safeAreaInset
   shape
   stroke
+  insetCoveredChanged()
 Image
   contentMode
   source
@@ -242,22 +244,6 @@ SplitView
   shape
   stroke
   resized()
-SplitWorkspace
-  arrangement
-  clipsContent
-  dividerStyle
-  dividerThickness
-  headerSpacing
-  lineWidth
-  padding
-  preview
-  shape
-  stroke
-  branchResized()
-  dropTargetChanged()
-  dropped()
-  focusEntered()
-  variantChanged()
 Stack
   clipsContent
   lineAlignment
@@ -402,9 +388,11 @@ WebView
 ZStack
   clipsContent
   lineWidth
+  localDropScope
   padding
   shape
   stroke
+  localDropUpdated()
 (every element)
   accessibilityHeading
   accessibilityHint
@@ -430,6 +418,7 @@ ZStack
   isVisible
   keysTaken
   layoutFrame
+  localDragScope
   longPressDuration
   margin
   maximumHeight
@@ -466,6 +455,7 @@ ZStack
   dragExited()
   dragStarting()
   filesDropped()
+  focusWithinChanged()
   heldChanged()
   isFocusedChanged()
   keyPressed()

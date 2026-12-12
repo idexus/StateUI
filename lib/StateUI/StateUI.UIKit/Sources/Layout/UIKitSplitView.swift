@@ -24,21 +24,11 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        addInteraction(UIDropInteraction(delegate: partDrops))
-    }
 
-    private lazy var partDrops = UIKitWorkspacePartDrops(surface: self)
 
     func connect(_ split: SplitPresentation) {
         if self.split !== split {
             split.touchInput = true
-            split.onScreenKeyboardStands = { [weak self] in
-                guard let screen = self?.window?.screen else { return false }
-                return UIKitKeyboardPlace.stands(on: screen)
-            }
         }
         self.split = split
         split.viewportFrame = { [weak self] mount in
@@ -121,7 +111,6 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
 
     override func arrange(in bounds: Rect) {
         guard let split else { return }
-        split.scrollerStanding = { ($0.uiKit.view as? UIKitPageScroller)?.standing }
         viewport.frame = self.bounds
         let frames = split.places(in: bounds)
         viewport.contentSize = CGSize(width: split.extent.width, height: split.extent.height)
@@ -151,13 +140,6 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 pane.follow(local, from: oldOffset)
             }
         }
-        // A panel's content under its header keeps it clear, its header's edge following its rows.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.uiKit.view as? UIKitPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.setNeedsLayout() })
     }
 }
 
@@ -177,13 +159,7 @@ private final class UIKitSplitViewport: UIScrollView, PlacedView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        addInteraction(UIDropInteraction(delegate: partDrops))
-    }
 
-    private lazy var partDrops = UIKitWorkspacePartDrops(surface: self)
 
     func follow(_ placement: SplitPanePlacement, from origin: CGPoint) {
         guard alignmentOffset != placement.offset else { return }
@@ -196,28 +172,5 @@ private final class UIKitSplitViewport: UIScrollView, PlacedView {
 
 extension Rect {
     var splitCG: CGRect { CGRect(x: x, y: y, width: width, height: height) }
-}
-/// The drops a workspace's surface takes: a part of its own, moved within it - the move the part's drag tells.
-@MainActor
-final class UIKitWorkspacePartDrops: NSObject, UIDropInteractionDelegate {
-    private weak var surface: UIView?
-
-    init(surface: UIView) {
-        self.surface = surface
-    }
-
-    /// Whether the drag is of a part of this workspace.
-    func takes(_ session: any UIDropSession) -> Bool {
-        guard let surface, let source = session.localDragSession?.localContext as? UIView else { return false }
-        return source.isDescendant(of: surface)
-    }
-
-    func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool { takes(session) }
-
-    func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal {
-        UIDropProposal(operation: takes(session) ? .move : .forbidden)
-    }
-
-    func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {}
 }
 #endif

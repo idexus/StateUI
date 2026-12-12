@@ -19,7 +19,6 @@
         GridFamily.self,
         SplitDividerFamily.self,
         SplitViewFamily.self,
-        SplitWorkspaceFamily.self,
         StackFamily.self,
         ImageFamily.self,
         TextFamily.self,

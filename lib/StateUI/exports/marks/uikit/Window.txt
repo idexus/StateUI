@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Window: ✅
 Window.created: ✅
 Window.destroying: ✓ close on Window: the host told the scene's phase, no scene moved
@@ -7,6 +7,7 @@ Window.height: – iPadOS sizes its windows itself - the user drags a corner: a 
 Window.hidesWhenInactive: – iPadOS shows an application's windows itself: UIKit hides none while another is in front.
 Window.isMaximizable: – Any iPadOS window may fill the screen: UIKit keeps none from it.
 Window.isMinimizable: – Any iPadOS window may be put away: UIKit keeps none from it.
+Window.keyboardVisibilityChanged: ✅
 Window.maximumHeight: not realized
 Window.maximumWidth: not realized
 Window.minimumHeight: not realized

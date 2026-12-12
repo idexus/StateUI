@@ -175,6 +175,7 @@ enum WebRealization {
         .notPlanned(WindowContract.windowValue, reason: "A page is one window: it opens none for a value."),
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .complete(WindowContract.created),
+        .complete(WindowContract.keyboardVisibilityChanged),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),
         .complete(WindowContract.destroying),
         .complete(SessionElementContract.stopped, on: WindowContract.self),

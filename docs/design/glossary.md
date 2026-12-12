@@ -175,10 +175,6 @@ and this table maps the two.
 | sidebar pane (`SidebarViewPane`) | sidebar, detail column | the sidebar or detail pane of a `SidebarView`, identified by `.sidebar` or `.detail` when placing a toolbar item |
 | split view (`SplitView`) | resizable panes | a row or column of panels whose neighbors can exchange room across their shared divider |
 | split divider | adjustable separator | the focusable handle between neighboring panels, with a system or author-supplied drawing |
-| workspace (`SplitWorkspace`) | docking layout, tab groups | regions of tab groups the user can resize, and later move tabs and groups among, presented from a `SplitLayout` |
-| size (`SplitSize`, workspace) | slot length | the length a workspace's group, branch or region takes along its parent's axis, with its bounds and the user's adjustment: what `size(_:minimum:maximum:)` declares and an archive or a bookmark keeps; the room a child is given stays its slot |
-| selected, selection (`SplitSelection`, workspace) | current tab, target | selected is the tab a group shows (`selected(in:)`, `SplitGroupContext.selected`); a selection is what a command covers - one tab, or a group with its tabs in order - which `externalAddress` and a bookmark read |
-| place | slot, host view | a child of a workspace's element standing for a group's panel or header, an opening's content or a divider; moving a tab never gives its content a new parent |
 | text role (`TextRole`) | text style, type ramp step | the step of the platform's type ramp words stand at: display, title, subtitle, headline, body, caption |
 | theme (`Theme`) | color scheme, appearance | light or dark: the one an application holds (`application.theme`) and the one in force (`info.theme`) |
 | gesture (`InteractionGesture`) | gesture recognizer kind | what of the user's hand moves a value: a hand one way, a swipe, two fingers spreading or turning |

@@ -1,4 +1,4 @@
-# revision 19.3
+# revision 20.3
 Button.isEnabled: ✅
 Canvas.isEnabled: does not apply - read isEnabled of Canvas - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Capsule.isEnabled: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
@@ -28,7 +28,6 @@ Slider.isEnabled: ✅
 Spacer.isEnabled: ✓ tap on Spacer: the relay's report of the tap handed to the host, no pointer sent
 Spinner.isEnabled: ✅
 SplitView.isEnabled: ✅
-SplitWorkspace.isEnabled: ✅
 Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent

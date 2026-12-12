@@ -1,4 +1,4 @@
-# revision 15.1
+# revision 16.1
 Button.keyPressed: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 Button.keysTaken: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 ColorPicker.keyPressed: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -23,8 +23,6 @@ SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the key event no view to
 SplitDivider.keysTaken: ✓ pressKeys on SplitDivider: the key event no view took handed to the host as the application's activity hands it
 SplitView.keyPressed: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
 SplitView.keysTaken: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
-SplitWorkspace.keyPressed: ✓ pressKeys on SplitWorkspace: the key event no view took handed to the host as the application's activity hands it
-SplitWorkspace.keysTaken: ✓ pressKeys on SplitWorkspace: the key event no view took handed to the host as the application's activity hands it
 Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the key event no view took handed to the host as the application's activity hands it
 Stepper.keyPressed: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it

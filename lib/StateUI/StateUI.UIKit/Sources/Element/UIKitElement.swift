@@ -107,6 +107,8 @@ final class UIKitElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any UIKitPageScroller }
+
     var presentsView: Bool { view != nil }
 
     func standingValue(_ property: PropertyKey) -> MemberValue? {
@@ -122,6 +124,14 @@ final class UIKitElement: NativeElement {
 
     func animates(_ property: PropertyKey) -> Bool {
         TravelingProperties.presents(property, on: type)
+    }
+
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view, let responder = UIKitFocus.find() as? UIView, responder.isDescendant(of: view) else { return nil }
+        return { [weak responder] available in
+            guard available, let responder, responder.window != nil, !responder.isFirstResponder else { return }
+            _ = responder.becomeFirstResponder()
+        }
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {

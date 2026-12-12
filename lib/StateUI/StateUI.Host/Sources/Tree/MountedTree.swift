@@ -39,6 +39,9 @@
 /// The toolkit's half of a mounted element: its native view and everything hung on it.
 /// Design: docs/design/host/tree.md#the-native-half
 @_spi(Host) @MainActor public protocol NativeElement: AnyObject {
+    /// The native scroller receiving measured safe-area insets, where the element has one.
+    var insetScroller: (any InsetScroller)? { get }
+
     /// Whether the element shows a view of its own; one without is drawn by its parent's.
     var presentsView: Bool { get }
 
@@ -54,9 +57,9 @@
     /// Presents one frame's `changed` properties; what that asks of the elements around it is the host layer's.
     func presentFrame(_ changed: Set<PropertyKey>)
 
-    /// Captures the keyboard focus held inside this element for a move between native parents.
-    /// The returned action restores it once the destination has arranged its children.
-    func keepFocusAcrossMove() -> (@MainActor () -> Void)?
+    /// Prepares the native subtree for a move between parents. The returned action runs after the move,
+    /// with whether the destination remains available for keyboard focus.
+    func prepareToMove() -> (@MainActor (Bool) -> Void)?
 
     /// Places the element's children again.
     func arrangeChildren()
@@ -118,7 +121,10 @@
 
 @_spi(Host) extension NativeElement {
     /// No focus needs restoring on an element without a native responder.
-    public func keepFocusAcrossMove() -> (@MainActor () -> Void)? { nil }
+    public func prepareToMove() -> (@MainActor (Bool) -> Void)? { nil }
+
+    /// An element other than a scroller keeps no content clear.
+    public var insetScroller: (any InsetScroller)? { nil }
 
     /// No tab selected apart from the tree.
     public var selectedTabIndex: Int? { nil }
@@ -145,6 +151,9 @@
 /// The runtime's mounted tree: its root, its elements' numbers, and the animations its patches start.
 /// Design: docs/design/host/tree.md#the-mounted-tree
 @_spi(Host) @MainActor public final class MountedTree {
+    /// The private drag under way in this tree, until its source, surface or native session ends.
+    var localDrag: LocalDropSession?
+
     /// The mounted root; nil before the first message.
     public private(set) var root: MountedElement?
 
@@ -442,11 +451,11 @@
             consumersChanged()
         }
 
-        var focus: [(MountedElement, @MainActor () -> Void)] = []
+        var transfers: [(MountedElement, @MainActor (Bool) -> Void)] = []
         if !scopedElements.isEmpty {
             takeScopedElements(in: patch, standing: root, parent: nil)
             for view in movingScopedElements.values.sorted(by: { $0.mount < $1.mount }) {
-                if let restore = view.native.keepFocusAcrossMove() { focus.append((view, restore)) }
+                if let finish = view.native.prepareToMove() { transfers.append((view, finish)) }
             }
         }
         defer { movingScopedElements.removeAll(keepingCapacity: true) }
@@ -458,11 +467,20 @@
         } else {
             intake.drifted("a sparse message describes a root '\(patch.id)' the tree does not hold")
         }
-        for (element, restore) in focus where element.lifecycle == .active && element.isEffectivelyEnabled {
-            restore()
+        for (element, finish) in transfers {
+            finish(element.lifecycle == .active && element.isEffectivelyEnabled)
         }
         if let root { KeyboardShortcuts.complainOfRepeats(in: root, after: patch) }
         LeftOutAmongViews.complain(in: root, after: patch)
+    }
+
+    /// A scoped subtree moving between parents arrives complete. Unchanged native setters stay quiet,
+    /// including a web view's document source. The rest of the surrounding message can remain sparse.
+    func applyTransfer(_ patch: HostPatch, to element: MountedElement) {
+        let wasComplete = appliesCompleteMessage
+        appliesCompleteMessage = true
+        defer { appliesCompleteMessage = wasComplete }
+        element.apply(patch)
     }
 
     private func takeScopedElements(in patch: HostPatch, standing: MountedElement?, parent: MountedElement?) {
@@ -617,6 +635,9 @@
     /// it is `released`.
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     func deactivated(_ element: MountedElement, presenting states: [Int32], kept: Bool) {
+        if let localDrag, localDrag.source === element || localDrag.target === element {
+            localDrag.cancel(in: self)
+        }
         waitingPopovers[element.mount] = nil
         sheets[element.mount] = nil
         presents(element, [], before: states)

@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityHint: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own tip, checked against the projection it laid on the element
 Button.translationX: ✅
@@ -55,12 +55,10 @@ Spacer.scaleY: ✅
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.pivotX: ✅
-SplitView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitView.accessibilityActions: – UI Automation offers no action of an application's own words.
-SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.scaleY: ✅
-Stack.accessibilityPresence: ✅
-Stack.opacity: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.scaleY: ✅
+Stack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Stack.accessibilityActions: – UI Automation offers no action of an application's own words.
 Stepper.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Stepper.accessibilityActions: – UI Automation offers no action of an application's own words.
 Surface.accessibilityHeading: ✅
@@ -83,8 +81,8 @@ Toggle.pivotY: ✅
 Toggle.scale: ✅
 Toolbar.presentationFrame: ✅
 Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own tip, checked against the projection it laid on the element
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.pivotX: ✅
-ZStack.rotationY: ✓ read rotationY of ZStack: the host's own tip, checked against the projection it laid on the element
-ZStack.zIndex: ✅
+WebView.accessibilityHeading: ✅
+WebView.isVisible: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.pivotX: ✅

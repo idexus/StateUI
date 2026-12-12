@@ -43,7 +43,6 @@ struct GalleryScene: Scene {
 
         WindowGroup(.swatch) { number in SwatchPage(number: number) }
 
-        WindowGroup(.studioNotes) { address in StudioWindowPage(address: address.wrappedValue) }
     }
 }
 // listing: end

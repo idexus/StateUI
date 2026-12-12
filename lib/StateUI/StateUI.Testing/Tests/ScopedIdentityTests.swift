@@ -88,6 +88,9 @@ final class ScopedIdentityTests: XCTestCase {
             try await window.flush()
             XCTAssertTrue(try editor.mounted() === first)
             XCTAssertEqual(try editor.value(TextElementContract.text), "Edit 1")
+            if position == 2 {
+                XCTAssertThrowsError(try editor.send(.activate), "the parked button cannot run its action")
+            }
             XCTAssertEqual(life.created, 1)
             XCTAssertEqual(life.destroyed, 0)
         }
@@ -95,6 +98,7 @@ final class ScopedIdentityTests: XCTestCase {
         opened.wrappedValue = false
         try await window.flush()
         XCTAssertThrowsError(try window.element("edit"))
+        XCTAssertThrowsError(try editor.send(.activate), "a handle obtained before closing is no route to a revoked action")
         XCTAssertEqual(life.destroyed, 1)
         try await window.close()
         XCTAssertEqual(life.destroyed, 1)

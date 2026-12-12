@@ -76,11 +76,7 @@ enum Palette {
     /// enough that a window's blur and its tint carry into the panel.
     static let raised = Color(light: Color(hex: 0xFFFFFF, opacity: 0.5), dark: Color(hex: 0x383838, opacity: 0.4))
 
-    /// A workspace's panel: lighter than a card, the page showing through it.
-    static let pane = Color(light: Color(hex: 0xFFFFFF, opacity: 0.3), dark: Color(hex: 0xFFFFFF, opacity: 0.06))
-
-    /// What the bar's buttons stand on where the gallery draws them itself, and
-    /// the tab a workspace shows beside them there.
+    /// What the bar's buttons stand on where the Gallery draws them.
     static let barItem = Color(light: Color(hex: 0xF4F6F8), dark: Color(hex: 0x2A2F37))
 
     /// The edge of `barItem`, and a shade darker under the pointer.

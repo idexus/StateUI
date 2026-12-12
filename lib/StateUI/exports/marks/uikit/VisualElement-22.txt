@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityRole: ✅
 Button.ignoresInput: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself
@@ -36,10 +36,8 @@ Slider.layoutFrame: ✅
 Slider.translationX: ✓ read translationX of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutDirection: ✅
-SplitView.accessibilityValue: ✅
-SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.layoutFrame: ✅
-Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityValue: ✅
 Stepper.accessibilityValue: ✅
 Surface.ignoresInput: ✅
 Surface.scaleY: ✓ read scaleY of Surface: the host's own transform, checked against the layer it composed itself
@@ -54,5 +52,6 @@ Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked agai
 Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.layoutFrame: ✅
 Toolbar.translationX: ✓ read translationX of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.layoutDirection: ✅
-ZStack.accessibilityRole: ✅
+WebView.ignoresInput: ✅
+WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.layoutDirection: ✅

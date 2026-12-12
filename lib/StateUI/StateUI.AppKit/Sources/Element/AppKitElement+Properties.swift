@@ -136,6 +136,7 @@ extension AppKitElement {
         }
 
         if let layers = view as? AppKitZStackView {
+            layers.takeLocalValues(element.whole(ZStackContract.localDropScope.token) != nil)
             layers.placements = element.placements
             layers.padding = element.insets(.padding)
         }

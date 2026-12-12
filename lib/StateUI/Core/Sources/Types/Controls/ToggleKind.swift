@@ -11,7 +11,7 @@
 ///         .kind(.switch)
 public enum ToggleKind: Int32, Sendable, CaseIterable {
     /// The form the platform gives an on/off setting where nothing else is said - a switch on a phone, a box that is
-    /// ticked where a desktop's forms use one, and a button among a toolbar's tools, a workspace panel's header too.
+    /// ticked where a desktop's forms use one, and a button among a toolbar's tools.
     case automatic = 0
 
     /// A switch that slides on and off.

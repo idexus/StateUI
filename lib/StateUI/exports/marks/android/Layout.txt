@@ -1,25 +1,26 @@
-# revision 18.1
+# revision 20.1
 Grid.clipsContent: ✅
+Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ✅
 MotionLayout.clipsContent: ✅
+MotionLayout.focusWithinChanged: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ✅
 SplitView.clipsContent: ✅
+SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: ✅
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: ✅
-SplitWorkspace.clipsContent: ✅
-SplitWorkspace.ignoresSafeArea: ✅
-SplitWorkspace.layoutBodies: ✅
-SplitWorkspace.letsInputThrough: ◐ cannot read letsInputThrough of SplitWorkspace - a workspace's panels stand over all of it: no press in it lands where it holds nothing
 Stack.clipsContent: ✅
+Stack.focusWithinChanged: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅
 Stack.letsInputThrough: ✅
 ZStack.clipsContent: ✅
+ZStack.focusWithinChanged: ✅
 ZStack.ignoresSafeArea: ✅
 ZStack.layoutBodies: ✅
 ZStack.letsInputThrough: ✅

@@ -19,7 +19,6 @@ final class AndroidSplitView: AndroidLayoutView {
         didSet {
             guard oldValue !== split else { return }
             split?.touchInput = true
-            split?.onScreenKeyboardStands = { AndroidRuntime.shared?.keyboardStands ?? false }
             split?.invalidate = { [weak self] in self?.refresh() }
             split?.viewportFrame = { [weak self] mount in
                 guard let self, let pane = panes.viewports[mount] else { return nil }
@@ -30,12 +29,6 @@ final class AndroidSplitView: AndroidLayoutView {
         }
     }
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each where it stands,
-    /// and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        Java.frame { Java.callStatic(JavaAPI.drags, JavaAPI.takeParts, .object(reference)) }
-    }
 
     override init() {
         super.init()
@@ -93,16 +86,8 @@ final class AndroidSplitView: AndroidLayoutView {
 
     private func layOutPanes(in bounds: Rect) {
         guard let split else { return }
-        split.scrollerStanding = { ($0.android.view as? AndroidPageScroller)?.standing }
         let frames = split.places(in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
         panes.present(frames, split: split)
-        // A panel's content under its header keeps it clear, its header's edge following its rows.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.android.view as? AndroidPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.refresh() })
     }
 }
 

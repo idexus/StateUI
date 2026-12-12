@@ -88,12 +88,13 @@ final class WebIconTests: XCTestCase {
     /// own size its whole drawing.
     /// Design: docs/design/host/layout.md#an-icon
     func testAnIconImageWithAWrittenSideHoldsItsLiveArea() throws {
+        let iconStyle = StyleKey<Image>("test.icon")
         let side = State(wrappedValue: 48.0)
         let host = WebRuntime.running {
             VStack {
                 Image(.info).width(48).height(48).horizontalAlignment(.start)
                 Image(.info).horizontalAlignment(.start)
-                Image(.info).style(.panelTabIcon).horizontalAlignment(.start)
+                Image(.info).style(iconStyle).horizontalAlignment(.start)
                 Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
                 Image(.info).width(48).height(48).scale(2).horizontalAlignment(.start).margin(start: 48, top: 0, end: 0, bottom: 0)
                 Image(.warning).width(48).height(48).horizontalAlignment(.start).margin(start: 8, top: 0, end: 0, bottom: 0)
@@ -102,6 +103,8 @@ final class WebIconTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
+        HostBoundary.application.styles = StyleSheet { Style<Image>(iconStyle).width(16).height(16) }
+        host.runtime.pump.turn()
         host.step()
         let images = host.views(WebImageView.self)
         XCTAssertEqual(images.count, 6)

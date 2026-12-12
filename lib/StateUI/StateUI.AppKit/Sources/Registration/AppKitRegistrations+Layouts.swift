@@ -19,20 +19,6 @@ extension AppKitRegistrations {
             }
             split.declares(SplitViewContract.resized)
         }
-        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
-        // places its panes.
-        // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in AppKitSplitView(takingParts: ()) }) { surface in
-            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
-                view.invalidateMeasurements()
-                view.needsLayout = true
-            }
-            surface.declares(SplitWorkspaceContract.branchResized)
-            surface.declares(SplitWorkspaceContract.dropTargetChanged)
-            surface.declares(SplitWorkspaceContract.dropped)
-            surface.declares(SplitWorkspaceContract.focusEntered)
-            surface.declares(SplitWorkspaceContract.variantChanged)
-        }
         registry.add(SplitDividerContract.self, create: { _ in AppKitSplitDivider(frame: .zero) }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.needsLayout = true }
             handle.declares(SplitDividerContract.contextChanged)
@@ -92,8 +78,9 @@ extension AppKitRegistrations {
         }
 
         registry.add(GridContract.self, create: { _ in AppKitGridView() }) { grid in
+            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
                 PaddingElementContract.padding) { view, values in
                 view.rows = Self.gridLengths(values[GridContract.rows])
                 view.columns = Self.gridLengths(values[GridContract.columns])

@@ -7,6 +7,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **Studio owns its split workspace.** Applications compose resizable panels with
+  `SplitView`, keep an editor alive across panels with `.identityScope(keeping:)`,
+  and place commands in a local `Toolbar`. The library's `SplitWorkspace`, `SplitTab`
+  and workspace-specific layout model have moved out of the public interface.
+  [Split view API](docs/interface/split-view-api.md) · [Studio](apps/Studio)
+
 - **A bar's look is written for what stands there.** The look of every action on a bar - a button, a menu, a
   link or a picker - is `Style<Button>(.toolbarButton)`, where it was `Style<ToolbarButton>()`, and of every group
   `Style<ToolbarGroup>(.toolbarGroup)`, where it was `Style<ToolbarGroup>()`; `.toolbarButton(.bottom)` and
@@ -33,10 +39,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears; `.iconSide(_:)`,
   `.iconSpacing(_:)` and `.iconSize(_:)` are written as before. Code reading the members by their contract names
   them by the tier's.
-- **A panel's tools are what a page's bar takes.** `SplitWorkspace.panelToolbar` collects with `ToolbarBuilder`: a
-  button, a menu, a toggle, words and room stand in the panel's header as written; a `Separator` or any other view
-  no longer compiles there, as on a page's bar. A placement written for a page's bar is left out of a header and said
-  once. [Workspace layout](docs/interface/workspace-layout.md)
 - **A choice's list and selection are a tier's.** `options`, `selectedIndex` and `selectedIndexChanged` belong to
   `ChoiceElementContract`, which `PickerContract` wears, where they were `PickerContract`'s own: an extension reading
   them writes `ChoiceElementContract.options`. A host's verdicts for them stand in the `ChoiceElement` family.
@@ -769,12 +771,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
-- **A panel's content under its header.** A tab's content ignoring the top of its safe area -
-  `Grid { ItemsView(…) }.ignoresSafeArea(.top)` - runs from the panel's top under its header, on every platform, and
-  its scroller keeps the first row clear, so the rows pass under the header as they scroll. The header then stands on
-  a ground of its own, `Style<Surface>(.panelHeader)`, the panel's ground until a style is filed under it, with a line
-  at its foot in the panel's outline color while rows pass under it.
-  [Workspace layout values](docs/interface/workspace-layout.md#content-under-its-header)
 - **A link in a box, an action as its words alone.** A `Link` is always the platform's link and a `Button` its
   button; a link in a box, or an action as its words alone, is painted - once for the application by a keyed style,
   `Style<Link>(.boxed)`, `Style<Button>(.wordsAlone)`, which takes none of the states `Style<Button>()` gives every
@@ -818,10 +814,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **The room between a row's dots is its own.** `PositionDots.spacing(_:)`, a value or a state, sets how far apart
   the marks stand whatever size `.dotSize(_:)` gives the dots; until it is said, their size is that room too.
   [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence)
-- **A panel's menu reads in sections.** A workspace panel's `…` stands its tabs (where it lists them), its tools,
-  then its own commands - Split right and Split down; Open separately, Open panel separately, Move tab to and Move
-  panel to; Close tab and Close panel - a line between two sections and nowhere else, each command with the picture
-  of what it does and each tab with its own. [Workspace layout](docs/interface/workspace-layout.md)
 - **Nine platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
   corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview`, `.save` and `.unlock`, a
   padlock standing open beside `.lock` - `.icon(on: .platform(.lock), off: .platform(.unlock))` - each drawn by its
@@ -862,9 +854,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it
   on a bar as a `PlacedLink`, as a button's place does. [Menus](docs/interface/navigation-and-presentation.md)
-- **A panel's toggle in its menu.** A `Toggle` among a workspace panel's tools stands in its group's `…` as a checked
-  entry: checked as its state stands, and choosing it turns the state once before the toggle's handlers hear it -
-  the toggle in the header following. [Workspace layout](docs/interface/workspace-layout.md)
 - **Room on a bar.** `Spacer()` written in `.toolbar { }` is the bar's own room - its flexible space, or with
   `.width(12)` its fixed space - where the bar keeps room among its items (a Mac's bars, the bar at a page's foot on
   iPhone, iPad and the Web). [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
@@ -944,20 +933,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A run's words from a state.** `TextSpan($status)` shows the words a state holds: the run reads them as it is
   shown, so a write changes that run's words alone and builds no view again.
 
-- **Editable workspace layout values.** `SplitLayout` describes typed regions,
-  groups and tab openings. Applications can split groups, move tabs or branches,
-  and close subtrees while preserving the identities of surviving openings.
-  [Workspace layout values](docs/interface/workspace-layout.md)
 
-- **Workspaces of tab groups.** `SplitWorkspace($layout) { tab in SplitTab(…) { … } }` presents a `SplitLayout`: each group is a panel in `.panelShape`, its tabs' titles over the selected tab's content, with a divider between neighboring panels. Moving a divider records the new sizes in the layout with one write when the user lets go. A tab's content stays mounted while its tab is open. Tabs carry an optional `.icon`, `.panelToolbar` gives each panel its own controls and `.emptyPanel` what an empty panel shows; the `…` menu names every tab and tool. The hand can carry a tab or a whole group to another panel's header, middle, edge or divider: the destination lights up with the layout the drop would leave, and a destination the region refuses changes nothing. [Present a layout](docs/interface/workspace-layout.md#present-a-layout) · [Tabs, tools and empty panels](docs/interface/workspace-layout.md#tabs-tools-and-empty-panels)
-- **A workspace for both orientations, and maximized panels.** `SplitLayout(openings:landscape:portrait:)` opens each item once and arranges the openings twice; the workspace shows the arrangement its room calls for and keeps every tab's content and editor through the turn. `unplace` takes an opening out of the arrangement shown without closing it. `maximize` fills a panel's nearest `.maximizationScope()`, or the whole workspace, and `restore` returns it; a maximized tab stays maximized through a turn where the other arrangement selects it under the same scope. Edits move the panels from where they stand, with no animation to declare. [Turn and maximize](docs/interface/workspace-layout.md#turn-and-maximize)
-- **Open a tab or a panel separately.** `externalAddress` makes the address a tab's or panel's items open by elsewhere, and each panel's `…` menu offers Open separately while one exists; the source stays as it is. [Open separately](docs/interface/workspace-layout.md#open-separately)
-- **Closes the application answers.** A panel's `…` menu closes its tab or the whole panel; `onCloseRequested` answers each such close with a `SplitCloseRequest` before anything closes, and an answer that comes after the tab moved, the panel changed or the layout was unarchived closes nothing. [Close what may close](docs/interface/workspace-layout.md#close-what-may-close)
-- **A tab is dragged by the platform's own drag and drop.** On every host a workspace's tab or group header is carried as a native drag: its picture follows the pointer or the finger - on a touch screen after a long press - over the panel it would land in, lit as before. The drag carries nothing another view takes, only its own workspace takes it, and letting go anywhere else, or cancelling, leaves the tab where it stood. [Tabs, tools and empty panels](docs/interface/workspace-layout.md#tabs-tools-and-empty-panels)
-- **A workspace's own buttons are plain.** A panel's `…` menu, the picker of a narrow room and the buttons of `panelToolbar` asking for no look of their own are plain on every platform - no frame, no background at rest, a faint one under the pointer: the style every button of the application wears no longer reaches them, and a style filed under `StyleKey<Button>.panelMenu`, `.panelPicker` or `.panelTool` does. [Tabs, tools and empty panels](docs/interface/workspace-layout.md#tabs-tools-and-empty-panels)
-- **A group in a link.** `SplitSelection.bookmark(mapping:)` gives a `SplitBookmark` naming each tab by the application's key with each group's order, shown tab and size, and no tab number; `json` writes it as one text for equal bookmarks and `init?(json:)` reads any spelling, with no Foundation. `SplitLayout.open(_:in:resolving:)` opens it as new tabs in place of an empty group or beside the groups there, after resolving every key; a key with no item throws `SplitEditError.unknownResource` and opens nothing. [Open separately](docs/interface/workspace-layout.md#open-separately)
-- **A workspace layout that comes back.** `archive()` gives a `SplitLayoutArchive` - `Codable` where the item is, each size a `SplitSize` - with every opening, its declared key and each arrangement's groups, selections and sizes; `unarchive(_:)` takes it back onto today's declaration with the same tab numbers. An opening declared under a key and since closed stays closed under a newer declaration, and an archive that does not fit throws `SplitEditError.invalidArchive` without changing the layout. [Keep a layout](docs/interface/workspace-layout.md#keep-a-layout)
-- **Narrow workspaces.** A workspace too narrow for every panel shows the active panel alone with a choice of panels before its tabs, the empty ones included; widening it shows every panel again with no edit. A panel's `…` menu moves its tab or all its tabs into another panel as a drop on that panel's middle does. [Turn and maximize](docs/interface/workspace-layout.md#turn-and-maximize)
 
 - **Resizable split views.** `SplitView(.horizontal) { … }` and `SplitView(.vertical) { … }` arrange panels with adjustable dividers. A panel's `.splitLength` sets its initial share or length. `.dividerThickness` reserves the gap, and `.divider { … }` supplies its appearance.
 
@@ -1293,10 +1269,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   its width - a small picture drawn as wide as the column made the button as tall, pushing what followed out of the
   window; its own height is its picture's now, as on every other platform, and the picture still fills a button given
   a size.
-- **A workspace panel's `…` lists its tools as their overflow.** A tool holding a menu is a submenu under its words -
-  its own action first, a line, then its menu - a `Menu` among the tools its submenu, and a `Separator` between
-  tools a line; before, a tool's menu was lost there, a `Menu` stood as an entry choosing nothing, and separators
-  were dropped. A `Toggle` among the tools still stands in the header alone. [Tabs, tools and empty panels](docs/interface/workspace-layout.md#tabs-tools-and-empty-panels)
 - **A bar's button whose menu holds nothing keeps its action behind the overflow.** On the Mac, an iPhone or iPad and
   Android it stood there as a submenu of nothing, its action out of reach; it is now its own entry there, on every host.
 - **A separator hidden in a menu is gone from it.** `Separator().isVisible(false)` in a menu, a context menu or a

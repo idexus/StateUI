@@ -236,7 +236,7 @@ is, follows the theme the application holds, and lets through what
 `opacity` asks:
 
 ```swift
-let quiet = Style<Button>(.panelTool).textColor(.text.opacity(0.6))
+let quiet = Style<Button>(StyleKey<Button>("Quiet")).textColor(.text.opacity(0.6))
 ```
 
 An application gives an accent of its own with `application.accentColor`. It

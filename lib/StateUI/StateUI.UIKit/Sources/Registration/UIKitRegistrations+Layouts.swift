@@ -19,22 +19,6 @@ extension UIKitRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
             split.declares(SplitViewContract.resized)
         }
-        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
-        // places its panes.
-        // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in UIKitSplitView(takingParts: ()) }) { surface in
-            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
-                view.forgetMeasurements()
-                view.setNeedsLayout()
-            }
-            surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            surface.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
-            surface.declares(SplitWorkspaceContract.branchResized)
-            surface.declares(SplitWorkspaceContract.dropTargetChanged)
-            surface.declares(SplitWorkspaceContract.dropped)
-            surface.declares(SplitWorkspaceContract.focusEntered)
-            surface.declares(SplitWorkspaceContract.variantChanged)
-        }
         registry.add(SplitDividerContract.self, create: { _ in UIKitSplitDivider() }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.setNeedsLayout() }
             handle.declares(SplitDividerContract.contextChanged)
@@ -60,8 +44,9 @@ extension UIKitRegistrations {
         registry.add(SeparatorContract.self, create: { _ in UIKitSeparatorView() })
 
         registry.add(GridContract.self, create: { _ in UIKitGridView() }) { grid in
+            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
                 PaddingElementContract.padding) { view, values in
                 view.rows = values[GridContract.rows] ?? []
                 view.columns = values[GridContract.columns] ?? []
@@ -74,6 +59,8 @@ extension UIKitRegistrations {
         }
 
         registry.add(ZStackContract.self, create: { _ in UIKitZStackView() }) { layout in
+            layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
+            layout.declares(ZStackContract.localDropUpdated)
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }

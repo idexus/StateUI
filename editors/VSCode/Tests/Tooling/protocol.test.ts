@@ -110,7 +110,7 @@ test("the extension's client speaks to the tool: queries, an operation's events 
         assert.strictEqual(client.initialized.apiVersion, "1.0");
         assert.strictEqual((await client.request("server/info", {})).server.name, "stateui");
         const project = await client.request("project/describe", {});
-        assert.deepStrictEqual(project.applications.map((each) => each.name), ["Gallery", "HelloWorld"]);
+        assert.deepStrictEqual(project.applications.map((each) => each.name), ["Gallery", "HelloWorld", "Studio"]);
 
         const parent = fs.mkdtempSync(path.join(os.tmpdir(), "stateui-vscode-"));
         const events: string[] = [];

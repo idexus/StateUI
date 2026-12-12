@@ -5,7 +5,7 @@ import Synchronization
 @_spi(Host) @testable import StateUI
 import XCTest
 
-/// A `Link` written in a menu, on a bar, in a bar's group and among a panel's tools: the context's command for it,
+/// A `Link` written in a menu, on a bar and in a bar's group: the context's command for it,
 /// opening its address when chosen.
 @MainActor
 final class LinkInMenusAndBarsTests: XCTestCase {
@@ -88,40 +88,13 @@ final class LinkInMenusAndBarsTests: XCTestCase {
                        "words from a state are read as the entry is described")
     }
 
-    /// Among a panel's tools a link stands in the header as written, and its group's `…` holds it as a command
-    /// opening its address; what names the tool stays the tool's.
-    func testAPanelsLinkStandsInItsMenu() throws {
-        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
-        let renders = Renders()
-        let patch = renders.render(ZStack {
-            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-                .panelToolbar { _ in Link("Help", address: "https://www.swift.org/documentation").id("help") }
-        }.node)
-        let holder = try XCTUnwrap(patch.children.first { $0.type == SplitWorkspaceContract.nodeType })
-        let value = try XCTUnwrap(holder.properties[.arrangement])
-        guard case .group(let group)? = SplitWorkspaceArrangement(memberValue: value)?.root else {
-            return XCTFail("the workspace stands as one group")
-        }
-        let tools = try XCTUnwrap(holder.subtree.first { $0.id == group.tools })
-        XCTAssertEqual(tools.children.map(\.type), [ButtonContract.nodeType], "the header holds the link as written")
-        let menu = try XCTUnwrap(holder.subtree.first { $0.id == group.menu })
-        let entry = try XCTUnwrap(menu.subtree.first {
-            $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Help")
-        })
-        XCTAssertNotEqual(entry.id, .named("help"), "the tool's id stays the tool's")
-        _ = launched()
-        XCTAssertTrue(renders.fire(entry.events?[clicked] ?? -1))
-        XCTAssertEqual(launched(), ["https://www.swift.org/documentation"])
-    }
-
     /// A link whose address its command could not read stands in no menu, said by name: a command opening nothing
     /// is no link.
     func testAnAddressTheCommandCannotReadKeepsItOut() {
         let address = State(wrappedValue: "https://www.swift.org")
         var link = Link("Swift", address: address.projectedValue).node
-        XCTAssertNotNil(MenuItem(mirroring: link), "an address from a state it reads stands")
+        XCTAssertTrue(Link.entry(of: link, on: Node(contract: MenuItemContract.self)).refusing.isEmpty)
         link.driven[ButtonContract.address.token]?.current = nil
-        XCTAssertNil(MenuItem(mirroring: link))
         XCTAssertEqual(Link.entry(of: link, on: Node(contract: MenuItemContract.self)).refusing, ["address"])
     }
 
@@ -152,9 +125,8 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         XCTAssertEqual(heard, [["https://www.swift.org"]], "opened once, then its handler")
     }
 
-    /// In a bar's group, or among a panel's tools, a placed link stands where its group or its header does: its place
-    /// left out, said once; in the header the link stands as written, and the panel's `…` holds it.
-    func testAPlacedLinksPlaceIsLeftOutOfAGroupAndAHeader() throws {
+    /// The group's placement applies to all of its items.
+    func testAPlacedLinksPlaceIsLeftOutOfAGroup() throws {
         let heard = Mutex<[String]>([])
         Complaints.route { words in heard.withLock { $0.append(words) } }
         defer { Complaints.route(to: nil) }
@@ -168,18 +140,5 @@ final class LinkInMenusAndBarsTests: XCTestCase {
         XCTAssertEqual(bar.subtree.first { $0.id == .named("grouped") }?.type, ToolbarButtonContract.nodeType)
         XCTAssertEqual(heard.withLock { $0 }.filter { $0.contains("placement was left out") }.count, 1,
                        "\(heard.withLock { $0 })")
-
-        heard.withLock { $0 = [] }
-        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
-        let panel = renders.render(ZStack {
-            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-                .panelToolbar { _ in Link("Help", address: "https://stateui.dev").placement(at: .start) }
-        }.node)
-        XCTAssertEqual(heard.withLock { $0 }.filter { $0 == ToolbarContent.placeLeftOutOfAHeader }.count, 1,
-                       "\(heard.withLock { $0 })")
-        let holder = try XCTUnwrap(panel.children.first { $0.type == SplitWorkspaceContract.nodeType })
-        XCTAssertTrue(holder.subtree.contains { $0.type == ButtonContract.nodeType }, "the header holds the link")
-        XCTAssertTrue(holder.subtree.contains { $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Help") },
-                      "and its `…` the command opening it")
     }
 }

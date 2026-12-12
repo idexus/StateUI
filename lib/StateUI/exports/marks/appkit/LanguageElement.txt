@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -24,7 +24,6 @@ Slider.language: – AppKit gives a view no language of its own: VoiceOver reads
 Spacer.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Spinner.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 SplitView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-SplitWorkspace.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Stack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Stepper.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Surface.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

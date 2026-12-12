@@ -49,30 +49,6 @@ final class PickerOnABarTests: XCTestCase {
         XCTAssertEqual(try group(in: item).properties[selected], .number(0))
     }
 
-    /// Among a panel's tools a picker stands in the header as written, and its group's `…` holds its options as one
-    /// group, the selected one checked; a choice there writes the selection.
-    func testAPanelsPickerStandsInItsMenu() throws {
-        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
-        let size = State(wrappedValue: "M")
-        let renders = Renders()
-        let patch = renders.render(ZStack {
-            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-                .panelToolbar { _ in Picker(["S", "M", "L"], selection: size.projectedValue).id("size") }
-        }.node)
-        let holder = try XCTUnwrap(patch.children.first { $0.type == SplitWorkspaceContract.nodeType })
-        let value = try XCTUnwrap(holder.properties[.arrangement])
-        guard case .group(let group)? = SplitWorkspaceArrangement(memberValue: value)?.root else {
-            return XCTFail("the workspace stands as one group")
-        }
-        let tools = try XCTUnwrap(holder.subtree.first { $0.id == group.tools })
-        XCTAssertEqual(tools.children.map(\.type), [PickerContract.nodeType], "the header holds the picker as written")
-        let menu = try XCTUnwrap(holder.subtree.first { $0.id == group.menu })
-        let choice = try XCTUnwrap(menu.subtree.first { $0.type == MenuPickerContract.nodeType })
-        XCTAssertEqual(choice.properties[selected], .number(1))
-        XCTAssertTrue(renders.fire(choice.events?[chosen] ?? -1, with: [.number(0)]))
-        XCTAssertEqual(size.wrappedValue, "S")
-    }
-
     /// The button's words follow the selection: a choice in its menu, and the program's write.
     func testTheButtonsWordsFollowTheSelection() throws {
         let size = State(wrappedValue: "M")

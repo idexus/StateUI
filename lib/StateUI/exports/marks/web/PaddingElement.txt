@@ -1,10 +1,9 @@
-# revision 10.1
+# revision 11.1
 Button.padding: ✅
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
 ScrollView.padding: ✅
 SplitView.padding: ✅
-SplitWorkspace.padding: ✅
 Stack.padding: ✅
 Text.padding: ✅
 Toggle.padding: ☑️ The page's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.

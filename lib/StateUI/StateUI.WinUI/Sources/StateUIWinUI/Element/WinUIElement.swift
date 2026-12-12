@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIWinUI
 
 /// The WinUI half of a mounted element: its native element and everything hung on it.
 /// Design: docs/design/host/tree.md#the-native-half
@@ -40,6 +41,8 @@ final class WinUIElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any WinUIPageScroller }
+
     var presentsView: Bool { view != nil }
 
     func standingValue(_ property: PropertyKey) -> MemberValue? {
@@ -56,13 +59,19 @@ final class WinUIElement: NativeElement {
         TravelingProperties.presents(property, on: type)
     }
 
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view else { return nil }
+        let responder = stateui_winui_focused_descendant(view.handle)
+        view.placingLayout?.releaseForTransfer(view)
+        guard let focused = responder else { return nil }
+        return { available in
+            defer { stateui_winui_release(focused) }
+            if available && !stateui_winui_focused(focused) { _ = stateui_winui_focus(focused, true) }
+        }
+    }
+
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
-        // A panel's content standing against its header otherwise: its workspace places it again.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        if changed.contains(.ignoresSafeArea) {
-            (element.headerWorkspace?.winUI.view as? WinUILayoutView)?.invalidateMeasurements()
-        }
         applyProperties(changed: changed)
         speakLanguage(changed: changed)
         if let view, let host { element.applyDrawnChildren(to: view, through: WinUIRegistrations.registry, in: host.runtime) }

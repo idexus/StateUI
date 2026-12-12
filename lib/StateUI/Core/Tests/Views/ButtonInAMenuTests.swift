@@ -161,30 +161,6 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertThrowsError(try handle.address.target) { XCTAssertEqual($0 as? StateUIError, .controlOnNoView) }
     }
 
-    /// A panel's tool stands in its group's `…` as a button written in a menu does: its words from a state, its
-    /// being enabled by one and its click; its look is left out with nothing said, what names the tool - its id,
-    /// its shortcut, its name for automation - stays the tool's alone, and a tool with no words stays out.
-    func testAToolInItsGroupsMenuIsTheButtonsCommand() throws {
-        let title = State(wrappedValue: "Pin")
-        let enabled = State(wrappedValue: false)
-        var clicks = 0
-        let tool = Button(title.projectedValue) { clicks += 1 }.isEnabled(enabled.projectedValue).shows(.iconOnly).style(.panelMenu)
-            .keyboardShortcut("p").accessibilityIdentifier("pin").id("pin")
-        let renders = Renders()
-        let mirrored = try XCTUnwrap(MenuItem(mirroring: tool.node))
-        let entry = try XCTUnwrap(try menu(renders) { MenuBuilder.buildExpression(mirrored) }.children.first)
-        XCTAssertNotEqual(entry.id, .named("pin"), "the id stays the tool's")
-        XCTAssertNil(entry.properties[ShortcutElementContract.keyboardShortcut.token], "and its shortcut")
-        XCTAssertNil(entry.properties[AutomationElementContract.accessibilityIdentifier.token], "and its name")
-        XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Pin"))
-        XCTAssertEqual(entry.properties[EnabledElementContract.isEnabled.token], .bool(false))
-        XCTAssertTrue(renders.fire(entry.events?[ClickElementContract.clicked.token] ?? -1))
-        XCTAssertEqual(clicks, 1)
-
-        XCTAssertNil(MenuItem(mirroring: Button().icon("pin.png").node), "no words, no entry")
-        XCTAssertNil(MenuItem(mirroring: Text("Pin").node), "a tool that is no button")
-    }
-
     /// Submenus from a list stand as written; one inserted before another keeps that one who it is.
     func testSubmenusFromAListKeepWhoTheyAre() throws {
         let renders = Renders()

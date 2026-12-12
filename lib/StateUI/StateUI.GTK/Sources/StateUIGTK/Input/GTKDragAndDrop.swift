@@ -7,8 +7,8 @@ import CStateUIGTK
 
 /// One view's drags, as GTK's own controllers: a drag source carrying the view's words as UTF-8 text, and a drop
 /// target taking a string - and a list of files where the view takes files - each telling the host layer what it
-/// heard (`HeardInput`) by the view's number. A part its workspace carries is dragged the same way, its picture the
-/// widget as it shows, carrying nothing another view takes: the workspace's own target tells its way, as a press
+/// heard (`HeardInput`) by the view's number. A private value is dragged the same way, its picture the
+/// widget as it shows, carrying nothing another view takes: the surface's own target tells its way, as a press
 /// dragged.
 /// Design: docs/design/platforms/gtk/input.md#a-drag-between-views
 @MainActor
@@ -21,17 +21,18 @@ final class GTKDragAndDrop {
     /// What a drag of the view carries and what it takes, as it stands.
     private(set) var offered = DragAndDropOffer.none
 
-    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the view provides a value for its local drop surface.
     private(set) var carriesPart = false
 
     /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
-    nonisolated static let partFormat = "application/x-stateui-workspace-part"
+    nonisolated static let partFormat = "application/x-stateui-local-value"
 
-    /// The part whose drag is under way, its workspace's target telling its way.
+    /// The part whose drag is under way, its surface's target telling its way.
     private(set) static var carried: GTKDragAndDrop?
 
-    /// Where the part's drag began, in its widget and in its workspace's, and where it stands, in its workspace's.
+    /// Where the part's drag began, in its widget and in its surface's, and where it stands, in its surface's.
     private var from = Point.zero
+    private var pressedInWidget = Point.zero
     private var start: Point?
     private var at = Point.zero
 
@@ -46,6 +47,7 @@ final class GTKDragAndDrop {
     /// Puts on the view the controllers `offered` asks for, and takes away those it no longer does.
     func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false) {
         let before = self.offered, turned = carriesPart != self.carriesPart
+        if self.carriesPart && !carriesPart { partEnded(taken: false) }
         self.offered = offered
         self.carriesPart = carriesPart
         let drags = offered.words != nil || carriesPart
@@ -77,8 +79,10 @@ final class GTKDragAndDrop {
             let sourceAddress = Int(bitPattern: source)
             let (part, words) = MainActor.assumeIsolated { () -> (Bool, String?) in
                 guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return (false, nil) }
-                if drags.carriesPart { drags.preparePart(OpaquePointer(bitPattern: sourceAddress), at: Point(x: x, y: y)) }
-                return (drags.carriesPart, drags.offered.words)
+                if drags.carriesPart {
+                    return (drags.preparePart(OpaquePointer(bitPattern: sourceAddress), at: Point(x: x, y: y)), nil)
+                }
+                return (false, drags.offered.words)
             }
             if part {
                 let bytes = g_bytes_new(nil, 0)
@@ -97,7 +101,7 @@ final class GTKDragAndDrop {
             (_: UnsafeMutableRawPointer?, _: UnsafeMutableRawPointer?, data) in
             MainActor.assumeIsolated {
                 guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return }
-                if drags.carriesPart { drags.dragged(.began, x: 0, y: 0, from: drags.from) } else { drags.heard?(.dragStarted) }
+                if drags.carriesPart { drags.partBegan() } else { drags.heard?(.dragStarted) }
             }
         }
         let ended: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32, gpointer?) -> Void = {
@@ -117,37 +121,48 @@ final class GTKDragAndDrop {
 
     /// A part's drag prepared at `point` of its widget: the drag under way, its picture the widget as it shows, held
     /// where the press is.
-    func preparePart(_ source: OpaquePointer?, at point: Point) {
-        from = point
+    @discardableResult
+    func preparePart(_ source: OpaquePointer?, at point: Point) -> Bool {
+        // GTK also prepares enclosing drag sources after the deepest one began.
+        if let deeper = Self.carried, deeper !== self, deeper.belongs(to: widget) { return false }
+        pressedInWidget = point
+        let box = GTKView.boxOrigin(of: widget)
+        from = Point(x: point.x - box.x, y: point.y - box.y)
         start = nil
         at = .zero
         Self.carried = self
-        guard let source, let picture = gtk_widget_paintable_new(widget) else { return }
-        gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
-        g_object_unref(UnsafeMutableRawPointer(picture))
+        if let source, let picture = gtk_widget_paintable_new(widget) {
+            gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
+            g_object_unref(UnsafeMutableRawPointer(picture))
+        }
+        return true
     }
 
-    /// Whether the part stands in `workspace`, whose target takes it.
-    func belongs(to workspace: GTKWidget) -> Bool {
-        gtk_widget_is_ancestor(widget, workspace) != 0
+    func partBegan() {
+        dragged(.began, x: 0, y: 0, from: from)
     }
 
-    /// The part's drag stands at `point` of `workspace`'s widget.
-    func partMoved(to point: Point, over workspace: GTKWidget) {
-        let start = start ?? located(from, in: workspace)
+    /// Whether the part stands in `surface`, whose target takes it.
+    func belongs(to surface: GTKWidget) -> Bool {
+        gtk_widget_is_ancestor(widget, surface) != 0
+    }
+
+    /// The part's drag stands at `point` of `surface`'s widget.
+    func partMoved(to point: Point, over surface: GTKWidget) {
+        let start = start ?? located(pressedInWidget, in: surface)
         self.start = start
         at = point
         dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: from)
     }
 
-    /// The part's drag left its workspace: it stands over no place it could land.
+    /// The part's drag left its surface: it stands over no place it could land.
     func partLeft() {
         guard let start else { return }
         at = Point(x: start.x - 100_000, y: start.y - 100_000)
         dragged(.changed, x: at.x - start.x, y: at.y - start.y, from: from)
     }
 
-    /// The part let go where it stands: taken by its workspace, the drag ends there; anywhere else, or taken away,
+    /// The part let go where it stands: taken by its surface, the drag ends there; anywhere else, or taken away,
     /// it is cancelled. Told once.
     func partEnded(taken: Bool) {
         guard Self.carried === self else { return }
@@ -162,10 +177,10 @@ final class GTKDragAndDrop {
         heard?(.drag(phase, x: x, y: y, from: from))
     }
 
-    /// `point` of the part's widget, in `workspace`'s.
-    private func located(_ point: Point, in workspace: GTKWidget) -> Point {
+    /// `point` of the part's widget, in `surface`'s.
+    private func located(_ point: Point, in surface: GTKWidget) -> Point {
         var mine = graphene_point_t(x: Float(point.x), y: Float(point.y)), theirs = graphene_point_t()
-        guard gtk_widget_compute_point(widget, workspace, &mine, &theirs) != 0 else { return point }
+        guard gtk_widget_compute_point(widget, surface, &mine, &theirs) != 0 else { return point }
         return Point(x: Double(theirs.x), y: Double(theirs.y))
     }
 

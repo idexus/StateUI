@@ -5,14 +5,9 @@
 @_spi(Host) import StateUIHost
 
 /// A view content scrolls by - a ScrollView's, an ItemsView's - kept clear of a panel's header over it.
-/// Design: docs/design/host/workspace.md#content-under-a-header
+/// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
-protocol WebPageScroller: AnyObject {
-    /// Keeps `clearance` clear of what stands over it: its first rows scroll out from under it, and an item scrolled
-    /// into view stands clear of it.
-    func keepClear(_ clearance: Clearance)
-
-    /// What runs as where it stands changes, whoever moved it.
+protocol WebPageScroller: InsetScroller {
     var standingChanged: (() -> Void)? { get set }
 }
 
@@ -25,6 +20,10 @@ extension WebDOMView {
             SafeAreaArithmetic.padding(authored ?? Insets(0), keeping: clearance, direction: direction),
             SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction))
     }
+}
+
+extension WebPageScroller where Self: WebDOMView {
+    var standing: (offset: Point, reach: Point) { (WebElement.standing(self), WebElement.reach(self)) }
 }
 
 extension WebScrollView: WebPageScroller {}

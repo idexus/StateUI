@@ -117,7 +117,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     /// dark one - for words and glyphs that read as the platform's own where
     /// a control would otherwise wear its tint.
     ///
-    ///     Style<Button>(.panelTool).textColor(.text)
+    ///     Style<Button>(StyleKey<Button>("save")).textColor(.text)
     ///     Text("Draft").textColor(.text.opacity(0.6))
     public static let text = Color(.text, alpha: 255)
 

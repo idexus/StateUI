@@ -22,16 +22,21 @@ extension Differ {
         pagePlacer: NodeType?? = nil,
         from start: Int = 0
     ) -> (node: RenderedNode, patch: HostPatch) {
-        let work = ElementWork(
+        element(ElementWork(
             id: id, rendered: rendered, node: node, forced: forced,
             atPageRoot: describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
-            outerScene: scene, start: start)
+            outerScene: scene, start: start))
+    }
+
+    @inline(never)
+    func element(_ work: ElementWork) -> (node: RenderedNode, patch: HostPatch) {
         (describesPageRoot, describesPagePlacer) = (false, nil)
-        standing.append(id)
+        standing.append(work.id)
 
         // What the element entered - the environments provided, the views, its scene, an inspector's frame - is
         // left once it and its subtree are done.
         defer {
+            if work.scoped != nil { identityScopes.removeLast() }
             standing.removeLast()
             scene = work.outerScene
             bodies.removeLast(work.entered)
@@ -44,19 +49,33 @@ extension Differ {
 
         if let carried = expand(work) { return carried }
         prepareOwn(work)
-        let reserved = work.node.identityKeys.map { ScopedIdentities(keys: $0, before: work.previous) }
-        if let reserved { identityScopes.append(reserved) }
-        defer { if reserved != nil { identityScopes.removeLast() } }
-        if work.node.parksScopedViews { work.node.children = identityScopes.last?.parked ?? [] }
+        prepareScope(work)
         if let described = describedChildren(work) { return finish(work, children: described) }
 
         describesPageRoot = standsAPageRootsView(work)
         let children = reconcileChildren(
             of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
-        describeHeld(work, children: children)
+        return finishChildren(work, children: children)
+    }
+
+    @inline(never)
+    private func prepareScope(_ work: ElementWork) {
+        if let keys = work.node.identityKeys {
+            let scope = ScopedIdentities(keys: keys, before: work.previous)
+            work.scoped = scope
+            identityScopes.append(scope)
+        }
+        if work.node.parksScopedViews { work.node.children = identityScopes.last?.parked ?? [] }
+    }
+
+    @inline(never)
+    private func finishChildren(_ work: ElementWork, children: [RenderedNode]) -> (node: RenderedNode, patch: HostPatch) {
+        if let sizes = work.splitSizes {
+            sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
+        }
         describesPageRoot = false
         let result = finish(work, children: children)
-        result.node.scopedEntries = reserved?.current
+        result.node.scopedEntries = work.scoped?.current
         result.node.identityKeys = work.node.identityKeys
         return result
     }
@@ -85,15 +104,6 @@ extension Differ {
     @inline(never)
     private func standsAPageRootsView(_ work: ElementWork) -> Bool {
         work.atPageRoot && work.node.type == .anchor
-    }
-
-    /// What the element says of the children it holds once they are walked: a split's sizes, a workspace's parts.
-    @inline(never)
-    private func describeHeld(_ work: ElementWork, children: [RenderedNode]) {
-        if let sizes = work.splitSizes {
-            sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
-        }
-        describeWorkspace(work, children: children)
     }
 
     /// What the element says of its enablement, put on the walk for everything it holds - in a frame of its own,

@@ -20,7 +20,7 @@
 
     /// The shared measurement and input of this split, for the life of its mount.
     public private(set) lazy var splitPresentation: SplitPresentation? =
-        type == SplitViewContract.nodeType || type == SplitWorkspaceContract.nodeType ? SplitPresentation(self) : nil
+        type == SplitViewContract.nodeType ? SplitPresentation(self) : nil
 
     /// The element that holds this one.
     public private(set) weak var parent: MountedElement?
@@ -75,6 +75,8 @@
     public internal(set) var isFadingOut = false
 
     /// Whether this element was last told the focus stands in it.
+    var reportedKeyboardVisible = false
+    var reportedFocusWithin = false
     var reportedFocus = false
 
     /// Whether the pointer stands over the element's view, as its toolkit last told it.
@@ -85,6 +87,9 @@
 
     /// The frame report this element last said, which a report the same says again to nobody - but to a reader
     /// come since, which hears where the element stands once (`frameReportDue`).
+    var insetCovered = false
+    var insetBarHeight = 0.0
+    weak var insetScroller: MountedElement?
     var reportedFrame: [Double] = []
     var reportedPresentation: [Double] = []
     /// Whether the corner of the layout's frame last said was worked out while a place traveled.
@@ -733,6 +738,7 @@
         if presenting.contains(.isEnabled) { presenting.formUnion(followingEnablement) }
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
+        if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
         reconcilePresentation(from: applying.previouslyShown)
 
@@ -786,7 +792,8 @@
         let source = patch.scopedIdentity ? tree.movingScopedElements[patch.id] : nil
         if let child = standing ?? source, child.type == patch.type, !patch.replace {
             child.parent = self
-            child.apply(patch)
+            if child === source { tree.applyTransfer(patch, to: child) }
+            else { child.apply(patch) }
             return child
         }
 
@@ -935,6 +942,8 @@
         wornStates = []
         presentedStates = []
         isFadingOut = false
+        insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
+        insetScroller = nil
         native.deactivate()
         for child in held { child.detach(kept: false) }
         for exit in retainedExits { exit.absorbed() }
@@ -1128,10 +1137,12 @@
     /// Design: docs/design/host/tree.md#a-frame-arranges-what-moved
     private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
         native.presentFrame(changed)
+        let insetChanged = changed.contains(.ignoresSafeArea) && parent?.insetEdge != nil
+        if insetChanged { parent?.applyLocalSafeArea() }
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
-            arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
+            arrangesParent: insetChanged || !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
             windowChrome: WindowChrome.follows(type, changed: changed))
     }
 
@@ -1226,6 +1237,7 @@
         values.column = whole(.gridColumn) ?? 0
         values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)
         values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
+        placeInLocalSafeArea(&values)
         values.area = value(.area).flatMap(Area.init(memberValue:))
         values.grows = type == .spacer
         // A control standing content in place of its words lays out none: its place travels as its content asks.

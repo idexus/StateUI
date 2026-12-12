@@ -226,7 +226,7 @@ final class WindowTests: XCTestCase {
 
         XCTAssertEqual(
             patch.events.map { Set($0.keys) },
-            ["activated", "created", "deactivated", "destroying", "stopped"])
+            HostPatch.windowEvents)
     }
 
     /// A moment the platform reports moves the session's phase: out of sight before the platform made it, showing

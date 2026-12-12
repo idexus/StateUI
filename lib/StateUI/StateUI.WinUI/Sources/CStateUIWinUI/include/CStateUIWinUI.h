@@ -400,7 +400,7 @@ typedef struct {
     /// Files dropped on a view from the system: their `count` paths and names, in UTF-8.
     void (*filesDragged)(int64_t view, int32_t count, char const *const *paths, char const *const *names);
 
-    /// A part its workspace carries dragged: its `StateUIGesturePhase`, where it stands at (x, y) DIPs of the window's
+    /// A private value dragged: its `StateUIGesturePhase`, where it stands at (x, y) DIPs of the window's
     /// content - NaN where its end says no place - and, as it begins, where it was pressed at (inX, inY) of the view.
     void (*partDragged)(int64_t view, StateUIGesturePhase phase, double x, double y, double inX, double inY);
 
@@ -1500,13 +1500,13 @@ void stateui_winui_hear_focus(StateUIObjectRef element, int64_t view, bool heari
 
 /// The element of the view `view` carries `words` in a drag of it - null where it cannot be dragged - and takes words
 /// dropped on it where `takesWords`, files where `takesFiles`; what it hears goes through `dragHeard` and
-/// `filesDragged`. A part its workspace carries, `part`, is dragged carrying its kind alone, its way told through
+/// `filesDragged`. A private value, `part`, is dragged carrying its kind alone, its way told through
 /// `partDragged`. A view offering nothing is forgotten.
 void stateui_winui_offer_drag(
     StateUIObjectRef element, int64_t view, char const *words, bool takesWords, bool takesFiles, bool part);
 
-/// The element, a workspace's surface, takes a part of its own dragged over it, telling the part's way.
-void stateui_winui_take_parts(StateUIObjectRef element);
+/// The element, a local drop surface, takes a part of its own dragged over it, telling the part's way.
+void stateui_winui_take_parts(StateUIObjectRef element, bool taking, bool otherDrops);
 
 /// Whether `element` can be dragged and takes drops, as its view's offer set them - what a test reads.
 void stateui_winui_drag_read(StateUIObjectRef element, bool *canDrag, bool *allowsDrop);
@@ -1580,6 +1580,9 @@ bool stateui_winui_focus(StateUIObjectRef element, bool focus);
 
 /// Whether `element`, or something inside it, holds the keyboard's focus.
 bool stateui_winui_focused(StateUIObjectRef element);
+
+/// The focusable descendant that holds the keyboard, retained until the caller releases it.
+StateUIObjectRef stateui_winui_focused_descendant(StateUIObjectRef element);
 
 /// What a test reads: moves the focus in `element`'s window to its next stop, as Tab does, and names the class of
 /// what holds it then; empty for nothing.

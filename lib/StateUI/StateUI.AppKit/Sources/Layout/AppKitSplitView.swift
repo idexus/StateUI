@@ -58,23 +58,6 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 
     override var intrinsicContentSize: NSSize { fittingContentSize(width: nil) }
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init(frame: .zero)
-        registerForDraggedTypes([.workspacePart])
-    }
-
-    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { takes(sender) }
-
-    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation { takes(sender) }
-
-    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool { !takes(sender).isEmpty }
-
-    /// A part of this workspace is moved within it; a part of another workspace is no drop here.
-    private func takes(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        guard let source = (sender.draggingSource as? AppKitDragSource)?.view, source.isDescendant(of: self) else { return [] }
-        return .move
-    }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard let hit = super.hitTest(point) else { return nil }
@@ -95,7 +78,6 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     override func layout() {
         super.layout()
         guard let split else { return }
-        split.scrollerStanding = { ($0.appKit.view as? AppKitPageScroller)?.standing }
         viewport.frame = bounds
         let room = arrangementBounds.placed
         let frames = split.places(in: room)
@@ -123,13 +105,6 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 pane.follow(local, from: oldOffset)
             }
         }
-        // A panel's content under its header keeps it clear, its header's edge following its rows.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.appKit.view as? AppKitPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.needsLayout = true })
     }
 }
 

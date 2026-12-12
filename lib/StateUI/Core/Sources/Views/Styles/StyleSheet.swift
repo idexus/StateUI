@@ -103,13 +103,9 @@ public struct StyleSheet {
     }
 
     /// The style a node wears: none where it asks for the platform's own look,
-    /// the library's own where it asks by a key of the library's controls, a
-    /// style filed under that key standing over it, the keyed one it asks for
+    /// the keyed one it asks for
     /// where that is for its type, the one for a value it holds - a button's role, a picker's
     /// presentation - or else the one every control of its type gets.
-    /// A sheet filing nothing: what the library's own keys ask for alone.
-    @MainActor static let empty = StyleSheet {}
-
     @MainActor
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
@@ -120,7 +116,6 @@ public struct StyleSheet {
         // A button in a link's form wears a link's styles, and a key is found among its own type's styles alone.
         // Design: docs/design/views/styles.md#a-links-look
         let target = node.styleTarget
-        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: target) }
         if let key, let at = keyed[Filed(target: target, name: key)] {
             return written[at]
         }
@@ -136,47 +131,11 @@ public struct StyleSheet {
     /// Design: docs/design/views/styles.md#a-bars-look
     private func barStyle(asked key: String?, _ standing: BarStanding, _ role: BarRole) -> AnyStyle? {
         let own = key.flatMap { key in
-            key == role.name || Self.libraryKeys.contains(key) ? nil : keyed[Filed(target: standing.author, name: key)]
+            key == role.name ? nil : keyed[Filed(target: standing.author, name: key)]
         }
         let at = own ?? keyed[Filed(target: role.target, name: role.name(at: standing.edge))]
             ?? keyed[Filed(target: role.target, name: role.name)]
         return at.map { role.dressing(written[$0]) }
-    }
-
-    /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
-    /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's shorter side;
-    /// beneath a panel header's ground, the panel's ground; beneath its edge, the panel's outline color.
-    /// Design: docs/design/views/styles.md#precedence
-    @MainActor
-    private func libraryStyle(named key: String, for target: NodeType) -> AnyStyle? {
-        let filed = Filed(target: target, name: key)
-        let style = Self.layered(
-            keyed[filed].map { written[$0] }, over: LibraryStyles.sheet.keyed[filed].map { LibraryStyles.sheet.written[$0] })
-        if key == StyleKey<Surface>.panelHeader.name,
-           var panel = libraryStyle(named: StyleKey<Surface>.panel.name, for: SurfaceContract.nodeType) {
-            panel.properties = panel.properties.filter { $0.key == BackgroundElementContract.background.token }
-            panel.states = []
-            return Self.layered(style, over: panel)
-        }
-        if key == StyleKey<Surface>.panelHeaderEdge.name,
-           var panel = libraryStyle(named: StyleKey<Surface>.panel.name, for: SurfaceContract.nodeType) {
-            // The outline's color as the line's ground: a gradient's first.
-            let outline = panel.properties[BorderElementContract.stroke.token].flatMap(Brush.init(memberValue:))?.stops.first
-            panel.properties = outline.map { [BackgroundElementContract.background.token: Material.color($0.color).memberValue] } ?? [:]
-            panel.states = []
-            return Self.layered(style, over: panel)
-        }
-        guard key == StyleKey<Button>.panelTabPicker.name,
-              var tab = libraryStyle(named: StyleKey<Text>.panelSelectedTabTitle.name, for: TextContract.nodeType)
-        else { return style }
-        tab.properties = tab.properties.filter { Self.fontMembers.contains($0.key) }
-        let icon = libraryStyle(named: StyleKey<Image>.panelTabIcon.name, for: ImageContract.nodeType)?.properties ?? [:]
-        let sides = [VisualElementContract.width.token, VisualElementContract.height.token].compactMap { side -> Double? in
-            if case .number(let length)? = icon[side] { length } else { nil }
-        }
-        tab.properties[IconPlacementElementContract.iconSize.token] = sides.min().map { .number($0) }
-        tab.states = []
-        return style.flatMap { Self.layered($0, over: tab) }
     }
 
     /// `top` standing over `base`: what `top` writes wins, the rest is `base`'s; either alone where the other is none.
@@ -187,23 +146,6 @@ public struct StyleSheet {
         top.states = merged(base.states, with: top.states)
         return top
     }
-
-    /// The members of a font, which a tab picker's words take from the shown tab's title.
-    private static let fontMembers: Set<PropertyKey> = [
-        FontElementContract.fontAttributes.token, FontElementContract.fontWeight.token, FontElementContract.textRole.token,
-        FontElementContract.isFontAutoScalingEnabled.token, FontElementContract.fontFamily.token,
-        FontElementContract.fontSize.token,
-    ]
-
-    /// The keys the library's own controls ask for their look by: each the
-    /// library's own (`LibraryStyles`), a style the application files under
-    /// it standing over it.
-    static let libraryKeys: Set<String> = [
-        StyleKey<Button>.panelMenu.name, StyleKey<Button>.panelPicker.name, StyleKey<Button>.panelTool.name,
-        StyleKey<Button>.panelTabPicker.name, StyleKey<Surface>.panel.name, StyleKey<Stack>.panelTab.name,
-        StyleKey<Stack>.panelSelectedTab.name, StyleKey<Text>.panelTabTitle.name, StyleKey<Text>.panelSelectedTabTitle.name,
-        StyleKey<Image>.panelTabIcon.name, StyleKey<Surface>.panelHeader.name, StyleKey<Surface>.panelHeaderEdge.name,
-    ]
 
     /// Whether two sheets say the same thing - read once per render, to decide
     /// whether a composed view may still be carried.
@@ -231,8 +173,7 @@ public struct StyleSheet {
 /// Design: docs/design/views/styles.md#applying-a-style
 @MainActor
 func styled(_ node: Node, with sheet: StyleSheet?) -> Node {
-    // An application that files no sheet still has the library's own for the keys its views ask by.
-    let style = (sheet ?? StyleSheet.empty).style(for: node)
+    let style = sheet?.style(for: node)
 
     // Asked first: assigning nil to a missing key still copies the storage.
     guard style != nil || node.properties[StyledElementContract.style.token] != nil else { return node }

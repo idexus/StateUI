@@ -25,7 +25,6 @@ final class AndroidConformanceTests: XCTestCase {
             ("testGrid", testGrid),
             ("testSplitDivider", testSplitDivider),
             ("testSplitView", testSplitView),
-            ("testSplitWorkspace", testSplitWorkspace),
             ("testStack", testStack),
             ("testImage", testImage),
             ("testText", testText),
@@ -154,7 +153,6 @@ final class AndroidConformanceTests: XCTestCase {
     func testGrid() throws { try conform(GridFamily.self) }
     func testSplitDivider() throws { try conform(SplitDividerFamily.self) }
     func testSplitView() throws { try conform(SplitViewFamily.self) }
-    func testSplitWorkspace() throws { try conform(SplitWorkspaceFamily.self) }
     func testStack() throws { try conform(StackFamily.self) }
     func testImage() throws { try conform(ImageFamily.self) }
     func testText() throws { try conform(TextFamily.self) }

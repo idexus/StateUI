@@ -1,4 +1,4 @@
-# revision 46.3
+# revision 47.3
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -824,39 +824,6 @@ SplitView.translationX: ✓ read translationX of SplitView: the host's own trans
 SplitView.translationY: ✓ read translationY of SplitView: the host's own transform: GTK reads back no part of one
 SplitView.width: ✅
 SplitView.zIndex: ✅
-SplitWorkspace.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-SplitWorkspace.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-SplitWorkspace.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-SplitWorkspace.accessibilityHeading: ✅
-SplitWorkspace.accessibilityHint: ✅
-SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-SplitWorkspace.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-SplitWorkspace.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-SplitWorkspace.height: ✅
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.isVisible: ✅
-SplitWorkspace.layoutDirection: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-SplitWorkspace.opacity: ✅
-SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.scale: ✓ read scale of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.scaleY: ✓ read scaleY of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.tooltip: ✅
-SplitWorkspace.translationX: ✓ read translationX of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.translationY: ✓ read translationY of SplitWorkspace: the host's own transform: GTK reads back no part of one
-SplitWorkspace.width: ✅
-SplitWorkspace.zIndex: ✅
 Stack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

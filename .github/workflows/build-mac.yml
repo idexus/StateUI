@@ -1,6 +1,6 @@
 # The core's suites on macOS - the library, the host layer, the conformance
 # runner and the application-testing package - the host layer's benchmarks
-# built for release, and the Gallery's and starter application's. Each host's
+# built for release, and the tests of Gallery, HelloWorld and Studio. Each host's
 # own suite runs in a workflow of its own, the stateui tool's in cli.yml. A
 # package's suite runs whatever the one before it said: a red one hides none.
 
@@ -102,3 +102,10 @@ jobs:
       - name: Test HelloWorld
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift test --package-path apps/HelloWorld
+
+      - name: Test Studio
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift test --package-path apps/Studio
+      - name: Test Studio's AppKit head
+        if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
+        run: swift test --package-path apps/Studio/Platforms/AppKit

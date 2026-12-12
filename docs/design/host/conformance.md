@@ -89,16 +89,7 @@ or as the one element of its kind; the page's tier stands each element
 wearing it in a tabbed view's first tab (`Presented.page`). The case runs on
 a host for each element the host realizes, and proves the member there.
 
-A case handing a specimen input - a press, a pan, the pointer - presses it
-where a user's press lands on that element: its own surface. A workspace's
-own controls, its tabs and its `…`, cover a small specimen and take the press
-there, as a platform's button takes one from its holder, so its input cases
-stand it four times larger (`Specimens.inputScale`), each press below its
-header, on its content (`Specimens.inputPoint`). The cell stays in its
-member's family: the workspace's `tapped` is the View tier's case, on a
-workspace. A read a driver makes by a press where a layout holds nothing -
-Android's `letsInputThrough` - finds no such place on a workspace, whose
-panels stand over all of it, and says it cannot.
+Input cases send a press, pan or pointer movement to the specimen's own surface.
 
 ## A backend's element
 

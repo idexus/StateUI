@@ -41,11 +41,7 @@ extension LibraryWords {
         menu: MenuWords(
             file: "Plik", newWindow: "Nowe okno", edit: "Edycja", window: "Okno", minimize: "Minimalizuj",
             bringAllToFront: "Wszystko na wierzch", quit: "Zakończ"),
-        file: FileWords(untitled: "Bez tytułu"),
-        workspace: WorkspaceWords(panelMenu: "Menu panelu", selected: "Wybrana", splitRight: "Podziel w prawo", splitDown: "Podziel w dół", closeTab: "Zamknij kartę", closePanel: "Zamknij panel", openSeparately: "Otwórz osobno",
-                                  openPanelSeparately: "Otwórz panel osobno",
-                                  moveTabTo: "Przenieś kartę do", movePanelTo: "Przenieś panel do", groups: "Panele", tabs: "Karty", panel: "Panel",
-                                  tabPosition: "{position} z {count}"))
+        file: FileWords(untitled: "Bez tytułu"))
 }
 
 extension RegionConventions {

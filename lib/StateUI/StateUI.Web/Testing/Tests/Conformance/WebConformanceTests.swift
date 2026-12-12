@@ -26,7 +26,6 @@ final class WebConformanceTests: XCTestCase {
     func testGrid() { conform(GridFamily.self) }
     func testSplitDivider() { conform(SplitDividerFamily.self) }
     func testSplitView() { conform(SplitViewFamily.self) }
-    func testSplitWorkspace() { conform(SplitWorkspaceFamily.self) }
     func testStack() { conform(StackFamily.self) }
     func testImage() { conform(ImageFamily.self) }
     func testText() { conform(TextFamily.self) }

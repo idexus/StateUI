@@ -8,7 +8,7 @@ import CStateUIWeb
 /// A drag between views, in Swift's words: what an element offers and takes, and what its drag listener heard.
 /// Design: docs/design/platforms/web/input.md#a-drag-between-views
 extension WebRelay {
-    /// The element `element`'s drag carries `offered`'s words - its kind alone where it is a part its workspace
+    /// The element `element`'s drag carries `offered`'s words - its kind alone where it is a part its surface
     /// carries, `part` - and it takes drops as `offered` says; `listener` hears it.
     static func offerDrag(_ element: Int32, _ offered: DragAndDropOffer, part: Bool, _ listener: Int32) {
         utf8(offered.words ?? "") {
@@ -18,9 +18,9 @@ extension WebRelay {
         }
     }
 
-    /// The element `element`, a workspace's surface, takes a part of its own dragged over it.
-    static func takeParts(_ element: Int32) {
-        stateui_web_take_parts(element)
+    /// The element `element`, a local drop surface, takes a part of its own dragged over it.
+    static func takeParts(_ element: Int32, _ taking: Bool = true) {
+        stateui_web_take_parts(element, taking ? 1 : 0)
     }
 
     /// What the drag listener being heard heard.

@@ -66,6 +66,8 @@ Grid
   padding
   rowSpacing
   rows
+  safeAreaInset
+  insetCoveredChanged()
 Image
   contentMode
   isAnimating
@@ -233,18 +235,6 @@ SplitView
   orientation
   padding
   resized()
-SplitWorkspace
-  arrangement
-  dividerStyle
-  dividerThickness
-  headerSpacing
-  padding
-  preview
-  branchResized()
-  dropTargetChanged()
-  dropped()
-  focusEntered()
-  variantChanged()
 Stack
   lineAlignment
   lineSpacing
@@ -382,6 +372,7 @@ WebView
   keysTaken
   layoutFrame
   letsInputThrough
+  localDragScope
   longPressDuration
   margin
   maximumHeight
@@ -420,6 +411,7 @@ WebView
   dragExited()
   dragStarting()
   filesDropped()
+  focusWithinChanged()
   heldChanged()
   isFocusedChanged()
   keyPressed()

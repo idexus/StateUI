@@ -11,8 +11,7 @@
 /// names it by its words, and calls it a link where the platform's accessibility has the role. A host knows the
 /// address, so a page's link is one the browser opens in a new tab. An address naming no scheme, or one the platform
 /// will not open, opens nothing. It stands at its words' size at the start of its slot unless an alignment says
-/// otherwise; a link in a box is painted - its `background`, `shape` and `padding`. In a menu, on a bar or
-/// among a panel's tools it is the command opening its address.
+/// otherwise; a link in a box is painted - its `background`, `shape` and `padding`. On a bar or in a menu it opens the same address.
 ///
 /// It is the button's node holding an address, so it takes what a button's words and box take - a font, a picture
 /// beside its words, room inside, an outline, a shortcut - and nothing of a button's menu or its role in a window.

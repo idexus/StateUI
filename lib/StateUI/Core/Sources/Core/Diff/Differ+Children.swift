@@ -25,25 +25,22 @@ extension Differ {
         var patches: [HostPatch] = []
 
         for index in node.children.indices {
-            let written = node.children[index]
+            guard let work = childWork(node.children, at: index, matching: matching, under: patch.id, placer: placer) else { continue }
+            let complete = describeAll
+            if work.movedWithinScope { describeAll = true }
             let child: RenderedNode
-            let childPatch: HostPatch
-            describesPagePlacer = placer
-            if let scoped = identityScopes.last, let key = written.identity, scoped.reserves(key) {
-                guard scoped.claim(key) else { continue }
-                (child, childPatch) = scopedChild(written, key: key, scope: scoped, matching: matching,
-                                                 scopedParking: node.parksScopedViews)
-            } else {
-                let next = identified(written, at: index, by: matching, under: patch.id)
-                (child, childPatch) = element(id: next.id, rendered: next.match, node: next.node)
-            }
+            var childPatch: HostPatch
+            (child, childPatch) = element(work)
+            describeAll = complete
             guard standsWhereItMay(child, under: node.type, placedBy: placer) else {
-                if let key = child.identity { identityScopes.last?.current[key] = nil }
                 forget(child, replacing: true)
                 continue
             }
             if !node.parksScopedViews { saysAPlaceForAnotherLayout(child, under: node.type) }
-
+            if let key = work.reservedKey, let scope = identityScopes.last {
+                childPatch.scopedIdentity = work.movedWithinScope || work.rendered == nil || complete
+                record(child, from: work, in: scope, key: key, parked: node.parksScopedViews)
+            }
             children.append(child)
             patches.append(childPatch)
         }
@@ -51,32 +48,40 @@ extension Differ {
         if let splitSizes {
             insertSplitDividers(in: node, children: &children, patches: &patches, sizes: splitSizes,
                                matching: matching, under: patch.id)
-        } else if let dividers = node.split?.workspaceDividers, !dividers.isEmpty {
-            appendWorkspaceDividers(dividers, of: node, children: &children, patches: &patches, matching: matching,
-                                    under: patch.id)
         }
         arranged(children, patches, after: matching, into: &patch)
         return children
     }
 
-    private func scopedChild(_ written: Node, key: AuthoredIdentity, scope: ScopedIdentities, matching: ChildMatching, scopedParking: Bool)
-        -> (node: RenderedNode, patch: HostPatch) {
-        let old = scope.previous[key]
-        let previous = old?.rendered
-        let id = previous?.id ?? .numbered(allocateElementId())
-        matching.claimed.insert(id)
-        let complete = describeAll
-        let moved = old.map { $0.parent != standing } ?? false
-        if moved { describeAll = true }
-        var child = element(id: id, rendered: previous, node: written, forced: moved)
-        describeAll = complete
-        child.patch.scopedIdentity = moved || previous == nil || complete
-        if let old, scopedParking {
-            scope.current[key] = .init(written: old.written, rendered: child.node, parent: standing, providers: old.providers)
-        } else {
-            scope.current[key] = .init(written: written, rendered: child.node, parent: standing, providers: self.scope)
+    @inline(never)
+    private func childWork(_ children: [Node], at index: Int, matching: ChildMatching,
+                           under parent: ElementID, placer: NodeType?) -> ElementWork? {
+        let written = children[index]
+        if let scope = identityScopes.last, let key = written.identity, scope.reserves(key) {
+            guard scope.claim(key) else { return nil }
+            let old = scope.previous[key]
+            let id = old?.rendered.id ?? .numbered(allocateElementId())
+            matching.claimed.insert(id)
+            let moved = old.map { $0.parent != standing } ?? false
+            let work = ElementWork(id: id, rendered: old?.rendered, node: written, forced: moved,
+                                   atPageRoot: describesPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
+            work.movedWithinScope = moved
+            work.reservedKey = key
+            return work
         }
-        return child
+        let next = identified(written, at: index, by: matching, under: parent)
+        return ElementWork(id: next.id, rendered: next.match, node: next.node, forced: false,
+                           atPageRoot: describesPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
+    }
+
+    @inline(never)
+    private func record(_ child: RenderedNode, from work: ElementWork, in scope: ScopedIdentities,
+                        key: AuthoredIdentity, parked: Bool) {
+        if parked, let old = scope.previous[key] {
+            scope.current[key] = .init(written: old.written, rendered: child, parent: standing, providers: old.providers)
+        } else {
+            scope.current[key] = .init(written: work.authored, rendered: child, parent: standing, providers: self.scope)
+        }
     }
 
     /// The child `written` at `index` as the walk goes on with it: its identity - its own, its builder path's, its

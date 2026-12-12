@@ -7,13 +7,13 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 extension NSPasteboard.PasteboardType {
-    /// What a drag of a workspace's tab or group header carries: nothing another view takes, in this process alone.
-    static let workspacePart = NSPasteboard.PasteboardType("org.stateui.workspace-part")
+    /// What a drag of a private value carries: nothing another view takes, in this process alone.
+    static let localValue = NSPasteboard.PasteboardType("org.stateui.local-value")
 }
 
 /// A view's drag between views, as AppKit's own dragging session: once a press has moved past AppKit's distance, a
 /// session carrying the view's words as a string, its picture the view as it shows - its source told as it starts
-/// and as it ends, wherever it ended. A part its workspace carries goes the same way, carrying nothing another view
+/// and as it ends, wherever it ended. A private value goes the same way, carrying nothing another view
 /// takes, its way told as a press dragged.
 /// Design: docs/design/platforms/appkit/input.md#a-drag-between-views
 @MainActor
@@ -21,7 +21,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     /// The words a drag of the view carries.
     var words = ""
 
-    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the view provides a value for its local drop surface.
     var carriesPart = false
 
     /// Where the drag of a part began, in the window, and in the view from its top left.
@@ -112,10 +112,17 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         partEnded(at: window.convertPoint(fromScreen: screenPoint), taken: !operation.isEmpty)
     }
 
+    /// A native drag from one of the surface's descendants, in this application.
+    static func operation(_ info: any NSDraggingInfo, in surface: NSView) -> NSDragOperation {
+        guard let source = info.draggingSource as? AppKitDragSource, source.carriesPart,
+              source.view?.isDescendant(of: surface) == true else { return [] }
+        return .move
+    }
+
     /// What a part's drag carries: its kind alone, which no other view takes.
     static func carriedPart() -> NSPasteboardItem {
         let carried = NSPasteboardItem()
-        carried.setString("", forType: .workspacePart)
+        carried.setString("", forType: .localValue)
         return carried
     }
 
@@ -132,7 +139,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         dragged(.changed, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
     }
 
-    /// A part let go at `now`, in the window: where its workspace took it, the drag ends there; let go anywhere
+    /// A part let go at `now`, in the window: where its local surface took it, the drag ends there; let go anywhere
     /// else, or taken away, it is cancelled.
     func partEnded(at now: NSPoint, taken: Bool) {
         guard let began else { return }

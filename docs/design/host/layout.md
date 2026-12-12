@@ -353,13 +353,12 @@ panes back while the hand moves - `KeyPresses` sends it to the divider a hand
 holds, wherever the keyboard stands. The keyboard reaches the handle as it
 reaches any view, and the handle then exposes the allowed range and takes the
 arrow keys, Home and End. Each custom drawing receives discrete changes in hover, focus,
-drag, reveal and docking, so animating its color does not require rebuilding
-the panels. A workspace's divider is the drop target while a carried tab would
-be inserted at it and the workspace takes that destination.
+drag and reveal, so animating its color does not require rebuilding
+the panels.
 
 ### The standard looks
 
-What draws inside a split view's or a workspace's dividers is chosen once, as
+What draws inside a split view's dividers is chosen once, as
 the differ lays them: the element's own drawing (`divider { }`), else its
 standard look (`DividedElementContract.dividerStyle`), else nothing - and a
 divider with nothing drawn keeps the platform's own rule, on every host. A
@@ -367,16 +366,16 @@ look is StateUI composition over the same context a custom drawing reads, so
 no host knows the looks:
 
 ```text
-  look      at rest                          lit: hovered, dragged, a drop's destination
+  look      at rest                          lit: hovered or dragged
   .line     the platform's rule (no drawing) a 2-point line in the accent
-  .capsule  a quiet 3 x 24 capsule           the capsule in the accent, 48 long as a destination
+  .capsule  a quiet 3 x 24 capsule           the capsule in the accent
   .dots     three quiet 2-point dots         the dots in the accent
             (the capsule and the dots half as large again on a phone or a tablet)
 ```
 
 Dots take a narrower divider of their own, 4 points where no thickness is
 written (`DividedElementContract.defaultThickness`, read alike by the differ
-and every host), against a split view's 6 and a workspace's 8. On a phone or
+and every host), instead of the usual 6. On a phone or
 a tablet - the device's form factor, which every host reports before the
 first render - a finger adjusts the divider, so the dots, the room between
 them, their divider's room and the capsule stand half as large again, from
@@ -1107,3 +1106,12 @@ where it stopped (`programLanded`). Any other word is the user's, from where
 the scroller stood; the user taking hold makes a move of the program's still
 on its way theirs. A move to where the scroller stands within half a point
 moves nothing.
+
+## A local safe-area inset
+
+A local header or footer stands in an automatic grid track. The content normally fills the other
+track. A layout ignoring that safe edge spans both tracks. Its scroller receives the measured
+height of the bar in native content coordinates. The page's contribution and the contributions
+from local insets add at each scroller, alongside the document's own padding. Removing an inset
+or moving content clear releases only its contribution. The bar's background receives input.
+Its inner edge appears as the scroller's rows pass underneath.

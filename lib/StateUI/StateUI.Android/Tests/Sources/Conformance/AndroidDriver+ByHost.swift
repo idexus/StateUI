@@ -9,7 +9,7 @@
 extension AndroidDriver {
     func byHost(_ ability: String) -> String? {
         if ability.hasPrefix("read fill of ") { return "the color the host draws the figure with: Android reads back no drawing" }
-        if Ability(ability).element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+        if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
             return "the drag listener's reports told by the driver, no drag started"
         }
         switch Ability(ability).act {

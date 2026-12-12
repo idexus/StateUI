@@ -101,10 +101,12 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// its first item clear of them.
     private var clearance = Clearance.none
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear: its first and last items scroll out from under the bars, its end kept where they
     /// grow (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stood again in the room they leave.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         let before = standing
         self.clearance = clearance
@@ -286,6 +288,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     @objc private func scrolled() {
         holders.showing(shownIdentities)
+        localEdgesChanged()
         standingChanged?()
     }
 

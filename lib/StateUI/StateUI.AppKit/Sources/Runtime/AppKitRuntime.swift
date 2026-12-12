@@ -116,7 +116,7 @@ final class AppKitRuntime {
             name: Host.current().localizedName ?? "",
             platformVersion: process.operatingSystemVersionString,
             isVirtual: false))
-        core.setPanelInset(AppKitSidebarView.floatingInset)
+
 
         if let screen = NSScreen.main {
             let scale = screen.backingScaleFactor

@@ -61,37 +61,6 @@ style and its states alike.
 - A key naming no style of its own control falls through to the implicit
   style; two controls' keys spelled alike are two, since the sheet files a
   keyed style by its control's type and its key's name.
-- A key the library's own views ask by wears the library's own style
-  (`LibraryStyles`), and a style the application files under it stands over
-  that one member by member, as a variant's stands over the implicit one:
-  what it writes wins, what it leaves is the library's. The application's
-  implicit style for that type never reaches it. `StyleSheet.libraryKeys`
-  lists them, once. A workspace panel's buttons - its `…` menu
-  (`.panelMenu`), its picker (`.panelPicker`), the button of its tabs
-  (`.panelTabPicker`), a tool of its header asking for no look of its own
-  (`.panelTool`) - are plain on every host: no frame (its line width nought,
-  whatever border the native button draws), no background at rest, a faint
-  one under the pointer, a little more while pressed, their words and glyphs
-  in the platform's words color (`Color.text`) rather than a tint. The button
-  of a panel's tabs stands for the shown tab, so its words take that tab's
-  font - the font members of `.panelSelectedTabTitle`, the library's or the
-  application's - and its picture the shorter side of `.panelTabIcon` as its
-  `iconSize`, beneath its own style. The library dims a tab's title by its
-  color (`Color.text` let through), not its opacity, so a color the
-  application writes there replaces the dimming rather than dimming twice. The panel's ground
-  (`Surface`, `.panel`), each tab's box (`Stack`, `.panelTab` and
-  `.panelSelectedTab`), its title (`Text`, `.panelTabTitle` and
-  `.panelSelectedTabTitle`) and its picture (`Image`, `.panelTabIcon`) wear
-  the library's quiet look, so an application's `Style<Text>()` leaves a
-  tab's title as the workspace draws it. The tab the panel shows asks by a
-  key of its own rather than a state, since a composed tab is no control a
-  state rule can reach. The ground under a panel's header (`Surface`,
-  `.panelHeader`) has no look of the library's own: beneath its style stands
-  the panel's ground - the background of `.panel`, the library's or the
-  application's, and nothing of its outline - so an application that files
-  `.panel` alone finds the ground under the header the same. The line at that
-  ground's foot asks by a key of the library's alone
-  (`.panelHeaderEdge`, no public name), its ground the `.panel` stroke's color.
 - Two styles under one key, or two implicit ones for one target, are one: the
   last wins, as a second assignment to one dictionary key does.
 - `basedOn` is flattened when the sheet is built, against what was written -
@@ -354,8 +323,7 @@ sheet resolves a bar's element apart from every other node
 the style its own key names for its author's kind, said before its place or
 after - the projection carries the key (`ProjectionRules.carriesStyle`); else
 its role's look at its edge; else its role's. A page's style for a kind -
-`Style<Button>()`, a role's variant - never reaches a bar, and a library key
-asked there (`.panelTool`) gives the role's. Of a style, a bar's element wears
+`Style<Button>()`, a role's variant - never reaches a bar, and a bar resolves the style for its role. Of a style, a bar's element wears
 the members and states its contract has, the rest left out silently
 (`BarRole.dressing`); written values left out are said, as a view's are. A
 page's button asking for `.toolbarButton` by its key wears it as any key of

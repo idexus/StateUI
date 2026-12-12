@@ -6,7 +6,7 @@
 
 /// `LayoutContract` on a host: a layout cuts what it holds to its outline where it clips and not otherwise, lets a
 /// press through where nothing it holds stands where it says so, and standing a page whole runs under what stands over
-/// the page - or its panel's header - where it ignores the safe area - the keyboard among it - each case made for
+/// the page where it ignores the safe area, including the keyboard, each case made for
 /// every layout.
 @_spi(Host) public enum LayoutFamily: ConformanceFamily {
     public static let name = "Layout"
@@ -14,14 +14,38 @@
     public static var cases: [ConformanceCase] {
         Specimens.wearing(LayoutContract.self).flatMap { element in
             [
-                clipped(element), throughIt(element), underTheBars(element), clearOfTheKeyboard(element),
-                underTheHeader(element),
+                focusWithin(element), clipped(element), throughIt(element), underTheBars(element), clearOfTheKeyboard(element),
                 MemberCases.holds(LayoutContract.clipsContent, on: element, false, then: true),
                 MemberCases.holds(LayoutContract.letsInputThrough, on: element, false, then: true),
                 bodied(element), unbodied(element),
             ]
-        } + [scrollerUnderTheHeader(list: false), scrollerUnderTheHeader(list: false, padded: true),
-             scrollerUnderTheHeader(list: true)]
+        }
+    }
+
+    @MainActor
+    static func focusWithin(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).hearsFocusEnteringAndLeavingItsContents", proves: [
+            VerdictSubject(LayoutContract.focusWithinChanged, on: element),
+        ], needs: [VerdictSubject(FocusElementContract.focus, on: "TextField")]) { s in
+            let heard = Received<Bool>()
+            s.start {
+                VStack {
+                    Holding.layout(element, focus: { heard.values.append($0) }) {
+                        VStack { TextField("").id("first"); TextField("").id("second") }
+                    }
+                    TextField("").id("outside")
+                }
+            }
+            try s.perform(.focus, on: s.element("outside"))
+            s.turn()
+            heard.values = []
+            try s.perform(.focus, on: s.element("first"))
+            s.settle { heard.values == [true] }
+            try s.perform(.focus, on: s.element("second"))
+            try s.perform(.focus, on: s.element("outside"))
+            s.settle { heard.values == [true, false] }
+            s.expect(heard.values, [true, false])
+        }
     }
 
     /// What a layout holds drawn past its edge - moved there, which its arithmetic does not see - shows until the tree
@@ -141,121 +165,6 @@ extension LayoutFamily {
             edges.wrappedValue = []
             s.settle { room() == clear }
             s.expect(room(), clear, "and clear of it again")
-        }
-    }
-}
-
-extension LayoutFamily {
-    /// A layout standing a panel's content whole reaches up under the panel's header where the tree says it ignores
-    /// the top of the safe area - its foot where it stood - and stands clear of the header again told to ignore none:
-    /// the header is the workspace's own, so on every host alike.
-    @MainActor
-    static func underTheHeader(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).runsUnderItsPanelsHeaderWhereItIgnoresTheSafeArea", proves: [
-            VerdictSubject(LayoutContract.ignoresSafeArea, on: element),
-        ], needs: [VerdictSubject(SplitWorkspaceContract.self), VerdictSubject(SplitWorkspaceContract.headerSpacing)]) { s in
-            let edges = State<SafeAreaEdges>(wrappedValue: [])
-            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
-            let frames = Received<[Double]>()
-            // The panels stand at once where they are placed: what is read is where they rest.
-            s.start(reducesMotion: true) {
-                VStack {
-                    SplitWorkspace(layout.projectedValue) { tab in
-                        SplitTab(tab.item.rawValue) {
-                            Holding.layout(element, ignores: edges.wrappedValue, heard: { frames.values.append($0) }) {
-                                Rectangle()
-                                    .fill(.red)
-                            }
-                        }
-                    }
-                    .headerSpacing(8)
-                    .width(240).height(200)
-                }
-            }
-
-            // Its room in the window: top and bottom.
-            let room = { () -> [Double]? in
-                frames.values.last.map { [ViewFrameReport.inWindow($0)[1], ViewFrameReport.inWindow($0)[1] + ViewFrameReport.size($0)[1]] }
-            }
-            s.settle { room() != nil }
-            let clear = room() ?? [0, 0]
-
-            edges.wrappedValue = [.top]
-            s.settle { (room()?[0] ?? clear[0]) < clear[0] - 8 }
-            let under = room() ?? clear
-            s.expect(under[0] < clear[0] - 8 && abs(under[1] - clear[1]) <= 1, true,
-                     "up under the header past its spacing, its foot where it stood: \(under) beside \(clear)")
-
-            edges.wrappedValue = []
-            let again = { room().map { zip($0, clear).allSatisfy { abs($0 - $1) <= 1 } } ?? false }
-            s.settle { again() }
-            s.expect(again(), true, "and clear of it again: \(room() ?? []) beside \(clear)")
-        }
-    }
-
-    /// A panel's content reaching up under its header keeps its scroller's first row clear of it: the row stands where
-    /// it stood with the content clear of the header - a ScrollView's, one its author padded, and a list's alike - each
-    /// read where the toolkit placed it in its window. The content is a grid, whose one cell fills it.
-    @MainActor
-    static func scrollerUnderTheHeader(list: Bool, padded: Bool = false) -> ConformanceCase {
-        let scroller = list ? "ItemsView" : padded ? "ScrollViewItsAuthorPads" : "ScrollView"
-        let authored = padded ? 6.0 : 0
-        return ConformanceCase("Grid.standsTheFirstRowOfA\(scroller)ClearOfItsPanelsHeaderUnderIt", proves: [
-            VerdictSubject(LayoutContract.ignoresSafeArea, on: "Grid"),
-        ], needs: [
-            VerdictSubject(SplitWorkspaceContract.self), VerdictSubject(SplitWorkspaceContract.headerSpacing),
-            list ? VerdictSubject(ItemsViewContract.self) : VerdictSubject(ScrollViewContract.self),
-        ] + (padded ? [VerdictSubject(PaddingElementContract.padding, on: ScrollViewContract.self)] : [])) { s in
-            let edges = State<SafeAreaEdges>(wrappedValue: [])
-            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
-            // A list's entry takes its item's identity: the rectangle a row is found by stands within it.
-            @MainActor func row(_ item: Int) -> some View {
-                VStack {
-                    Rectangle()
-                        .fill(item == 0 ? .red : .blue)
-                        .height(40)
-                        .id("row-\(item)")
-                }
-            }
-            // The panels stand at once where they are placed: what is read is where they rest.
-            s.start(reducesMotion: true) {
-                VStack {
-                    SplitWorkspace(layout.projectedValue) { tab in
-                        SplitTab(tab.item.rawValue) {
-                            Grid {
-                                if list {
-                                    ItemsView(0..<20) { row($0) }
-                                } else {
-                                    ScrollView { VStack { ForEach(0..<20) { row($0) } } }
-                                        .padding(start: 0, top: authored, end: 0, bottom: 0)
-                                }
-                            }
-                            .ignoresSafeArea(edges.wrappedValue)
-                            .id("column")
-                        }
-                    }
-                    .headerSpacing(8)
-                    .width(240).height(300)
-                }
-            }
-
-            // A row's column, which a toolkit gives a view of its own where a rectangle may be drawn by its holder.
-            let top = { (name: String) -> Double? in
-                (try? s.element(name)).map { $0.id == .named("column") ? $0 : $0.parent ?? $0 }.flatMap { try? s.place(of: $0).y }
-            }
-            let near = { (one: Double?, other: Double?) -> Bool in one.flatMap { a in other.map { abs(a - $0) <= 1 } } ?? false }
-            s.settle { near(top("row-0"), top("column").map { $0 + authored }) }
-            let (room, first) = (top("column") ?? 0, top("row-0") ?? 0)
-            s.expect(near(first, room + authored), true, "the first row its author's padding into its room: \(first) in \(room)")
-
-            edges.wrappedValue = [.top]
-            s.settle { (top("column") ?? room) < room - 8 && near(top("row-0"), first) }
-            s.expect((top("column") ?? room) < room - 8 && near(top("row-0"), first), true,
-                     "its room up under the header, its first row where it stood: \(top("row-0") ?? 0) beside \(first)")
-
-            edges.wrappedValue = []
-            s.settle { near(top("column"), room) && near(top("row-0"), first) }
-            s.expect(near(top("column"), room) && near(top("row-0"), first), true, "and clear of it again")
         }
     }
 }
@@ -439,13 +348,14 @@ enum Holding {
     /// said, as large as said where it is and then at its room's corner, its frames told to `heard`.
     static func layout(
         _ element: String, clips: Bool = false, through: Bool = false, width: Double? = nil, height: Double? = nil,
-        ignores: SafeAreaEdges = [], heard: (@MainActor ([Double]) -> Void)? = nil, _ content: () -> any View
+        ignores: SafeAreaEdges = [], focus: (@MainActor (Bool) -> Void)? = nil, heard: (@MainActor ([Double]) -> Void)? = nil, _ content: () -> any View
     ) -> AnyView {
         let held = AnyView(content())
         var worn: [any Worn] = [
             Write(LayoutContract.clipsContent, clips), Write(LayoutContract.letsInputThrough, through),
             Write(LayoutContract.ignoresSafeArea, ignores),
         ]
+        if let focus { worn.append(Hear(LayoutContract.focusWithinChanged, focus)) }
         if let heard { worn.append(Hear(ViewContract.layoutFrameChanged, heard)) }
         if let width {
             worn += [Write(VisualElementContract.width, width), Write(ViewContract.horizontalAlignment, Alignment.start)]

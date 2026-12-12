@@ -4,7 +4,8 @@
   },
   "projects" : [
     "apps/Gallery",
-    "apps/HelloWorld"
+    "apps/HelloWorld",
+    "apps/Studio"
   ],
   "schemaVersion" : 1
 }

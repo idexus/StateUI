@@ -56,6 +56,22 @@ extension LayoutProperties {
 }
 
 extension Layout {
+    /// Runs once as the keyboard focus enters or leaves this layout. Moving between its descendants
+    /// keeps the focus inside. A surrounding editor can use this to select its active panel.
+    public func onFocusWithinChanged(_ handler: @escaping @MainActor (Bool) throws -> Void) -> Modified {
+        onEvent(LayoutContract.focusWithinChanged, handler)
+    }
+
+    /// The same observation with an asynchronous handler and a policy for successive changes.
+    public func onFocusWithinChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
+        onEvent(LayoutContract.focusWithinChanged, policy: policy, handler)
+    }
+
+    /// The same observation through a shared gate.
+    public func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
+        onEvent(LayoutContract.focusWithinChanged, gate: gate, handler)
+    }
+
     /// `letsInputThrough` from a state, `$x`: the host sets each new value as
     /// it stands, and no view is rebuilt for it.
     public func letsInputThrough(_ state: Binding<Bool>) -> Modified {

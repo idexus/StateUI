@@ -70,7 +70,6 @@ extension UIKitElement {
                     // A page's content standing against the safe area otherwise: its page stands again.
                     (parent?.controller as? UIKitPageController)?.view.setNeedsLayout()
                     // A panel's content standing against its header otherwise: its workspace places it again.
-                    element.headerWorkspace?.uiKit.view?.setNeedsLayout()
                 default: break
                 }
             }

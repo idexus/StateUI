@@ -85,7 +85,7 @@
         TitleViewContract.self, ControlContentContract.self, ToolbarContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self,
         ToolbarLabelContract.self,
         ToolbarSearchFieldContract.self, ToolbarSpacerContract.self, ToolbarToggleContract.self,
-        SplitDividerContract.self, SplitWorkspaceContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,
+        SplitDividerContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,
         WindowContract.self, ZStackContract.self,
     ]
 

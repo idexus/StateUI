@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityHint: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -37,10 +37,8 @@ Slider.ignoresInput: ✅
 Slider.scaleY: ✓ read scaleY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.layoutDirection: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.accessibilityRole: ✅
-SplitWorkspace.layoutDirection: ✅
-Stack.ignoresInput: ✅
-Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.layoutDirection: ✅
+Stack.accessibilityRole: ✅
 Stepper.accessibilityRole: ✅
 Surface.maximumHeight: ✅
 Surface.maximumWidth: ✅
@@ -56,5 +54,7 @@ Toggle.layoutDirection: ✅
 Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.ignoresInput: ✅
 Toolbar.scaleY: ✓ read scaleY of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityPresence: ✅
-ZStack.accessibilityHint: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.scaleX: ✓ read scaleX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityPresence: ✅

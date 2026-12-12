@@ -20,6 +20,7 @@ extension Node {
 
             // One handler per lifecycle report, each moving the session's phase.
             // Design: docs/design/views/pages.md#lifecycle-reports-one-by-one
+            node.addHandler(WindowContract.keyboardVisibilityChanged) { session.isOnScreenKeyboardVisible = $0 }
             node.addHandler(WindowContract.created.token) { session.phase = .inactive }
             node.addHandler(SessionElementContract.activated.token) { session.phase = .active }
             node.addHandler(SessionElementContract.deactivated.token) { session.phase = .inactive }

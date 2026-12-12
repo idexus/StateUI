@@ -109,6 +109,9 @@ enum WebRelay {
         return Rect(x: read[0], y: read[1], width: read[2], height: read[3])
     }
 
+    static func beginMove(_ element: Int32) -> Bool { stateui_web_begin_move(element) != 0 }
+    static func finishMove(_ element: Int32, available: Bool) { stateui_web_finish_move(element, available ? 1 : 0) }
+
     static func release(_ element: Int32) {
         stateui_web_release(element)
     }

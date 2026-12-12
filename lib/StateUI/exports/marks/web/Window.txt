@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Window: ✅
 Window.created: ✅
 Window.destroying: ✓ close on Window: the notice the browser gives as it leaves the page, told by the driver: a page closes no tab
@@ -7,6 +7,7 @@ Window.height: – A page sizes no browser window: the user does, and the page f
 Window.hidesWhenInactive: – The browser shows a page whenever its tab shows, whichever other scene of the application is in front.
 Window.isMaximizable: – A page asks nothing of how the browser's window is resized.
 Window.isMinimizable: – A page asks nothing of how the browser's window is put away.
+Window.keyboardVisibilityChanged: ✅
 Window.maximumHeight: – A page bounds no browser window: the user sizes it.
 Window.maximumWidth: – A page bounds no browser window: the user sizes it.
 Window.minimumHeight: – A page bounds no browser window: the user sizes it.

@@ -1,4 +1,4 @@
-# revision 15.1
+# revision 16.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 ColorPicker.keyPressed: ✅
@@ -23,8 +23,6 @@ SplitDivider.keyPressed: ✅
 SplitDivider.keysTaken: ✅
 SplitView.keyPressed: ✅
 SplitView.keysTaken: ✅
-SplitWorkspace.keyPressed: ✅
-SplitWorkspace.keysTaken: ✅
 Stack.keyPressed: ✅
 Stack.keysTaken: ✅
 Stepper.keyPressed: ✅

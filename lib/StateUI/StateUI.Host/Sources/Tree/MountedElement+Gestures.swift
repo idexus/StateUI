@@ -74,8 +74,7 @@ extension MountedElement {
         case .press(let phase, let at, let size, let byFinger) where phase != .began:
             return .press(.cancelled, at: at, size: size, byFinger: byFinger)
         case .drag(let phase, let x, let y, let from)
-                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount
-                    || parent?.splitPresentation?.carrying?.mount == mount):
+                where phase != .began && (panUnderWay || tree?.localDrag?.source === self || parent?.splitPresentation?.drag?.handle == mount):
             return .drag(.cancelled, x: x, y: y, from: from)
         case .pinch(let phase, _, let at) where phase != .began && (pinchFromStart != nil || hearsFingers):
             return .pinch(.cancelled, scale: 1, at: at)
@@ -98,12 +97,9 @@ extension MountedElement {
     /// What the view heard, as its events; whether it took it.
     @discardableResult
     private func take(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
+        if case .drag = input, localDrop(input, in: runtime) { return true }
         if type == SplitDividerContract.nodeType,
            parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
-        // A workspace's tab or group header, carried by the hand, goes to its workspace.
-        // Design: docs/design/host/workspace.md#carrying-a-tab
-        if case .drag = input, let split = parent?.splitPresentation, split.carrying?.mount == mount || split.carries(self),
-           split.carry(input, on: self, in: runtime) { return true }
         switch input {
         case .press(let phase, let point, let size, let byFinger):
             if phase == .began { tapTaken = false }

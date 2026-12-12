@@ -111,7 +111,7 @@ extension WebDriver {
             // The browser says a scroll on its next frame.
             try WebBrowser.run("e.scrollTo(\(offset.x), \(offset.y))", on: e)
             WebBrowser.pause()
-        // A part its workspace carries: its drag and drop's way, told as the browser tells it, step by step.
+        // A private value: its drag and drop's way, told as the browser tells it, step by step.
         case (.pressDown(let point), _) where view.carriesPart:
             heldPart = point
             view.partDragged(.began, x: 0, y: 0, from: point)

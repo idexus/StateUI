@@ -36,7 +36,7 @@ extension MountedElement {
     /// frame by key, a layout's program or a hand's unit worked out of its room, or - a sidebar view - the state its
     /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
-        viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
+        measuresInsetBar || viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
             || holdsDismissing || interaction?.drag?.dismissal != nil
     }
 
@@ -67,6 +67,10 @@ extension MountedElement {
         // A layout's program works its children's places out of the room: it is told every room laid out.
         // Design: docs/design/host/layout.md#a-layout-program
         if numbers.count >= 4 {
+            if measuresInsetBar, let parent, parent.insetBarHeight != numbers[3] {
+                parent.insetBarHeight = numbers[3]
+                parent.applyLocalSafeArea()
+            }
             laidOutCorner = Point(x: numbers[0], y: numbers[1])
             laidOutRoom = (numbers[2], numbers[3])
             layoutProgram?.layOut(numbers[2], numbers[3])

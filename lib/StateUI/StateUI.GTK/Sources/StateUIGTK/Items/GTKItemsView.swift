@@ -328,6 +328,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// The scrolled window moved: the entries in view are told, and a bottom view beside the page follows.
     private func scrolled() {
         tellShowing()
+        localEdgesChanged()
         standingChanged?()
     }
 
@@ -491,14 +492,16 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     private var clearance = Clearance.none
     private var clearanceClass: String?
 
-    func keepClear(_ clearance: Clearance) {
+    var scrollClearances = ScrollClearances()
+
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padList()
     }
 
     /// Pads the list view by its clearance: its first row stands clear at rest, and scrolled rows go on under it.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
+    /// Design: docs/design/host/layout.md#the-safe-area
     private func padList() {
         guard let list else { return }
         let sides = SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: .leftToRight).sides(in: .leftToRight)

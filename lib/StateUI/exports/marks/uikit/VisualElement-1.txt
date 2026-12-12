@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Button.zIndex: ✅
 Canvas.isVisible: ✅
@@ -36,10 +36,9 @@ Spacer.opacity: ✅
 Spacer.rotationX: ✓ read rotationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.isVisible: ✅
 Spinner.rotation: ✓ read rotation of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-SplitWorkspace.opacity: ✅
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+SplitView.opacity: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Stepper.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Surface.zIndex: ✅
 Text.pivotY: ✓ read pivotY of Text: the host's own transform, checked against the layer it composed itself
@@ -52,6 +51,6 @@ Toggle.opacity: ✅
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Toolbar.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-WebView.isVisible: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+WebView.zIndex: ✅
+ZStack.isVisible: ✅
+ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself

@@ -1,0 +1,156 @@
+import StateUI
+
+/// The local toolbar and the panel menu use the same commands and note bindings.
+struct DeskTools: View {
+    let session: DeskSession
+    let panel: DeskNode
+    @Environment(\.window) private var window
+    @Environment(\.application) private var application
+
+    private var item: DeskItem? { panel.selected.flatMap { session.layout.openings[$0] } }
+
+    var body: some View {
+        Toolbar {
+            if case .source(let file) = item {
+                save(file)
+                lock(file).icon(on: .lock, off: .unlock)
+                beside(file)
+                preview(file)
+            }
+            if case .preview(let file) = item { source(file) }
+            if panel.region != .editors {
+                addTasks
+                help
+            }
+            if panel.selected != nil { maximize }
+        }
+        .barButtonStyle(.plain)
+        .barBackground(.transparent)
+    }
+
+    private func lock(_ file: NoteFile) -> Toggle {
+        Toggle(session.word(.lock), isOn: session.documents[file].$locked)
+    }
+    private func save(_ file: NoteFile) -> Button {
+        Button(session.word(.save)) { session.documents[file].save() }.icon(.save).menu {
+            Button(session.word(.saveAll)) { session.documents.saveAll() }
+            Button(session.word(.revert)) { session.documents[file].revert() }
+        }
+    }
+    private func beside(_ file: NoteFile) -> Button {
+        Button(session.word(.beside)) { session.edit { $0.open(.source(file), at: .edge(panel.id, .end)) } }
+            .icon(.splitRight)
+    }
+    private func preview(_ file: NoteFile) -> Button {
+        Button(session.word(.preview)) { session.edit { $0.open(.preview(file), at: .edge(panel.id, .end)) } }
+            .icon(.preview)
+    }
+    private func source(_ file: NoteFile) -> Button {
+        Button(session.word(.source)) {
+            if let address = StudioAddress([.source(file)], selected: 0) { session.edit { address.show(in: &$0) } }
+        }.icon(.edit)
+    }
+    private var addTasks: Button {
+        Button(session.word(.addTasks)) { session.edit { $0.open(.tool(.tasks), at: .panel(panel.id)) } }.icon(.add)
+    }
+    private var help: Link { Link(session.word(.help), address: "https://stateui.dev") }
+    private var maximize: Button {
+        let on = session.layout.current.maximized.values.contains(panel.id)
+        return Button(on ? session.word(.restore) : session.word(.maximize)) { session.edit { $0.maximize(panel.id) } }
+            .icon(on ? .restore : .maximize)
+    }
+
+    func menu(listingTabs: Bool) -> Menu {
+        Menu(session.word(.menu)) {
+            if listingTabs, !panel.tabs.isEmpty {
+                Menu(session.word(.tabs)) {
+                    panel.tabs.compactMap { id -> Button? in
+                        guard let item = session.layout.openings[id] else { return nil }
+                        return Button(session.title(item)) { session.edit { $0.select(id) } }
+                    }
+                }
+            }
+            if case .source(let file) = item {
+                Menu(session.word(.save)) {
+                    Button(session.word(.save)) { session.documents[file].save() }
+                    Button(session.word(.saveAll)) { session.documents.saveAll() }
+                    Button(session.word(.revert)) { session.documents[file].revert() }
+                }
+                lock(file)
+                beside(file)
+                preview(file)
+            }
+            if case .preview(let file) = item { source(file) }
+            if panel.region != .editors {
+                addTasks
+                help
+            }
+            if panel.selected != nil { maximize }
+            Separator()
+            splits
+            moves
+            openingWindows
+            Separator()
+            closing
+        }.panelMenuFace()
+    }
+
+    private var splits: [Button] {
+        [
+            Button(session.word(.right)) { session.edit { $0.split(panel.id, toward: .end) } }.icon(.splitRight),
+            Button(session.word(.down)) { session.edit { $0.split(panel.id, toward: .bottom) } }.icon(.splitDown),
+        ]
+    }
+
+    private var moves: [Menu] {
+        guard let tab = panel.selected else { return [] }
+        let others = session.layout.current.groups.filter {
+            $0.id != panel.id && ($0.region == .editors) == (panel.region == .editors)
+        }
+        guard !others.isEmpty else { return [] }
+        return [
+            move(session.word(.moveTab), .opening(tab), among: others),
+            move(session.word(.movePanel), .panel(panel.id), among: others),
+        ]
+    }
+
+    private var openingWindows: [Button] {
+        var buttons: [Button] = []
+        if let tab = panel.selected, let address = StudioAddress(source: .opening(tab), layout: session.layout) {
+            buttons.append(separately(session.word(.separately), address: address))
+        }
+        if panel.tabs.count > 1, let address = StudioAddress(source: .panel(panel.id), layout: session.layout) {
+            buttons.append(separately(session.word(.panelSeparately), address: address))
+        }
+        return buttons
+    }
+
+    private var closing: [Button] {
+        var buttons: [Button] = []
+        if let tab = panel.selected { buttons.append(close(session.word(.closeTab), .opening(tab))) }
+        buttons.append(close(session.word(.closePanel), .panel(panel.id)))
+        return buttons
+    }
+
+    private func move(_ title: String, _ source: DeskSource, among groups: [DeskNode]) -> Menu {
+        Menu(title) {
+            groups.map { group in
+                Button(session.name(group)) { session.edit { _ = $0.move(source, to: .panel(group.id)) } }
+            }
+        }.icon(.move)
+    }
+    private func close(_ title: String, _ source: DeskSource) -> Button {
+        Button(title, policy: .ignoreWhileRunning) { await session.askToClose(source, window: window) }.icon(.close)
+    }
+    private func separately(_ title: String, address: StudioAddress) -> Button {
+        Button(title, policy: .ignoreWhileRunning) { try await session.open(address, with: application) }.icon(.newWindow)
+    }
+}
+
+extension Menu {
+    func panelMenuFace() -> Menu {
+        icon(.more).shows(.iconOnly).showsMenuArrow(false)
+            .background(.transparent).lineWidth(0)
+            .padding(4).minimumWidth(32).minimumHeight(32)
+    }
+}

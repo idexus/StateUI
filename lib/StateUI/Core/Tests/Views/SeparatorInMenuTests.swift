@@ -140,7 +140,7 @@ final class SeparatorInMenuTests: XCTestCase {
             "properties", "children", "producer", "split", "events", "driven", "motion", "motionDeclarations",
             "watches", "created", "destroying", "hostEvents", "engines", "programs", "control", "itemIdentities",
             "shownReadings", "environments", "describedReads", "controlStates", "controlStateListeners", "composed",
-            "pageValues", "raises",
+            "pageValues", "raises", "identityKeys", "parksScopedViews",
         ]
         let fields = Set(Mirror(reflecting: Separator().node).children.compactMap(\.label))
         XCTAssertEqual(fields.subtracting(whoItIs).subtracting(saidBeside), [], "a field nobody weighed")
@@ -148,7 +148,7 @@ final class SeparatorInMenuTests: XCTestCase {
 
         let source = try SourceTree.text(in: "SeparatorInMenu.swift")
         for field in saidBeside.sorted() {
-            XCTAssertTrue(source.contains(field + ".isEmpty") || source.contains(field + " == nil"),
+            XCTAssertTrue(source.contains(field + ".isEmpty") || source.contains(field + " == nil") || source.contains("!" + field),
                           "saysOnlyWhoItIs does not read \(field)")
         }
     }

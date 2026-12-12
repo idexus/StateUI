@@ -76,11 +76,11 @@ final class AppKitElement: NSObject, NativeElement {
     /// array AppKit hands back is drained at once, so counting holds no view.
     static var liveViewCount: Int { autoreleasepool { views.allObjects.count } }
 
-    func keepFocusAcrossMove() -> (@MainActor () -> Void)? {
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
         guard let view, let window = view.window, let responder = window.firstResponder,
               AppKitFocus.holds(view, responder) else { return nil }
-        return { [weak window, weak view, weak responder] in
-            guard let window, let view, let responder, view.window === window,
+        return { [weak window, weak view, weak responder] available in
+            guard available, let window, let view, let responder, view.window === window,
                   !view.isHiddenOrHasHiddenAncestor, window.firstResponder !== responder else { return }
             window.makeFirstResponder(responder)
         }
@@ -105,6 +105,8 @@ final class AppKitElement: NSObject, NativeElement {
     func handler(_ event: EventKey) -> Int32? { element.handler(event) }
 
     // MARK: - The native half's part in a patch
+
+    var insetScroller: (any InsetScroller)? { view as? any AppKitPageScroller }
 
     var presentsView: Bool { view != nil }
 
@@ -135,11 +137,10 @@ final class AppKitElement: NSObject, NativeElement {
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
-        // A page's content standing against the safe area otherwise: its window, a panel's workspace and a sidebar view's
+        // A page's content standing against the safe area otherwise: its window and a sidebar view's
         // panes lay their content again.
         if changed.contains(.ignoresSafeArea) {
             view?.window?.contentView?.needsLayout = true
-            element.headerWorkspace?.appKit.view?.needsLayout = true
             var holder = view?.superview
             while let each = holder {
                 (each as? AppKitPaneView)?.needsLayout = true

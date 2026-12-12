@@ -1,4 +1,4 @@
-# revision 15.1
+# revision 16.1
 Button.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Capsule.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
@@ -27,7 +27,6 @@ Slider.background: ☑️ A brush fills the view with its first color alone; GTK
 Spacer.background: ✅
 Spinner.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 SplitView.background: cannot read background of SplitView - GTK's driver has no path for it yet
-SplitWorkspace.background: cannot read background of SplitWorkspace - GTK's driver has no path for it yet
 Stack.background: ✅
 Stepper.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Surface.background: ✅

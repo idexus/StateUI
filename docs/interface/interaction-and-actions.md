@@ -398,7 +398,7 @@ pointer hover; application behavior must not depend on hover as its sole route.
 
 ### Drag and drop
 
-Text is the portable drag payload:
+A drag can offer text to other views and applications:
 
 ```swift
 struct Item {
@@ -425,6 +425,56 @@ The payload is declared before the native drag starts. A start handler may
 react to the drag but cannot asynchronously replace what the current drag
 carries. On a touch screen the drag begins once the finger has held the view a
 moment, as the platform's own drags do.
+
+A local drag carries a Swift value between a view and its surrounding surface. Keep a
+`LocalDrag<Value>` in state, attach `.dragValue(_:in:)` to the source, and receive it
+on the surrounding `ZStack`. The point is measured from the surface's top left. The
+reported reading direction lets a row place an item in reading order. Preview while
+the phase is `.changed`, commit on `.ended` and clear the preview on `.cancelled`.
+A release outside the surface cancels the drag. The payload stays in this application.
+
+```swift listing LocalDropSample
+// Sources/Samples/Gestures/LocalDropSample.swift
+enum LabelName: String, CaseIterable { case red = "Red", green = "Green", blue = "Blue" }
+
+@State private var area = LocalDrag<LabelName>()
+@State private var labels = LabelName.allCases
+@State private var target: Int?
+
+var body: some View {
+    VStack {
+        Text("Drag a label onto another to move it there.")
+        ZStack {
+            HStack {
+                ForEach(labels, id: \.self) { label in
+                    ZStack { Text(label.rawValue) }
+                        .width(80).height(48)
+                        .stroke(labels.firstIndex(of: label) == target ? Palette.accent : Palette.outline)
+                        .lineWidth(2)
+                        .dragValue(label, in: area)
+                }
+            }
+            .spacing(0)
+        }
+        .width(240).height(48)
+        .onLocalDrop(in: area, receive)
+        Button("Restore order") { labels = LabelName.allCases }
+            .isEnabled(labels != LabelName.allCases)
+    }
+    .spacing(12)
+}
+
+private func receive(_ label: LabelName, _ phase: GesturePhase, _ point: Point, _ direction: LayoutDirection) {
+    let over = point.x >= 0 && point.x < 240 && point.y >= 0 && point.y < 48
+    let column = over ? Int(point.x / 80) : nil
+    let place = column.map { direction == .rightToLeft ? labels.count - 1 - $0 : $0 }
+    target = phase == .began || phase == .changed ? place : nil
+    guard phase == .ended, let place, let from = labels.firstIndex(of: label), from != place else { return }
+    var order = labels
+    order.insert(order.remove(at: from), at: place)
+    labels = order
+}
+```
 
 Files dragged from the system - from a file manager, another application, the
 desktop - land on a view through `onDropped(files:)`, as `ChosenFile`s of the

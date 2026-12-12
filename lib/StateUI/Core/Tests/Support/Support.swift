@@ -51,7 +51,7 @@ extension HostPatch {
     ]
 
     /// The five reports every window hears.
-    static let windowEvents: Set<EventKey> = ["activated", "created", "deactivated", "destroying", "stopped"]
+    static let windowEvents: Set<EventKey> = ["activated", "created", "deactivated", "destroying", "stopped", WindowContract.keyboardVisibilityChanged.token]
 }
 
 extension HostDrivenUpdate {

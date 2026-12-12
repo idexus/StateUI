@@ -52,10 +52,12 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// content scroll out from under them; its offsets are counted from its first content clear of them.
     private var clearance = Clearance.none
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         let (standing, before) = (offset, reach(keeping: self.clearance))
         self.clearance = clearance
@@ -273,6 +275,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
             // Only a scroller the content left off its reach: a move stops a throw and cuts the stretch past an edge.
             scrollClip(to: reachable(normalized(standing(contentView.bounds.origin))))
         }
+        localEdgesChanged()
         standingChanged?()
     }
 
@@ -352,6 +355,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// The clip view moved: the user's move, told where it stands first - the report runs the render that writes
     /// the state back, and that write is told apart from an application's by where the scroller already stands.
     @objc private func clipBoundsChanged(_ notification: Notification) {
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: Point(offset)) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)

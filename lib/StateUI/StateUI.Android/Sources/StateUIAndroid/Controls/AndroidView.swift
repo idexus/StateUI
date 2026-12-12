@@ -111,8 +111,9 @@ class AndroidView {
     /// What hears a drag between views the view heard.
     var onDragHeard: ((HeardInput) -> Void)?
 
-    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the view provides a value for its local drop surface.
     var carriesPart = false
+    var takesLocalValues = false
 
     /// Where the last press went down, in the view: where a part's drag holds it.
     var lastDown: Point?

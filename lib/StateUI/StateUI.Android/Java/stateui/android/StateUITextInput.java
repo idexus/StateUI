@@ -9,7 +9,7 @@ import android.widget.EditText;
 
 /**
  * A TextField or a TextEditor: the platform's own field, which takes every drag but that of a tab or a header its
- * workspace carries - that one lands where its workspace shows it would.
+ * surface carries - that one lands where its surface shows it would.
  */
 final class StateUITextInput extends EditText {
     StateUITextInput(Context context) {

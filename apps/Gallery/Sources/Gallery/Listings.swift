@@ -828,41 +828,6 @@ enum Listings {
                 .background(Palette.outline)
             }
 
-        // A workspace's panels and tabs in the gallery's colors: each panel a
-        // ground the page shows through, with its edge; the tab a panel
-        // shows in `tabShape` on what the bar's buttons stand on - the
-        // platform's glass, or the gallery's own box where it draws them -
-        // edged by a hairline, so the light theme's glass on a light panel
-        // still reads, in the platform's words color; every other tab plain
-        // in the same shape, filled plainly under the pointer; every tab's
-        // words and picture a little smaller.
-        Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
-        // Rows passing under a panel's header blur behind it, as under a page's bar.
-        Style<Surface>(.panelHeader).background(.blur(.thin))
-        Style<Stack>(.panelTab)
-            .padding(horizontal: 10, vertical: 4)
-            .background(.transparent)
-            .shape(Self.tabShape)
-            .controlState(.hovered) { $0.background(Palette.hovered) }
-        Style<Stack>(.panelSelectedTab)
-            .padding(horizontal: 10, vertical: 4)
-            .background(barsInOwnLook ? Material.color(Palette.barItem) : Material.glass(.regular))
-            .stroke(barsInOwnLook ? Palette.barItemEdge : Palette.edge)
-            .lineWidth(1)
-            .shape(Self.tabShape)
-        Style<Text>(.panelTabTitle).font(.size(13)).textColor(Palette.subtle)
-        #if APPKIT
-        // On the Mac a panel's tools, its `…` and its picker keep the
-        // library's plain look with a little room round each glyph, so the
-        // ground under the pointer does not hug it.
-        plainTool(.panelTool)
-        plainToggle(.panelTool)
-        plainTool(.panelMenu)
-        plainTool(.panelPicker)
-        #endif
-        Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.semibold))
-        Style<Image>(.panelTabIcon).width(14).height(14)
-
         // A button's role chooses a style over the one above: it says
         // only what the role changes. The main action keeps the violet;
         // the way out steps back, and what destroys something is red -
@@ -5324,11 +5289,6 @@ enum Listings {
             static let colors = WindowKind("gallery.colors")
         }
 
-        extension WindowKind where Value == String {
-            /// A window of notes opened on their own, by the canonical link naming them.
-            static let studioNotes = WindowKind("gallery.studio")
-        }
-
         extension WindowKind where Value == Int {
             /// A window per swatch number - one kind, a window for each value.
             static let swatch = WindowKind("gallery.swatch")
@@ -5711,23 +5671,6 @@ enum Listings {
                 return id.isEmpty ? nil : String(id)
             }
 
-            /// The link opening the notes `resource` names - `s-17`, or a panel's `g-` bookmark - on their own: the Gallery's
-            /// scheme, or a fragment on the Web.
-            static func studio(_ resource: String) -> String {
-                #if WEB
-                "#studio/" + resource
-                #else
-                "stateui-gallery://studio/" + resource
-                #endif
-            }
-
-            /// What a studio link names; nil for a link of anything else.
-            static func studioResource(in address: String) -> String? {
-                guard let range = address.firstRange(of: "studio/") else { return nil }
-                let named = address[range.upperBound...].prefix { $0 != "?" && $0 != "#" }
-                return named.isEmpty ? nil : String(named)
-            }
-
             /// The link to the sample `id`: the Gallery's own scheme, or a fragment of the page on the Web.
             static func sample(_ id: String) -> String {
                 #if WEB
@@ -5782,7 +5725,6 @@ enum Listings {
 
                 WindowGroup(.swatch) { number in SwatchPage(number: number) }
 
-                WindowGroup(.studioNotes) { address in StudioWindowPage(address: address.wrappedValue) }
             }
         }
         """#,
@@ -7537,6 +7479,7 @@ enum Listings {
         @State private var name = ""
         @State private var note = ""
         @State private var said = ""
+        @State private var editing = false
 
         @State private var first = Control<TextField>()
 
@@ -7545,16 +7488,23 @@ enum Listings {
                 // `said` is read here, so the answer below builds this closure.
                 DebugInfoLabel()
 
-                TextField($name)
-                    .accessibilityIdentifier("keyboard.name")
-                    .accessibilityLabel("Name")
-                    .placeholder("Name")
-                    .control(first)
+                VStack {
+                    TextField($name)
+                        .accessibilityIdentifier("keyboard.name")
+                        .accessibilityLabel("Name")
+                        .placeholder("Name")
+                        .control(first)
 
-                TextField($note)
-                    .accessibilityIdentifier("keyboard.note")
-                    .accessibilityLabel("Note")
-                    .placeholder("Note")
+                    TextField($note)
+                        .accessibilityIdentifier("keyboard.note")
+                        .accessibilityLabel("Note")
+                        .placeholder("Note")
+                }
+                .spacing(8)
+                .padding(4)
+                .stroke(editing ? Palette.accent : Palette.outline)
+                .lineWidth(1)
+                .onFocusWithinChanged { editing = $0 }
 
                 HStack {
                     Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
@@ -7571,7 +7521,8 @@ enum Listings {
                         : "Nothing was focused"
                 }
 
-                Text(said.isEmpty ? "Nothing said yet." : said)
+                let keyboard = window.isOnScreenKeyboardVisible ? "Keyboard visible" : "Keyboard hidden"
+                Text(said.isEmpty ? keyboard : "\(keyboard) · \(said)")
                     .font(.size(12))
                     .textColor(Palette.subtle)
             }
@@ -8833,6 +8784,48 @@ enum Listings {
             asked = 0
         }
         """#,
+        "LocalDropSample": #"""
+        // Sources/Samples/Gestures/LocalDropSample.swift
+        enum LabelName: String, CaseIterable { case red = "Red", green = "Green", blue = "Blue" }
+
+        @State private var area = LocalDrag<LabelName>()
+        @State private var labels = LabelName.allCases
+        @State private var target: Int?
+
+        var body: some View {
+            VStack {
+                Text("Drag a label onto another to move it there.")
+                ZStack {
+                    HStack {
+                        ForEach(labels, id: \.self) { label in
+                            ZStack { Text(label.rawValue) }
+                                .width(80).height(48)
+                                .stroke(labels.firstIndex(of: label) == target ? Palette.accent : Palette.outline)
+                                .lineWidth(2)
+                                .dragValue(label, in: area)
+                        }
+                    }
+                    .spacing(0)
+                }
+                .width(240).height(48)
+                .onLocalDrop(in: area, receive)
+                Button("Restore order") { labels = LabelName.allCases }
+                    .isEnabled(labels != LabelName.allCases)
+            }
+            .spacing(12)
+        }
+
+        private func receive(_ label: LabelName, _ phase: GesturePhase, _ point: Point, _ direction: LayoutDirection) {
+            let over = point.x >= 0 && point.x < 240 && point.y >= 0 && point.y < 48
+            let column = over ? Int(point.x / 80) : nil
+            let place = column.map { direction == .rightToLeft ? labels.count - 1 - $0 : $0 }
+            target = phase == .began || phase == .changed ? place : nil
+            guard phase == .ended, let place, let from = labels.firstIndex(of: label), from != place else { return }
+            var order = labels
+            order.insert(order.remove(at: from), at: place)
+            labels = order
+        }
+        """#,
         "LocalizationSample": #"""
         // Sources/Samples/Environment/Localization/LocalizationSample.swift
         @State private var localization = Localization(
@@ -9253,18 +9246,6 @@ enum Listings {
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
-            // Notes opened on their own: a window of their own, else this window's workspace page shows them.
-            if let notes = StudioDomainSample.StudioLink.bookmark(in: address),
-               let canonical = StudioDomainSample.StudioLink.address(of: notes) {
-                do {
-                    try await application.openWindow(.studioNotes, value: canonical)
-                } catch WindowError.unsupported {
-                    StudioDomainSample.StudioDocuments.shared.linked = notes
-                    nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
-                    nav.push(.workspace)
-                } catch {}
-                return
-            }
             nav.follow(link: address, in: catalog)
         }
         """#,
@@ -11481,33 +11462,40 @@ enum Listings {
         """#,
         "PanelHeaderSample": #"""
         // Sources/Samples/Layout/PanelHeaderSample.swift
-        enum Sheet: String, SplitItem { case files, note }
-
-        @State private var layout = SplitLayout<Sheet>(.columns(.group([.files]), .group([.note])))
         @State private var under = true
 
         var body: some View {
-            // The switch as tall as it asks, the workspace filling the rest of the room.
             Grid {
                 Toggle("Under the headers", isOn: $under).kind(.switch).gridRow(0)
-                SplitWorkspace($layout) { tab in
-                    SplitTab(tab.item == .files ? "Files" : "Note") {
-                        // A grid's one cell fills the panel, so its list stands as tall as the panel.
-                        Grid {
-                            if tab.item == .files {
-                                ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
-                            } else {
-                                ScrollView { VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }.spacing(10).padding(12) }
-                            }
-                        }
-                        .ignoresSafeArea(under ? .top : [])
+                SplitView(.horizontal) {
+                    Grid {
+                        ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
                     }
+                    .ignoresSafeArea(under ? .top : [])
+                    .safeAreaInset(.top) { heading("Files") }
+                    .id("files")
+
+                    Grid {
+                        ScrollView {
+                            VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }
+                                .spacing(10).padding(12)
+                        }
+                    }
+                    .ignoresSafeArea(under ? .top : [])
+                    .safeAreaInset(.top) { heading("Note") }
+                    .id("note")
                 }
-                .panelShape(.roundedRectangle(12))
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
             .rowSpacing(12)
+        }
+
+        private func heading(_ title: String) -> some View {
+            Text(title)
+                .font(.weight(.semibold))
+                .padding(horizontal: 12, vertical: 8)
+                .background(Palette.field)
         }
         """#,
         "PersistentStateSample": #"""
@@ -14955,480 +14943,6 @@ enum Listings {
                     .horizontalAlignment(.center)
             }
             .spacing(12)
-        }
-        """#,
-        "StudioDomainSample": #"""
-        // Sources/Samples/Layout/StudioDomainSample.swift
-        /// The two kinds of content: a region accepts one.
-        enum StudioDomain: Hashable { case document, tool }
-
-        /// A tool tab, named as its Home screen icon.
-        enum StudioTool: String, CaseIterable, Hashable, Codable {
-            case files = "Files", search = "Search", calendar = "Calendar"
-            case clock = "Clock", tasks = "Tasks", alerts = "Alerts"
-
-            @MainActor var homeIcon: HomeScreenSample.HomeIcon {
-                guard let icon = HomeScreenSample.all.first(where: { $0.name == rawValue }) else {
-                    preconditionFailure("No Home screen icon named \(rawValue)")
-                }
-                return icon
-            }
-        }
-
-        /// A note, by its stable key.
-        enum StudioFile: Int, Hashable {
-            case readme = 17, todo = 18
-
-            var title: String {
-                switch self {
-                case .readme: "README.md"
-                case .todo: "TODO.md"
-                }
-            }
-        }
-
-        /// What one tab opens: a note's source, its read-only preview, or a tool.
-        enum StudioItem: Hashable, SplitItem, Codable {
-            case source(Int), preview(Int), tool(StudioTool)
-
-            var splitDomain: StudioDomain {
-                switch self {
-                case .source, .preview: .document
-                case .tool: .tool
-                }
-            }
-
-            var title: String {
-                switch self {
-                case .source(let id): StudioFile(rawValue: id)?.title ?? "Document \(id)"
-                case .preview(let id): (StudioFile(rawValue: id)?.title ?? "Document \(id)") + " preview"
-                case .tool(let tool): tool.rawValue
-                }
-            }
-        }
-
-        /// One note's text, shared by every tab that opens it, and the text last saved.
-        @MainActor
-        final class StudioDocument {
-            @State var text: String
-            @State private var savedText: String
-            /// Whether its words are kept from editing.
-            @State var isLocked = false
-
-            var isDirty: Bool { text != savedText }
-
-            init(_ text: String) {
-                _text = State(wrappedValue: text)
-                _savedText = State(wrappedValue: text)
-            }
-
-            func save() { savedText = text }
-
-            /// The words as last saved again.
-            func revert() { text = savedText }
-
-        }
-
-        /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
-        /// the same words.
-        @MainActor
-        final class StudioDocuments {
-            static let shared = StudioDocuments()
-
-            /// The notes a link asked a window to show where no window opens beside it.
-            @State var linked: SplitBookmark<String>?
-
-            private let files: [StudioFile: StudioDocument] = [
-                .readme: StudioDocument("# Studio\nNotes for the panel layout."),
-                .todo: StudioDocument("- Check the panel layout"),
-            ]
-
-            subscript(id: Int) -> StudioDocument? {
-                StudioFile(rawValue: id).flatMap { files[$0] }
-            }
-
-            /// Every note's words saved.
-            func saveAll() {
-                for note in files.values { note.save() }
-            }
-
-            /// The notes closing `items` takes the last tab of, of those holding words not saved: none where a tab of
-            /// the note stays among `staying`, nor for a preview, which shows the words it does not hold.
-            func unsaved(closing items: [StudioItem], staying: [StudioItem]) -> [(title: String, note: StudioDocument)] {
-                items.compactMap { item in
-                    guard case .source(let id) = item, !staying.contains(item), let note = self[id], note.isDirty else {
-                        return nil
-                    }
-                    return (item.title, note)
-                }
-            }
-
-            /// Whether a close the user asked for goes on: at once where it closes no note's last tab holding words not
-            /// saved - another tab of the note keeps them - else as the user answers over `window`: save them, close
-            /// leaving them unsaved with the note - which every window showing it still shows - or keep the note open.
-            /// No answer loses words, whether or not the close it answers still comes to pass.
-            func closes(
-                _ request: SplitCloseRequest<StudioItem>, in layout: SplitLayout<StudioItem>, asking window: WindowSession
-            ) async -> Bool {
-                let staying = layout.openTabs.filter { !request.tabs.contains($0.id) }.map(\.item)
-                let unsaved = unsaved(closing: request.items, staying: staying)
-                guard !unsaved.isEmpty else { return true }
-                let names = unsaved.map(\.title).joined(separator: ", ")
-                let choice = try? await window.chooseAction(
-                    "Save the changes to \(names)?", among: [UnsavedChoice.save, .closeUnsaved], caption: \.title)
-                switch choice {
-                case .save?: unsaved.forEach { $0.note.save() }
-                case .closeUnsaved?: break
-                case nil: return false
-                }
-                return true
-            }
-        }
-
-        /// What the user does with words not saved in a note they close.
-        enum UnsavedChoice: Equatable {
-            case save, closeUnsaved
-
-            var title: String { self == .save ? "Save" : "Close Without Saving" }
-        }
-
-        /// A tab's content: an editor for a note - read-only for its preview - the tool's icon for a tool.
-        struct StudioTabBody: View {
-            let item: StudioItem
-            let documents: StudioDocuments
-
-            var body: some View {
-                switch item {
-                case .source(let id), .preview(let id):
-                    if let document = documents[id] {
-                        TextEditor(document.$text)
-                            .isReadOnly(item == .preview(id) || document.isLocked)
-                            .background(Palette.field)
-                            .accessibilityLabel(item.title)
-                    } else {
-                        Text("No document \(id).")
-                    }
-                case .tool(let tool):
-                    let icon = tool.homeIcon
-                    VStack {
-                        Image(icon.glyph)
-                            .width(20).height(20)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
-                        Text(icon.name).horizontalAlignment(.center)
-                    }
-                    .spacing(6)
-                    .verticalAlignment(.center)
-                }
-            }
-        }
-
-        /// The link that opens notes on their own: `s-17` for README.md, `p-17` for its preview, and `g-` with the
-        /// bookmark's coding for a panel - its notes in their order and the one it shows. A tool has no link.
-        enum StudioLink {
-            static func resource(of item: StudioItem) -> String? {
-                switch item {
-                case .source(let id): "s-\(id)"
-                case .preview(let id): "p-\(id)"
-                case .tool: nil
-                }
-            }
-
-            /// The note `resource` names; nil for a file the editor does not know.
-            static func item(_ resource: String) -> StudioItem? {
-                let kind = resource.prefix(2), number = resource.dropFirst(2)
-                guard let id = Int(number), String(id) == number, StudioFile(rawValue: id) != nil else { return nil }
-                return kind == "s-" ? .source(id) : kind == "p-" ? .preview(id) : nil
-            }
-
-            static func address(of selection: SplitSelection<StudioItem>) -> String? {
-                selection.bookmark(mapping: resource).flatMap(address(of:))
-            }
-
-            /// One spelling for each bookmark - its JSON text in the base64 a link carries - and none past what a link
-            /// is read with.
-            static func address(of mark: SplitBookmark<String>) -> String? {
-                if let single = mark.singleResource { return GalleryLink.studio(single) }
-                guard let json = try? mark.json else { return nil }
-                let named = "g-" + Base64URL.encode(json)
-                return named.utf8.count <= longest ? GalleryLink.studio(named) : nil
-            }
-
-            /// The bookmark a link carries, in any spelling of its JSON; nil where it names a file the editor does not
-            /// know, or no bookmark.
-            static func bookmark(in address: String) -> SplitBookmark<String>? {
-                guard let named = GalleryLink.studioResource(in: address), named.utf8.count <= longest else { return nil }
-                let mark = named.hasPrefix("g-")
-                    ? Base64URL.decode(named.dropFirst(2)).flatMap { SplitBookmark(json: $0) }
-                    : SplitBookmark(single: named)
-                guard let mark, mark.resources.allSatisfy({ item($0) != nil }) else { return nil }
-                return mark
-            }
-
-            private static let longest = 2048
-        }
-
-        /// Eight openings in two arrangements: four panels across a wide window - Files and Search, the editors, Tasks
-        /// and Alerts below them, Calendar and Clock - and two down a tall one, Files joining Tasks and Alerts below.
-        @MainActor
-        static func studioLayout() -> SplitLayout<StudioItem> {
-            SplitLayout(
-                openings: [
-                    .init("readme", .source(17)), .init("todo", .source(18)),
-                    .init("files", .tool(.files)), .init("search", .tool(.search)),
-                    .init("calendar", .tool(.calendar)), .init("clock", .tool(.clock)),
-                    .init("tasks", .tool(.tasks)), .init("alerts", .tool(.alerts)),
-                ],
-                landscape: .columns(
-                    .region("left", title: "Left panel", accepting: .tool,
-                            content: .group(["files", "search"], selected: "files"))
-                        .size(.automatic, minimum: 128, maximum: 260),
-                    .rows(
-                        .region("editors", title: "Editors", accepting: .document,
-                                content: .group(["readme", "todo"], selected: "readme")),
-                        .region("bottom", title: "Bottom panel", accepting: .tool,
-                                content: .group(["tasks", "alerts"], selected: "tasks"))
-                            .size(.automatic, minimum: 96, maximum: 240)
-                            .maximizationScope()
-                    ),
-                    .region("side", title: "Right panel", accepting: .tool,
-                            content: .group(["calendar", "clock"], selected: "calendar"))
-                        .size(.automatic, minimum: 128, maximum: 260)
-                ),
-                portrait: .rows(
-                    .region("editors", title: "Editors", accepting: .document,
-                            content: .group(["readme", "todo"], selected: "readme")),
-                    .region("bottom", title: "Bottom panel", accepting: .tool,
-                            content: .group(["files", "tasks", "alerts"], selected: "tasks"))
-                        .size(.automatic, minimum: 96, maximum: 240)
-                        .maximizationScope()
-                )
-            )
-        }
-
-        /// Where the gallery is: Open workspace pushes the whole workspace onto its stack.
-        let nav: Navigation
-        @State private var documents = StudioDocuments.shared
-        @Environment(\.window) private var window
-        @Environment(\.device) private var device
-        @State private var layout = Self.studioLayout()
-
-        var body: some View {
-            VStack {
-                // A room too small for every panel shows one, with a choice of panels before its tabs.
-                Self.workspace($layout, documents: documents, window: window, on: device.info.formFactor)
-                    .width(260)
-                    .height(220)
-                    .accessibilityIdentifier("studio.preview")
-                Button("Open workspace") { nav.push(.workspace) }
-            }
-            .spacing(12)
-        }
-
-        /// Shows `notes` in `layout`: an opening the editors show is chosen, one placed elsewhere or nowhere joins the
-        /// editors, and a note open nowhere opens there.
-        static func show(_ notes: [StudioItem], in layout: Binding<SplitLayout<StudioItem>>) {
-            let model = layout.wrappedValue
-            guard let editors = model.region(named: "editors"),
-                  let group = model.activeGroup(for: .document) ?? model.groups(in: editors).first else { return }
-            for item in notes {
-                let placed = layout.wrappedValue.groups(in: editors).flatMap { layout.wrappedValue.tabs(in: $0) }
-                if let shown = placed.first(where: { $0.item == item }) {
-                    try? layout.wrappedValue.select(shown.id)
-                } else if let opened = layout.wrappedValue.openTabs.first(where: { $0.item == item }) {
-                    try? layout.wrappedValue.move(.tab(opened.id), to: .group(group))
-                } else {
-                    _ = try? layout.wrappedValue.open(item, at: .group(group))
-                }
-            }
-        }
-
-        /// Maximizes the tab, or restores it where it stands maximized.
-        static func turnMaximized(_ tab: SplitTabID, in layout: Binding<SplitLayout<StudioItem>>) throws {
-            if layout.wrappedValue.isMaximized(tab) {
-                try layout.wrappedValue.restore(tab)
-            } else {
-                try layout.wrappedValue.maximize(tab)
-            }
-        }
-
-        /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
-        static func workspace(
-            _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession,
-            on formFactor: FormFactor
-        ) -> some View {
-            let workspace = SplitWorkspace(layout) { tab in
-                let described = SplitTab(tab.item.title) {
-                    StudioTabBody(item: tab.item, documents: documents)
-                }
-                if case .tool(let tool) = tab.item { return described.icon(tool.homeIcon.glyph) }
-                return described
-            }
-            .panelShape(.roundedRectangle(12))
-            .headerSpacing(4)
-            .dividerStyle(.dots)
-            .panelToolbar { group in
-                if case .source(let file)? = group.selected?.item {
-                    // A split tool: the arrow beside it holds what else saving does.
-                    Button("Save") { documents[file]?.save() }.icon(.save).shows(.iconOnly).id("save")
-                        .menu {
-                            Button("Save all") { documents.saveAll() }
-                            Button("Revert to saved") { documents[file]?.revert() }
-                        }
-                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.splitRight).shows(.iconOnly).id("beside")
-                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.preview).shows(.iconOnly).id("preview")
-                    // A setting: in the header a button that stays pressed while it
-                    // is on - a toolbar's form, its own unsaid - its padlock shut or
-                    // open as the note is, and in the panel's `…` a checked entry.
-                    if let document = documents[file] {
-                        Toggle("Lock", isOn: document.$isLocked)
-                            .icon(on: .lock, off: .unlock).shows(.iconOnly).id("lock")
-                    }
-                }
-                if case .preview(let file)? = group.selected?.item {
-                    Button("Open source") { show([.source(file)], in: layout) }.icon(.edit).shows(.iconOnly).id("source")
-                }
-                if group.domain == .tool {
-                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.add).shows(.iconOnly).id("addTasks")
-                    // A link: in the header as written, and the command opening its address in the panel's `…`.
-                    Link("Help", address: "https://stateui.dev").id("help")
-                }
-                if let tab = group.selected {
-                    let maximized = layout.wrappedValue.isMaximized(tab.id)
-                    Button(maximized ? "Restore" : "Maximize") { try turnMaximized(tab.id, in: layout) }
-                        .icon(maximized ? .restore : .maximize).shows(.iconOnly)
-                        .id("maximize")
-                }
-            }
-            .emptyPanel { group in
-                if group.domain == .document {
-                    Button("Open README.md") { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
-                } else {
-                    Button("Open Files") { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
-                }
-            }
-            .externalAddress { StudioLink.address(of: $0) }
-            .onCloseRequested { request in
-                // A note with words not saved asks first: save them, close without them, or keep it open.
-                // A preview shows the same words: it closes whatever they hold.
-                await documents.closes(request, in: layout.wrappedValue, asking: window)
-            }
-            .accessibilityIdentifier("studio.workspace")
-            #if GTK || WINUI || UIKIT || WEB
-            return workspace.dividerThickness(dividerRoom(on: formFactor))
-            #else
-            return workspace
-            #endif
-        }
-
-        #if GTK || WINUI || UIKIT || WEB
-        /// The room between the panels, which the gallery writes here: half as wide again as the platform's dots take -
-        /// 4, and 6 on a phone or a tablet.
-        static func dividerRoom(on formFactor: FormFactor) -> Double {
-            (formFactor == .phone || formFactor == .tablet ? 6 : 4) * 1.5
-        }
-        #endif
-        """#,
-        "StudioWorkspacePage": #"""
-        // Sources/Samples/Layout/StudioWorkspacePage.swift
-        /// The Studio's whole workspace on a page of its own, pushed from its sample: its own layout - kept across launches -
-        /// over the notes the gallery shares, the notes a link names, and Keep layout, Restore layout and Reset sizes on the page's bar. A drag
-        /// of an editor's words takes a phone's keyboard down.
-        struct StudioWorkspacePage: View {
-            @State private var documents = StudioDomainSample.StudioDocuments.shared
-            @Environment(\.window) private var window
-            @Environment(\.device) private var device
-            // Kept across launches: it comes back as the user left it.
-            @State(persistentKey: .studioWorkspace) private var layout = StudioDomainSample.studioLayout()
-            @State private var shownLink: SplitBookmark<String>?
-            @State private var kept: SplitLayout<StudioDomainSample.StudioItem>?
-
-            var body: some View {
-                // The workspace fills the page under its bar, its other edges as far from the page's as its dividers are
-                // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
-                Grid { StudioDomainSample.workspace($layout, documents: documents, window: window, on: device.info.formFactor) }
-                    .rows(.fill)
-                    .padding(start: margin, top: topMargin, end: margin, bottom: margin)
-                    #if APPKIT || UIKIT || ANDROID || GTK || WEB
-                    .galleryPage("Workspace")
-                    #endif
-                    .toolbar {
-                        ToolbarGroup {
-                            Button("Keep layout") { kept = layout }
-                            Button("Restore layout", action: restoreLayout).isEnabled(kept != nil)
-                            Button("Reset sizes") { resetSizes() }
-                        }
-                    }
-                    // A link the window could not open beside this one: its notes show here - one that came before this page
-                    // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so
-                    // the first turn - a tall room measured after the page was made - shows the linked notes in the other one.
-                    .onCreated { takeLinked() }
-                    .onChanged(documents.linked) { takeLinked() }
-                    .onChanged(layout.variant) {
-                        if let shownLink { show(shownLink) }
-                        shownLink = nil
-                    }
-            }
-
-            /// The room between the workspace and the page's edges, the dividers' own: the room the gallery writes, else the
-            /// platform's dots' - 4, half as much again on a phone or a tablet.
-            private var margin: Double {
-                #if APPKIT
-                8
-                #elseif GTK || WINUI || UIKIT || WEB
-                StudioDomainSample.dividerRoom(on: device.info.formFactor)
-                #else
-                device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
-                #endif
-            }
-
-            /// The room above the workspace: none under a bar, the margin where the page names nothing above it.
-            private var topMargin: Double {
-                #if WINUI
-                margin
-                #else
-                0
-                #endif
-            }
-
-            /// Every divider back where the layout declares it: those between the regions, then those in each region, in
-            /// one write.
-            private func resetSizes() {
-                var branches: [SplitNodeID] = []
-                func betweenRegions(_ tree: SplitRegionTreeView) {
-                    guard case let .branch(id, _, children) = tree else { return }
-                    branches.append(id)
-                    children.forEach(betweenRegions)
-                }
-                func inRegion(_ tree: SplitTreeView) {
-                    guard case let .branch(id, _, children) = tree else { return }
-                    branches.append(id)
-                    children.forEach(inRegion)
-                }
-                betweenRegions(layout.regionTree)
-                layout.regions.compactMap(layout.tree(in:)).forEach(inRegion)
-                var edited = layout
-                for branch in branches { try? edited.resetSize(branch) }
-                if edited.revision != layout.revision { layout = edited }
-            }
-
-            private func restoreLayout() {
-                if let kept { layout = kept }
-            }
-
-            private func takeLinked() {
-                guard let linked = documents.linked else { return }
-                shownLink = linked
-                show(linked)
-                documents.linked = nil
-            }
-
-            /// Shows a link's notes in their order, then the one its panel showed.
-            private func show(_ link: SplitBookmark<String>) {
-                let notes = $layout
-                StudioDomainSample.show(link.resources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
-                StudioDomainSample.show(link.selectedResources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
-            }
         }
         """#,
         "StyleSample": #"""

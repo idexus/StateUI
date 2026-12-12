@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// One view's drags, as UIKit's own interactions: a drag interaction - turned on, as an iPhone leaves it off - carrying
 /// the view's words as a string, and a drop interaction taking a drag of words, or of files from the system, copied
 /// where the application keeps them. Each tells the host layer what it heard (`HeardInput`), which tells the element
-/// by its rules. A part its workspace carries is dragged the same way, carrying nothing another view takes, its way
+/// by its rules. A private value is dragged the same way, carrying nothing another view takes, its way
 /// told as a press dragged.
 /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
 @MainActor
@@ -23,7 +23,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     /// What a drag of the view carries and whether it takes drops, as it stands.
     private(set) var offered = DragAndDropOffer.none
 
-    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the view provides a value for its local drop surface.
     private(set) var carriesPart = false
 
     /// Where the drag of a part began, in the window and in the view, and where it stands now, in the window.
@@ -66,7 +66,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     }
 
     /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
-    static let partKind = "org.stateui.workspace-part"
+    static let partKind = "org.stateui.local-value"
 
     /// What the view hears of a drag, told as UIKit's interactions tell it.
     func hearForTesting(_ input: HeardInput) {
@@ -137,7 +137,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         dragged(.changed, x: Double(point.x - began.window.x), y: Double(point.y - began.window.y), from: began.view)
     }
 
-    /// A part let go where it stands: where its workspace took it, the drag ends there; anywhere else, or taken away,
+    /// A part let go where it stands: where its local surface took it, the drag ends there; anywhere else, or taken away,
     /// it is cancelled.
     func partEnded(taken: Bool) {
         guard let began else { return }

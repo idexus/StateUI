@@ -271,6 +271,7 @@ enum GTKRealization {
         .complete(ToolbarGroupContract.standsAlone),
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .complete(WindowContract.created),
+        .notPlanned(WindowContract.keyboardVisibilityChanged, reason: "This host does not receive on-screen keyboard occlusion for its windows."),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),
         .complete(WindowContract.destroying),
         .notPlanned(WindowContract.floatsOnTop,

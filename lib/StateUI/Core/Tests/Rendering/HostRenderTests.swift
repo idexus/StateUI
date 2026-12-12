@@ -107,6 +107,7 @@ final class HostRenderTests: XCTestCase {
     func testAPatchSayingAnyOneThingIsNotEmpty() {
         let saying: [String: (inout HostPatch) -> Void] = [
             "replace": { $0.replace = true },
+            "scopedIdentity": { $0.scopedIdentity = true },
             "properties": { $0.properties[.text] = .string("Ready") },
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },

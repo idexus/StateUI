@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Window: ✅
 Window.created: ✅
 Window.destroying: ✅
@@ -7,6 +7,7 @@ Window.height: ✅
 Window.hidesWhenInactive: cannot read isVisible of Window - AppKit's driver has no path for it yet
 Window.isMaximizable: ✅
 Window.isMinimizable: ✅
+Window.keyboardVisibilityChanged: – This host does not receive on-screen keyboard occlusion for its windows.
 Window.maximumHeight: ✅
 Window.maximumWidth: ✅
 Window.minimumHeight: ✅

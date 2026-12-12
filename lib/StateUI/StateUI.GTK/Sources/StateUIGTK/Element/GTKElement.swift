@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIGTK
 
 /// The GTK half of a mounted element: its widget and everything hung on it.
 /// Design: docs/design/host/tree.md#the-native-half
@@ -36,6 +37,8 @@ final class GTKElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any GTKPageScroller }
+
     var presentsView: Bool { view != nil }
 
     func standingValue(_ property: PropertyKey) -> MemberValue? {
@@ -50,6 +53,18 @@ final class GTKElement: NativeElement {
 
     func animates(_ property: PropertyKey) -> Bool {
         GTKTravelingProperties.presents(property, on: type)
+    }
+
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let widget = view?.widget, let root = gtk_widget_get_root(widget), let focused = gtk_root_get_focus(root),
+              focused == widget || gtk_widget_is_ancestor(focused, widget) != 0 else { return nil }
+        g_object_ref(focused)
+        return { available in
+            defer { g_object_unref(focused) }
+            if available, let root = gtk_widget_get_root(focused), gtk_root_get_focus(root) != focused {
+                gtk_widget_grab_focus(focused)
+            }
+        }
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {

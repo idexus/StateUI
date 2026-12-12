@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.layoutDirection: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -51,12 +51,10 @@ Slider.width: ✅
 Spacer.layoutFrame: ✅
 Spacer.rotation: ✅
 Spinner.tooltip: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.scaleX: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.rotation: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
+SplitView.layoutFrame: ✅
+SplitView.rotation: ✅
+Stack.accessibilityPresence: ✅
+Stack.scaleX: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.scaleX: ✅
 Surface.accessibilityRole: ✅
@@ -77,9 +75,6 @@ Toggle.pivotX: ✅
 Toolbar.accessibilityPresence: ✅
 Toolbar.height: ✅
 Toolbar.width: ✅
-WebView.tooltip: ✅
-ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.minimumHeight: ✅
-ZStack.minimumWidth: ✅
+WebView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+WebView.translationY: ✅
+ZStack.tooltip: ✅

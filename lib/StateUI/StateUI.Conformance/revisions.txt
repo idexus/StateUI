@@ -24,7 +24,7 @@ MenuBar 5
 MenuItem 4
 winui MenuItem 2
 MenuSeparator 3
-Window 16
+Window 17
 Scene 4
 Overlay 6
 BarElement 20
@@ -49,13 +49,13 @@ Image 7
 Page 10
 PageElement 8
 IconElement 9
-BackgroundElement 15
-View 64
+BackgroundElement 16
+View 67
 RefreshElement 2
-EnabledElement 19
-VisualElement 46
+EnabledElement 20
+VisualElement 47
 Shape 6
-BorderElement 21
+BorderElement 22
 TextInput 10
 Application 16
 TextSpan 6
@@ -64,7 +64,7 @@ Separator 4
 Canvas 4
 Rectangle 6
 Stepper 8
-KeyboardElement 15
+KeyboardElement 16
 LineBreakElement 3
 winui LineBreakElement 2
 LineHeightElement 2
@@ -91,9 +91,9 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 21
-Layout 18
-PaddingElement 10
+AutomationElement 22
+Layout 20
+PaddingElement 11
 MotionLayout 29
 FocusElement 15
 ScrollView 9
@@ -105,7 +105,7 @@ ToggleElement 7
 TextElement 7
 web TextElement 2
 Ellipse 2
-Grid 2
+Grid 4
 Stack 7
 StackElement 2
 ItemsView 9
@@ -116,7 +116,7 @@ Polygon 3
 ProgressBar 3
 TabView 6
 WebView 6
-ZStack 3
+ZStack 5
 Popover 6
 TextualElement 8
 TextAndIconElement 9
@@ -134,7 +134,7 @@ ToolbarLabel 3
 ContentModeElement 3
 winui ContentModeElement 2
 RangeElement 9
-HoverElement 12
+HoverElement 13
 PresentedElement 2
 Anchor 2
 CorneredShape 2
@@ -167,12 +167,11 @@ winui ShortcutElement 2
 winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
-LanguageElement 10
-StyledElement 11
+LanguageElement 11
+StyledElement 12
 SplitView 12
-DividedElement 2
-SplitDivider 4
-SplitWorkspace 20
+DividedElement 3
+SplitDivider 5
 uikit ContentModeElement 2
 ShortcutElement 4
 Spacer 3

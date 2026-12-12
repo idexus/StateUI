@@ -133,9 +133,9 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertEqual(missing, [], "a See names a declaration the API record holds")
     }
 
-    func testWorkspaceSourcesAreOnTheApplicationSurfaceAndViewNodesOnTheExtensionSurface() {
-        let cases = ["swift.enum.case SplitSource.tab(_:): case tab(SplitTabID)",
-                     "swift.enum.case SplitSource.node(_:): case node(SplitNodeID)"]
+    func testPanelKeysAreOnTheApplicationSurfaceAndViewNodesOnTheExtensionSurface() {
+        let cases = ["swift.enum.case SplitPanelKey.text(_:): case text(String)",
+                     "swift.enum.case SplitPanelKey.number(_:): case number(Int)"]
         let property = "swift.property View.node: @MainActor var node: Node"
         let surface = Self.split(cases + [property])
         XCTAssertEqual(surface.application, cases)
@@ -143,8 +143,8 @@ final class APISurfaceTests: XCTestCase {
     }
 
     func testCodingWitnessesHaveTheirOwnSurfaceWhileAnApplicationInitializerKeepsItsPlace() {
-        let conformance = "swift.conformance SplitTabID: Swift.Decodable"
-        let witness = "swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws"
+        let conformance = "swift.conformance SplitViewLayout: Swift.Decodable"
+        let witness = "swift.init SplitViewLayout.init(from:): init(from decoder: any Decoder) throws"
         let initializer = "swift.init Line.init(from:to:): @MainActor init(from start: Point, to end: Point)"
         let surface = Self.split([conformance, witness, initializer])
         XCTAssertEqual(surface.application, [conformance, initializer])

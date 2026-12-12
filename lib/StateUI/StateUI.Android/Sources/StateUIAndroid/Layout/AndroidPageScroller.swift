@@ -7,9 +7,7 @@
 /// A view a page scrolls by - a ScrollView's, an ItemsView's: kept clear of the bars over it, telling where it
 /// stands and the farthest it stands, in points, as that changes. Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
-protocol AndroidPageScroller: AnyObject {
-    func keepClear(_ clearance: Clearance)
-
+protocol AndroidPageScroller: InsetScroller {
     var standing: (offset: Point, reach: Point) { get }
 
     var standingChanged: (() -> Void)? { get set }

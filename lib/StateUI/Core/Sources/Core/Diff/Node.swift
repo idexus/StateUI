@@ -304,7 +304,7 @@ public struct Node {
     /// Design: docs/design/core/identity-and-diffing.md#containers-run-their-own-content
     var producer: (() -> [Node])?
 
-    /// What a split view or a workspace hands the differ beside its children; nil for every other element.
+    /// What a split view hands the differ beside its children; nil for every other element.
     var split: SplitDescription?
 
     /// What the element reads of a state it was handed, run as the differ describes it.

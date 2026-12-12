@@ -1,4 +1,4 @@
-# revision 21.1
+# revision 22.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -20,9 +20,6 @@ Spacer.stroke: ✅
 SplitView.lineWidth: ✅
 SplitView.shape: ✅
 SplitView.stroke: ✅
-SplitWorkspace.lineWidth: ✅
-SplitWorkspace.shape: ✅
-SplitWorkspace.stroke: ✅
 Stack.lineWidth: ✅
 Stack.shape: ✅
 Stack.stroke: ✅

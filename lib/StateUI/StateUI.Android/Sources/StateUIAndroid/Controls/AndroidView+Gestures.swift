@@ -122,13 +122,23 @@ extension AndroidView {
         guard offered != self.offered || carriesPart != self.carriesPart else { return }
         self.offered = offered
         self.carriesPart = carriesPart
+        updateDragOffer()
+        longPressChanged()
+    }
+
+    func takeLocalValues(_ take: Bool) {
+        guard take != takesLocalValues else { return }
+        takesLocalValues = take
+        updateDragOffer()
+    }
+
+    private func updateDragOffer() {
         Java.frame {
             Java.callStatic(
                 JavaAPI.drags, JavaAPI.offerDrag, .object(reference), .long(number),
                 .object(offered.words.flatMap(Java.string)), .bool(offered.takesWords), .bool(offered.takesFiles),
-                .bool(carriesPart))
+                .bool(carriesPart), .bool(takesLocalValues))
         }
-        longPressChanged()
     }
 
     /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for its

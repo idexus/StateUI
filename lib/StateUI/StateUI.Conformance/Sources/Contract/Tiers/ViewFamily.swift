@@ -21,7 +21,7 @@
             [
                 margined(element), drawn(element), sampled(element), aligned(element), inArea(element), inCell(element), acrossCells(element), sizedInSplit(element),
                 tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
-                dragged(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
+                dragged(element), carriesLocalValue(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
             ]
         } + Specimens.wearing(LayoutContract.self).flatMap { element in
             [sharedIn(element)] + (SettingOut.kinds.contains(element) ? [drawnInFront(element)] : [])
@@ -985,12 +985,11 @@
         ConformanceCase("\(element).aRunOfTapsIsHeardAtItsCount", proves: [
             VerdictSubject(ViewContract.tapped, on: element), VerdictSubject(ViewContract.tapCount, on: element),
         ]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 80 * k), Write(VisualElementContract.height, 40 * k),
+                        Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                         Write(ViewContract.tapCount, 2), HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
@@ -1014,12 +1013,11 @@
         ConformanceCase("\(element).aPressTapsWhereItLetsGoOverTheView", proves: [
             VerdictSubject(ViewContract.tapped, on: element),
         ]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 80 * k), Write(VisualElementContract.height, 40 * k),
+                        Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
@@ -1027,16 +1025,16 @@
             }
             let view = try s.element("specimen")
 
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
-            try s.perform(.drag(to: Specimens.inputPoint(element, Point(x: 40, y: 100))), on: view)
-            try s.perform(.lift(at: Specimens.inputPoint(element, Point(x: 40, y: 100))), on: view)
+            try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: view)
+            try s.perform(.drag(to: Point(x: 40, y: 100)), on: view)
+            try s.perform(.lift(at: Point(x: 40, y: 100)), on: view)
             s.turn()
             s.expect(heard.values, [], "let go away from the view: no tap")
 
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
-            try s.perform(.drag(to: Specimens.inputPoint(element, Point(x: 40, y: 100))), on: view)
-            try s.perform(.drag(to: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
-            try s.perform(.lift(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
+            try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: view)
+            try s.perform(.drag(to: Point(x: 40, y: 100)), on: view)
+            try s.perform(.drag(to: Point(x: 40, y: 20)), on: view)
+            try s.perform(.lift(at: Point(x: 40, y: 20)), on: view)
             s.settle { heard.values == ["tapped"] }
             s.expect(heard.values, ["tapped"], "back over the view before it lets go: a tap")
         }
@@ -1048,12 +1046,11 @@
         ConformanceCase("\(element).aLongPressIsHeardAndNoTap", proves: [
             VerdictSubject(ViewContract.longPressed, on: element),
         ], needs: [VerdictSubject(ViewContract.tapped, on: element)]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 80 * k), Write(VisualElementContract.height, 40 * k),
+                        Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                         HearBare(ViewContract.longPressed) { heard.values.append("longPressed") },
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
@@ -1107,14 +1104,13 @@
         ConformanceCase("\(element).aPanIsHeardFromItsStartToItsEnd", proves: [
             VerdictSubject(ViewContract.panUpdated, on: element), VerdictSubject(ViewContract.panTouchCount, on: element),
         ], needs: [VerdictSubject(PaddingElementContract.padding, on: "Stack")]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             let lifted = Received<Point>()
             let began = Received<Point>()
             s.start(clock: DriverClock()) {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 100 * k), Write(VisualElementContract.height, 100 * k),
+                        Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
                         Write(ViewContract.panTouchCount, 1),
                         HearFour(ViewContract.panUpdated) { phase, total, velocity, at in
                             heard.values.append("\(phase) \(Int(total.x)) \(Int(total.y))")
@@ -1138,7 +1134,7 @@
             let start = began.values.first ?? Point(x: -1, y: -1)
             s.expect(began.values.allSatisfy { abs($0.x - start.x) < 1 && abs($0.y - start.y) < 1 }, true,
                      "where the press is moves with it: \(began.values)")
-            s.expect((0...100 * k).contains(start.x) && (0...100 * k).contains(start.y), true,
+            s.expect((0...100).contains(start.x) && (0...100).contains(start.y), true,
                      "it began on the view, in its own points: \(start)")
         }
     }
@@ -1180,30 +1176,29 @@
         ConformanceCase("\(element).aPressDrawsItAsItsEffectAnswers", proves: [
             VerdictSubject(ViewContract.interaction, on: element),
         ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: element)]) { s in
-            let k = Specimens.inputScale(element)
             let (clock, drawn) = (DriverClock(), Received<[Double]>())
             s.start(clock: clock) {
                 VStack {
                     ViewDressing.pressed(Specimens.view(element, [
-                        Write(VisualElementContract.width, 100 * k), Write(VisualElementContract.height, 100 * k),
+                        Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                     ]))
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
             }
-            s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100 * k, 100 * k] }
+            s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
             let view = try s.element("specimen")
 
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 50, y: 50))), on: view)
+            try s.perform(.pressDown(at: Point(x: 50, y: 50)), on: view)
             s.frames(of: clock, until: clock.now + 48)
-            s.settle { drawn.values.last.map(ViewFrameReport.place) == [12, 0, 100 * k, 100 * k] }
-            s.expect(drawn.values.last.map(ViewFrameReport.place), [12, 0, 100 * k, 100 * k], "drawn as its effect answers")
+            s.settle { drawn.values.last.map(ViewFrameReport.place) == [12, 0, 100, 100] }
+            s.expect(drawn.values.last.map(ViewFrameReport.place), [12, 0, 100, 100], "drawn as its effect answers")
 
-            try s.perform(.lift(at: Specimens.inputPoint(element, Point(x: 50, y: 50))), on: view)
+            try s.perform(.lift(at: Point(x: 50, y: 50)), on: view)
             s.frames(of: clock, until: clock.now + 48)
-            s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100 * k, 100 * k] }
-            s.expect(drawn.values.last.map(ViewFrameReport.place), [0, 0, 100 * k, 100 * k], "where its layout puts it again")
+            s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
+            s.expect(drawn.values.last.map(ViewFrameReport.place), [0, 0, 100, 100], "where its layout puts it again")
         }
     }
 
@@ -1326,12 +1321,11 @@
         ConformanceCase("\(element).aPressTakenAwayTapsNothing", proves: [
             VerdictSubject(ViewContract.tapped, on: element),
         ]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 80 * k), Write(VisualElementContract.height, 40 * k),
+                        Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
@@ -1339,13 +1333,13 @@
             }
             let view = try s.element("specimen")
 
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
+            try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: view)
             try s.perform(.cancelPress, on: view)
             s.turn()
             s.expect(heard.values, [], "taken away over the view: no tap")
 
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
-            try s.perform(.lift(at: Specimens.inputPoint(element, Point(x: 40, y: 20))), on: view)
+            try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: view)
+            try s.perform(.lift(at: Point(x: 40, y: 20)), on: view)
             s.settle { heard.values == ["tapped"] }
             s.expect(heard.values, ["tapped"], "and the next press taps")
         }
@@ -1398,12 +1392,11 @@
             VerdictSubject(ViewContract.swiped, on: element), VerdictSubject(ViewContract.swipeDirections, on: element),
             VerdictSubject(ViewContract.swipeThreshold, on: element),
         ]) { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<ScreenDirection>()
             s.start(clock: DriverClock()) {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 100 * k), Write(VisualElementContract.height, 100 * k),
+                        Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
                         Write(ViewContract.swipeDirections, [.left, .right]), Write(ViewContract.swipeThreshold, 50),
                         Hear(ViewContract.swiped) { heard.values.append($0) },
                     ])
@@ -1493,12 +1486,11 @@
     @MainActor
     static func pointing(_ element: String) -> @MainActor (CaseHarness) throws -> Void {
         { s in
-            let k = Specimens.inputScale(element)
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
-                        Write(VisualElementContract.width, 100 * k), Write(VisualElementContract.height, 100 * k),
+                        Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
                         HearBare(HoverElementContract.pointerEntered) { heard.values.append("entered") },
                         Hear(ViewContract.pointerMoved) { heard.values.append("moved \(Self.at($0))") },
                         Hear(ViewContract.pointerPressed) { heard.values.append("pressed \(Self.at($0))") },
@@ -1510,12 +1502,12 @@
             }
             let view = try s.element("specimen")
 
-            try s.perform(.hover(at: Specimens.inputPoint(element, Point(x: 10, y: 12))), on: view)
-            try s.perform(.pressDown(at: Specimens.inputPoint(element, Point(x: 10, y: 12))), on: view)
-            try s.perform(.lift(at: Specimens.inputPoint(element, Point(x: 10, y: 12))), on: view)
+            try s.perform(.hover(at: Point(x: 10, y: 12)), on: view)
+            try s.perform(.pressDown(at: Point(x: 10, y: 12)), on: view)
+            try s.perform(.lift(at: Point(x: 10, y: 12)), on: view)
             try s.perform(.leave, on: view)
             s.settle { heard.values.last == "exited" }
-            let at = Self.at(Specimens.inputPoint(element, Point(x: 10, y: 12)))
+            let at = Self.at(Point(x: 10, y: 12))
             s.expect(heard.values, ["entered", "moved \(at)", "pressed \(at)", "released \(at)", "exited"])
         }
     }

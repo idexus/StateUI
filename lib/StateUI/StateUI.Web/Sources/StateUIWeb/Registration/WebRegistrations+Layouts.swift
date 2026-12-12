@@ -17,22 +17,6 @@ extension WebRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
-        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
-        // places its panes.
-        // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in WebSplitView(takingParts: ()) }) { surface in
-            surface.applies(LayoutMembers.workspaceMembers) { view, values in
-                view.setPadding(values[PaddingElementContract.padding])
-                view.arrange()
-            }
-            surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            surface.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
-            surface.declares(SplitWorkspaceContract.branchResized)
-            surface.declares(SplitWorkspaceContract.dropTargetChanged)
-            surface.declares(SplitWorkspaceContract.dropped)
-            surface.declares(SplitWorkspaceContract.focusEntered)
-            surface.declares(SplitWorkspaceContract.variantChanged)
-        }
         registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in (view.placingLayout as? WebSplitView)?.arrange() }
             divider.declares(SplitDividerContract.contextChanged)
@@ -61,8 +45,9 @@ extension WebRegistrations {
         })
 
         registry.add(GridContract.self, create: { _ in WebLayoutView(arrangement: .grid) }) { grid in
+            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
                 PaddingElementContract.padding) { view, values in
                 view.setTracks(rows: values[GridContract.rows] ?? [], columns: values[GridContract.columns] ?? [])
                 view.setGridSpacing(rows: values[GridContract.rowSpacing] ?? 0, columns: values[GridContract.columnSpacing] ?? 0)
@@ -73,6 +58,8 @@ extension WebRegistrations {
         }
 
         registry.add(ZStackContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { layers in
+            layers.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
+            layers.declares(ZStackContract.localDropUpdated)
             layers.property(PaddingElementContract.padding) { view, padding in view.setPadding(padding) }
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             layers.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }

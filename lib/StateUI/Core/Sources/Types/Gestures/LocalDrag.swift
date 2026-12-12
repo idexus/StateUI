@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// A drag of a value inside one surface. Keep one in state, give the value to a view with
+/// `dragValue(_:in:)`, and receive it at the surrounding ZStack with `onLocalDrop(in:_:)`.
+/// The value stays in the application. The platform carries its own picture of the source.
+@MainActor
+public final class LocalDrag<Value> {
+    /// An independent drag area. Two areas carrying the same type still take only their own sources.
+    public init() {}
+
+    fileprivate lazy var number = LocalDragNumbers.next()
+    fileprivate var carried: Value?
+}
+
+@MainActor private enum LocalDragNumbers {
+    private static var made = 0
+
+    static func next() -> Int {
+        made += 1
+        return made
+    }
+}
+
+extension View {
+    /// Makes the view a source for its surrounding local drop surface. The value is captured when the
+    /// drag begins, so a change to the view's value during the drag does not change what is carried.
+    public func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Modified {
+        modified { node in
+            node.write(ViewContract.localDragScope, area.number)
+            node.addHandler(ViewContract.dragStarting.token) { area.carried = value }
+            node.addHandler(ViewContract.dragEnded.token) { area.carried = nil }
+        }
+    }
+}
+
+extension ZStack {
+    /// Receives a drag of a descendant's value within this surface, in points from its top left.
+    /// The handler receives the value, phase, position and resolved reading direction. Preview on
+    /// `.changed`, perform the accepted operation on `.ended`, and clear the preview on `.cancelled`.
+    public func onLocalDrop<Value>(
+        in area: LocalDrag<Value>,
+        _ handler: @escaping @MainActor (Value, GesturePhase, Point, LayoutDirection) throws -> Void
+    ) -> Self {
+        modified { node in
+            node.write(ZStackContract.localDropScope, area.number)
+            node.addHandler(ZStackContract.localDropUpdated) { phase, point, direction in
+                guard let value = area.carried else { return }
+                if phase == .ended || phase == .cancelled { area.carried = nil }
+                try handler(value, phase, point, direction)
+            }
+            node.destroying.append { area.carried = nil }
+        }
+    }
+}

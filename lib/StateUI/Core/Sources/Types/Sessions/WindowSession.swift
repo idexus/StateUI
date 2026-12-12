@@ -38,6 +38,15 @@ public final class WindowSession {
 
     @State private var _phase: SessionPhase = .background
 
+    /// Whether a docked on-screen keyboard currently covers part of this window.
+    /// A layout choosing an arrangement from its aspect ratio can keep its current arrangement while typing.
+    public internal(set) var isOnScreenKeyboardVisible: Bool {
+        get { keyboardVisible }
+        set { keyboardVisible = newValue }
+    }
+
+    @State private var keyboardVisible = false
+
     /// What the window is called in native window chrome and system surfaces.
     @State public var title: String? = nil
 

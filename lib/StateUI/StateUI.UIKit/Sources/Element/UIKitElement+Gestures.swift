@@ -26,14 +26,14 @@ extension UIKitElement {
         listening.handWay = { [weak self] in self?.element.handWay }
         listening.takesHand = { [weak self] first in self?.element.takesHand(first: first) ?? false }
         listening.handSpace = { [weak self] in (self?.element.handSpace?.native as? UIKitElement)?.view }
-        // A part its workspace carries is dragged as UIKit's own drag and drop, its picture lifted under the finger.
-        listening.listen(for: element.isCarriedByWorkspace ? hearing.subtracting([.drags]) : hearing)
+        // A private value is dragged as UIKit's own drag and drop, its picture lifted under the finger.
+        listening.listen(for: element.carriesLocalValue ? hearing.subtracting([.drags]) : hearing)
         self.listening = hearing.isEmpty ? nil : listening
     }
 
     /// The drag between views the view offers and takes (`MountedElement.dragAndDropOffer`).
     private func configureDragAndDrop(on view: UIView) {
-        let offered = element.dragAndDropOffer, carried = element.isCarriedByWorkspace
+        let offered = element.dragAndDropOffer, carried = element.carriesLocalValue
         guard offered != (dragAndDrop?.offered ?? .none) || carried != (dragAndDrop?.carriesPart ?? false) else { return }
         let dragAndDrop = dragAndDrop ?? UIKitDragAndDrop(view: view) { [weak self] heard in
             guard let self, let host else { return }

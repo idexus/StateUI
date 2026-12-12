@@ -11,11 +11,6 @@ extension WindowKind where Value == Void {
     static let colors = WindowKind("gallery.colors")
 }
 
-extension WindowKind where Value == String {
-    /// A window of notes opened on their own, by the canonical link naming them.
-    static let studioNotes = WindowKind("gallery.studio")
-}
-
 extension WindowKind where Value == Int {
     /// A window per swatch number - one kind, a window for each value.
     static let swatch = WindowKind("gallery.swatch")

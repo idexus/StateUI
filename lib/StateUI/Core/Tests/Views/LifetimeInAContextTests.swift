@@ -47,15 +47,6 @@ final class LifetimeInAContextTests: XCTestCase {
         XCTAssertEqual(heard, [.hovered])
     }
 
-    /// A panel's tool standing again in its group's `…` is the same tool: its creation, leaving and watches are the
-    /// tool's where it stands, never heard twice.
-    func testAToolsEntryInItsGroupsMenuHearsNoLifetimeOfItsOwn() throws {
-        let tool = Button("Cut") {}.onCreated {}.onDestroying {}.onChanged(1) {}.onControlStateChanged { _ in }
-        let entry = try XCTUnwrap(MenuItem(mirroring: tool.node)).node
-        XCTAssertTrue(entry.created.isEmpty && entry.destroying.isEmpty && entry.watches.isEmpty)
-        XCTAssertTrue(entry.controlStateListeners.isEmpty)
-    }
-
     func testAnItemsWatchedValueIsHeardChanging() throws {
         var heard: [Int] = []
         let renders = Renders()

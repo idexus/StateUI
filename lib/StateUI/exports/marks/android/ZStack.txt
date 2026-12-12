@@ -1,2 +1,4 @@
-# revision 3.1
+# revision 5.1
 ZStack: ✅
+ZStack.localDropScope: ✓ pressDown on a private drag source: the drag listener's reports told by the driver, no drag started
+ZStack.localDropUpdated: ✓ pressDown on a private drag source: the drag listener's reports told by the driver, no drag started

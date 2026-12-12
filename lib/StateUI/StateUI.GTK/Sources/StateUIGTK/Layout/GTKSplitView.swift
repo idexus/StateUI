@@ -34,58 +34,6 @@ final class GTKSplitView: GTKLayoutView {
         }
     }
 
-    /// A workspace's surface: a target taking its own tabs and group headers dragged over it - telling each its
-    /// way - and nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        let formats = GTKDragAndDrop.partFormat.withCString { name -> OpaquePointer? in
-            var names: [UnsafePointer<CChar>?] = [name]
-            return gdk_content_formats_new(&names, 1)
-        }
-        guard let target = gtk_drop_target_async_new(formats, GDK_ACTION_MOVE) else { return }
-        let over: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Double, Double, gpointer?) -> GdkDragAction = {
-            _, _, x, y, data in
-            MainActor.assumeIsolated { GTKSplitView.part(over: viewNumber(data), at: Point(x: x, y: y)) != nil }
-                ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0)
-        }
-        for signal in ["drag-enter", "drag-motion"] {
-            g_signal_connect_data(
-                UnsafeMutableRawPointer(target), signal, unsafeBitCast(over, to: GCallback.self),
-                UnsafeMutableRawPointer(bitPattern: Int(number)), nil, GConnectFlags(rawValue: 0))
-        }
-        let left: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, gpointer?) -> Void = { _, _, data in
-            MainActor.assumeIsolated {
-                guard let surface = GTKView.find(viewNumber(data)) else { return }
-                if let part = GTKDragAndDrop.carried, part.belongs(to: surface.widget) { part.partLeft() }
-            }
-        }
-        g_signal_connect_data(
-            UnsafeMutableRawPointer(target), "drag-leave", unsafeBitCast(left, to: GCallback.self),
-            UnsafeMutableRawPointer(bitPattern: Int(number)), nil, GConnectFlags(rawValue: 0))
-        let dropped: @convention(c) (UnsafeMutableRawPointer?, OpaquePointer?, Double, Double, gpointer?) -> gboolean = {
-            _, drop, x, y, data in
-            let taken = MainActor.assumeIsolated { () -> Bool in
-                guard let part = GTKSplitView.part(over: viewNumber(data), at: Point(x: x, y: y)) else { return false }
-                part.partEnded(taken: true)
-                return true
-            }
-            gdk_drop_finish(drop, taken ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0))
-            return taken ? 1 : 0
-        }
-        g_signal_connect_data(
-            UnsafeMutableRawPointer(target), "drop", unsafeBitCast(dropped, to: GCallback.self),
-            UnsafeMutableRawPointer(bitPattern: Int(number)), nil, GConnectFlags(rawValue: 0))
-        gtk_widget_add_controller(widget, target)
-    }
-
-    /// The part of the workspace numbered `surface` dragged over it, told to stand at `point` of its widget; nil for
-    /// none of its own.
-    static func part(over surface: Int64, at point: Point) -> GTKDragAndDrop? {
-        guard let surface = GTKView.find(surface), let part = GTKDragAndDrop.carried, part.belongs(to: surface.widget)
-        else { return nil }
-        part.partMoved(to: point, over: surface.widget)
-        return part
-    }
 
     override init() {
         super.init()
@@ -142,16 +90,7 @@ final class GTKSplitView: GTKLayoutView {
 
     private func layOutPanes(in bounds: Rect) {
         guard let split else { return }
-        split.scrollerStanding = { ($0.gtk.view as? GTKPageScroller)?.standing }
         let frames = split.places(in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
-        // A panel's content under its header keeps it clear, its padding measured with the panes, its header's edge
-        // following its rows.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.gtk.view as? GTKPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.refresh() })
         panes.present(frames, split: split)
     }
 }

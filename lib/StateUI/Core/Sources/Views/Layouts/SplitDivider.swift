@@ -27,7 +27,7 @@ struct SplitDivider: View {
         if let appearance {
             let current = reported.flatMap { $0.orientation == direction ? $0 : nil } ??
                 SplitDividerContext(orientation: direction, isHovered: false, isFocused: false, isResizing: false,
-                                    isRevealed: true, isDropTarget: false, isAdjustable: false)
+                                    isRevealed: true, isAdjustable: false)
             // A drawing of nothing leaves the platform's line standing, as no drawing does.
             let drawn = appearance(current)
             var drawing = ZStack()

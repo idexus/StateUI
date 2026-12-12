@@ -42,6 +42,8 @@ final class AndroidElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any AndroidPageScroller }
+
     var presentsView: Bool { view != nil }
 
     func standingValue(_ property: PropertyKey) -> MemberValue? {
@@ -56,6 +58,16 @@ final class AndroidElement: NativeElement {
 
     func animates(_ property: PropertyKey) -> Bool {
         TravelingProperties.presents(property, on: type)
+    }
+
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view, let local = Java.callObject(view.outermost, JavaAPI.findFocus) else { return nil }
+        let focused = JavaObject(local)
+        return { available in
+            if available && !Java.callBool(focused.reference, JavaAPI.hasFocus) {
+                _ = Java.callBool(focused.reference, JavaAPI.requestFocus)
+            }
+        }
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {

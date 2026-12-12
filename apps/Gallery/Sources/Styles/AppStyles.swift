@@ -76,15 +76,6 @@ enum AppStyles {
     /// control with its values already on it.
     static var sheet: StyleSheet { sheet(barsInOwnLook: false) }
 
-    /// A workspace tab's shape: a capsule, or GNOME's rounded rectangle.
-    static var tabShape: BoxShape {
-        #if GTK
-        .roundedRectangle(10)
-        #else
-        .capsule
-        #endif
-    }
-
     /// The sheet, the bars' buttons in the gallery's own look where
     /// `barsInOwnLook` (Appearance ▸ The bars' buttons).
     static func sheet(barsInOwnLook: Bool) -> StyleSheet {
@@ -161,41 +152,6 @@ enum AppStyles {
                     .textColor(Palette.disabled)
                     .background(Palette.outline)
                 }
-
-            // A workspace's panels and tabs in the gallery's colors: each panel a
-            // ground the page shows through, with its edge; the tab a panel
-            // shows in `tabShape` on what the bar's buttons stand on - the
-            // platform's glass, or the gallery's own box where it draws them -
-            // edged by a hairline, so the light theme's glass on a light panel
-            // still reads, in the platform's words color; every other tab plain
-            // in the same shape, filled plainly under the pointer; every tab's
-            // words and picture a little smaller.
-            Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
-            // Rows passing under a panel's header blur behind it, as under a page's bar.
-            Style<Surface>(.panelHeader).background(.blur(.thin))
-            Style<Stack>(.panelTab)
-                .padding(horizontal: 10, vertical: 4)
-                .background(.transparent)
-                .shape(Self.tabShape)
-                .controlState(.hovered) { $0.background(Palette.hovered) }
-            Style<Stack>(.panelSelectedTab)
-                .padding(horizontal: 10, vertical: 4)
-                .background(barsInOwnLook ? Material.color(Palette.barItem) : Material.glass(.regular))
-                .stroke(barsInOwnLook ? Palette.barItemEdge : Palette.edge)
-                .lineWidth(1)
-                .shape(Self.tabShape)
-            Style<Text>(.panelTabTitle).font(.size(13)).textColor(Palette.subtle)
-            #if APPKIT
-            // On the Mac a panel's tools, its `…` and its picker keep the
-            // library's plain look with a little room round each glyph, so the
-            // ground under the pointer does not hug it.
-            plainTool(.panelTool)
-            plainToggle(.panelTool)
-            plainTool(.panelMenu)
-            plainTool(.panelPicker)
-            #endif
-            Style<Text>(.panelSelectedTabTitle).font(.size(13).weight(.semibold))
-            Style<Image>(.panelTabIcon).width(14).height(14)
 
             // A button's role chooses a style over the one above: it says
             // only what the role changes. The main action keeps the violet;
@@ -333,31 +289,6 @@ enum AppStyles {
                 barStyles
             }
         }
-    }
-
-    /// A plain button in a panel's header: clear at rest, filled under the pointer and more while pressed, with a
-    /// little room round what it shows.
-    private static func plainTool(_ key: StyleKey<Button>) -> Style<Button> {
-        Style<Button>(key)
-            .padding(horizontal: 5, vertical: 2)
-            .iconSize(15)
-            .background(.transparent)
-            .lineWidth(0)
-            .shape(.roundedRectangle(5))
-            .controlState(.hovered) { $0.background(Palette.hovered) }
-            .controlState(.pressed) { $0.background(Palette.selected) }
-    }
-
-    /// A plain toggle's button in a panel's header, as large as the buttons beside it: clear at rest and while on -
-    /// its picture says which - filled under the pointer.
-    private static func plainToggle(_ key: StyleKey<Toggle>) -> Style<Toggle> {
-        Style<Toggle>(key)
-            .padding(horizontal: 5, vertical: 2)
-            .iconSize(15)
-            .background(.transparent)
-            .lineWidth(0)
-            .shape(.roundedRectangle(5))
-            .controlState(.hovered) { $0.background(Palette.hovered) }
     }
 
     /// The bars' buttons in the gallery's own look.

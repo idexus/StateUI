@@ -1,2 +1,4 @@
-# revision 3.1
+# revision 5.1
 ZStack: ✅
+ZStack.localDropScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ZStack.localDropUpdated: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began

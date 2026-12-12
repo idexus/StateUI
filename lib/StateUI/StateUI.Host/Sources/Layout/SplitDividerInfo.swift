@@ -21,14 +21,11 @@
     public var isAdjustable: Bool { maximum > minimum }
 
     let index: Int
-    /// The workspace branch the divider adjusts; nil in a split view.
-    let branch: SplitNodeID?
     /// The axis along which the divider's neighbors stand.
     var axis: Orientation { orientation == .vertical ? .horizontal : .vertical }
 
-    init(slot: Rect, axis: Orientation, index: Int, lengths: [Double], range: ClosedRange<Double>, branch: SplitNodeID? = nil) {
+    init(slot: Rect, axis: Orientation, index: Int, lengths: [Double], range: ClosedRange<Double>) {
         self.index = index
-        self.branch = branch
         orientation = axis == .horizontal ? .vertical : .horizontal
         value = lengths[index]
         minimum = value + range.lowerBound

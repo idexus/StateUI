@@ -145,11 +145,11 @@ final class WinUIRuntime {
         runtime.windowStateChanged(element, inBackground: inBackground, activated: activated)
     }
 
-    /// The focus moved somewhere: every workspace hears where it stands, a view holding it where it or a view in it
+    /// The focus moved somewhere: each observing layout hears where it stands, a view holding it where it or a view in it
     /// has it.
-    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    /// Design: docs/design/host/runtime.md#the-focus
     func focusMoved() {
-        runtime.tree.root?.tellWorkspacesTheFocusMoved { held in
+        runtime.tree.root?.reportLayoutFocus { held in
             (held.native as? WinUIElement)?.view.map { stateui_winui_focused($0.handle) }
         }
     }

@@ -82,6 +82,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     var standingChanged: (() -> Void)?
 
     private func scrolled() {
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: WebRelay.scroll(of: node)) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
@@ -114,7 +115,9 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         padDocument()
     }
 
-    func keepClear(_ clearance: Clearance) {
+    var scrollClearances = ScrollClearances()
+
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padDocument()

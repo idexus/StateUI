@@ -101,7 +101,7 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     /// The keyed style it wears: a menu on a page is the button opening it, so it wears a button's style, by a key of
     /// `Button`; nil wears the style every button wears.
     ///
-    ///     Menu("…") { … }.style(.panelMenu)
+    ///     Menu("…") { … }.style(StyleKey<Button>("actions"))
     public func style(_ key: StyleKey<Button>?) -> Self {
         guard let key else { return modified { $0.properties[StyledElementContract.style.token] = nil } }
         return setValue(StyledElementContract.style, Name(key.name))

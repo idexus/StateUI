@@ -30,7 +30,7 @@ final class ProjectServiceTests: XCTestCase {
         let answers = try frames.messages().dropFirst()
         let projects = try answers.map { try XCTUnwrap($0["result"]).decode(Project.self) }
 
-        XCTAssertEqual(projects.map { $0.applications.map(\.name) }, [["HelloWorld"], ["Gallery", "HelloWorld"]])
+        XCTAssertEqual(projects.map { $0.applications.map(\.name) }, [["HelloWorld"], ["Gallery", "HelloWorld", "Studio"]])
     }
 
     /// `name/check` answers by the name's rule first, then by the folder it would be made in: one taken - holding

@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityHeading: ✅
 Button.isVisible: ✅
 Button.maximumHeight: ✅
@@ -55,15 +55,13 @@ Spacer.maximumWidth: ✅
 Spacer.minimumHeight: ✅
 Spacer.minimumWidth: ✅
 Spinner.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-SplitView.presentationFrame: ✅
-SplitView.rotationX: ✓ read rotationX of SplitView: the host's own tip, checked against the projection it laid on the element
-SplitWorkspace.layoutDirection: ✓ read layoutDirection of SplitWorkspace: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-Stack.accessibilityLabel: ✅
-Stack.scaleY: ✅
+SplitView.layoutDirection: ✓ read layoutDirection of SplitView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+Stack.presentationFrame: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.presentationFrame: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own tip, checked against the projection it laid on the element
 Surface.accessibilityPresence: ✅
@@ -83,6 +81,7 @@ Toggle.accessibilityPresence: ✅
 Toggle.opacity: ✅
 Toggle.scaleY: ✅
 Toolbar.tooltip: ✅
-WebView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-ZStack.accessibilityHeading: ✅
-ZStack.isVisible: ✅
+WebView.accessibilityPresence: ✅
+WebView.scaleX: ✅
+ZStack.accessibilityValue: ✅
+ZStack.layoutDirection: ✅

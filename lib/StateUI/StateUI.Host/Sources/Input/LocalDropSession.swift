@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+
+/// A native local drag, from one mount to its own enclosing surface in the same window.
+/// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
+@MainActor
+final class LocalDropSession {
+    weak var source: MountedElement?
+    weak var target: MountedElement?
+    let scope: Int
+    let start: Point
+    var at: Point
+
+    init(source: MountedElement, target: MountedElement, scope: Int, start: Point, at: Point) {
+        self.source = source
+        self.target = target
+        self.scope = scope
+        self.start = start
+        self.at = at
+    }
+
+    /// The source or surface left while it was held. Only a surface that still stands hears the cancellation.
+    func cancel(in tree: MountedTree) {
+        tree.localDrag = nil
+        if let target, target.lifecycle == .active, let sink = target.handler(ZStackContract.localDropUpdated.token) {
+            tree.raise(sink, MemberValues.encode(GesturePhase.cancelled, at, target.layoutDirection))
+        }
+        if let source, source.lifecycle == .active, let end = source.handler(.dragEnded) { tree.raise(end, []) }
+    }
+}
+
+extension MountedElement {
+    /// Whether this view offers a private drag to its enclosing local drop surface.
+    public var carriesLocalValue: Bool { localDropTarget != nil }
+
+    private var localDropTarget: MountedElement? {
+        guard let scope = whole(ViewContract.localDragScope.token), value(.isDraggable)?.bool != false else { return nil }
+        var ancestor = parent
+        while let each = ancestor {
+            if let other = each.whole(ZStackContract.localDropScope.token) {
+                return scope == other ? each : nil
+            }
+            ancestor = each.parent
+        }
+        return nil
+    }
+
+    /// Private sources use their native drag. Only an accepted lift within the original active surface can commit.
+    func localDrop(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
+        guard case let .drag(phase, x, y, from) = input, let tree else { return false }
+        if phase == .began {
+            guard let target = localDropTarget, let scope = whole(ViewContract.localDragScope.token),
+                  let nativeSource = native.frameNumbers(), nativeSource.count >= 6,
+                  let surface = target.native.frameNumbers(), surface.count >= 6 else { return false }
+            tree.localDrag?.cancel(in: tree)
+            let start = Point(x: nativeSource[4] + from.x, y: nativeSource[5] + from.y)
+            let at = Point(x: start.x - surface[4], y: start.y - surface[5])
+            tree.localDrag = LocalDropSession(source: self, target: target, scope: scope, start: start, at: at)
+            runtime.performUserTransaction {
+                send(.dragStarting, [], in: runtime)
+                target.send(ZStackContract.localDropUpdated.token, MemberValues.encode(phase, at, target.layoutDirection), in: runtime)
+            }
+            return true
+        }
+
+        guard let session = tree.localDrag, session.source === self else { return false }
+        guard let target = session.target, target === localDropTarget, target.isTarget,
+              session.scope == whole(ViewContract.localDragScope.token),
+              let frame = target.native.frameNumbers(), frame.count >= 6 else {
+            session.cancel(in: tree)
+            return true
+        }
+        let at = Point(x: session.start.x + x - frame[4], y: session.start.y + y - frame[5])
+        session.at = at
+        let inside = at.x >= 0 && at.y >= 0 && at.x < frame[2] && at.y < frame[3]
+        let step: GesturePhase = phase == .ended && !inside ? .cancelled : phase
+        let event = ZStackContract.localDropUpdated.token
+        let payload = MemberValues.encode(step, at, target.layoutDirection)
+        if step == .ended || step == .cancelled {
+            tree.localDrag = nil
+            runtime.performUserTransaction {
+                target.send(event, payload, in: runtime)
+                send(.dragEnded, [], in: runtime)
+            }
+        } else {
+            target.send(event, payload, in: runtime)
+        }
+        return true
+    }
+}

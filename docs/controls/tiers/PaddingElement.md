@@ -11,7 +11,7 @@ Button("Save") { saved = true }
     .padding(horizontal: 18, vertical: 10)
 ```
 
-Worn by: [Button](../Button.md) · [Grid](../Grid.md) · [MotionLayout](../MotionLayout.md) · [ScrollView](../ScrollView.md) · [SplitView](../SplitView.md) · [SplitWorkspace](../SplitWorkspace.md) · [Stack](../Stack.md) · [Text](../Text.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarGroup](../ToolbarGroup.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md) · [ZStack](../ZStack.md)
+Worn by: [Button](../Button.md) · [Grid](../Grid.md) · [MotionLayout](../MotionLayout.md) · [ScrollView](../ScrollView.md) · [SplitView](../SplitView.md) · [Stack](../Stack.md) · [Text](../Text.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarGroup](../ToolbarGroup.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md) · [ZStack](../ZStack.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/PaddingElementContract.swift`.
 

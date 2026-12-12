@@ -224,6 +224,7 @@ final class CompleteContractTests: XCTestCase {
         "SceneElement.swift": ["Window"],
         "WindowSession.swift": ["Window"],
         "View+PageValues.swift": ["Page"],
+        "View+SafeAreaInset.swift": ["Grid"],
         "View+Toolbar.swift": ["ToolbarGroup"],
         "StyleSheet.swift": ["VisualElement", "Button"],
         // `.id()`, written on every view, says what its presentation is shared by.
@@ -232,8 +233,6 @@ final class CompleteContractTests: XCTestCase {
         // A setting's two pictures: its icon, the one while on, beside its `offIcon`.
         "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
-        // A panel's tool asking for no look of its own is named the library's plain one.
-        "SplitWorkspacePlaces.swift": ["Button", "Toggle"],
         // A view's words, carried onto what a menu or a bar makes of it.
         "Projection.swift": ["TextElement"],
         // A menu on a page is the button opening it.

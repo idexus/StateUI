@@ -134,8 +134,12 @@ extension MountedElement {
         var held = isRoom ? arrangedChildren.first : self
         while let element = held {
             walk.append(element)
-            guard !element.isScroller, element.arrangedChildren.count == 1 else { break }
-            held = element.arrangedChildren.first
+            if element.insetEdge != nil {
+                held = element.insetContent
+            } else {
+                guard !element.isScroller, element.arrangedChildren.count == 1 else { break }
+                held = element.arrangedChildren.first
+            }
         }
         return walk
     }

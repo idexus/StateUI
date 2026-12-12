@@ -107,7 +107,7 @@ Swift protocols behind them refine each other.
   BorderElement        Button, Surface, ScrollView, SearchField, Spacer,
                        TextEditor, TextField, ToolbarButton, ToolbarGroup,
                        ToolbarToggle, every Layout
-  DividedElement       SplitView, SplitWorkspace
+  DividedElement       SplitView
   BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,
                        Window, every PageElement, every VisualElement
   StyledElement        ToolbarButton, ToolbarGroup, ToolbarToggle, every

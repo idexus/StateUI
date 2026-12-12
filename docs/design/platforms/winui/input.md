@@ -157,3 +157,11 @@ over it - `DragEnter` and `DragOver` say it is over, `DragLeave` that it
 went - and its `Drop` reads the text, or each item's path and name, holding the
 drop's deferral until they are read. The host layer's rule makes over once
 and no leave after a drop.
+
+A local value stays in Swift. The native data package advertises a private
+format, and its enclosing drop surface accepts a move. A XAML button can
+consume the pointer press before XAML starts its drag. The source observes
+handled mouse and pen events and calls `StartDragAsync` when the pointer
+crosses the system drag distance. The innermost draggable view owns that
+press, so a tab inside a draggable panel header carries the tab. A shorter
+press still selects it. [UIElement.StartDragAsync](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.uielement.startdragasync)

@@ -8,10 +8,7 @@
 /// stands and the farthest it stands, told as that changes, so a bottom view beside the page follows its rows.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
-protocol GTKPageScroller: AnyObject {
-    /// Keeps `clearance` clear of what stands over it: its first rows scroll out from under it.
-    func keepClear(_ clearance: Clearance)
-
+protocol GTKPageScroller: InsetScroller {
     var standing: (offset: Point, reach: Point) { get }
 
     var standingChanged: (() -> Void)? { get set }

@@ -114,8 +114,10 @@ final class WinUIScrollView: WinUILayoutView {
         }
     }
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padDocument()
@@ -173,6 +175,7 @@ final class WinUIScrollView: WinUILayoutView {
     /// The scroller's view changed: the program's move arriving, or the user's, joined to the moves before it until
     /// the display's next frame.
     private func scrolled(to standing: Point) {
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)

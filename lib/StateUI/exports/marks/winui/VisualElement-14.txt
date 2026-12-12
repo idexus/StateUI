@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.layoutDirection: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -51,13 +51,11 @@ Spacer.height: ✅
 Spacer.width: ✅
 Spinner.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Spinner.translationY: ✅
-SplitView.layoutFrame: ✅
-SplitView.rotation: ✅
-SplitWorkspace.accessibilityPresence: ✅
-SplitWorkspace.height: ✅
-SplitWorkspace.width: ✅
-Stack.accessibilityPresence: ✅
-Stack.scaleX: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.height: ✅
+SplitView.width: ✅
+Stack.layoutFrame: ✅
+Stack.rotation: ✅
 Stepper.layoutFrame: ✅
 Stepper.rotation: ✅
 Surface.accessibilityHeading: ✅
@@ -77,6 +75,7 @@ Toggle.accessibilityValue: – A WinUI control says its own value to assistive t
 Toggle.isVisible: ✅
 Toggle.scaleX: ✅
 Toolbar.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-WebView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-WebView.translationY: ✅
-ZStack.tooltip: ✅
+WebView.accessibilityHeading: ✅
+WebView.scale: ✅
+ZStack.accessibilityRole: ✅
+ZStack.translationY: ✅

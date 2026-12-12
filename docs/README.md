@@ -63,10 +63,8 @@ matrix, the control dictionary and the design notes beside them.
   context menus.
 - [Layout](interface/layout.md) covers stacks, resizable split views, grids, layers, scrolling,
   frame readings, sizing, and the boundary for StateUI-authored layouts.
-- [Workspace layout values](interface/workspace-layout.md) covers regions, groups,
-  opening identity and atomic edits to the split tree.
-- [Split views and workspaces, member by member](interface/split-view-and-workspace-api.md)
-  catalogs every type, modifier, member and event of both, each in use.
+- [Split view API](interface/split-view-api.md) covers panel lengths, divider appearance
+  and editing saved sizes. [Studio](../apps/Studio) uses these primitives for a document workspace.
 - [Controls and input](interface/controls-and-input.md) explains control
   initializers, modifiers, two-way input, text, selection, focus, and control
   events.

@@ -35,7 +35,7 @@ the value. A modifier of what carries properties - a control, a
 tier, a style, a run of text - gives back `Modified`, which for a control is
 the control itself and for a composed view a `ModifiedContent`, so a chain
 offers the same modifiers after it as before. The library's own composed
-views - a list, a gallery, a motion layout, position dots, a workspace - give back
+views - a list, a gallery, a motion layout, position dots - give back
 themselves: each carries what every view's modifiers wrote on it
 (`WrittenOnView`), the placeholder its body is built under, so its own
 modifiers and every view's come in any order, as a control's do. The walk

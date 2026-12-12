@@ -11,6 +11,20 @@ import UIKit
 /// Design: docs/design/platforms/uikit/drawing.md#a-placed-child
 @MainActor
 class UIKitZStackView: UIKitLayoutView {
+    private lazy var localDropTarget = UIKitLocalDropTarget(surface: self)
+    private var localDropInteraction: UIDropInteraction?
+
+    func takeLocalValues(_ take: Bool) {
+        if take, localDropInteraction == nil {
+            let interaction = UIDropInteraction(delegate: localDropTarget)
+            addInteraction(interaction)
+            localDropInteraction = interaction
+        } else if !take, let interaction = localDropInteraction {
+            removeInteraction(interaction)
+            localDropInteraction = nil
+        }
+    }
+
     /// The placement a state drives, one per child; nil while each child stands in its own area.
     var placements: HostPlacements? {
         didSet {

@@ -7,27 +7,19 @@
 @_spi(Host) @MainActor public final class SplitPresentation {
     weak var owner: MountedElement?
     var sizing = SplitSizing()
-    var sizings: [SplitNodeID: SplitSizing] = [:]
     var placement: SplitPlacement?
-    var surface: SplitWorkspacePlacement?
-    var carrying: Carry?
-    var askedVariant: SplitVariant?
-    var placedOnce = false
     var bounds = Rect.zero
     var direction = LayoutDirection.leftToRight
     var dividers: [ElementID: SplitDividerInfo] = [:]
     var drag: Drag?
     var hovered: ElementID?
     var focused: ElementID?
-    /// The group whose content the focus stood in when last told; nil where it stood in none.
-    var focusGroup: SplitNodeID?
     var revealing = false
     var lastMotion = ContinuousClock.now
     var idle: Task<Void, Never>?
     var queued = false
     var sent: [UInt64: SplitDividerContext] = [:]
     private var lastRecord: MemberValue?
-    private var lastArrangement: SplitWorkspaceArrangement?
     /// Whether the committed state is taken again on the next pass, though it did not change: a commit refused.
     var retakes = false
     /// The patch generation applied when a commit's handler answered with a render owed, and the intake counting
@@ -43,8 +35,6 @@
     /// Whether touch supplies the resting affordance before a pointer is used.
     public var touchInput = false
 
-    /// Whether an on-screen keyboard stands over the window now, as the host's toolkit tells it.
-    public var onScreenKeyboardStands: () -> Bool = { false }
 
     /// The size the scrollable document needs, including overflowing panes.
     public private(set) var extent = Size.zero
@@ -75,22 +65,14 @@
         owner?.value(SplitViewContract.orientation.token).flatMap(Orientation.init(memberValue:)) ?? .horizontal
     }
 
-    /// The workspace tree this presentation lays out; nil for a split view's own panes.
-    var arrangement: SplitWorkspaceArrangement? {
-        guard owner?.type == SplitWorkspaceContract.nodeType else { return nil }
-        return owner?.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
-    }
 
     /// The room each divider takes: the owner's own, else the default of its kind and look.
     var thickness: Double {
         DividedElementContract.thickness(written: owner?.number(DividedElementContract.dividerThickness.token),
-                                         of: owner?.type ?? SplitViewContract.nodeType,
                                          style: owner?.value(DividedElementContract.dividerStyle.token))
     }
     private var padding: Insets { owner?.insets(.padding) ?? Insets(0) }
 
-    /// The room between each of a workspace's panel headers and its content; nought unless set.
-    var headerSpacing: Double { owner?.number(SplitWorkspaceContract.headerSpacing.token) ?? 0 }
 
     private func panes(of children: [MountedElement]) -> [Pane] {
         children.filter { $0.type != SplitDividerContract.nodeType }.map { Pane(element: $0) }
@@ -100,15 +82,6 @@
         if let (after, intake) = answering, intake.baseline != after {
             answering = nil
             retakes = true
-        }
-        if let arrangement {
-            guard arrangement != lastArrangement || retakes else { return }
-            retakes = false
-            answering = nil
-            lastArrangement = arrangement
-            let branches = SplitWorkspaceArithmetic.commit(arrangement, into: &sizings)
-            if let held = drag, let branch = held.branch, !branches.contains(branch) { drag = nil }
-            return
         }
         let record = owner?.value(SplitViewContract.adjustments.token)
         guard record != lastRecord || retakes else { return }
@@ -123,11 +96,6 @@
     public func size(width: Double?, height: Double?) -> Size {
         takeCommittedState()
         guard let owner else { return .zero }
-        if let arrangement {
-            let measure = measurer(of: owner.arrangedChildren)
-            return SplitWorkspaceArithmetic.size(of: arrangement, padding: padding, width: width, height: height,
-                                                 dividerThickness: thickness, headerSpacing: headerSpacing, measure: measure)
-        }
         let items = panes(of: owner.arrangedChildren)
         return SplitArithmetic.size(of: items, ids: items.map(\.element.id), lengths: items.map(\.length),
             orientation: orientation, divider: thickness, sizing: sizing, padding: padding, width: width, height: height)
@@ -137,7 +105,6 @@
     public func places(in room: Rect) -> [Rect?] {
         takeCommittedState()
         guard let owner else { return [] }
-        if let arrangement { return places(of: arrangement, in: room, owner: owner) }
         let children = owner.arrangedChildren
         let items = panes(of: children)
         let ids = items.map(\.element.id)
@@ -186,169 +153,4 @@
         return frames
     }
 
-    /// What each panel's content scroller keeps clear as the surface last placed them: its header's depth where the
-    /// content reaches under it, nothing where it does not - what a host hands each scroller once its children stand.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
-    /// A scroller handed something to keep clear before, and no longer a content's, is handed nothing once.
-    func takeClearances() -> [(content: ElementID?, scroller: MountedElement, clearance: Clearance)] {
-        var handed: [(content: ElementID?, scroller: MountedElement, clearance: Clearance)] = []
-        if let surface, let arrangement, let owner {
-            let contents = Set(Self.contents(of: arrangement.root))
-            handed = owner.arrangedChildren.compactMap { child in
-                guard contents.contains(child.id), let scroller = child.pageScroller else { return nil }
-                return (child.id, scroller, surface.clearances[child.id] ?? .none)
-            }
-        }
-        let now = Set(handed.map { ObjectIdentifier($0.scroller) })
-        let left = keepingClear.compactMap { $0.value.object }.filter { !now.contains(ObjectIdentifier($0)) }
-        keepingClear = Dictionary(uniqueKeysWithValues: handed.filter { $0.clearance != .none }.map {
-            (ObjectIdentifier($0.scroller), Weak($0.scroller))
-        })
-        return handed + left.map { (nil, $0, .none) }
-    }
-
-    /// The scrollers last handed something to keep clear.
-    private var keepingClear: [ObjectIdentifier: Weak<MountedElement>] = [:]
-
-    /// Where a content's scroller stands, as its host reads it - which the host gives the presentation - so a panel's
-    /// header shows its edge while the content's rows pass under it.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
-    public var scrollerStanding: (@MainActor (MountedElement) -> (offset: Point, reach: Point)?)?
-
-    /// Hands each content's scroller what it keeps clear (`takeClearances`) and a follower its moves call, which lays
-    /// the panels out again by `layOut` when its header's edge turns and only then; a scroller handed nothing to keep
-    /// clear is handed no follower.
-    public func handClearances(
-        _ hand: (_ scroller: MountedElement, _ clearance: Clearance, _ follow: (@MainActor () -> Void)?) -> Void,
-        layOut: @escaping @MainActor () -> Void
-    ) {
-        for (content, scroller, clearance) in takeClearances() {
-            var follow: (@MainActor () -> Void)?
-            if let content, clearance != .none {
-                // Its own scroller alone, against what the panels were last placed with.
-                follow = { [weak self, weak scroller] in
-                    guard let self, let scroller, let standing = scrollerStanding?(scroller),
-                          ToolbarEdge.top.covers(contentRunsUnder: true, scroller: standing) != edged.contains(content)
-                    else { return }
-                    layOut()
-                }
-            }
-            hand(scroller, clearance, follow)
-        }
-    }
-
-    /// The contents under their headers whose rows passed under them as the panels were last placed.
-    private var edged: Set<ElementID> = []
-
-    /// Of the places in `under`, those whose rows pass under the header (`ToolbarEdge.covers`): content scrolling
-    /// none always; content whose scroller its host does not read, never.
-    private func edged(_ children: [MountedElement], under: Set<ElementID>) -> Set<ElementID> {
-        Set(children.compactMap { child in
-            guard under.contains(child.id) else { return nil }
-            guard let scroller = child.pageScroller else { return child.id }
-            guard let standing = scrollerStanding?(scroller) else { return nil }
-            return ToolbarEdge.top.covers(contentRunsUnder: true, scroller: standing) ? child.id : nil
-        })
-    }
-
-    /// Every group's content place in `node`.
-    private static func contents(of node: SplitWorkspaceNode) -> [ElementID] {
-        switch node {
-        case .group(let group): group.content.map { [$0] } ?? []
-        case .branch(let branch): branch.children.flatMap { contents(of: $0.content) }
-        }
-    }
-
-    /// The places whose content reaches under its panel's header: each whose content ignores the top of its safe area
-    /// - the place holds the content an author wrote as its one child.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
-    static func underHeader(_ children: [MountedElement]) -> Set<ElementID> {
-        Set(children.compactMap { $0.arrangedChildren.first?.ignoresSafeArea.contains(.top) == true ? $0.id : nil })
-    }
-
-    private func measurer(of children: [MountedElement]) -> SplitWorkspaceArithmetic.Measure {
-        let byID = Dictionary(children.map { ($0.id, Pane(element: $0)) }, uniquingKeysWith: { first, _ in first })
-        return { id, width, height in byID[id]?.size(offered: width, height: height) ?? .zero }
-    }
-
-    private func places(of arrangement: SplitWorkspaceArrangement, in room: Rect, owner: MountedElement) -> [Rect?] {
-        let children = owner.arrangedChildren
-        // The room's own proportion picks the arrangement; a first look waits for the one it picks; an on-screen
-        // keyboard's cover is no part of it. Design: docs/design/host/workspace.md#two-arrangements
-        if let shown = arrangement.variant {
-            let wanted: SplitVariant = room.width > room.height ? .landscape : room.height > room.width ? .portrait : shown
-            if wanted != shown, !(placedOnce && onScreenKeyboardStands()) {
-                if askedVariant != wanted { ask(wanted, of: owner) }
-                if !placedOnce { return children.map { _ in nil } }
-            } else {
-                askedVariant = nil
-            }
-        }
-        placedOnce = true
-        let measure = measurer(of: children)
-        let reading = owner.layoutDirection
-        let under = Self.underHeader(children)
-        let edges = edged(children, under: under)
-        edged = edges
-        var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
-                                                 sizings: &sizings, dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                 underHeader: under, edged: edges, measure: measure)
-        if let held = drag, let branch = held.branch {
-            if plan.allocations[branch] == held.original, bounds == room, reading == direction {
-                var preview = held.start
-                if preview.resize(held.original, at: held.index, by: held.delta) {
-                    var scratch = sizings
-                    plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
-                                                         sizings: &scratch, preview: (branch, preview),
-                                                         dividerThickness: thickness, headerSpacing: headerSpacing,
-                                                         underHeader: under, edged: edges, measure: measure)
-                }
-            } else { drag = nil }
-        }
-        bounds = room
-        direction = reading
-        extent = plan.extent
-        surface = plan
-        var infos: [ElementID: SplitDividerInfo] = [:]
-        var viewports: [Rect?] = []
-        let preview = previewFrame(of: arrangement, in: room, measure: measure)
-        let frames: [Rect?] = children.map { child in
-            guard child.type == SplitDividerContract.nodeType else {
-                let place = child.id == arrangement.preview ? preview : plan.places[child.id]
-                viewports.append(place)
-                return place
-            }
-            viewports.append(nil)
-            guard let divider = plan.dividers[child.id], let range = divider.allocation.deltaRange(at: divider.index)
-            else { return .zero }
-            let info = SplitDividerInfo(slot: divider.slot, axis: divider.allocation.orientation, index: divider.index,
-                                        lengths: divider.allocation.lengths, range: range, branch: divider.branch)
-            infos[child.id] = info
-            return info.hit
-        }
-        dividers = infos
-        slots = viewports
-        publishContexts()
-        return frames
-    }
-
-    private func ask(_ wanted: SplitVariant, of owner: MountedElement) {
-        askedVariant = wanted
-        Task { @MainActor [weak owner] in
-            guard let owner, owner.lifecycle == .active, let tree = owner.tree,
-                  let handler = owner.handler(SplitWorkspaceContract.variantChanged.token) else { return }
-            tree.raise(handler, [wanted.memberValue])
-        }
-    }
-}
-
-extension MountedElement {
-    /// The workspace whose panel header this element - a panel's content - stands under, which places it again as the
-    /// edges it ignores the safe area on change; nil for any other element.
-    /// Design: docs/design/host/workspace.md#content-under-a-header
-    public var headerWorkspace: MountedElement? {
-        guard let place = parent, place.arrangedChildren.first === self, let workspace = place.parent,
-              workspace.type == .splitWorkspace else { return nil }
-        return workspace
-    }
 }

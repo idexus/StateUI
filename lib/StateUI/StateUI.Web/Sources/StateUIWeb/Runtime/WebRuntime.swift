@@ -95,9 +95,9 @@ final class WebRuntime {
         pageListeners += [shortcuts, keys]
         WebRelay.hear(WebRelay.body, .shortcut, shortcuts)
         WebRelay.hear(WebRelay.body, .key, keys)
-        // Every workspace hears where the focus stands as it moves. Design: docs/design/host/workspace.md#the-group-worked-in
+        // Layouts hear the focus move between their descendants. Design: docs/design/host/runtime.md#the-focus
         let focus = WebRelay.listener { [weak self] in
-            self?.runtime.tree.root?.tellWorkspacesTheFocusMoved { held in
+            self?.runtime.tree.root?.reportLayoutFocus { held in
                 (held.native as? WebElement)?.view.map { WebRelay.holdsFocus($0.node) }
             }
         }
@@ -193,6 +193,7 @@ final class WebRuntime {
             })
         acts.windowsOpen(roster.windows.map(\.element))
         if let (element, controller) = roster.windows.first {
+            element.reportOnScreenKeyboard(keyboard > 0)
             controller.present(element, in: runtime)
             controller.refreshChrome()
         }
@@ -216,6 +217,7 @@ final class WebRuntime {
         let height = WebKeyboardPlace.height(layout: layout, top: top, visible: visible, scale: scale)
         guard height != keyboard else { return }
         keyboard = height
+        roster.windows.first?.element.reportOnScreenKeyboard(height > 0)
         WebRelay.useKeyboard(height)
     }
 

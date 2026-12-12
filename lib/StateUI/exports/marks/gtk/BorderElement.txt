@@ -1,4 +1,4 @@
-# revision 21.1
+# revision 22.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -20,9 +20,6 @@ Spacer.stroke: ✅
 SplitView.lineWidth: cannot read lineWidth of SplitView - GTK's driver has no path for it yet
 SplitView.shape: cannot read shape of SplitView - GTK's driver has no path for it yet
 SplitView.stroke: cannot read stroke of SplitView - GTK's driver has no path for it yet
-SplitWorkspace.lineWidth: cannot read lineWidth of SplitWorkspace - GTK's driver has no path for it yet
-SplitWorkspace.shape: cannot read shape of SplitWorkspace - GTK's driver has no path for it yet
-SplitWorkspace.stroke: cannot read stroke of SplitWorkspace - GTK's driver has no path for it yet
 Stack.lineWidth: ✅
 Stack.shape: ✅
 Stack.stroke: ✅

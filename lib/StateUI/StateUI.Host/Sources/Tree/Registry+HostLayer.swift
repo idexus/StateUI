@@ -123,6 +123,7 @@ extension Registry {
     public func everyElementTakesItsKeys() {
         everyElementRealizes(KeyboardElementContract.keysTaken)
         everyElementRaises(KeyboardElementContract.keyPressed)
+        everyElementRaises(LayoutContract.focusWithinChanged)
     }
 
     /// Every element's view is dragged between views and takes what is dropped on it, by the host layer's rules
@@ -131,6 +132,7 @@ extension Registry {
     public func everyElementDragsAndDrops() {
         everyElementRealizes(ViewContract.isDraggable)
         everyElementRealizes(ViewContract.dragText)
+        everyElementRealizes(ViewContract.localDragScope)
         everyElementRealizes(ViewContract.allowsDrop)
         everyElementRaises(ViewContract.dragStarting)
         everyElementRaises(ViewContract.dragEnded)

@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Button.accessibilityActions: – UI Automation offers no action of an application's own words.
 Button.accessibilityPresence: ✅
@@ -49,13 +49,11 @@ Spacer.accessibilityHeading: ✅
 Spacer.isVisible: ✅
 Spinner.accessibilityLabel: ✅
 Spinner.scaleY: ✅
-SplitView.maximumHeight: ✅
-SplitView.maximumWidth: ✅
-SplitView.pivotX: ✅
-SplitWorkspace.accessibilityHeading: ✅
-SplitWorkspace.isVisible: ✅
-Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
-Stack.zIndex: ✅
+SplitView.accessibilityHeading: ✅
+SplitView.isVisible: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.pivotX: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.pivotX: ✅
@@ -77,7 +75,7 @@ Toggle.rotationY: ✓ read rotationY of Toggle: the host's own tip, checked agai
 Toggle.translationX: ✅
 Toggle.zIndex: ✅
 Toolbar.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-WebView.accessibilityLabel: ✅
-WebView.scaleY: ✅
-ZStack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-ZStack.accessibilityActions: – UI Automation offers no action of an application's own words.
+WebView.presentationFrame: ✅
+WebView.rotationX: ✓ read rotationX of WebView: the host's own tip, checked against the projection it laid on the element
+ZStack.accessibilityLabel: ✅
+ZStack.scaleY: ✅

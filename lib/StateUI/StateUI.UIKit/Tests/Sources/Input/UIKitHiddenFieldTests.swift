@@ -7,9 +7,6 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-private enum Note: SplitItem, Hashable {
-    case one, two
-}
 
 /// A field whose view stands hidden once a pass is laid out gives up the keyboard - its tab replaced, its pane shown
 /// nowhere, its own visibility taken away - while one a pass hides and the next shows again keeps it.
@@ -27,52 +24,26 @@ final class UIKitHiddenFieldTests: XCTestCase {
         try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view)
     }
 
-    /// A workspace of one group holding two tabs, each a field, its turns taken after every pass.
-    private func workspace(_ layout: State<SplitLayout<Note>>) -> UIKitRuntime {
-        let typed = State(wrappedValue: "")
+
+    /// The platform may lay out a hidden field before the render showing it again lands.
+    func testAFieldShownAgainBeforeResigningKeepsTheKeyboard() throws {
+        let showing = State(wrappedValue: true), typed = State(wrappedValue: "")
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitWorkspace(layout.projectedValue) { tab in
-                SplitTab("\(tab.item)") { TextField(typed.projectedValue).id("field-\(tab.item)") }
-            }
+            ZStack { TextField(typed.projectedValue).id("field") }.isVisible(showing.wrappedValue)
         }
+        defer { host.finish() }
         host.startTurns()
-        return host
-    }
-
-    /// A field whose tab another replaces stands hidden with its pane, and gives up the keyboard once the pass is
-    /// laid out.
-    func testAFieldWhoseTabIsReplacedGivesUpTheKeyboard() throws {
-        let layout = State(wrappedValue: SplitLayout<Note>(.group([.one, .two])))
-        let host = workspace(layout)
-        defer { host.finish() }
-        let field = try field("field-one", in: host)
-        XCTAssertTrue(field.becomeFirstResponder(), "the field takes the keyboard")
-        let tabs = layout.wrappedValue.openTabs.map(\.id)
-
-        try layout.wrappedValue.select(tabs[1])
-        spin { !field.isFirstResponder }
-        XCTAssertFalse(field.isFirstResponder, "hidden with its tab, it gives the keyboard up")
-    }
-
-    /// A pass that hides a field before the change showing it again has landed - a layout the keyboard forces ahead
-    /// of the turn - takes nothing from it: what stands hidden is decided after the pass is laid out.
-    func testAFieldOnePassHidesAndTheNextShowsKeepsTheKeyboard() throws {
-        let layout = State(wrappedValue: SplitLayout<Note>(.group([.one, .two])))
-        let host = workspace(layout)
-        defer { host.finish() }
-        let field = try field("field-one", in: host)
-        XCTAssertTrue(field.becomeFirstResponder(), "the field takes the keyboard")
-        let tabs = layout.wrappedValue.openTabs.map(\.id)
-
-        try layout.wrappedValue.select(tabs[1])
+        let field = try field("field", in: host)
+        XCTAssertTrue(field.becomeFirstResponder())
+        showing.wrappedValue = false
         host.runtime.pump.turn()
         host.layOut()
-        XCTAssertTrue(field.superview?.isHidden == true || field.isHidden || hiddenAbove(field), "the pass hid it")
-        try layout.wrappedValue.select(tabs[0])
+        XCTAssertTrue(hiddenAbove(field))
+        showing.wrappedValue = true
         host.runtime.pump.turn()
         host.layOut()
         spin { false }
-        XCTAssertTrue(field.isFirstResponder, "shown once the pass is laid out, it keeps the keyboard")
+        XCTAssertTrue(field.isFirstResponder)
     }
 
     /// A field whose own visibility is taken away gives up the keyboard once the pass is laid out.

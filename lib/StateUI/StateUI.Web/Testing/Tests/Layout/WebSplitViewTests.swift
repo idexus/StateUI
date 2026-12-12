@@ -12,6 +12,45 @@ final class WebSplitViewTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testAScopedWebViewKeepsItsDocumentAndFocusedFieldAcrossSplitPanes() throws {
+        let left = State(wrappedValue: true)
+        let contents = { VStack { WebView(html: "<input id='name' value='original'>").id("web-editor") }.id("opening") }
+        let host = WebRuntime.running(reducesMotion: true) {
+            SplitView(.horizontal) {
+                SplitView(.vertical) { if left.wrappedValue { contents() } }
+                SplitView(.vertical) { if !left.wrappedValue { contents() } }
+            }
+            .identityScope(keeping: ["opening"])
+        }
+        let initial = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let ready = "!!e.querySelector('iframe').contentDocument?.querySelector('#name')"
+        host.settle { (try? WebBrowser.truth(ready, on: initial.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(ready, on: initial.node))
+        try WebBrowser.run("""
+            const frame = e.querySelector('iframe'), doc = frame.contentDocument, field = doc.querySelector('#name');
+            e.originalEditor = { frame, doc, field, loads: 0 };
+            frame.addEventListener('load', () => e.originalEditor.loads++);
+            field.value = 'unsaved text';
+            field.focus();
+            field.setSelectionRange(2, 6);
+            """, on: initial.node)
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.step()
+            host.step()
+            let moved = try XCTUnwrap(host.views(WebIFrameView.self).first)
+            XCTAssertIdentical(moved, initial)
+            XCTAssertTrue(try WebBrowser.truth("""
+                (() => {
+                    const { frame, doc, field, loads } = e.originalEditor;
+                    return frame === e.querySelector('iframe') && frame.contentDocument === doc && loads === 0
+                        && document.activeElement === frame && doc.activeElement === field
+                        && field.value === 'unsaved text' && field.selectionStart === 2 && field.selectionEnd === 6;
+                })()
+                """, on: moved.node), "the same loaded document, its unsaved text, selection and keyboard focus")
+        }
+    }
+
     func testSplitAndDividerHaveDOMRealizations() {
         let made = WebRegistrations.registry.realization.elements
         XCTAssertTrue(made.contains("SplitView"))

@@ -45,6 +45,8 @@ class GTKView {
     /// The widget assistive technology meets as the view: its own, or the control a composed view shows.
     var presentedControl: GTKWidget { widget }
 
+    var localDropController: OpaquePointer?
+
     /// The controllers the view listens through, and what hears them; nil while it listens for nothing.
     private(set) var listening: GTKListening?
 
@@ -283,10 +285,18 @@ class GTKView {
     }
 
     private static func origin(of widget: GTKWidget, in root: GTKWidget) -> Point {
-        var from = graphene_point_t(x: 0, y: 0)
+        let border = boxOrigin(of: widget)
+        var from = graphene_point_t(x: Float(border.x), y: Float(border.y))
         var to = graphene_point_t()
         guard gtk_widget_compute_point(widget, root, &from, &to) != 0 else { return Point(x: 0, y: 0) }
         return Point(x: Double(to.x), y: Double(to.y))
+    }
+
+    /// The border box's top left in GTK's content coordinates.
+    static func boxOrigin(of widget: GTKWidget) -> Point {
+        var box = graphene_rect_t()
+        guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return .zero }
+        return Point(x: Double(box.origin.x), y: Double(box.origin.y))
     }
 
     /// Where GTK laid the widget out in its parent, in logical pixels, its CSS box and transform included.

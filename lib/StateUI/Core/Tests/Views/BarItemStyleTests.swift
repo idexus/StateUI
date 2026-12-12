@@ -352,38 +352,6 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertNil(try item("Platform", in: patches).properties["textColor"], "the platform's own look")
     }
 
-    /// A PANEL'S TOOL AND A BAR'S ACTION KEEP THEIR LOOKS APART: a page's button asking for a panel tool's look
-    /// wears none of the bar's actions', and a bar's action asking for it wears the bar's.
-    func testAPanelsToolAndABarsActionKeepTheirLooksApart() throws {
-        let sheet = StyleSheet { Style<Button>(.toolbarButton).textColor(.red) }
-        let tool = Renders().render(VStack { Button("Tool") {}.style(.panelTool) }.node, styles: sheet).subtree
-            .first { $0.type == ButtonContract.nodeType }
-        XCTAssertNotEqual(tool?.properties["textColor"], red, "a panel's tool")
-
-        let action = try item("Tool", in: bar(styles: sheet) { Button("Tool") {}.style(.panelTool) })
-        XCTAssertEqual(action.properties["textColor"], red, "a bar's action")
-    }
-
-    /// A PANEL'S TOOLS ARE NO BAR'S ITEMS: a button and a toggle among them wear the panel's tools' look, never the
-    /// bar's actions' or settings'.
-    func testAPanelsToolsWearNoBarsLook() throws {
-        let sheet = StyleSheet {
-            Style<Button>(.toolbarButton).textColor(.red)
-            Style<Toggle>(.toolbarToggle).textColor(.red)
-        }
-        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
-        let patch = Renders().render(ZStack {
-            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-                .panelToolbar { _ in
-                    Button("Save") {}
-                    Toggle("Lock", isOn: false)
-                }
-        }.node, styles: sheet)
-        let tools = patch.subtree.filter { [ButtonContract.nodeType, ToggleContract.nodeType].contains($0.type) }
-        XCTAssertEqual(Set(tools.compactMap { $0.properties[TextElementContract.text.token]?.string }).isSuperset(of: ["Save", "Lock"]), true)
-        for tool in tools { XCTAssertNotEqual(tool.properties["textColor"], red, "\(tool.type)") }
-    }
-
     /// A SETTING'S LOOK FOLLOWS THE ACTIONS' RULES: the platform's own look asked wears none, a sheet written anew
     /// dresses it again, the bottom's state stands over the role's setter by setter.
     func testASettingsLookFollowsTheActionsRules() throws {

@@ -73,7 +73,7 @@ final class SplitViewTests: XCTestCase {
         XCTAssertEqual(drawing.properties[.accessibilityPresence], AccessibilityPresence.hiddenWithContents.memberValue)
         let event = try XCTUnwrap(divider.events?[.contextChanged])
         let hovered = SplitDividerContext(orientation: .vertical, isHovered: true, isFocused: false, isResizing: false,
-                                         isRevealed: true, isDropTarget: false, isAdjustable: true)
+                                         isRevealed: true, isAdjustable: true)
         XCTAssertTrue(renders.fire(event, with: [hovered.memberValue]))
         let update = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
         XCTAssertEqual(update.children.map(\.id), [divider.id])
@@ -94,17 +94,16 @@ final class SplitViewTests: XCTestCase {
                                       manufacturer: device.manufacturer, name: device.name,
                                       platformVersion: device.platformVersion, isVirtual: device.isVirtual)
         defer { HostBoundary.setDeviceInfo(standing) }
-        func dots(on formFactor: FormFactor) -> (room: Double, workspace: Double, dot: [MemberValue?], spacing: MemberValue?) {
+        func dots(on formFactor: FormFactor) -> (room: Double, dot: [MemberValue?], spacing: MemberValue?) {
             HostBoundary.setDeviceInfo(HostDeviceInfo(formFactor: formFactor, platform: "", model: "", manufacturer: "",
                                                       name: "", platformVersion: "", isVirtual: nil))
             var stack = ZStack()
             stack.node.children = SplitDividerStyle.dots.drawing(SplitDividerContext(
                 orientation: .vertical, isHovered: false, isFocused: false, isResizing: false, isRevealed: true,
-                isDropTarget: false, isAdjustable: true))
+                isAdjustable: true))
             let drawing = Renders().render(stack.node)
             let row = drawing.subtree.first { $0.children.contains { $0.type == EllipseContract.nodeType } }
-            return (DividedElementContract.defaultThickness(of: SplitViewContract.nodeType, style: .dots),
-                    DividedElementContract.defaultThickness(of: SplitWorkspaceContract.nodeType, style: .dots),
+            return (DividedElementContract.defaultThickness(style: .dots),
                     drawing.subtree.filter { $0.type == EllipseContract.nodeType }.map { $0.properties[VisualElementContract.width.token] },
                     row?.properties[StackElementContract.spacing.token])
         }
@@ -112,7 +111,7 @@ final class SplitViewTests: XCTestCase {
             var stack = ZStack()
             stack.node.children = style.drawing(SplitDividerContext(
                 orientation: .vertical, isHovered: lit, isFocused: false, isResizing: false, isRevealed: true,
-                isDropTarget: false, isAdjustable: true))
+                isAdjustable: true))
             let shape = Renders().render(stack.node).subtree.first { $0.type == type }
             return [shape?.properties[VisualElementContract.width.token], shape?.properties[VisualElementContract.height.token]]
         }
@@ -121,13 +120,8 @@ final class SplitViewTests: XCTestCase {
             XCTAssertEqual(mark(.capsule, CapsuleContract.nodeType), [.number(4.5), .number(36)], "\(formFactor)")
             XCTAssertEqual(mark(.line, RectangleContract.nodeType, lit: true).first, .number(2), "\(formFactor)")
             XCTAssertEqual(touched.room, 6, "\(formFactor)")
-            XCTAssertEqual(touched.workspace, 6, "\(formFactor)")
             XCTAssertEqual(touched.dot, Array(repeating: .number(3), count: 3), "\(formFactor)")
             XCTAssertEqual(touched.spacing, .number(3), "\(formFactor)")
-            HostBoundary.setPanelInset(10)
-            XCTAssertEqual(DividedElementContract.defaultThickness(of: SplitWorkspaceContract.nodeType, style: .dots), 10,
-                           "\(formFactor): a stated panel inset still comes first in a workspace")
-            HostBoundary.setPanelInset(nil)
         }
         for formFactor in [FormFactor.desktop, .unknown] {
             let pointed = dots(on: formFactor)
@@ -142,7 +136,7 @@ final class SplitViewTests: XCTestCase {
         let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
         func context(hovered: Bool = false, focused: Bool = false, resizing: Bool = false, revealed: Bool) -> SplitDividerContext {
             SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: focused, isResizing: resizing,
-                                isRevealed: revealed, isDropTarget: false, isAdjustable: true)
+                                isRevealed: revealed, isAdjustable: true)
         }
         func look(_ style: SplitDividerStyle, _ told: SplitDividerContext) -> HostPatch {
             var stack = ZStack()
@@ -200,7 +194,7 @@ final class SplitViewTests: XCTestCase {
         XCTAssertTrue(divider.children.isEmpty, "the platform's line at rest")
         let event = try XCTUnwrap(divider.events?[.contextChanged], "a line at rest still hears the pointer")
         let hovered = SplitDividerContext(orientation: .vertical, isHovered: true, isFocused: false, isResizing: false,
-                                          isRevealed: true, isDropTarget: false, isAdjustable: true)
+                                          isRevealed: true, isAdjustable: true)
         XCTAssertTrue(renders.fire(event, with: [hovered.memberValue]))
         let update = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
         XCTAssertTrue(update.subtree.contains { $0.type == RectangleContract.nodeType }, "the accent line under the pointer")

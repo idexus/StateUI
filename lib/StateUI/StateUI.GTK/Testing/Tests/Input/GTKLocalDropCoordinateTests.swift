@@ -1,0 +1,87 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+import CStateUIGTK
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIGTK
+@testable import StateUIGTKDriver
+
+@MainActor final class GTKLocalDropCoordinateTests: XCTestCase {
+    func testAnEnclosingSourceCannotTakeItsDescendantsNativeDrag() throws {
+        try onUIThread {
+            let area = LocalDrag<Int>()
+            var received: [Int] = []
+            let host = GTKRuntime.running(reducesMotion: true) {
+                ZStack {
+                    HStack { Button("Child") { }.dragValue(1, in: area).id("child") }
+                        .dragValue(2, in: area).id("parent")
+                }
+                .width(240).height(150)
+                .onLocalDrop(in: area) { value, phase, _, _ in
+                    if phase == .ended { received.append(value) }
+                }
+                .id("surface")
+            }
+            host.layOut()
+            @MainActor func view(_ key: String) throws -> GTKView {
+                try XCTUnwrap((host.runtime.tree.root?.first(id: .named(key))?.native as? GTKElement)?.view)
+            }
+            let child = try XCTUnwrap(try view("child").dragAndDrop)
+            let parent = try XCTUnwrap(try view("parent").dragAndDrop)
+            let surface = try view("surface")
+            XCTAssertTrue(child.preparePart(nil, at: .zero))
+            child.partBegan()
+            XCTAssertFalse(parent.preparePart(nil, at: .zero))
+            child.partMoved(to: Point(x: 80, y: 60), over: surface.widget)
+            child.partEnded(taken: true)
+            XCTAssertEqual(received, [1])
+            XCTAssertTrue(parent.preparePart(nil, at: .zero))
+            parent.partBegan()
+            parent.partMoved(to: Point(x: 80, y: 60), over: surface.widget)
+            parent.partEnded(taken: true)
+            XCTAssertEqual(received, [1, 2])
+        }
+    }
+
+    func testTheNativeButtonDragsFromItsContentToASurfaceInBorderCoordinates() throws {
+        try onUIThread {
+            let area = LocalDrag<Int>()
+            var beginnings: [Point] = [], endings: [Point] = []
+            let host = GTKRuntime.running(reducesMotion: true) {
+                ZStack {
+                    Button("Drag") { }.padding(12)
+                        .dragValue(1, in: area)
+                        .area(.absolute(Rect(x: 10, y: 10, width: 80, height: 50)))
+                        .id("source")
+                }
+                .width(180).height(110)
+                .onLocalDrop(in: area) { _, phase, at, _ in
+                    if phase == .began { beginnings.append(at) }
+                    if phase == .ended { endings.append(at) }
+                }
+                .id("surface")
+            }
+            host.layOut()
+            @MainActor func view(_ key: String) throws -> GTKView {
+                try XCTUnwrap((host.runtime.tree.root?.first(id: .named(key))?.native as? GTKElement)?.view)
+            }
+            let source = try view("source"), surface = try view("surface")
+            let drag = try XCTUnwrap(source.dragAndDrop)
+            var press = graphene_point_t(x: 3, y: 4), inSurface = graphene_point_t()
+            XCTAssertNotEqual(gtk_widget_compute_point(source.widget, surface.widget, &press, &inSurface), 0)
+            let start = Point(x: Double(inSurface.x), y: Double(inSurface.y))
+            drag.preparePart(nil, at: Point(x: 3, y: 4))
+            drag.partBegan()
+            drag.partMoved(to: Point(x: 100, y: 70), over: surface.widget)
+            drag.partEnded(taken: true)
+            XCTAssertEqual(beginnings, [start])
+            XCTAssertEqual(endings, [Point(x: 100, y: 70)])
+            let global = try XCTUnwrap(source.frameReport(corner: source.cornerAsDrawn))
+            let outer = try XCTUnwrap(surface.frameReport(corner: surface.cornerAsDrawn))
+            XCTAssertEqual(global[4] - outer[4], 10, accuracy: 1)
+            XCTAssertEqual(global[5] - outer[5], 10, accuracy: 1)
+        }
+    }
+}

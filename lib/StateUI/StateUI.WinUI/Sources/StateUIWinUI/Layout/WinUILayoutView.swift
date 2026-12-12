@@ -115,6 +115,13 @@ class WinUILayoutView: WinUIView {
         invalidateMeasurements()
     }
 
+    /// XAML requires a child to leave its old panel before another panel inserts it.
+    func releaseForTransfer(_ view: WinUIView) {
+        guard held.contains(where: { $0 === view }) else { return }
+        setChildren(held.filter { $0 !== view })
+        view.placingLayout = nil
+    }
+
     /// Holds `views` in the panel in this order, the one it draws them in, over the box.
     func setChildren(_ views: [WinUIView]) {
         guard boxView !== heldBox || views.count != held.count || !zip(views, held).allSatisfy({ $0 === $1 })

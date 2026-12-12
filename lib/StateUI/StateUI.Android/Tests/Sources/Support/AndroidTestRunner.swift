@@ -48,7 +48,6 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidWebViewTests.allTests),
     testCase(AndroidSliderViewTests.allTests),
     testCase(AndroidTextInputViewTests.allTests),
-    testCase(AndroidSplitWorkspaceTests.allTests),
     testCase(AndroidStackViewTests.allTests),
     testCase(AndroidGridViewTests.allTests),
     testCase(AndroidZStackViewTests.allTests),

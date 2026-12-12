@@ -102,8 +102,10 @@ final class GTKScrollView: GTKLayoutView {
         }
     }
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padDocument()
@@ -141,6 +143,7 @@ final class GTKScrollView: GTKLayoutView {
     var standing: (offset: Point, reach: Point) { scroller.standing }
 
     private func scrolled(to standing: Point) {
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)

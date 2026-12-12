@@ -64,7 +64,7 @@
 
     /// Stands each pane and divider where the last `present` put it, by its index in `mounts`, through `place`; the
     /// place of a pane it left out stops, and takes its next place at once.
-    /// Design: docs/design/host/workspace.md#places-on-the-way
+    /// Design: docs/design/host/layout.md#resizable-splits
     public func arrange(mounts: [UInt64], in places: TravelingPlaces, place: (Int, Rect) -> Void) {
         for (index, mount) in mounts.enumerated() where frames.indices.contains(index) {
             if let frame = frames[index] { place(index, frame) } else { places.hide(mount: mount) }

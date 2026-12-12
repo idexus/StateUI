@@ -39,6 +39,9 @@ apps/HelloWorld/Platforms/Android/ HelloWorld Android head
 apps/HelloWorld/Platforms/WinUI/   HelloWorld WinUI head
 apps/HelloWorld/Platforms/GTK/     HelloWorld GTK head
 apps/HelloWorld/Platforms/Web/     HelloWorld Web head
+apps/Studio/Sources/               Studio's split document workspace
+apps/Studio/Tests/                 Studio's workspace behavior
+apps/Studio/Platforms/             Studio's six host heads
 editors/VSCode/                    the VS Code extension: new application, build, run, debug and test for every head
 ```
 
@@ -306,11 +309,12 @@ swift test --package-path lib/StateUI/StateUI.Testing
 swift test --package-path lib/StateUI/StateUI.AppKit
 swift test --package-path apps/Gallery
 swift test --package-path apps/HelloWorld
+swift test --package-path apps/Studio
 ```
 
 `stateui repo test --plan portable` runs the owner packages' suites every
 machine runs, each apart; `--plan native` this machine's host suites, and on a
-Mac the Gallery and HelloWorld again with the trait `AppKit`,
+Mac the Gallery, HelloWorld and Studio again with the trait `AppKit`,
 on a build directory of their own:
 
 ```bash
@@ -398,7 +402,7 @@ On GitHub each suite has a workflow of its own, so each shows its own state,
 the core apart from the hosts: **Core macOS**, **Core Linux** and **Core
 Windows** (`build-mac.yml`, `build-linux.yml`, `build-windows.yml` - the core,
 the host layer, the conformance runner and the application-testing package,
-and the Gallery and HelloWorld), and one for each host - **AppKit**, **UIKit**
+and the Gallery, HelloWorld and Studio), and one for each host - **AppKit**, **UIKit**
 (an iPhone and an iPad simulator),
 **Android** (the test APK built on macOS, run on a Linux emulator), **WinUI**,
 **GTK** and **Web** - and **stateui tool** (`cli.yml`), the tool's suites on

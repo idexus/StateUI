@@ -127,55 +127,6 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(try opening(button(menu: false, clicks: true, type: .toolbarButton)), .none)
     }
 
-    /// A tool in a workspace panel's `…` stands as the same button behind a bar's overflow does: the core's `…` and the
-    /// host layer's overflow say one thing for a split button, a menu and a button whose menu holds nothing.
-    func testAPanelsMenuSaysWhatABarsOverflowSays() throws {
-        func said(_ entry: MenuEntry) -> String {
-            switch entry.kind {
-            case .separator: "-"
-            case .submenu: "\(entry.title)[\(entry.entries.map(said).joined(separator: ";"))]"
-            case .choices: "{\(entry.entries.map(said).joined(separator: ";"))}"
-            case .heading: "#\(entry.title)"
-            case .item, .option: entry.title
-            }
-        }
-        func said(_ node: Node) -> String {
-            let words = node.properties[TextElementContract.text.token]?.string ?? "?"
-            switch node.type {
-            case MenuSeparatorContract.nodeType: return "-"
-            case MenuContract.nodeType: return "\(words)[\(node.children.map(said).joined(separator: ";"))]"
-            case MenuHeadingContract.nodeType: return "#\(words)"
-            case MenuPickerContract.nodeType:
-                return "{\((node.properties[ChoiceElementContract.options.token]?.strings ?? []).joined(separator: ";"))}"
-            default: return words
-            }
-        }
-        func barButton(_ element: MountedElement) -> MountedElement? {
-            element.type == .toolbarButton ? element : element.children.lazy.compactMap(barButton).first
-        }
-        let tools: [(tool: Node, onABar: () -> ToolbarContent)] = [
-            (Button("Save") {}.menu { Button("Save as") {} }.node, {
-                ToolbarBuilder.buildExpression(Button("Save") {}.menu { Button("Save as") {} }.placement(at: .overflow))
-            }),
-            (Menu("Sort") { Button("By name") {} }.node, {
-                ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }.placement(at: .overflow))
-            }),
-            (Button("Pin") {}.menu {}.node, {
-                ToolbarBuilder.buildExpression(Button("Pin") {}.menu {}.placement(at: .overflow))
-            }),
-        ]
-        var panel: [String] = []
-        for (tool, onABar) in tools {
-            let runtime = HostRuntime.still()
-            runtime.tree.apply(Differ().reconcile(nil, with: VStack { Text("Page").toolbar(.top, onABar) }.node).patch,
-                               complete: true)
-            let button = try XCTUnwrap(runtime.tree.root.flatMap(barButton))
-            let inPanel = SplitGroupMenu.overflowEntries(of: tool).map(said).joined(separator: ";")
-            XCTAssertEqual(inPanel, said(ButtonMenu.overflowEntry(of: button)))
-            panel.append(inPanel)
-        }
-        XCTAssertEqual(panel, ["Save[Save;-;Save as]", "Sort[By name]", "Pin"], "and what they say")
-    }
 
     /// A bar's button whose menu holds nothing stands behind the overflow as its own item - a split one and one whose
     /// click opens its menu alike - never a submenu of nothing.

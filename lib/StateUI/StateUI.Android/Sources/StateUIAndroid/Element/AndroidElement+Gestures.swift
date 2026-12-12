@@ -11,8 +11,8 @@ extension AndroidElement {
     /// reader's, the keyboard's; runs of taps, a press dragged, a pinch and the pointer are the listener's.
     func configureGestures() {
         guard let view else { return }
-        // A part its workspace carries is dragged as Android's own drag and drop, its shadow under the finger.
-        let carried = element.isCarriedByWorkspace
+        // A private value is dragged as Android's own drag and drop, its shadow under the finger.
+        let carried = element.carriesLocalValue
         let hearing = carried ? element.hearing.subtracting([.drags]) : element.hearing
         let count = max(1, element.whole(.tapCount) ?? 1)
         let heard: (HeardInput) -> Bool = { [weak self] heard in

@@ -204,10 +204,15 @@ Then open the repository in VS Code:
 [StateUI for VS Code](docs/editors/VSCode/README.md) covers the extension's
 hosts and commands, including **StateUI: New Application**.
 
+Choose **Studio** to open the document editor. Drag a tab to the edge of a
+panel to split it or into another panel to join it. Its window layout, tabs,
+tools and status bar are ordinary application code. [Studio sources](apps/Studio/Sources)
+
 From a terminal, the same builds and suites are:
 
 ```bash
 stateui build --project apps/Gallery --host appkit            # the AppKit Gallery bundle
+stateui run --project apps/Studio --host appkit                # open the Studio editor
 stateui run --project apps/Gallery --host uikit --device "iPhone 18 Pro"   # the UIKit Gallery, on a simulator
 stateui run --project apps/Gallery --host android --device emulator-5554   # the Android Gallery
 stateui repo test --plan portable                              # the Swift suites every machine runs
@@ -250,7 +255,7 @@ above is one workflow.
 
 **Core macOS**, **Core Linux** and **Core Windows** run the core's suites on
 each machine - StateUI, the host layer and the conformance runner, and the
-Gallery's and HelloWorld's too; Core macOS runs the core's own once more
+suites of Gallery, HelloWorld and Studio; Core macOS runs the core's own once more
 under Thread Sanitizer. Each host has a workflow of its own
 that runs its suite with every verdict held: **AppKit**, **UIKit** on an
 iPhone and an iPad simulator, **Android** built on macOS and run on an

@@ -1,25 +1,26 @@
-# revision 18.1
+# revision 20.1
 Grid.clipsContent: ✅
+Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - AppKit's driver has no path for it yet
 MotionLayout.clipsContent: ✅
+MotionLayout.focusWithinChanged: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ◐ cannot read letsInputThrough of MotionLayout - AppKit's driver has no path for it yet
 SplitView.clipsContent: ✅
+SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: ✅
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: ◐ cannot read letsInputThrough of SplitView - AppKit's driver has no path for it yet
-SplitWorkspace.clipsContent: ✅
-SplitWorkspace.ignoresSafeArea: ✅
-SplitWorkspace.layoutBodies: ✅
-SplitWorkspace.letsInputThrough: ◐ cannot read letsInputThrough of SplitWorkspace - AppKit's driver has no path for it yet
 Stack.clipsContent: ✅
+Stack.focusWithinChanged: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅
 Stack.letsInputThrough: ◐ cannot read letsInputThrough of Stack - AppKit's driver has no path for it yet
 ZStack.clipsContent: ✅
+ZStack.focusWithinChanged: ✅
 ZStack.ignoresSafeArea: ✅
 ZStack.layoutBodies: ✅
 ZStack.letsInputThrough: ◐ cannot read letsInputThrough of ZStack - AppKit's driver has no path for it yet

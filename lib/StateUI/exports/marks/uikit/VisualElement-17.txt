@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.isVisible: ✅
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Button.zIndex: ✅
@@ -32,10 +32,8 @@ Slider.opacity: ✅
 Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Spinner.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-SplitView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-SplitWorkspace.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-Stack.opacity: ✅
-Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Stack.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Stepper.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Surface.isVisible: ✅
 Surface.rotation: ✓ read rotation of Surface: the host's own transform, checked against the layer it composed itself
@@ -51,6 +49,6 @@ Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checke
 Toggle.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Toolbar.opacity: ✅
 Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-ZStack.layoutDirection: ✅
-ZStack.zIndex: ✅
+WebView.isVisible: ✅
+WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityAdjusted: ✅

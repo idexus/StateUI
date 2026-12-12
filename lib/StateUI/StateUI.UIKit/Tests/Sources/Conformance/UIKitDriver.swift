@@ -68,7 +68,7 @@ final class UIKitDriver: HostDriver {
     /// The press a finger holds down between the acts that put it down, drag it and lift it.
     var press: (pan: DrivenPan, dragging: Bool)?
 
-    /// A part its workspace carries, held by the driver: its mount and where the press began.
+    /// A private value, held by the driver: its mount and where the press began.
     var heldPart: (mount: UInt64, start: Point)?
 
     var register: HostRegister { UIKitRealization.register }
@@ -464,7 +464,7 @@ final class UIKitDriver: HostDriver {
             try touch(element) { listening, view in Self.pinch(listening, on: view, by: scale, at: share) }
         case (.rotate(let degrees, _), _):
             try touch(element) { listening, view in Self.rotate(listening, on: view, by: degrees) }
-        // A part its workspace carries: its drag and drop's way, told as the session tells it, step by step.
+        // A private value: its drag and drop's way, told as the session tells it, step by step.
         case (.pressDown(let point), _) where (element.native as? UIKitElement)?.dragAndDrop?.carriesPart == true:
             heldPart = (element.mount, point)
             (element.native as? UIKitElement)?.dragAndDrop?.dragged(.began, x: 0, y: 0, from: point)

@@ -12,6 +12,13 @@ public enum ZStackContract: ElementContract {
     /// It is a layout; the area each child stands in is the child's own.
     public static let tiers: [any Tier.Type] = [LayoutContract.self]
 
+    /// The number of the private drag area this surface takes values from.
+    public static let localDropScope = ElementProperty<Self, Int>("localDropScope", layer: .structure, travels: false)
+
+    /// A drag of the area's own value changed, in surface coordinates and its resolved reading direction.
+    public static let localDropUpdated = ElementEvent<Self, (GesturePhase, Point, LayoutDirection)>(
+        "localDropUpdated", layer: .native)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = []
+    public static let members: [any ContractMember] = [localDropScope, localDropUpdated]
 }

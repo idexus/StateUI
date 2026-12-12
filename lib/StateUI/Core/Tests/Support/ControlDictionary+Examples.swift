@@ -141,17 +141,6 @@ extension ControlDictionary {
             .columnSpacing(12)
             """#),
 
-        (SplitWorkspaceContract.self, #"""
-            enum Note: String, SplitItem { case readme, todo }
-            @State var layout = SplitLayout<Note>(.columns(.group([.readme]), .group([.todo])))
-
-            SplitWorkspace($layout) { tab in
-                SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }
-            }
-            .panelShape(.roundedRectangle(12))
-            .dividerThickness(8)
-            """#),
-
         (SplitViewContract.self, #"""
             SplitView(.horizontal) {
                 Text("Source").splitLength(.proportional(2))

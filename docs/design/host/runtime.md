@@ -1526,3 +1526,15 @@ the host hands the core with who wrote it - the user, a measurement, an
 animation's frame, the program's stop - and an **act** a call the application
 makes on a control through its handle or of its application's tier. [The
 glossary](../glossary.md) maps every StateUI term to the common one.
+
+## A private value dragged inside a surface
+
+A `LocalDrag<Value>` is one area's identity. Its source holds the Swift value and its surrounding
+ZStack receives it. Only the area number crosses in the patch. A source inside another area's
+surface starts no local session. The source and receiver can belong to one window alone.
+
+The native drag carries a private format and the source's image. The source tells its movement
+from the press in window coordinates. The host subtracts the receiving surface's current origin
+for every report, including after layout or scrolling. It pairs the source's beginning with the
+receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
+Cancellation, a source leaving or a lift outside clears the receiver's preview.

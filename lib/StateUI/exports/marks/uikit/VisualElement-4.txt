@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityLabel: ✅
 Button.accessibilityPresence: ✅
 Canvas.maximumHeight: ✅
@@ -46,11 +46,10 @@ Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
 Spinner.scale: ✓ read scale of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityPresence: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHint: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityPresence: ✅
 Surface.accessibilityLabel: ✅
 Text.height: ✅
@@ -67,9 +66,9 @@ Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
 Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.accessibilityHint: ✅
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.minimumHeight: ✅
-WebView.minimumWidth: ✅
-WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityPresence: ✅
+WebView.accessibilityLabel: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.minimumHeight: ✅
+ZStack.minimumWidth: ✅
+ZStack.scale: ✓ read scale of ZStack: the host's own transform, checked against the layer it composed itself

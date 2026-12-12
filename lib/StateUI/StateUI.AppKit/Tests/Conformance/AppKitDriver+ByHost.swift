@@ -9,7 +9,7 @@
 extension AppKitDriver {
     func byHost(_ ability: String) -> String? {
         let (act, element) = (Ability(ability).act, Ability(ability).element)
-        if element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(act) { return "the drag source's phases told by the driver, no dragging session" }
+        if element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(act) { return "the drag source's phases told by the driver, no dragging session" }
         switch act {
         case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
              "cancelPress":

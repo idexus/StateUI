@@ -1,4 +1,4 @@
-# revision 21.1
+# revision 22.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -29,7 +29,6 @@ Slider.accessibilityIdentifier: ✅
 Spacer.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
 SplitView.accessibilityIdentifier: ✅
-SplitWorkspace.accessibilityIdentifier: ✅
 Stack.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
 Surface.accessibilityIdentifier: ✅

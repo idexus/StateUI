@@ -50,7 +50,7 @@ final class WebDriver: HostDriver {
         if ability.hasPrefix("read longPressDuration of ") {
             return "the relay's own wait: a page hears no long press of the browser's"
         }
-        if Ability(ability).element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+        if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
             return "the DOM's drag events told by the driver, no drag the browser began"
         }
         // An act is noted with the element it is done on: its reason is the act's, on any element.
@@ -81,7 +81,7 @@ final class WebDriver: HostDriver {
 
     var runtime: WebRuntime?
 
-    /// Where the press on a part its workspace carries began, while the driver holds it.
+    /// Where the press on a private value began, while the driver holds it.
     var heldPart: Point?
 
     /// What the host writes to its log, as the driver hears it.

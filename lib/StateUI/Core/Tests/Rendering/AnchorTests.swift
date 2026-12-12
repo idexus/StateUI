@@ -213,7 +213,7 @@ final class AnchorTests: XCTestCase {
         let next = try XCTUnwrap(sameAnchor.subtree.first { $0.type == .splitDivider })
         let event = try XCTUnwrap(next.events?[.contextChanged])
         let hover = SplitDividerContext(orientation: .vertical, isHovered: true, isFocused: false,
-                                       isResizing: false, isRevealed: true, isDropTarget: false, isAdjustable: true)
+                                       isResizing: false, isRevealed: true, isAdjustable: true)
         XCTAssertTrue(renders.fire(event, with: [hover.memberValue]))
         let decoration = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
         XCTAssertTrue(decoration.subtree.contains { $0.properties[.text] == .string("Over Reopened") })

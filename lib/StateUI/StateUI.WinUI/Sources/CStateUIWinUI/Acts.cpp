@@ -156,6 +156,17 @@ bool stateui::holdsFocus(xaml::UIElement const &element) {
     return within(focused(element), element);
 }
 
+extern "C" StateUIObjectRef stateui_winui_focused_descendant(StateUIObjectRef handle) {
+    try {
+        auto element = as<xaml::UIElement>(handle);
+        auto current = focused(element);
+        return current && within(current, element) ? detach(current.try_as<xaml::UIElement>()) : nullptr;
+    } catch (...) {
+        report("reading the focused descendant");
+        return nullptr;
+    }
+}
+
 extern "C" bool stateui_winui_focused(StateUIObjectRef handle) {
     try {
         return holdsFocus(as<xaml::UIElement>(handle));

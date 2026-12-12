@@ -392,7 +392,7 @@ final class AndroidRuntime {
 
     /// Hears every move of the focus in the root's window - the window's own listener, which a view's own focus
     /// listener does not reach as the focus moves between the views a layout holds.
-    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    /// Design: docs/design/host/runtime.md#the-focus
     func watchFocus() {
         guard focusWatch == nil else { return }
         let listener = Java.new(JavaAPI.listener, JavaAPI.newListener, .long(0))
@@ -411,11 +411,11 @@ final class AndroidRuntime {
         focusWatch = nil
     }
 
-    /// The focus moved somewhere in the root's window: every workspace hears where it stands, a view holding it where
+    /// The focus moved somewhere in the root's window: each observing layout hears where it stands, a view holding it where
     /// it or a view in it has it.
-    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    /// Design: docs/design/host/runtime.md#the-focus
     func focusMoved() {
-        runtime.tree.root?.tellWorkspacesTheFocusMoved { element in
+        runtime.tree.root?.reportLayoutFocus { element in
             (element.native as? AndroidElement)?.view.map { Java.callBool($0.outermost, JavaAPI.hasFocus) }
         }
     }
@@ -423,6 +423,7 @@ final class AndroidRuntime {
     /// Android told what stands over the root now, in pixels: every arrangement it shows stands under it again.
     func insetsChanged(left: Int32, top: Int32, right: Int32, bottom: Int32, keyboard: Int32) {
         keyboardStands = keyboard > 0
+        runtime.tree.root?.first(type: .window)?.reportOnScreenKeyboard(keyboardStands)
         let insets = Clearance(
             top: Double(top) / density, left: Double(left) / density,
             bottom: SafeAreaArithmetic.bottom(system: Double(bottom), keyboard: Double(keyboard)) / density,
@@ -435,6 +436,7 @@ final class AndroidRuntime {
     /// Hands what stands over the root to every arrangement standing in it - the window's, a full sheet's page - and
     /// to the overlays.
     private func standUnderTheWindowsInsets() {
+        runtime.tree.root?.first(type: .window)?.reportOnScreenKeyboard(keyboardStands)
         (shownWindow.arrangement?.android.view as? AndroidLayoutView)?.roomInsets = windowInsets
         for overlay in shownWindow.overlays { (overlay.android.view as? AndroidLayoutView)?.roomInsets = windowInsets }
         sheets.standUnder(windowInsets)

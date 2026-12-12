@@ -70,9 +70,11 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     var scroller: UIScrollView { collection }
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear: its first and last items scroll out from under the bars, its end kept as they grow.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != kept.clearance else { return }
         // A new inset ends a glide under way, and UIKit tells that as the glide's end: the glide takes the inset alone,
         // is owed still, and sets out again to its item in the room the inset leaves.
@@ -306,6 +308,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         holders.showing(shownIdentities)
+        localEdgesChanged()
         standingChanged?()
     }
 

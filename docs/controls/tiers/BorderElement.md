@@ -15,7 +15,7 @@ VStack {
 .lineWidth(1)
 ```
 
-Worn by: [Button](../Button.md) · [Grid](../Grid.md) · [MotionLayout](../MotionLayout.md) · [ScrollView](../ScrollView.md) · [SearchField](../SearchField.md) · [Spacer](../Spacer.md) · [SplitView](../SplitView.md) · [SplitWorkspace](../SplitWorkspace.md) · [Stack](../Stack.md) · [Surface](../Surface.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarGroup](../ToolbarGroup.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md) · [ZStack](../ZStack.md)
+Worn by: [Button](../Button.md) · [Grid](../Grid.md) · [MotionLayout](../MotionLayout.md) · [ScrollView](../ScrollView.md) · [SearchField](../SearchField.md) · [Spacer](../Spacer.md) · [SplitView](../SplitView.md) · [Stack](../Stack.md) · [Surface](../Surface.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarGroup](../ToolbarGroup.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md) · [ZStack](../ZStack.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/BorderElementContract.swift`.
 

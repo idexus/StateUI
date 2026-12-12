@@ -222,6 +222,7 @@ enum UIKitRealization {
             reason: "UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none."),
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .complete(WindowContract.created),
+        .complete(WindowContract.keyboardVisibilityChanged),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),
         .complete(WindowContract.destroying),
         .notPlanned(WindowContract.floatsOnTop,

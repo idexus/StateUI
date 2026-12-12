@@ -17,22 +17,6 @@ extension AndroidRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
-        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
-        // places its panes.
-        // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in AndroidSplitView(takingParts: ()) }) { surface in
-            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
-                view.invalidateMeasurements()
-            }
-            surface.applies(boxMembers) { view, values in applyBox(view, values) }
-            surface.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            surface.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
-            surface.declares(SplitWorkspaceContract.branchResized)
-            surface.declares(SplitWorkspaceContract.dropTargetChanged)
-            surface.declares(SplitWorkspaceContract.dropped)
-            surface.declares(SplitWorkspaceContract.focusEntered)
-            surface.declares(SplitWorkspaceContract.variantChanged)
-        }
         registry.add(SplitDividerContract.self, create: { _ in AndroidSplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
             divider.declares(SplitDividerContract.contextChanged)
@@ -61,8 +45,9 @@ extension AndroidRegistrations {
         registry.add(SeparatorContract.self, create: { _ in AndroidSeparatorView() })
 
         registry.add(GridContract.self, create: { _ in AndroidGridView() }) { grid in
+            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
                 PaddingElementContract.padding) { view, values in
                 view.rows = values[GridContract.rows] ?? []
                 view.columns = values[GridContract.columns] ?? []
@@ -76,6 +61,8 @@ extension AndroidRegistrations {
         }
 
         registry.add(ZStackContract.self, create: { _ in AndroidZStackView() }) { layout in
+            layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
+            layout.declares(ZStackContract.localDropUpdated)
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(boxMembers) { view, values in applyBox(view, values) }
             layout.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }

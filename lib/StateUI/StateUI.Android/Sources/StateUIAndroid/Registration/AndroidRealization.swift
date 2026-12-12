@@ -235,6 +235,7 @@ enum AndroidRealization {
             missing: "Android's HttpURLConnection sends OPTIONS, GET, HEAD, POST, PUT, DELETE, TRACE and PATCH only: a request with another method fails with that reason."),
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .complete(WindowContract.created),
+        .complete(WindowContract.keyboardVisibilityChanged),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),
         .complete(WindowContract.destroying),
         .complete(SessionElementContract.stopped, on: WindowContract.self),

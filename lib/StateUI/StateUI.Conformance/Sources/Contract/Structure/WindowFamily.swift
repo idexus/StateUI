@@ -16,6 +16,19 @@
     /// Every case written for the contract: its own members, and a tier's its family takes up.
     @MainActor static var written: [ConformanceCase] {
         [
+            ConformanceCase("theWindowReportsTheOnScreenKeyboard", proves: [
+                VerdictSubject(WindowContract.keyboardVisibilityChanged),
+            ]) { s in
+                let visible = Received<Bool>()
+                s.start { KeyboardVisibilityPage(visible: visible) }
+                s.settle { visible.values.last == false }
+                try s.standUnderKeyboard(height: 240)
+                s.settle { visible.values.last == true }
+                s.expect(visible.values.last, true)
+                try s.standUnderKeyboard(height: 0)
+                s.settle { visible.values.last == false }
+                s.expect(visible.values.last, false)
+            },
             ConformanceCase("aWindowIsMadeAndComesToTheFront", proves: [
                 VerdictSubject(WindowContract.self), VerdictSubject(WindowContract.created),
             ]) { s in
@@ -382,5 +395,17 @@ struct TitledPage: View {
             }.id("open")
         }
         .pageTitle("Notes")
+    }
+}
+
+private struct KeyboardVisibilityPage: View {
+    @Environment(\.window) private var window
+    let visible: Received<Bool>
+
+    var body: some View {
+        let covered = window.isOnScreenKeyboardVisible
+        return Text(covered ? "Typing" : "Ready")
+            .onCreated { visible.values.append(covered) }
+            .onChanged(covered) { visible.values.append(covered) }
     }
 }

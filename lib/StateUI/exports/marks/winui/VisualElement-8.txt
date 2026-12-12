@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Button.accessibilityActions: – UI Automation offers no action of an application's own words.
 Button.accessibilityLabel: ✅
@@ -52,12 +52,9 @@ Slider.scaleX: ✅
 Spacer.accessibilityValue: ✅
 Spinner.presentationFrame: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own tip, checked against the projection it laid on the element
-SplitView.accessibilityHeading: ✅
-SplitView.isVisible: ✅
-SplitWorkspace.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.pivotX: ✅
+SplitView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Stack.accessibilityHeading: ✅
+Stack.isVisible: ✅
 Stepper.accessibilityHeading: ✅
 Stepper.isVisible: ✅
 Surface.layoutDirection: ✓ read layoutDirection of Surface: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
@@ -82,7 +79,10 @@ Toggle.translationX: ✅
 Toggle.zIndex: ✅
 Toolbar.accessibilityPresence: ✅
 Toolbar.scaleX: ✅
-WebView.presentationFrame: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own tip, checked against the projection it laid on the element
-ZStack.accessibilityLabel: ✅
-ZStack.scaleY: ✅
+WebView.layoutDirection: ✓ read layoutDirection of WebView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+ZStack.presentationFrame: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element

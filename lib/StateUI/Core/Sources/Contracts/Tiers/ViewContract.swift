@@ -28,6 +28,9 @@ public enum ViewContract: Tier {
     /// Whether the view carrying `dragText` can be dragged now - true unless said.
     public static let isDraggable = ElementProperty<Self, Bool>("isDraggable", layer: .native, cleared: false)
 
+    /// The number of the local area this view offers a private drag value to.
+    public static let localDragScope = ElementProperty<Self, Int>("localDragScope", layer: .structure, travels: false)
+
     /// The text a drag of the view carries; a view carrying none is not dragged.
     public static let dragText = ElementProperty<Self, String>("dragText", layer: .native, cleared: false)
 
@@ -169,5 +172,5 @@ public enum ViewContract: Tier {
     public static let splitLength = ElementProperty<Self, GridLength>("splitLength", layer: .stateUI)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, localDragScope, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

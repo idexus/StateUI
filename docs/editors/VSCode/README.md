@@ -244,7 +244,7 @@ The extension finds applications through the `stateui` tool: in a folder that
 is an application - one holding its `stateui.json` - that one; else the ones
 its workspace lists - the nearest `stateui-workspace.json` up from the folder,
 which names the applications and the StateUI they build with. A StateUI
-checkout is a workspace of its own (`apps/Gallery`, `apps/HelloWorld`), and so
+checkout is a workspace of its own (`apps/Gallery`, `apps/HelloWorld`, `apps/Studio`), and so
 is a [project group](#a-project-group). An application added, removed or
 listed there is found again by itself.
 

@@ -52,6 +52,16 @@ final class TestDiscoveryTests: XCTestCase {
         XCTAssertTrue(found.allSatisfy { $0.kind == .package && $0.host == nil && !$0.onDevice })
     }
 
+    func testAnApplicationHeadWithNativeTestsRunsAlongsideItsAppKitApplication() throws {
+        try write(".testTarget(", to: "apps/Notes/Platforms/AppKit/Package.swift")
+        let found = suites(.appkit)
+        XCTAssertTrue(found.contains { $0.id == "apps/Notes" && $0.host == .appkit })
+        let native = try XCTUnwrap(found.first { $0.id == "apps/Notes/Platforms/AppKit" })
+        XCTAssertEqual(native.kind, .package)
+        XCTAssertEqual(try FileURI.url(native.packageUri).lastPathComponent, "AppKit")
+        XCTAssertFalse(suites(nil).contains { $0.id == native.id })
+    }
+
     /// A host whose tests stand in a `Testing` package runs that package as its suite.
     func testATestingPackageIsItsHostsSuite() {
         let found = suites(.gtk)

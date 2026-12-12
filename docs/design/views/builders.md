@@ -190,18 +190,10 @@ none (`Differ.prepare`).
 
 ## One builder, two bars
 
-A page's bar and a workspace panel's header take the same statements -
-`ToolbarBuilder`: a button, a link, a menu, a toggle, words, room, a group - and the
-compiler refuses the same: a `Separator`, any other view. Each statement keeps
-what it was written as, and the context it stands in makes it
-(`ToolbarContent.Statement`): a page's bar projects it onto the bar's own
-items, saying once what the bar leaves out; a panel's header, which StateUI
-draws as a row of views, stands it as written - a toggle as the toggle its
-kind makes, room with all its lengths. What only a page's bar reads - a
-placement, a group's order, pane and edge - is left out of a header and said
-once (`ToolbarContent.placeLeftOutOfAHeader`), and a bar's own item, a
-`ToolbarButton`, stands in no header. Each projection runs only where its
-context reads it, so neither says left out what the other shows.
+A page's `.toolbar` and an inline `Toolbar` both take a `ToolbarBuilder`.
+It projects the actions, selections, words and spaces into the native bar
+and groups them in reading order. An inline bar uses the same item
+semantics as the bar at the foot of a page.
 
 ## A spacer on a bar
 

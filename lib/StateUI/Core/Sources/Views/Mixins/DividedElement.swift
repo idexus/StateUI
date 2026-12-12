@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What divides its room into panels the user resizes - a split view, a workspace: the room each divider takes.
+/// What divides its room into panels the user resizes: the room each divider takes.
 ///
 ///     SplitView(.horizontal) {
 ///         Text("Source")
@@ -12,8 +12,7 @@ public protocol DividedElement: PropertyContainer {}
 
 extension DividedElement {
     /// The room each divider takes between neighboring panels in logical units, a divider whose appearance is clear
-    /// included: a split view's 6 and a workspace's 8 unless it or its style sets it - the dots' 4, 6 on a phone or a
-    /// tablet, and on macOS a workspace's the room the system leaves around its floating sidebar in every look.
+    /// included. The default is 6, or 4 for dots on a desktop.
     public func dividerThickness(_ value: Double) -> Modified {
         precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
         return setValue(DividedElementContract.dividerThickness, value)

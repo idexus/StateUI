@@ -14,8 +14,8 @@ extension WinUIElement {
             return element.hear(heard, in: host.runtime)
         }
         view.countsRuns = (element.number(.tapCount) ?? 1) > 1
-        // A part its workspace carries is dragged as WinUI's own drag and drop, its picture under the pointer.
-        let carried = element.isCarriedByWorkspace
+        // A private value is dragged as WinUI's own drag and drop, its picture under the pointer.
+        let carried = element.carriesLocalValue
         view.hear(carried ? element.hearing.subtracting([.drags]) : element.hearing, way: element.handWay, heard)
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
     }

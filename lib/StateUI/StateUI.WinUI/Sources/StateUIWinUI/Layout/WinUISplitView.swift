@@ -25,12 +25,6 @@ final class WinUISplitView: WinUILayoutView {
         }
     }
 
-    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each its way, and
-    /// nothing else of a drag.
-    convenience init(takingParts: Void) {
-        self.init()
-        stateui_winui_take_parts(handle)
-    }
 
     override init() {
         super.init()
@@ -93,16 +87,7 @@ final class WinUISplitView: WinUILayoutView {
 
     private func layOutPanes(in bounds: Rect) {
         guard let split else { return }
-        split.scrollerStanding = { ($0.winUI.view as? WinUIPageScroller)?.standing }
         let frames = split.places(in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
-        // A panel's content under its header keeps it clear, its padding measured with the panes, its header's edge
-        // following its rows.
-        // Design: docs/design/host/workspace.md#content-under-a-header
-        split.handClearances({ scroller, clearance, follow in
-            let view = scroller.winUI.view as? WinUIPageScroller
-            view?.keepClear(clearance)
-            view?.standingChanged = follow
-        }, layOut: { [weak self] in self?.refresh() })
         panes.present(frames, split: split)
     }
 }

@@ -106,10 +106,7 @@ views the automatic form is the switch or the box - the one its platform
 gives an on/off setting where nothing else is said: the check box on AppKit
 and the Web, whose forms tick boxes; the switch on UIKit, Android, WinUI and
 GTK, whose settings slide. On a toolbar it is the button, as a toolbar draws
-a setting: a page's bar makes its own item of a toggle, and a workspace
-panel's header - a toolbar StateUI draws as views - has its toggle saying no
-form written `.button` where it stands (`SplitWorkspacePlaces`), a form said
-standing. A host names its own once (`<Host>Realization.platformToggle`),
+a setting. Both page toolbars and toolbars in content project it to a toolbar item. A host names its own once (`<Host>Realization.platformToggle`),
 and makes the control a toggle is made as through
 `ToggleForm(made:platform:)`: a host's `switch` over its three forms is
 whole - AppKit's `NSButton` `.pushOnPushOff`, UIKit's `UIButton` changing its

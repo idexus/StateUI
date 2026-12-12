@@ -338,8 +338,8 @@ STATEUI_WEB(launch_address) void stateui_web_launch_address(const char *address,
 STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
     int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files, int32_t part,
     int32_t listener);
-/// The element, a workspace's surface, takes a part of its own dragged over it: `offer_drag`'s part, told its way.
-STATEUI_WEB(take_parts) void stateui_web_take_parts(int32_t element);
+/// The element, a local drop surface, takes a part of its own dragged over it: `offer_drag`'s part, told its way.
+STATEUI_WEB(take_parts) void stateui_web_take_parts(int32_t element, int32_t taking);
 STATEUI_WEB(drag_words) int32_t stateui_web_drag_words(void);
 
 /// The local day and time of day into `into`: year, month, day, hour, minute, second, millisecond.
@@ -371,6 +371,9 @@ STATEUI_WEB(blur_field) int32_t stateui_web_blur_field(void);
 STATEUI_WEB(edit) void stateui_web_edit(int32_t command);
 
 /// Puts the focus on the element, or the first in it that takes it; whether the element or one in it holds it.
+STATEUI_WEB(begin_move) int32_t stateui_web_begin_move(int32_t element);
+STATEUI_WEB(finish_move) void stateui_web_finish_move(int32_t element, int32_t available);
+
 STATEUI_WEB(focus) int32_t stateui_web_focus(int32_t element);
 
 /// Takes the focus off the element or the one in it holding it.

@@ -15,23 +15,6 @@ enum GalleryLink {
         return id.isEmpty ? nil : String(id)
     }
 
-    /// The link opening the notes `resource` names - `s-17`, or a panel's `g-` bookmark - on their own: the Gallery's
-    /// scheme, or a fragment on the Web.
-    static func studio(_ resource: String) -> String {
-        #if WEB
-        "#studio/" + resource
-        #else
-        "stateui-gallery://studio/" + resource
-        #endif
-    }
-
-    /// What a studio link names; nil for a link of anything else.
-    static func studioResource(in address: String) -> String? {
-        guard let range = address.firstRange(of: "studio/") else { return nil }
-        let named = address[range.upperBound...].prefix { $0 != "?" && $0 != "#" }
-        return named.isEmpty ? nil : String(named)
-    }
-
     /// The link to the sample `id`: the Gallery's own scheme, or a fragment of the page on the Web.
     static func sample(_ id: String) -> String {
         #if WEB

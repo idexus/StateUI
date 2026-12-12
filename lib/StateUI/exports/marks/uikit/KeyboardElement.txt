@@ -1,4 +1,4 @@
-# revision 15.1
+# revision 16.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the window's or the main menu's key command performed, no key pressed
@@ -23,8 +23,6 @@ SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the window's or the main
 SplitDivider.keysTaken: ✓ pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed
 SplitView.keyPressed: ✓ pressKeys on SplitView: the window's or the main menu's key command performed, no key pressed
 SplitView.keysTaken: ✓ pressKeys on SplitView: the window's or the main menu's key command performed, no key pressed
-SplitWorkspace.keyPressed: ✓ pressKeys on SplitWorkspace: the window's or the main menu's key command performed, no key pressed
-SplitWorkspace.keysTaken: ✓ pressKeys on SplitWorkspace: the window's or the main menu's key command performed, no key pressed
 Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the window's or the main menu's key command performed, no key pressed
 Stepper.keyPressed: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed

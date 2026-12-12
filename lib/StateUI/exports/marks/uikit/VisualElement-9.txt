@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Button.isVisible: ✅
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
@@ -33,10 +33,9 @@ Separator.layoutDirection: ✅
 Slider.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Spacer.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Spinner.zIndex: ✅
-SplitView.opacity: ✅
-SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Stack.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+SplitView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+Stack.opacity: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.opacity: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.accessibilityAdjusted: ✅
@@ -51,6 +50,6 @@ Toggle.opacity: ✅
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
 Toggle.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Toolbar.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-WebView.zIndex: ✅
-ZStack.isVisible: ✅
-ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ZStack.layoutDirection: ✅
+ZStack.zIndex: ✅

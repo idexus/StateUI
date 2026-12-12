@@ -6,7 +6,7 @@ import StateUIToolingProtocol
 
 /// The owner packages' suites, each apart, run at once as far as the machine carries them and told in their order:
 /// `portable`, those every machine runs - the library, the host layer, the conformance runner, application testing,
-/// the Gallery, HelloWorld, the tool; `native`, the host suites this machine runs - on a Mac the applications built
+/// the Gallery, HelloWorld, Studio and the tool; `native`, the host suites this machine runs - on a Mac the applications built
 /// as AppKit heads too - a suite it cannot listed with why. A suite failing never stops another.
 /// Design: docs/design/tooling/repository.md#a-plan
 public struct RepositoryPlan: Sendable {
@@ -15,7 +15,8 @@ public struct RepositoryPlan: Sendable {
     static let portable: [(id: String, package: String, inProcesses: Bool)] = [
         ("core", ".", true), ("host-layer", "lib/StateUI/StateUI.Host", false),
         ("conformance", "lib/StateUI/StateUI.Conformance", false), ("testing", "lib/StateUI/StateUI.Testing", false),
-        ("gallery", "apps/Gallery", false), ("helloworld", "apps/HelloWorld", false), ("tool", "tools/StateUI.CLI", false),
+        ("gallery", "apps/Gallery", false), ("helloworld", "apps/HelloWorld", false), ("studio", "apps/Studio", false),
+        ("tool", "tools/StateUI.CLI", false),
     ]
 
     /// What SwiftPM is asked, to test the portable suite `id` of the checkout at `checkout`.
@@ -106,10 +107,12 @@ public struct RepositoryPlan: Sendable {
         if id == "apps:appkit" {
             var phases: [SuiteResult.Phase] = []
             for (name, package, _) in Self.portable where package.hasPrefix("apps/") {
-                let application = TestSuiteDescription(
-                    id: package, detail: "", kind: .package, packageUri: FileURI.string(checkout.appendingPathComponent(package)), host: .appkit)
-                let ran = try await TestRunner(tools: tools, permit: permit).run(application, device: nil, checkout: checkout, reporter: reporter)
-                phases.append(SuiteResult.Phase(name: "\(id) \(name)", passed: ran.passed))
+                let folder = checkout.appendingPathComponent(package)
+                for suite in TestDiscovery.appKitTests(id: package, in: folder) {
+                    let ran = try await TestRunner(tools: tools, permit: permit).run(suite, device: nil, checkout: checkout, reporter: reporter)
+                    let label = suite.id == package ? name : "\(name) head"
+                    phases.append(SuiteResult.Phase(name: "\(id) \(label)", passed: ran.passed))
+                }
             }
             return phases
         }

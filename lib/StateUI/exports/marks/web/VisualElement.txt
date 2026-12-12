@@ -1,4 +1,4 @@
-# revision 46.1
+# revision 47.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -824,39 +824,6 @@ SplitView.translationX: ✓ read translationX of SplitView: the host's own trans
 SplitView.translationY: ✓ read translationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SplitView.width: ✅
 SplitView.zIndex: ✅
-SplitWorkspace.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-SplitWorkspace.accessibilityActions: – ARIA offers no action of an application's own words.
-SplitWorkspace.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-SplitWorkspace.accessibilityHeading: ✅
-SplitWorkspace.accessibilityHint: ✅
-SplitWorkspace.accessibilityLabel: ✅
-SplitWorkspace.accessibilityPresence: ✅
-SplitWorkspace.accessibilityRole: ✅
-SplitWorkspace.accessibilityValue: ✅
-SplitWorkspace.height: ✅
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.isVisible: ✅
-SplitWorkspace.layoutDirection: ✅
-SplitWorkspace.layoutFrame: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-SplitWorkspace.opacity: ✅
-SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.presentationFrame: ✅
-SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.scale: ✓ read scale of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.scaleY: ✓ read scaleY of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.tooltip: ✅
-SplitWorkspace.translationX: ✓ read translationX of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.translationY: ✓ read translationY of SplitWorkspace: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitWorkspace.width: ✅
-SplitWorkspace.zIndex: ✅
 Stack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Stack.accessibilityActions: – ARIA offers no action of an application's own words.
 Stack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

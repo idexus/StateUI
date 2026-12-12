@@ -121,49 +121,23 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
-    /// A panel's tools are what a page's bar takes: room stands among them; a line and any other view do not compile.
-    func testAPanelsToolsAreWhatABarTakes() throws {
-        try clients { check in
-            let panel = { (tools: String) in
-                "struct Doc: SplitItem { let name: String; var splitDomain: SplitDefaultDomain { .content } }\n"
-                    + "@MainActor func panel(_ layout: Binding<SplitLayout<Doc>>) -> some View {\n"
-                    + "SplitWorkspace(layout) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }\n"
-                    + ".panelToolbar { _ in\n\(tools)\n}\n}"
-            }
-            XCTAssertNil(try check(panel("Button(\"Save\") {}\nSpacer()\nToggle(\"Pin\", isOn: State(wrappedValue: true).projectedValue)")),
-                         "a bar's items and room")
-            XCTAssertNotNil(try check(panel("Button(\"Save\") {}\nSeparator()")), "a line among a panel's tools compiles")
-            XCTAssertNotNil(try check(panel("Rectangle()")), "a plain view among a panel's tools compiles")
-        }
-    }
-
-    /// A link is a command wherever a command stands: in a menu, on a bar, in a bar's group, among a panel's tools.
+    /// A link is a command wherever a command stands: in a menu, on a bar, in a bar's group.
     func testALinkStandsWhereACommandDoes() throws {
         try clients { check in
             let link = "Link(\"Swift\", address: \"https://www.swift.org\")"
             XCTAssertNil(try check(Self.onActor("_ = Text(\"Row\").contextMenu { \(link) }")), "in a menu")
             XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { \(link) }")), "on a bar")
             XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { ToolbarGroup { \(link) } }")), "in a bar's group")
-            XCTAssertNil(try check(
-                "struct Doc: SplitItem { let name: String; var splitDomain: SplitDefaultDomain { .content } }\n"
-                    + "@MainActor func panel(_ layout: Binding<SplitLayout<Doc>>) -> some View {\n"
-                    + "SplitWorkspace(layout) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }\n"
-                    + ".panelToolbar { _ in \(link) }\n}"), "among a panel's tools")
         }
     }
 
-    /// A link given its place stands where a placed command does - a bar, a bar's group, a panel's tools - and in no
+    /// A link given its place stands where a placed command does - a bar or a bar's group - and in no
     /// menu, which places nothing.
     func testAPlacedLinkStandsWhereAPlacedCommandDoes() throws {
         try clients { check in
             let link = "Link(\"Swift\", address: \"https://www.swift.org\").placement(at: .overflow)"
             XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { \(link) }")), "on a bar")
             XCTAssertNil(try check(Self.onActor("_ = Text(\"Page\").toolbar { ToolbarGroup { \(link) } }")), "in a bar's group")
-            XCTAssertNil(try check(
-                "struct Doc: SplitItem { let name: String; var splitDomain: SplitDefaultDomain { .content } }\n"
-                    + "@MainActor func panel(_ layout: Binding<SplitLayout<Doc>>) -> some View {\n"
-                    + "SplitWorkspace(layout) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }\n"
-                    + ".panelToolbar { _ in \(link) }\n}"), "among a panel's tools")
             XCTAssertNotNil(try check(Self.onActor("_ = Text(\"Row\").contextMenu { \(link) }")), "a placed link in a menu compiles")
         }
     }

@@ -23,6 +23,10 @@ final class ContractPayloadTests: XCTestCase {
 
         // What the tiers and mixins report.
         check(FocusElementContract.isFocusedChanged, [.bool(true)])
+        check(LayoutContract.focusWithinChanged, [.bool(true)])
+        check(WindowContract.keyboardVisibilityChanged, [.bool(false)])
+        check(GridContract.insetCoveredChanged, [.bool(true)])
+        check(ZStackContract.localDropUpdated, MemberValues.encode(GesturePhase.ended, Point(x: 12, y: 30), LayoutDirection.rightToLeft))
         check(ViewContract.dragExited)
         check(ViewContract.dragEntered)
         check(ViewContract.dragStarting)
@@ -112,23 +116,9 @@ final class ContractPayloadTests: XCTestCase {
                 .number(0),
             ]),
         ])])
-        check(SplitWorkspaceContract.branchResized, [.values([
-            .numbers([0, 4]),
-            .values([.numbers([0, 1]), .numbers([0, 2])]),
-            .values([.values([.numbers([0, 1]), GridLength.fill.memberValue, GridLength.proportional(1.4).memberValue])]),
-            .number(0),
-        ])])
-        let drop = MemberValue.values([.values([.enumeration(0), .numbers([0, 7])]),
-                                       .values([.enumeration(1), .numbers([0, 3]), .enumeration(3)])])
-        check(SplitWorkspaceContract.variantChanged, [.enumeration(1)])
-        check(SplitWorkspaceContract.focusEntered, [.numbers([0, 3])])
-        check(SplitWorkspaceContract.dropTargetChanged, [drop])
-        check(SplitWorkspaceContract.dropTargetChanged, [.nothing])
-        check(SplitWorkspaceContract.dropped, [.values([.values([.enumeration(1), .numbers([0, 2])]),
-                                                       .values([.enumeration(3), .numbers([0, 9]), .numbers([0, 2]), .numbers([0, 4])])])])
         check(SplitDividerContract.contextChanged, [.values([
             Orientation.vertical.memberValue, .bool(true), .bool(false), .bool(true),
-            .bool(true), .bool(false), .bool(true),
+            .bool(true), .bool(true),
         ])])
         check(RangeElementContract.valueChanged, [.number(3)])
         check(ToggleElementContract.toggled, [.bool(true)])

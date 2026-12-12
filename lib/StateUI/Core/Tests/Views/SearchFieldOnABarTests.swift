@@ -231,24 +231,4 @@ final class SearchFieldOnABarTests: XCTestCase {
         XCTAssertNotNil(patch.subtree.first { $0.id == .named("add") }, "the rest stands")
         XCTAssertTrue(hasComplained(SearchField.offTheFoot))
     }
-
-    /// Among a panel's tools a search field stands in the header as written.
-    func testInAPanelsHeaderItStandsAsWritten() throws {
-        let layout = State(SplitLayoutFixture.documents(.group([.document(1)])))
-        let query = State(wrappedValue: "")
-        let patch = Renders().render(ZStack {
-            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-                .panelToolbar { _ in SearchField(query.projectedValue).id("search") }
-        }.node)
-        let holder = try XCTUnwrap(patch.children.first { $0.type == SplitWorkspaceContract.nodeType })
-        let value = try XCTUnwrap(holder.properties[.arrangement])
-        guard case .group(let group)? = SplitWorkspaceArrangement(memberValue: value)?.root else {
-            return XCTFail("the workspace stands as one group")
-        }
-        let tools = try XCTUnwrap(holder.subtree.first { $0.id == group.tools })
-        XCTAssertEqual(tools.children.map(\.type), [SearchFieldContract.nodeType])
-        XCTAssertNotNil(tools.children.first?.driven?[.text], "its text the state's, as in content")
-        XCTAssertTrue(hasComplained(SplitGroupMenu.searchOutOfTheMenu),
-                      "a header giving its tools up to its … leaves the field out, which is said")
-    }
 }

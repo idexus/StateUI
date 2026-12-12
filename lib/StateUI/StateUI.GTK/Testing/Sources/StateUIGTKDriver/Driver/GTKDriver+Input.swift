@@ -16,7 +16,7 @@ extension GTKDriver {
         if let button = view as? GTKButtonView, case .pressDown = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .lift = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .cancelPress = act { pressButton(button, act) }
-        // A part its workspace carries: its drag and drop's way, told as the target tells it, step by step.
+        // A private value: its drag and drop's way, told as the target tells it, step by step.
         if let part = view.dragAndDrop, part.carriesPart {
             switch act {
             case .pressDown(let point):

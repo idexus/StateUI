@@ -30,7 +30,7 @@ class WebDOMView {
     private var offered = DragAndDropOffer.none
     private var dragListener: Int32?
 
-    /// Whether the element is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the element provides a value for its local drop surface.
     private(set) var carriesPart = false
 
     /// What hears a part's drag: the browser's own, or a driver telling its way.

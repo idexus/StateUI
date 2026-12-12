@@ -1,2 +1,4 @@
-# revision 3.1
+# revision 5.1
 ZStack: ✅
+ZStack.localDropScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ZStack.localDropUpdated: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began

@@ -60,8 +60,6 @@ enum Route: Hashable {
     /// One page of the toolbar's layers, by its depth - see `ToolbarLayersSample`.
     case layer(Int)
 
-    /// The Studio's whole workspace - see `StudioDomainSample`, whose example shows it in a narrow room.
-    case workspace
 }
 
 /// One tab of the tabs demonstration.

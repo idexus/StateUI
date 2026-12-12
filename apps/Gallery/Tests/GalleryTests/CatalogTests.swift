@@ -958,45 +958,13 @@ final class CatalogTests: XCTestCase {
         }
         func report(resizing: Bool, hovered: Bool = false) -> MemberValue? {
             let context = SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: true,
-                isResizing: resizing, isRevealed: true, isDropTarget: false, isAdjustable: true)
+                isResizing: resizing, isRevealed: true, isAdjustable: true)
             XCTAssertTrue(renders.fire(handler, with: [context.memberValue]))
             return fill(in: renders.revisit(changed: Renderer.shared.pendingChanges))
         }
         XCTAssertEqual(report(resizing: true), accent, "the dots in the accent while dragged")
         XCTAssertNotEqual(report(resizing: false), accent, "quiet once let go, focused or not")
         XCTAssertEqual(report(resizing: false, hovered: true), accent, "the accent under the pointer")
-    }
-
-    func testEveryStudioToolNamesExactlyOneHomeScreenIcon() {
-        for tool in StudioDomainSample.StudioTool.allCases {
-            XCTAssertEqual(HomeScreenSample.all.filter { $0.name == tool.rawValue }.count, 1, tool.rawValue)
-        }
-        XCTAssertEqual(StudioDomainSample.StudioTool.allCases.map { $0.homeIcon.glyph },
-                       [.copy, .search, .calendar, .clock, .checkmark, .warning])
-    }
-
-    func testTheStudioOpensFourPanelsEachShowingItsFirstTab() throws {
-        let layout = StudioDomainSample.studioLayout()
-        XCTAssertEqual(layout.regions.count, 4)
-        let groups = layout.regions.flatMap { layout.groups(in: $0) }
-        XCTAssertEqual(groups.count, 4)
-        XCTAssertEqual(groups.compactMap { layout.selected(in: $0) }.count, 4)
-        let firsts = groups.compactMap { group in layout.tabs(in: group).first { $0.id == layout.selected(in: group) }?.item.title }
-        XCTAssertEqual(firsts, ["Files", "README.md", "Tasks", "Calendar"])
-        XCTAssertEqual(layout.openTabs.count, 8)
-        XCTAssertEqual(layout.variant, .landscape)
-    }
-
-    func testTheStudioStandsTwoPanelsOfTheSameEightTabsInATallRoom() throws {
-        let layout = StudioDomainSample.studioLayout()
-        let state = State(wrappedValue: layout)
-        XCTAssertTrue(state.projectedValue.showSplitVariant(.portrait))
-        let tall = state.wrappedValue
-        let groups = tall.regions.flatMap { tall.groups(in: $0) }
-        XCTAssertEqual(groups.count, 2)
-        XCTAssertEqual(groups.flatMap { tall.tabs(in: $0) }.count, 5)
-        XCTAssertEqual(tall.openTabs.map(\.id), layout.openTabs.map(\.id), "the same eight openings")
-        XCTAssertEqual(tall.revision, layout.revision)
     }
 
     /// An example shows no paragraphs: its words are declared as `notes`.
@@ -1190,15 +1158,14 @@ final class CatalogTests: XCTestCase {
 
     /// The galleries are a SCENE: gallery windows, as many as are opened - what
     /// launch and *File ▸ New Window* open - and beside them the Fonts and
-    /// Colors windows and the inspector, one of each, a swatch window per
-    /// number and a window per set of notes opened on their own.
+    /// Colors windows and the inspector, one of each, and a swatch window per number.
     func testTheGalleriesAreASceneWithTheirToolsBeside() {
         let windows = GalleryScene().declaredWindows.declared
 
         let (fonts, colors, inspector) = (WindowKind.fonts.key, WindowKind.colors.key, WindowKind.debugInspector.key)
-        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key, WindowKind.studioNotes.key])
+        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key])
         XCTAssertEqual(windows.filter(\.single).compactMap(\.kind), [fonts, colors, inspector])
-        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key, WindowKind.studioNotes.key])
+        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key])
         XCTAssertEqual(windows.first?.page(nil, nil).composed?.viewType.name, String(reflecting: GalleryWindow.self))
     }
 

@@ -253,7 +253,7 @@ read against the change, which the tool does not do for the reader.
 
 `stateui repo test --plan portable` runs the owner packages' suites every
 machine runs - the library, the host layer, the conformance runner,
-application testing, the Gallery, HelloWorld, the tool (`RepositoryPlan`);
+application testing, the Gallery, HelloWorld, Studio and the tool (`RepositoryPlan`);
 `--plan native` this machine's host suites - AppKit, UIKit, Android and the
 Web on a Mac, GTK and the Web on Linux, WinUI on Windows - the `--device`
 named going to the suite whose host it is a device of, by its UDID, serial or

@@ -19,14 +19,10 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
     /// The group's node.
     public var node: Node
 
-    /// The views its items were written as, which a panel's header stands in their order.
-    var tools: [Node] = []
-
     /// A group of `items`, in reading order.
     public init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent) {
         let content = items()
         node = Node(contract: ToolbarGroupContract.self, children: content.items)
-        tools = content.tools
     }
 
     /// Who this group is among the others of its declaration, so a group inserted before it is matched to itself

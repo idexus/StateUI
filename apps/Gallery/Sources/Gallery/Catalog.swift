@@ -253,7 +253,6 @@ final class Catalog {
                 Sample(StackLayoutSample()),
                 Sample(SplitViewSample()),
                 Sample(MovingEditorSample()),
-                Sample(StudioDomainSample(nav: nav)),
                 Sample(PanelHeaderSample()),
                 Sample(SurfaceSample()),
                 Sample(GridSample()),
@@ -379,6 +378,7 @@ final class Catalog {
                 Sample(PinchSample()),
                 Sample(PointerSample()),
                 Sample(DragAndDropSample()),
+                Sample(LocalDropSample()),
                 Sample(TouchThroughSample()),
                 Sample(DrawnAwaySample()),
             ])

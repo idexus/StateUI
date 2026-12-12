@@ -1,4 +1,4 @@
-# revision 46.5
+# revision 47.5
 Button.accessibilityPresence: ✅
 Button.layoutFrame: ✅
 Button.rotation: ✅
@@ -52,11 +52,10 @@ Spacer.scale: ✅
 Spinner.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Spinner.height: ✅
 Spinner.width: ✅
-SplitView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-SplitView.translationY: ✅
-SplitWorkspace.accessibilityHeading: ✅
-SplitWorkspace.scale: ✅
-Stack.tooltip: ✅
+SplitView.accessibilityHeading: ✅
+SplitView.scale: ✅
+Stack.accessibilityRole: ✅
+Stack.translationY: ✅
 Stepper.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Stepper.translationY: ✅
 Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
@@ -78,8 +77,7 @@ Toggle.rotationX: ✓ read rotationX of Toggle: the host's own tip, checked agai
 Toggle.tooltip: ✅
 Toolbar.ignoresInput: ✅
 Toolbar.pivotY: ✅
-WebView.accessibilityPresence: ✅
-WebView.height: ✅
-WebView.width: ✅
-ZStack.layoutFrame: ✅
-ZStack.rotation: ✅
+WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+ZStack.accessibilityPresence: ✅
+ZStack.height: ✅
+ZStack.width: ✅

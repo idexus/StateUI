@@ -33,11 +33,11 @@ final class ProjectCommandTests: XCTestCase {
             "project", "describe", "--project", Self.repository.path, "--format", "json")
         XCTAssertTrue(result.succeeded)
         let envelope = try ToolingJSON.decoder().decode(Envelope<Project>.self, from: Data(output.joined(separator: "\n").utf8))
-        XCTAssertEqual(envelope.result.applications.map(\.id), ["apps/Gallery", "apps/HelloWorld"])
+        XCTAssertEqual(envelope.result.applications.map(\.id), ["apps/Gallery", "apps/HelloWorld", "apps/Studio"])
 
         let (_, words, _) = try await Stateui.run("project", "describe", "--project", Self.repository.path)
         XCTAssertEqual(words.first, try FileURI.url(envelope.result.rootUri).path)
-        XCTAssertEqual(words[2], "  apps/HelloWorld  appkit uikit android winui gtk web")
+        XCTAssertTrue(words.contains { $0.split(separator: " ") == ["apps/Studio", "appkit", "uikit", "android", "winui", "gtk", "web"] })
     }
 
     /// No project is a refusal: status 2, and in JSON the error's envelope alone on standard output.

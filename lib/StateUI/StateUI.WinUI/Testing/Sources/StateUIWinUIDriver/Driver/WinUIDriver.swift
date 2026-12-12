@@ -24,7 +24,7 @@ final class WinUIDriver: HostDriver {
         "WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it"
 
     let host = "WinUI 3"
-    let cannot = ["read padding of SplitWorkspace": "WinUI's driver has no path for it yet"]
+    let cannot: [String: String] = [:]
     let platformHasNone = [
         "stand a page under what stands over it":
             "A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content",
@@ -43,7 +43,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Surface": WinUIDriver.noEnabledState,
         "read isEnabled of Grid": WinUIDriver.noEnabledState,
         "read isEnabled of SplitView": WinUIDriver.noEnabledState,
-        "read isEnabled of SplitWorkspace": WinUIDriver.noEnabledState,
+
         "read isEnabled of Stack": WinUIDriver.noEnabledState,
         "read isEnabled of Image": WinUIDriver.noEnabledState,
         "read isEnabled of Line": WinUIDriver.noEnabledState,
@@ -91,7 +91,7 @@ final class WinUIDriver: HostDriver {
     /// The host the driver started last.
     var runtime: WinUIRuntime?
 
-    /// Where the press on a part its workspace carries began, while the driver holds it.
+    /// Where the press on a private value began, while the driver holds it.
     var heldPart: Point?
 
     /// What the host wrote to its log since the driver started it.
@@ -228,7 +228,7 @@ final class WinUIDriver: HostDriver {
         case (.cancelPress, let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
-        // A part its workspace carries: its drag and drop's way, told as the relay tells it, step by step.
+        // A private value: its drag and drop's way, told as the relay tells it, step by step.
         case (.pressDown(let point), let view?) where view.carriesPart:
             heldPart = point
             view.partDragged(.began, x: 0, y: 0, from: point)

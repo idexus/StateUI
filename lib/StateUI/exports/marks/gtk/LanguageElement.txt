@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 Button.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Canvas.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Capsule.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
@@ -24,7 +24,6 @@ Slider.language: – GTK gives a widget no language of its own: Orca reads it in
 Spacer.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Spinner.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 SplitView.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
-SplitWorkspace.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Stack.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Stepper.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Surface.language: – GTK gives a widget no language of its own: Orca reads it in the system's.

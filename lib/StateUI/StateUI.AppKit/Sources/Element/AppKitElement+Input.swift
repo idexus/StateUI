@@ -146,8 +146,8 @@ extension AppKitElement {
             AppKitLongPressRecognizer(onHeard: heard)
         }
         longPressRecognizer?.wait(element.longPressDuration)
-        // A part its workspace carries is dragged as AppKit's own drag and drop, its picture following the hand.
-        let carried = element.isCarriedByWorkspace
+        // A private value is dragged as AppKit's own drag and drop, its picture following the hand.
+        let carried = element.carriesLocalValue
         panRecognizer = installed(panRecognizer, hearing.contains(.drags) && !carried, on: view) {
             AppKitPanRecognizer(onHeard: heard)
         }

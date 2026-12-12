@@ -137,7 +137,6 @@ final class ModifierShapeTests: XCTestCase {
     private static let configuresItself: [String: String] = [
         "GalleryView": composed, "ItemsView": composed, "Label": composed, "MotionLayout": composed,
         "PositionDots": composed,
-        "SplitWorkspace": composed, "SplitTab": "a workspace tab's description, which is no view",
         "ItemsSection": "a list's group, which is no view",
         "Window": scene, "WindowGroup": scene,
         "Menu": entry, "MapMarker": entry, "ToolbarGroup": entry,

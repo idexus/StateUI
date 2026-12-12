@@ -120,10 +120,12 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     /// content scroll out from under them; its offsets are counted from its first content clear of them.
     private let kept = UIKitScrollClearance()
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != kept.clearance else { return }
         kept.keep(clearance, on: scroller) { move in ProgramWrite.perform(move) }
         setNeedsLayout()
@@ -147,6 +149,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     func scrollViewDidScroll(_ scroller: UIScrollView) {
         // A scroll moves whatever stands in the scroller, whoever moved it: a frame read under it is said again.
         laidOut?()
+        localEdgesChanged()
         standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: toolkitStanding) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)

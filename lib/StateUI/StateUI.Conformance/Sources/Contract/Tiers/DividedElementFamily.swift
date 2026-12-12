@@ -23,7 +23,7 @@
             let thickness = State(wrappedValue: 8.0)
             let frames = Received<[Double]>()
             s.start {
-                VStack { Divided.layout(element, thickness: thickness.projectedValue, reporting: frames).width(200).height(160) }
+                VStack { Divided.layout(thickness: thickness.projectedValue, reporting: frames).width(200).height(160) }
             }
             @MainActor func start() -> Double? { frames.values.last.map(ViewFrameReport.inWindow)?[0] }
             s.settle { start() != nil }
@@ -46,7 +46,7 @@ extension DividedElementFamily {
             let thickness = State(wrappedValue: 8.0)
             s.start {
                 VStack {
-                    Divided.layout(element, thickness: thickness.projectedValue, reporting: Received(), style: style.wrappedValue)
+                    Divided.layout(thickness: thickness.projectedValue, reporting: Received(), style: style.wrappedValue)
                         .width(200).height(160)
                 }
             }
@@ -69,21 +69,11 @@ extension DividedElementFamily {
 /// An element of each kind dividing two panels, the second reporting where it stands.
 @MainActor
 enum Divided {
-    /// Two panels of `element`'s kind, `thickness` between them, the second sending its frames to `frames`.
-    static func layout(_ element: String, thickness: Binding<Double>, reporting frames: Received<[Double]>,
+    /// Two split panels, `thickness` between them, the second sending its frames to `frames`.
+    static func layout(thickness: Binding<Double>, reporting frames: Received<[Double]>,
                        style: SplitDividerStyle? = nil) -> AnyView {
         let reporter = { Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames.values.append($0) } }
-        switch element {
-        case "SplitWorkspace":
-            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
-            let workspace = SplitWorkspace(layout.projectedValue) { tab in
-                SplitTab(tab.item.rawValue) { tab.item == .two ? AnyView(reporter()) : AnyView(Rectangle()) }
-            }
-            .dividerThickness(thickness)
-            return AnyView(style.map { workspace.dividerStyle($0) } ?? workspace)
-        default:
-            let split = SplitView(.horizontal) { Rectangle(); reporter() }.dividerThickness(thickness)
-            return AnyView(style.map { split.dividerStyle($0) } ?? split)
-        }
+        let split = SplitView(.horizontal) { Rectangle(); reporter() }.dividerThickness(thickness)
+        return AnyView(style.map { split.dividerStyle($0) } ?? split)
     }
 }

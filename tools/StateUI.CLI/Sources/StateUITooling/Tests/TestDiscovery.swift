@@ -42,8 +42,7 @@ enum TestDiscovery {
                     id: id, detail: "stateui repo test - the \(own.folder) host's tests\(elsewhere ? " on the machine chosen" : ""), every verdict held, then its API records",
                     kind: .host, packageUri: uri, host: own, onDevice: elsewhere))
             } else if host == .appkit, owned.contains(folder.standardizedFileURL.path) {
-                suites.append(TestSuiteDescription(id: id, detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
-                                                   packageUri: uri, host: .appkit))
+                suites += appKitTests(id: id, in: folder)
             } else {
                 suites.append(TestSuiteDescription(id: id, detail: "swift test", kind: .package, packageUri: uri))
             }
@@ -56,6 +55,18 @@ enum TestDiscovery {
                 packageUri: FileURI.string(root.appendingPathComponent(folder)), host: device, onDevice: true))
         }
         return suites
+    }
+
+    /// An application's shared tests built for AppKit, and its AppKit head's own tests when the head declares them.
+    static func appKitTests(id: String, in application: URL) -> [TestSuiteDescription] {
+        let shared = TestSuiteDescription(id: id, detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
+                                          packageUri: FileURI.string(application), host: .appkit)
+        let head = application.appendingPathComponent("Platforms/AppKit")
+        guard let manifest = try? String(contentsOf: head.appendingPathComponent("Package.swift"), encoding: .utf8),
+              manifest.contains(".testTarget(") else { return [shared] }
+        let native = TestSuiteDescription(id: "\(id)/Platforms/AppKit", detail: "swift test in the native AppKit head",
+                                          kind: .package, packageUri: FileURI.string(head))
+        return [shared, native]
     }
 }
 

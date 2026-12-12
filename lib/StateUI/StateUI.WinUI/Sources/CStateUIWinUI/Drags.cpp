@@ -6,6 +6,7 @@
 // Design: docs/design/platforms/winui/input.md#a-drag-between-views
 
 #include "Relay.h"
+#include "LocalDragPointer.h"
 
 #include <limits>
 #include <memory>
@@ -26,7 +27,7 @@ namespace {
     int32_t hangs = 0;
 
     /// What a part's drag carries: its kind alone, which no other view takes.
-    constexpr wchar_t partFormat[] = L"org.stateui.workspace-part";
+    constexpr wchar_t partFormat[] = L"org.stateui.local-value";
 
     /// The part whose drag is under way: its view, 0 for none, and its element.
     int64_t partView = 0;
@@ -40,7 +41,7 @@ namespace {
         return false;
     }
 
-    /// The handlers a workspace's surface hangs to take its own parts.
+    /// The handlers a local drop surface hangs to take its own parts.
     struct PartTarget {
         xaml::UIElement::DragEnter_revoker entered;
         xaml::UIElement::DragOver_revoker over;
@@ -51,6 +52,7 @@ namespace {
     /// The handlers a view hangs on its element, taken off as they go: its offer gone, or moved to another element.
     struct Hung {
         winrt::weak_ref<xaml::UIElement> on;
+        std::unique_ptr<LocalDragPointer> localPointer;
         xaml::UIElement::DragStarting_revoker starting;
         xaml::UIElement::DropCompleted_revoker completed;
         xaml::UIElement::DragEnter_revoker entered;
@@ -111,6 +113,10 @@ namespace {
             [view](xaml::UIElement const &sender, xaml::DragStartingEventArgs const &args) {
             auto *entry = offer(view);
             if (entry && entry->part) {
+                if (entry->hung->localPointer) entry->hung->localPointer->clear();
+                if (partView && partView != view) {
+                    if (auto source = partElement.get(); source && within(source, sender)) return;
+                }
                 args.Data().SetData(partFormat, winrt::box_value(L""));
                 args.Data().RequestedOperation(transfer::DataPackageOperation::Move);
                 partView = view;
@@ -130,7 +136,7 @@ namespace {
             if (entry && entry->part) {
                 if (partView != view) return;
                 partView = 0;
-                // Taken by its workspace, the drag ends; let go anywhere else, or taken away, it is cancelled.
+                // Taken by its surface, the drag ends; let go anywhere else, or taken away, it is cancelled.
                 auto taken = args.DropResult() == transfer::DataPackageOperation::Move;
                 double none = std::numeric_limits<double>::quiet_NaN();
                 callbacks.partDragged(view, taken ? StateUIGesturePhaseEnded : StateUIGesturePhaseCancelled, none, none, 0, 0);
@@ -187,8 +193,12 @@ extern "C" void stateui_winui_offer_drag(
     StateUIObjectRef handle, int64_t view, char const *words, bool takesWords, bool takesFiles, bool part) {
     try {
         auto element = as<xaml::UIElement>(handle);
+        if (!part && partView == view) {
+            partView = 0;
+            partElement = {};
+        }
         element.CanDrag(words != nullptr || part);
-        element.AllowDrop(takesWords || takesFiles);
+        element.AllowDrop(takesWords || takesFiles || partTargets.contains(winrt::get_abi(element)));
         // A view offering nothing - one that left among them - is forgotten, its handlers taken off its element.
         if (!words && !takesWords && !takesFiles && !part) {
             offered.erase(view);
@@ -201,15 +211,23 @@ extern "C" void stateui_winui_offer_drag(
         entry.takesWords = takesWords;
         entry.takesFiles = takesFiles;
         if (!entry.hung || entry.hung->on.get() != element) entry.hung = hang(element, view);
+        if (part && !entry.hung->localPointer) entry.hung->localPointer = std::make_unique<LocalDragPointer>(element);
+        if (!part) entry.hung->localPointer.reset();
     } catch (...) {
         report("offering a drag");
     }
 }
 
-extern "C" void stateui_winui_take_parts(StateUIObjectRef handle) {
+extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, bool otherDrops) {
     try {
         auto surface = as<xaml::UIElement>(handle);
-        surface.AllowDrop(true);
+        surface.AllowDrop(taking || otherDrops);
+        auto key = winrt::get_abi(surface);
+        if (!taking) {
+            partTargets.erase(key);
+            return;
+        }
+        if (partTargets.contains(key)) return;
         auto target = std::make_unique<PartTarget>();
         auto over = [](IInspectable const &sender, xaml::DragEventArgs const &args) {
             auto part = partElement.get();
@@ -223,9 +241,9 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle) {
         target->entered = surface.DragEnter(winrt::auto_revoke, guarded("handling a part's DragEnter", over));
         target->over = surface.DragOver(winrt::auto_revoke, guarded("handling a part's DragOver", over));
         target->dropped = surface.Drop(winrt::auto_revoke, guarded("handling a part's Drop", over));
-        partTargets[winrt::get_abi(surface)] = std::move(target);
+        partTargets[key] = std::move(target);
     } catch (...) {
-        report("taking a workspace's parts");
+        report("taking a surface's parts");
     }
 }
 

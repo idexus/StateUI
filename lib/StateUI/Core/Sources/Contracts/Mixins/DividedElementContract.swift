@@ -18,15 +18,9 @@ public enum DividedElementContract: Tier {
 }
 
 extension DividedElementContract {
-    /// The room each divider of an element of `type` takes where none is written: a workspace's the room the platform
-    /// leaves around a floating panel where the host states one, else the dots' own 4 (6 on a phone or a tablet), else
-    /// a workspace's 8 and a split view's 6 - one answer the differ and every host read alike.
-    /// Design: docs/design/host/workspace.md#measuring-the-tree
-    @MainActor @_spi(Host) public static func defaultThickness(of type: NodeType, style: SplitDividerStyle?) -> Double {
-        if type == SplitWorkspaceContract.nodeType, let inset = HostBoundary.panelInset { return inset }
-        if style == .dots { return 4 * lookScale }
-        return type == SplitWorkspaceContract.nodeType
-            ? SplitWorkspaceContract.defaultDividerThickness : SplitViewContract.defaultDividerThickness
+    /// The room a divider takes for its look on the current device.
+    @MainActor @_spi(Host) public static func defaultThickness(style: SplitDividerStyle?) -> Double {
+        style == .dots ? 4 * lookScale : SplitViewContract.defaultDividerThickness
     }
 
     /// How large the dots and the capsule stand against a desktop's: half as large again on a phone or a tablet,
@@ -39,8 +33,8 @@ extension DividedElementContract {
         }
     }
 
-    /// The room `element`'s dividers take: its own, else the default for its kind and look.
-    @MainActor @_spi(Host) public static func thickness(written: Double?, of type: NodeType, style: MemberValue?) -> Double {
-        written ?? defaultThickness(of: type, style: style.flatMap(SplitDividerStyle.init(memberValue:)))
+    /// The room a divider takes at its written thickness or its look's default.
+    @MainActor @_spi(Host) public static func thickness(written: Double?, style: MemberValue?) -> Double {
+        written ?? defaultThickness(style: style.flatMap(SplitDividerStyle.init(memberValue:)))
     }
 }

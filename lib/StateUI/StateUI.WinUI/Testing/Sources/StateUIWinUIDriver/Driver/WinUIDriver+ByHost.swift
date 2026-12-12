@@ -12,7 +12,7 @@ extension WinUIDriver {
             return "the direction the host lays it out in: in WinUI it stands left to right, where a layout told right "
                 + "to left would mirror its places again and a drawing would be turned"
         }
-        if Ability(ability).element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+        if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
             return "the relay's drag reports told by the driver, no drag WinUI began"
         }
         switch Ability(ability).act {
@@ -68,7 +68,7 @@ extension WinUIDriver {
     /// the layouts and a stack's parts, the drawings, and a web view, whose page says its own.
     static let standsLeftToRight: Set<String> = [
         "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Surface", "Grid", "Stack", "Image", "MotionLayout",
-        "Line", "Path", "Polygon", "Polyline", "Rectangle", "ScrollView", "Spacer", "SplitView", "SplitWorkspace",
+        "Line", "Path", "Polygon", "Polyline", "Rectangle", "ScrollView", "Spacer", "SplitView",
         "WebView", "ZStack",
     ]
 }

@@ -288,15 +288,7 @@ extension State {
 
         init(_ make: @escaping () -> Value) {
             self.make = make
-            lay = Value.self is any LaidOverDeclaration.Type
-                ? { new, standing in (new as? any LaidOverDeclaration)?.laid(overAny: standing) as? Value ?? new }
-                : nil
         }
-
-        /// How a value coming in lays itself over the one standing, where its type does (`LaidOverDeclaration`) - set
-        /// once as the storage is made; nil for every other type, whose writes pay nothing for it.
-        /// Design: docs/design/core/state.md#kept-state
-        @usableFromInline let lay: ((_ new: Value, _ standing: Value) -> Value)?
 
         /// The value, worked out the first time.
         @inlinable
@@ -319,8 +311,6 @@ extension State {
                 return settled()
             }
             set {
-                // Every road into the state comes through here: a value that lays itself over the standing one does.
-                let newValue = lay.map { $0(newValue, value) } ?? newValue
                 if let hostWrite {
                     themed = Self.wearsTheTheme(newValue) ? newValue : nil
                     hostWrite(newValue)
@@ -442,8 +432,7 @@ extension State {
             madeParts?.follow(self, landing: landing)
         }
 
-        /// Lands what a store kept for this state: silently, as the state's first value - laid over the declared one
-        /// where it lays itself over its declaration (`lay`) - its parts alone follow.
+        /// Restores the stored value before the first description. Its parts receive the value silently.
         /// Design: docs/design/core/state.md#kept-state
         func land(kept value: Value) {
             self.value = value

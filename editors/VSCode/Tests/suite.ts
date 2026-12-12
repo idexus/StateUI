@@ -141,10 +141,10 @@ export async function run(): Promise<void> {
         const linuxPlaces: HostPlace[] = [{ host: "gtk", place: "machine" }, { host: "web", place: "browser" }];
         const windowsPlaces: HostPlace[] = [{ host: "winui", place: "machine" }];
 
-        // The applications, found at activation through the stateui tool: this checkout's workspace lists Gallery and HelloWorld.
+        // The applications, found at activation through the stateui tool: this checkout's workspace lists its three applications.
         const found = api.applications().map((each) => each.name).join(" ");
-        check(`the extension finds this checkout's applications through the stateui tool${found === "Gallery HelloWorld" ? "" : ` - not "${found}"`}`,
-            found === "Gallery HelloWorld");
+        check(`the extension finds this checkout's applications through the stateui tool${found === "Gallery HelloWorld Studio" ? "" : ` - not "${found}"`}`,
+            found === "Gallery HelloWorld Studio");
         // The suite starts with no application chosen to start (run.ts sets the workspace's settings aside).
         const startup = (): string | undefined => {
             const file = path.join(root.uri.fsPath, ".stateui", "workspace-settings.json");

@@ -331,9 +331,9 @@ two modifiers.
 
 [Review desk](#review-desk) shows an editor with its own tools beside a preview.
 
-For an editable tree of regions, groups and tab openings, see
-[Workspace layout values](workspace-layout.md). Every member of both, each in
-use: [Split views and workspaces, member by member](split-view-and-workspace-api.md).
+[Split view API](split-view-api.md) covers panel lengths, dividers and editing
+saved sizes. [Studio](../../apps/Studio) builds a tabbed document workspace
+with these primitives.
 
 `SplitView(.horizontal)` places panels side by side in reading order, with a
 vertical divider between neighbors. `SplitView(.vertical)` places panels one
@@ -409,23 +409,19 @@ the dividers exceeds the available room, the split itself scrolls. Inside a
 scroller that offers an unbounded length, the split measures at the panels'
 natural sizes.
 
-`DividedElement` supplies `.dividerThickness` on a split, on a workspace and
-on their styles. It sets the space between panels - a split's 6 and a
-workspace's 8 unless set; on macOS a workspace's is the room the system leaves
-around its floating sidebar, 8, in every look. From a state the host follows
-its value as it moves, and no panel is described again for it. The member it writes is
-`DividedElementContract.dividerThickness`, the tier both elements wear. The
+`DividedElement` supplies `.dividerThickness` to a split view and its style.
+The standard divider takes 6 points. A binding can change its thickness
+without rebuilding the panels. The
 host provides the standard line and a larger target for the pointer, touch
 and accessibility.
 
 `.dividerStyle(_:)` chooses a standard look, a `SplitDividerStyle`, for every divider, from the same
 tier, so a style sets it too. `.line` keeps the platform's line and draws it in
-the accent under the pointer, while the user drags it and where a carried
-tab would land; a divider the keyboard reaches lights nothing by its focus alone. `.capsule` and `.dots` show a short
+the accent under the pointer, while the user drags it; a divider the keyboard reaches lights nothing by its focus alone. `.capsule` and `.dots` show a short
 capsule or three small dots on every divider while the pointer moves over the
 element and fade after it, each in the accent when lit; on a touch screen they
 stand while a divider is adjusted. The dots take a narrower divider, 4 points
-where no thickness is written, but in a workspace on macOS; on a phone or a
+where no thickness is written; on a phone or a
 tablet, where a finger adjusts it, the dots and their divider - 6 points - and
 the capsule stand half as large again. Without a look the platform's line
 stands.
@@ -467,6 +463,13 @@ A custom drawing can read `isAdjustable` to distinguish a fixed boundary.
 The divider owns input and accessibility for its decoration. Try both layouts
 under **Layout → SplitView** in the Gallery. `SidebarView` presents an adaptive sidebar and detail
 at the root of a window or sheet. [Sidebar view](navigation-and-presentation.md#sidebar-view)
+
+A panel can follow the keyboard as it moves through an editor or any of its
+controls. `.onFocusWithinChanged { inside in … }` reports entering or leaving
+the layout once. Moving between two controls within the same panel keeps it
+active. On a device with a docked on-screen keyboard, a view can read
+`isOnScreenKeyboardVisible` from its window session before changing the layout
+in response to a shorter viewport.
 
 ### Moving an editor between panels
 
@@ -949,10 +952,9 @@ struct Header: View {
 Words under the bars are hidden by them, so a layout that runs under them
 pads its words clear. A bar a platform stands beside the page rather than
 over it has nothing to run under, and a desktop window with nothing over its
-content has its whole room safe. A `SplitWorkspace` panel's header stands
-over its content as a page's bar does, on every platform: a tab's content
-ignoring `.top` stands from the panel's top, and the scroller it holds
-keeps its first row clear of the header. `clipsContent` controls whether descendants may draw
+content has its whole room safe. A local header can reserve space with `.safeAreaInset(.top) { header }`.
+When a layout ignores the top safe area, its rows can scroll under the header
+and its first row stays clear at rest. `clipsContent` controls whether descendants may draw
 outside the assigned rectangle, cut to the layout's shape where it names one.
 The [platform contract](../platform-contract.md) says where each is realized.
 

@@ -80,7 +80,7 @@ extension AppKitDriver {
         // AppKit taking the drag away: its recognizer's cancelled state, as its action tells it.
         case (.cancelPress, _) where native?.handReader != nil:
             native?.handReader?.dragging.recognized(.cancelled, at: .zero, moved: .zero)
-        // A part its workspace carries: its drag and drop's way, told as the session tells it, step by step.
+        // A private value: its drag and drop's way, told as the session tells it, step by step.
         case (.pressDown(let point), _) where native?.dragSource?.carriesPart == true:
             heldPan = (element.mount, point)
             native?.dragSource?.dragged(.began, x: 0, y: 0, from: point)

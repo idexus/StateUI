@@ -185,25 +185,8 @@ final class ContractTests: XCTestCase {
                 SplitElementAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
             ], slackWeight: 0.5),
         ]
-        let surface = SplitWorkspaceArrangement(root: .branch(SplitWorkspaceBranch(
-            node: SplitNodeID(rawValue: 1 << 40), orientation: .horizontal, children: [
-                SplitWorkspaceChild(node: SplitNodeID(rawValue: 1), length: .automatic, minimum: 128, maximum: 260,
-                                 adjusted: .fixed(200), content: .group(SplitWorkspaceGroup(
-                                    node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), tools: .numbered(16),
-                                    menu: .numbered(17), tabIDs: [SplitTabID(rawValue: 3), SplitTabID(rawValue: 1 << 33)],
-                                    tabs: [.numbered(18), .named("tab")], selected: 1, content: .numbered(12),
-                                    ground: .numbered(19), edge: .numbered(20)))),
-                SplitWorkspaceChild(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
-                                 content: .group(SplitWorkspaceGroup(
-                                    node: SplitNodeID(rawValue: 2), frame: nil, header: nil, tools: nil,
-                                    menu: nil, tabIDs: [], tabs: [], selected: nil, content: nil))),
-            ], dividers: [nil], slackWeight: 0.5)), inset: 5, preview: .numbered(21),
-            maximized: [SplitWorkspaceMaximized(scope: nil, target: SplitNodeID(rawValue: 1)),
-                        SplitWorkspaceMaximized(scope: SplitNodeID(rawValue: 1 << 40), target: SplitNodeID(rawValue: 2))],
-            variant: .portrait)
-        let carried = SplitWorkspacePreview(root: surface.root, focus: SplitNodeID(rawValue: 2))
         let samples: [any HostRepresentable & Equatable] = [
-            true, 3, 0.5, "text", surface, carried, Name("Card"), LanguageTag("sr-Latn-RS"),
+            true, 3, 0.5, "text", Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
             Brush.solidColor(.gold),
             Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]),

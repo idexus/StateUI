@@ -25,9 +25,6 @@ struct LibraryWords: LocalizedResources {
     /// What a file a host names itself is called.
     let file: FileWords
 
-    /// What a workspace says of its panels' own controls.
-    let workspace: WorkspaceWords
-
     /// What a question says on its own buttons.
     var question: QuestionWords { QuestionWords(accept: ok, cancel: cancel) }
 
@@ -141,56 +138,6 @@ struct LibraryWords: LocalizedResources {
 
     /// The button opening what a pin tells of its place.
     public let details: String
-}
-
-/// What a workspace says of the controls it adds to each panel, in the system's language.
-struct WorkspaceWords: Equatable, Sendable {
-    /// The `…` menu of a panel.
-    let panelMenu: String
-
-    /// A tab that is the one its panel shows.
-    let selected: String
-
-    /// A new empty panel beside this one, after it in reading order.
-    let splitRight: String
-
-    /// A new empty panel below this one.
-    let splitDown: String
-
-    /// Closing the tab the panel shows.
-    let closeTab: String
-
-    /// Closing the panel with every tab it holds.
-    let closePanel: String
-
-    /// Opening what the tab shows elsewhere, by its address, leaving the tab where it stands.
-    let openSeparately: String
-
-    /// Opening the panel's tabs elsewhere, by their address.
-    let openPanelSeparately: String
-
-    /// Moving the tab the panel shows into another panel.
-    let moveTabTo: String
-
-    /// Moving every tab of the panel into another panel.
-    let movePanelTo: String
-
-    /// The choice of the panel a narrow workspace shows.
-    let groups: String
-
-    /// The choice of the tab a panel shows, where its tabs do not fit its header.
-    let tabs: String
-
-    /// A panel that has no region title and shows no tab, followed by its number.
-    let panel: String
-
-    /// A tab's place among its panel's tabs, `{position}` and `{count}` standing for the numbers.
-    let tabPosition: String
-
-    /// The words for the tab at `position` of `count`.
-    func tab(_ position: Int, of count: Int) -> String {
-        tabPosition.replacing("{position}", with: String(position)).replacing("{count}", with: String(count))
-    }
 }
 
 /// What a file a host names itself is called, where the application names it nothing - a save written to a file

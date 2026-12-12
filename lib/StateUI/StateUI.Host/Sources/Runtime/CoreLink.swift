@@ -243,9 +243,6 @@
     /// Reports the device the application runs on.
     public func setDeviceInfo(_ info: HostDeviceInfo) { HostBoundary.setDeviceInfo(info) }
 
-    /// States the room the platform leaves around a floating panel, between it and the window's edge; nil where it
-    /// floats none. A workspace's dividers take that room where nothing sets theirs.
-    public func setPanelInset(_ inset: Double?) { HostBoundary.setPanelInset(inset) }
 
     /// Reports the main display.
     public func setDisplayInfo(_ info: HostDisplayInfo) { HostBoundary.setDisplayInfo(info) }

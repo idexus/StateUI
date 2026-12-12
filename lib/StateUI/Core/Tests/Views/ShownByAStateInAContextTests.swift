@@ -228,21 +228,6 @@ final class ShownByAStateInAContextTests: XCTestCase {
         }
     }
 
-    /// A panel's tools stand again in its group's `…`, each holding the state it is shown by, as the tool does.
-    func testAPanelsToolsInItsMenuHoldTheirStates() {
-        let shown = State(wrappedValue: true)
-        let key = VisualElementContract.isVisible.token
-        let tools = [
-            Button("Cut") {}.isVisible(shown.projectedValue).node,
-            Button("Share") {}.menu { Button("Mail") {} }.isVisible(shown.projectedValue).node,
-        ]
-        for tool in tools {
-            let entries = SplitGroupMenu.overflowEntries(of: tool)
-            XCTAssertEqual(entries.count, 1, tool.type.name)
-            XCTAssertNotNil(entries.first?.driven[key], "\(tool.type.name): the state it is shown by")
-        }
-    }
-
     /// Entries with no id are matched by their place, as beside an `if`: the first hidden, the entry standing first
     /// runs the second's action; shown again, each runs its own.
     func testAnEntryWithNoIdRunsItsOwnActionBesideAHiddenOne() throws {

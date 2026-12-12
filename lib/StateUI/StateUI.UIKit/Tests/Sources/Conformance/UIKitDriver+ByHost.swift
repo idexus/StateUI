@@ -10,7 +10,7 @@
 extension UIKitDriver {
     func byHost(_ ability: String) -> String? {
         let taken = Ability(ability)
-        if taken.element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(taken.act) {
+        if taken.element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(taken.act) {
             return "the drag interaction's phases told by the driver, no drag session"
         }
         switch taken.act {

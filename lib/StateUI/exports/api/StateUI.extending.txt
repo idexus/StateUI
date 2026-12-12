@@ -1039,9 +1039,6 @@ swift.conformance SplitDividerStyle: StateUI.CarriedValue
 swift.conformance SplitDividerStyle: StateUI.HostRepresentable
 swift.conformance SplitDividerStyle: StateUI.LaneValue
 swift.conformance SplitDividerStyle: StateUI.StateChoice
-swift.conformance SplitNodeID: StateUI.HostRepresentable
-swift.conformance SplitTabID: StateUI.HostRepresentable
-swift.conformance SplitVariant: StateUI.HostRepresentable
 swift.conformance SplitView: StateUI.AutomationElement
 swift.conformance SplitView: StateUI.BorderElement
 swift.conformance SplitView: StateUI.DividedElement
@@ -1058,20 +1055,6 @@ swift.conformance SplitView: StateUI.VisualElement
 swift.conformance SplitView: StateUI.VisualElementProperties
 swift.conformance SplitViewContract: StateUI.Contract
 swift.conformance SplitViewContract: StateUI.ElementContract
-swift.conformance SplitWorkspace: StateUI.AutomationElement
-swift.conformance SplitWorkspace: StateUI.DividedElement where Content : Views, Item : SplitItem
-swift.conformance SplitWorkspace: StateUI.Element
-swift.conformance SplitWorkspace: StateUI.ModifiableElement
-swift.conformance SplitWorkspace: StateUI.PropertyContainer
-swift.conformance SplitWorkspace: StateUI.PropertyContainer where Content : Views, Item : SplitItem
-swift.conformance SplitWorkspace: StateUI.SplitWorkspaceProperties where Content : Views, Item : SplitItem
-swift.conformance SplitWorkspace: StateUI.StyleTarget where Content : Views, Item : SplitItem
-swift.conformance SplitWorkspace: StateUI.ViewProperties
-swift.conformance SplitWorkspace: StateUI.VisualElement
-swift.conformance SplitWorkspace: StateUI.VisualElementProperties
-swift.conformance SplitWorkspaceContract: StateUI.Contract
-swift.conformance SplitWorkspaceContract: StateUI.ElementContract
-swift.conformance SplitWorkspaceProperties: StateUI.PropertyContainer
 swift.conformance Stack: StateUI.AutomationElement
 swift.conformance Stack: StateUI.BorderElement
 swift.conformance Stack: StateUI.Element
@@ -1175,7 +1158,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : PlaceholderE
 swift.conformance Styling: StateUI.PropertyContainer where Target : PointsShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : RangeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.PropertyContainer where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : SubmitElement
@@ -1211,7 +1193,6 @@ swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape,
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
 swift.conformance Styling: StateUI.SpacerProperties where Target == Spacer
-swift.conformance Styling: StateUI.SplitWorkspaceProperties where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
 swift.conformance Styling: StateUI.SubmitElement where Target : StyleTarget, Target : SubmitElement
@@ -1822,17 +1803,11 @@ swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
-swift.init SplitBookmark.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitDefaultDomain.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SplitDividerStyle.init(carried:): init?(carried: CarriedForm)
 swift.init SplitDividerStyle.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SplitDividerStyle.init(rawValue:): init?(rawValue: Int32)
-swift.init SplitLayout.init(from:): init(from decoder: any Decoder) throws in extension where Item : Decodable, Item : Encodable
-swift.init SplitLayout.init(persistentValue:): init?(persistentValue: MemberValue) in extension where Item : Decodable, Item : Encodable
-swift.init SplitNodeID.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitRegionID.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitPanelKey.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitViewLayout.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitViewLayout.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
@@ -2348,8 +2323,6 @@ swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Spinner.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method SplitBookmark.encode(to:): func encode(to encoder: any Encoder) throws
-swift.method SplitLayout.encode(to:): func encode(to encoder: any Encoder) throws in extension where Item : Decodable, Item : Encodable
 swift.method SplitView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method SplitView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method SplitView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2362,16 +2335,6 @@ swift.method SplitView.setValue(_:on:as:): @MainActor func setValue<Owner, Value
 swift.method SplitView.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method SplitView.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method SplitViewLayout.encode(to:): func encode(to encoder: any Encoder) throws
-swift.method SplitWorkspace.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> SplitWorkspace<Item, Content>
-swift.method SplitWorkspace.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SplitWorkspace.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method SplitWorkspace.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method SplitWorkspace.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Stack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Stack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Stack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2778,15 +2741,9 @@ swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitDividerContext.memberValue: var memberValue: MemberValue { get }
 swift.property SplitDividerStyle.carried: var carried: CarriedForm { get }
 swift.property SplitDividerStyle.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.property SplitLayout.persistentValue: var persistentValue: MemberValue { get } in extension where Item : Decodable, Item : Encodable
-swift.property SplitNodeID.rawValue: let rawValue: UInt64
-swift.property SplitRegionID.rawValue: let rawValue: UInt64
-swift.property SplitTabID.rawValue: let rawValue: UInt64
 swift.property SplitView.node: @MainActor var node: Node
 swift.property SplitView.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitViewLayout.persistentValue: var persistentValue: MemberValue { get }
-swift.property SplitWorkspace.node: @MainActor var node: Node { get set }
-swift.property SplitWorkspace.nodes: @MainActor var nodes: [Node] { get }
 swift.property Stack.node: @MainActor var node: Node
 swift.property Stack.nodes: @MainActor var nodes: [Node] { get }
 swift.property StateChoice.carried: var carried: CarriedForm { get }
@@ -2901,7 +2858,6 @@ swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : 
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
 swift.protocol SpacerProperties: @MainActor protocol SpacerProperties : PropertyContainer
-swift.protocol SplitWorkspaceProperties: @MainActor protocol SplitWorkspaceProperties : PropertyContainer
 swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties
 swift.protocol StateChoice: protocol StateChoice : LaneValue, RawRepresentable where Self.RawValue == Int32
@@ -3119,12 +3075,6 @@ swift.type.method SplitDividerContext.list(from:): static func list(from value: 
 swift.type.method SplitDividerContext.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SplitDividerStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SplitDividerStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method SplitNodeID.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method SplitNodeID.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method SplitTabID.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method SplitTabID.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method SplitVariant.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method SplitVariant.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3653,7 +3603,6 @@ swift.type.property SplitDividerContract.tiers: static var tiers: [any Tier.Type
 swift.type.property SplitDividerStyle.laneKind: static var laneKind: LaneKind { get }
 swift.type.property SplitDividerStyle.lanes: static var lanes: Int { get }
 swift.type.property SplitDividerStyle.moving: static var moving: MotionValues { get }
-swift.type.property SplitLayout.persistentKind: static var persistentKind: PersistentKind { get } in extension where Item : Decodable, Item : Encodable
 swift.type.property SplitView.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property SplitViewContract.layer: static let layer: ElementLayer
 swift.type.property SplitViewContract.layer: static var layer: ElementLayer { get }
@@ -3662,13 +3611,6 @@ swift.type.property SplitViewContract.nodeType: static let nodeType: NodeType
 swift.type.property SplitViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SplitViewContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property SplitViewLayout.persistentKind: static var persistentKind: PersistentKind { get }
-swift.type.property SplitWorkspace.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property SplitWorkspaceContract.layer: static let layer: ElementLayer
-swift.type.property SplitWorkspaceContract.layer: static var layer: ElementLayer { get }
-swift.type.property SplitWorkspaceContract.members: static let members: [any ContractMember]
-swift.type.property SplitWorkspaceContract.nodeType: static let nodeType: NodeType
-swift.type.property SplitWorkspaceContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property SplitWorkspaceContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Stack.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property StackContract.layer: static let layer: ElementLayer
 swift.type.property StackContract.layer: static var layer: ElementLayer { get }

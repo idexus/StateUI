@@ -69,6 +69,7 @@ class WinUIView {
     }
 
     isolated deinit {
+        takeLocalValues(false)
         Self.live.release(number)
         stateui_winui_release(handle)
     }
@@ -470,8 +471,15 @@ class WinUIView {
     private(set) var offered = DragAndDropOffer.none
     private var onDragHeard: ((HeardInput) -> Void)?
 
-    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    /// Whether the view provides a value for its local drop surface.
     private(set) var carriesPart = false
+    private var takesLocalValues = false
+
+    func takeLocalValues(_ take: Bool) {
+        guard take != takesLocalValues else { return }
+        takesLocalValues = take
+        stateui_winui_take_parts(handle, take, offered.takesWords || offered.takesFiles)
+    }
 
     /// Where a part's drag began, in the window's content and in the view, and where it stands, in the window's.
     private var partBegan: (window: Point, view: Point)?
@@ -675,6 +683,7 @@ class WinUIView {
     /// The element left the tree: the view lets go of everything that would call back into it. A view that
     /// overrides this lets go of what every view holds first, then of its own.
     func detach() {
+        takeLocalValues(false)
         hear([]) { _ in false }
         setFocusChanged(nil)
         offer(.none) { _ in }

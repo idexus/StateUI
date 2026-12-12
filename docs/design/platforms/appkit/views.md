@@ -120,12 +120,7 @@ the wider reach the hand is given.
 
 macOS stands a window's sidebar on glass that floats 8 points from the
 window's leading, top and bottom edges; the system lays the glass, so the
-sidebar's view stands at that inset in the window. The host states that room
-as it starts (`AppKitSidebarView.floatingInset`, through
-`CoreLink.setPanelInset`), and a workspace whose dividers set no room of their
-own keeps it between its panels in every look, so its panels stand apart as
-the sidebar stands from the edge. `AppKitContainerTests` holds the stated room
-to the sidebar's place in a window.
+sidebar's view stands at that inset in the window. The sidebar owns this inset.
 
 ## A box that stops drawing
 

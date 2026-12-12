@@ -54,6 +54,8 @@ final class WebElement: NativeElement {
     var type: NodeType { element.type }
     var parent: WebElement? { element.parent?.web }
 
+    var insetScroller: (any InsetScroller)? { view as? any WebPageScroller }
+
     var presentsView: Bool { view != nil }
 
     /// A slider's or a stepper's value as it stands on the page, where an animation of it starts.
@@ -66,6 +68,11 @@ final class WebElement: NativeElement {
 
     func animates(_ property: PropertyKey) -> Bool {
         WebTravelingProperties.presents(property, on: type)
+    }
+
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let node = view?.node, WebRelay.beginMove(node) else { return nil }
+        return { available in WebRelay.finishMove(node, available: available) }
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
@@ -91,11 +98,9 @@ final class WebElement: NativeElement {
             standInTheSafeArea()
             element.roomSeekingScroller?.web.standInTheSafeArea()
         }
-        // A page's content, or a panel's, standing against what stands over it otherwise: its page, or its workspace,
-        // stands it again. Design: docs/design/host/workspace.md#content-under-a-header
+        // A page places content again as its ignored edges change. Design: docs/design/host/layout.md#the-safe-area
         if changed.contains(.ignoresSafeArea) {
             element.parent?.web.standInTheSafeArea()
-            (element.headerWorkspace?.web.view as? WebSplitView)?.arrange()
         }
         listenForTheUser()
         offerContextMenu()

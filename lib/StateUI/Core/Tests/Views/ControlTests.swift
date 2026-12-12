@@ -35,9 +35,6 @@ extension StyleKey where Target == Stack {
     fileprivate static let card = StyleKey("Card")
 }
 
-/// The items of the workspace case.
-private enum ControlNote: String, SplitItem { case one, two }
-
 /// One control, built with everything of its own that it can do.
 @MainActor
 private struct ControlCase {
@@ -100,15 +97,7 @@ final class ControlTests: XCTestCase {
         let selected = State<String?>(wrappedValue: "two")
         let turn = State(wrappedValue: 0.0)
         let dial = State(wrappedValue: ControlDial())
-        let workspace = State(wrappedValue: SplitLayout<ControlNote>(.columns(.group([.one]), .group([.two]))))
-        let maximized = State(wrappedValue: {
-            var layout = SplitLayout<ControlNote>(.columns(.group([.one]), .group([.two])))
-            try? layout.maximize(layout.groups(in: layout.regions[0])[0])
-            return layout
-        }())
-        let panel = State(wrappedValue: BoxShape.roundedRectangle(12))
-        let gap = State(wrappedValue: 8.0)
-
+        let carry = LocalDrag<Int>()
         return [
             ControlCase("Text", source: "Text.swift",
                 Text("Total")
@@ -305,23 +294,6 @@ final class ControlTests: XCTestCase {
                     .dividerThickness(8)
                     .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, sizes: [], slackWeight: 1)])
                     .divider { _ in Capsule().fill(Color.gray) }),
-            ControlCase("SplitWorkspace", sources: ["SplitWorkspace.swift", "SplitTab.swift"],
-                SplitWorkspace(workspace.projectedValue) { tab in
-                    SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }.icon("note.png")
-                }
-                    .panelShape(.roundedRectangle(12))
-                    .dividerThickness(8)
-                    .divider { _ in Capsule().fill(Color.gray) }
-                    .emptyPanel { _ in Text("Empty") }
-                    .panelToolbar { _ in Button("Save").id("save") }),
-            ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
-                SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
-                    .panelShape(panel.projectedValue)
-                    .dividerThickness(gap.projectedValue)),
-            ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
-                SplitWorkspace(maximized.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
-                    .externalAddress { _ in "notes://one" }
-                    .onCloseRequested { _ in true }),
             ControlCase("SplitDivider", source: "SplitDivider.swift",
                 SplitDivider(after: .named("one"), direction: .vertical, thickness: 8,
                              drivenThickness: nil, appearance: nil).body),
@@ -337,7 +309,8 @@ final class ControlTests: XCTestCase {
                 .rows(.fixed(70), .automatic)
                 .columns(.fill, .proportional(2))
                 .rowSpacing(12)
-                .columnSpacing(8)),
+                .columnSpacing(8)
+                .setValue(GridContract.safeAreaInset, .top)),
 
             ControlCase("Stack", source: "Stack.swift",
                 Stack(.horizontal) {
@@ -352,12 +325,14 @@ final class ControlTests: XCTestCase {
                 ZStack {
                     Rectangle()
                         .fill(.cornflowerBlue)
+                        .dragValue(1, in: carry)
                         .area(.proportional(Rect(x: 0, y: 0, width: 1, height: 0.5)))
 
                     Text("Bottom right")
                         .horizontalAlignment(.end)
                         .verticalAlignment(.end)
                 }
+                .onLocalDrop(in: carry) { _, _, _, _ in }
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))

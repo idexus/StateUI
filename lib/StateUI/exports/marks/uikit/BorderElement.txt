@@ -1,4 +1,4 @@
-# revision 21.1
+# revision 22.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -20,9 +20,6 @@ Spacer.stroke: ✅
 SplitView.lineWidth: ✅
 SplitView.shape: cannot read shape of SplitView - UIKit's driver has no path for it yet
 SplitView.stroke: ✅
-SplitWorkspace.lineWidth: ✅
-SplitWorkspace.shape: cannot read shape of SplitWorkspace - UIKit's driver has no path for it yet
-SplitWorkspace.stroke: ✅
 Stack.lineWidth: ✅
 Stack.shape: ✅
 Stack.stroke: ✅

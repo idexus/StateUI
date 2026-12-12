@@ -40,6 +40,25 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     private var items: [AppKitLayoutChild] = []
 
     override var isFlipped: Bool { true }
+    private var takesLocalValues = false
+
+    func takeLocalValues(_ take: Bool) {
+        guard take != takesLocalValues else { return }
+        takesLocalValues = take
+        if take { registerForDraggedTypes([.localValue]) } else { unregisterDraggedTypes() }
+    }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        AppKitDragSource.operation(sender, in: self)
+    }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        AppKitDragSource.operation(sender, in: self)
+    }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        !AppKitDragSource.operation(sender, in: self).isEmpty
+    }
 
     func setItems(_ items: [AppKitLayoutChild]) {
         setItems(items, presenting: items.map(\.view))

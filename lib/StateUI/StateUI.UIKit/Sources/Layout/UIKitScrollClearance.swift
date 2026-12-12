@@ -62,12 +62,9 @@ final class UIKitScrollClearance {
 /// the edge a bottom view asks for.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
-protocol UIKitPageScroller: AnyObject {
+protocol UIKitPageScroller: InsetScroller {
     /// UIKit's scroll view it moves.
     var scroller: UIScrollView { get }
-
-    /// Keeps `clearance` clear of what stands over it.
-    func keepClear(_ clearance: Clearance)
 
     /// What runs as where it stands, or how far it reaches, changes.
     var standingChanged: (() -> Void)? { get set }

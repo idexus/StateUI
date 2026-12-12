@@ -27,6 +27,12 @@ public enum GridContract: ElementContract {
     /// How tall each row is, one length per row.
     public static let rows = ElementProperty<Self, [GridLength]>("rows", layer: .stateUI)
 
+    /// The edge whose automatic track contributes a local safe area above or below the grid's content.
+    public static let safeAreaInset = ElementProperty<Self, ToolbarEdge>("safeAreaInset", layer: .stateUI, travels: false)
+
+    /// Whether content now passes under the local inset's inner edge.
+    public static let insetCoveredChanged = ElementEvent<Self, Bool>("insetCoveredChanged", layer: .stateUI)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = [columnSpacing, columns, rowSpacing, rows]
+    public static let members: [any ContractMember] = [columnSpacing, columns, rowSpacing, rows, safeAreaInset, insetCoveredChanged]
 }

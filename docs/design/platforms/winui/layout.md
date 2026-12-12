@@ -227,6 +227,7 @@ WinUI raises within `RequestRefresh`: the relay holds that one unheard, and
 false completes the deferral held. A list is not pulled: the container reads a
 `ScrollViewer`, and an ItemsView scrolls in a `ScrollView`.
 
+
 ## Measuring a split pane
 
 A split attaches its document directly to its panel before it measures its
@@ -234,3 +235,10 @@ children. It inserts the scroll viewer when the measured content overflows.
 Inline controls can then measure with the window’s XAML resources on their
 first pass. A toolbar or row of buttons in the pane receives its full width,
 including the padding and border from each button’s style.
+
+## Moving a scoped child
+
+Before the destination inserts a scoped view, its previous panel removes that
+view from its XAML child collection. The transfer keeps the same Swift mount
+and XAML control. Either panel may come first in the new layout. WinUI rejects
+inserting a control that still belongs to another panel.

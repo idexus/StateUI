@@ -220,13 +220,13 @@ final class GTKRuntime {
         return controller?.goBack(in: runtime) ?? false
     }
 
-    /// The focus moved in the window numbered `number`: every workspace it shows hears where the focus stands, a view
+    /// The focus moved in the window numbered `number`: its observing layouts hear where the focus stands, a view
     /// holding it where it or a view in it has it.
-    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    /// Design: docs/design/host/runtime.md#the-focus
     func focusMoved(number: Int64) {
         guard let controller = windows.first(where: { $0.window.number == number }) else { return }
         let focus = gtk_widget_get_root(controller.window.widget).flatMap { gtk_root_get_focus($0) }
-        controller.element?.tellWorkspacesTheFocusMoved { held in
+        controller.element?.reportLayoutFocus { held in
             guard let widget = (held.native as? GTKElement)?.view?.widget else { return nil }
             guard let focus else { return false }
             return focus == widget || gtk_widget_is_ancestor(focus, widget) != 0
