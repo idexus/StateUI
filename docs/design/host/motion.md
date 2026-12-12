@@ -356,6 +356,12 @@ the toolkit last stood. A split leaving the tree takes its slide with it:
 the tree tells the runtime the element left, and the slide stops where it
 stands, telling nothing more, whatever host showed it.
 
+While a sidebar slides, the detail's page is bound for the room it will
+rest in ([a layout bound for a size](#a-layout-bound-for-a-size)): its
+children are laid out there as the slide sets out, and only the page's box
+travels with the sidebar, so words in it never break at the widths the slide
+passes. Resting, the page stands in its own room again.
+
 ## Words on the way
 
 A child that lays out words - a text, a button (`NodeType.laidOutWords`,

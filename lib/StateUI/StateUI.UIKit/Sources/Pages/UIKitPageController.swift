@@ -223,6 +223,12 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         let room = SafeAreaArithmetic.room(
             safe: safe, whole: wholeRect,
             edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
+        // While a sidebar slides beside it, the page's layout stands its children in the room it will have once the
+        // slide rests - UIKit gives the safe area of where the sidebar is going at once - its box traveling with it.
+        // Design: docs/design/host/motion.md#a-layout-bound-for-a-size
+        page?.travels(to: slidingInset.map {
+            Rect(x: 0, y: 0, width: room.width + Double($0) - leadingSafeInset, height: room.height)
+        })
         page?.placedFrame = room
         let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
         let standing = { [self] in
