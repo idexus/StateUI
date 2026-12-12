@@ -33,6 +33,9 @@ extension WinUIElement {
         case .sidebarView:
             guard let split = view as? WinUISidebarView else { return }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
+            split.layouts = host?.runtime.travelingLayouts
+            let mounted = element
+            split.detailElement = { [weak mounted] in mounted?.arrangedChildren.dropFirst().first }
             // The split's first room is decided inside a layout pass, and said once the pass is over.
             split.onPresentationChanged = { [weak self] presented in
                 WinUIRuntime.afterLayout { [weak self] in self?.sidebarShown(presented) }

@@ -280,9 +280,10 @@ each frame, and it closes as a slide out rests, the sidebar standing at the
 pane's whole width - the theme's `SplitViewOpenPaneThemeLength` - against its
 trailing edge, and a closed pane stands none wide, the width its slide opens
 from, where WinUI's own animation of opening and closing has nothing to move.
-Meanwhile the detail is bound for its width at rest - the width WinUI last
-laid it out at there, beside the pane or without it - so what stands in it is
-laid out there as the slide sets out, while its box takes every width between.
+As the slide sets out, the detail is laid out once in its width at rest - the
+width WinUI last laid it out at there, beside the pane or without it - to bind
+its texts there ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)),
+while every box follows the pane live, each frame saying how far it has come.
 A pane over the detail, which keeps its width, WinUI slides in itself at its
 whole width; the host slides it out, as WinUI's own takes a tenth of a second.
 A pane WinUI closes of its own accord - a click beside a pane over the detail -

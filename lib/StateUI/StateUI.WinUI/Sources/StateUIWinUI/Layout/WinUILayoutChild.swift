@@ -20,6 +20,9 @@ struct WinUILayoutChild: LayoutChild {
     /// The mounted element the view presents, whose place its layout animates; 0 for none.
     var mount: UInt64 = 0
 
+    /// The layouts its runtime places with, which bind a text's box while its room travels by itself.
+    weak var layouts: TravelingLayouts?
+
     /// Brings the view in as it is given its first place; nil for a view that simply appears.
     var enter: ((LayoutEntry) -> Void)?
 
@@ -28,6 +31,8 @@ struct WinUILayoutChild: LayoutChild {
 
     func size(offered width: Double?, height: Double?) -> Size {
         let offer = values.offer(width)
+        // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
+        if let bound = layouts?.boundSize(of: mount, offered: offer) { return values.sized(bound) }
         // A layout of StateUI's is measured at the width it stands at; its size for any width is the arithmetic's.
         // Design: docs/design/platforms/winui/layout.md#measured-every-pass
         let measured: Size

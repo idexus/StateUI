@@ -111,9 +111,9 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// As the sidebar beside the detail slides out and in, the detail's words stand laid out where the slide rests
-    /// from its start - the detail's layout bound for its room at rest, its box traveling - never at the widths
-    /// between, where they would break onto other lines.
+    /// As the sidebar beside the detail slides out and in, every box follows the slide live - a text's growing from the
+    /// box it stood in to the one it rests in - and the text's words stand laid out in the box they rest in from the
+    /// slide's start, never at the widths between, where they would break onto other lines.
     func testTheDetailsWordsStandWhereTheSlideRests() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
@@ -125,23 +125,27 @@ final class WinUIPagesTests: XCTestCase {
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let words = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text.hasPrefix("Words") })
-            host.settle { words.laidOutFrame.width > 0 }
-            var stood = words.laidOutFrame.width
+            let text = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text.hasPrefix("Words") })
+            host.settle { text.laidOutFrame.width > 0 }
+            var stood = text.laidOutFrame.width
 
             for (shown, name) in [(false, "out"), (true, "in")] {
+                let stoodWords = text.laidOutWords.width
                 open.wrappedValue = shown
-                var widths: [Double] = []
+                var (boxes, words): ([Double], [Double]) = ([], [])
                 for _ in 0..<60 {
                     host.step()
-                    let width = words.laidOutFrame.width
-                    if widths.last != width { widths.append(width) }
+                    let (box, laid) = (text.laidOutFrame.width, text.laidOutWords.width)
+                    if boxes.last != box { boxes.append(box) }
+                    if words.last != laid { words.append(laid) }
                 }
-                let rests = widths.last ?? 0
+                let (rests, restWords) = (boxes.last ?? 0, text.laidOutWords.width)
+                let between = { (width: Double) in width > min(stood, rests) + 1 && width < max(stood, rests) - 1 }
                 XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the detail's room changed")
-                XCTAssertFalse(
-                    widths.contains { $0 > min(stood, rests) + 1 && $0 < max(stood, rests) - 1 },
-                    "sliding \(name), the words stood at \(widths)")
+                XCTAssertTrue(boxes.contains(where: between), "sliding \(name), its box on the way: \(boxes)")
+                XCTAssertTrue(
+                    words.allSatisfy { abs($0 - stoodWords) < 0.5 || abs($0 - restWords) < 0.5 },
+                    "sliding \(name), its words as they stood or as they rest, never between: \(words)")
                 stood = rests
             }
         }

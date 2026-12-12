@@ -96,25 +96,52 @@ final class WinUISidebarView: WinUILayoutView {
         guard slide == nil else { return }
         let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: paneWidth)
         slide.begin = { [weak self] shows in
-            self?.bindDetail(resting: shows)
+            self?.bindWords(resting: shows)
             if shows { self?.configure() }
         }
-        slide.stand = { [weak self] pane, page in self?.sidebar.slide(pane: pane, width: page) }
+        slide.stand = { [weak self] pane, page in
+            self?.followSlide(pane: pane)
+            self?.sidebar.slide(pane: pane, width: page)
+        }
         slide.rest = { [weak self] shown in
-            self?.bindDetail(resting: nil)
+            self?.bindWords(resting: nil)
             if !shown { self?.configure() }
         }
         self.slide = slide
     }
 
-    /// Binds the detail's layout to its room once the sidebar rests - beside it all but the pane's width, without it
-    /// the whole - as a slide sets out, and lets it go as the slide rests, told nil.
+    /// The layouts the detail's pages are placed with, and the detail's element: as a slide sets out, the texts in
+    /// it are bound while every box follows the slide live.
+    weak var layouts: TravelingLayouts?
+    var detailElement: () -> MountedElement? = { nil }
+
+    /// The pane's width as the slide set out and where it will rest, while it slides.
+    private var slidesFrom: (pane: Double, to: Double)?
+
+    /// As a slide sets out, binds the detail's texts: their boxes grow from the ones they stand in to the ones they
+    /// will rest in - the detail laid out once in its width at rest, beside the pane all but its width, without it
+    /// the whole - their words laid out there from the start; as the slide rests, told nil, lets them go.
     /// Design: docs/design/host/motion.md#a-sidebar-sliding
-    private func bindDetail(resting shown: Bool?) {
-        guard let detail = pages.dropFirst().first?.view else { return }
-        guard let shown, let arranged else { return detail.travels(to: nil) }
+    private func bindWords(resting shown: Bool?) {
+        guard let layouts, let element = detailElement(), let detail = pages.dropFirst().first?.view else { return }
+        guard let shown, let arranged else {
+            slidesFrom = nil
+            return layouts.letWordsGo()
+        }
+        slidesFrom = (pane: shown ? 0 : paneWidth, to: shown ? paneWidth : 0)
         let width = restedDetail[shown] ?? arranged.width - (shown ? paneWidth : 0)
-        detail.travels(to: Rect(x: 0, y: 0, width: width, height: detail.laidOutFrame.height))
+        layouts.bindWords(under: element) {
+            detail.travels(to: Rect(x: 0, y: 0, width: width, height: detail.laidOutFrame.height))
+            stateui_winui_update_layout(detail.handle)
+            detail.travels(to: nil)
+        }
+    }
+
+    /// Says how far the slide has come as the pane stands `pane` wide.
+    private func followSlide(pane: Double) {
+        guard let slidesFrom, let layouts else { return }
+        let span = slidesFrom.to - slidesFrom.pane
+        layouts.roomProgress = abs(span) < 0.5 ? 1 : (pane - slidesFrom.pane) / span
     }
 
     /// The detail's width as WinUI last laid it out at rest, beside the sidebar and without it.
