@@ -1,17 +1,17 @@
 # revision 19.1
 NavigationStack.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
-NavigationStack.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
+NavigationStack.barButtonStyle: – A bar's buttons keep libadwaita's own look.
 NavigationStack.barForegroundColor: ✅
-NavigationStack.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
+NavigationStack.barGroupSpacing: – A bar's buttons stand in libadwaita's own look.
 SidebarView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
-SidebarView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
+SidebarView.barButtonStyle: – A bar's buttons keep libadwaita's own look.
 SidebarView.barForegroundColor: ✅
-SidebarView.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
+SidebarView.barGroupSpacing: – A bar's buttons stand in libadwaita's own look.
 TabView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
-TabView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
+TabView.barButtonStyle: – A bar's buttons keep libadwaita's own look.
 TabView.barForegroundColor: ✅
-TabView.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
+TabView.barGroupSpacing: – A bar's buttons stand in libadwaita's own look.
 Toolbar.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color.
-Toolbar.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
+Toolbar.barButtonStyle: – A bar's buttons keep libadwaita's own look.
 Toolbar.barForegroundColor: ✅
-Toolbar.barGroupSpacing: – A header bar's buttons stand in libadwaita's own look.
+Toolbar.barGroupSpacing: – A bar's buttons stand in libadwaita's own look.
