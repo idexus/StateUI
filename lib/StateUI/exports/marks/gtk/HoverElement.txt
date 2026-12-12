@@ -69,12 +69,12 @@ Toggle.pointerEntered: ✅
 Toggle.pointerExited: ✅
 Toolbar.pointerEntered: ✅
 Toolbar.pointerExited: ✅
-ToolbarButton.pointerEntered: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.pointerExited: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.pointerEntered: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.pointerExited: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.pointerEntered: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.pointerExited: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.pointerEntered: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.pointerExited: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.pointerEntered: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.pointerExited: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.pointerEntered: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.pointerExited: – A bar's buttons stand in libadwaita's own look.
 WebView.pointerEntered: ✅
 WebView.pointerExited: ✅
 ZStack.pointerEntered: ✅

@@ -38,18 +38,18 @@ TextField.stroke: ✅
 Toggle.lineWidth: ☑️ WinUI's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 Toggle.shape: ☑️ WinUI's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 Toggle.stroke: ☑️ WinUI's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
-ToolbarButton.lineWidth: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.shape: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.stroke: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.lineWidth: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.shape: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.stroke: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.lineWidth: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.shape: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.stroke: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.lineWidth: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.shape: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.stroke: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.lineWidth: – A bar's commands stand in WinUI's own look.
+ToolbarButton.shape: – A bar's commands stand in WinUI's own look.
+ToolbarButton.stroke: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.lineWidth: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.shape: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.stroke: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.lineWidth: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.shape: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.stroke: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.lineWidth: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.shape: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.stroke: – A bar's commands stand in WinUI's own look.
 ZStack.lineWidth: ✅
 ZStack.shape: ✅
 ZStack.stroke: ✅

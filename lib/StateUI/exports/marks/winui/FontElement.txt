@@ -59,21 +59,21 @@ Toggle.fontSize: ✅
 Toggle.fontWeight: ✅
 Toggle.isFontAutoScalingEnabled: ✅
 Toggle.textRole: ✅
-ToolbarButton.fontAttributes: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.fontFamily: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.fontSize: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.fontWeight: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.isFontAutoScalingEnabled: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.textRole: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.fontAttributes: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.fontFamily: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.fontSize: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.fontWeight: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.isFontAutoScalingEnabled: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.textRole: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.fontAttributes: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.fontFamily: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.fontSize: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.fontWeight: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.isFontAutoScalingEnabled: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.textRole: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.fontAttributes: – A bar's commands stand in WinUI's own look.
+ToolbarButton.fontFamily: – A bar's commands stand in WinUI's own look.
+ToolbarButton.fontSize: – A bar's commands stand in WinUI's own look.
+ToolbarButton.fontWeight: – A bar's commands stand in WinUI's own look.
+ToolbarButton.isFontAutoScalingEnabled: – A bar's commands stand in WinUI's own look.
+ToolbarButton.textRole: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontAttributes: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontFamily: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontSize: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontWeight: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.textRole: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontAttributes: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontFamily: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontSize: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontWeight: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.isFontAutoScalingEnabled: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.textRole: – A bar's commands stand in WinUI's own look.

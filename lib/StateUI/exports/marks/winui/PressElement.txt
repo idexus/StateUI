@@ -3,7 +3,7 @@ Button.pressed: ✓ pressDown on Button: the relay's report of the press handed 
 Button.released: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Slider.pressed: not realized
 Slider.released: not realized
-ToolbarButton.pressed: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.released: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.pressed: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.released: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.pressed: – A bar's commands stand in WinUI's own look.
+ToolbarButton.released: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.pressed: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.released: – A bar's commands stand in WinUI's own look.

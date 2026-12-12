@@ -5,5 +5,5 @@ ToolbarGroup.hidesWithSidebar: ✅
 ToolbarGroup.order: ✅
 ToolbarGroup.pane: ✅
 ToolbarGroup.position: ✅
-ToolbarGroup.spacing: – A header bar's buttons stand in libadwaita's own look.
+ToolbarGroup.spacing: – A bar's buttons stand in libadwaita's own look.
 ToolbarGroup.standsAlone: ✅

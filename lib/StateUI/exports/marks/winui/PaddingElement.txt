@@ -8,8 +8,8 @@ SplitWorkspace.padding: cannot read padding of SplitWorkspace - WinUI's driver h
 Stack.padding: ✅
 Text.padding: ✅
 Toggle.padding: ☑️ WinUI's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
-ToolbarButton.padding: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.padding: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.padding: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.padding: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.padding: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.padding: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.padding: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.padding: – A bar's commands stand in WinUI's own look.
 ZStack.padding: ✅

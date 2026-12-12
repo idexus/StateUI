@@ -39,10 +39,10 @@ TextSpan.background: ✅
 TimePicker.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Toggle.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it. GTK's switch paints its own box as its track: a color there would recolor the track, not lie under it; the check box takes one.
 Toolbar.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
-ToolbarButton.background: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.background: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.background: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.background: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.background: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.background: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.background: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.background: – A bar's buttons stand in libadwaita's own look.
 WebView.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Window.background: ☑️ GNOME draws its windows opaque: a blur or glass shows its color.
 ZStack.background: ✅

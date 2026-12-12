@@ -8,8 +8,8 @@ SplitWorkspace.padding: cannot read padding of SplitWorkspace - GTK's driver has
 Stack.padding: ✅
 Text.padding: ✓ read padding of Text: the class of the host's style sheet the widget wears: GTK reads back no padding
 Toggle.padding: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
-ToolbarButton.padding: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.padding: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.padding: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.padding: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.padding: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.padding: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.padding: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.padding: – A bar's buttons stand in libadwaita's own look.
 ZStack.padding: ✅

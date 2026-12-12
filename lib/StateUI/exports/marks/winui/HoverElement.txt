@@ -69,12 +69,12 @@ Toggle.pointerEntered: ✓ hover on Toggle: the relay's report of the pointer ha
 Toggle.pointerExited: ✓ hover on Toggle: the relay's report of the pointer handed to the host, no pointer sent
 Toolbar.pointerEntered: ✓ hover on Toolbar: the relay's report of the pointer handed to the host, no pointer sent
 Toolbar.pointerExited: ✓ hover on Toolbar: the relay's report of the pointer handed to the host, no pointer sent
-ToolbarButton.pointerEntered: – The title bar's commands stand in WinUI's own look.
-ToolbarButton.pointerExited: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.pointerEntered: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.pointerExited: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.pointerEntered: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.pointerExited: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.pointerEntered: – A bar's commands stand in WinUI's own look.
+ToolbarButton.pointerExited: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.pointerEntered: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.pointerExited: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.pointerEntered: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.pointerExited: – A bar's commands stand in WinUI's own look.
 WebView.pointerEntered: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.pointerExited: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 ZStack.pointerEntered: ✓ hover on ZStack: the relay's report of the pointer handed to the host, no pointer sent

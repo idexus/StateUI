@@ -59,21 +59,21 @@ Toggle.fontSize: ✅
 Toggle.fontWeight: ✅
 Toggle.isFontAutoScalingEnabled: ✅
 Toggle.textRole: ✅
-ToolbarButton.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.fontFamily: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.fontSize: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.fontWeight: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.textRole: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.fontFamily: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.fontSize: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.fontWeight: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.textRole: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.fontFamily: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.fontSize: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.fontWeight: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.textRole: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.fontAttributes: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.fontFamily: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.fontSize: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.fontWeight: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.isFontAutoScalingEnabled: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.textRole: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontAttributes: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontFamily: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontSize: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontWeight: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.textRole: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.fontAttributes: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.fontFamily: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.fontSize: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.fontWeight: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.isFontAutoScalingEnabled: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.textRole: – A bar's buttons stand in libadwaita's own look.

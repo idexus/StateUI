@@ -38,18 +38,18 @@ TextField.stroke: ✓ read stroke of TextField: the class of the host's style sh
 Toggle.lineWidth: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 Toggle.shape: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 Toggle.stroke: ☑️ GTK's switch and check button draw their own control: neither stands in a box or beside a picture as a toggle's button does.
-ToolbarButton.lineWidth: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.shape: – A header bar's buttons stand in libadwaita's own look.
-ToolbarButton.stroke: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.lineWidth: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.shape: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.stroke: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.lineWidth: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.shape: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.stroke: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.lineWidth: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.shape: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.stroke: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.lineWidth: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.shape: – A bar's buttons stand in libadwaita's own look.
+ToolbarButton.stroke: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.lineWidth: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.shape: – A bar's buttons stand in libadwaita's own look.
+ToolbarGroup.stroke: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.lineWidth: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.shape: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.stroke: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.lineWidth: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.shape: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.stroke: – A bar's buttons stand in libadwaita's own look.
 ZStack.lineWidth: ✅
 ZStack.shape: ✅
 ZStack.stroke: ✅

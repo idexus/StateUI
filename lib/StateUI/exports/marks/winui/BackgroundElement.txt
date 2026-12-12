@@ -39,10 +39,10 @@ TextSpan.background: ✅
 TimePicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Toggle.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Toolbar.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-ToolbarButton.background: – The title bar's commands stand in WinUI's own look.
-ToolbarGroup.background: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.background: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.background: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.background: – A bar's commands stand in WinUI's own look.
+ToolbarGroup.background: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.background: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.background: – A bar's commands stand in WinUI's own look.
 WebView.background: not realized
 Window.background: ☑️ WinUI has no glass: a window of glass shows the desktop acrylic at the glass's fallback thickness.
 ZStack.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.

@@ -9,6 +9,6 @@ TextField.textColor: ✅
 TextSpan.textColor: ✅
 TimePicker.textColor: ✅
 Toggle.textColor: ✅
-ToolbarButton.textColor: – The title bar's commands stand in WinUI's own look.
-ToolbarLabel.textColor: – The title bar's commands stand in WinUI's own look.
-ToolbarToggle.textColor: – The title bar's commands stand in WinUI's own look.
+ToolbarButton.textColor: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.textColor: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.textColor: – A bar's commands stand in WinUI's own look.

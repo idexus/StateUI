@@ -9,6 +9,6 @@ TextField.textColor: ✅
 TextSpan.textColor: ✅
 TimePicker.textColor: ✅
 Toggle.textColor: ✅
-ToolbarButton.textColor: – A header bar's buttons stand in libadwaita's own look.
-ToolbarLabel.textColor: – A header bar's buttons stand in libadwaita's own look.
-ToolbarToggle.textColor: – A header bar's buttons stand in libadwaita's own look.
+ToolbarButton.textColor: – A bar's buttons stand in libadwaita's own look.
+ToolbarLabel.textColor: – A bar's buttons stand in libadwaita's own look.
+ToolbarToggle.textColor: – A bar's buttons stand in libadwaita's own look.
