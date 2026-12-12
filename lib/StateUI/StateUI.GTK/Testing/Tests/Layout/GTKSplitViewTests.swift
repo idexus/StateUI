@@ -10,6 +10,41 @@ import XCTest
 
 @MainActor
 final class GTKSplitViewTests: XCTestCase {
+    /// A pane its child fits cuts nothing: what the child draws moved past the pane - and past the split, which does not
+    /// clip - stands there, under a pointer too.
+    func testAPaneItsChildFitsShowsWhatItDrawsPastItsEdge() throws {
+        try onUIThread {
+            let host = GTKRuntime.running(reducesMotion: true) {
+                ZStack {
+                    SplitView(.horizontal) {
+                        Rectangle().fill(.red).width(20).height(20)
+                            .horizontalAlignment(.start).verticalAlignment(.start)
+                            .translationX(30).translationY(30)
+                    }
+                    .width(40).height(40).horizontalAlignment(.start).verticalAlignment(.start)
+                }
+                .width(100).height(100).horizontalAlignment(.start).verticalAlignment(.start).id("room")
+            }
+            for _ in 0..<3 {
+                host.runtime.pump.turn()
+                host.layOut()
+            }
+            let room = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("room"))?.native as? GTKElement)?.view?.widget)
+            let window = UnsafeMutableRawPointer(try XCTUnwrap(gtk_widget_get_root(room))).assumingMemoryBound(to: GtkWidget.self)
+            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let pane = try XCTUnwrap(split.panes.items.first?.view as? GTKScrollView)
+            let shape = try XCTUnwrap(host.views(GTKShapeView.self).first)
+            XCTAssertEqual(pane.placedFrame.width, 20, accuracy: 1, "the pane stands as large as its child")
+            var corner = graphene_rect_t()
+            XCTAssertNotEqual(gtk_widget_compute_bounds(room, window, &corner), 0)
+            // Inside the split past the pane, then past the split too.
+            for point in [(35.0, 35.0), (45.0, 45.0)] {
+                let picked = gtk_widget_pick(window, Double(corner.origin.x) + point.0, Double(corner.origin.y) + point.1, GTK_PICK_DEFAULT)
+                XCTAssertTrue(picked == shape.widget, "the rectangle moved past its pane stands at \(point)")
+            }
+        }
+    }
+
     func testAnOversizedPaneHasItsOwnViewport() throws {
         try onUIThread {
             let host = GTKRuntime.running(reducesMotion: true) {
@@ -25,6 +60,7 @@ final class GTKSplitViewTests: XCTestCase {
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
             XCTAssertEqual(viewport.placedFrame.width, 100, accuracy: 1)
             XCTAssertEqual(label.placedFrame.width, 160, accuracy: 1)
+            XCTAssertEqual(gtk_widget_get_overflow(viewport.scroller.widget), GTK_OVERFLOW_HIDDEN, "a pane that scrolls cuts")
             let neighbor = try XCTUnwrap(split.panes.items.compactMap { $0.view as? GTKScrollView }.last)
             XCTAssertEqual(neighbor.placedFrame.x, 110, accuracy: 1)
         }

@@ -10,11 +10,13 @@ final class GTKSplitPane {
     let document = GTKSplitPaneDocument()
     private var alignment: Point?
     /// The bars the pane shows: none while its child fits, so GTK's scroller asks no room for a bar and the pane stands
-    /// no taller than its place.
+    /// no taller than its place; and it cuts nothing then, as a pane that does not scroll.
+    /// Design: docs/design/host/layout.md#resizable-splits
     private var bars = ScrollIndicatorVisibility.never
 
     init() {
         viewport.apply(orientations: .all, padding: Insets(0), verticalBar: bars, horizontalBar: bars, offset: nil)
+        viewport.scroller.clips(false)
         viewport.setItems([GTKLayoutChild(view: document)])
     }
 
@@ -35,6 +37,7 @@ final class GTKSplitPane {
         if shown != bars {
             bars = shown
             viewport.apply(orientations: .all, padding: Insets(0), verticalBar: bars, horizontalBar: bars, offset: nil)
+            viewport.scroller.clips(placement.overflows)
         }
         guard placement.offset != alignment else { return }
         let target = placement.offset(following: viewport.standing.offset, from: alignment)

@@ -72,6 +72,13 @@ final class GTKScrollerView: GTKView {
         }
     }
 
+    /// Whether the scroller and its viewport cut the document to their edge; GTK's cut it unless told.
+    func clips(_ clips: Bool) {
+        let overflow = clips ? GTK_OVERFLOW_HIDDEN : GTK_OVERFLOW_VISIBLE
+        gtk_widget_set_overflow(widget, overflow)
+        if let viewport = gtk_scrolled_window_get_child(scrolled) { gtk_widget_set_overflow(viewport, overflow) }
+    }
+
     /// A way the view scrolls, with its bar as asked; a way it does not scroll holds the document to the viewport.
     private static func policy(scrolls: Bool, _ bar: ScrollIndicatorVisibility) -> GtkPolicyType {
         guard scrolls else { return GTK_POLICY_NEVER }
