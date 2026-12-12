@@ -284,6 +284,41 @@ final class WinUILayoutMotionTests: XCTestCase {
         }
     }
 
+    /// A 180-wide button whose words come to wrap grows its height the whole way, and shrinks the whole way back
+    /// once they are cut short again - standing then with its words ending inside its box, never past its edge.
+    func testAButtonWhoseWordsComeToWrapTravelsAndCutsThemShortInside() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let wraps = State(wrappedValue: false)
+            let host = WinUIRuntime.running(clock: clock) { WrappingPage(wraps: wraps) }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            let first = button.laidOutWords
+            var stood = button.placedFrame.height
+
+            for (wrap, name) in [(true, "wrapping"), (false, "cut short")] {
+                wraps.wrappedValue = wrap
+                host.runtime.pump.turn()
+                host.layOut()
+                clock.now += 100
+                host.frame()
+                host.layOut()
+                let midway = button.placedFrame.height
+                clock.now += 200
+                host.frame()
+                host.layOut()
+                let rests = button.placedFrame.height
+
+                XCTAssertGreaterThan(abs(rests - stood), 10, "\(name), its height changed")
+                XCTAssertEqual(midway, (stood + rests) / 2, accuracy: 1, "\(name), halfway its box halfway: \(stood) to \(rests)")
+                stood = rests
+            }
+            let (box, words) = (button.placedFrame, button.laidOutWords)
+            XCTAssertLessThanOrEqual(first.x + first.width, box.width + 0.5, "cut short first, its words end inside: \(first)")
+            XCTAssertLessThanOrEqual(words.x + words.width, box.width + 0.5, "cut short again, its words end inside: \(words)")
+        }
+    }
+
     /// A label whose centered words lengthen has them laid out once, at the width it is bound for, standing in the
     /// middle of its box as the box travels its own width - cut at both its edges, where WinUI alone would stand
     /// them at its start - and is measured on the way as it stands.
@@ -341,6 +376,23 @@ private struct SwitchedPage: View {
         .width(300)
         .verticalAlignment(.start)
         .background(Color(hex: 0x00FF00))
+    }
+}
+
+/// A 180-wide button of long words, wrapped or cut short as `wraps` says, in a stack whose children travel for 200 ms.
+private struct WrappingPage: View {
+    let wraps: State<Bool>
+
+    var body: some View {
+        VStack {
+            Button("Words enough to stand on more than one line")
+                .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
+                .width(180)
+                .horizontalAlignment(.center)
+        }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        .width(300)
+        .verticalAlignment(.start)
     }
 }
 

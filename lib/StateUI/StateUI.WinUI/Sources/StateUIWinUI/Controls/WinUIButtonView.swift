@@ -152,7 +152,8 @@ final class WinUIButtonView: WinUIView {
     }
 
     /// A picture alone stands at its own size, whatever the room offered: the box filling the button with it would
-    /// grow to any room it is measured in. A caption that never wraps keeps its natural size, as a label's does.
+    /// grow to any room it is measured in. A caption wrapped or cut short is measured in the room offered, where
+    /// WinUI breaks it or ends it with an ellipsis; one on a single line keeps its natural size, as a label's does.
     /// Design: docs/design/platforms/winui/controls.md#a-button
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     override func measure(width: Double?, height: Double?) -> Size {
@@ -160,7 +161,9 @@ final class WinUIButtonView: WinUIView {
         // child takes at the width offered.
         if contentLayout != nil { return super.measure(width: width, height: height) }
         if let shown, !shown.hasWords, !shown.icon.isEmpty { return super.measure(width: nil, height: nil) }
-        if shown?.lineBreak?.wraps == true { return super.measure(width: width, height: height) }
+        if let breaking = shown?.lineBreak, breaking.wraps || breaking.truncates {
+            return super.measure(width: width, height: height)
+        }
         return super.measure(width: nil, height: height)
     }
 

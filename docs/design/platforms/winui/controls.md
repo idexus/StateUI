@@ -44,7 +44,12 @@ A button's words are a `TextBlock` of its content, which takes the button's
 font and color, and the room between its letters the button holds - a
 `TextBlock` spaces its own letters, whatever its control says: wrapped or cut
 short at their end as the tree's break says,
-and on one line where it says nothing, as WinUI's own buttons stand. With a
+and on one line where it says nothing, as WinUI's own buttons stand. Words
+wrapped or cut short are measured in the room offered - WinUI breaks them, or
+ends them with an ellipsis, only in the room it measures them in, and a
+button measured wider than its place is cut square at its edge
+([no room asked](layout.md#no-room-asked)); words on one line ask their whole
+width. With a
 picture the content is composed as WinUI 3 Gallery, the look this host takes,
 composes it: a `StackPanel`
 holding the picture and the words, across them or down them as the icon's
