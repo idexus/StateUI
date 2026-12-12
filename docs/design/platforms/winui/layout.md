@@ -226,3 +226,11 @@ stays; where it does not, the deferral completes at once. A value of
 WinUI raises within `RequestRefresh`: the relay holds that one unheard, and
 false completes the deferral held. A list is not pulled: the container reads a
 `ScrollViewer`, and an ItemsView scrolls in a `ScrollView`.
+
+## Measuring a split pane
+
+A split attaches its document directly to its panel before it measures its
+children. It inserts the scroll viewer when the measured content overflows.
+Inline controls can then measure with the window’s XAML resources on their
+first pass. A toolbar or row of buttons in the pane receives its full width,
+including the padding and border from each button’s style.

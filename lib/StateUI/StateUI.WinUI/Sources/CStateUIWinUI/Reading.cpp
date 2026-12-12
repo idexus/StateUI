@@ -220,6 +220,11 @@ namespace {
         auto shown = object.as<controls::ContentControl>();
         if (what == "showsMenuArrow") return flag(object.try_as<controls::DropDownButton>() != nullptr);
         if (what == "opensFlyout") return flag(plain && plain.Flyout() != nullptr);
+        if (what == "captionWidth") {
+            auto caption = captionOf(object);
+            if (!caption) return std::string();
+            return number(caption.ActualWidth());
+        }
         if (what == "captionBottom") {
             auto caption = captionOf(object);
             if (!caption) return std::string();

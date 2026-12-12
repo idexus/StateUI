@@ -10,7 +10,7 @@ final class WinUISplitView: WinUILayoutView {
     let panes = WinUISplitDocument()
     let viewport = WinUIScrollView()
     private var room: Rect?
-    private var scrolls = true
+    private var scrolls = false
 
     weak var split: SplitPresentation? {
         didSet {
@@ -35,8 +35,8 @@ final class WinUISplitView: WinUILayoutView {
     override init() {
         super.init()
         viewport.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic, horizontalBar: .automatic, offset: nil)
-        viewport.setItems([WinUILayoutChild(view: panes)])
-        setChildren([viewport])
+        setChildren([panes])
+        panes.placingLayout = self
     }
 
     override var direction: LayoutDirection {
