@@ -294,9 +294,12 @@ class WinUIView {
     /// The element's size for the room offered, in DIPs; nil offers any.
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     func measure(width: Double?, height: Double?) -> Size {
+        // Measured as it stands with no words' frame: the reach its margin holds taken back.
+        let reach = appliedReach
+        let (across, down) = (reach.left + reach.right, reach.top + reach.bottom)
         var size = [0.0, 0.0]
-        stateui_winui_measure(handle, width ?? .infinity, height ?? .infinity, &size)
-        return Size(width: size[0], height: size[1])
+        stateui_winui_measure(handle, width.map { $0 + across } ?? .infinity, height.map { $0 + down } ?? .infinity, &size)
+        return Size(width: size[0] - across, height: size[1] - down)
     }
 
     /// Places the element at `place`, in DIPs of its parent: at once inside a pass, and between passes by asking
@@ -338,14 +341,67 @@ class WinUIView {
     /// Nothing of the view's own follows where its place travels.
     func travels(to destination: Rect?) {}
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? {
-        didSet { holdWords(heldWords != nil) }
+    /// The frame its words stand in while its box travels (`PlacedView`), in DIPs in its own coordinates; nil
+    /// standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        didSet { frameWords() }
     }
 
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Whether it stands its words in the frame the host layer gives it; most views lay out none.
+    var takesWordsFrame: Bool { false }
+
+    /// The room the tree keeps around its words, in DIPs; nil for the platform's.
+    var wordsPadding: Insets?
+
+    /// What its words reach past its box on each side as they stand, in DIPs: their frame's, negative inside it.
+    private(set) var appliedReach = (left: 0.0, top: 0.0, right: 0.0, bottom: 0.0)
+
+    /// Whether its padding stands out of its box while its words' frame stands, as WinUI cuts a control's content at
+    /// its padding's edge: a button's does.
+    var foldsPadding: Bool { false }
+
+    /// The padding folded into its words' margin while their frame stands, in DIPs; nil unfolded.
+    private var foldedPadding: (left: Double, top: Double, right: Double, bottom: Double)?
+
+    /// Stands its words in their frame by their margin, laid out at its size and cut at the box's edge, or as it
+    /// stands: its start is the control's left, which WinUI turns with the whole control right to left.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    func frameWords() {
+        guard takesWordsFrame else { return }
+        let box = placedFrame
+        let reach = wordsFrame.map {
+            (left: $0.x, top: $0.y, right: box.width - $0.x - $0.width, bottom: box.height - $0.y - $0.height)
+        } ?? (left: 0, top: 0, right: 0, bottom: 0)
+        let (start, end) = writtenRightToLeft ? (reach.right, reach.left) : (reach.left, reach.right)
+        let room = foldPadding(wordsFrame != nil)
+        // WinUI rounds a margin to its pixels: the reach taken back is the one it stands at.
+        var applied = [0.0, 0.0, 0.0, 0.0]
+        stateui_winui_frame_words(
+            handle, wordsFrame != nil, Self.held(start), Self.held(reach.top), Self.held(end), Self.held(reach.bottom),
+            room.left, room.top, room.right, room.bottom, Self.held(box.width), Self.held(box.height), &applied)
+        appliedReach = (applied[0], applied[1], applied[2], applied[3])
+    }
+
+    /// Folds its padding out of its box as its words' frame stands, and back as it goes: the room folded, none
+    /// where it folds none.
+    private func foldPadding(_ framed: Bool) -> (left: Double, top: Double, right: Double, bottom: Double) {
+        let none = (left: 0.0, top: 0.0, right: 0.0, bottom: 0.0)
+        guard foldsPadding, framed != (foldedPadding != nil) else { return foldedPadding ?? none }
+        let tree = wordsPadding ?? Insets(0)
+        var room = [0.0, 0.0, 0.0, 0.0]
+        stateui_winui_fold_padding(
+            handle, framed, wordsPadding != nil, Self.held(tree.start), Self.held(tree.top), Self.held(tree.end),
+            Self.held(tree.bottom), &room)
+        foldedPadding = framed ? (room[0], room[1], room[2], room[3]) : nil
+        return foldedPadding ?? none
+    }
+
+    /// Folds the padding the tree wrote anew where its words' frame stands.
+    func paddingChanged() {
+        guard foldedPadding != nil else { return }
+        foldedPadding = nil
+        frameWords()
+    }
 
     /// Where the element's top left corner stands in its window's content, in DIPs.
     var origin: Point {
@@ -358,6 +414,13 @@ class WinUIView {
     /// from `safeArea`, the safe area's top left in the window.
     func frameReport(corner: Point, safeArea: Point) -> [Double] {
         MountedElement.frameNumbers(place: placedFrame, corner: corner, content: safeArea)
+    }
+
+    /// Where WinUI laid the element's words out in it, in DIPs: a text's block, a button's caption; zero for none.
+    var laidOutWords: Rect {
+        var frame = [0.0, 0.0, 0.0, 0.0]
+        stateui_winui_words_frame(handle, &frame)
+        return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3])
     }
 
     /// Where WinUI laid the element out in its parent, in DIPs.

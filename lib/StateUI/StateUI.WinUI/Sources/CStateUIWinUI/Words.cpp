@@ -8,6 +8,9 @@
 
 #include "Relay.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <winrt/Windows.UI.h>
 #include <winrt/Windows.UI.Text.h>
 #include <winrt/Microsoft.UI.Text.h>
@@ -170,6 +173,70 @@ extern "C" void stateui_winui_set_padding(
             });
     } catch (...) {
         report("setting the room around words");
+    }
+}
+
+extern "C" void stateui_winui_frame_words(
+    StateUIObjectRef handle, bool framed, double left, double top, double right, double bottom, double paddingLeft,
+    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied
+) {
+    try {
+        applied[0] = applied[1] = applied[2] = applied[3] = 0;
+        auto object = as<IInspectable>(handle);
+        // A text's block in its border, a button's content in its box: the room each stands in is the element's
+        // inside its edge.
+        xaml::FrameworkElement words{nullptr};
+        xaml::Thickness edge{};
+        if (auto block = wordsOf(object)) {
+            words = block;
+            if (auto border = object.try_as<controls::Border>()) edge = border.BorderThickness();
+        } else if (auto button = object.try_as<controls::ContentControl>()) {
+            words = button.Content().try_as<xaml::FrameworkElement>();
+            edge = button.BorderThickness();
+        }
+        if (!words) return;
+        if (!framed) {
+            words.ClearValue(xaml::FrameworkElement::MarginProperty());
+            words.ClearValue(xaml::UIElement::ClipProperty());
+            return;
+        }
+        // WinUI rounds a margin to its pixels as it lays out: one on them stands where it is written.
+        auto scale = words.XamlRoot() ? words.XamlRoot().RasterizationScale() : 1.0;
+        auto pixel = [&](double distance) { return std::round(distance * scale) / scale; };
+        xaml::Thickness margin{
+            pixel(paddingLeft + left), pixel(paddingTop + top), pixel(paddingRight + right),
+            pixel(paddingBottom + bottom)};
+        applied[0] = margin.Left - pixel(paddingLeft);
+        applied[1] = margin.Top - pixel(paddingTop);
+        applied[2] = margin.Right - pixel(paddingRight);
+        applied[3] = margin.Bottom - pixel(paddingBottom);
+        words.Margin(margin);
+        media::RectangleGeometry room;
+        room.Rect({static_cast<float>(-margin.Left), static_cast<float>(-margin.Top),
+                   static_cast<float>(std::max(0.0, width - edge.Left - edge.Right)),
+                   static_cast<float>(std::max(0.0, height - edge.Top - edge.Bottom))});
+        words.Clip(room);
+    } catch (...) {
+        report("standing words in their frame");
+    }
+}
+
+extern "C" void stateui_winui_fold_padding(
+    StateUIObjectRef handle, bool fold, bool has, double left, double top, double right, double bottom, double *room
+) {
+    try {
+        auto control = as<controls::Control>(handle);
+        if (has) control.Padding(xaml::Thickness{left, top, right, bottom});
+        else control.ClearValue(controls::Control::PaddingProperty());
+        if (!fold) return;
+        auto padding = control.Padding();
+        room[0] = padding.Left;
+        room[1] = padding.Top;
+        room[2] = padding.Right;
+        room[3] = padding.Bottom;
+        control.Padding(xaml::Thickness{0, 0, 0, 0});
+    } catch (...) {
+        report("folding a control's padding");
     }
 }
 

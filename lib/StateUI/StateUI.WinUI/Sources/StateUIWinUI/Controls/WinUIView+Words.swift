@@ -65,9 +65,12 @@ extension WinUIView {
     /// WinUI turns with the whole control right to left.
     /// Design: docs/design/host/layout.md#right-to-left
     func setPadding(_ padding: Insets?) {
+        wordsPadding = padding
         let room = padding ?? Insets(0)
         stateui_winui_set_padding(
             handle, padding != nil, Self.held(room.start), Self.held(room.top), Self.held(room.end), Self.held(room.bottom))
+        // A button's padding stands in its words' margin while their frame stands.
+        paddingChanged()
     }
 
     /// How the words look, as WinUI holds it.

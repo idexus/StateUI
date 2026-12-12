@@ -631,6 +631,9 @@ void stateui_winui_drawn_bounds(StateUIObjectRef element, double *bounds);
 
 /// Where WinUI laid the element out in its parent: x, y, width, height, in DIPs.
 void stateui_winui_frame(StateUIObjectRef element, double *frame);
+/// Where WinUI laid the element's words out in it - a text's block, a button's caption: x, y, width, height, in DIPs;
+/// zeros for an element with no words of its own.
+void stateui_winui_words_frame(StateUIObjectRef element, double *frame);
 
 /// A control's IsEnabled; a view that is no control keeps none, and nothing is done.
 void stateui_winui_set_enabled(StateUIObjectRef control, bool enabled);
@@ -727,6 +730,19 @@ void stateui_winui_set_font(
     StateUIObjectRef element, double size, int32_t weight, bool italic, bool tabularDigits, char const *family);
 void stateui_winui_set_foreground(StateUIObjectRef element, bool has, uint32_t argb);
 void stateui_winui_set_padding(StateUIObjectRef element, bool has, double left, double top, double right, double bottom);
+/// Stands an element's words - a text's block, a button's content - in their frame while its box of `width` by
+/// `height` DIPs travels: they reach past the room they stand in by `left`, `top`, `right` and `bottom` DIPs, negative
+/// inside it, beyond the padding `paddingLeft`... folded out of the box, as their margin - on WinUI's pixels, the
+/// reach it stands at into `applied` (left, top, right, bottom) - laid out at the frame's size and cut to that room;
+/// `framed` false stands them as the element does.
+void stateui_winui_frame_words(
+    StateUIObjectRef element, bool framed, double left, double top, double right, double bottom, double paddingLeft,
+    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied);
+/// Folds a control's padding - the tree's (`has` and its four sides) or the theme's - out of its box while its words'
+/// frame stands, as WinUI cuts content at its padding's edge: into `room` (left, top, right, bottom), the padding
+/// then none; `fold` false puts it back.
+void stateui_winui_fold_padding(
+    StateUIObjectRef control, bool fold, bool has, double left, double top, double right, double bottom, double *room);
 
 /// The room between the letters of a text block's or a control's words, in thousandths of an em.
 void stateui_winui_set_character_spacing(StateUIObjectRef element, int32_t thousandths);

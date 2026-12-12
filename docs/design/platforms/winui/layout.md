@@ -242,3 +242,20 @@ Before the destination inserts a scoped view, its previous panel removes that
 view from its XAML child collection. The transfer keeps the same Swift mount
 and XAML control. Either panel may come first in the new layout. WinUI rejects
 inserting a control that still belongs to another panel.
+
+## Words on the way
+
+A text and a button stand their words in the frame the host layer gives them
+while their box travels ([words on the way](../../host/motion.md#words-on-the-way)):
+the words' element - a text's block, a button's content - reaches past the
+room it stands in by its `Margin`, so WinUI lays it out at the frame's size,
+and a `Clip` on that element, never on the element the tree clips, cuts it
+at the room's edge, as WinUI cuts no child a negative margin carries past
+its border. WinUI cuts a control's content at its padding's edge, so a
+button folds its padding into its content's margin while the frame stands,
+writing the padding only as the frame comes and goes. WinUI rounds a margin
+to its pixels as it lays out, so the relay writes the margin on them and
+hands back the reach it stands at, which the view's measure takes back - a
+reach taken back unrounded measures a fraction off, and a layout no patch
+said lands its box. A margin changes WinUI's own measure, so each frame's
+coming and going measures the layouts above the words once more.

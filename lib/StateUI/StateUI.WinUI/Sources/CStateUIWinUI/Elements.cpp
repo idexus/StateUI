@@ -154,6 +154,23 @@ extern "C" void stateui_winui_frame(StateUIObjectRef handle, double *frame) {
     }
 }
 
+extern "C" void stateui_winui_words_frame(StateUIObjectRef handle, double *frame) {
+    try {
+        frame[0] = frame[1] = frame[2] = frame[3] = 0;
+        auto object = as<IInspectable>(handle);
+        auto words = wordsOf(object);
+        if (!words) words = captionOf(object);
+        if (!words) return;
+        auto corner = words.TransformToVisual(object.as<xaml::UIElement>()).TransformPoint({0, 0});
+        frame[0] = corner.X;
+        frame[1] = corner.Y;
+        frame[2] = words.ActualWidth();
+        frame[3] = words.ActualHeight();
+    } catch (...) {
+        report("reading where words stand");
+    }
+}
+
 extern "C" void stateui_winui_origin(StateUIObjectRef handle, double *origin) {
     origin[0] = origin[1] = 0;
     try {

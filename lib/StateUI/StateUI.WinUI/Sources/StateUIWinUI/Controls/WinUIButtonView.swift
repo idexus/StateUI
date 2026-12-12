@@ -41,10 +41,6 @@ final class WinUIButtonView: WinUIView {
     private var words = ""
     private var look = Shown()
 
-    /// The caption shown before the tree's last one, and the caption written last.
-    private var formerWords: String?
-    private var written: String?
-
     /// How the button opens its menu, which WinUI makes a control of its own of.
     let opening: MenuOpening
 
@@ -90,26 +86,19 @@ final class WinUIButtonView: WinUIView {
         }
     }
 
-    /// The caption; a new one while one is held back shows at once.
+    /// The caption.
     func setText(_ text: String) {
-        let former = words
         words = text
-        if text != former, heldWords != nil { return heldWords = nil }
-        if text != former { formerWords = former }
         show()
     }
 
-    /// The caption held back's former one while the box grows, else the tree's.
-    /// Design: docs/design/host/motion.md#words-on-the-way
-    override func holdWords(_ holding: Bool) {
-        if !holding { formerWords = nil }
-        if inSight != written { show() }
-    }
+    override var takesWordsFrame: Bool { true }
 
-    /// The caption in sight: the former one while new words are held back.
+    override var foldsPadding: Bool { true }
+
+    /// The caption in sight, where it shows.
     private var inSight: String {
-        guard showsWords else { return "" }
-        return heldWords == nil ? words : formerWords ?? words
+        showsWords ? words : ""
     }
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to Narrator through the host
@@ -143,7 +132,6 @@ final class WinUIButtonView: WinUIView {
         // A button holding content stands it in place of its words, which the host layer names it by.
         guard contentLayout == nil else { return }
         let inSight = self.inSight
-        written = inSight
         var next = look
         next.hasWords = !inSight.isEmpty
         guard next != shown else {
@@ -156,8 +144,10 @@ final class WinUIButtonView: WinUIView {
         stateui_winui_button_set_content(
             handle, inSight, WinUIStrings.lines(next.icon), next.side.rawValue, next.spacing ?? -1,
             next.aspect.rawValue, next.size ?? -1, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
-        // The words shown anew are WinUI's anew: they take what the button says of assistive technology meeting them.
+        // The words shown anew are WinUI's anew: they take what the button says of assistive technology meeting them,
+        // and stand in their frame.
         if let accessibility { setAccessibility(accessibility) }
+        if wordsFrame != nil { frameWords() }
         if breaksAnew { measureAgain() }
     }
 

@@ -20,6 +20,8 @@ final class WinUITextView: WinUITextualView {
         if runs == nil { super.setText(text) }
     }
 
+    override var takesWordsFrame: Bool { true }
+
     /// What the label is drawn over: a color, a gradient, or nothing.
     override func setBackground(_ value: MemberValue?) {
         let brush = WinUIBrush(value)

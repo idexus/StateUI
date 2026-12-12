@@ -27,8 +27,6 @@ struct WinUILayoutChild: LayoutChild {
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
-        // A view holding new words back is measured at their size.
-        if let held = view.heldWords { return held }
         let offer = values.offer(width)
         // A layout of StateUI's is measured at the width it stands at; its size for any width is the arithmetic's.
         // Design: docs/design/platforms/winui/layout.md#measured-every-pass

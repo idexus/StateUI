@@ -239,58 +239,93 @@ final class WinUILayoutMotionTests: XCTestCase {
         }
     }
 
-    /// A button whose new words need more than its box keeps showing its former words while the box grows, and
-    /// shows the new ones as it lands.
-    func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
+    /// A button whose new words need more than its box shows them at once, laid out for the box it is bound for and
+    /// standing in its middle while the box grows - its padding with them, the box cutting them at its edge - and as
+    /// it lands.
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
         try onUIThread {
             let clock = DriverClock()
             let on = State(wrappedValue: true)
             let host = WinUIRuntime.running(clock: clock) { SwitchedPage(on: on) }
             host.layOut()
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
             let start = button.placedFrame.width
 
             on.wrappedValue = false
             host.runtime.pump.turn()
             host.layOut()
+            clock.now += 30
+            host.frame()
+            host.layOut()
+            let early = button.placedFrame.width
+            clock.now += 70
+            host.frame()
+            host.layOut()
+            let (box, said, words) = (button.placedFrame, button.text, button.laidOutWords)
+            let measured = button.measure(width: nil, height: nil)
+            let rows = Array(stride(from: box.y + box.height * 0.3, through: box.y + box.height * 0.7, by: 1))
+            let band = { (side: Double) in rows.flatMap { y in (1...4).map { (box.x + side * Double($0), y) } } }
+            let drawn = stack.pixels(at: [(box.x + box.width / 2, box.y + 3)] + band(-1) + band(1))
+            let (face, outside, inside) = (drawn[0], drawn[1...(4 * rows.count)], drawn[(4 * rows.count + 1)...])
             clock.now += 100
             host.frame()
-            let (midway, saidMidway) = (button.placedFrame.width, button.text)
-            clock.now += 100
-            host.frame()
-            let end = button.placedFrame.width
+            host.layOut()
 
-            XCTAssertEqual(saidMidway, "On", "midway, its former words")
-            XCTAssertEqual(midway, (start + end) / 2, accuracy: 1, "in a box halfway grown")
-            XCTAssertEqual(button.text, "Switched off", "and the new ones as it lands")
-            XCTAssertGreaterThan(end, start + 10)
+            XCTAssertEqual(said, "Switched off for the night", "midway, its new words")
+            XCTAssertLessThan(early, box.width - 10, "on its way where it stands between pixels")
+            XCTAssertEqual(box.width, (start + button.placedFrame.width) / 2, accuracy: 1, "in a box halfway grown")
+            XCTAssertTrue(measured == button.measure(width: nil, height: nil), "measured on the way as it lands")
+            XCTAssertEqual(words.width, button.laidOutWords.width, accuracy: 0.5, "laid out as they land")
+            XCTAssertLessThan(words.x, 0, "reaching past the box's start")
+            XCTAssertEqual(Set(outside), [Self.page], "cut at the box's edge")
+            XCTAssertTrue(inside.contains { Self.differs($0, from: face) }, "and shown inside it, its padding too")
+            XCTAssertGreaterThan(button.laidOutWords.x, 0, "standing inside the box as it lands")
         }
     }
 
-    /// A label whose words lengthen stands at the width they need from the start: they keep the one line they fit
-    /// where it is bound, never breaking at the widths its place passes through, and show whole.
-    func testATextsWordsStandAtTheWidthTheyNeed() throws {
+    /// A label whose centered words lengthen has them laid out once, at the width it is bound for, standing in the
+    /// middle of its box as the box travels its own width - cut at both its edges, where WinUI alone would stand
+    /// them at its start - and is measured on the way as it stands.
+    func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onUIThread {
             let clock = DriverClock()
             let host = WinUIRuntime.running(clock: clock) { LengtheningPage() }
+            host.layOut()
             let label = try XCTUnwrap(host.views(WinUITextView.self).first)
+            let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
+            let start = label.placedFrame.width
 
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.runtime.pump.turn()
             host.layOut()
             clock.now += 100
             host.frame()
-            let (place, words) = (label.placedFrame, label.laidOutFrame)
-            let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
-            let end = stack.pixels(at: [(place.x + words.width - 1, place.y + 1)])
-
+            host.layOut()
+            let (box, words, measured) = (label.placedFrame, label.laidOutWords, label.measure(width: nil, height: nil))
+            let rows = Array(stride(from: box.y + 2, through: box.y + box.height - 2, by: 1))
+            let past = rows.flatMap { y in (1...4).flatMap { [(box.x - Double($0), y), (box.x + box.width + Double($0), y)] } }
+            let drawn = stack.pixels(at: [(box.x + box.width - 1, box.y + 1), (290, box.y + 1)] + past)
             clock.now += 200
             host.frame()
-            let bound = label.laidOutFrame
-            XCTAssertEqual(words.width, bound.width, accuracy: 0.5, "midway, its words at the width they need")
-            XCTAssertEqual(words.height, bound.height, accuracy: 0.5, "on the one line they fit there")
-            XCTAssertEqual(end, [0xFFFF_0000], "shown whole, to the end of its box")
+            host.layOut()
+
+            XCTAssertEqual(box.width, (start + label.placedFrame.width) / 2, accuracy: 1, "its box halfway")
+            XCTAssertEqual(words.width, label.laidOutWords.width, accuracy: 0.5, "its words laid out where it is bound")
+            XCTAssertGreaterThan(words.width, box.width + 8, "wider than its box on the way")
+            XCTAssertEqual(words.x, (box.width - words.width) / 2, accuracy: 1, "standing in its middle")
+            XCTAssertEqual(drawn[0], 0xFFFF_0000, "its box drawn to its end")
+            XCTAssertEqual(Set(drawn.dropFirst(2)), [drawn[1]], "the words cut at its edges")
+            XCTAssertTrue(measured == label.measure(width: nil, height: nil), "measured on the way as it stands")
         }
+    }
+
+    /// The color the page shows around a button: its stack's.
+    private static let page: UInt32 = 0xFF00_FF00
+
+    /// Whether two colors differ in any channel by more than a quarter.
+    private static func differs(_ one: UInt32, from other: UInt32) -> Bool {
+        [0, 8, 16].contains { shift in abs(Int((one >> shift) & 0xFF) - Int((other >> shift) & 0xFF)) > 0x40 }
     }
 }
 
@@ -300,21 +335,23 @@ private struct SwitchedPage: View {
 
     var body: some View {
         VStack {
-            Button(on.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center)
+            Button(on.wrappedValue ? "On" : "Switched off for the night").horizontalAlignment(.center)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
         .verticalAlignment(.start)
+        .background(Color(hex: 0x00FF00))
     }
 }
 
-/// A label on red lengthened by a button, in a stack whose children travel for 200 ms.
+/// A label on red, its words centered, lengthened by a button, in a stack whose children travel for 200 ms.
 private struct LengtheningPage: View {
     @State private var long = false
 
     var body: some View {
         VStack {
-            Text(long ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start)
+            Text(long ? "Text & typing" : "Text").horizontalTextAlignment(.center).background(.red)
+                .horizontalAlignment(.center)
             Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
