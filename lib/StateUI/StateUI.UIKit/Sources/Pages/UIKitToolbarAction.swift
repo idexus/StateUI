@@ -119,6 +119,23 @@ struct UIKitToolbarAction {
         return item
     }
 
+    /// The public bar item whose frame measures this action. It holds no handler or application element.
+    func measuringItem() -> UIBarButtonItem {
+        if isRoom { return .fixedSpace(CGFloat(roomWidth ?? 0)) }
+        if isLabel {
+            let item = UIBarButtonItem(customView: UIKitBarLabel(title, image: image))
+            item.hidesSharedBackground = true
+            return item
+        }
+        let item = UIBarButtonItem(title: title, image: showsPicture ? image : nil, target: nil, action: nil)
+        item.isEnabled = isEnabled
+        if let isOn {
+            item.changesSelectionAsPrimaryAction = true
+            item.isSelected = isOn
+        }
+        return item
+    }
+
     /// Words on the bar: its picture and words standing on the bar itself, in `tint` or the secondary color of words.
     private func labelItem(tint: UIColor?) -> UIBarButtonItem {
         let label = UIKitBarLabel(title, image: image)

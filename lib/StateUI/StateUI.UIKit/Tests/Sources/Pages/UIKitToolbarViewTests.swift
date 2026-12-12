@@ -57,6 +57,80 @@ private final class Received {
 /// Design: docs/design/platforms/uikit/pages.md#a-toolbar-standing-in-content
 @MainActor
 final class UIKitToolbarViewTests: XCTestCase {
+    func testAnUnboundedMeasurementFitsInlineItemsIndependentlyOfItsAssignedWidth() throws {
+        let several = State(wrappedValue: false)
+        let width = State(wrappedValue: 700.0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ZStack {
+                ZStack {
+                    Toolbar {
+                        Button("Save") {}.icon(.save)
+                        if several.wrappedValue {
+                            Button("Open preview") {}.icon(.preview)
+                            Button("Open alongside") {}.icon(.splitRight)
+                        }
+                    }.id("bar")
+                }.id("wrapper")
+            }.width(width.wrappedValue).height(54)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let bar = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("bar"))?.native as? UIKitElement)
+        let wrapper = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("wrapper"))?.native as? UIKitElement)
+        func natural() -> [Double] { [bar, wrapper].map { $0.measured(width: nil, height: nil).size.width } }
+        let one = natural()
+        several.wrappedValue = true
+        host.runtime.pump.turn()
+        host.layOut()
+        let three = natural()
+        XCTAssertGreaterThan(one[0], 24, "a button and the toolbar's margins, measured \(one)")
+        XCTAssertGreaterThan(three[0], one[0] + 45, "three inline buttons: \(three), single: \(one)")
+        XCTAssertLessThan(three[0], 450, "the natural size of three icons fits an editor panel")
+        XCTAssertEqual(three[1], three[0], accuracy: 1)
+        width.wrappedValue = 80
+        host.runtime.pump.turn()
+        host.layOut()
+        XCTAssertEqual(natural(), three, "the width offered to the toolbar does not change the intrinsic width its layout can ask for")
+        XCTAssertEqual(bar.measured(width: 80, height: nil).size.width, 80)
+    }
+
+    func testTheFirstProgramLayoutReadsThePackedWidthOfItsToolbar() throws {
+        var seen: [Double] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Grid { Text("Note") }
+                .safeAreaInset(.top) {
+                    MotionLayout([0]) { _ in
+                        ZStack {
+                            Toolbar {
+                                Button("Save") {}.icon(.save)
+                                Button("Preview") {}.icon(.preview)
+                                Button("Open alongside") {}.icon(.splitRight)
+                            }.id("toolbar")
+                        }
+                    } placements: { context in
+                        let size = context.subviews[0].sizeThatFits()
+                        seen.append(size.width)
+                        return [Placement(Rect(x: 0, y: 0, width: context.bounds.width, height: size.height))]
+                    }
+                    .measure { context in
+                        let size = context.subviews[0].sizeThatFits()
+                        seen.append(size.width)
+                        return Size(width: context.proposal.width ?? size.width, height: size.height)
+                    }
+                }
+                .width(700).height(240)
+        }
+        defer { host.finish() }
+        host.layOut()
+        host.settle { seen.contains { $0 > 0 } }
+        let bar = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("toolbar"))?.native as? UIKitElement)
+        let actual = bar.measured(width: nil, height: nil).size.width
+        let live = seen.filter { $0 > 0 }
+        XCTAssertFalse(live.isEmpty)
+        XCTAssertLessThan(actual, 450)
+        XCTAssertTrue(live.allSatisfy { abs($0 - actual) < 1 }, "from the first attached measurement: \(live), packed: \(actual)")
+    }
+
     private func running() -> (host: UIKitRuntime, holds: State<Bool>, words: State<String>, heard: Received) {
         let (holds, words, heard) = (State(wrappedValue: true), State(wrappedValue: "Bold"), Received())
         let host = UIKitRuntime.running { EditorPage(holds: holds, words: words, heard: heard) }

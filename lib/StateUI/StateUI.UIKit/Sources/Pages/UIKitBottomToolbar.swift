@@ -38,10 +38,10 @@ struct UIKitBottomToolbar {
 
     /// The bar's items as UIKit holds them, for a page's foot and for a toolbar standing in content alike: none
     /// where it holds nothing.
-    func items() -> [UIBarButtonItem] {
+    func items(measuring: Bool = false) -> [UIBarButtonItem] {
         let more = UIBarButtonItem(
             title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
-            menu: UIKitToolbarAction.overflowMenu(overflow))
+            menu: measuring ? nil : UIKitToolbarAction.overflowMenu(overflow))
         more.identifier = Self.moreIdentifier
         // Each group its own background - apart by a fixed space - the leading ones before the space between the
         // edges, the rest after it; the space and the More button stand as the same items from page to page.
@@ -50,7 +50,7 @@ struct UIKitBottomToolbar {
             for (index, group) in groups.enumerated() {
                 let room = group.allSatisfy(\.isRoom)
                 if index > 0, !room, !groups[index - 1].allSatisfy(\.isRoom) { items.append(.fixedSpace()) }
-                items += group.map { $0.barItem(tint: nil) }
+                items += group.map { measuring ? $0.measuringItem() : $0.barItem(tint: nil) }
             }
             if !more.isEmpty, !items.isEmpty, groups.last?.allSatisfy(\.isRoom) != true { items.append(.fixedSpace()) }
             return items + more
@@ -58,7 +58,7 @@ struct UIKitBottomToolbar {
         let leading = separate(leadingActions, [])
         let trailing = separate(actions, overflow.isEmpty ? [] : [more])
         // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
-        let between = freeRoom.betweenEdges ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
+        let between = !measuring && freeRoom.betweenEdges ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
     }

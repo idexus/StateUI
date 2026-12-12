@@ -161,9 +161,13 @@ the bar's semantic content - so the bar's direction is a trait it overrides
 (`traitOverrides.layoutDirection`), and read right to left its leading items
 stand at the right.
 
-It asks the width it is offered by UIKit's own height for a bar, what UIKit
-fits its items in where none is offered (`sizeThatFits`, `ToolbarRoom`);
-holding nothing it is hidden by the host layer's rule. It wears
+It asks the width offered by UIKit's own bar height. Without a width it measures
+the inline items in a hidden native toolbar in the same window, using the public
+`UIBarButtonItem.frame(in:)` anchors of a single run packed against the leading
+edge. Flexible space takes no natural width. Fixed spaces and the native edge room
+count. The measurement items have no application handlers. Their width is cached
+while the actions and traits stay the same. Holding nothing, the toolbar is hidden
+by the host layer's rule. It wears
 the material it is given by its appearance, painted at its own size so a
 gradient is a picture as large as the bar, and the color of what stands on
 it by its tint. A reader meets its buttons, each stepping as its kind does;
