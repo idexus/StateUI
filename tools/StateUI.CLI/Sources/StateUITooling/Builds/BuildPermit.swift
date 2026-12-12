@@ -21,12 +21,17 @@ public enum BuildResource: Sendable, Hashable {
     /// A device, a simulator or an emulator, by its identifier: what is installed and run on it.
     case device(String)
 
+    /// Another machine this one works on, by its identity: this machine's copy of its work there, which one command
+    /// at a time copies and works in.
+    case machine(String)
+
     /// The name of its lock in the state folder: a folder's by where it stands, one for every path naming it,
     /// before it is made and after.
     var key: String {
         switch self {
         case .folder(let folder): "folder-\(BuildContext.digest(RealPath.ofPlace(folder).path))"
         case .device(let identifier): "device-\(BuildContext.digest(identifier))"
+        case .machine(let identity): "machine-\(BuildContext.digest(identity))"
         }
     }
 }

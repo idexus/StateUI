@@ -31,7 +31,9 @@ public struct RemoteWork: Sendable {
 
     /// What a request is asked of on the machine: the machine reached, and where the application stands there.
     struct Ready: Sendable {
-        let reached: Reached
+        /// This command's turn on the machine, the machine reached in it.
+        let turn: Turn
+        var reached: Reached { turn.reached }
         /// The application's folder there, as the machine's stateui names a project.
         let applicationUri: String
         let application: Application
@@ -44,6 +46,24 @@ public struct RemoteWork: Sendable {
     let guests: ParallelsGuests
     /// The machines paired with the project.
     let remotes: [RemoteMachine]
+    /// What a command holds while it works on another machine: this machine's copy there, one command at a time.
+    var permit = BuildPermit()
+
+    /// A machine reached in a command's turn: this machine's copy there, copied and worked in by this command alone
+    /// from before it is reached until its work there is done - a run's until its application has started.
+    /// Design: docs/design/tooling/service.md#one-command-at-a-time
+    final class Turn: Sendable {
+        let reached: Reached
+        private let lease: BuildPermit.Lease
+
+        fileprivate init(reached: Reached, lease: BuildPermit.Lease) {
+            self.reached = reached
+            self.lease = lease
+        }
+
+        /// Lets the next command have the machine; again, nothing.
+        func end() { lease.release() }
+    }
 
     /// Whether `host`'s heads and suite are worked on another machine: in a guest of this Mac - GTK's and WinUI's -
     /// or, where this machine builds none, on a machine of `remotes` that runs them as its own programs.
@@ -110,7 +130,8 @@ public struct RemoteWork: Sendable {
 
     /// Builds `request` on its machine; the machine's answer, its destination said.
     func build(_ request: BuildRequest, in folder: URL, reporter: BuildReporter) async throws -> BuildResult {
-        let ready = try await self.ready(request, in: folder, reporter: reporter)
+        let ready = try await self.ready(request, in: folder, work: "a build", reporter: reporter)
+        defer { ready.turn.end() }
         var asked = request
         (asked.projectUri, asked.device, asked.machine) = (ready.applicationUri, Self.theirDevice(of: request), nil)
         var built = try await ready.reached.served.operation("application/build", try JSONValue(encoding: asked), reporter: reporter)
@@ -123,7 +144,8 @@ public struct RemoteWork: Sendable {
     /// `artifacts/<Name>/<Host>`, judged as a package's folder before the machine builds: it lays the package on its own
     /// disk, and this machine fetches it from there through the connection.
     func package(_ request: BuildRequest, in folder: URL, reporter: BuildReporter) async throws -> BuildResult {
-        let ready = try await self.ready(request, in: folder, reporter: reporter)
+        let ready = try await self.ready(request, in: folder, work: "a package", reporter: reporter)
+        defer { ready.turn.end() }
         let places = ready.reached.places
         let host = request.host ?? .gtk
         let applicationFolder = try FileURI.url(ready.application.packageUri)
@@ -175,7 +197,8 @@ public struct RemoteWork: Sendable {
     /// refused before the machine is touched.
     func run(_ request: RunRequest, in folder: URL, reporter: RunReporter) async throws -> RunResult {
         try Self.refuse(request)
-        let ready = try await self.ready(request.build, in: folder, reporter: reporter.build)
+        let ready = try await self.ready(request.build, in: folder, work: "a run", reporter: reporter.build)
+        defer { ready.turn.end() }
         if request.debugger, ready.reached.remote == nil {
             throw ToolingError(
                 .invalidConfiguration,
@@ -188,15 +211,20 @@ public struct RemoteWork: Sendable {
         defer { relays.end() }
         return try await ready.reached.served.operation(
             "application/run", try JSONValue(encoding: asked), reporter: output,
-            started: { launched in self.started(launched, ready: ready, relays: relays, reporter: reporter) })
+            started: { launched in
+                ready.turn.end()
+                self.started(launched, ready: ready, relays: relays, reporter: reporter)
+            })
             .decode(RunResult.self)
     }
 
     /// Runs `host`'s own suite on the machine `device` names - the checkout at `checkout` copied there - `filter`ed where
     /// given, as that machine's stateui finds it; its phases as it says them.
     func test(_ host: HostFamily, filter: String?, device: String?, checkout: URL, reporter: BuildReporter) async throws -> SuiteResult {
-        let reached = try await self.reached(device, host: host, checkout: checkout, reporter: reporter)
-        let common = try await copied([checkout], into: reached, reporter: reporter)
+        let turn = try await self.turn(device, host: host, checkout: checkout, work: "\(host.folder)'s suite", reporter: reporter)
+        defer { turn.end() }
+        let reached = turn.reached
+        let common = try await copied([checkout], in: turn, reporter: reporter)
         let there = reached.places.uri(of: reached.places.join([reached.places.root] + Self.relative(checkout, from: common)))
         let listed = try await reached.served.query("tests/discover", try JSONValue(encoding: TestDiscoveryQuery(host: host, folderUri: there)))
             .decode(TestSuiteList.self)
@@ -215,8 +243,10 @@ public struct RemoteWork: Sendable {
     func conformance(
         _ host: HostFamily, selection: ConformanceSelection, record: Bool, device: String?, checkout: URL, reporter: BuildReporter
     ) async throws -> [SuiteResult.Phase] {
-        let reached = try await self.reached(device, host: host, checkout: checkout, reporter: reporter)
-        let common = try await copied([checkout], into: reached, reporter: reporter)
+        let turn = try await self.turn(device, host: host, checkout: checkout, work: "\(host.folder)'s conformance", reporter: reporter)
+        defer { turn.end() }
+        let reached = turn.reached
+        let common = try await copied([checkout], in: turn, reporter: reporter)
         let there = reached.places.join([reached.places.root] + Self.relative(checkout, from: common))
         let ran = try await reached.served.operation(
             "repository/conformance",
@@ -254,8 +284,10 @@ public struct RemoteWork: Sendable {
     /// Runs the `kind` plan of the checkout at `checkout` - its suite `only` where named - on the machine `device` names,
     /// the checkout copied there; its phases as that machine says them.
     func plan(_ kind: PlanKind, only: String?, device: String, checkout: URL, reporter: BuildReporter) async throws -> SuiteResult {
-        let reached = try await self.reached(device, host: nil, checkout: checkout, reporter: reporter)
-        let common = try await copied([checkout], into: reached, reporter: reporter)
+        let turn = try await self.turn(device, host: nil, checkout: checkout, work: "the \(kind.rawValue) plan", reporter: reporter)
+        defer { turn.end() }
+        let reached = turn.reached
+        let common = try await copied([checkout], in: turn, reporter: reporter)
         let there = reached.places.uri(of: reached.places.join([reached.places.root] + Self.relative(checkout, from: common)))
         return try await reached.served.operation(
             "repository/plan", try JSONValue(encoding: PlanRequest(kind: kind, only: only, folderUri: there)), reporter: reporter)
@@ -283,18 +315,24 @@ public struct RemoteWork: Sendable {
 
     /// The machine `request` names, reached, with the application's project - its `projectUri`, else `folder`'s - and
     /// checkout copied into it.
-    private func ready(_ request: BuildRequest, in folder: URL, reporter: BuildReporter) async throws -> Ready {
+    private func ready(_ request: BuildRequest, in folder: URL, work: String, reporter: BuildReporter) async throws -> Ready {
         let (project, application, library) = try await Self.meant(request, in: folder)
         let applicationFolder = try FileURI.url(application.packageUri)
         let projectRoot = try project.workspaceUri.map(FileURI.url) ?? applicationFolder
         let roots = Self.within(library, projectRoot) ? [projectRoot] : Self.within(projectRoot, library) ? [library] : [projectRoot, library]
 
-        let reached = try await self.reached(
-            request.machine ?? request.device, host: request.host, onItsDevice: request.machine != nil, checkout: library, reporter: reporter)
-        let common = try await copied(roots, into: reached, reporter: reporter)
+        let turn = try await self.turn(
+            request.machine ?? request.device, host: request.host, onItsDevice: request.machine != nil, checkout: library,
+            work: "\(work) of \(application.name)", reporter: reporter)
+        let reached = turn.reached
+        let common: URL
+        do { common = try await copied(roots, in: turn, reporter: reporter) } catch {
+            turn.end()
+            throw error
+        }
         let there = reached.places.join([reached.places.root] + Self.relative(applicationFolder, from: common))
         return Ready(
-            reached: reached, applicationUri: reached.places.uri(of: there), application: application, project: project, common: common,
+            turn: turn, applicationUri: reached.places.uri(of: there), application: application, project: project, common: common,
             commonThere: reached.places.join([reached.places.root] + Self.relative(common, from: common)))
     }
 
@@ -317,7 +355,36 @@ public struct RemoteWork: Sendable {
     func reached(
         _ device: String?, host: HostFamily?, onItsDevice: Bool = false, checkout: URL, reporter: BuildReporter
     ) async throws -> Reached {
-        switch try await machines().named(device, for: host, onItsDevice: onItsDevice) {
+        try await reached(try await machines().named(device, for: host, onItsDevice: onItsDevice), checkout: checkout, reporter: reporter)
+    }
+
+    /// The machine `device` names reached in this command's turn for `work`: waited for while another command of this
+    /// machine works there, the reporter told for whom.
+    func turn(
+        _ device: String?, host: HostFamily?, onItsDevice: Bool = false, checkout: URL, work: String, reporter: BuildReporter
+    ) async throws -> Turn {
+        let machine = try await machines().named(device, for: host, onItsDevice: onItsDevice)
+        let lease = try await permit.hold(.machine(Self.identity(of: machine)), for: "\(work) on \(device ?? "")", reporter: reporter)
+        do {
+            return Turn(reached: try await reached(machine, checkout: checkout, reporter: reporter), lease: lease)
+        } catch {
+            lease.release()
+            throw error
+        }
+    }
+
+    /// The identity a machine is held by, whichever road reaches it: a guest's own identifier, a paired machine's
+    /// identity as its service said it.
+    static func identity(of machine: OtherMachine) -> String {
+        switch machine {
+        case .guest(let guest, _): "guest \(guest.id)"
+        case .paired(let paired): "paired \(paired.identity ?? "\(paired.address):\(paired.port)")"
+        }
+    }
+
+    /// `machine` reached, its stateui of the StateUI checkout `checkout` answering this tool's work.
+    private func reached(_ machine: OtherMachine, checkout: URL, reporter: BuildReporter) async throws -> Reached {
+        switch machine {
         case .guest(let guest, let paired):
             let readied = try await self.readied(guest, checkout: checkout, reporter: reporter)
             var (served, road, through) = (readied.served, "prlctl exec", RemoteMachine?.none)
@@ -383,8 +450,9 @@ public struct RemoteWork: Sendable {
     }
 
     /// Sends each of `roots` to the machine under `stateui-guest`, at its place from the folder they share, through the
-    /// connection - what git tracks and would track; answers that folder.
-    private func copied(_ roots: [URL], into reached: Reached, reporter: BuildReporter) async throws -> URL {
+    /// connection - what git tracks and would track - in this command's `turn` there alone; answers that folder.
+    private func copied(_ roots: [URL], in turn: Turn, reporter: BuildReporter) async throws -> URL {
+        let reached = turn.reached
         let common = Self.commonFolder(of: roots)
         for root in roots {
             let target = reached.places.join([reached.places.root] + Self.relative(root, from: common))

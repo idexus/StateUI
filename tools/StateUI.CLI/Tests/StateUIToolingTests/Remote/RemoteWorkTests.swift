@@ -4,6 +4,7 @@
 import Foundation
 @testable import StateUITooling
 import StateUIToolingProtocol
+import Synchronization
 import XCTest
 
 final class RemoteWorkTests: XCTestCase {
@@ -211,6 +212,42 @@ final class RemoteWorkTests: XCTestCase {
             XCTAssertEqual(error.code, .invalidConfiguration)
             XCTAssertTrue(error.message.contains("nowhere"), error.message)
         }
+    }
+
+    /// A machine works one command at a time: a second command's turn there - so its copy, which only a turn makes -
+    /// waits until the first one's turn ends, saying for whom, and reaches the machine only then.
+    func testAMachineWorksOneCommandAtATime() async throws {
+        let state = FileManager.default.temporaryDirectory.appendingPathComponent("turns-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: state) }
+        let pairing = try ServicePairing(file: state.appendingPathComponent("clients.json"), name: "Office")
+        let listener = try ServiceListener.open(on: "127.0.0.1", port: 0, pairing: pairing)
+        let serving = Task { await listener.serve() }
+        defer { serving.cancel() }
+        let own = try XCTUnwrap(HostPlaces.here.first { $0.place == .machine }?.host)
+        var office = try await RemoteMachines(file: state.appendingPathComponent("remotes.json"))
+            .pair(name: "office", address: "127.0.0.1", port: listener.port, code: pairing.code)
+        office.hosts = [HostPlace(host: own, place: .machine)]
+        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office], permit: BuildPermit(folder: state.appendingPathComponent("permit")))
+
+        let first = try await work.turn("office", host: own, checkout: state, work: "the first", reporter: BuildReporter())
+        let said = Mutex<[String]>([])
+        let second = Task {
+            try await work.turn("office", host: own, checkout: state, work: "the second", reporter: BuildReporter(progress: { line in
+                said.withLock { $0.append(line) }
+            }))
+        }
+        for _ in 0..<400 {
+            guard !said.withLock({ $0.contains { $0.hasPrefix("waiting for the first") } }) else { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(said.withLock { $0.contains { $0.hasPrefix("waiting for the first on office") } }, "\(said.withLock { $0 })")
+        XCTAssertFalse(said.withLock { $0.contains { $0.hasPrefix("working on office") } }, "the second reached the machine in the first's turn")
+
+        first.end()
+        let turn = try await second.value
+        XCTAssertEqual(turn.reached.name, "office")
+        XCTAssertTrue(said.withLock { $0.contains { $0.hasPrefix("working on office") } })
+        turn.end()
     }
 
     /// The doctor of a machine paired says whether its service answers and admits this machine, its stateui's

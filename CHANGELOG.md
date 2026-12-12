@@ -1489,6 +1489,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - An Android run wakes the device's screen before it starts the application - a key, no setting changed - so a
   dozing device shows it; such a run waited two minutes and ended `adb -s refused`. A step adb refuses is named by
   what it was asked past the device, its shell's by the program the shell ran (`adb shell am`).
+- Work on another machine - a guest or a machine paired - goes one command at a time: a second command waits for
+  the first, saying for whom, before it copies the checkout there. It copied at once and only then waited, so its
+  copy could put back what the first command had just written there - a recording round brought home seven of its
+  nine families' marks.
 - A run on an iPhone or iPad finds its application's process in the bundle it was installed as; with an older
   install of the same application still on the device - another identifier, a program of the same name - it took
   that one's process, and a stop ended the wrong application.

@@ -194,6 +194,23 @@ this machine - else how to start it or pair again - its stateui's release,
 then the findings its own `toolchain/check` gives, each of that machine; a
 guest paired is checked as a guest.
 
+## One command at a time
+
+This machine's folder of the work on another machine is one copy, which a
+command writes and then builds, runs and records in. So a command works
+there in its turn alone (`RemoteWork.Turn`): it holds the machine - a lease
+of the build permit ([Builds side by side](builds.md#builds-side-by-side)),
+by the machine's identity, whichever road reaches it: a guest's own
+identifier, a paired machine's identity as its service said it - before the
+machine is reached, so before its stateui is laid and its copy made, and lets
+it go once its work there is done: a suite's, a round's host with its marks
+fetched home, a plan's, a build's or a package's at their end, a run's once
+its application has started. A second command meanwhile waits, saying for
+whom, and copies only in its own turn. The copy is made by a turn alone -
+`copied` takes one - so no road copies outside it. Without the turn a second
+command's copy put the files the first one's run had just written back as
+they stand here.
+
 ## A machine's identity
 
 The tool knows itself on a machine, for its user, by one identity
