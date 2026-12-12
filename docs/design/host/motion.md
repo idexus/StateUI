@@ -382,6 +382,23 @@ The trap is a view laying out words held at its whole destination while its
 place travels: a text shows nothing of it, but a button's box is what the
 eye follows, and it jumps to its end while only its corner travels.
 
+A child that stands its words in the frame the host layer gives it
+(`PlacedView.takesWordsFrame`) has them laid out once instead: measured as
+its place sets out at the width it is bound for (`natural`), they keep that
+size the whole way, standing in the box as the box stands that frame by
+their anchor (`WordsOnTheWay`) - 0 at the box's start, a half in its middle,
+1 at its end, across and down; a text's by its alignment, the start its
+reading's, a button's in the middle. The box travels its own size, never
+widened for its words, and cuts what stands past it; the anchor travels as
+two lanes more of the place's animation, so an alignment changed under a
+law moves the words from the old anchor to the new one while the box stands
+still. The frame (`PlacedView.wordsFrame`) stands in the child's own
+coordinates while it travels and is taken away at every end - an arrival,
+a rest, a hide, a leave - when the child stands its words itself again.
+Inside a block of several lines each line keeps the alignment it stands at
+natively: an alignment changed moves the block, the lines' own places
+jump.
+
 ## A layout bound for a size
 
 A child whose place travels is told where it is bound as it sets out

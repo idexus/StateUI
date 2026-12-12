@@ -94,7 +94,7 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
         }
         places.place(
             placed, mount: item.mount, at: frame.placed, values: item.values,
-            natural: { item.size(offered: nil) }, enter: item.enter)
+            natural: { item.size(offered: $0) }, enter: item.enter)
     }
 }
 

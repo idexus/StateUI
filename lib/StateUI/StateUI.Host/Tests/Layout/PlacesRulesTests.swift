@@ -196,19 +196,19 @@ final class PlacesRulesTests: XCTestCase {
 
         places.begin(width: 100, height: 100)
         places.place(
-            child, mount: 1, at: Rect(x: 0, y: 0, width: 10, height: 10), values: values, natural: { .zero },
+            child, mount: 1, at: Rect(x: 0, y: 0, width: 10, height: 10), values: values, natural: { _ in .zero },
             enter: nil)
         XCTAssertEqual(child.placedFrame, Rect(x: 0, y: 0, width: 10, height: 10), "no motion: at once")
 
         places.travelingLayouts = travelingLayouts
         places.begin(width: 100, height: 100)
         places.place(
-            child, mount: 1, at: Rect(x: 0, y: 0, width: 10, height: 10), values: values, natural: { .zero },
+            child, mount: 1, at: Rect(x: 0, y: 0, width: 10, height: 10), values: values, natural: { _ in .zero },
             enter: nil)
         places.patchArrived()
         places.begin(width: 100, height: 100)
         places.place(
-            child, mount: 1, at: Rect(x: 50, y: 0, width: 10, height: 10), values: values, natural: { .zero },
+            child, mount: 1, at: Rect(x: 50, y: 0, width: 10, height: 10), values: values, natural: { _ in .zero },
             enter: nil)
         XCTAssertTrue(animator.isMoving, "a patch's new place travels")
         XCTAssertEqual(child.placedFrame.x, 0, "and the child sets out from where it stood")

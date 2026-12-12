@@ -207,7 +207,7 @@ final class StructuralTransitionsTests: XCTestCase {
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: b.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
-            natural: { .zero }, enter: nil)
+            natural: { _ in .zero }, enter: nil)
 
         bench.show([Bench.text("a")])
         XCTAssertEqual(b.lifecycle, .exiting)

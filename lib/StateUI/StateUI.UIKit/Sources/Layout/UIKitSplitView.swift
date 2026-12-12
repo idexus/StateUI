@@ -131,7 +131,7 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
                 let local = SplitPanePlacement(slot: visible, child: frame)
                 let oldOffset = pane.contentOffset
-                places.place(pane, mount: item.mount, at: visible, values: item.values, natural: { item.size(offered: nil) }, enter: item.enter)
+                places.place(pane, mount: item.mount, at: visible, values: item.values, natural: { item.size(offered: $0) }, enter: item.enter)
                 pane.contentSize = CGSize(width: local.extent.width, height: local.extent.height)
                 pane.isScrollEnabled = local.extent.width > visible.width || local.extent.height > visible.height
                 pane.clipsToBounds = pane.isScrollEnabled

@@ -30,7 +30,7 @@ final class SplitGrabTests: XCTestCase {
         let animation = ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         for frame in [previous, destination] {
             runtime.travelingLayouts.place(view, mount: divider.mount, at: frame, stated: [], words: .none,
-                natural: { .zero }, enter: nil, in: animation, room: nil)
+                natural: { _ in .zero }, enter: nil, in: animation, room: nil)
         }
         XCTAssertEqual(view.placedFrame, previous)
         XCTAssertNotNil(runtime.travelingLayouts.travel(of: divider.mount))

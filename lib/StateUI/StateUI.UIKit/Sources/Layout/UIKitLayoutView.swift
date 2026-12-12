@@ -213,7 +213,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
             return
         }
         places.place(
-            placed, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: nil) },
+            placed, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: $0) },
             enter: item.enter)
     }
 }

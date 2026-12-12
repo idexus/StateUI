@@ -123,7 +123,7 @@ final class PresentationChangesTests: XCTestCase {
             let law = MotionLaw.eased(.milliseconds(200), curve: .linear)
             runtime.travelingLayouts.place(
                 view, mount: line.mount, at: Rect(x: 0, y: y, width: 100, height: 20), stated: [], words: .none,
-                natural: { Size(width: 100, height: 20) },
+                natural: { _ in Size(width: 100, height: 20) },
                 enter: entering ? { entry in line.enter(Shown(), as: entry, presentsOpacity: true) } : nil,
                 in: ArrangementMotion(law: law, lanes: .all, joins: true), room: nil)
         }

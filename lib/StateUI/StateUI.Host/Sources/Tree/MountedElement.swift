@@ -1242,6 +1242,7 @@
         values.grows = type == .spacer
         // A control standing content in place of its words lays out none: its place travels as its content asks.
         values.words = showsContent ? .none : NodeType.laidOutWords[type] ?? .none
+        values.wordsAnchor = wordsAnchor
         // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.
         if parent?.parent?.type != .motionLayout {
@@ -1249,6 +1250,18 @@
                 ?? parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
         }
         return values
+    }
+
+    /// Where its words stand in its box: a text's by their alignment across - the start its reading's - and down, a
+    /// button's in its middle.
+    private var wordsAnchor: WordsOnTheWay.Anchor {
+        guard type == .text else { return .middle }
+        func alignment(_ property: PropertyKey) -> TextAlignment {
+            value(property)?.enumeration.flatMap(TextAlignment.init(rawValue:)) ?? .start
+        }
+        return WordsOnTheWay.Anchor(
+            across: WordsOnTheWay.anchor(alignment(TextAlignmentElementContract.horizontalTextAlignment.token), direction: layoutDirection),
+            down: WordsOnTheWay.anchor(alignment(TextContract.verticalTextAlignment.token), direction: .leftToRight))
     }
 
     /// A size the element states for itself; a negative one asks to be measured.

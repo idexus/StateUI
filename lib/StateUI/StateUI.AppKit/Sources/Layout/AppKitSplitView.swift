@@ -98,7 +98,7 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
                 let local = SplitPanePlacement(slot: visible, child: frame)
                 let oldOffset = pane.offset
-                places.place(pane, mount: item.mount, at: visible, values: item.values, natural: { item.size(offered: nil) }, enter: item.enter)
+                places.place(pane, mount: item.mount, at: visible, values: item.values, natural: { item.size(offered: $0) }, enter: item.enter)
                 pane.resizeDocument(to: local.extent)
                 if let placed = item.placed { placed.placedFrame = local.content }
                 else { item.view.frame = NSRect(placed: local.content) }

@@ -71,6 +71,9 @@
     /// How the child lays out words (`NodeType.laidOutWords`): its place travels no narrower than they need.
     public var words = LaidOutWords.none
 
+    /// Where its words stand in its box while the box travels (`WordsOnTheWay`): by their alignment.
+    public var wordsAnchor = WordsOnTheWay.Anchor(across: 0, down: 0)
+
     /// How the child comes onto its place, as it or its layout says; nil where neither does, and the layout's
     /// motion decides.
     public var body: LayoutBody?

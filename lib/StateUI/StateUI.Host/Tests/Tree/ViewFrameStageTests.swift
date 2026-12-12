@@ -115,7 +115,7 @@ final class ViewFrameStageTests: XCTestCase {
             places.begin(width: 300, height: 200)
             var values = LayoutValues()
             (values.width, values.height) = (100, 60)
-            places.place(seat, mount: view.mount, at: place, values: values, natural: { .zero }, enter: nil)
+            places.place(seat, mount: view.mount, at: place, values: values, natural: { _ in .zero }, enter: nil)
         }
         arrange(at: Rect(x: 10, y: 20, width: 100, height: 60))
         view.reportFrame(standing, in: runtime)
@@ -147,7 +147,7 @@ final class ViewFrameStageTests: XCTestCase {
             places.begin(width: 300, height: 200)
             var values = LayoutValues()
             (values.width, values.height) = (100, 60)
-            places.place(seat, mount: view.mount, at: place, values: values, natural: { .zero }, enter: nil)
+            places.place(seat, mount: view.mount, at: place, values: values, natural: { _ in .zero }, enter: nil)
         }
         arrange(at: Rect(x: 10, y: 20, width: 100, height: 60))
         view.reportFrame(standing, in: runtime)
@@ -211,7 +211,7 @@ final class ViewFrameStageTests: XCTestCase {
         func arrange(at place: Rect) {
             places.patchArrived()
             places.begin(width: 300, height: 200)
-            places.place(seat, mount: stack.mount, at: place, values: LayoutValues(), natural: { .zero }, enter: nil)
+            places.place(seat, mount: stack.mount, at: place, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
         }
         arrange(at: Rect(x: 0, y: 0, width: 300, height: 200))
         view.reportFrame(standing, in: runtime)

@@ -56,11 +56,11 @@
     }
 
     /// Stands `view`, the mounted element `mount`'s, at `place`, or on its way there; its `values` say which sides
-    /// it sizes itself and whether it lays out words, `natural` measures it with no width offered - read for words
-    /// as its place sets out - and `enter` brings it in as it is given its first place.
+    /// it sizes itself, whether it lays out words and where they stand, `natural` measures it at the width offered -
+    /// read for words as its place sets out - and `enter` brings it in as it is given its first place.
     public func place(
         _ view: any PlacedView, mount: UInt64, at place: Rect, values: LayoutValues,
-        natural: () -> Size, enter: ((LayoutEntry) -> Void)?
+        natural: (Double?) -> Size, enter: ((LayoutEntry) -> Void)?
     ) {
         guard let travelingLayouts else {
             view.placedFrame = place
@@ -75,7 +75,7 @@
             travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
         travelingLayouts.place(
-            view, mount: mount, at: place, stated: stated, words: values.words, natural: natural,
+            view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor, natural: natural,
             enter: enter, in: arrangement, room: room, underHand: underHand)
     }
 

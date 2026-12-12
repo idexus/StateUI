@@ -164,7 +164,7 @@ final class SharedPresentationsTests: XCTestCase {
             views[element.mount] = view
             runtime.travelingLayouts.place(
                 view, mount: element.mount, at: rect, stated: [], words: .none,
-                natural: { Size(width: rect.width, height: rect.height) },
+                natural: { _ in Size(width: rect.width, height: rect.height) },
                 enter: { entry in element.enter(Shown(), as: entry, presentsOpacity: true) },
                 in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all,
                     joins: true), room: nil)
@@ -364,7 +364,7 @@ final class SharedPresentationsTests: XCTestCase {
 
         bench.runtime.travelingLayouts.place(
             Placed(), mount: thumbnail.mount, at: Rect(x: 10, y: 10, width: 40, height: 40), stated: [], words: .none,
-            natural: { Size(width: 40, height: 40) },
+            natural: { _ in Size(width: 40, height: 40) },
             enter: { entry in thumbnail.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
@@ -889,7 +889,7 @@ final class SharedPresentationsTests: XCTestCase {
         let detail = try XCTUnwrap(element("detail"))
         runtime.travelingLayouts.place(
             Placed(), mount: detail.mount, at: Rect(x: 20, y: 30, width: 200, height: 100), stated: [], words: .none,
-            natural: { Size(width: 200, height: 100) },
+            natural: { _ in Size(width: 200, height: 100) },
             enter: { entry in detail.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 
@@ -994,7 +994,7 @@ final class SharedPresentationsTests: XCTestCase {
         (deck.native as? NoView)?.frame = [0, 0, 300, height, 10, 20, 10, 20]
         runtime.travelingLayouts.place(
             Placed(), mount: deck.mount, at: Rect(x: 0, y: 0, width: 300, height: height), stated: [], words: .none,
-            natural: { Size(width: 300, height: height) },
+            natural: { _ in Size(width: 300, height: height) },
             enter: { entry in deck.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
         XCTAssertEqual(
@@ -1007,7 +1007,7 @@ final class SharedPresentationsTests: XCTestCase {
     private func cardPlaced(_ card: MountedElement, size: Size, in runtime: HostRuntime) {
         runtime.travelingLayouts.place(
             Placed(), mount: card.mount, at: Rect(x: 0, y: 0, width: size.width, height: size.height), stated: [],
-            words: .none, natural: { size }, enter: { entry in card.enter(Shown(), as: entry, presentsOpacity: true) },
+            words: .none, natural: { _ in size }, enter: { entry in card.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
     }
 
@@ -1087,7 +1087,7 @@ final class SharedPresentationsTests: XCTestCase {
         // The toolkit arranged the holder across the layout's room first; the program moved it since.
         runtime.travelingLayouts.place(
             Placed(), mount: holder.mount, at: Rect(x: 0, y: 0, width: 300, height: 200), stated: [], words: .none,
-            natural: { Size(width: 300,
+            natural: { _ in Size(width: 300,
                 height: 200) }, enter: nil, in: ArrangementMotion(joins: false), room: nil)
 
         itemDetailed.wrappedValue = true
@@ -1096,7 +1096,7 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertTrue(large.parent === holder, "the item stands")
         runtime.travelingLayouts.place(
             Placed(), mount: large.mount, at: Rect(x: 0, y: 0, width: 100, height: 60), stated: [], words: .none,
-            natural: { Size(width: 100, height: 60) },
+            natural: { _ in Size(width: 100, height: 60) },
             enter: { entry in large.enter(Shown(), as: entry, presentsOpacity: true) },
             in: ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all, joins: true), room: nil)
 

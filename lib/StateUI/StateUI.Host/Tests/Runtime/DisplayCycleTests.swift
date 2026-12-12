@@ -85,11 +85,11 @@ final class DisplayCycleTests: XCTestCase {
         let child = Placed()
         let travels = ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         runtime.travelingLayouts.place(
-            child, mount: 2, at: Rect(x: 0, y: 0, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
+            child, mount: 2, at: Rect(x: 0, y: 0, width: 10, height: 10), stated: [], words: .none, natural: { _ in .zero },
             enter: nil, in: travels, room: nil)
         XCTAssertFalse(runtime.clock.held, "a child standing at its place does not move")
         runtime.travelingLayouts.place(
-            child, mount: 2, at: Rect(x: 0, y: 50, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
+            child, mount: 2, at: Rect(x: 0, y: 50, width: 10, height: 10), stated: [], words: .none, natural: { _ in .zero },
             enter: nil, in: travels, room: nil)
         XCTAssertTrue(runtime.clock.held, "a child on its way to its place holds it")
         runtime.displayCycle.frame(now: 400)

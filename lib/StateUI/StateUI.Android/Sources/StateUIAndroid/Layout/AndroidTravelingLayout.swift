@@ -19,7 +19,7 @@ class AndroidTravelingLayout: AndroidLayoutView {
     /// Stands `item` at `place`, or on its way there.
     func place(_ item: AndroidLayoutChild, at place: Rect) {
         places.place(
-            item.view, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: nil) },
+            item.view, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: $0) },
             enter: item.enter)
     }
 

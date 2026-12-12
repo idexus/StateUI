@@ -1,10 +1,10 @@
 # Benchmarks
 
-Four gestures run over the core and the host layer on a clock wound by hand,
+Five gestures run over the core and the host layer on a clock wound by hand,
 and what each costs is counted: a held icon moved across a home screen of 48,
-a thousand rows scrolled to their end, a run of cards thrown, and two hundred
-rows put in a new order. They stand in the host layer's package as the test
-target `StateUIHostBenchmarks`.
+a thousand rows scrolled to their end, a run of cards thrown, two hundred
+rows put in a new order, and fifty captions whose words shrink. They stand in
+the host layer's package as the test target `StateUIHostBenchmarks`.
 
 The counts are the gate. Every run of the host layer's suite - debug on
 macOS, Linux and Windows - asserts each gesture's counts exactly, so work that
@@ -76,6 +76,13 @@ frame.
 - **Two hundred rows in a new order.** A stack of two hundred composed rows,
   the first put last twenty times. The page is built again and no row; no
   view is made or let go.
+- **Fifty captions whose words shrink.** Fifty captions, each a box of 160
+  points whose words shrink to 80, their boxes traveling there on sixteen
+  frames of the host layer's own layout motion. Each caption counts how often
+  its words are laid out - at its box's size, or at its words' frame's while
+  it has one ([Words on the way](motion.md#words-on-the-way)): once, as its
+  box sets out. Words laid out at every size the box passes took a layout a
+  caption a frame - 750.
 
 ## The leak walk
 

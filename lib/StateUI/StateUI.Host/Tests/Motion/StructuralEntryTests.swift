@@ -164,7 +164,7 @@ final class StructuralEntryTests: XCTestCase {
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: placed.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
-            natural: { .zero }, enter: nil)
+            natural: { _ in .zero }, enter: nil)
         placed.enter(Joining(), as: .joining(under: .none), presentsOpacity: true)
         XCTAssertEqual(shown(.translationX, of: placed, in: placing), 280, "its near edge at the room's far one")
         XCTAssertNil(shown(.translationY, of: placed, in: placing))
@@ -195,7 +195,7 @@ final class StructuralEntryTests: XCTestCase {
         places.begin(width: 300, height: 200)
         places.place(
             Seated(), mount: placed.mount, at: Rect(x: 20, y: 30, width: 100, height: 40), values: LayoutValues(),
-            natural: { .zero }, enter: nil)
+            natural: { _ in .zero }, enter: nil)
         return (runtime, placed, holder, scroller)
     }
 

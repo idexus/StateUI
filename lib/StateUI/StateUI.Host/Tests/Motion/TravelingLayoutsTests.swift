@@ -160,6 +160,90 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(fitted.placedFrame.width, 100)
     }
 
+    /// WORDS ON THE WAY: a child laying out words whose box travels has them laid out once, at the size they take
+    /// where the box is bound, standing in the box as it stands by their anchor - the box travels its own size, never
+    /// widened for them - and stands with no words' frame once it lands.
+    func testWordsAreLaidOutOnceWhereTheirBoxIsBound() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let centered = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 100, height: 21), 2: Size(width: 100, height: 21)]
+        let anchors: [UInt64: WordsOnTheWay.Anchor] = [2: .middle]
+        func arrange(_ width: Double) {
+            layout.arrange([
+                (caption, 1, Rect(x: 0, y: 0, width: width, height: 21)),
+                (centered, 2, Rect(x: 0, y: 40, width: width, height: 21)),
+            ], measured: [1, 2], words: words, anchors: anchors)
+        }
+        arrange(60)
+        XCTAssertNil(caption.wordsFrame, "an arrival stands its words as it stands")
+
+        arrange(100)
+        XCTAssertEqual(caption.placedFrame.width, 60, "the box starts where it stood, not widened for its words")
+        XCTAssertEqual(caption.wordsFrame, Rect(x: 0, y: 0, width: 100, height: 21), "laid out where it is bound, at its start")
+        XCTAssertEqual(centered.wordsFrame, Rect(x: -20, y: 0, width: 100, height: 21), "centered past both edges")
+        XCTAssertEqual(layout.measuredAt[1]?.last, 100, "measured at the width it is bound for")
+
+        layout.frame(at: 100)
+        XCTAssertEqual(caption.placedFrame.width, 80, accuracy: 1e-9, "the box travels its own size")
+        XCTAssertEqual(caption.wordsFrame.map { Size(width: $0.width, height: $0.height) }, Size(width: 100, height: 21), "the words keep the size they were laid out at")
+        XCTAssertEqual(centered.wordsFrame?.x ?? .nan, -10, accuracy: 1e-9, "and follow the box's middle")
+
+        layout.frame(at: 200)
+        XCTAssertEqual(caption.placedFrame.width, 100)
+        XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
+        XCTAssertNil(centered.wordsFrame)
+    }
+
+    /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box
+    /// standing still - and nothing stands framed once they arrive.
+    func testAnAlignmentChangedMovesTheWordsWithTheBoxStill() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        let box = Rect(x: 0, y: 0, width: 100, height: 21)
+        layout.arrange([(caption, 1, box)], measured: [1], words: words)
+        layout.arrange([(caption, 1, box)], measured: [1], words: words, anchors: [1: .middle])
+        XCTAssertEqual(caption.wordsFrame, Rect(x: 0, y: 0, width: 60, height: 21), "from their start")
+
+        layout.frame(at: 100)
+        XCTAssertEqual(caption.wordsFrame?.x ?? .nan, 10, accuracy: 1e-9, "halfway to the middle")
+        XCTAssertEqual(caption.placedFrame, box, "the box still")
+
+        layout.frame(at: 200)
+        XCTAssertNil(caption.wordsFrame, "arrived in the middle, it stands its words itself")
+    }
+
+    /// A box sent elsewhere on its way has its words measured once for each place it is bound for; and every end -
+    /// an arrival, a hide, a leave - takes the words' frame away.
+    func testEachDestinationMeasuresTheWordsOnceAndEveryEndLetsThemGo() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 100, height: 21)]
+        func arrange(_ width: Double, patched: Bool = true) {
+            layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: width, height: 21))], patched: patched, measured: [1], words: words)
+        }
+        arrange(60)
+        arrange(100)
+        layout.frame(at: 50)
+        arrange(100)
+        XCTAssertEqual(layout.measuredAt[1]?.compactMap { $0 }, [100], "bound the same way, measured once")
+        arrange(140)
+        XCTAssertEqual(layout.measuredAt[1]?.compactMap { $0 }, [100, 140], "bound anew, measured anew")
+
+        arrange(90, patched: false)
+        XCTAssertNil(caption.wordsFrame, "what the room gives arrives - unframed")
+        arrange(140)
+        XCTAssertNotNil(caption.wordsFrame)
+        layout.places.hide(mount: 1)
+        XCTAssertNil(caption.wordsFrame, "hidden, unframed")
+        arrange(60)
+        arrange(100)
+        XCTAssertNotNil(caption.wordsFrame)
+        layout.travelingLayouts.remove(mount: 1)
+        XCTAssertNil(caption.wordsFrame, "left, unframed")
+    }
+
     /// A child that joins a standing layout is at its place at once and enters under the layout's law; the
     /// children of a first arrangement appear with it. A child enters once: placed again, it is told nothing.
     func testAChildThatJoinsAStandingLayoutEntersUnderItsLaw() {
@@ -404,6 +488,12 @@ final class TravelingLayoutsTests: XCTestCase {
 private final class Placed: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
     var heldWords: Size?
+    var wordsFrame: Rect?
+    var takesWordsFrame = false
+
+    init(takingWordsFrame takes: Bool = false) {
+        takesWordsFrame = takes
+    }
 
     /// Where its place travels, as it was last told.
     private(set) var bound: Rect?
@@ -423,6 +513,9 @@ private final class HandWoundLayout {
 
     /// How each child given its first place was told to enter, by mount.
     private(set) var entries: [UInt64: [LayoutEntry]] = [:]
+
+    /// The widths each child's words were measured at, by mount, in order.
+    private(set) var measuredAt: [UInt64: [Double?]] = [:]
 
     private var now = 0.0
 
@@ -446,6 +539,7 @@ private final class HandWoundLayout {
         measured: Set<UInt64> = [],
         words: [UInt64: Size] = [:],
         boxed: Set<UInt64> = [],
+        anchors: [UInt64: WordsOnTheWay.Anchor] = [:],
         bodies: [UInt64: LayoutBody] = [:],
         underHand: Bool = false
     ) {
@@ -456,10 +550,14 @@ private final class HandWoundLayout {
             values.width = measured.contains(child.mount) ? nil : 100
             values.height = heights[child.mount]
             values.words = words[child.mount] == nil ? .none : boxed.contains(child.mount) ? .boxed : .bare
+            values.wordsAnchor = anchors[child.mount] ?? WordsOnTheWay.Anchor(across: 0, down: 0)
             values.body = bodies[child.mount]
             places.place(
                 child.view, mount: child.mount, at: child.place, values: values,
-                natural: { words[child.mount] ?? .zero }
+                natural: { [unowned self] offered in
+                    self.measuredAt[child.mount, default: []].append(offered)
+                    return words[child.mount] ?? .zero
+                }
             ) { [unowned self] entry in
                 self.entries[child.mount, default: []].append(entry)
             }

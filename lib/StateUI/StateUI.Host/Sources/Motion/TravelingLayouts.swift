@@ -17,6 +17,13 @@
     /// them, and nil once it shows them: meanwhile it shows the words it showed before, and is measured at this size.
     /// Set nil as it stands, it forgets its former words. Design: docs/design/host/motion.md#words-on-the-way
     var heldWords: Size? { get set }
+
+    /// The frame its words stand in, in its own coordinates, while its box travels - laid out once at that frame's
+    /// size, cut to its box - and nil once it stands. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? { get set }
+
+    /// Whether it stands its words in the frame the host layer gives it while its box travels (`wordsFrame`).
+    var takesWordsFrame: Bool { get }
 }
 
 extension PlacedView {
@@ -28,6 +35,15 @@ extension PlacedView {
         get { nil }
         set {}
     }
+
+    /// A view laying out no words stands none.
+    public var wordsFrame: Rect? {
+        get { nil }
+        set {}
+    }
+
+    /// A view takes no words' frame unless it says so.
+    public var takesWordsFrame: Bool { false }
 }
 
 /// How one arrangement of a layout places its children.
@@ -67,10 +83,22 @@ extension PlacedView {
         var holds = false
         /// Whether its layout hides the child: the place it is shown at next it takes at once.
         var hidden = false
+        /// Whether the child stands its words in the frame it is given (`PlacedView.wordsFrame`): its box travels
+        /// its own size, and its anchor travels as two lanes of its place's animation.
+        var framesWords = false
+        /// Where its words stand in its box, as last asked, and as they stand on the way.
+        var anchor: WordsOnTheWay.Anchor?
+        var standingAnchor: WordsOnTheWay.Anchor?
+
+        /// The frame its words stand in while its box stands at `standing`, its anchor at `anchor`.
+        func wordsFrame(_ standing: Rect, anchor: WordsOnTheWay.Anchor?) -> Rect? {
+            guard framesWords, let words, let anchor else { return nil }
+            return WordsOnTheWay.frame(box: Size(width: standing.width, height: standing.height), words: words, anchor: anchor)
+        }
 
         /// Where the child stands while its place passes `standing`.
         func frame(_ standing: Rect) -> Rect {
-            guard let words, !holds else { return standing }
+            guard let words, !holds, !framesWords else { return standing }
             return TravelingLayouts.room(standing, destination: destination, words: words)
         }
     }
@@ -149,14 +177,16 @@ extension PlacedView {
     }
 
     /// Stands `view` at `target`, or on its way there; `stated` are the sides it sizes itself, and a view laying out
-    /// `words` is measured by `natural` as its place sets out.
+    /// `words` is measured by `natural` as its place sets out - at the width it is bound for where it stands them
+    /// in the frame it is given, by `anchor`, else with no width offered.
     public func place(
         _ view: any PlacedView,
         mount: UInt64,
         at target: Rect,
         stated: MotionLanes,
         words: LaidOutWords,
-        natural: () -> Size,
+        anchor: WordsOnTheWay.Anchor = WordsOnTheWay.Anchor(across: 0, down: 0),
+        natural: (Double?) -> Size,
         enter: ((LayoutEntry) -> Void)?,
         in arrangement: ArrangementMotion,
         room: Size?, underHand: Bool = false
@@ -179,11 +209,14 @@ extension PlacedView {
         }
 
         // A child with no seat yet is already where it belongs, and enters there.
+        let framesWords = words != .none && view.takesWordsFrame
         guard let seat = seats[mount] else {
             var seat = Seat(view: view)
             (seat.placed, seat.room) = (target, room)
+            (seat.framesWords, seat.anchor) = (framesWords, framesWords ? anchor : nil)
             seats[mount] = seat
             view.heldWords = nil
+            view.wordsFrame = nil
             view.placedFrame = target
             enter?(arrangement.joins ? .joining(under: arrangement.law) : .appearing)
             return
@@ -192,33 +225,43 @@ extension PlacedView {
         seats[mount]?.view = view
         seats[mount]?.placed = target
         seats[mount]?.room = room
+        let formerAnchor = seat.framesWords ? seat.standingAnchor ?? seat.anchor ?? anchor : anchor
+        seats[mount]?.framesWords = framesWords
+        seats[mount]?.anchor = framesWords ? anchor : nil
         if underHand || seat.hidden {
             seats[mount]?.hidden = false
             arrive(view, at: target, mount: mount)
             return
         }
         let key = AnimationTarget.placed(mount)
-        let destination = Self.lanes(target)
+        // A child standing its words in their frame travels its anchor as two lanes more: across and down.
+        let destination = Self.lanes(target) + (framesWords ? [anchor.across, anchor.down] : [])
         let running = animator.animation(for: key)
 
         // The same place asked for again keeps its animation rather than starting it over.
         if transfer == nil, let running, running.destination == destination {
-            if let standing = seat.standing { view.placedFrame = seat.frame(standing) }
+            if let standing = seat.standing {
+                view.placedFrame = seat.frame(standing)
+                view.wordsFrame = seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor)
+            }
             return
         }
 
         let from = transfer?.frame ?? seat.standing ?? view.placedFrame
         let lanes = arrangement.lanes.subtracting(stated)
+        let anchorMoves = framesWords && formerAnchor != anchor && arrangement.law.animates
 
-        guard !lanes.isEmpty, Self.isReal(from), Self.isReal(target) else {
+        guard !lanes.isEmpty || anchorMoves, Self.isReal(from), Self.isReal(target) else {
             arrive(view, at: target, mount: mount)
             return
         }
 
         // A running animation bends from where it has reached, at the speed it has.
-        let position = running?.position(at: now())
-        var start = transfer == nil ? (position?.value ?? Self.lanes(from)) : Self.lanes(from)
-        var velocity = position?.velocity ?? [0, 0, 0, 0]
+        let position = running.map { $0.position(at: now()) }.flatMap { $0.value.count == destination.count ? $0 : nil }
+        var start = transfer == nil
+            ? (position?.value ?? Self.lanes(from) + (framesWords ? [formerAnchor.across, formerAnchor.down] : []))
+            : Self.lanes(from) + (framesWords ? [formerAnchor.across, formerAnchor.down] : [])
+        var velocity = position?.velocity ?? [Double](repeating: 0, count: destination.count)
 
         for (index, lane) in Self.order.enumerated() where !lanes.contains(lane) {
             start[index] = destination[index]
@@ -233,18 +276,26 @@ extension PlacedView {
         }
 
         let standing = Self.rect(start)
-        let measured = words == .none ? nil : natural()
-        let holds = words == .boxed && measured.map { $0.width > standing.width + 0.5 } == true
+        // Words framed are measured once for each place they are bound for, at its width.
+        let measured: Size? = switch (words, framesWords) {
+        case (.none, _): nil
+        case (_, true): seat.destination == target && seat.words != nil ? seat.words : natural(target.width)
+        case (_, false): natural(nil)
+        }
+        let holds = !framesWords && words == .boxed && measured.map { $0.width > standing.width + 0.5 } == true
         if running != nil { ended?(mount, .superseded) }
         animator.start(animation, for: key)
         born?(mount)
+        let startAnchor = framesWords ? Self.anchor(start) : nil
         seats[mount]?.standing = standing
+        seats[mount]?.standingAnchor = startAnchor
         seats[mount]?.destination = target
         seats[mount]?.words = measured
         seats[mount]?.holds = holds
         view.heldWords = holds ? measured : nil
         view.travels(to: target)
         view.placedFrame = seats[mount]?.frame(standing) ?? standing
+        view.wordsFrame = seats[mount]?.wordsFrame(standing, anchor: startAnchor)
         onStart()
     }
 
@@ -255,6 +306,7 @@ extension PlacedView {
 
             let standing = Self.rect(step.value)
             seats[mount]?.standing = step.rested ? nil : standing
+            seats[mount]?.standingAnchor = step.rested || step.value.count < 6 ? nil : Self.anchor(step.value)
             if step.rested { ended?(mount, .rested) }
             if step.rested {
                 seats[mount]?.words = nil
@@ -267,6 +319,7 @@ extension PlacedView {
                 seats[mount]?.view?.heldWords = nil
             }
             seats[mount]?.view?.placedFrame = seats[mount]?.frame(standing) ?? standing
+            seats[mount]?.view?.wordsFrame = step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor)
         }
     }
 
@@ -290,10 +343,12 @@ extension PlacedView {
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .superseded) }
         animator.halt(.placed(mount))
         seats[mount]?.standing = nil
+        seats[mount]?.standingAnchor = nil
         seats[mount]?.words = nil
         seats[mount]?.holds = false
         seats[mount]?.hidden = true
         seats[mount]?.view?.heldWords = nil
+        seats[mount]?.view?.wordsFrame = nil
         seats[mount]?.view?.travels(to: nil)
     }
 
@@ -305,6 +360,7 @@ extension PlacedView {
     /// Forgets the place of an element that leaves the tree.
     public func remove(mount: UInt64) {
         transfers[mount] = nil
+        seats[mount]?.view?.wordsFrame = nil
         seats[mount] = nil
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }
         animator.halt(.placed(mount))
@@ -314,9 +370,11 @@ extension PlacedView {
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .superseded) }
         animator.halt(.placed(mount))
         seats[mount]?.standing = nil
+        seats[mount]?.standingAnchor = nil
         seats[mount]?.words = nil
         seats[mount]?.holds = false
         view.heldWords = nil
+        view.wordsFrame = nil
         view.travels(to: nil)
         view.placedFrame = target
     }
@@ -346,5 +404,10 @@ extension PlacedView {
 
     private static func rect(_ lanes: [Double]) -> Rect {
         Rect(x: lanes[0], y: lanes[1], width: lanes[2], height: lanes[3])
+    }
+
+    /// The anchor a framed child's lanes carry after its place's four.
+    private static func anchor(_ lanes: [Double]) -> WordsOnTheWay.Anchor {
+        WordsOnTheWay.Anchor(across: lanes[4], down: lanes[5])
     }
 }
