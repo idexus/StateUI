@@ -244,6 +244,29 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(caption.wordsFrame, "left, unframed")
     }
 
+    /// A child is handed its words' frame with each place of its box on the way - the frame's reach follows the box -
+    /// and nil only over a frame: one standing still, entering, arriving or placed again is told nothing.
+    func testAChildStandingStillIsToldOfNoWordsFrame() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 100, height: 21)]
+        func arrange(_ width: Double, patched: Bool = true) {
+            layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: width, height: 21))], patched: patched, measured: [1], words: words)
+        }
+        arrange(60)
+        arrange(60)
+        arrange(90, patched: false)
+        arrange(100)
+        XCTAssertNotNil(caption.wordsFrame, "on its way")
+        layout.frame(at: 100)
+        layout.frame(at: 200)
+        XCTAssertNil(caption.wordsFrame, "landed")
+        arrange(100)
+        layout.places.hide(mount: 1)
+        layout.travelingLayouts.remove(mount: 1)
+        XCTAssertEqual(caption.idleFramings, 0)
+    }
+
     /// A child that joins a standing layout is at its place at once and enters under the layout's law; the
     /// children of a first arrangement appear with it. A child enters once: placed again, it is told nothing.
     func testAChildThatJoinsAStandingLayoutEntersUnderItsLaw() {
@@ -488,8 +511,14 @@ final class TravelingLayoutsTests: XCTestCase {
 private final class Placed: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
     var heldWords: Size?
-    var wordsFrame: Rect?
     var takesWordsFrame = false
+
+    var wordsFrame: Rect? {
+        didSet { if oldValue == nil, wordsFrame == nil { idleFramings += 1 } }
+    }
+
+    /// How often it was told it has no words' frame while it had none.
+    private(set) var idleFramings = 0
 
     init(takingWordsFrame takes: Bool = false) {
         takesWordsFrame = takes

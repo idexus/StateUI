@@ -216,7 +216,7 @@ extension PlacedView {
             (seat.framesWords, seat.anchor) = (framesWords, framesWords ? anchor : nil)
             seats[mount] = seat
             view.heldWords = nil
-            view.wordsFrame = nil
+            Self.stand(view, wordsIn: nil)
             view.placedFrame = target
             enter?(arrangement.joins ? .joining(under: arrangement.law) : .appearing)
             return
@@ -242,7 +242,7 @@ extension PlacedView {
         if transfer == nil, let running, running.destination == destination {
             if let standing = seat.standing {
                 view.placedFrame = seat.frame(standing)
-                view.wordsFrame = seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor)
+                Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor))
             }
             return
         }
@@ -295,7 +295,7 @@ extension PlacedView {
         view.heldWords = holds ? measured : nil
         view.travels(to: target)
         view.placedFrame = seats[mount]?.frame(standing) ?? standing
-        view.wordsFrame = seats[mount]?.wordsFrame(standing, anchor: startAnchor)
+        Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: startAnchor))
         onStart()
     }
 
@@ -319,7 +319,9 @@ extension PlacedView {
                 seats[mount]?.view?.heldWords = nil
             }
             seats[mount]?.view?.placedFrame = seats[mount]?.frame(standing) ?? standing
-            seats[mount]?.view?.wordsFrame = step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor)
+            if let view = seats[mount]?.view {
+                Self.stand(view, wordsIn: step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor))
+            }
         }
     }
 
@@ -348,7 +350,7 @@ extension PlacedView {
         seats[mount]?.holds = false
         seats[mount]?.hidden = true
         seats[mount]?.view?.heldWords = nil
-        seats[mount]?.view?.wordsFrame = nil
+        if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }
         seats[mount]?.view?.travels(to: nil)
     }
 
@@ -360,10 +362,17 @@ extension PlacedView {
     /// Forgets the place of an element that leaves the tree.
     public func remove(mount: UInt64) {
         transfers[mount] = nil
-        seats[mount]?.view?.wordsFrame = nil
+        if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }
         seats[mount] = nil
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }
         animator.halt(.placed(mount))
+    }
+
+    /// Hands `view` its words' frame: with each place of its box on the way, as the frame's reach follows the box,
+    /// and nil only over a frame - a view standing still is told nothing.
+    private static func stand(_ view: any PlacedView, wordsIn frame: Rect?) {
+        guard frame != nil || view.wordsFrame != nil else { return }
+        view.wordsFrame = frame
     }
 
     private func arrive(_ view: any PlacedView, at target: Rect, mount: UInt64) {
@@ -374,7 +383,7 @@ extension PlacedView {
         seats[mount]?.words = nil
         seats[mount]?.holds = false
         view.heldWords = nil
-        view.wordsFrame = nil
+        Self.stand(view, wordsIn: nil)
         view.travels(to: nil)
         view.placedFrame = target
     }

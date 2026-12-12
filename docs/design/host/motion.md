@@ -395,6 +395,13 @@ law moves the words from the old anchor to the new one while the box stands
 still. The frame (`PlacedView.wordsFrame`) stands in the child's own
 coordinates while it travels and is taken away at every end - an arrival,
 a rest, a hide, a leave - when the child stands its words itself again.
+It is handed with each place of the box on the way, even where it is the
+same, as what it reaches past the box follows the box; nil is handed only
+over a frame, so a child standing still is told nothing. While the frame
+stands, what the words reach past the box stands in the view's own room
+around them - its padding or insets - so a reading taken on the way sees
+it there; a test about the room a view stands with reads it once the
+place lands.
 Inside a block of several lines each line keeps the alignment it stands at
 natively: an alignment changed moves the block, the lines' own places
 jump.
