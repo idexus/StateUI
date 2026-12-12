@@ -103,9 +103,13 @@ the build published.
 
 The device or emulator is chosen before the build (destinations.md) - a
 virtual device not running booted first - so the APK is built for its ABI.
-`adb install -r` installs it, `am force-stop` ends a copy still running, and
+`adb install -r` installs it, `am force-stop` ends a copy still running, the
+screen is woken - `input keyevent KEYCODE_WAKEUP`, a key and no setting
+changed: on a dozing device `am start -W` waits for an activity that cannot
+show until its limit; one locked by a code still needs its user - and
 `am start -W` starts the activity the APK's launcher opens, what the run
-hands it as extras (`-e`). Its process comes
+hands it as extras (`-e`). A step that fails is named past adb's `-s
+<serial>`, its shell's by the program the shell ran (`adb shell am`). Its process comes
 from `pidof`; its log, `logcat --pid` in the brief format, is the run's output
 while the process stands. With `--debugger` the NDK's `lldb-server` for the
 device's ABI is pushed, copied by `run-as` into the application's own folder

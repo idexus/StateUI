@@ -27,6 +27,18 @@ struct AndroidLaunch {
         environment.sorted.flatMap { ["-e", $0.name, "'" + $0.value.replacingOccurrences(of: "'", with: #"'\''"#) + "'"] }
     }
 
+    /// adb's steps starting `package`'s `activity` on the device `serial`, in order, each with its limit: the screen
+    /// woken - a key, no setting changed, so a dozing device shows what `am start` waits for; one locked by a code
+    /// still needs its user - and the activity started and waited for.
+    /// Design: docs/design/tooling/runs.md#on-android
+    static func starting(package: String, activity: String, on serial: String, switches: [String])
+        -> [(arguments: [String], limit: Duration)] {
+        [
+            (["-s", serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP"], .seconds(30)),
+            (["-s", serial, "shell", "am", "start", "-W", "-n", "\(package)/\(activity)"] + switches, .seconds(120)),
+        ]
+    }
+
     func run(_ built: BuildResult, debugger: Bool, reporter: RunReporter) async throws -> RunResult {
         let adb = ProcessExecutable.path(tools.adb.path)
         let serial = device.id
@@ -36,8 +48,9 @@ struct AndroidLaunch {
         try await ToolStep.run(adb, ["-s", serial, "install", "-r", apk.path], limit: .seconds(600))
         try await ToolStep.run(adb, ["-s", serial, "shell", "am", "force-stop", package])
         reporter.build.progress("starting \(package)")
-        let switches = Self.switches(environment)
-        try await ToolStep.run(adb, ["-s", serial, "shell", "am", "start", "-W", "-n", "\(package)/\(activity)"] + switches, limit: .seconds(120))
+        for step in Self.starting(package: package, activity: activity, on: serial, switches: Self.switches(environment)) {
+            try await ToolStep.run(adb, step.arguments, limit: step.limit)
+        }
         var process: Int?
         for _ in 0..<10 where process == nil {
             process = await pid(adb)

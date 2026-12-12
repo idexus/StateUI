@@ -44,6 +44,18 @@ final class ToolStepTests: XCTestCase {
         #endif
     }
 
+    /// A step is named by its program and what it was asked first; xcrun's by the program it ran and what that was
+    /// asked; adb's past the device it was pointed at, its shell's by the program the shell ran.
+    func testAStepIsNamedByWhatItWasAsked() {
+        XCTAssertEqual(ToolStep.name("codesign", asked: ["--sign", "-", "App.app"]), "codesign --sign")
+        XCTAssertEqual(ToolStep.name("xcrun", asked: ["simctl", "boot", "iPhone"]), "xcrun simctl boot")
+        XCTAssertEqual(ToolStep.name("adb", asked: ["-s", "emulator-5554", "install", "-r", "app.apk"]), "adb install")
+        XCTAssertEqual(
+            ToolStep.name("adb", asked: ["-s", "190a991d", "shell", "am", "start", "-W", "-n", "dev.app/.Main"]),
+            "adb shell am")
+        XCTAssertEqual(ToolStep.name("adb", asked: ["devices"]), "adb devices")
+    }
+
     /// A step xcrun runs is named by the program it ran and what that was asked.
     func testAStepOfXcrunIsNamedByItsProgram() async throws {
         #if os(macOS)
