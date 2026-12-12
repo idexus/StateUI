@@ -68,14 +68,14 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
         bottomView.superview === self ? bottomView.place(safe: safeAreaRect.placed, whole: bounds.placed) : nil
     }
 
-    /// The pane's width once its sidebar rests, while the window's sidebar button folds it away or opens it; nil while
-    /// it stands. Design: docs/design/host/motion.md#a-sidebar-sliding
+    /// The pane's width once its sidebar rests, as its column is laid out there once while the window's sidebar button
+    /// sets the sidebar out; nil otherwise. Design: docs/design/host/motion.md#a-sidebar-sliding
     var restingWidth: Double? {
         didSet { if restingWidth != oldValue { needsLayout = true } }
     }
 
     /// The room the column's content stands in against the pane's safe area, its bottom view standing over its foot:
-    /// while its sidebar folds or opens, the room it will rest in, from its leading edge, the pane traveling around it.
+    /// laid out where its sidebar will rest, the room it will have, from its leading edge.
     override var childRoom: Rect {
         let page = column?.visiblePage
         let room = SafeAreaArithmetic.room(

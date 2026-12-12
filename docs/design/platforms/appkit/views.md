@@ -162,12 +162,14 @@ clear what it reaches under. The window lays the panes again as a column's
 page changes - pushed, popped, its edges said anew.
 
 The window's sidebar button folds the sidebar away and opens it in AppKit's
-own animation (`AppKitSidebarSplit.toggleSidebar`). As it sets out, the
-detail's pane is told the width it will rest at - the whole split's, or the
-width it last stood at beside the sidebar - and its column stands in that
-room from its leading edge while the pane travels with the divider
-([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)); as AppKit's
-animation group completes, the pane stands its column in its own room again.
+own animation (`AppKitSidebarSplit.toggleSidebar`), by its animator in a
+group of its own: the system's toggle inside such a group ends nothing it is
+told of. As it sets out, the detail's pane lays its column out once at the
+width it will rest at - the whole split's, or the width it last stood at
+beside the sidebar - and binds the words to the sizes they take there, every
+box following the divider
+([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)); as the group
+completes, the words are let go.
 
 ## A view kept as it leaves
 

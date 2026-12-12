@@ -13,10 +13,14 @@ final class AppKitSidebarSplit: NSSplitViewController {
     /// nil, as AppKit's animation rests.
     var folding: ((Bool?) -> Void)?
 
+    /// Folds the sidebar away or opens it by AppKit's animator, as the system's button does, in a group of its own
+    /// whose end it hears either way: the system's own toggle in such a group ends nothing it is told of.
     override func toggleSidebar(_ sender: Any?) {
-        folding?(splitViewItems.first?.isCollapsed ?? false)
+        guard let sidebar = splitViewItems.first else { return super.toggleSidebar(sender) }
+        let opens = sidebar.isCollapsed
+        folding?(opens)
         NSAnimationContext.runAnimationGroup { _ in
-            super.toggleSidebar(sender)
+            sidebar.animator().isCollapsed = !opens
         } completionHandler: { [weak self] in
             MainActor.assumeIsolated { self?.folding?(nil) }
         }
