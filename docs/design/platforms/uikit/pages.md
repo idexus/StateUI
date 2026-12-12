@@ -48,7 +48,7 @@ window a scene ever showed would stay alive.
 ## A field shown nowhere
 
 UIKit leaves the keyboard with a field or an editor hidden while it holds it
-- its own visibility taken away, its tab replaced, its workspace pane shown
+- its own visibility taken away, its tab replaced, its panel shown
 nowhere - so the keyboard stays up over nothing to type in and nothing to
 take it down. The host remembers the field UIKit said the user began typing
 in, and after each pass of the main run loop, once Core Animation's commit
@@ -60,6 +60,12 @@ that shows it again has landed - the later layout of the same pass shows it,
 and it keeps the keyboard. A field fading out keeps it until it lands hidden.
 
 ## The bar
+
+A window showing one page hosts its controller in a navigation controller.
+The top bar appears when the page declares toolbar actions, a search field or
+a title view. The bottom toolbar appears when it holds items. Both can change
+while the page keeps its controller. A navigation stack, tabs or a sidebar
+continues to present its own arrangement.
 
 A page's bar is its navigation item: its title - a sidebar's page that says
 no title names the application - or the view standing in for it, its actions as the host layer composes them along the page's path, each

@@ -451,6 +451,49 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(sections(foot.menu), [["Share"], ["Print"]])
     }
 
+    /// A window showing a single page presents each of its toolbars as the page declares it.
+    @MainActor
+    func testAWindowsSinglePageShowsAndHidesItsOwnToolbars() throws {
+        let showsTop = State(wrappedValue: true), showsFoot = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Desk")
+                .toolbar { if showsTop.wrappedValue { Button("Keep layout").accessibilityIdentifier("keep") } }
+                .toolbar(.bottom) { if showsFoot.wrappedValue { Text("Saved") } }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        let navigation = try XCTUnwrap(page.navigationController, "UIKit displays a page's items through its navigation controller")
+        XCTAssertTrue(navigation.topViewController === page)
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertFalse(navigation.isToolbarHidden)
+        XCTAssertTrue(navigation.navigationBar.topItem?.trailingItemGroups.flatMap(\.barButtonItems).contains {
+            $0.accessibilityIdentifier == "keep"
+        } == true)
+        let saved = try XCTUnwrap(page.toolbarItems?.compactMap { $0.customView as? UIKitBarLabel }.first)
+        XCTAssertEqual(saved.words.text, "Saved")
+        let window = try XCTUnwrap(navigation.view.window)
+        func showsStatus(in view: UIView) -> Bool {
+            guard !view.isHidden, view.alpha > 0 else { return false }
+            if (view as? UILabel)?.text == "Saved" { return true }
+            return view.subviews.contains { showsStatus(in: $0) }
+        }
+        host.settle { showsStatus(in: window) }
+        XCTAssertTrue(showsStatus(in: window), "the status is visible in the window")
+
+        showsTop.wrappedValue = false
+        host.settle { navigation.isNavigationBarHidden }
+        XCTAssertTrue(navigation.isNavigationBarHidden)
+        XCTAssertFalse(navigation.isToolbarHidden)
+        showsFoot.wrappedValue = false
+        host.settle { navigation.isToolbarHidden }
+        XCTAssertTrue(navigation.isToolbarHidden)
+        showsTop.wrappedValue = true
+        host.settle { !navigation.isNavigationBarHidden }
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertTrue(navigation.isToolbarHidden)
+        XCTAssertTrue(page.navigationController === navigation)
+    }
+
     /// THE FOOT'S BUTTONS ARE UIKIT'S OWN: on a phone and a tablet the bar at a page's foot stands its actions as
     /// UIKit's bar button items - no view of StateUI's in their place, its glass UIKit's - a desktop's bare foot being
     /// another platform's.
