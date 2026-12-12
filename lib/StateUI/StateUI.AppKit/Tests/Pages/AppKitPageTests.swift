@@ -1658,7 +1658,9 @@ final class AppKitPageTests: XCTestCase {
             split.splitController.toggleSidebar(nil)
             window.layoutIfNeeded()
             let (box, words) = (text.frame.width, text.wordsFrame?.width)
-            RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+            // AppKit's animation runs on its own clock: the fold rests as its group completes and lets the words go.
+            let bound = Date().addingTimeInterval(10)
+            while text.wordsFrame != nil, Date() < bound { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
             window.layoutIfNeeded()
             let rests = text.frame.width
 
