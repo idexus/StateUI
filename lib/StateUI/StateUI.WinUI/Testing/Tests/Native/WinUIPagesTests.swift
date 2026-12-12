@@ -76,8 +76,8 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// As the sidebar beside the detail slides out and in, the detail takes every width between, frame by frame,
-    /// not its end width at once.
+    /// As the sidebar beside the detail slides out and in, the detail's box takes every width between, frame by frame,
+    /// not its end width at once - what stands in it laid out at that end width.
     func testTheDetailTakesTheWidthsBetweenAsTheSidebarSlides() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
@@ -90,15 +90,16 @@ final class WinUIPagesTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             let scroller = try XCTUnwrap(host.views(WinUIScrollView.self).first)
-            host.settle { scroller.laidOutFrame.width > 0 }
-            let beside = scroller.laidOutFrame.width
+            let detail = try XCTUnwrap(host.views(WinUIPageView.self).first { $0.items.first?.view === scroller })
+            host.settle { detail.laidOutFrame.width > 0 }
+            let beside = detail.laidOutFrame.width
 
             for (shown, name) in [(false, "out"), (true, "in")] {
                 open.wrappedValue = shown
                 var widths: [Double] = []
                 for _ in 0..<60 {
                     host.step()
-                    let width = scroller.laidOutFrame.width
+                    let width = detail.laidOutFrame.width
                     if widths.last != width { widths.append(width) }
                 }
                 let (from, to) = shown ? (widths.max() ?? 0, beside) : (beside, widths.max() ?? 0)
@@ -106,6 +107,42 @@ final class WinUIPagesTests: XCTestCase {
                     widths.contains { $0 > min(from, to) + 1 && $0 < max(from, to) - 1 },
                     "sliding \(name), the detail stood at \(widths)")
                 XCTAssertEqual(widths.last ?? 0, shown ? beside : to, accuracy: 0.5, "and rests at its end width")
+            }
+        }
+    }
+
+    /// As the sidebar beside the detail slides out and in, the detail's words stand laid out where the slide rests
+    /// from its start - the detail's layout bound for its room at rest, its box traveling - never at the widths
+    /// between, where they would break onto other lines.
+    func testTheDetailsWordsStandWhereTheSlideRests() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let words = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text.hasPrefix("Words") })
+            host.settle { words.laidOutFrame.width > 0 }
+            var stood = words.laidOutFrame.width
+
+            for (shown, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shown
+                var widths: [Double] = []
+                for _ in 0..<60 {
+                    host.step()
+                    let width = words.laidOutFrame.width
+                    if widths.last != width { widths.append(width) }
+                }
+                let rests = widths.last ?? 0
+                XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the detail's room changed")
+                XCTAssertFalse(
+                    widths.contains { $0 > min(stood, rests) + 1 && $0 < max(stood, rests) - 1 },
+                    "sliding \(name), the words stood at \(widths)")
+                stood = rests
             }
         }
     }

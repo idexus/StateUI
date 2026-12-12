@@ -95,11 +95,30 @@ final class WinUISidebarView: WinUILayoutView {
     func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }
         let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: paneWidth)
-        slide.begin = { [weak self] shows in if shows { self?.configure() } }
+        slide.begin = { [weak self] shows in
+            self?.bindDetail(resting: shows)
+            if shows { self?.configure() }
+        }
         slide.stand = { [weak self] pane, page in self?.sidebar.slide(pane: pane, width: page) }
-        slide.rest = { [weak self] shown in if !shown { self?.configure() } }
+        slide.rest = { [weak self] shown in
+            self?.bindDetail(resting: nil)
+            if !shown { self?.configure() }
+        }
         self.slide = slide
     }
+
+    /// Binds the detail's layout to its room once the sidebar rests - beside it all but the pane's width, without it
+    /// the whole - as a slide sets out, and lets it go as the slide rests, told nil.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    private func bindDetail(resting shown: Bool?) {
+        guard let detail = pages.dropFirst().first?.view else { return }
+        guard let shown, let arranged else { return detail.travels(to: nil) }
+        let width = restedDetail[shown] ?? arranged.width - (shown ? paneWidth : 0)
+        detail.travels(to: Rect(x: 0, y: 0, width: width, height: detail.laidOutFrame.height))
+    }
+
+    /// The detail's width as WinUI last laid it out at rest, beside the sidebar and without it.
+    private var restedDetail: [Bool: Double] = [:]
 
     /// Applies the tree's value without echoing it back as a user's change.
     func present(_ presented: Bool) {
@@ -131,6 +150,9 @@ final class WinUISidebarView: WinUILayoutView {
     }
 
     override func arrange(in bounds: Rect) {
+        if slide?.target == nil, beside, let detail = pages.dropFirst().first?.view, detail.laidOutFrame.width > 0 {
+            restedDetail[isPresented] = detail.laidOutFrame.width
+        }
         let size = Size(width: bounds.width, height: bounds.height)
         if size != arranged {
             if let arranged, arranged.height != size.height { sidebar.measurePaneAgain() }
