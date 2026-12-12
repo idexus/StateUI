@@ -794,6 +794,32 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(BarFreeRoom(start: [String](), end: ["b"], isFlexibleRoom: room).betweenEdges)
     }
 
+    /// A STRIP'S TWO RUNS STAND BY THE READING: the start run at the reading's start, the end run at its end - read
+    /// right to left the two change sides - each widened by the free room it takes, the start bounded by what the end
+    /// leaves.
+    func testAStripsRunsStandByTheReading() {
+        let neither = BarFreeRoom(start: false, end: false)
+        let left = neither.places(start: 60, end: 40, width: 400, inset: 8, direction: .leftToRight)
+        XCTAssertEqual(left.start.x, 8)
+        XCTAssertEqual(left.start.width, 60)
+        XCTAssertEqual(left.end.x, 352)
+        XCTAssertEqual(left.end.width, 40)
+
+        let right = neither.places(start: 60, end: 40, width: 400, inset: 8, direction: .rightToLeft)
+        XCTAssertEqual(right.start.x, 332, "the start run at the right")
+        XCTAssertEqual(right.start.width, 60)
+        XCTAssertEqual(right.end.x, 8, "the end run at the left")
+
+        let both = BarFreeRoom(start: true, end: true).places(start: 60, end: 40, width: 400, inset: 8, direction: .rightToLeft)
+        XCTAssertEqual(both.start.width, 60 + 138, "half of the free room: 400 - 24 - 40 - 60 = 276")
+        XCTAssertEqual(both.end.width, 40 + 138)
+        XCTAssertEqual(both.start.x, 400 - 8 - 198)
+        XCTAssertEqual(both.end.x, 8)
+
+        let short = neither.places(start: 500, end: 40, width: 400, inset: 8, direction: .leftToRight)
+        XCTAssertEqual(short.start.width, 336, "bounded by the room the end run leaves")
+    }
+
     /// A bar holding room alone holds nothing: no action stands on it, so neither does its room.
     func testABarOfRoomAloneHoldsNothing() throws {
         let runtime = runtime(pageWindow(inner: [toolbarGroup("room", [node("room.part", .toolbarSpacer)])])) { _ in }

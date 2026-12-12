@@ -11,9 +11,19 @@ import AppKit
 /// items close together, the groups apart, behind More each a section.
 /// Design: docs/design/platforms/appkit/runtime.md#the-bar-at-the-foot
 @MainActor
-final class AppKitBottomToolbar: NSView {
+final class AppKitBottomToolbar: NSView, AppKitDirectedLayout {
     /// How tall the strip stands.
     static let height = 28.0
+
+    /// The direction the strip is read in: its leading groups at the reading's start, each run's groups in its order.
+    /// Design: docs/design/host/pages.md#room-on-a-bar
+    var direction = LayoutDirection.leftToRight {
+        didSet {
+            guard direction != oldValue else { return }
+            for run in runs { run.userInterfaceLayoutDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight }
+            needsLayout = true
+        }
+    }
 
     private let leading = NSStackView()
     private let trailing = NSStackView()
@@ -243,22 +253,18 @@ final class AppKitBottomToolbar: NSView {
     override func layout() {
         super.layout()
         band.frame = bounds
-        let inset = Self.inset
         let size = { (stack: NSStackView) in stack.fittingSize }
         let start = size(leading), end = size(trailing)
-        // The leading groups take the room the trailing leave, an inset between; the strip's free room goes where the
-        // host layer's rule says (`BarFreeRoom`): to a run holding flexible room, alike where both do.
-        let room = max(0, bounds.width - 3 * inset - end.width)
-        let free = max(0, room - start.width)
+        // The leading groups take the room the trailing leave, an inset between, at the reading's start; the strip's
+        // free room goes where the host layer's rule says (`BarFreeRoom`): to a run holding flexible room.
         let freeRoom = BarFreeRoom(start: leading.arrangedSubviews, end: trailing.arrangedSubviews, isFlexibleRoom: Self.isFlexibleRoom)
         for (run, flexes) in [(leading, freeRoom.start), (trailing, freeRoom.end)] { run.distribution = flexes ? .fill : .gravityAreas }
-        let extra = free / Double(max(1, (freeRoom.start ? 1 : 0) + (freeRoom.end ? 1 : 0)))
-        let ends = end.width + (freeRoom.end ? extra : 0)
+        let places = freeRoom.places(
+            start: start.width, end: end.width, width: bounds.width, inset: Self.inset, direction: direction)
         leading.frame = NSRect(
-            x: inset, y: (bounds.height - start.height) / 2,
-            width: min(start.width, room) + (freeRoom.start ? extra : 0), height: start.height)
+            x: places.start.x, y: (bounds.height - start.height) / 2, width: places.start.width, height: start.height)
         trailing.frame = NSRect(
-            x: bounds.width - inset - ends, y: (bounds.height - end.height) / 2, width: ends, height: end.height)
+            x: places.end.x, y: (bounds.height - end.height) / 2, width: places.end.width, height: end.height)
     }
 
     /// Whether `view` is the strip's flexible room: room held to no width.

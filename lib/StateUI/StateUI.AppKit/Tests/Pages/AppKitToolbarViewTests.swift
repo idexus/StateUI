@@ -39,6 +39,21 @@ private final class Received {
     var values: [String] = []
 }
 
+/// A toolbar read right to left, a leading action and another.
+private struct RightToLeftPage: View {
+    var body: some View {
+        VStack {
+            Toolbar {
+                Button("Bold") {}.id("bold").placement(at: .start)
+                Button("Share") {}.id("share")
+            }
+            .layoutDirection(.rightToLeft)
+        }
+        .width(400)
+        .horizontalAlignment(.start)
+    }
+}
+
 /// A toolbar standing in content is the strip a page's foot stands, laid out as a view: as wide as its room and
 /// as tall as the strip, showing its own groups, and nothing of a foot.
 /// Design: docs/design/platforms/appkit/runtime.md#a-toolbar-standing-in-content
@@ -74,6 +89,18 @@ final class AppKitToolbarViewTests: XCTestCase {
         XCTAssertEqual(shown.trailing.map(\.count), [1])
         XCTAssertEqual(shown.overflow.count, 1)
         XCTAssertNil(host.nativeViews(AppKitBottomView.self).first { $0.showsAnything }, "no page's foot shows them")
+    }
+
+    /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT, the reading's start, and the rest at the left.
+    func testReadRightToLeftItsLeadingActionStandsAtTheRight() throws {
+        let host = autoreleasepool { AppKitRuntime.running { RightToLeftPage() } }
+        defer { host.finish() }
+        let strip = try strip(host)
+        let (leading, trailing) = (strip.runs[0].frame, strip.runs[1].frame)
+
+        XCTAssertEqual(strip.frame.width, 400, accuracy: 1)
+        XCTAssertGreaterThan(leading.midX, strip.bounds.midX, "the leading action at the right: \(leading)")
+        XCTAssertLessThan(trailing.midX, strip.bounds.midX, "the rest at the left: \(trailing)")
     }
 
     /// WHAT CHANGES INSIDE IT SHOWS ITS STRIP AGAIN: an item's words; holding nothing it takes no room, and its

@@ -337,6 +337,11 @@ order its declarers compose. Where a bar keeps only its first groups, the room
 among them goes with them (`BarPart.standing(_:groups:)`); behind the
 overflow each group is a section, and room there stands as nothing.
 
+A strip a host lays out itself stands its two runs by the same rule
+(`BarFreeRoom.places`): the start run at the reading's start, bounded by the
+room the end run leaves, the end run at its end, each widened by the free room
+it takes - read right to left, the two change sides.
+
 Room is the bar's own flexible space, and with a width its fixed space:
 AppKit's toolbar `.flexibleSpace` and `.space` (at its own width), UIKit's
 toolbar at a page's foot `flexibleSpace()` and `fixedSpace(_:)`, AppKit's strip
