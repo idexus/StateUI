@@ -15659,6 +15659,7 @@ enum Listings {
         "TabsInASheet": #"""
         // Sources/Samples/Navigation/SheetsSample.swift
         @State private var presented = false
+        @State private var bound = true
         @State private var said = "Nothing done yet."
 
         var body: some View {
@@ -15667,11 +15668,14 @@ enum Listings {
                     .font(.size(12))
                     .textColor(Palette.subtle)
 
+                Toggle("Bind the selection", isOn: $bound)
+                    .accessibilityIdentifier("sheets.bound")
+
                 Button("Present the tabs") { presented = true }
                     .accessibilityIdentifier("sheets.tabs")
                     .horizontalAlignment(.center)
                     .sheet(isPresented: $presented) {
-                        MailSheet(said: $said)
+                        MailSheet(said: $said, bound: bound)
                     }
 
                 Text(said)
@@ -15686,12 +15690,24 @@ enum Listings {
             enum Tab: Hashable, CaseIterable { case inbox, drafts }
 
             @Binding var said: String
+            let bound: Bool
             @State private var tab: Tab = .inbox
             @State private var offered = Tab.allCases
             @State private var inbox: [Int] = []
             @State private var drafts: [Int] = []
 
             var body: some View {
+                if bound {
+                    tabs.selection($tab)
+                        // Heard after the tab the user chose is written: never for one the code selects.
+                        .onSelectionChanged { said = "Opened the \(tab) tab." }
+                } else {
+                    // Unbound, the tab view keeps the tab the user chose itself - swapped too.
+                    tabs.onSelectionChanged { said = "Opened another tab." }
+                }
+            }
+
+            private var tabs: TabView<Tab> {
                 TabView(offered) { tab in
                     switch tab {
                     case .inbox:
@@ -15726,9 +15742,6 @@ enum Listings {
                         .pageIcon("tab_code.png")
                     }
                 }
-                .selection($tab)
-                // Heard after the tab the user chose is written: never for one the code selects.
-                .onSelectionChanged { said = "Opened the \(tab) tab." }
             }
 
             private func closeOrOpenDrafts() {
@@ -15739,7 +15752,7 @@ enum Listings {
             private func page(_ name: String, path: Binding<[Int]>) -> some View {
                 VStack {
                     Text(said)
-                    Text("The selection holds \(tab).")
+                    if bound { Text("The selection holds \(tab).") }
                     Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
                         .accessibilityIdentifier("tabs.push.\(name.lowercased())")
                     // Closed while it shows, Drafts leaves Inbox shown and the selection follows: nobody chose a tab, so
