@@ -46,7 +46,7 @@ extension AndroidElement {
             return AndroidNavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
 
         case .sidebarView:
-            return AndroidSidebarView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+            return AndroidSidebarView()
 
         case .tabView:
             return AndroidTabView()

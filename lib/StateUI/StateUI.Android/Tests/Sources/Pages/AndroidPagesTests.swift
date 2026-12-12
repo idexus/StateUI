@@ -26,6 +26,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
             ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
+            ("testEveryBoxOfAScrolledPageFollowsTheSlide", testEveryBoxOfAScrolledPageFollowsTheSlide),
             ("testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack", testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack),
             ("testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle),
             ("testTheSidebarsBarStandsAsHighAsTheDetails", testTheSidebarsBarStandsAsHighAsTheDetails),
@@ -569,13 +570,14 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// Beside the detail the sidebar moves as one with it - Android's own transition, in a window wide enough for
-    /// the sidebar beside the detail: hiding, it slides out by its own width as the detail widens, and showing, in
-    /// by it as the detail narrows; the detail's bar changes in place, nothing on it sliding.
+    /// Beside the detail the sidebar slides on the runtime's frames and the detail follows it live: hiding, the drawer
+    /// slides out by its own width as the detail widens, and showing, in by it as the detail narrows; the detail's bar
+    /// changes in place, nothing on it sliding.
     func testTheSidebarBesideTheDetailMovesWithIt() throws {
         try onMainActor {
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
-            let host = AndroidRuntime.running {
+            let host = AndroidRuntime.running(clock: clock) {
                 SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -588,31 +590,24 @@ final class AndroidPagesTests: XCTestCase {
                 }
                 .showsSidebar(open.projectedValue)
             }
-            Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
-            TestWindow.run(for: 300)
-            let window = try XCTUnwrap(Java.callObject(host.root.reference, AndroidDriver.getParent))
-            let (width, height) = (Java.callInt(window, TestJava.getWidth), Java.callInt(window, TestJava.getHeight))
-            Java.release(local: window)
-            guard Double(width) / 2 >= AndroidSidebarView.sideBySide else {
-                throw XCTSkip("the window is too narrow for the sidebar beside the detail")
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
             }
-            host.layOut(width: width, height: height)
-            TestWindow.run(for: 300)
             let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let detail = try XCTUnwrap(host.view(id: .named("detail")) as? AndroidNavigationStackView)
-            let beside = detail.frame.width
-            let column = Float(split.drawer.frame.width)
+            let (width, beside, column) = (split.frame.width, detail.frame.width, Float(split.drawer.frame.width))
             XCTAssertLessThan(beside, width, "the detail beside the sidebar")
 
             for (shows, from, to) in [(false, beside, width), (true, width, beside)] {
                 open.wrappedValue = shows
                 host.runtime.pump.turn()
-                host.layOut(width: width, height: height)
-                TestWindow.run(for: 80)
+                for _ in 0..<6 { Self.frame(host, clock) }
                 let moving = detail.frame.width
                 let across = Java.callFloat(split.drawer.outermost, TestJava.getTranslationX)
                 let shifted = BarLines.shifted(detail.bar)
-                TestWindow.run(for: 500)
+                Self.slideToRest(split, host, clock)
 
                 XCTAssertTrue((min(from, to) + 1..<max(from, to)).contains(moving), "the detail on its way: \(moving)")
                 XCTAssertTrue((-column + 1..<0).contains(across), "the sidebar moving by its own width: \(across)")
@@ -622,13 +617,14 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// Beside the detail, the detail's words stand laid out where the sidebar rests from the start of its move - the
-    /// detail laid out once at its end width, Android's transition moving its bounds alone - never at the widths
-    /// between, where they would break onto other lines.
+    /// Beside a sliding sidebar the detail's words stand laid out as they will once the slide rests, from its start,
+    /// while their box follows the slide - every box's width travels, only the words stand where they are going - and
+    /// stand by themselves once it rests.
     func testTheDetailsWordsStandWhereTheSidebarRests() throws {
         try onMainActor {
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
-            let host = AndroidRuntime.running {
+            let host = AndroidRuntime.running(clock: clock) {
                 SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
@@ -636,33 +632,112 @@ final class AndroidPagesTests: XCTestCase {
                 }
                 .showsSidebar(open.projectedValue)
             }
-            Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
-            TestWindow.run(for: 300)
-            let window = try XCTUnwrap(Java.callObject(host.root.reference, AndroidDriver.getParent))
-            let (width, height) = (Java.callInt(window, TestJava.getWidth), Java.callInt(window, TestJava.getHeight))
-            Java.release(local: window)
-            guard Double(width) / 2 >= AndroidSidebarView.sideBySide else {
-                throw XCTSkip("the window is too narrow for the sidebar beside the detail")
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
             }
-            host.layOut(width: width, height: height)
-            TestWindow.run(for: 300)
-            let words = try XCTUnwrap(host.view(id: .named("notes")))
-            var stood = words.frame.width
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let text = try XCTUnwrap(host.view(id: .named("notes")))
+            var stood = (width: Double(text.frame.width), height: Double(text.frame.height))
 
             for (shows, name) in [(false, "out"), (true, "in")] {
                 open.wrappedValue = shows
                 host.runtime.pump.turn()
-                host.layOut(width: width, height: height)
-                TestWindow.run(for: 80)
-                let moving = words.frame.width
-                TestWindow.run(for: 500)
-                let rests = words.frame.width
+                for _ in 0..<6 { Self.frame(host, clock) }
+                let box = (width: Double(text.frame.width), height: Double(text.frame.height))
+                let words = text.wordsFrame.map { $0.width * text.density }
+                Self.slideToRest(split, host, clock)
+                let rest = (width: Double(text.frame.width), height: Double(text.frame.height))
+                let (rests, along) = (rest.width, (box.width - stood.width) / (rest.width - stood.width))
 
-                XCTAssertGreaterThan(abs(Double(rests - stood)), 100, "sliding \(name), the detail's room changed")
-                XCTAssertEqual(moving, rests, "sliding \(name), the words laid out where it rests")
+                XCTAssertGreaterThan(abs(rests - stood.width), 100, "sliding \(name), the sidebar changed the detail's room")
+                XCTAssertTrue(box.width > min(stood.width, rests) + 1 && box.width < max(stood.width, rests) - 1, "sliding \(name), its box on the way: \(box)")
+                XCTAssertEqual(
+                    box.height, stood.height + (rest.height - stood.height) * along, accuracy: 2,
+                    "sliding \(name), its box grows straight from the one it stood in to the one it rests in")
+                XCTAssertEqual(words ?? -1, rests, accuracy: 1, "sliding \(name), its words laid out in the box it rests in")
+                XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
+                stood = rest
+            }
+        }
+    }
+
+    /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, a row a button holding content - every
+    /// box beside a sliding sidebar follows the slide live, a text's growing between the box it stood in and the one
+    /// it rests in, and only the words stand laid out as they will once it rests.
+    func testEveryBoxOfAScrolledPageFollowsTheSlide() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running(clock: clock) {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    Grid {
+                        ScrollView {
+                            VStack {
+                                Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("summary")
+                                VStack {
+                                    Button("A row", action: {}) {
+                                        HStack { Text(String(repeating: "A row's words. ", count: 16)).id("rowWords") }
+                                    }
+                                    .id("row")
+                                }
+                            }
+                        }
+                    }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
+            }
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let row = try XCTUnwrap(host.view(id: .named("row")))
+            let summary = try XCTUnwrap(host.view(id: .named("summary")))
+            let rowWords = try XCTUnwrap(host.view(id: .named("rowWords")))
+            let widths = { (row: Double(row.frame.width), summary: Double(summary.frame.width), rowWords: Double(rowWords.frame.width)) }
+            var stood = widths()
+
+            for (shows, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                for _ in 0..<6 { Self.frame(host, clock) }
+                let midway = widths()
+                let words = summary.wordsFrame.map { $0.width * summary.density }
+                Self.slideToRest(split, host, clock)
+                let rests = widths()
+
+                XCTAssertGreaterThan(abs(rests.row - stood.row), 100, "sliding \(name), the detail's room changed")
+                for (part, was, now, end) in [
+                    ("row", stood.row, midway.row, rests.row), ("text", stood.summary, midway.summary, rests.summary),
+                    ("row's words", stood.rowWords, midway.rowWords, rests.rowWords),
+                ] {
+                    XCTAssertTrue(
+                        now > min(was, end) + 1 && now < max(was, end) - 1,
+                        "sliding \(name), the \(part)'s box on the way: \(now) from \(was) to \(end)")
+                }
+                XCTAssertEqual(words ?? -1, rests.summary, accuracy: 1, "sliding \(name), its words where it rests")
                 stood = rests
             }
         }
+    }
+
+    /// One display frame 16 ms after the last, the window laid out after it.
+    @MainActor
+    private static func frame(_ host: AndroidRuntime, _ clock: DriverClock) {
+        clock.now += 16
+        host.frame()
+        host.layOut(width: 2000, height: 1600)
+    }
+
+    /// Frames until the sidebar's slide rests - a slide moves at most one longest frame's way a frame.
+    @MainActor
+    private static func slideToRest(_ split: AndroidSidebarView, _ host: AndroidRuntime, _ clock: DriverClock) {
+        for _ in 0..<200 where split.slide?.target != nil { frame(host, clock) }
     }
 
     /// The drawer slides open: a layout while it slides - opening it changes the bar, which lays the page out

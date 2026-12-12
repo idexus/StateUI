@@ -178,16 +178,19 @@ window's background - laid over it, so a clear window still leaves the drawer
 opaque. Where the room
 is wider, the sidebar stands beside the detail while it shows, on the split
 view's sidebar material, else on nothing: the window shows through
-([a sidebar's material](../../host/pages.md#a-sidebars-material)); it moves
-in from the leading edge by its own width as it shows and out as it hides,
-the detail narrowing and widening with it by Android's own transition
-(`ChangeBounds`, the detail's alone, on the sidebar's easing and length) - a
-`Slide` would travel the whole split's width and take whatever appears with
-it, the detail's bar's new title among them - and the detail's bar changes in
-place; at once where the user asks for less motion. Android
-blurs nothing behind a view, so a blur stands as its color. The
-slide is Android's own animation, so the system's "remove animations" setting takes
-it away. Opening the drawer lays the page out again - the bar changes - and a
+([a sidebar's material](../../host/pages.md#a-sidebars-material)); it slides
+in from the leading edge by its own width as it shows and out as it hides, on
+the runtime's frames by the host layer's slide
+([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)): each frame the
+drawer stands as far in as the slide has come and the detail is laid out
+beside it in the width left, every box following live, only a text's box
+bound - its words laid out where the slide rests from its start. The slide
+sets out by laying the detail out once in the room it will rest in, a frame
+other than the one it stands in, so Android does lay it out. The detail's bar
+changes in place; at once where the user asks for less motion or the system's
+"remove animations" setting stands. Android blurs nothing behind a view, so a
+blur stands as its color. The drawer over the detail slides by Android's own
+animation, which that setting takes away too. Opening the drawer lays the page out again - the bar changes - and a
 layout leaves a sliding drawer sliding: only a new room, the drawer wider or
 beside the detail, puts it in place at once. A closed drawer holds nothing
 the keyboard or assistive technology reaches: it stands invisible once it has

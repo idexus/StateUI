@@ -13,7 +13,7 @@ final class AndroidSidebarView: AndroidLayoutView {
     /// The width from which the sidebar stands beside the detail rather than over it, in points.
     static let sideBySide = 720.0
 
-    /// How long the drawer slides, in milliseconds.
+    /// How long the drawer slides over the detail, in milliseconds.
     static let slide: Int64 = 250
 
     /// Whether the sidebar shows.
@@ -51,11 +51,7 @@ final class AndroidSidebarView: AndroidLayoutView {
     private let scrim = AndroidView { _ in Java.new(JavaAPI.view, JavaAPI.newView, .object(AndroidRuntime.context)) }
     private var drawerWidth = 0.0
 
-    /// Whether the user asks for less motion: the sidebar beside the detail then shows and hides at once.
-    private let reducesMotion: () -> Bool
-
-    init(reducesMotion: @escaping () -> Bool = { false }) {
-        self.reducesMotion = reducesMotion
+    override init() {
         super.init()
         Java.call(scrim.reference, JavaAPI.setBackgroundColor, .int(0x6600_0000))
         Java.call(scrim.reference, JavaAPI.setAlpha, .float(0))
@@ -85,34 +81,75 @@ final class AndroidSidebarView: AndroidLayoutView {
         detailColumn.forgetMeasurements()
     }
 
-    /// Shows or hides the sidebar: sliding over the detail, or beside it moving in or out as the detail narrows or
-    /// widens.
+    /// Shows or hides the sidebar: sliding over the detail, or beside it sliding on the runtime's frames, the detail
+    /// following it live.
     func present(_ presented: Bool) {
         guard presented != isPresented else { return }
 
         isPresented = presented
-        if !overlays { moveDetail() }
-        showDrawer(animated: overlays || !reducesMotion())
-        if !overlays { invalidateMeasurements() }
+        if !overlays, let slide, arranged != nil { return slide.slide(to: presented) }
+        showDrawer(animated: overlays)
+        if !overlays { requestLayout() }
     }
 
-    /// Begins Android's transition over the detail's bounds the next frame lays out, on the easing and length the
-    /// sidebar beside it slides on - the detail's own: its bar changes in place.
-    /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
-    private func moveDetail() {
-        guard !reducesMotion(), let detail = detailView else { return }
-        let transitions = Java.new(JavaAPI.transitionSet, JavaAPI.newTransitionSet)
-        let easing = Java.new(
-            JavaAPI.pathInterpolator, JavaAPI.newPathInterpolator, .float(0.4), .float(0), .float(0.2), .float(1))
-        Java.release(local: Java.callObject(
-            transitions.reference, JavaAPI.setTransitionsInterpolator, .object(easing.reference)))
-        Java.release(local: Java.callObject(transitions.reference, JavaAPI.setTransitionsDuration, .long(Self.slide)))
-        let bounds = Java.new(JavaAPI.changeBounds, JavaAPI.newChangeBounds)
-        Java.release(local: Java.callObject(transitions.reference, JavaAPI.addTransition, .object(bounds.reference)))
-        Java.release(local: Java.callObject(
-            transitions.reference, JavaAPI.addTransitionTarget, .object(detail.outermost)))
-        Java.callStatic(
-            JavaAPI.transitionManager, JavaAPI.beginDelayedTransition, .object(reference), .object(transitions.reference))
+    /// The sidebar's slide beside the detail on the runtime's frames; nil before the split is in the tree.
+    private(set) var slide: SidebarSlide?
+
+    /// The layouts the detail's pages are placed with, and the detail's element: as a slide sets out, the texts in
+    /// it are bound while every box follows the slide live.
+    weak var layouts: TravelingLayouts?
+    var detailElement: () -> MountedElement? = { nil }
+
+    /// The bounds the split was last laid out in; how wide the sidebar stands beside the detail while it slides; and
+    /// how wide it stood as the slide set out and will rest.
+    private var arranged: Rect?
+    private var standingPane: Double?
+    private var slidesFrom: (pane: Double, to: Double)?
+
+    /// Slides the sidebar beside the detail on `sidebarSlides`, the split mounted as `mount`: each frame the drawer
+    /// stands as far in as the slide has come, the detail beside it taking every width between.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
+        guard slide == nil else { return }
+        let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: drawerWidth)
+        slide.begin = { [weak self] shows in self?.bindWords(resting: shows) }
+        slide.stand = { [weak self] pane, _ in self?.stand(pane: pane) }
+        slide.rest = { [weak self] _ in
+            guard let self else { return }
+            standingPane = nil
+            bindWords(resting: nil)
+            showDrawer(animated: false)
+            requestLayout()
+        }
+        self.slide = slide
+    }
+
+    /// As a slide sets out, binds the detail's texts: their boxes grow from the ones they stand in to the ones they
+    /// will rest in - the detail laid out once where it will rest - their words laid out there from the start; as the
+    /// slide rests, told nil, lets them go.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    private func bindWords(resting shown: Bool?) {
+        guard let layouts, let element = detailElement() else { return }
+        guard let shown, let arranged else {
+            slidesFrom = nil
+            return layouts.letWordsGo()
+        }
+        slidesFrom = (pane: shown ? 0 : drawerWidth, to: shown ? drawerWidth : 0)
+        layouts.bindWords(under: element) { placeDetail(in: arranged, beside: shown ? drawerWidth : 0) }
+    }
+
+    /// Stands the drawer `pane` in from its leading edge and lays the detail out beside it, saying how far the slide
+    /// has come.
+    private func stand(pane: Double) {
+        guard !overlays else { return }
+        standingPane = pane
+        if let slidesFrom, let layouts {
+            let span = slidesFrom.to - slidesFrom.pane
+            layouts.roomProgress = abs(span) < 0.5 ? 1 : (pane - slidesFrom.pane) / span
+        }
+        let across = direction == .leftToRight ? pane - drawerWidth : drawerWidth - pane
+        slide(drawer, to: across, alpha: 1, visibility: AndroidViewConstants.visible, duration: 0)
+        requestLayout()
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
@@ -133,14 +170,25 @@ final class AndroidSidebarView: AndroidLayoutView {
         let replaced = overlaid != overlays
         overlays = overlaid
         drawerWidth = width
-        let beside = !overlays && isPresented ? drawerWidth : 0
-        // The drawer stands at the edge the language starts from, the detail beside it.
-        let leading = direction == .leftToRight
+        arranged = bounds
+        if !overlays { slide?.columnStood(drawerWidth) }
+        let beside = overlays ? 0 : standingPane ?? (isPresented ? drawerWidth : 0)
 
         // The sidebar and the detail each stand in the whole height, under what stands over the room; the sidebar
         // beside the detail stands apart from it by the theme's line.
         drawer.roomInsets = roomInsets
         drawer.showsEdge = !overlays
+        placeDetail(in: bounds, beside: beside)
+        scrim.layout(Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
+        let leading = direction == .leftToRight
+        drawer.layout(Rect(x: leading ? 0 : bounds.width - drawerWidth, y: 0, width: drawerWidth, height: bounds.height))
+        if newRoom, overlays || slide?.target == nil { showDrawer(animated: false) }
+        if replaced { onPlaced?() }
+    }
+
+    /// Lays the detail out in `bounds` beside a sidebar `beside` wide, at the edge the language starts from.
+    private func placeDetail(in bounds: Rect, beside: Double) {
+        let leading = direction == .leftToRight
         let room = Rect(x: leading ? beside : 0, y: 0, width: bounds.width - beside, height: bounds.height)
         if framesDetail {
             detailColumn.roomInsets = roomInsets
@@ -149,10 +197,6 @@ final class AndroidSidebarView: AndroidLayoutView {
             (detail.view as? AndroidLayoutView)?.roomInsets = roomInsets
             detail.view.layout(SingleChildArithmetic.place(of: detail, in: room, direction: direction))
         }
-        scrim.layout(Rect(x: 0, y: 0, width: bounds.width, height: bounds.height))
-        drawer.layout(Rect(x: leading ? 0 : bounds.width - drawerWidth, y: 0, width: drawerWidth, height: bounds.height))
-        if newRoom { showDrawer(animated: false) }
-        if replaced { onPlaced?() }
     }
 
     /// Stands the drawer and the shade where the sidebar's state puts them. A closed drawer holds nothing the
@@ -167,13 +211,8 @@ final class AndroidSidebarView: AndroidLayoutView {
             let visibility = isPresented ? AndroidViewConstants.visible : AndroidViewConstants.invisible
             slide(drawer, to: isPresented ? 0 : away, alpha: 1, visibility: visibility, duration: duration)
         } else {
-            // Beside the detail it comes in from its leading edge by its own width, or goes out there, as the
-            // detail's bounds move.
-            let (from, to) = isPresented ? (away, 0.0) : (0.0, away)
-            Java.callStatic(
-                JavaAPI.views, JavaAPI.slideViewAcross, .object(drawer.reference), .float(Float(from * density)),
-                .float(Float(to * density)), .long(duration),
-                .int(isPresented ? AndroidViewConstants.visible : AndroidViewConstants.gone))
+            let visibility = isPresented ? AndroidViewConstants.visible : AndroidViewConstants.gone
+            slide(drawer, to: isPresented ? 0 : away, alpha: 1, visibility: visibility, duration: 0)
         }
 
         let shaded = overlays && isPresented
@@ -201,5 +240,6 @@ final class AndroidSidebarView: AndroidLayoutView {
         onScrimTapped = nil
         onAdapted = nil
         onPlaced = nil
+        detailElement = { nil }
     }
 }

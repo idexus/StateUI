@@ -27,6 +27,10 @@ extension AndroidElement {
             refreshTabs()
         case .sidebarView:
             guard let split = view as? AndroidSidebarView else { return }
+            if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
+            split.layouts = host?.runtime.travelingLayouts
+            let mounted = element
+            split.detailElement = { [weak mounted] in mounted?.arrangedChildren.dropFirst().first }
             split.onScrimTapped = { [weak self] in self?.changeSidebarVisibility(to: false) }
             split.onAdapted = { [weak self] in
                 self?.sidebarShown(true)

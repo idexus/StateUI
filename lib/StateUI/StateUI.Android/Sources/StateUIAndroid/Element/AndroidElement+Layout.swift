@@ -102,6 +102,7 @@ extension AndroidElement {
 
         var item = AndroidLayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount
+        item.layouts = host?.runtime.travelingLayouts
         if entersMoving {
             item.enter = { [weak self] entry in self?.enter(entry) }
         }

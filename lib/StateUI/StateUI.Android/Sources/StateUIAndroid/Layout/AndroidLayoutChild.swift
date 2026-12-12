@@ -19,6 +19,9 @@ struct AndroidLayoutChild: LayoutChild {
     /// The mounted element the view presents, whose place its layout animates; 0 for none.
     var mount: UInt64 = 0
 
+    /// The layouts its runtime places with, which bind a text's box while its room travels by itself.
+    weak var layouts: TravelingLayouts?
+
     /// Brings the view in as it is given its first place; nil for a view that simply appears.
     var enter: ((LayoutEntry) -> Void)?
 
@@ -27,6 +30,8 @@ struct AndroidLayoutChild: LayoutChild {
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
+        // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
+        if let bound = layouts?.boundSize(of: mount, offered: values.offer(width)) { return values.sized(bound) }
         let widthSpec = values.offer(width).map {
             AndroidViewConstants.spec(
                 values.width == nil ? AndroidViewConstants.atMost : AndroidViewConstants.exactly,
