@@ -27,7 +27,7 @@ final class AppKitSidebarView: AppKitPanelView {
     private var sidebarWidth: CGFloat = 0
 
     /// The native sidebar view controller the window's toolbar toggles.
-    let splitController = NSSplitViewController()
+    let splitController = AppKitSidebarSplit()
 
     /// The width at which a window opens with both panes shown.
     private static let sidebarRoom: Double = 720
@@ -61,6 +61,7 @@ final class AppKitSidebarView: AppKitPanelView {
         sidebarItem.maximumThickness = 340
         splitController.addSplitViewItem(sidebarItem)
         splitController.addSplitViewItem(detailItem)
+        splitController.folding = { [weak self] opens in self?.fold(opens) }
         splitController.splitView.isVertical = true
         splitController.splitView.dividerStyle = .thin
         splitController.splitView.translatesAutoresizingMaskIntoConstraints = true
@@ -192,6 +193,7 @@ final class AppKitSidebarView: AppKitPanelView {
         splitController.splitView.frame = splitController.view.bounds
         splitController.splitView.needsLayout = true
         splitController.splitView.layoutSubtreeIfNeeded()
+        if !sidebarItem.isCollapsed, detailSurface.restingWidth == nil { detailBeside = detailSurface.bounds.width }
     }
 
     /// The host's one adaptation: a window wide enough for both panes opens
@@ -233,6 +235,19 @@ final class AppKitSidebarView: AppKitPanelView {
         lastEffectivePresentation = presented
         onPresentationChanged?(presented)
     }
+
+    /// The detail's pane bound for its width once the sidebar the window's button folds away or opens rests: the
+    /// whole split's, or all but the sidebar's and the divider; unbound, told nil.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    private func fold(_ opens: Bool?) {
+        let split = splitController.splitView
+        detailSurface.restingWidth = opens.map { opens in
+            Double(opens ? detailBeside ?? split.bounds.width - sidebarWidth - split.dividerThickness : split.bounds.width)
+        }
+    }
+
+    /// The detail's pane's width beside the shown sidebar, as it last stood there.
+    private var detailBeside: CGFloat?
 
     var isEffectivelyPresented: Bool { !sidebarItem.isCollapsed }
     var isEffectivelyPresentedForTesting: Bool { isEffectivelyPresented }

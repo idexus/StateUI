@@ -161,6 +161,14 @@ its visible page's own layout ignores, by the host layer's rule
 clear what it reaches under. The window lays the panes again as a column's
 page changes - pushed, popped, its edges said anew.
 
+The window's sidebar button folds the sidebar away and opens it in AppKit's
+own animation (`AppKitSidebarSplit.toggleSidebar`). As it sets out, the
+detail's pane is told the width it will rest at - the whole split's, or the
+width it last stood at beside the sidebar - and its column stands in that
+room from its leading edge while the pane travels with the divider
+([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)); as AppKit's
+animation group completes, the pane stands its column in its own room again.
+
 ## A view kept as it leaves
 
 A stack, a grid and a ZStack keep a child that left

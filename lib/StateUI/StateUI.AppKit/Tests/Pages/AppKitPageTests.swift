@@ -1633,6 +1633,46 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertNil(toolbar.itemForTesting(AppKitWindowToolbar.back))
         XCTAssertEqual(toolbar.actionTitlesForTesting, [])
     }
+
+    /// A detail's words beside a sidebar the window's button folds away stand where the fold will rest from its start
+    /// - the page's layout bound for the pane it will have, its box traveling with the divider - so they never break
+    /// at the widths it passes; resting, the page stands in its own room.
+    @MainActor
+    func testADetailsWordsStandWhereTheSidebarRests() throws {
+        let host = AppKitRuntime.running {
+            SidebarView { Text("Folders") } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        window.layoutIfNeeded()
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+        let words = try XCTUnwrap(host.nativeViews(NSTextField.self).first { $0.stringValue.hasPrefix("Words") })
+        let narrow = words.frame.width
+
+        split.splitController.toggleSidebar(nil)
+        window.layoutIfNeeded()
+        let setOut = words.frame.width
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        window.layoutIfNeeded()
+        let wide = words.frame.width
+        let resting = split.detailSurfaceForTesting.restingWidth
+
+        split.splitController.toggleSidebar(nil)
+        window.layoutIfNeeded()
+        let back = words.frame.width
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        window.layoutIfNeeded()
+
+        XCTAssertGreaterThan(wide, narrow + 100, "the sidebar gave the detail its room")
+        XCTAssertEqual(setOut, wide, accuracy: 0.5, "laid out where the fold rests, from its start")
+        XCTAssertNil(resting, "and in its own room once it rests")
+        XCTAssertEqual(back, narrow, accuracy: 0.5, "and as the sidebar opens again")
+        XCTAssertEqual(words.frame.width, narrow, accuracy: 0.5)
+    }
 }
 
 /// What a pushed page asks of the navigation furniture above it.
