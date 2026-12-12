@@ -102,8 +102,80 @@ final class UIKitSidebarViewTests: XCTestCase {
 
             XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the sidebar changed the detail's room")
             XCTAssertTrue(box > min(stood, rests) + 1 && box < max(stood, rests) - 1, "sliding \(name), its box on the way: \(box)")
-            XCTAssertEqual(words ?? -1, rests, accuracy: 0.5, "sliding \(name), its words laid out where it rests")
+            let extent = text.sizeThatFits(CGSize(width: rests, height: .greatestFiniteMagnitude)).width
+            XCTAssertEqual(words ?? -1, extent, accuracy: 0.5, "sliding \(name), its words laid out where it rests")
             XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
+            stood = rests
+        }
+    }
+
+    /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, rows on grounds of their own - every
+    /// box beside a sliding sidebar follows the slide, a row's and a text's alike, and only the words stand laid out
+    /// as they will once it rests.
+    @MainActor
+    func testEveryBoxOfAScrolledPageFollowsTheSlide() throws {
+        let clock = DriverClock()
+        let menuOpen = State(wrappedValue: true)
+        let host = UIKitRuntime.running(clock: clock) {
+            SidebarView { Text("Sidebar") } detail: {
+                Grid {
+                    ScrollView {
+                        VStack {
+                            Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("summary")
+                            VStack {
+                                Button("A row", action: {}) {
+                                    HStack { Text(String(repeating: "A row's words. ", count: 16)).id("rowWords") }
+                                }
+                                .id("row")
+                            }
+                            .background(.white)
+                        }
+                        .spacing(16)
+                        .padding(24)
+                    }
+                }
+                .ignoresSafeArea(.all)
+            }
+            .showsSidebar(menuOpen.projectedValue)
+        }
+        defer { host.finish() }
+        let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
+        let view = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view }
+        host.settle { split.view.window != nil && view("row")?.window != nil && split.displayMode != .secondaryOnly }
+        guard split.displayMode == .oneBesideSecondary else { throw XCTSkip("a phone's sidebar slides over the detail") }
+        let (row, summary) = (try XCTUnwrap(view("row")), try XCTUnwrap(view("summary") as? UIKitTextView))
+        let rowWords = try XCTUnwrap(view("rowWords"))
+        var stood = (row: row.bounds.width, summary: summary.bounds.width, rowWords: rowWords.bounds.width)
+
+        for (shown, name) in [(false, "out"), (true, "in")] {
+            menuOpen.wrappedValue = shown
+            host.runtime.pump.turn()
+            host.settle { split.displayMode == (shown ? .oneBesideSecondary : .secondaryOnly) }
+            clock.now += 100
+            host.frame()
+            host.layOut()
+            let midway = (
+                row: row.bounds.width, summary: summary.bounds.width, words: summary.wordsFrame?.width,
+                rowWords: rowWords.bounds.width)
+            clock.now += 2_000
+            host.frame()
+            host.layOut()
+            let rests = (row: row.bounds.width, summary: summary.bounds.width, rowWords: rowWords.bounds.width)
+
+            XCTAssertGreaterThan(abs(rests.row - stood.row), 100, "sliding \(name), the detail's room changed")
+            XCTAssertTrue(
+                midway.row > min(stood.row, rests.row) + 1 && midway.row < max(stood.row, rests.row) - 1,
+                "sliding \(name), the row's box on the way: \(midway.row) from \(stood.row) to \(rests.row)")
+            XCTAssertTrue(
+                midway.summary > min(stood.summary, rests.summary) + 1
+                    && midway.summary < max(stood.summary, rests.summary) - 1,
+                "sliding \(name), the text's box on the way: \(midway.summary)")
+            let extent = summary.sizeThatFits(CGSize(width: rests.summary, height: .greatestFiniteMagnitude)).width
+            XCTAssertEqual(midway.words ?? -1, extent, accuracy: 0.5, "sliding \(name), its words where it rests")
+            XCTAssertTrue(
+                midway.rowWords > min(stood.rowWords, rests.rowWords) + 1
+                    && midway.rowWords < max(stood.rowWords, rests.rowWords) - 1,
+                "sliding \(name), a text's box inside a button's content on the way: \(midway.rowWords)")
             stood = rests
         }
     }

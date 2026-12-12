@@ -285,9 +285,10 @@ the display mode changes, a `SidebarSlide` follows UIKit's own spring - its
 time, never slowed - and each frame stands every shown page's content as far
 from its leading edge as the sidebar has come, in place of the safe area's
 inset; resting, the page takes its safe area again. As the slide sets out,
-the page is laid out once in its room at rest - its leading edge at the safe
-area's inset UIKit already gives - and its words are bound to the sizes they
-take there, every box following the slide. The sidebar's column
+the page is laid out once under the slide's spring in its room at rest - its
+leading edge at the safe area's inset UIKit gives then, read once and again
+only as the slide turns back - so every box travels there with the slide. The
+sidebar's column
 moves under UIKit's presentation modifiers, with no animation to read, so a
 page following where the column is drawn stands a frame behind it: the
 slide follows the spring, not the column.

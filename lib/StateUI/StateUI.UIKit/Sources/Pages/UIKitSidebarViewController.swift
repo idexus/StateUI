@@ -196,6 +196,11 @@ extension UIKitSidebarViewController {
     func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }
         let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: 320, following: Self.sidebarMotion)
+        // UIKit lays the detail out in the safe area of where the sidebar goes before the slide's first frame: its
+        // pages stand where the sidebar stands as the slide sets out.
+        slide.begin = { [weak self, weak slide] shows in
+            self?.standTheDetail(shows ? 0 : slide?.width ?? 0, rested: false)
+        }
         slide.stand = { [weak self] pane, _ in self?.standTheDetail(pane, rested: false) }
         slide.rest = { [weak self] _ in self?.standTheDetail(0, rested: true) }
         self.slide = slide
@@ -213,7 +218,7 @@ extension UIKitSidebarViewController {
         let pages = viewController(for: .secondary).map(Self.shownPages) ?? []
         for page in pages { slidPages.add(page) }
         // Each page lays out once in the frame's layout pass, however often the frame tells it.
-        for page in slidPages.allObjects { page.slidingInset = rested ? nil : inset }
+        for page in slidPages.allObjects { page.slide(inset: rested ? nil : inset, showing: slide?.target) }
         if rested { slidPages.removeAllObjects() }
     }
 
