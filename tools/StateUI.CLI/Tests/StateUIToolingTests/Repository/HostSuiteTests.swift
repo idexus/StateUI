@@ -64,7 +64,7 @@ final class HostSuiteTests: XCTestCase {
 
         XCTAssertEqual(result.phases, [SuiteResult.Phase(name: "tests", passed: true)])
         let lines = try String(contentsOf: asked, encoding: .utf8).split(separator: "\n").map(String.init)
-        XCTAssertEqual(lines, ["test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests"])
+        XCTAssertEqual(lines, ["test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/"])
         XCTAssertEqual(permit.holders, [], "everything let go")
 
         // The suite's own run holds them, filtered or whole: only a round leaves them out.

@@ -34,7 +34,7 @@ struct RepoCommand: AsyncParsableCommand {
         @Option(help: "host:android: run the test APK a --build-only made, from its folder, instead of building one.")
         var artifact: String?
 
-        @Option(help: "Only the tests whose names this matches, as swift test --filter takes it; a suite's alone, never with --plan.")
+        @Option(help: "Only the tests named, a comma apart, the same on every host: a test class, Class/test or a conformance family; a suite's alone, never with --plan.")
         var filter: String?
 
         @OptionGroup var output: OutputOptions

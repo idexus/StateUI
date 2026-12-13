@@ -23,6 +23,22 @@ UIKit's, Android's, GTK's and the Web's suites run this way (`appkit.yml`,
 `uikit.yml`, `android.yml`, `gtk.yml`, `web.yml`); WinUI's moves with its
 row.
 
+## One filter on every host
+
+`--filter` names tests, a comma apart, and reads the same on every host
+(`TestFilter`): a test class, whose name ends in "Tests"; a class and one of
+its tests, `Class/test`; or a conformance family by its name, which stands
+for the family's test in the host's conformance class and each of its
+numbered parts. A name selects exactly what it names - never a class or a
+family whose name only holds it, so `Button` runs no `ButtonMenu`. The tool
+reads the names once: `swift test` is handed an expression matching them
+alone, and the test applications of UIKit and Android and the Web's runner
+the names as written, which they select by the same rule in the host layer
+(`TestSelection`). An expression - `A|B` - is refused before anything is
+built or copied to another machine, with the names to write. A conformance
+round names its families the same way, the host's declarations' class with
+them.
+
 ## The UIKit host's suite
 
 A view stands in a window scene only in an application's process, so UIKit's
@@ -89,8 +105,8 @@ manifest naming its classes, `resources.pri`, what the backends among the
 package's dependencies declare - and its tests run, every test in a process
 of its own: WinUI keeps the GDI objects of every window a test closes, and a
 process holds only so many. The conformance families - some fifteen minutes
-- run only where `--filter` names them (`WinUIConformanceTests`, or one of
-its tests); then `StateUIWinUI` and `StateUIWebViewWinUI` are held to their
+- run only where `--filter` names them (`WinUIConformanceTests`, or a
+family); then `StateUIWinUI` and `StateUIWebViewWinUI` are held to their
 API records, their C modules found by their module maps.
 
 ## The GTK host's suite

@@ -377,6 +377,8 @@ public struct ToolingService: Sendable {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
+        // A filter no host reads is refused here, before anything is copied to another machine.
+        _ = try filter.map(TestFilter.init)
         guard suite.hasPrefix("host:"), let host = HostFamily(rawValue: String(suite.dropFirst("host:".count))) else {
             throw ToolingError(.invalidConfiguration, "No suite \(suite): host:appkit, host:uikit, host:android, host:winui, host:gtk and host:web are.")
         }

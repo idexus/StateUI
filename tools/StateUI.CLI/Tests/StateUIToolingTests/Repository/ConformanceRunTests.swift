@@ -21,16 +21,15 @@ final class TestRunTests: XCTestCase {
 }
 
 final class ConformanceRunTests: XCTestCase {
-    /// A host's suite is filtered to whole families: SwiftPM's expression takes each family's test and its parts
-    /// alone, the UIKit and Android test applications each family's name, the Web suite the families by name.
+    /// A host's suite is filtered to whole families, named alike on every host: the families by name, the
+    /// conformance class where none are named, the host's declarations held with them where it writes any.
     func testAFilterTakesWholeFamilies() {
-        XCTAssertEqual(ConformanceRun.filter(for: .appkit, families: nil), "AppKitConformanceTests|AppKitDeclarationExportTests")
+        XCTAssertEqual(ConformanceRun.filter(for: .appkit, families: nil), "AppKitConformanceTests,AppKitDeclarationExportTests")
         XCTAssertEqual(ConformanceRun.filter(for: .android, families: nil), "AndroidConformanceTests,AndroidDeclarationExportTests")
         XCTAssertEqual(ConformanceRun.filter(for: .web, families: nil), "WebConformanceTests")
         XCTAssertEqual(ConformanceRun.filter(for: .winui, families: ["Button", "VisualElement"]),
-                       "WinUIConformanceTests/test(Button|VisualElement)[0-9]*$|WinUIDeclarationExportTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .android, families: ["Slider", "Text"]),
-                       "AndroidConformanceTests.testSlider,AndroidConformanceTests.testText,AndroidDeclarationExportTests")
+                       "Button,VisualElement,WinUIDeclarationExportTests")
+        XCTAssertEqual(ConformanceRun.filter(for: .android, families: ["Slider", "Text"]), "Slider,Text,AndroidDeclarationExportTests")
         XCTAssertEqual(ConformanceRun.filter(for: .web, families: ["Button"]), "Button")
     }
 
@@ -101,7 +100,7 @@ final class ConformanceRunTests: XCTestCase {
         XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "host:appkit tests", passed: true), SuiteResult.Phase(name: "documents held", passed: true)])
         XCTAssertEqual(try lines().filter { $0.contains("--product stateui-conformance-metadata") }.count, 1)
         XCTAssertEqual(try lines().filter { $0.hasPrefix("test ") }, [
-            "test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests|AppKitDeclarationExportTests",
+            "test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/",
             "test --package-path \(root.path) --filter ControlDictionaryTests",
         ], "the suite's families, then the documents: no API record")
 
@@ -225,7 +224,7 @@ final class ConformanceRunTests: XCTestCase {
             checkout: stood.root, environment: ["SWIFT_BIN": stood.swift.path], permit: BuildPermit(folder: stood.root.appendingPathComponent("state")))
         let ran = try await rounds.run([.appkit], selection: .all, record: false, documents: false, reporter: BuildReporter())
         XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "host:appkit tests", passed: true)])
-        XCTAssertEqual(stood.tests(), ["test --package-path \(stood.root.path)/lib/StateUI/StateUI.AppKit --filter AppKitConformanceTests|AppKitDeclarationExportTests"])
+        XCTAssertEqual(stood.tests(), ["test --package-path \(stood.root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/"])
     }
     #endif
 

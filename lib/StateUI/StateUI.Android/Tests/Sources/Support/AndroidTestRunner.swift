@@ -174,12 +174,12 @@ enum AndroidTestRunner {
         return array
     }
 
-    /// Every test whose "Case.test" name holds one of `filter`'s names, split at commas - every test where it is
-    /// empty - a long conformance family in parts, each named "Case.test@part/parts", which a filter may name alone.
+    /// Every test `filter`'s names select (`TestSelection`) - every test where it is empty - a long conformance
+    /// family in parts, each named "Case.test@part/parts".
     @MainActor
     private static func plan(filter: String) -> [String] {
-        let names = filter.split(separator: ",").map { $0.trimmingPrefix(" ") }.filter { !$0.isEmpty }
-        let wanted = { (title: String) in names.isEmpty || names.contains { title.contains($0) } }
+        let selection = TestSelection(filter)
+        let wanted = { (title: String) in selection.selects(title) }
         var items: [String] = []
         for entry in testCases {
             for (name, test) in entry.allTests {

@@ -34,7 +34,7 @@ struct AndroidSuite {
     private let product = "StateUIAndroidTests"
 
     func run(
-        device: String?, filter: String?, buildOnly: Bool, architecture: Architecture?, artifact: URL?,
+        device: String?, filter: TestFilter?, buildOnly: Bool, architecture: Architecture?, artifact: URL?,
         recording revisions: [String: String]? = nil, environment: ProcessEnvironment, reporter: BuildReporter
     ) async throws -> SuiteResult {
         let unlisted = try Self.unlisted(in: tests.appendingPathComponent("Sources"))
@@ -69,13 +69,13 @@ struct AndroidSuite {
         // The device is the run's from the install until what it proved is taken off it.
         let onDevice = try await permit.hold(.device(target.id), for: "the Android host's suite on \(target.name)", reporter: reporter)
         defer { onDevice.release() }
-        let passed = try await runTests(apk, package: package, on: target, filter: filter, reporter: reporter)
+        let passed = try await runTests(apk, package: package, on: target, filter: filter?.written, reporter: reporter)
         var phases = [SuiteResult.Phase(name: "tests", passed: passed)]
         // The device reads no repository: what a run proved is held to the records here, or written there.
-        let declared = filter.map { $0.contains("AndroidDeclarationExportTests") } ?? true
+        let declared = filter.map { $0.names(class: "AndroidDeclarationExportTests") } ?? true
         if passed, let revisions {
             phases.append(try await recordMarks(package: package, on: target, revisions: revisions, declared: declared, reporter: reporter))
-        } else if passed, filter == nil || filter?.contains("AndroidConformanceTests") == true {
+        } else if passed, filter == nil || filter?.namesConformance(of: .android) == true {
             phases += try await holdRecords(package: package, on: target, whole: filter == nil, declared: declared, reporter: reporter)
         }
         onDevice.release()

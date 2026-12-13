@@ -59,6 +59,9 @@ public struct HostSuite: Sendable {
         artifact: URL? = nil, recording: Bool = false, staleOnly: Bool = false, revisions: [String: String] = [:],
         api: APIRecords = .held, reporter: BuildReporter = BuildReporter()
     ) async throws -> SuiteResult {
+        // One filter on every host: names a comma apart, which `swift test` takes as an expression matching them.
+        let named = try filter.map(TestFilter.init)
+        let filter = named?.written
         // What writes marks and exports is asked by name, never inherited; an API phase never records.
         var checked = ProcessEnvironment.inherited.removing("STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_STALE_ONLY", "STATEUI_FILTER")
         if recording { checked = checked.setting("STATEUI_UPDATE_EXPORTS", to: "1") }
@@ -79,7 +82,7 @@ public struct HostSuite: Sendable {
             #if os(Windows)
             let phases = try await WinUISuite(
                 checkout: checkout, tools: tools, permit: permit, api: api, packages: WinUIPackages(environment: environment))
-                .run(filter: filter, environment: checked, reporter: reporter)
+                .run(filter: named?.expression, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:winui", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The WinUI host's suite runs on Windows.")
@@ -88,7 +91,7 @@ public struct HostSuite: Sendable {
         if host == .gtk {
             #if os(Linux)
             let phases = try await GTKSuite(checkout: checkout, tools: tools, permit: permit, api: api)
-                .run(filter: filter, environment: checked, reporter: reporter)
+                .run(filter: named?.expression, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:gtk", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The GTK host's suite runs on Linux.")
@@ -99,7 +102,7 @@ public struct HostSuite: Sendable {
             return try await AndroidSuite(
                 checkout: checkout, tools: tools, permit: permit, api: api, android: AndroidTools(environment: environment),
                 destinations: { await destinations(.android) }
-            ).run(device: device, filter: filter, buildOnly: buildOnly, architecture: architecture, artifact: artifact,
+            ).run(device: device, filter: named, buildOnly: buildOnly, architecture: architecture, artifact: artifact,
                   recording: recording ? revisions : nil, environment: checked, reporter: reporter)
         }
         if host == .uikit {
@@ -118,7 +121,8 @@ public struct HostSuite: Sendable {
             .folder(URL(fileURLWithPath: package).appendingPathComponent(".build")), for: "the AppKit host's suite", reporter: reporter)
         defer { lease.release() }
         reporter.progress("testing the AppKit host")
-        let tests = try await run(["test", "--package-path", package] + (filter.map { ["--filter", $0] } ?? []), checked, reporter, scratch: .held(lease))
+        let tests = try await run(
+            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression] } ?? []), checked, reporter, scratch: .held(lease))
         var phases = [SuiteResult.Phase(name: "tests", passed: tests)]
         guard api != .leftOut else { return SuiteResult(suite: "host:\(host.rawValue)", phases: phases) }
 
