@@ -159,7 +159,12 @@ and its column's content stands clear of them, or under them on the edges
 its visible page's own layout ignores, by the host layer's rule
 (`AppKitPaneView.childRoom`, `SafeAreaArithmetic.room`), its scroller keeping
 clear what it reaches under. The window lays the panes again as a column's
-page changes - pushed, popped, its edges said anew.
+page changes - pushed, popped, its edges said anew. A pane takes the width
+the split gives it: its content's natural width is no floor under the
+divider. A pane resisting compression at its content's natural width - wider
+than the detail rests in a narrow window - held the divider there through an
+opening and jumped at its end; its horizontal compression resistance stands
+below the split's holding priorities.
 
 The window's sidebar button folds the sidebar away and opens it in AppKit's
 own animation (`AppKitSidebarSplit.toggleSidebar`), by its animator in a

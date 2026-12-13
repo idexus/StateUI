@@ -59,6 +59,11 @@ final class AppKitSidebarView: AppKitPanelView {
         sidebarItem.allowsFullHeightLayout = true
         sidebarItem.minimumThickness = 260
         sidebarItem.maximumThickness = 340
+        // A pane takes the width the split gives it: its content's natural width is no floor under the divider.
+        // Design: docs/design/platforms/appkit/views.md#a-sidebars-material
+        for pane in [sidebarSurface, detailSurface] {
+            pane.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+        }
         splitController.addSplitViewItem(sidebarItem)
         splitController.addSplitViewItem(detailItem)
         splitController.folding = { [weak self] opens in self?.fold(opens) }

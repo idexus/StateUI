@@ -1711,6 +1711,54 @@ final class AppKitPageTests: XCTestCase {
             XCTAssertEqual(text.frame.height, needs(), accuracy: 1, "\(name), rested \(text.frame.width) wide")
         }
     }
+
+    /// As the window's button opens the sidebar beside a detail whose words are wider than the room it will rest in,
+    /// the detail follows the divider the whole way and arrives where it rests with no jump - its content's natural
+    /// width no floor under the divider; in a window with room for them, the same.
+    @MainActor
+    func testTheDetailFollowsTheDividerAsTheSidebarOpensBesideWideWords() throws {
+        for room in [808.0, 1300] {
+            let host = AppKitRuntime.running {
+                SidebarView { Text("Folders") } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 3)) }
+                }
+                .showsSidebar(State(wrappedValue: false).projectedValue)
+            }
+            defer { host.finish() }
+            let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+            window.setContentSize(NSSize(width: room, height: 800))
+            window.layoutIfNeeded()
+            let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+            let text = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first { $0.subviews.contains {
+                ($0 as? NSTextField)?.stringValue.hasPrefix("Words") == true } })
+            func rest() {
+                let bound = Date().addingTimeInterval(10)
+                while split.foldsForTesting, Date() < bound { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+                window.layoutIfNeeded()
+            }
+            if split.isEffectivelyPresentedForTesting {
+                split.splitController.toggleSidebar(nil)
+                rest()
+            }
+            func x() -> CGFloat { text.convert(text.bounds, to: nil).minX }
+            let stood = x()
+
+            split.splitController.toggleSidebar(nil)
+            var way: [CGFloat] = []
+            let bound = Date().addingTimeInterval(10)
+            while split.foldsForTesting, Date() < bound {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+                way.append(x())
+            }
+            rest()
+            let rests = x()
+
+            XCTAssertTrue(split.isEffectivelyPresentedForTesting, "\(room), the sidebar opened")
+            XCTAssertGreaterThan(rests - stood, 200, "\(room), the detail stands beside it")
+            XCTAssertLessThan(
+                abs((way.dropLast().last ?? stood) - rests), 40, "\(room), arrived with no jump from \(stood): \(way)")
+        }
+    }
 }
 
 /// What a pushed page asks of the navigation furniture above it.
