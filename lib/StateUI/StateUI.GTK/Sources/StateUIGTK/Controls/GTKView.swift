@@ -227,6 +227,16 @@ class GTKView {
     /// Shows the words held back, or the view's own; most views hold none.
     func holdWords(_ holding: Bool) {}
 
+    /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views
+    /// lay out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        get { nil }
+        set {}
+    }
+
+    /// Whether the view stands its words in the frame the host layer gives it while its box travels.
+    var takesWordsFrame: Bool { false }
+
     /// The widget's size for the room offered, in logical pixels; nil offers any. Its natural width, no wider
     /// than offered nor narrower than its least, and its natural height for that width.
     /// Design: docs/design/platforms/gtk/layout.md#measuring-a-widget
@@ -294,9 +304,17 @@ class GTKView {
 
     /// The border box's top left in GTK's content coordinates.
     static func boxOrigin(of widget: GTKWidget) -> Point {
+        let box = borderBox(of: widget)
+        return Point(x: box.x, y: box.y)
+    }
+
+    /// The border box in GTK's content coordinates: its corner the border's and padding's insets back from nought.
+    static func borderBox(of widget: GTKWidget) -> Rect {
         var box = graphene_rect_t()
-        guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return .zero }
-        return Point(x: Double(box.origin.x), y: Double(box.origin.y))
+        guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return Rect(x: 0, y: 0, width: 0, height: 0) }
+        return Rect(
+            x: Double(box.origin.x), y: Double(box.origin.y), width: Double(box.size.width),
+            height: Double(box.size.height))
     }
 
     /// Where GTK laid the widget out in its parent, in logical pixels, its CSS box and transform included.

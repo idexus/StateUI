@@ -38,13 +38,16 @@ enum GTKPanel {
             }
             widgetClass.pointee.measure = { widget, orientation, forSize, least, natural, leastBaseline, naturalBaseline in
                 let number = GTKPanel.number(of: widget)
-                let size = MainActor.assumeIsolated {
-                    GTKPanel.view(number)?.measure(across: orientation == GTK_ORIENTATION_HORIZONTAL, forSize: forSize) ?? 0
+                let measured = MainActor.assumeIsolated { () -> GTKMeasured in
+                    let across = orientation == GTK_ORIENTATION_HORIZONTAL
+                    guard let view = GTKPanel.view(number) else { return GTKMeasured() }
+                    return view.measured(across: across, forSize: forSize)
+                        ?? GTKMeasured(natural: GTKPixels.size(view.measure(across: across, forSize: forSize), rounding: .up))
                 }
-                least?.pointee = 0
-                natural?.pointee = GTKPixels.size(size, rounding: .up)
-                leastBaseline?.pointee = -1
-                naturalBaseline?.pointee = -1
+                least?.pointee = measured.least
+                natural?.pointee = measured.natural
+                leastBaseline?.pointee = measured.leastBaseline
+                naturalBaseline?.pointee = measured.naturalBaseline
             }
             widgetClass.pointee.size_allocate = { widget, width, height, _ in
                 let number = GTKPanel.number(of: widget)

@@ -68,10 +68,10 @@ final class GTKTextViewTests: XCTestCase {
             XCTAssertEqual(said[PANGO_ATTR_LETTER_SPACING.rawValue], "\(2 * PANGO_SCALE)")
             XCTAssertEqual(said[PANGO_ATTR_LINE_HEIGHT.rawValue], "1.5")
             XCTAssertEqual(said[PANGO_ATTR_UNDERLINE.rawValue], "\(PANGO_UNDERLINE_SINGLE.rawValue)")
-            XCTAssertEqual(gtk_label_get_lines(label.widget.opaque), 2)
-            XCTAssertEqual(gtk_label_get_ellipsize(label.widget.opaque), PANGO_ELLIPSIZE_END)
-            XCTAssertEqual(gtk_label_get_xalign(label.widget.opaque), 0.5)
-            XCTAssertEqual(gtk_label_get_justify(label.widget.opaque), GTK_JUSTIFY_CENTER)
+            XCTAssertEqual(gtk_label_get_lines(label.label.opaque), 2)
+            XCTAssertEqual(gtk_label_get_ellipsize(label.label.opaque), PANGO_ELLIPSIZE_END)
+            XCTAssertEqual(gtk_label_get_xalign(label.label.opaque), 0.5)
+            XCTAssertEqual(gtk_label_get_justify(label.label.opaque), GTK_JUSTIFY_CENTER)
         }
     }
 
@@ -113,8 +113,8 @@ final class GTKTextViewTests: XCTestCase {
             host.settle { labels[0].pixels(at: [(2, 2)]) != [0] }
 
             XCTAssertEqual(labels[0].pixels(at: [(2, 2), (58, 70)]), [0xFFFF_0000, 0xFFFF_0000], "filled corner to corner")
-            XCTAssertEqual(gtk_label_get_yalign(labels[0].widget.opaque), 1, "at the bottom")
-            XCTAssertEqual(gtk_label_get_yalign(labels[1].widget.opaque), 0, "at the top unless told")
+            XCTAssertEqual(gtk_label_get_yalign(labels[0].label.opaque), 1, "at the bottom")
+            XCTAssertEqual(gtk_label_get_yalign(labels[1].label.opaque), 0, "at the top unless told")
         }
     }
 
@@ -239,7 +239,7 @@ final class GTKTextViewTests: XCTestCase {
 private extension GTKTextView {
     /// Each of the label's Pango attributes over the bytes it covers, as "start-end kind value", in order.
     var ranged: [String] {
-        guard let list = gtk_label_get_attributes(widget.opaque) else { return [] }
+        guard let list = gtk_label_get_attributes(label.opaque) else { return [] }
         var said: [String] = []
         let first = pango_attr_list_get_attributes(list)
         var each = first
@@ -255,7 +255,7 @@ private extension GTKTextView {
 
     /// What each of the label's Pango attributes says, by its type: a number, a family, a color's channels.
     var attributes: [UInt32: String] {
-        guard let list = gtk_label_get_attributes(widget.opaque) else { return [:] }
+        guard let list = gtk_label_get_attributes(label.opaque) else { return [:] }
         var said: [UInt32: String] = [:]
         let first = pango_attr_list_get_attributes(list)
         var each = first

@@ -50,7 +50,7 @@ extension GTKDriver {
         switch view {
         case let field as GTKTextFieldView: return fieldHolds(property, field)
         case let editor as GTKTextEditorView: return editorHolds(property, editor)
-        case let label as GTKTextualView: return labelHolds(property, label.widget.opaque, label.widget)
+        case let text as GTKTextualView: return labelHolds(property, text.label.opaque, text.label)
         case let button as GTKButtonView: return button.captionLabel.flatMap { labelHolds(property, $0, button.widget) }
         case let check as GTKCheckBoxView: return Self.label(in: check.widget).flatMap { labelHolds(property, $0.opaque, $0) }
         case let button as GTKToggleButtonView:
@@ -311,7 +311,8 @@ extension GTKDriver {
     private static func run(of span: MountedElement) -> (OpaquePointer, Int, Int)? {
         var holder = span.parent
         while let each = holder, !((each.native as? GTKElement)?.view is GTKTextualView) { holder = each.parent }
-        guard let holder, let label = (holder.native as? GTKElement)?.view?.widget.opaque, let runs = holder.textRuns,
+        guard let holder, let label = ((holder.native as? GTKElement)?.view as? GTKTextualView)?.label.opaque,
+              let runs = holder.textRuns,
               let index = span.parent?.children.filter({ $0.type == .textSpan }).firstIndex(where: { $0 === span }),
               runs.indices.contains(index)
         else { return nil }

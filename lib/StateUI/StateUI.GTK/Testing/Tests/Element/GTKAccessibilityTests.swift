@@ -38,9 +38,12 @@ final class GTKAccessibilityTests: XCTestCase {
                 }
             }
             let root = host.views(GTKStackView.self)[0]
-            let views = GTKTestHost.children(of: root.widget)
+            // What assistive technology meets of each element: a text's label, inside its box.
+            let met = GTKTestHost.children(of: root.widget).map {
+                GTKView.find(GTKPanel.number(of: $0))?.presentedControl ?? $0
+            }
 
-            XCTAssertEqual(views.map(\.said), ["label description", "label heading", ""], "a heading named by its words")
+            XCTAssertEqual(met.map(\.said), ["label description", "label heading", ""], "a heading named by its words")
         }
     }
 

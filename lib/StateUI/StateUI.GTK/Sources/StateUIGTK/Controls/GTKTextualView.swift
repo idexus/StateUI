@@ -5,10 +5,11 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A `GtkLabel`: its words, wrapped at the width it is given, from its leading edge, in the look the tree gives them.
+/// A box holding a `GtkLabel`: its words, wrapped at the width they are laid out at - the box's, or the frame they
+/// stand in while the box travels, cut by the box - from its leading edge, in the look the tree gives them.
 /// Design: docs/design/platforms/gtk/controls.md#words
 @MainActor
-class GTKTextualView: GTKView {
+class GTKTextualView: GTKPanelView {
     /// How the words look.
     private(set) var look = TextLook()
 
@@ -16,17 +17,59 @@ class GTKTextualView: GTKView {
     private var ownText = ""
     private var runs: [TextRun]?
 
-    init() {
-        super.init { _ in gtk_label_new(nil) }
+    /// The label the words are laid out in; assistive technology meets it as the element.
+    let label: GTKWidget
+
+    override init() {
+        label = gtk_label_new(nil)!
+        super.init()
+        gtk_widget_set_parent(label, widget)
         setLines(breaking: .wordWrap, maximum: nil)
-        gtk_label_set_xalign(widget.opaque, 0)
-        gtk_label_set_yalign(widget.opaque, 0)
+        gtk_label_set_xalign(label.opaque, 0)
+        gtk_label_set_yalign(label.opaque, 0)
     }
+
+    override var presentedControl: GTKWidget { label }
+
+    override func measured(across: Bool, forSize: Int32) -> GTKMeasured? {
+        GTKMeasured.of(label, across: across, forSize: forSize)
+    }
+
+    /// Lays the label out in the box, or in the words' frame while the box travels - the frame given in the box's
+    /// own coordinates, its border's and padding's insets taken out as the box's content area takes them.
+    override func allocate(width: Double, height: Double) {
+        var place = Rect(x: 0, y: 0, width: width, height: height)
+        if let framed {
+            let box = GTKView.borderBox(of: widget)
+            place = Rect(
+                x: framed.x + box.x, y: framed.y + box.y,
+                width: framed.width - (box.width - width), height: framed.height - (box.height - height))
+        }
+        var corner = graphene_point_t(x: Float(place.x), y: Float(place.y))
+        gtk_widget_allocate(
+            label, GTKPixels.size(place.width, rounding: .up), GTKPixels.size(place.height, rounding: .up), -1,
+            gsk_transform_translate(nil, &corner))
+    }
+
+    /// The frame the words stand in while the box travels; the box cuts them meanwhile.
+    private var framed: Rect?
+
+    override var wordsFrame: Rect? {
+        get { framed }
+        set {
+            guard newValue != framed else { return }
+            framed = newValue
+            gtk_widget_set_overflow(widget, newValue == nil ? GTK_OVERFLOW_VISIBLE : GTK_OVERFLOW_HIDDEN)
+            gtk_widget_queue_allocate(widget)
+        }
+    }
+
+    override var takesWordsFrame: Bool { true }
 
     /// The label's own words, shown while it shows no runs.
     func setText(_ text: String) {
         ownText = text
-        if runs == nil { gtk_label_set_text(widget.opaque, text) }
+        if runs == nil { gtk_label_set_text(label.opaque, text) }
         shownWordsChanged()
     }
 
@@ -36,7 +79,7 @@ class GTKTextualView: GTKView {
         // Shown without runs before, the label's own words stand already.
         guard runs != nil || self.runs != nil else { return }
         self.runs = runs
-        gtk_label_set_text(widget.opaque, runs.map { $0.map(\.text).joined() } ?? ownText)
+        gtk_label_set_text(label.opaque, runs.map { $0.map(\.text).joined() } ?? ownText)
         writeLook()
         shownWordsChanged()
     }
@@ -45,7 +88,7 @@ class GTKTextualView: GTKView {
 
     /// The words the label shows now, read back from GTK.
     var text: String {
-        String(cString: gtk_label_get_text(widget.opaque))
+        String(cString: gtk_label_get_text(label.opaque))
     }
 
     /// The language the words are written in, which Pango sets them by; nil for the system's.
@@ -80,7 +123,7 @@ class GTKTextualView: GTKView {
         if let language, let pango = pango_language_from_string(language.identifier) {
             pango_attr_list_insert(list, pango_attr_language_new(pango))
         }
-        gtk_label_set_attributes(widget.opaque, list)
+        gtk_label_set_attributes(label.opaque, list)
         pango_attr_list_unref(list)
     }
 
@@ -89,7 +132,7 @@ class GTKTextualView: GTKView {
     /// limit - the last cut at its end.
     /// Design: docs/design/platforms/gtk/controls.md#words
     func setLines(breaking: LineBreak, maximum: Int?) {
-        Self.setLines(of: widget.opaque, breaking: breaking, maximum: maximum)
+        Self.setLines(of: label.opaque, breaking: breaking, maximum: maximum)
     }
 
     /// How `label`'s words break, and how many lines show before they are cut, as a Text's do.
@@ -116,17 +159,17 @@ class GTKTextualView: GTKView {
         case .center: (0.5, GTK_JUSTIFY_CENTER)
         case .end: (1, GTK_JUSTIFY_RIGHT)
         }
-        gtk_label_set_xalign(widget.opaque, share)
-        gtk_label_set_justify(widget.opaque, justification)
+        gtk_label_set_xalign(label.opaque, share)
+        gtk_label_set_justify(label.opaque, justification)
     }
 
     /// Whether the user can select the words and copy them.
     func setSelectable(_ selectable: Bool) {
-        gtk_label_set_selectable(widget.opaque, selectable ? 1 : 0)
+        gtk_label_set_selectable(label.opaque, selectable ? 1 : 0)
     }
 
     /// Where the words stand down the label's height.
     func setAlignment(vertical: TextAlignment) {
-        gtk_label_set_yalign(widget.opaque, vertical == .start ? 0 : vertical == .center ? 0.5 : 1)
+        gtk_label_set_yalign(label.opaque, vertical == .start ? 0 : vertical == .center ? 0.5 : 1)
     }
 }

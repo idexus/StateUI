@@ -22,7 +22,16 @@ from its leading edge, in its middle or at its trailing edge, which GTK turns
 over for a language written from the right, and at its top unless the tree
 stands them in its middle or at its bottom - GTK's own is the middle.
 
-A label's padding is room inside its own box, around its words
+A text is a box holding its label: StateUI's own panel, which measures as
+the label does - its least and natural sizes and their baselines - and lays
+the label out across its content. While the box travels, the label stands in
+the frame the host layer gives its words, at the size they rest at, and the
+box hides what overflows it: the words keep the lines of where they are going,
+cut by the box, the box's ground and border travelling whole
+([words on the way](../../host/motion.md#words-on-the-way)). Assistive
+technology meets the label, the element's words and role on it.
+
+A text's padding is room inside its own box, around its words
 ([a widget's own box](drawing.md#a-widgets-own-box)), and its background a
 class filling that box in its color - a brush's first color. A button's caption is
 the `GtkLabel` the button shows it in, and takes the same look, font and

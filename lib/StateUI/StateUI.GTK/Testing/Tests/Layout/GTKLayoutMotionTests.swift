@@ -59,24 +59,41 @@ private struct SaidPage: View {
 /// A stack's children travel to the places a patch gives them; one that joins fades in, one hidden fades out first.
 @MainActor
 final class GTKLayoutMotionTests: XCTestCase {
-    /// A label whose words lengthen stands at the width they need from the start: they keep the one line they fit
-    /// where it is bound, never breaking at the widths its place passes through.
-    func testATextsWordsStandAtTheWidthTheyNeed() throws {
+    /// A label whose words lengthen has them laid out once, at the width its box is bound for, standing in the box as
+    /// it travels - the box growing its own width and cutting them on the way - and stands them itself once it lands.
+    func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onUIThread {
             let clock = DriverClock()
             let host = GTKRuntime.running(clock: clock) { LengtheningPage() }
-            let label = try XCTUnwrap(host.views(GTKTextView.self).first)
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first)
+            let start = Double(gtk_widget_get_width(text.widget))
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.runtime.pump.turn()
             host.layOut()
             clock.now += 100
             host.frame()
+            let midway = Double(gtk_widget_get_width(text.widget))
+            let wordsMidway = Double(gtk_widget_get_width(Self.words(of: text)))
+            let cutMidway = gtk_widget_get_overflow(text.widget) == GTK_OVERFLOW_HIDDEN
+            clock.now += 200
+            host.frame()
+            let rests = Double(gtk_widget_get_width(text.widget))
 
-            var natural: Int32 = 0
-            gtk_widget_measure(label.widget, GTK_ORIENTATION_HORIZONTAL, -1, nil, &natural, nil, nil)
-            XCTAssertEqual(gtk_widget_get_width(label.widget), natural, "midway, its words at the width they need")
+            XCTAssertGreaterThan(rests, start + 1, "the caption grew")
+            XCTAssertEqual(midway, (start + rests) / 2, accuracy: 1.5, "its box halfway: \(start) to \(rests)")
+            XCTAssertEqual(wordsMidway, rests, accuracy: 1, "its words at the width it is bound for")
+            XCTAssertTrue(cutMidway, "the box cuts its words on the way")
+            XCTAssertNotEqual(gtk_widget_get_overflow(text.widget), GTK_OVERFLOW_HIDDEN, "and cuts nothing standing")
         }
+    }
+
+    /// The widget a text lays its words out in: its label.
+    private static func words(of text: GTKTextView) -> GTKWidget {
+        if GTKTestHost.holds(text.widget, gtk_label_get_type()) { return text.widget }
+        var child = gtk_widget_get_first_child(text.widget)
+        while let each = child, !GTKTestHost.holds(each, gtk_label_get_type()) { child = gtk_widget_get_next_sibling(each) }
+        return child ?? text.widget
     }
 
     /// A button whose new words need more than its box keeps showing its former words while the box grows, and
