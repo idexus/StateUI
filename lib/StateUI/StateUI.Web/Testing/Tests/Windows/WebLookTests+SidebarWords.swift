@@ -9,32 +9,157 @@ import XCTest
 
 /// The detail's words beside a sidebar view's sidebar as it hides and shows, laid out by the browser.
 extension WebLookTests {
+    /// As the sidebar beside the detail hides and shows, a text's box in the detail - alone in it, filling it, or in
+    /// a stack a change rearranges amid the slide - grows with the slide from the box it stood in to the one it rests
+    /// in, its words laid out where it rests from the start, cut by the box; resting, it stands by itself again.
+    func testTheDetailsTextsGrowWithTheSlideTheirWordsWhereTheyRest() throws {
+        for alone in [true, false] {
+            let clock = DriverClock()
+            let shows = State(wrappedValue: true)
+            let above = State(wrappedValue: false)
+            let host = WebRuntime.running(clock: clock) {
+                SidebarView {
+                    Text("Folders").pageTitle("Library")
+                } detail: {
+                    if alone {
+                        Text(String(repeating: "Words that wrap across the detail. ", count: 30)).id("words")
+                    } else {
+                        VStack {
+                            if above.wrappedValue { Text("Above") }
+                            Text(String(repeating: "Words that wrap across the detail. ", count: 30)).id("words")
+                        }
+                    }
+                }
+                .showsSidebar(shows.projectedValue)
+            }
+            let name = alone ? "alone" : "in a stack"
+            let split = "document.querySelector('.stateui-split')"
+            let sidebar = { try? WebBrowser.evaluate("\(split)?.dataset.sidebar", on: 0) }
+            host.settle { sidebar() == "shown" }
+            let text = try XCTUnwrap(
+                (host.runtime.tree.root?.first(id: .named("words"))?.native as? WebElement)?.view?.node)
+            let box = { (side: String) throws -> Double in
+                try WebBrowser.number("e.getBoundingClientRect().\(side)", on: text) ?? -1
+            }
+            let detail = {
+                try WebBrowser.number("document.querySelector('.stateui-detail').getBoundingClientRect().width", on: 0) ?? -1
+            }
+            let inner = { try WebBrowser.number("e.firstElementChild?.getBoundingClientRect().width ?? -1", on: text) ?? -1 }
+            var stood = (room: try detail(), width: try box("width"), height: try box("height"))
+
+            for (shown, way) in [(false, "out"), (true, "in")] {
+                shows.wrappedValue = shown
+                host.step()
+                _ = try WebBrowser.evaluate(
+                    "(\(split).getAnimations().forEach((a) => { a.pause(); a.currentTime = 160 }), 'held')", on: 0)
+                clock.now += 160
+                host.frame()
+                let (room, height, words) = (try detail(), try box("height"), try inner())
+                let cut = try WebBrowser.evaluate("getComputedStyle(e).overflow", on: text)
+                var heightAfterChange = height
+                if !alone, !shown {
+                    above.wrappedValue = true
+                    host.step()
+                    clock.now += 16
+                    host.frame()
+                    heightAfterChange = try box("height")
+                }
+                _ = try WebBrowser.evaluate("(\(split).getAnimations().forEach((a) => a.finish()), 'done')", on: 0)
+                clock.now += 400
+                host.frame()
+                host.settle { (try? WebBrowser.number("\(split).getAnimations().length", on: 0)) == 0 }
+                let rests = (room: try detail(), width: try box("width"), height: try box("height"))
+                let progress = (room - stood.room) / (rests.room - stood.room)
+                let expected = stood.height + (rests.height - stood.height) * progress
+
+                XCTAssertGreaterThan(abs(rests.room - stood.room), 100, "\(name), sliding \(way), the room changed")
+                // Alone, the text fills the page's whole height.
+                if !alone {
+                    XCTAssertGreaterThan(abs(rests.height - stood.height), 10, "\(name), sliding \(way), its height changed")
+                }
+                XCTAssertEqual(height, expected, accuracy: 1.5, "\(name), sliding \(way), its box as far as the room at \(progress)")
+                XCTAssertEqual(heightAfterChange, expected, accuracy: 1.5, "\(name), sliding \(way), so after a change rearranged it")
+                XCTAssertEqual(words, rests.width, accuracy: 1, "\(name), sliding \(way), its words where it rests")
+                XCTAssertEqual(cut, "hidden", "\(name), sliding \(way), cut by its box")
+                XCTAssertEqual(try inner(), -1, "\(name), slid \(way), its words its own again")
+                XCTAssertEqual(try WebBrowser.evaluate("e.style.height", on: text), "", "\(name), slid \(way), its own height")
+                stood = rests
+                above.wrappedValue = false
+                host.step()
+                host.settle { true }
+                stood = (room: try detail(), width: try box("width"), height: try box("height"))
+            }
+        }
+    }
+
+    /// The sidebar turned back amid its slide turns the detail's text back from where its box stands - no jump - its
+    /// words laid out in the box it set out from.
+    func testATurnAmidTheSlideTurnsTheTextBackFromWhereItStands() throws {
+        let clock = DriverClock()
+        let shows = State(wrappedValue: true)
+        let host = WebRuntime.running(clock: clock) {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 30)).id("words") }
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        let split = "document.querySelector('.stateui-split')"
+        let sidebar = { try? WebBrowser.evaluate("\(split)?.dataset.sidebar", on: 0) }
+        host.settle { sidebar() == "shown" }
+        let text = try XCTUnwrap(
+            (host.runtime.tree.root?.first(id: .named("words"))?.native as? WebElement)?.view?.node)
+        let height = { try WebBrowser.number("e.getBoundingClientRect().height", on: text) ?? -1 }
+        let inner = { try WebBrowser.number("e.firstElementChild?.getBoundingClientRect().width ?? -1", on: text) ?? -1 }
+        let started = try WebBrowser.number("e.getBoundingClientRect().width", on: text) ?? -1
+
+        shows.wrappedValue = false
+        host.step()
+        _ = try WebBrowser.evaluate(
+            "(\(split).getAnimations().forEach((a) => { a.pause(); a.currentTime = 160 }), 'held')", on: 0)
+        clock.now += 160
+        host.frame()
+        let midway = try height()
+        shows.wrappedValue = true
+        host.step()
+        _ = try WebBrowser.evaluate("(\(split).getAnimations().forEach((a) => a.pause()), 'held')", on: 0)
+        clock.now += 16
+        host.frame()
+
+        XCTAssertEqual(try height(), midway, accuracy: 1.5, "turned, its box where it stood")
+        XCTAssertEqual(try inner(), started, accuracy: 1, "its words where it set out")
+    }
+
     /// With motion reduced, the sidebar beside the detail hidden and shown again: the detail's words rest as tall as
-    /// they are in the room they rest in, cut nowhere.
+    /// they are in the room they rest in, cut nowhere, never framed.
     func testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre() throws {
         let shows = State(wrappedValue: true)
         let host = WebRuntime.running(reducesMotion: true) {
             SidebarView {
                 Text("Folders").pageTitle("Library")
             } detail: {
-                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 30)).id("words") }
             }
             .showsSidebar(shows.projectedValue)
         }
         let split = "document.querySelector('.stateui-split')"
-        let words = "[...document.querySelectorAll('.stateui-detail *')]"
-            + ".find((e) => e.childElementCount === 0 && e.textContent.startsWith('Words'))"
         let sidebar = { try? WebBrowser.evaluate("\(split)?.dataset.sidebar", on: 0) }
         host.settle { sidebar() == "shown" }
+        let text = try XCTUnwrap(
+            (host.runtime.tree.root?.first(id: .named("words"))?.native as? WebElement)?.view?.node)
 
         for (shown, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
             shows.wrappedValue = shown
+            host.step()
+            let framed = try WebBrowser.evaluate("String(e.firstElementChild !== null)", on: text)
             host.settle { sidebar() == (shown ? "shown" : "hidden") }
             host.settle { (try? WebBrowser.number("\(split).getAnimations().length", on: 0)) == 0 }
-            let height = try WebBrowser.number("\(words).getBoundingClientRect().height", on: 0) ?? -1
-            let needs = try WebBrowser.number("\(words).scrollHeight", on: 0) ?? -2
-            let width = try WebBrowser.number("\(words).getBoundingClientRect().width", on: 0) ?? -1
+            let height = try WebBrowser.number("e.getBoundingClientRect().height", on: text) ?? -1
+            let needs = try WebBrowser.number("e.scrollHeight", on: text) ?? -2
+            let width = try WebBrowser.number("e.getBoundingClientRect().width", on: text) ?? -1
 
+            XCTAssertEqual(framed, "false", "\(name), its words never framed")
             XCTAssertGreaterThan(height, 0, "\(name), shown")
             XCTAssertEqual(height, needs, accuracy: 1, "\(name), as tall as its words, \(width) wide")
         }

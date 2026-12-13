@@ -46,12 +46,78 @@ final class WebSidebarView: WebDOMView {
 
     /// Shows the sidebar or hides it, as the tree or the user says; `moves` false for a change that stands at once.
     func present(_ presented: Bool, moves: Bool = true) {
-        if presented != isPresented {
+        let turns = presented != isPresented
+        if turns {
             self.moves = moves
+            if moves { bindWords(resting: presented) }
             attribute("data-moves", moves ? "" : nil)
         }
         isPresented = presented
         attribute("data-sidebar", presented ? "shown" : "hidden")
+        if turns, sliding != nil { slide?.slide(to: presented) }
+    }
+
+    /// The layouts the detail's pages are placed with, the detail's element and whether motion is reduced: as the
+    /// sidebar slides beside the detail, the texts in it are bound while every box follows the slide live.
+    weak var layouts: TravelingLayouts?
+    var detailElement: () -> MountedElement? = { nil }
+    var reducesMotion: () -> Bool = { false }
+
+    /// The runtime's frames while the style sheet slides the sidebar; nil before the split is in the tree.
+    private var slide: SidebarSlide?
+
+    /// The detail's width as the slide set out and the width it rests at, while the sidebar slides beside it.
+    private var sliding: (from: Double, to: Double)?
+
+    /// Follows the style sheet's slide of the sidebar on `sidebarSlides`, the split mounted as `mount`: each frame the
+    /// detail's width says how far it has come, and the slide's time is the style sheet's.
+    func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
+        guard slide == nil else { return }
+        let slide = SidebarSlide(
+            slides: sidebarSlides, mount: mount, width: 0,
+            following: .eased(.milliseconds(Int(SidebarSlides.milliseconds))))
+        slide.stand = { [weak self] _, _ in self?.followSlide() }
+        slide.rest = { [weak self] _ in self?.slideRests() }
+        self.slide = slide
+    }
+
+    /// As the sidebar sets out beside the detail, binds the detail's texts - their boxes growing from the ones they
+    /// stand in to the ones they rest in, read with the split standing once where it rests - or, turning amid its
+    /// slide, turns them back; over the detail, with motion reduced, nothing.
+    /// Design: docs/design/platforms/web/pages.md#a-sidebar-sliding-beside-words
+    private func bindWords(resting shown: Bool) {
+        guard let layouts, slide != nil, !reducesMotion(), !overlays, let element = detailElement() else { return }
+        if let sliding {
+            layouts.turnBoundWords()
+            self.sliding = (from: sliding.to, to: sliding.from)
+            return
+        }
+        let from = WebRelay.box(of: detail.node).width
+        var to = from
+        attribute("data-moves", nil)
+        layouts.bindWords(under: element) {
+            attribute("data-sidebar", shown ? "shown" : "hidden")
+            to = WebRelay.box(of: detail.node).width
+        }
+        // The slide sets out from where the split stands.
+        attribute("data-sidebar", shown ? "hidden" : "shown")
+        _ = WebRelay.box(of: detail.node)
+        guard abs(to - from) >= 0.5 else { return layouts.letWordsGo() }
+        sliding = (from: from, to: to)
+    }
+
+    /// One frame of the slide: how far it has come by the detail's width.
+    private func followSlide() {
+        guard let sliding, let layouts else { return }
+        let span = sliding.to - sliding.from
+        layouts.roomProgress = abs(span) < 0.5 ? 1 : (WebRelay.box(of: detail.node).width - sliding.from) / span
+    }
+
+    /// The slide rests: the words let go, the browser laying them out where they stand.
+    private func slideRests() {
+        guard sliding != nil else { return }
+        sliding = nil
+        layouts?.letWordsGo()
     }
 
     /// The user showed or hid the sidebar - the bar's toggle, the shade.
@@ -86,6 +152,7 @@ final class WebSidebarView: WebDOMView {
     }
 
     override func release() {
+        slideRests()
         sidebar.release()
         detail.release()
         scrim.release()

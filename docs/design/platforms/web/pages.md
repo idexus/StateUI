@@ -426,6 +426,25 @@ the tree's first word, stand at once, the bar's parts with them: what the user
 first sees is the page itself (`data-moves`, the sidebar view's and the bar's).
 Where the user asks for less motion nothing moves.
 
+## A sidebar sliding beside words
+
+The style sheet slides the sidebar beside the detail; the host follows it on
+the runtime's frames ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)):
+a `SidebarSlide` keeping the style sheet's 320 milliseconds holds the frames
+and rests the slide, and each frame the detail's width says how far it has
+come (`roomProgress`). As the slide sets out from rest the detail's texts are
+bound: their boxes are read where the browser lays them out now
+(`laidOutSize`), the split stands once where it will rest - no transition,
+`data-moves` off - for the boxes to be read again, and stands back before
+anything draws, the transition then setting out from there. A slide turned
+back amid its way reads nothing: its bound boxes turn back from where they
+stand (`turnBoundWords`). Each step of the progress tells each bound text to
+measure again, and on the Web that writes its box: its width and height the
+bound size in its layout's flow (`boundBox`, over every least and most its
+layout gives it, and written again wherever a change places it anew), its
+words in the frame they rest in. At rest, the texts let go, the browser lays
+them out again. Over the detail, and with less motion, nothing is bound.
+
 ## Tabs
 
 A tabbed view is a `<section>`: a strip of its tabs over one cell its pages

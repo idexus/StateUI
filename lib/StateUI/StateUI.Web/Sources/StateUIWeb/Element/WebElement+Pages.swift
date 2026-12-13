@@ -55,6 +55,13 @@ extension WebElement {
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         }
         guard let split = view as? WebSidebarView else { return }
+        if let host {
+            split.slide(on: host.runtime.sidebarSlides, mount: element.mount)
+            split.layouts = host.runtime.travelingLayouts
+            split.reducesMotion = host.runtime.reducesMotion
+        }
+        let mounted = element
+        split.detailElement = { [weak mounted] in mounted?.arrangedChildren.dropFirst().first }
         split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
         if changed.contains(.showsSidebar) {
             split.present(element.value(.showsSidebar)?.bool == true, moves: wasDescribed)

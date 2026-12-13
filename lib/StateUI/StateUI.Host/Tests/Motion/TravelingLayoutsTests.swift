@@ -240,6 +240,29 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(layout.travelingLayouts.boundSize(of: 1, offered: 160))
     }
 
+    /// A room turning back amid its travel turns its bound boxes back from where they stand: each grows again toward
+    /// the box it stood in, its words laid out there - no box jumping as the room turns.
+    func testABoundBoxTurnsBackFromWhereItStands() {
+        let layout = HandWoundLayout()
+        let layouts: TravelingLayouts = layout.travelingLayouts
+        layouts.bindWords([1: (from: Size(width: 200, height: 21), to: Size(width: 100, height: 42))])
+        layouts.roomProgress = 0.3
+        let standing = layouts.boundSize(of: 1, offered: nil)
+
+        layouts.turnBoundWords()
+
+        XCTAssertEqual(layouts.roomProgress, 0.7, accuracy: 1e-9, "the progress the room has left")
+        let turned = layouts.boundSize(of: 1, offered: nil)
+        XCTAssertEqual(turned?.width ?? .nan, standing?.width ?? 0, accuracy: 1e-9, "its box where it stood")
+        XCTAssertEqual(turned?.height ?? .nan, standing?.height ?? 0, accuracy: 1e-9)
+        XCTAssertEqual(
+            layouts.boundWordsFrame(of: 1, box: Size(width: 170, height: 27.3), anchor: .init(across: 0, down: 0)),
+            Rect(x: 0, y: 0, width: 200, height: 21), "its words laid out in the box it set out from")
+        layouts.roomProgress = 1
+        XCTAssertEqual(layouts.boundSize(of: 1, offered: nil), Size(width: 200, height: 21), "back where it set out")
+        XCTAssertNil(layouts.boundWordsFrame(of: 2, box: Size(width: 1, height: 1), anchor: .init(across: 0, down: 0)))
+    }
+
     /// A bound text's box follows its room's progress, which nothing measured above it knows: each step of the
     /// progress, and the words let go, tell it and the layouts above it to measure again - a size made at one
     /// progress answers for no other.

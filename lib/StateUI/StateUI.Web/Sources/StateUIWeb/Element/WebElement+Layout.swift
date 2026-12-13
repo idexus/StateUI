@@ -6,10 +6,28 @@
 
 /// Children placed: each child's view in its layout, with its place written as CSS.
 extension WebElement {
-    /// The browser measures a layout again itself; the host writes again the size a motion layout's program says.
+    /// The browser measures a layout again itself; the host writes again the size a motion layout's program says,
+    /// and a text bound while the sidebar beside it slides the box it is bound to.
     func invalidateMeasurements() {
         (view as? WebSplitView)?.arrange()
         writeProgramSize()
+        standBound()
+    }
+
+    /// Stands a text bound while the room around it travels by itself at its bound box, its words in the frame they
+    /// rest in; let go, it stands by itself again.
+    /// Design: docs/design/platforms/web/pages.md#a-sidebar-sliding-beside-words
+    private func standBound() {
+        guard let view, let layouts = host?.runtime.travelingLayouts else { return }
+        guard let bound = layouts.boundSize(of: element.mount, offered: nil) else {
+            guard view.boundBox != nil else { return }
+            view.boundBox = nil
+            // One whose place travels keeps the frame its travel gives it.
+            if layouts.travel(of: element.mount) == nil { view.wordsFrame = nil }
+            return
+        }
+        view.boundBox = bound
+        view.wordsFrame = layouts.boundWordsFrame(of: element.mount, box: bound, anchor: element.layoutValues.wordsAnchor)
     }
 
     /// Writes the size a motion layout's program says as the size CSS takes a contained box to have.

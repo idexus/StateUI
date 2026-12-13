@@ -99,6 +99,12 @@ class WebDOMView {
     /// The CSS properties written over its layout's while its place travels, whose own values the cache keeps.
     var overridden: Set<String> = []
 
+    /// The size its box stands at in its layout's flow while the room around it travels by itself, written over its
+    /// own; nil while it is not bound. Design: docs/design/platforms/web/pages.md#a-sidebar-sliding-beside-words
+    var boundBox: Size? {
+        didSet { if boundBox != oldValue { writePlace() } }
+    }
+
     /// The direction the view writes in, which its logical sides follow.
     private(set) var isRightToLeft = false
 

@@ -24,6 +24,9 @@
 
     /// Whether it stands its words in the frame the host layer gives it while its box travels (`wordsFrame`).
     var takesWordsFrame: Bool { get }
+
+    /// The size its box stands at as the toolkit lays it out now: its place's, where the host places it.
+    var laidOutSize: Size { get }
 }
 
 extension PlacedView {
@@ -44,6 +47,9 @@ extension PlacedView {
 
     /// A view takes no words' frame unless it says so.
     public var takesWordsFrame: Bool { false }
+
+    /// The host lays the view out at its place.
+    public var laidOutSize: Size { Size(width: placedFrame.width, height: placedFrame.height) }
 }
 
 /// How one arrangement of a layout places its children.
@@ -166,6 +172,19 @@ extension PlacedView {
         roomProgress = 0
     }
 
+    /// The room turns back amid its travel: each bound box grows from the one it was bound to rest in back to the one
+    /// it stood in - at the progress the room has left, where it stands now - its words laid out there.
+    public func turnBoundWords() {
+        boundWords = boundWords.mapValues { (from: $0.to, to: $0.from) }
+        roomProgress = 1 - roomProgress
+    }
+
+    /// The frame the words of the child `mount`, bound while its room travels, stand in in a box `box` - laid out in
+    /// the box they will rest in, standing at `anchor` of it; nil for a child not bound.
+    public func boundWordsFrame(of mount: UInt64, box: Size, anchor: WordsOnTheWay.Anchor) -> Rect? {
+        boundWords[mount].map { WordsOnTheWay.frame(box: box, words: $0.to, anchor: anchor) }
+    }
+
     /// Lets the words go as the room rests: a child standing still stands its words itself at once; one traveling
     /// keeps its own frame.
     public func letWordsGo() {
@@ -204,7 +223,7 @@ extension PlacedView {
         var boxes: [UInt64: (size: Size, element: MountedElement)] = [:]
         func read(_ child: MountedElement) {
             if child.layoutValues.words != .none, let view = child.native?.placedView, view.takesWordsFrame {
-                boxes[child.mount] = (Size(width: view.placedFrame.width, height: view.placedFrame.height), child)
+                boxes[child.mount] = (view.laidOutSize, child)
             }
             child.children.forEach(read)
         }
@@ -473,11 +492,9 @@ extension PlacedView {
         view.travels(to: nil)
         view.placedFrame = target
         // Words bound while their room travels stand laid out in the box they will rest in, with each place of theirs.
-        let bound = boundWords[mount].map {
-            WordsOnTheWay.frame(
-                box: Size(width: target.width, height: target.height), words: $0.to,
-                anchor: seats[mount]?.anchor ?? WordsOnTheWay.Anchor(across: 0, down: 0))
-        }
+        let bound = boundWordsFrame(
+            of: mount, box: Size(width: target.width, height: target.height),
+            anchor: seats[mount]?.anchor ?? WordsOnTheWay.Anchor(across: 0, down: 0))
         Self.stand(view, wordsIn: bound)
     }
 

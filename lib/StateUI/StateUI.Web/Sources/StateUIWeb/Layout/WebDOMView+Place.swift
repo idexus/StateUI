@@ -37,25 +37,42 @@ extension WebDOMView: PlacedView {
         writeTransform(size: sized ? Size(width: traveling.width, height: traveling.height) : nil)
     }
 
-    /// Gives the view its own CSS back where a traveling place wrote over it.
+    /// Gives the view its own CSS back where a traveling place wrote over it - the size it is bound to, if any, in
+    /// its layout's flow.
     func clearSizeOverride() {
         for name in overridden.sorted() { WebRelay.setStyle(node, name, styled(name)) }
         overridden = []
+        if let boundBox { write(size: boundBox) }
     }
 
     /// The size the place passes through, its end margins making up the rest of the slot.
     private func override(width: Double, height: Double, slot: Rect) {
         let n: (Double) -> String = WebCSS.signedPixels
-        let written = [
-            ("width", n(width)), ("height", n(height)), ("min-width", "0"), ("min-height", "0"),
-            ("max-width", "none"), ("max-height", "none"),
+        write(size: Size(width: width, height: height))
+        write([
             ("margin-inline-end", "calc(\(styled("margin-inline-end") ?? "0px") + \(n(slot.width - width)))"),
             ("margin-block-end", "calc(\(styled("margin-block-end") ?? "0px") + \(n(slot.height - height)))"),
-        ]
-        for (name, value) in written {
+        ])
+    }
+
+    /// Stands the box at `size`, whatever least or most its layout gives it.
+    private func write(size: Size) {
+        let n: (Double) -> String = WebCSS.signedPixels
+        write([("width", n(size.width)), ("height", n(size.height)), ("min-width", "0"), ("min-height", "0"),
+               ("max-width", "none"), ("max-height", "none")])
+    }
+
+    private func write(_ styles: [(String, String)]) {
+        for (name, value) in styles {
             overridden.insert(name)
             WebRelay.setStyle(node, name, value)
         }
+    }
+
+    /// The browser lays the view out itself: its box there now.
+    var laidOutSize: Size {
+        let box = WebRelay.box(of: node)
+        return Size(width: box.width, height: box.height)
     }
 }
 
