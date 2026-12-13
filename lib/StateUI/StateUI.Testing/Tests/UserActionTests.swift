@@ -20,7 +20,7 @@ final class UserActionTests: XCTestCase {
     /// The view on `EveryActPage` an act is done to: a switch over every act, so an act the window offers that no
     /// view here takes fails to build.
     private static func view(for act: UserAction) -> String {
-        switch act {
+        switch act.kind {
         case .activate: "acts.button"
         case .tap, .performAccessibilityAction, .adjust: "acts.mail"
         case .toggle: "acts.switch"

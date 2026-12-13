@@ -80,6 +80,10 @@ are held as the field holds them - in its case, within its bound - a slider
 let go past an end stands at that end, and a color picked keeps its opacity
 only where the picker chooses it.
 
+An act is made by its name and handed over; a test never takes one apart,
+so an act the window comes to offer changes no test. Two acts are equal
+where they do the same.
+
 `value(_:)` reads a contract member - `TextElementContract.text`,
 `ToggleElementContract.isOn`, `VisualElementContract.accessibilityValue` - as the
 member's own type, nil where the view holds none. Like `perform(_:)`, it

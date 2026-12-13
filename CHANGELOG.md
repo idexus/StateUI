@@ -7,6 +7,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A test makes an act and never takes it apart.** `UserAction` is a value whose acts are its static members,
+  where it was an enumeration: `perform(.activate)`, `.type("Ada")`, `.tap(count: 2)` and every other act are
+  written as before, and two acts are still equal where they do the same. A `switch` over a `UserAction` no longer
+  builds - an act carrying a value (`.type`, `.pressDown`, `.slide`) is no pattern, and the compiler says so by
+  "member 'type' expects argument of type 'String'": a test that sorted acts keeps its own enumeration and makes
+  the act from it. In return the window gains an act with no test changed.
+  [Testing](docs/interface/testing.md)
 - **Studio owns its split workspace.** Applications compose resizable panels with
   `SplitView`, keep an editor alive across panels with `.identityScope(keeping:)`,
   and place commands in a local `Toolbar`. The library's `SplitWorkspace`, `SplitTab`

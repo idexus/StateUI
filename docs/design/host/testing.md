@@ -63,8 +63,14 @@ left out. Cleanup that needs those must finish before the host is closed.
 
 A test's window offers the acts it does and no others: its own `UserAction`, the
 part of the driver's acts that the window performs with no toolkit. An act the
-window cannot do is no case to write, rather than a failure at run time; a
+window cannot do is no name to write, rather than a failure at run time; a
 host's driver does every act of the driver's, which the window's map onto.
+A test makes an act by its name - `.activate`, `.type("Ada")` - and never
+takes one apart: `UserAction` is a value whose acts are its static members,
+equal where they do the same, so an act the window comes to offer changes no
+test. The list the window itself goes through whole is the value's own kind,
+closed inside the module: a new act fails to build until the window names it,
+maps it onto the driver's and `UserActionTests` does it to a view.
 A choice is made by the words the user sees - a picker's options - which the
 window finds once among them and hands the driver as their place; words the
 picker does not offer, or offers twice, fail naming them.

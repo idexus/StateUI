@@ -15,25 +15,6 @@ swift.conformance TestWindow: Swift.Sendable
 swift.conformance UserAction: Swift.CustomStringConvertible
 swift.conformance UserAction: Swift.Equatable
 swift.conformance UserAction: Swift.Sendable
-swift.enum UserAction: enum UserAction
-swift.enum.case UserAction.activate: case activate
-swift.enum.case UserAction.adjust(_:): case adjust(AccessibilityAdjustment)
-swift.enum.case UserAction.cancelPress: case cancelPress
-swift.enum.case UserAction.choose(_:): case choose(String)
-swift.enum.case UserAction.drag(to:): case drag(to: Point)
-swift.enum.case UserAction.focus: case focus
-swift.enum.case UserAction.lift: case lift
-swift.enum.case UserAction.performAccessibilityAction(_:): case performAccessibilityAction(String)
-swift.enum.case UserAction.pickColor(_:): case pickColor(Color)
-swift.enum.case UserAction.pickDate(_:): case pickDate(CalendarDate)
-swift.enum.case UserAction.pickTime(_:): case pickTime(ClockTime)
-swift.enum.case UserAction.pressDown(at:): case pressDown(at: Point)
-swift.enum.case UserAction.slide(to:): case slide(to: Double)
-swift.enum.case UserAction.step(up:): case step(up: Bool)
-swift.enum.case UserAction.submit: case submit
-swift.enum.case UserAction.tap(count:): case tap(count: Int)
-swift.enum.case UserAction.toggle: case toggle
-swift.enum.case UserAction.type(_:): case type(String)
 swift.init TestClock.init(): @MainActor init()
 swift.init TestWindow.init(motionLaw:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
@@ -64,3 +45,22 @@ swift.struct TestElement: @MainActor struct TestElement
 swift.struct TestFailure: struct TestFailure
 swift.struct TestPresentation: struct TestPresentation
 swift.struct TestViewID: struct TestViewID
+swift.struct UserAction: struct UserAction
+swift.type.method UserAction.adjust(_:): static func adjust(_ step: AccessibilityAdjustment) -> UserAction
+swift.type.method UserAction.choose(_:): static func choose(_ words: String) -> UserAction
+swift.type.method UserAction.drag(to:): static func drag(to point: Point) -> UserAction
+swift.type.method UserAction.performAccessibilityAction(_:): static func performAccessibilityAction(_ name: String) -> UserAction
+swift.type.method UserAction.pickColor(_:): static func pickColor(_ color: Color) -> UserAction
+swift.type.method UserAction.pickDate(_:): static func pickDate(_ day: CalendarDate) -> UserAction
+swift.type.method UserAction.pickTime(_:): static func pickTime(_ time: ClockTime) -> UserAction
+swift.type.method UserAction.pressDown(at:): static func pressDown(at point: Point) -> UserAction
+swift.type.method UserAction.slide(to:): static func slide(to value: Double) -> UserAction
+swift.type.method UserAction.step(up:): static func step(up: Bool) -> UserAction
+swift.type.method UserAction.tap(count:): static func tap(count: Int) -> UserAction
+swift.type.method UserAction.type(_:): static func type(_ words: String) -> UserAction
+swift.type.property UserAction.activate: static let activate: UserAction
+swift.type.property UserAction.cancelPress: static let cancelPress: UserAction
+swift.type.property UserAction.focus: static let focus: UserAction
+swift.type.property UserAction.lift: static let lift: UserAction
+swift.type.property UserAction.submit: static let submit: UserAction
+swift.type.property UserAction.toggle: static let toggle: UserAction

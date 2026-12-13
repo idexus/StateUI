@@ -5,49 +5,101 @@
 @_spi(Host) import StateUIHost
 
 /// What a user does to a view - a click, a toggle, words typed - which a test's window does as the user does.
-public enum UserAction: Equatable, Sendable, CustomStringConvertible {
+///
+/// A test makes an act by its name and hands it to `perform(_:)` or `send(_:)`:
+///
+///     try await field.perform(.type("Ada"))
+///     try await button.perform(.activate)
+///
+/// Two acts are equal where they do the same; an act is never taken apart, so the acts a window offers grow with
+/// no test changed.
+public struct UserAction: Equatable, Sendable, CustomStringConvertible {
+    /// Each act the window offers: the library's own closed list, which its switches go through whole.
+    enum Kind: Equatable, Sendable {
+        case activate
+        case tap(count: Int)
+        case toggle
+        case type(String)
+        case submit
+        case focus
+        case slide(to: Double)
+        case step(up: Bool)
+        case choose(String)
+        case pickDate(CalendarDate)
+        case pickTime(ClockTime)
+        case pickColor(Color)
+        case performAccessibilityAction(String)
+        case adjust(AccessibilityAdjustment)
+        case pressDown(at: Point)
+        case drag(to: Point)
+        case lift
+        case cancelPress
+    }
+
+    /// Which act this is.
+    let kind: Kind
+
     /// A button's click, a link's, a menu's item chosen.
-    case activate
+    public static let activate = UserAction(kind: .activate)
+
     /// A quick run of taps on the view.
-    case tap(count: Int)
+    public static func tap(count: Int) -> UserAction { UserAction(kind: .tap(count: count)) }
+
     /// A switch's or a check box's turn.
-    case toggle
+    public static let toggle = UserAction(kind: .toggle)
+
     /// A field's words, as typing leaves them.
-    case type(String)
+    public static func type(_ words: String) -> UserAction { UserAction(kind: .type(words)) }
+
     /// Enter pressed in a field.
-    case submit
+    public static let submit = UserAction(kind: .submit)
+
     /// The keyboard moved to the view.
-    case focus
+    public static let focus = UserAction(kind: .focus)
+
     /// A slider's thumb moved to a value.
-    case slide(to: Double)
+    public static func slide(to value: Double) -> UserAction { UserAction(kind: .slide(to: value)) }
+
     /// A stepper's button, up or down: one step, which a stepper at the end of its range does not take.
-    case step(up: Bool)
+    public static func step(up: Bool) -> UserAction { UserAction(kind: .step(up: up)) }
+
     /// A picker's choice, by the words its user sees.
-    case choose(String)
+    public static func choose(_ words: String) -> UserAction { UserAction(kind: .choose(words)) }
+
     /// A day picked from a date picker's calendar.
-    case pickDate(CalendarDate)
+    public static func pickDate(_ day: CalendarDate) -> UserAction { UserAction(kind: .pickDate(day)) }
+
     /// A time of day picked from a time picker's clock.
-    case pickTime(ClockTime)
+    public static func pickTime(_ time: ClockTime) -> UserAction { UserAction(kind: .pickTime(time)) }
+
     /// A color picked in a color picker's panel.
-    case pickColor(Color)
+    public static func pickColor(_ color: Color) -> UserAction { UserAction(kind: .pickColor(color)) }
+
     /// One of the view's actions performed, by its words, as a screen reader performs it.
-    case performAccessibilityAction(String)
+    public static func performAccessibilityAction(_ name: String) -> UserAction {
+        UserAction(kind: .performAccessibilityAction(name))
+    }
+
     /// The view stepped up or down as a screen reader steps it.
-    case adjust(AccessibilityAdjustment)
+    public static func adjust(_ step: AccessibilityAdjustment) -> UserAction { UserAction(kind: .adjust(step)) }
+
     /// A press going down on the view, at a point of the view as its layout placed it: a transform moving the view
     /// moves no point. It stays down until `lift` or `cancelPress`.
-    case pressDown(at: Point)
+    public static func pressDown(at point: Point) -> UserAction { UserAction(kind: .pressDown(at: point)) }
+
     /// The press under way moved to a point: past where it went down it is a drag, at the speed the window's clock
     /// gives its moves.
-    case drag(to: Point)
+    public static func drag(to point: Point) -> UserAction { UserAction(kind: .drag(to: point)) }
+
     /// The press under way let go where it stands: a drag's end, or - never moved - a tap or a click.
-    case lift
+    public static let lift = UserAction(kind: .lift)
+
     /// The press under way taken away, as a call arriving takes it: what it began ends as cancelled.
-    case cancelPress
+    public static let cancelPress = UserAction(kind: .cancelPress)
 
     /// The act's name, as a failure says what cannot be done.
     public var description: String {
-        switch self {
+        switch kind {
         case .activate: "activate"
         case .tap: "tap"
         case .toggle: "toggle"
@@ -74,7 +126,7 @@ public enum UserAction: Equatable, Sendable, CustomStringConvertible {
     /// - Throws: `DriverCannot` where the picker offers no choice of those words, or two.
     /// Design: docs/design/host/testing.md#the-acts-a-window-offers
     @MainActor func driven(on element: MountedElement, pressedAt: Point?) throws -> StateUIHost.DriverAction {
-        switch self {
+        switch kind {
         case .activate: return .activate
         case .tap(let count): return .tap(count: count)
         case .toggle: return .toggle

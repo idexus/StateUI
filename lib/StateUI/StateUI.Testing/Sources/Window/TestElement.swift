@@ -60,7 +60,7 @@ public struct TestElement {
         let element = try mounted()
         do {
             try window.driver.perform(action.driven(on: element, pressedAt: window.pressedAt), on: element)
-            switch action {
+            switch action.kind {
             case .pressDown(let point), .drag(let point): window.pressedAt = point
             case .lift, .cancelPress: window.pressedAt = nil
             default: break
