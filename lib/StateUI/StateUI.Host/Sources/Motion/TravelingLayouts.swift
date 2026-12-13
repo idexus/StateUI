@@ -133,8 +133,14 @@ extension PlacedView {
     /// stood in as the room set out, and the one it will rest in.
     private var boundWords: [UInt64: (from: Size, to: Size)] = [:]
 
-    /// How far a room traveling by itself has come: 0 where it set out, 1 where it rests.
-    public var roomProgress = 0.0
+    /// How far a room traveling by itself has come: 0 where it set out, 1 where it rests. Each step tells every bound
+    /// words child to measure again: its box follows the progress, which nothing measured above it knows.
+    public var roomProgress = 0.0 {
+        didSet { if roomProgress != oldValue { measureBoundAgain() } }
+    }
+
+    /// The elements of the words children bound, by mount.
+    private var boundElements: [UInt64: Weak<MountedElement>] = [:]
 
     /// Binds the words of every child under `element` that stands its words in a frame while the room around them
     /// travels by itself, every other box following the room live: the boxes they stand in are read, `rest` lays the
@@ -147,9 +153,11 @@ extension PlacedView {
         boundWords = [:]
         rest()
         let to = Self.wordsBoxes(under: element)
-        bindWords(from.reduce(into: [:]) { bound, box in
-            if let end = to[box.key] { bound[box.key] = (box.value, end) }
-        })
+        let bound = from.reduce(into: [UInt64: (from: Size, to: Size)]()) { bound, box in
+            if let end = to[box.key] { bound[box.key] = (box.value.size, end.size) }
+        }
+        boundElements = bound.keys.reduce(into: [:]) { elements, mount in elements[mount] = Weak(to[mount]?.element) }
+        bindWords(bound)
     }
 
     /// Binds each child's words in `bound`, by mount, to the box it stood in and the one it will rest in.
@@ -167,6 +175,16 @@ extension PlacedView {
             guard let seat = seats[mount], seat.standing == nil, let view = seat.view else { continue }
             Self.stand(view, wordsIn: nil)
         }
+        let elements = boundElements
+        boundElements = [:]
+        for element in elements.values { element.object?.native?.invalidateMeasurements() }
+    }
+
+    /// Tells every bound words child, and the layouts above it, to measure again.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    private func measureBoundAgain() {
+        guard !boundWords.isEmpty else { return }
+        for element in boundElements.values { element.object?.native?.invalidateMeasurements() }
     }
 
     /// The size a words child bound while its room travels is measured at: its box between the one it stood in and
@@ -180,13 +198,13 @@ extension PlacedView {
             height: bound.from.height + (bound.to.height - bound.from.height) * progress)
     }
 
-    /// The box each child under `element` that stands its words in a frame stands in, by mount: a button holding
-    /// content stands no words.
-    private static func wordsBoxes(under element: MountedElement) -> [UInt64: Size] {
-        var boxes: [UInt64: Size] = [:]
+    /// The box each child under `element` that stands its words in a frame stands in, and the child, by mount: a
+    /// button holding content stands no words.
+    private static func wordsBoxes(under element: MountedElement) -> [UInt64: (size: Size, element: MountedElement)] {
+        var boxes: [UInt64: (size: Size, element: MountedElement)] = [:]
         func read(_ child: MountedElement) {
             if child.layoutValues.words != .none, let view = child.native?.placedView, view.takesWordsFrame {
-                boxes[child.mount] = Size(width: view.placedFrame.width, height: view.placedFrame.height)
+                boxes[child.mount] = (Size(width: view.placedFrame.width, height: view.placedFrame.height), child)
             }
             child.children.forEach(read)
         }

@@ -371,7 +371,12 @@ its own before anything draws. That room is the split's as it stands now,
 less what the sidebar's column took of it as it last stood shown or folded
 (`DetailRoom`) - never the detail's own width remembered: a window resized
 while the sidebar was folded leaves that behind, and the boxes would grow
-toward a room the page never reaches. A button holding content stands no words: its
+toward a room the page never reaches. A bound text's box follows the
+room's progress, which nothing a layout measured knows: each step of the
+progress, and the words let go, tell each bound text and the layouts above
+it to measure again - a size made at one progress answers for no other, and
+a row kept at the height its caption had beside the sidebar would stand so
+after the caption came back to one line. A button holding content stands no words: its
 content's boxes follow the room as any. A sidebar sliding over the detail
 changes none of the detail's room and binds nothing: a page that comes as it
 slides away - a menu closing as it picks - has stood nowhere, and bound it

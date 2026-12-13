@@ -240,6 +240,36 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(layout.travelingLayouts.boundSize(of: 1, offered: 160))
     }
 
+    /// A bound text's box follows its room's progress, which nothing measured above it knows: each step of the
+    /// progress, and the words let go, tell it and the layouts above it to measure again - a size made at one
+    /// progress answers for no other.
+    func testABoundTextMeasuresAgainAsItsRoomComesAndAsItsWordsGo() throws {
+        OneTextApplication.register()
+        let runtime = HostRuntime(
+            clock: StillClock(), reducesMotion: { false },
+            makeNative: { $0.type == .text ? WordsNative() as any NativeElement : NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let root = try XCTUnwrap(runtime.tree.root)
+        let text = try XCTUnwrap(root.first(id: .named("words")))
+        let native = try XCTUnwrap(text.native as? WordsNative)
+        let layouts = runtime.travelingLayouts
+        layouts.bindWords(under: root) { native.placedFrame = Rect(x: 0, y: 0, width: 400, height: 13) }
+        XCTAssertNotNil(layouts.boundSize(of: text.mount, offered: nil), "the text is bound")
+
+        let bound = native.measuredAgain
+        layouts.roomProgress = 0.5
+        XCTAssertGreaterThan(native.measuredAgain, bound, "a step of the progress")
+        let stepped = native.measuredAgain
+        layouts.roomProgress = 0.5
+        XCTAssertEqual(native.measuredAgain, stepped, "no step, nothing measured again")
+        layouts.letWordsGo()
+        XCTAssertGreaterThan(native.measuredAgain, stepped, "the words let go")
+        let released = native.measuredAgain
+        layouts.roomProgress = 1
+        XCTAssertEqual(native.measuredAgain, released, "nothing bound, nothing measured again")
+    }
+
     /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box
     /// standing still - and nothing stands framed once they arrive.
     func testAnAlignmentChangedMovesTheWordsWithTheBoxStill() {
@@ -643,4 +673,35 @@ private final class HandWoundLayout {
         now = time
         travelingLayouts.follow(animator.advance(to: time, reducesMotion: reducesMotion))
     }
+}
+
+/// An application whose window shows one text.
+private struct OneTextApplication: Application {
+    var body: some Scene {
+        WindowGroup { VStack { Text("Words the room lays out").id("words") } }
+    }
+}
+
+/// A text's native half whose view stands its words in the frame it is given, counting how often it and the layouts
+/// above it were told to measure again.
+@MainActor
+private final class WordsNative: NativeElement, PlacedView {
+    let presentsView = true
+    var placedFrame = Rect(x: 0, y: 0, width: 200, height: 26)
+    var heldWords: Size?
+    var wordsFrame: Rect?
+    let takesWordsFrame = true
+    private(set) var measuredAgain = 0
+
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
+    func arrangeChildren() {}
+    func orderChildren() {}
+    func invalidateMeasurements() { measuredAgain += 1 }
+    func configureLayoutMotion() {}
+    func deactivate() {}
+    func travels(to destination: Rect?) {}
 }

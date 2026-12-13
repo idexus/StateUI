@@ -1712,6 +1712,71 @@ final class AppKitPageTests: XCTestCase {
         }
     }
 
+    /// A row whose caption takes two lines beside the sidebar and one without it, in a window narrowed while the
+    /// sidebar shows: as the sidebar folds away and opens again the row stands as tall as its title and caption on
+    /// every step of the way and once it rests - nothing of the lines the caption had stays behind.
+    @MainActor
+    func testARowStandsAsTallAsItsWordsAsTheSidebarFoldsAndOpens() throws {
+        let host = AppKitRuntime.running {
+            SidebarView { Text("Folders") } detail: {
+                VStack {
+                    Button("State and bindings", action: {}) {
+                        Grid {
+                            VStack {
+                                Text("State and bindings").id("title")
+                                Text("A view is a value, made again and again - and its state survives that, as any "
+                                    + "value does, whoever reads it.")
+                                    .font(.caption)
+                                    .maximumLines(2)
+                                    .id("caption")
+                            }
+                            .spacing(2)
+                            .horizontalAlignment(.fill)
+                        }
+                        .columns(.fill)
+                        .padding(horizontal: 16, vertical: 11)
+                        .id("content")
+                    }
+                    .id("row")
+                }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        window.layoutIfNeeded()
+        window.setContentSize(NSSize(width: 700, height: 800))
+        window.layoutIfNeeded()
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+        let (row, content, title, caption) = try (
+            XCTUnwrap(host.viewForTesting(id: .named("row"))), XCTUnwrap(host.viewForTesting(id: .named("content"))),
+            XCTUnwrap(host.viewForTesting(id: .named("title"))), XCTUnwrap(host.viewForTesting(id: .named("caption"))))
+        XCTAssertTrue(split.isEffectivelyPresentedForTesting, "the sidebar shows")
+        let around = row.frame.height - content.frame.height
+        func words() -> CGFloat { 11 + title.frame.height + 2 + caption.frame.height + 11 }
+
+        for (name, lines) in [("folding", -1.0), ("opening", 1)] {
+            let stood = caption.frame.height
+            split.splitController.toggleSidebar(nil)
+            var astray: [String] = []
+            var steps = 0
+            let bound = Date().addingTimeInterval(10)
+            while split.foldsForTesting, Date() < bound {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+                steps += 1
+                if abs(content.frame.height - words()) > 1 { astray.append("\(content.frame.height) for \(words())") }
+            }
+            window.layoutIfNeeded()
+
+            XCTAssertGreaterThan(steps, 3, "\(name), steps on the way")
+            XCTAssertTrue(astray.isEmpty, "\(name), the row as tall as its words on the way: \(astray.prefix(4))")
+            XCTAssertGreaterThan((caption.frame.height - stood) * lines, 5, "\(name), the caption from \(stood)")
+            XCTAssertEqual(content.frame.height, words(), accuracy: 0.5, "\(name), the row as tall as its words")
+            XCTAssertEqual(row.frame.height - content.frame.height, around, accuracy: 0.5, "\(name), the row as before")
+        }
+    }
+
     /// As the window's button opens the sidebar beside a detail whose words are wider than the room it will rest in,
     /// the detail follows the divider the whole way and arrives where it rests with no jump - its content's natural
     /// width no floor under the divider; in a window with room for them, the same.
