@@ -336,6 +336,10 @@ extension PlacedView {
         let anchorMoves = framesWords && formerAnchor != anchor && arrangement.law.animates
 
         guard !lanes.isEmpty || anchorMoves, Self.isReal(from), Self.isReal(target) else {
+            // A room moving by itself takes the box at once; words still turning to their anchor go on there.
+            if !arrangement.joins, framesWords, let running, Self.turns(running, toward: anchor, at: now()), Self.isReal(target) {
+                return goOnTurning(view, mount: mount, at: target, toward: anchor, running: running, natural: natural)
+            }
             arrive(view, at: target, mount: mount)
             return
         }
@@ -378,6 +382,37 @@ extension PlacedView {
         view.placedFrame = standing
         Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: startAnchor))
         onStart()
+    }
+
+    /// Whether `running` still carries a framed child's words toward `anchor` at `time`.
+    private static func turns(_ running: Animation, toward anchor: WordsOnTheWay.Anchor, at time: Double) -> Bool {
+        guard running.destination.count == 6, running.destination[4] == anchor.across,
+              running.destination[5] == anchor.down
+        else { return false }
+        let at = running.position(at: time).value
+        return at.count == 6 && (abs(at[4] - anchor.across) > 1e-9 || abs(at[5] - anchor.down) > 1e-9)
+    }
+
+    /// Stands `view`'s box at `target` at once - its room moved by itself - while its words go on toward `anchor` on
+    /// the way `running` set out on, at its pace: the same movement, told nothing new.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    private func goOnTurning(
+        _ view: any PlacedView, mount: UInt64, at target: Rect, toward anchor: WordsOnTheWay.Anchor,
+        running: Animation, natural: (Double) -> Size
+    ) {
+        let box = Self.lanes(target)
+        let animation = Animation(
+            from: box + running.from.suffix(2), destination: box + [anchor.across, anchor.down],
+            velocity: [0, 0, 0, 0] + running.velocity.suffix(2), law: running.law, began: running.began)
+        animator.start(animation, for: .placed(mount))
+        if seats[mount]?.destination != target || seats[mount]?.words == nil {
+            seats[mount]?.words = natural(target.width)
+        }
+        seats[mount]?.destination = target
+        seats[mount]?.standing = target
+        seats[mount]?.standingAnchor = Self.anchor(animation.position(at: now()).value)
+        view.placedFrame = target
+        Self.stand(view, wordsIn: seats[mount]?.wordsFrame(target, anchor: seats[mount]?.standingAnchor))
     }
 
     /// Stands each animating child where the animator put it.

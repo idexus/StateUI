@@ -394,7 +394,11 @@ start its reading's, a button's in the middle. New words show at once, laid
 out where the box is bound. The box travels its own size, never widened for
 its words, and cuts what stands past it; the anchor travels as two lanes
 more of the place's animation, so an alignment changed under a law moves
-the words from the old anchor to the new one while the box stands still.
+the words from the old anchor to the new one while the box stands still. A
+room that then moves by itself - a grid's columns or a padding traveling on
+their own - takes the box at once, as it always does, and the words go on to
+their anchor at the pace they set out at, measured again for each new box; a
+patch saying no motion ends the turn.
 The frame (`PlacedView.wordsFrame`) stands in the child's own coordinates
 while it travels and is taken away at every end - an arrival, a rest, a
 hide, a leave - when the child stands its words itself again. It is handed

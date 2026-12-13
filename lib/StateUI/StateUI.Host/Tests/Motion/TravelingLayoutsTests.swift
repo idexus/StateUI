@@ -257,6 +257,73 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
     }
 
+    /// Words turning to the middle in a room that then moves by itself - a grid's columns, a padding, each traveling
+    /// on its own - go on turning at their own pace while the box follows the room at once: placed again frame by
+    /// frame with no law, the box takes each place, the words keep their frame, measured for each new box.
+    func testWordsTurningGoOnAsTheRoomMovesByItself() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        func arrange(_ width: Double, patched: Bool) {
+            layout.arrange(
+                [(caption, 1, Rect(x: 0, y: 0, width: width, height: 21))], patched: patched, measured: [1],
+                words: words, anchors: [1: .middle])
+        }
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 100, height: 21))], measured: [1], words: words)
+        arrange(100, patched: true)
+        for (time, width) in [(20.0, 110.0), (40, 120), (60, 130), (80, 140)] {
+            layout.frame(at: time)
+            arrange(width, patched: false)
+        }
+        layout.frame(at: 100)
+
+        XCTAssertEqual(caption.placedFrame.width, 140, "the box where the room puts it, at once")
+        XCTAssertEqual(caption.wordsFrame?.width ?? 0, 60, accuracy: 1e-9, "its words still framed")
+        XCTAssertEqual(caption.wordsFrame?.x ?? .nan, (140 - 60) * 0.25, accuracy: 1e-9, "their anchor at its own pace")
+        XCTAssertEqual(layout.measuredAt[1], [100, 110, 120, 130, 140], "measured for each new box")
+
+        layout.frame(at: 200)
+        XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
+        XCTAssertEqual(caption.placedFrame.width, 140)
+    }
+
+    /// A box whose words' anchor stands still, met on its way by a room moving by itself, arrives whole - the box at
+    /// its place, the words its own - as any child of a room that resizes.
+    func testAFramedBoxMetByARoomMovingByItselfArrives() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 100, height: 21))], measured: [1], words: words)
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 200, height: 21))], measured: [1], words: words)
+        layout.frame(at: 50)
+        XCTAssertNotNil(caption.wordsFrame, "on its way, framed")
+
+        layout.arrange(
+            [(caption, 1, Rect(x: 0, y: 0, width: 220, height: 21))], patched: false, measured: [1], words: words)
+
+        XCTAssertEqual(caption.placedFrame.width, 220, "at its place at once")
+        XCTAssertNil(caption.wordsFrame, "its words its own")
+    }
+
+    /// A patch saying no motion amid the words' turn ends it: the box and the words stand where it says at once.
+    func testAPatchSayingNoMotionEndsTheTurn() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 100, height: 21))], measured: [1], words: words)
+        layout.arrange(
+            [(caption, 1, Rect(x: 0, y: 0, width: 100, height: 21))], measured: [1], words: words, anchors: [1: .middle])
+        layout.frame(at: 50)
+        XCTAssertNotNil(caption.wordsFrame, "turning, framed")
+
+        layout.places.layoutMotion = HostLayoutMotion(law: .none, lanes: .all)
+        layout.arrange(
+            [(caption, 1, Rect(x: 0, y: 0, width: 140, height: 21))], measured: [1], words: words, anchors: [1: .middle])
+
+        XCTAssertEqual(caption.placedFrame.width, 140, "at its place at once")
+        XCTAssertNil(caption.wordsFrame, "its words its own")
+    }
+
     /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box
     /// standing still - and nothing stands framed once they arrive.
     func testAnAlignmentChangedMovesTheWordsWithTheBoxStill() {

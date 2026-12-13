@@ -287,6 +287,52 @@ final class AppKitLayoutMotionTests: XCTestCase {
         }
     }
 
+    /// A text whose column widens while its words turn to the middle keeps them in their frame the whole way: their
+    /// anchor travels from the start to the middle as the box grows - never jumping there on the way's first frames.
+    @MainActor
+    func testAWideningTextsWordsTravelToTheMiddleInTheirFrame() throws {
+        var time = 0.0
+        let wide = State(wrappedValue: false)
+        let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
+            Grid {
+                Text("Words that move to the middle")
+                    .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                    .gridColumn(0)
+                    .id("words")
+            }
+            .columns(.proportional(wide.wrappedValue ? 9 : 2), .proportional(1))
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(600)
+            .height(100)
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        let text = try XCTUnwrap(host.viewForTesting(id: .named("words")) as? AppKitTextView)
+        content.layoutSubtreeIfNeeded()
+        let start = text.frame.width
+
+        wide.wrappedValue = true
+        host.runtime.pump.turn()
+        content.layoutSubtreeIfNeeded()
+        var framed: [Bool] = []
+        for step in 1...8 {
+            time = Double(step) * 20
+            host.advanceAnimationsForTesting()
+            content.layoutSubtreeIfNeeded()
+            framed.append(text.wordsFrame != nil)
+        }
+        let midway = text.frame.width
+        time = 400
+        host.advanceAnimationsForTesting()
+        content.layoutSubtreeIfNeeded()
+
+        XCTAssertGreaterThan(text.frame.width, start + 100, "its column widened")
+        XCTAssertLessThan(midway, text.frame.width - 1, "its box on its way")
+        XCTAssertEqual(framed, [Bool](repeating: true, count: 8), "its words framed every frame of the way")
+        XCTAssertNil(text.wordsFrame, "landed, it stands them itself")
+    }
+
     /// A label filling a stack whose width travels lays its words out at the width the stack is bound for: the
     /// stack lays its children out there, its own place traveling around them.
     @MainActor
