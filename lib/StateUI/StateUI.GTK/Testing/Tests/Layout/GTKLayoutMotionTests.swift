@@ -57,6 +57,30 @@ private struct WrappingPage: View {
     }
 }
 
+/// A button in one of `form`s - its picture beside its words, a split, a menu - whose words lengthen as a state
+/// says, in a stack 300 wide traveling on a 200 ms linear law.
+private struct LengtheningButtonPage: View {
+    let form: String
+    let long: State<Bool>
+
+    var body: some View {
+        VStack {
+            switch form {
+            case "picture":
+                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).horizontalAlignment(.center)
+            case "split":
+                Button(long.wrappedValue ? "Export the file" : "Export") {}.menu { Button("As PDF") {} }
+                    .horizontalAlignment(.center)
+            default:
+                Menu(long.wrappedValue ? "Share the file" : "Share") { Button("Mail") {} }.horizontalAlignment(.center)
+            }
+        }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        .width(300)
+        .verticalAlignment(.start)
+    }
+}
+
 /// Words in a stack as wide as they are, which travels on a 400 ms linear law as they change.
 private struct SaidPage: View {
     let open: State<Bool>
@@ -77,6 +101,76 @@ private struct SaidPage: View {
 /// A stack's children travel to the places a patch gives them; one that joins fades in, one hidden fades out first.
 @MainActor
 final class GTKLayoutMotionTests: XCTestCase {
+    /// A button's words beside its picture take no frame: its box grows its own size the whole way, cutting the words
+    /// that follow it, and lands exactly.
+    func testAPicturedButtonsBoxGrowsTheWholeWay() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let long = State(wrappedValue: false)
+            let host = GTKRuntime.running(clock: clock) { LengtheningButtonPage(form: "picture", long: long) }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            let start = button.laidOutFrame.width
+            let resting = gtk_widget_get_overflow(button.widget)
+
+            long.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now += 100
+            host.frame()
+            host.layOut()
+            let midway = button.laidOutFrame.width
+            let cut = gtk_widget_get_overflow(button.widget) == GTK_OVERFLOW_HIDDEN
+            clock.now += 200
+            host.frame()
+            host.layOut()
+            let end = button.laidOutFrame.width
+
+            XCTAssertGreaterThan(end, start + 10, "the button grew")
+            XCTAssertEqual(midway, (start + end) / 2, accuracy: 1.5, "its box halfway: \(start) to \(end)")
+            XCTAssertTrue(cut, "the box cuts its words on the way")
+            XCTAssertEqual(gtk_widget_get_overflow(button.widget), resting, "landed, it cuts as it did")
+        }
+    }
+
+    /// A split button's and a menu's lengthening words stand at the width they rest at on the way, in the middle of
+    /// the part holding them beside the arrow.
+    func testAMenusGrownWordsStandAsTheyRestOnTheWay() throws {
+        for form in ["split", "menu"] {
+            try onUIThread {
+                let clock = DriverClock()
+                let long = State(wrappedValue: false)
+                let host = GTKRuntime.running(clock: clock) { LengtheningButtonPage(form: form, long: long) }
+                host.layOut()
+                let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+                @MainActor func words() throws -> (width: Double, fromMiddle: Double) {
+                    let label = GTKWidget(try XCTUnwrap(button.captionLabel))
+                    let part = try XCTUnwrap(gtk_widget_get_parent(gtk_widget_get_parent(label)))
+                    var (words, holder) = (graphene_rect_t(), graphene_rect_t())
+                    _ = gtk_widget_compute_bounds(label, button.widget, &words)
+                    _ = gtk_widget_compute_bounds(part, button.widget, &holder)
+                    let middle = Double(words.origin.x + words.size.width / 2 - holder.origin.x - holder.size.width / 2)
+                    return (Double(words.size.width), middle)
+                }
+
+                long.wrappedValue = true
+                host.runtime.pump.turn()
+                host.layOut()
+                clock.now += 100
+                host.frame()
+                host.layOut()
+                let midway = try words()
+                clock.now += 200
+                host.frame()
+                host.layOut()
+                let rests = try words()
+
+                XCTAssertEqual(midway.width, rests.width, accuracy: 1, "\(form): its words at the width they rest at")
+                XCTAssertEqual(midway.fromMiddle, rests.fromMiddle, accuracy: 1, "\(form): in the middle of their part")
+            }
+        }
+    }
+
     /// Words standing in their frame while their box travels ask GTK no baseline past the least they ask, and are as
     /// tall as they stand in the frame whatever width they are measured for - measured below their own least width,
     /// GTK warns, every frame of the way.

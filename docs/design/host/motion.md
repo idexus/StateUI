@@ -410,7 +410,7 @@ jump.
 
 A view whose words cannot stand in such a frame - a button's words beside
 its picture, on GTK and the Web - lets it be: its words follow the box as it
-travels. A button holding content lays out no words: its content's boxes
+travels, the box cutting them and asking no least of them meanwhile. A button holding content lays out no words: its content's boxes
 follow the box as any. A label's words are all it draws (`LaidOutWords.bare`)
 and give up width in a row short of room; a button's stand in a box of its
 own (`.boxed`) and keep theirs.

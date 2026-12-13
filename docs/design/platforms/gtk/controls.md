@@ -41,7 +41,12 @@ class filling that box in its color - a brush's first color. A button's caption 
 a text's box of its own as the button's child, centered, and takes the same
 look, font and color, and the button its padding; its words' frame is given in
 the button's box, so a caption that grows or comes to wrap keeps the lines of
-where the button is going while the button travels, cut inside it. A plain
+where the button is going while the button travels, cut inside it. The words
+reach past the caption's own room as far as the frame reaches past the
+button's box, so a split's or a menu's words keep the room of their part
+beside the arrow and stand in its middle. A caption beside a picture takes no
+frame: while the button travels it follows the box, asking no least, and the
+button cuts it (`followsTravelingBox`). A plain
 button wears GTK's `text-button` look by hand: GTK gives it only to a label it
 makes itself.
 

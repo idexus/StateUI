@@ -281,6 +281,18 @@ final class GTKButtonView: GTKView {
     /// A caption alone stands in the button's words frame; one beside a picture, or content, stands none.
     override var takesWordsFrame: Bool { picture == nil && contentLayout == nil }
 
+    /// How the button cuts what it holds as it rests; nil while its place stands.
+    private var restingOverflow: GtkOverflow?
+
+    /// A caption beside a picture follows the box while its place travels, the box cutting it.
+    override func travels(to destination: Rect?) {
+        guard picture != nil, let caption else { return }
+        caption.followsTravelingBox = destination != nil
+        if destination != nil, restingOverflow == nil { restingOverflow = gtk_widget_get_overflow(widget) }
+        gtk_widget_set_overflow(widget, destination == nil ? restingOverflow ?? GTK_OVERFLOW_VISIBLE : GTK_OVERFLOW_HIDDEN)
+        if destination == nil { restingOverflow = nil }
+    }
+
     /// The caption it shows; nil where it shows none.
     override var shownWords: String? { wordsInSight ? words : nil }
 
