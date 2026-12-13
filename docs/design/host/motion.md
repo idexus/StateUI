@@ -368,7 +368,10 @@ from the box the layout sees while the room travels, and is one with it at
 rest, when the words are let go. A host finds the resting boxes as the slide
 sets out by laying the page out once in the room it will rest in, and back in
 its own before anything draws. A button holding content stands no words: its
-content's boxes follow the room as any.
+content's boxes follow the room as any. A sidebar sliding over the detail
+changes none of the detail's room and binds nothing: a page that comes as it
+slides away - a menu closing as it picks - has stood nowhere, and bound it
+would grow from no box at all in a room no frame lays out again.
 
 ## Words on the way
 

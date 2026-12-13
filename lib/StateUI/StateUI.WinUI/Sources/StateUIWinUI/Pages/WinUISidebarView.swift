@@ -118,13 +118,14 @@ final class WinUISidebarView: WinUILayoutView {
     /// The pane's width as the slide set out and where it will rest, while it slides.
     private var slidesFrom: (pane: Double, to: Double)?
 
-    /// As a slide sets out, binds the detail's texts: their boxes grow from the ones they stand in to the ones they
-    /// will rest in - the detail laid out once in its width at rest, beside the pane all but its width, without it
-    /// the whole - their words laid out there from the start; as the slide rests, told nil, lets them go.
+    /// As a slide beside the detail sets out, binds the detail's texts: their boxes grow from the ones they stand in
+    /// to the ones they will rest in - the detail laid out once in its width at rest, beside the pane all but its
+    /// width, without it the whole - their words laid out there from the start; as the slide rests, told nil, lets
+    /// them go. Over the detail its room stays, and nothing is bound.
     /// Design: docs/design/host/motion.md#a-sidebar-sliding
     private func bindWords(resting shown: Bool?) {
         guard let layouts, let element = detailElement(), let detail = pages.dropFirst().first?.view else { return }
-        guard let shown, let arranged else {
+        guard let shown, let arranged, beside else {
             slidesFrom = nil
             return layouts.letWordsGo()
         }

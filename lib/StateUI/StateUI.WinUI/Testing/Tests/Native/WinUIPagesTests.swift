@@ -213,24 +213,68 @@ final class WinUIPagesTests: XCTestCase {
             for (shown, name) in [(false, "out"), (true, "in"), (false, "out again")] {
                 let stood = notes[0].laidOutSlot.width
                 open.wrappedValue = shown
-                for _ in 0..<300 {
-                    WinUITestHost.pump(0.016)
-                    _ = host.runtime.core.runJobs()
-                    host.runtime.pump.turn()
-                    if split.slide?.target == nil, split.slide != nil { break }
-                }
-                // Until the runtime asks for no more frames: whatever the slide's end set moving has arrived.
-                for _ in 0..<300 where host.frameClock.held {
-                    WinUITestHost.pump(0.016)
-                    _ = host.runtime.core.runJobs()
-                    host.runtime.pump.turn()
-                }
-                WinUITestHost.pump(0.016)
+                Self.untilTheSlideRests(host, split)
                 XCTAssertNotEqual(
                     notes[0].laidOutSlot.width, stood, accuracy: 100, "slid \(name): the notes' room changed")
                 Self.assertStandInTheirBoxes(notes, "slid \(name)")
             }
         }
+    }
+
+    /// A page that comes as the sidebar over the detail slides out - a group picked from a menu that closes as it
+    /// picks - stands its words in their boxes once the slide rests: they stood nowhere as it set out, and the
+    /// detail's room stays as it was all the way.
+    func testAPageComingAsTheSidebarOverTheDetailSlidesOutStandsItsWords() throws {
+        try onUIThread {
+            let open = State(wrappedValue: false)
+            let path = State(wrappedValue: [Int]())
+            let host = WinUIRuntime.running(room: Size(width: 700, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    NavigationStack(path.projectedValue) {
+                        Text("Words of the home page.").pageTitle("Home")
+                    } destination: { _ in
+                        VStack {
+                            Text("Stacks, grids, layers, scrolling, sizing and transforms.").id("summary")
+                            Text("Stack layouts").id("row")
+                        }
+                        .pageTitle("Layout")
+                    }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle { Self.words(split.sidebar, "paneBeside") == "0" }
+            open.wrappedValue = true
+            host.settle { Self.words(split.sidebar, "paneOpen") == "1" }
+
+            path.wrappedValue = [1]
+            open.wrappedValue = false
+            Self.untilTheSlideRests(host, split)
+
+            let texts = ["summary", "row"].compactMap { host.view(id: .named($0)) as? WinUITextView }
+            XCTAssertEqual(texts.count, 2)
+            XCTAssertEqual(Self.words(split.sidebar, "paneOpen"), "0", "the pane closed")
+            Self.assertStandInTheirBoxes(texts, "the page picked")
+        }
+    }
+
+    /// Runs WinUI's own frames until the sidebar's slide rests and the runtime asks for no more: whatever the slide's
+    /// end set moving has arrived - the page laid out by WinUI's passes alone, as in an application.
+    @MainActor private static func untilTheSlideRests(_ host: WinUIRuntime, _ split: WinUISidebarView) {
+        for _ in 0..<300 {
+            WinUITestHost.pump(0.016)
+            _ = host.runtime.core.runJobs()
+            host.runtime.pump.turn()
+            if split.slide?.target == nil, split.slide != nil { break }
+        }
+        for _ in 0..<300 where host.frameClock.held {
+            WinUITestHost.pump(0.016)
+            _ = host.runtime.core.runJobs()
+            host.runtime.pump.turn()
+        }
+        WinUITestHost.pump(0.016)
     }
 
     /// Texts whose room widens and narrows again - one coming to fit a line, others wrapping at every width - stand
