@@ -9,7 +9,9 @@
 @_spi(Host) public enum WordsOnTheWay {
     /// The point of its box words stand by, across and down: 0 at the start, a half in the middle, 1 at the end.
     public struct Anchor: Equatable, Sendable {
+        /// Where across the box: 0 at its start, a half in its middle, 1 at its end.
         public var across: Double
+        /// Where down the box: 0 at its top, a half in its middle, 1 at its foot.
         public var down: Double
 
         /// The point `across` and `down` its box.
