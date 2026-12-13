@@ -193,6 +193,97 @@ final class GTKSidebarViewTests: XCTestCase {
         }
     }
 
+    /// As the sidebar beside the detail hides and shows in libadwaita's own animation, every box of the detail follows
+    /// the slide - a text's growing from the box it stood in to the one it rests in - its words laid out in the box
+    /// they rest in from the start and cut by the box on the way; resting, they stand by themselves.
+    func testTheDetailsWordsStandWhereTheSidebarRests() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = GTKRuntime.running {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text.hasPrefix("Words") })
+            host.settle { split.isPresented && gtk_widget_get_width(text.widget) > 0 }
+            guard !split.isCollapsed else { throw XCTSkip("the window collapses the split") }
+            for _ in 0..<40 { host.step() }
+            // libadwaita slides the sidebar only where GTK animates, which a host the test starts turns off.
+            Self.animate(true)
+            defer { Self.animate(false) }
+            var stood = Double(gtk_widget_get_width(text.widget))
+
+            for (shown, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shown
+                var (boxes, words): ([Double], [Double]) = ([], [])
+                for _ in 0..<60 {
+                    host.step()
+                    let box = Double(gtk_widget_get_width(text.widget))
+                    if boxes.last != box { boxes.append(box) }
+                    guard text.wordsFrame != nil else { continue }
+                    let laid = Double(gtk_widget_get_width(text.label))
+                    if words.last != laid { words.append(laid) }
+                }
+                let rests = Double(gtk_widget_get_width(text.widget))
+                XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the detail's room changed")
+                XCTAssertGreaterThan(boxes.count, 3, "sliding \(name), its box took the widths between: \(boxes)")
+                XCTAssertFalse(words.isEmpty, "sliding \(name), its words framed on the way")
+                XCTAssertTrue(
+                    words.allSatisfy { abs($0 - rests) <= 1 },
+                    "sliding \(name), its words laid out at \(words) for \(rests)")
+                XCTAssertNil(text.wordsFrame, "sliding \(name), rested, its words stand by themselves")
+                XCTAssertNotEqual(
+                    gtk_widget_get_overflow(text.widget), GTK_OVERFLOW_HIDDEN, "sliding \(name), nothing cut")
+                stood = rests
+            }
+        }
+    }
+
+    /// A page that comes as the sidebar over a collapsed split closes - a group picked from a menu that closes as it
+    /// picks - stands its words as tall as they are: over the detail no room travels, and nothing is bound.
+    func testAPageComingAsTheSidebarOverTheDetailClosesStandsItsWords() throws {
+        try onUIThread {
+            let open = State(wrappedValue: false)
+            let path = State(wrappedValue: [Int]())
+            let host = GTKRuntime.running { NarrowSplit(open: open, path: path) }
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
+            host.settle { split.isCollapsed }
+            XCTAssertTrue(split.isCollapsed, "the split collapsed, the sidebar over the detail")
+            Self.animate(true)
+            defer { Self.animate(false) }
+            let home = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("home")))
+            open.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertNil(host.runtime.travelingLayouts.boundSize(of: home.mount, offered: nil), "opening over it, unbound")
+            for _ in 0..<60 { host.step() }
+
+            path.wrappedValue = [1]
+            open.wrappedValue = false
+            for _ in 0..<60 { host.step() }
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text.hasPrefix("Words of a group") })
+            var natural: Int32 = 0
+            let width = gtk_widget_get_width(text.widget)
+            gtk_widget_measure(text.label, GTK_ORIENTATION_VERTICAL, width, nil, &natural, nil, nil)
+            XCTAssertNil(text.wordsFrame, "nothing framed")
+            XCTAssertEqual(gtk_widget_get_height(text.widget), natural, "as tall as its words, \(width) wide")
+        }
+    }
+
+    /// Turns GTK's animations on or off for the whole application.
+    @MainActor
+    private static func animate(_ animates: Bool) {
+        var value = GValue()
+        g_value_init(&value, g_type_from_name("gboolean"))
+        g_value_set_boolean(&value, animates ? 1 : 0)
+        g_object_set_property(
+            gtk_settings_get_default().map { UnsafeMutablePointer<GObject>($0) }, "gtk-enable-animations", &value)
+        g_value_unset(&value)
+    }
+
     /// The detail's header bar carries the sidebar's toggle, pressed in while it shows; the user hides the sidebar
     /// with it and the binding hears the user, then shows it again.
     func testTheDetailsToggleHidesAndShowsTheSidebar() throws {
@@ -248,5 +339,28 @@ final class GTKSidebarViewTests: XCTestCase {
             XCTAssertNotNil(navigation.pageBars.last?.sidebarToggle)
             XCTAssertEqual(host.windowTitle, "Page 2")
         }
+    }
+}
+
+/// A sidebar view in a window too narrow for both panes, its detail a stack the menu picks a group onto.
+private struct NarrowSplit: View {
+    @Environment(\.window) private var window
+    let open: State<Bool>
+    let path: State<[Int]>
+
+    var body: some View {
+        let window = self.window
+        return SidebarView {
+            TitledPage(title: "Menu")
+        } detail: {
+            NavigationStack(path.projectedValue) {
+                Text("Words of the home page.").id("home").pageTitle("Home")
+            } destination: { _ in
+                VStack { Text(String(repeating: "Words of a group the menu picked. ", count: 6)).id("picked") }
+                    .pageTitle("Group")
+            }
+        }
+        .showsSidebar(open.projectedValue)
+        .onCreated { window.width = 360 }
     }
 }

@@ -21,10 +21,15 @@ struct GTKLayoutChild: LayoutChild {
     /// Brings the view in as it is given its first place; nil for a view that simply appears.
     var enter: ((LayoutEntry) -> Void)?
 
+    /// The layouts its runtime places with, which bind a text's box while its room travels by itself.
+    weak var layouts: TravelingLayouts?
+
     /// The view's size for the width offered it, margin taken out (`LayoutValues.offer`, `sized`).
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
 
     func size(offered width: Double?, height: Double?) -> Size {
+        // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
+        if let bound = layouts?.boundSize(of: mount, offered: values.offer(width)) { return values.sized(bound) }
         // A view holding new words back is measured at their size.
         if let held = view.heldWords { return held }
         return values.sized(view.measure(width: values.offer(width), height: values.offerHeight(height)))

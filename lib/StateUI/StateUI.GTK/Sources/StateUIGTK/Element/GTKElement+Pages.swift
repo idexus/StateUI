@@ -139,6 +139,9 @@ extension GTKElement {
         case .sidebarView:
             guard let split = view as? GTKSidebarView else { return }
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
+            split.layouts = host?.runtime.travelingLayouts
+            let mounted = element
+            split.detailElement = { [weak mounted] in mounted?.arrangedChildren.dropFirst().first }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
         default:
             break

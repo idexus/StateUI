@@ -140,10 +140,12 @@ final class GTKSidebarView: GTKLayoutView {
         ProgramWrite.perform { adw_overlay_split_view_set_show_sidebar(native, shows ? 1 : 0) }
     }
 
-    /// The sidebar showed or hid: out of reach while closed, and said where it was not the program's move.
+    /// The sidebar showed or hid: out of reach while closed, its slide beside the detail followed, and said where it
+    /// was not the program's move.
     private func sidebarMoved() {
         keepTheClosedSidebarOutOfReach()
         let shows = adw_overlay_split_view_get_show_sidebar(native) != 0
+        followSlide(to: shows)
         guard !ProgramWrite.isWriting, shows != isPresented else { return }
         isPresented = shows
         onPresentationChanged?(shows)
@@ -193,6 +195,84 @@ final class GTKSidebarView: GTKLayoutView {
     override func arrange(in bounds: Rect) {
         bin.layout(bounds)
         adaptToFirstRoom(width: bounds.width)
+        if sliding == nil, !isCollapsed, let detail = detailWidget, gtk_widget_get_width(detail) > 0 {
+            detailRoom.stood(
+                Double(gtk_widget_get_width(detail)), in: Double(gtk_widget_get_width(split.widget)), shown: isPresented)
+        }
+    }
+
+    /// The layouts the detail's pages are placed with, and the detail's element: as the sidebar slides beside the
+    /// detail, the texts in it are bound while every box follows the slide live.
+    weak var layouts: TravelingLayouts?
+    var detailElement: () -> MountedElement? = { nil }
+
+    /// Where the detail rests, the sidebar shown and folded, in the split as it stands.
+    private var detailRoom = DetailRoom()
+
+    /// The detail's width as the slide set out and the width it rests at, while the sidebar slides beside it.
+    private var sliding: (from: Double, to: Double)?
+
+    /// The tick following the slide on GTK's frames; nought while none does.
+    private var tick: guint = 0
+
+    /// The widget the detail stands in: its frame, else its view's.
+    private var detailWidget: GTKWidget? {
+        detailBars?.widget ?? panes.dropFirst().first?.widget
+    }
+
+    /// As the sidebar sets out beside the detail, binds the texts of the detail's visible page - their boxes growing
+    /// from the ones they stand in to the ones they rest in, the page laid out once where it rests - and follows the
+    /// slide frame by frame; over the detail, where its room stays, nothing.
+    /// Design: docs/design/platforms/gtk/pages.md#a-sidebar-view
+    private func followSlide(to shows: Bool) {
+        guard let layouts, !isCollapsed, let element = detailElement(), let detail = detailWidget,
+              let content = element.visiblePage?.arrangedChildren.first?.gtk.view as? GTKPanelView
+        else { return }
+        let from = Double(gtk_widget_get_width(detail))
+        let room = Double(gtk_widget_get_width(split.widget))
+        let to = detailRoom.width(in: room, shown: shows, column: shows ? sidebarWidth(in: room) : 0)
+        guard from > 0, abs(to - from) >= 0.5 else { return }
+        sliding = (from: from, to: to)
+        let place = content.placedFrame
+        layouts.bindWords(under: element) {
+            GTKView.allocating += 1
+            defer { GTKView.allocating -= 1 }
+            content.allocate(width: max(0, place.width + to - from), height: place.height)
+        }
+        gtk_widget_queue_allocate(content.widget)
+        guard tick == 0 else { return }
+        tick = gtk_widget_add_tick_callback(split.widget, { _, _, data in
+            MainActor.assumeIsolated {
+                (GTKView.find(viewNumber(data)) as? GTKSidebarView)?.slideStep() == true ? 1 : 0
+            }
+        }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
+    }
+
+    /// One frame of the slide: how far it has come by the detail's width; false - its words let go - once the
+    /// detail stands where it rests, or the split collapsed.
+    private func slideStep() -> Bool {
+        guard let sliding, let layouts, !isCollapsed, let detail = detailWidget else { return slideRests() }
+        let width = Double(gtk_widget_get_width(detail))
+        let span = sliding.to - sliding.from
+        layouts.roomProgress = abs(span) < 0.5 ? 1 : (width - sliding.from) / span
+        return abs(width - sliding.to) < 0.5 ? slideRests() : true
+    }
+
+    /// The slide rests: the words let go, measured again where they stand.
+    private func slideRests() -> Bool {
+        sliding = nil
+        tick = 0
+        layouts?.letWordsGo()
+        return false
+    }
+
+    /// The sidebar's width beside the detail in a split `room` wide, as libadwaita gives it: its share of the room,
+    /// between its least and its most.
+    private func sidebarWidth(in room: Double) -> Double {
+        let unit = adw_overlay_split_view_get_sidebar_width_unit(native)
+        let least = adw_length_unit_to_px(unit, adw_overlay_split_view_get_min_sidebar_width(native), nil)
+        let most = adw_length_unit_to_px(unit, adw_overlay_split_view_get_max_sidebar_width(native), nil)
+        return min(max(room * adw_overlay_split_view_get_sidebar_width_fraction(native), least), most)
     }
 
     isolated deinit {
@@ -203,6 +283,9 @@ final class GTKSidebarView: GTKLayoutView {
 
     override func detach() {
         super.detach()
+        if tick != 0 { gtk_widget_remove_tick_callback(split.widget, tick) }
+        tick = 0
+        sliding = nil
         onPresentationChanged = nil
     }
 }

@@ -217,6 +217,17 @@ what it holds. While it is closed the sidebar takes no focus - GTK's
 hidden from assistive technology; both come back as it shows, so its slide
 stays libadwaita's own.
 
+Beside the detail, libadwaita lays the detail out at every width its slide
+passes through, and says neither how far it has come nor when it rests. As
+`show-sidebar` turns, the texts of the detail's visible page are bound
+([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)): the page's
+content laid out once in the room the detail rests in - the split's as it
+stands, less the sidebar's column as it last stood (`DetailRoom`), else
+libadwaita's own share of the room - and a tick on GTK's frames reads the
+detail's width as the slide's progress until it stands at that room, when
+the words are let go. Over the detail its room stays, and nothing is bound;
+with animations off the first frame rests.
+
 The sidebar stands on the sidebar view's material for its place ([a sidebar's
 material](../../host/pages.md#a-sidebars-material)) - over the detail where
 the split is collapsed, beside it otherwise - as a fill class of the host's
