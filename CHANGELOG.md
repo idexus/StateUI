@@ -9,10 +9,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **A test makes an act and never takes it apart.** `UserAction` is a value whose acts are its static members,
   where it was an enumeration: `perform(.activate)`, `.type("Ada")`, `.tap(count: 2)` and every other act are
-  written as before, and two acts are still equal where they do the same. A `switch` over a `UserAction` no longer
-  builds - an act carrying a value (`.type`, `.pressDown`, `.slide`) is no pattern, and the compiler says so by
-  "member 'type' expects argument of type 'String'": a test that sorted acts keeps its own enumeration and makes
-  the act from it. In return the window gains an act with no test changed.
+  written as before, and two acts are still equal where they do the same. A `switch` over a `UserAction` needs a
+  `default`, and an act carrying a value (`.type`, `.pressDown`, `.slide`) is no pattern in it - the compiler
+  says so by "member 'type' expects argument of type 'String'" - while an act carrying none (`.lift`, `.submit`)
+  still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
+  window gains an act with no test changed.
+  [Testing](docs/interface/testing.md)
+- **A test's window is made one way.** `TestWindow(motionLaw:clock:_:)` is its one initializer, `clock` left out
+  where the window runs its frames itself: `TestWindow(motionLaw: .none) { … }` and `TestWindow(clock: clock) { … }`
+  are written as before. A reference by its full name, `TestWindow.init(motionLaw:_:)`, is written
+  `TestWindow.init(motionLaw:clock:_:)`. What the library comes to offer arrives as a parameter with a default,
+  so a call keeps building; a function's full name is no part of that promise.
   [Testing](docs/interface/testing.md)
 - **Studio owns its split workspace.** Applications compose resizable panels with
   `SplitView`, keep an editor alive across panels with `.identityScope(keeping:)`,

@@ -48,33 +48,30 @@ public final class TestWindow {
 
     /// Shows `page` in a window, every change in it animating under `law` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
-    public convenience init(
-        motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
-    )
-        async throws {
-        try await Self.standing?.close()
-        self.init(driver: ToolkitlessDriver(), motionLaw: law, page)
-        try await settle(since: nil)
-    }
-
-    /// Shows `page` in a window standing at `clock`'s time, moving no time: a movement in it travels only as the
+    ///
+    /// Given a `clock`, the window stands at the clock's time and moves none: a movement in it travels only as the
     /// test advances the clock.
     ///
     ///     let clock = TestClock()
     ///     let window = try await TestWindow(clock: clock) { PanelPage() }
     ///
-    /// Acts are sent with `TestElement.send(_:)`, which waits for nothing; `flush()` shows what they changed at the
-    /// present time, and `clock.advance(by:)` moves it on.
+    /// Acts are then sent with `TestElement.send(_:)`, which waits for nothing; `flush()` shows what they changed at
+    /// the present time, and `clock.advance(by:)` moves it on.
     ///
     /// - Throws: `TestFailure` where `clock` already winds an open window.
     public convenience init(
-        motionLaw law: MotionLaw = .standard, clock: TestClock,
+        motionLaw law: MotionLaw = .standard, clock: TestClock? = nil,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) async throws {
-        if let wound = clock.window, wound.isOpen {
+        if let wound = clock?.window, wound.isOpen {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
         }
         try await Self.standing?.close()
+        guard let clock else {
+            self.init(driver: ToolkitlessDriver(), motionLaw: law, page)
+            try await settle(since: nil)
+            return
+        }
         self.init(driver: ToolkitlessDriver(), law: law, clock: clock, page)
         clock.window = self
         try await flush()
