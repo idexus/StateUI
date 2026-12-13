@@ -179,6 +179,13 @@ swift.conformance ColorPicker: StateUI.Views
 swift.conformance ColorPicker: Swift.Sendable
 swift.conformance ColorPickerContract: StateUI.WornContract
 swift.conformance ColorPickerContract: Swift.Sendable
+swift.conformance Complaint.Code: Swift.CustomStringConvertible
+swift.conformance Complaint.Code: Swift.Equatable
+swift.conformance Complaint.Code: Swift.Hashable
+swift.conformance Complaint.Code: Swift.Sendable
+swift.conformance Complaint: Swift.CustomStringConvertible
+swift.conformance Complaint: Swift.Equatable
+swift.conformance Complaint: Swift.Sendable
 swift.conformance Connectivity: Swift.Sendable
 swift.conformance ContentMode: Swift.Equatable
 swift.conformance ContentMode: Swift.Hashable
@@ -13930,6 +13937,10 @@ swift.property ClockTime.minute: var minute: Int
 swift.property ClockTime.second: var second: Int
 swift.property ClockTime.text: var text: String { get }
 swift.property ColorPicker.body: @MainActor var body: Never { get }
+swift.property Complaint.Code.description: var description: String { get }
+swift.property Complaint.code: let code: Complaint.Code?
+swift.property Complaint.description: var description: String { get }
+swift.property Complaint.message: let message: String
 swift.property Connectivity.networkAccess: @MainActor var networkAccess: NetworkAccess { get }
 swift.property Connectivity.transports: @MainActor var transports: [NetworkTransport] { get }
 swift.property ControlState.name: var name: String { get }
@@ -14293,6 +14304,8 @@ swift.struct Clipboard: @MainActor struct Clipboard
 swift.struct ClockTime: struct ClockTime
 swift.struct Color: struct Color
 swift.struct ColorPicker: @MainActor struct ColorPicker
+swift.struct Complaint.Code: struct Code
+swift.struct Complaint: struct Complaint
 swift.struct ControlState: struct ControlState<Target>
 swift.struct ConversionSources: @MainActor struct ConversionSources<Out, Sources> where Out : CarriedValue
 swift.struct DatePicker: @MainActor struct DatePicker
@@ -14452,7 +14465,7 @@ swift.type.method AxisValues.every(_:): static func every(_ step: Double) -> Axi
 swift.type.method Binding.multi(_:_:_:): @MainActor static func multi<A, B, each More>(_ a: Binding<A>, _ b: Binding<B>, _ more: repeat Binding<each More>) -> ConversionSources<Value, (A, B, (repeat each More))> where A : CarriedValue, B : CarriedValue, repeat each More : CarriedValue in extension where Value : CarriedValue
 swift.type.method Brush.linearGradient(_:from:to:): static func linearGradient(_ stops: [GradientStop], from start: Point = Point(x: 0, y: 0), to end: Point = Point(x: 0, y: 1)) -> Brush
 swift.type.method Brush.radialGradient(_:center:radius:): static func radialGradient(_ stops: [GradientStop], center: Point = Point(x: 0.5, y: 0.5), radius: Double = 0.5) -> Brush
-swift.type.method Complaints.route(to:): static func route(to hear: (@Sendable (String) -> Void)?)
+swift.type.method Complaints.route(to:): static func route(to hear: (@Sendable (Complaint) -> Void)?)
 swift.type.method Draw.fillArc(x:y:width:height:startAngle:endAngle:clockwise:): static func fillArc(x: Double, y: Double, width: Double, height: Double, startAngle: Double, endAngle: Double, clockwise: Bool) -> DrawCommand
 swift.type.method Draw.fillColor(_:): static func fillColor(_ value: Color) -> DrawCommand
 swift.type.method Draw.fillEllipse(x:y:width:height:): static func fillEllipse(x: Double, y: Double, width: Double, height: Double) -> DrawCommand
@@ -14731,6 +14744,9 @@ swift.type.property ColorPickerContract.choosesOpacity: static let choosesOpacit
 swift.type.property ColorPickerContract.color: static let color: ElementProperty<ColorPickerContract, Color>
 swift.type.property ColorPickerContract.colorChanged: static let colorChanged: ElementEvent<ColorPickerContract, Color>
 swift.type.property ColorPickerContract.name: static var name: String { get }
+swift.type.property Complaint.Code.elementGone: static let elementGone: Complaint.Code
+swift.type.property Complaint.Code.repeatedIdentity: static let repeatedIdentity: Complaint.Code
+swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code
 swift.type.property ContentModeElementContract.contentMode: static let contentMode: ElementProperty<ContentModeElementContract, ContentMode>
 swift.type.property ContentModeElementContract.name: static let name: String
 swift.type.property ContextMenuContract.name: static var name: String { get }

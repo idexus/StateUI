@@ -188,7 +188,7 @@ final class PlacedShapesTests: XCTestCase {
     /// bar.
     func testARefusedPlacedButtonIsSaidOnceAndStandsOnNoBar() {
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
         let made = bar { ToolbarBuilder.buildExpression(Button("Pan") {}.onPanUpdated { _ in }.placement(at: .end)) }
         XCTAssertEqual(heard.withLock { $0 }.count, 1, "\(heard.withLock { $0 })")

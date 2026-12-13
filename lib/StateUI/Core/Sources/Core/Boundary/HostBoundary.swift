@@ -364,9 +364,10 @@
     /// Whether any state or engine is waiting for a host cycle.
     public static var cyclesPending: Bool { Renderer.shared.cycleAwake() }
 
-    /// Says, once a process, what the host layer found an application doing that it cannot serve as written.
-    public static func complain(_ message: String) {
-        StateUI.complain(message)
+    /// Says, once a process, what the host layer found an application doing that it cannot serve as written -
+    /// under `code`, where the complaint has one.
+    public static func complain(_ message: String, code: Complaint.Code? = nil) {
+        StateUI.complain(message, code: code)
     }
 
     /// The host shows `value` for a property the application reads on the view at `place`

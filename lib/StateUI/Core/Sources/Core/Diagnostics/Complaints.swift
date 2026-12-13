@@ -10,19 +10,21 @@ import Synchronization
 /// what it can be, a write refused. Each goes where the application routes them; else to the host's log, where the
 /// host keeps one, else to the standard output.
 ///
-///     Complaints.route { words in logger.notice("\(words)") }
+///     Complaints.route { complaint in logger.notice("\(complaint)") }
 public enum Complaints {
-    /// Routes every complaint from now on to `hear`, called on the thread that complains; nil sends them back to the
-    /// host's log, or to the standard output where the host keeps none.
-    public static func route(to hear: (@Sendable (String) -> Void)?) {
+    /// Routes every complaint from now on to `hear`, called on the thread that complains - a `Complaint`, its
+    /// words and the code naming it; nil sends them back to the host's log, or to the standard output where the
+    /// host keeps none.
+    public static func route(to hear: (@Sendable (Complaint) -> Void)?) {
         SaidOnce.shared.route(hear)
     }
 }
 
 /// Says, once per process, that a value an application handed this library was
-/// not one it could use; the caller carries on with what it used instead.
-func complain(_ message: String) {
-    SaidOnce.shared.say(message)
+/// not one it could use; the caller carries on with what it used instead. `code` names the complaint where it has
+/// a code.
+func complain(_ message: String, code: Complaint.Code? = nil) {
+    SaidOnce.shared.say(message, code: code)
 }
 
 /// Whether anything said so far holds `words` - what a test asks.
@@ -34,14 +36,14 @@ func hasComplained(_ words: String) -> Bool {
     /// Routes every complaint the application routes nowhere to `log` - the host's own - instead of the standard
     /// output; nil sends them there again.
     /// Design: docs/design/core/diagnostics.md#complaints
-    public static func routeByDefault(to log: (@Sendable (String) -> Void)?) {
+    public static func routeByDefault(to log: (@Sendable (Complaint) -> Void)?) {
         SaidOnce.shared.routeByDefault(log)
     }
 
     /// Says `message` once a process, as the library says what an application handed it that it cannot use: what a
-    /// host finds wrong with the tree it was given.
-    public static func say(_ message: String) {
-        complain(message)
+    /// host finds wrong with the tree it was given - under `code`, where the complaint has one.
+    public static func say(_ message: String, code: Complaint.Code? = nil) {
+        complain(message, code: code)
     }
 
     /// Says once a process, by the transition id and scope the application wrote, that the id crossing as `id`, in

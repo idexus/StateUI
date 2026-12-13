@@ -37,9 +37,9 @@ struct ComplaintsSample: SampleContent, ExampleContent {
         }
         .spacing(10)
         .onCreated {
-            // Each complaint comes on the thread that complained, and is posted here.
+            // Each complaint comes on the thread that complained, and is posted here: its code, then its words.
             let heard = $heard
-            Complaints.route { words in heard.post { $0 + [words] } }
+            Complaints.route { complaint in heard.post { $0 + ["\(complaint)"] } }
         }
         .onDestroying { Complaints.route(to: nil) }
     }
@@ -57,7 +57,7 @@ struct ComplaintsSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each is said once a process; the Inspector's Complaints list them all.")
+        Text("Each is said once a process, its code before its words; the Inspector's Complaints list them all.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

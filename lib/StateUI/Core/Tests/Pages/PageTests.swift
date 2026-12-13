@@ -456,7 +456,7 @@ final class PageTests: XCTestCase {
     /// view's detail it is left out, and said so.
     func testASidebarViewStandsOnlyAtTheRootOfAWindowOrASheet() {
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
         let (path, sheet) = (State<[Int]>([]), State(wrappedValue: true))
         func split() -> some View { SidebarView { Plain() } detail: { Plain() } }
@@ -482,7 +482,7 @@ final class PageTests: XCTestCase {
             var body: some View { SidebarView { Plain().pageTitle("Places") } detail: { Plain() } }
         }
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
         func root(_ shown: some View) throws -> HostPatch {
             let window = Node.window(showing: { Node.page(shown) }, session: WindowSession()).built

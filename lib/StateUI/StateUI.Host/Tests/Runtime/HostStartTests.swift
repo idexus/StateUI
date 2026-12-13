@@ -45,8 +45,12 @@ final class HostStartTests: XCTestCase {
         defer { Complaints.routeByDefault(to: nil) }
 
         Complaints.say("HostStartTests: said to the host")
+        Complaints.say("HostStartTests: said under a code", code: .elementGone)
 
-        XCTAssertEqual(heard.lines, ["StateUI Test: HostStartTests: said to the host\n"])
+        XCTAssertEqual(heard.lines, [
+            "StateUI Test: HostStartTests: said to the host\n",
+            "StateUI Test: [ELEMENT_GONE] HostStartTests: said under a code\n",
+        ])
     }
 
     /// A log that writes nowhere.

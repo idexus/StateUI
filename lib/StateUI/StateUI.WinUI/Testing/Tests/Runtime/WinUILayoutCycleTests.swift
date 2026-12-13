@@ -18,7 +18,7 @@ final class WinUILayoutCycleTests: XCTestCase {
     /// Design: docs/design/platforms/winui/layout.md#a-layout-that-does-not-settle
     func testALayoutThatNeverSettlesIsComplainedOf() throws {
         try onUIThread {
-            Complaints.route { words in said.withLock { $0.append(words) } }
+            Complaints.route { complaint in said.withLock { $0.append(complaint.message) } }
             defer { Complaints.route(to: nil) }
             let host = WinUIRuntime.running { VStack { Text("Settled") } }
             host.layOut()

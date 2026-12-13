@@ -15,6 +15,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **A complaint is a value with a code.** `Complaints.route(to:)` hands its closure a `Complaint` - `message`, the
+  words, and `code`, a `Complaint.Code` naming the complaint (`.repeatedIdentity`, `.supersededRun`, `.elementGone`;
+  nil where the library has given it none yet) - where it handed the words as a `String`. A route that interpolates
+  what it hears builds as before and now prints the code in brackets before the words; one that keeps or hands on
+  the words writes `complaint.message` where the compiler says "cannot convert value of type 'Complaint' to
+  expected argument type 'String'", and a function of a `String` passed as the route is wrapped,
+  `Complaints.route { log($0.message) }`. A test asks for the code, `complaint.code == .repeatedIdentity`, where it
+  matched the words; the words may be mended between versions, the code stays. The host's log writes the code
+  before the words too.
+  [Complaints](docs/interface/composition-and-identity.md#complaints)
 - **An action's uncaught error fails the act that ran it.** In a test's window an error that an action throws and
   nobody catches now fails its act - `perform(_:)`, or the `flush()` or the clock's advance after a `send(_:)` - as
   a `TestFailure` saying the error, once; the act returned as though nothing had happened. A handler the action's

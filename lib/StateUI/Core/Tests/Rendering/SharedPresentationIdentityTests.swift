@@ -88,7 +88,7 @@ final class SharedPresentationIdentityTests: XCTestCase {
     /// A SCOPE WITH NO TRANSITION ID makes the view one with nothing, and is said once.
     func testAScopeWithNoTransitionIDIsSaid() {
         let heard = Heard()
-        Complaints.route(to: { heard.words.append($0) })
+        Complaints.route(to: { heard.words.append($0.message) })
         defer { Complaints.route(to: nil) }
         Renders().render(VStack { Text("title").transitionScope("a card alone") }.node)
         XCTAssertTrue(heard.words.contains { $0.contains("\"a card alone\" and no transition id") }, "\(heard.words)")

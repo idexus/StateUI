@@ -78,7 +78,8 @@ final class HandlerRun: Sendable {
 
         complain("\(what()) came from a run that a later event, its task's cancellation or its element leaving "
             + "superseded; it was refused. A run changes nothing once superseded: work that must outlive its element "
-            + "- a save after the sheet closed - goes to a task of its own, `Task.detached { await model.save() }`.")
+            + "- a save after the sheet closed - goes to a task of its own, `Task.detached { await model.save() }`.",
+            code: .supersededRun)
         return false
     }
 

@@ -81,7 +81,8 @@ struct LentPart<Value> {
         if whole.derived { _ = ReadScope.collect(whole.record) }
         guard road.get(owner) != nil else {
             complain("A write through a part of a state to an element its collection no longer has - "
-                + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")
+                + "the list shrank under it - was dropped. Hand the element's identity rather than its index.",
+                code: .elementGone)
             return false
         }
 

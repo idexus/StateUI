@@ -104,7 +104,7 @@ final class MenuAsAViewTests: XCTestCase {
     /// write.
     func testOnABarWhatIsLeftOutIsSaidOfTheMenu() {
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
         _ = ToolbarButton(projecting: Menu("Sort") { Button("By name") }.width(120))
         let said = heard.withLock { $0 }

@@ -13,8 +13,8 @@ final class LivingLayoutSampleTests: XCTestCase {
     /// Every row added is a row of its own: added past the names the sample cycles through, no two rows share an
     /// identity, as the library would say.
     func testEveryRowAddedIsARowOfItsOwn() async throws {
-        let said = Mutex<[String]>([])
-        Complaints.route { words in said.withLock { $0.append(words) } }
+        let said = Mutex<[Complaint]>([])
+        Complaints.route { complaint in said.withLock { $0.append(complaint) } }
         defer { Complaints.route(to: nil) }
         let window = try await TestWindow(motionLaw: .none) { LivingLayoutSample() }
 
@@ -22,6 +22,6 @@ final class LivingLayoutSampleTests: XCTestCase {
         try await window.element("living.shuffle").perform(.activate)
         try await window.element("living.remove").perform(.activate)
 
-        XCTAssertEqual(said.withLock { $0 }.filter { $0.contains("share the identity") }, [])
+        XCTAssertEqual(said.withLock { $0 }.filter { $0.code == .repeatedIdentity }, [])
     }
 }

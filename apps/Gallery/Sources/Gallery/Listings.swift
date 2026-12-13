@@ -2979,9 +2979,9 @@ enum Listings {
             }
             .spacing(10)
             .onCreated {
-                // Each complaint comes on the thread that complained, and is posted here.
+                // Each complaint comes on the thread that complained, and is posted here: its code, then its words.
                 let heard = $heard
-                Complaints.route { words in heard.post { $0 + [words] } }
+                Complaints.route { complaint in heard.post { $0 + ["\(complaint)"] } }
             }
             .onDestroying { Complaints.route(to: nil) }
         }

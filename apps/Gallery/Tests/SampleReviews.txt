@@ -26,7 +26,7 @@ ChangingDeckSample.swift 96a853d679f4044e
 ClipboardSample.swift d23bb53880359dd6
 ColorPickerSample.swift 74801b0646fe1789
 CommonBoardSample.swift d1e65bbdccafbe9f
-ComplaintsSample.swift 411e29190a216d44
+ComplaintsSample.swift 17c8ccc8e1472023
 ConcurrentAnimationSample.swift b00bf3599cd34e0d
 ConcurrentStateSample.swift 68286186d4b773e9
 ConnectivitySample.swift 43e29d1dc47ad77f

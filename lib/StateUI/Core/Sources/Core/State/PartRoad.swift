@@ -290,7 +290,8 @@ final class LastElement<Element> {
                 + "Hand the element's identity rather than its index.")
         }
         complain("A read through a part of a state of an element its collection no longer has - the list shrank "
-            + "under it - answered the element as it stood last. Hand the element's identity rather than its index.")
+            + "under it - answered the element as it stood last. Hand the element's identity rather than its index.",
+            code: .elementGone)
         return element
     }
 }

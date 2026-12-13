@@ -128,7 +128,7 @@ final class LinkInMenusAndBarsTests: XCTestCase {
     /// The group's placement applies to all of its items.
     func testAPlacedLinksPlaceIsLeftOutOfAGroup() throws {
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
 
         let renders = Renders()

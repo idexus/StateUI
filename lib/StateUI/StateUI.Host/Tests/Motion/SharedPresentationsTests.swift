@@ -788,7 +788,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// on the page, are one, and nothing is said.
     func testAnIdOnMoreThanOneViewMakesNothingOneAndIsSaid() {
         let heard = Heard()
-        Complaints.route(to: { heard.words.append($0) })
+        Complaints.route(to: { heard.words.append($0.message) })
         defer { Complaints.route(to: nil) }
         func key(_ name: String) -> Int { Renderer.shared.transitionNumbers.number(for: AnyHashable(name)) }
         func said(_ name: String) -> Bool { heard.words.contains { $0.contains("\"\(name)\" stands on more than one") } }

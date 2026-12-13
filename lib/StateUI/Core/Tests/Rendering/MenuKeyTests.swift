@@ -77,7 +77,7 @@ final class MenuKeyTests: XCTestCase {
     /// `.id` after a join is said and leaves the join standing.
     func testOnlyAJoinNamesThePlatformsMenu() throws {
         let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
 
         XCTAssertEqual(Renders().render(submenu(Menu("Plik") {}.joins(.file))).menuKey, .standard(.file))

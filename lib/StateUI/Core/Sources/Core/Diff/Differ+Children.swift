@@ -193,7 +193,7 @@ extension Differ {
     /// Design: docs/design/core/identity-and-diffing.md#repeated-ids
     static func sayRepeated(_ identity: AuthoredIdentity) {
         complain("two siblings share the identity \"\(Node.described(identity))\": the second is told apart by where "
-            + "it stands, not by what it is; give each its own (`id:`).")
+            + "it stands, not by what it is; give each its own (`id:`).", code: .repeatedIdentity)
     }
 }
 

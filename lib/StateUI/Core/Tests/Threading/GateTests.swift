@@ -578,7 +578,7 @@ final class GateTests: XCTestCase {
         landed.storage.name(once: "routedRefusal")
         let heard = State(wrappedValue: [String]())
         let route = heard.projectedValue
-        Complaints.route { words in route.post { $0 + [words] } }
+        Complaints.route { complaint in route.post { $0 + [complaint.message] } }
         defer { Complaints.route(to: nil) }
         let (renders, id) = button(.runConcurrently) {
             await latch.wait()

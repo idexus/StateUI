@@ -425,8 +425,8 @@ on the thread that complained:
 ```swift
 struct LoggingApp: Application {
     init() {
-        Complaints.route { words in
-            print("[StateUI] \(words)")
+        Complaints.route { complaint in
+            print("[StateUI] \(complaint)")
         }
     }
 
@@ -436,6 +436,21 @@ struct LoggingApp: Application {
 
 `Complaints.route(to: nil)` sends them back to the host's log, or to the
 standard output where the host keeps none.
+
+A complaint is a `Complaint`: its `message`, the words for a reader, and its
+`code`, which names the complaint. The words may be mended between versions;
+the code stays, so a test and a log's reader ask for the code -
+`complaint.code == .repeatedIdentity`. Written out, a complaint is its code
+in brackets before its words, `[REPEATED_IDENTITY] two siblings share …`. A
+complaint the library has given no code yet has a `code` of nil and is
+written as its words alone; a code is compared, never switched over, as the
+library comes to name more:
+
+| Code | Said when | What to do |
+|---|---|---|
+| `REPEATED_IDENTITY` | Two siblings were given one identity | Give each its own, `id:` |
+| `SUPERSEDED_RUN` | A change came from a run that a later event, its task's cancellation or its element leaving superseded | Give work that must outlive its element a task of its own |
+| `ELEMENT_GONE` | A part of a state named an element its collection no longer has | Hand on the element's identity, not its index |
 
 ## Recovery and resynchronization
 

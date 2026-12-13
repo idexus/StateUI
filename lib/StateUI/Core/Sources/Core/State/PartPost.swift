@@ -36,7 +36,7 @@ struct PartPost<Target: PostTarget>: PostEntry where Target.Value: Sendable {
     func land() {
         guard target.reaches() else {
             return complain("A post to an element its collection no longer has - the list shrank before the post's "
-                + "job ran - was dropped. Post by the element's identity rather than its index.")
+                + "job ran - was dropped. Post by the element's identity rather than its index.", code: .elementGone)
         }
 
         var landing = value?.value ?? target.standing
