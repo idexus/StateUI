@@ -22,48 +22,48 @@ final class WebSuiteTests: XCTestCase {
 
     /// Every family, as `conformance run --all` asks for the class whole, runs each in a program of its own: one
     /// program holding them all strands the handlers its later families resume.
-    func testEveryFamilyRunsApartWhenTheClassIsAskedWhole() {
-        XCTAssertTrue(WebSuite.split(listed, filter: ConformanceRun.filter(for: .web, families: nil)) == ([], [
+    func testEveryFamilyRunsApartWhenTheClassIsAskedWhole() throws {
+        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter(ConformanceRun.filter(for: .web, families: nil))) == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
     }
 
-    /// A run says what it was asked for and lists nothing of - a family, a class, a test none of the listed, a filter
-    /// naming nothing - and a listing that came back empty, as a failed or a timed-out one does, lacks every family:
-    /// no test ran, so the run cannot pass.
-    func testWhatIsListedNothingOfIsSaid() {
+    /// A run says what it was asked for and lists nothing of - a family, a class, a test none of the listed - and a
+    /// listing that came back empty, as a failed or a timed-out one does, lacks every family: no test ran, so the
+    /// run cannot pass.
+    func testWhatIsListedNothingOfIsSaid() throws {
         XCTAssertEqual(WebSuite.missing(listed, filter: nil), [])
-        XCTAssertEqual(WebSuite.missing(listed, filter: "Button,WebLookTests,WebRelayTests/testOne"), [])
-        XCTAssertEqual(WebSuite.missing(listed, filter: "Bogus,Slider"), ["Bogus"])
-        XCTAssertEqual(WebSuite.missing(listed, filter: " , , "), [" , , "])
+        XCTAssertEqual(WebSuite.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")), [])
+        XCTAssertEqual(WebSuite.missing(listed, filter: try TestFilter("Bogus,Slider")), ["Bogus"])
         XCTAssertEqual(WebSuite.missing([], filter: nil), ["WebConformanceTests"])
-        XCTAssertEqual(WebSuite.missing([], filter: ConformanceRun.filter(for: .web, families: ["Button"])), ["Button"])
+        XCTAssertEqual(WebSuite.missing([], filter: try TestFilter(ConformanceRun.filter(for: .web, families: ["Button"]))), ["Button"])
     }
 
     /// A name is listed only whole: a family, class or test whose name another's begins with stands in for nothing.
-    func testANameIsListedOnlyWhole() {
+    func testANameIsListedOnlyWhole() throws {
         let listed = ["StateUIWebTests.WebConformanceTests/testButtonMenu2", "StateUIWebTests.WebLookTestsExtra/testPaint",
                       "StateUIWebTests.WebRelayTests/testOneMore"]
-        let missing = WebSuite.missing(listed, filter: "Button,WebLookTests,WebRelayTests/testOne,ButtonMenu")
+        let missing = WebSuite.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne,ButtonMenu"))
         XCTAssertEqual(Set(missing), ["Button", "WebLookTests", "WebRelayTests/testOne"])
     }
 
     /// A browser class's test, named whole, runs in the browser, and a Node class whose name begins the same in Node.
-    func testATestNamedWholeRunsWhereItsClassRuns() {
+    func testATestNamedWholeRunsWhereItsClassRuns() throws {
         let (browser, node) = ("StateUIWebTests.WebLookTests/testPaint", "StateUIWebTests.WebLookTestsExtra/testOther")
         let listed = [browser, "StateUIWebTests.WebLookTests/testColors", node]
-        XCTAssertEqual(WebSuite.missing(listed, filter: "\(browser), \(node)"), [])
-        XCTAssertTrue(WebSuite.split(listed, filter: "\(browser), \(node)") == ([node], [browser]))
+        let filter = try TestFilter("WebLookTests/testPaint, WebLookTestsExtra/testOther")
+        XCTAssertEqual(WebSuite.missing(listed, filter: filter), [])
+        XCTAssertTrue(WebSuite.split(listed, filter: filter) == ([node], [browser]))
     }
 
     /// A filter names a family, a class or a test, which runs where it belongs.
-    func testAFilterRunsWhereItBelongs() {
-        XCTAssertTrue(WebSuite.split(listed, filter: "Button") == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
-        XCTAssertTrue(WebSuite.split(listed, filter: "WebLookTests") == ([], ["StateUIWebTests.WebLookTests"]))
-        XCTAssertTrue(WebSuite.split(listed, filter: "WebRelayTests/testOne") == (["StateUIWebTests.WebRelayTests/testOne"], []))
+    func testAFilterRunsWhereItBelongs() throws {
+        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("Button")) == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
+        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("WebLookTests")) == ([], ["StateUIWebTests.WebLookTests"]))
+        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("WebRelayTests/testOne")) == (["StateUIWebTests.WebRelayTests/testOne"], []))
         // Families, a list of them: each its test, or its parts.
         let parted = listed + ["StateUIWebTests.WebConformanceTests/testVisualElement1", "StateUIWebTests.WebConformanceTests/testVisualElement2",
                                "StateUIWebTests.WebConformanceTests/testButtonMenu"]
-        XCTAssertTrue(WebSuite.split(parted, filter: "Button,VisualElement") == ([], [
+        XCTAssertTrue(WebSuite.split(parted, filter: try TestFilter("Button,VisualElement")) == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testVisualElement1",
             "StateUIWebTests.WebConformanceTests/testVisualElement2"]))
     }

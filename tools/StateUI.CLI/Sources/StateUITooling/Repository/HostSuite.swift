@@ -72,7 +72,7 @@ public struct HostSuite: Sendable {
         if host == .web {
             #if os(macOS) || os(Linux)
             let phases = try await WebSuite(checkout: checkout, tools: tools, permit: permit, api: api)
-                .run(filter: filter, environment: checked, reporter: reporter)
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:web", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The Web host's suite runs on macOS and Linux.")

@@ -72,7 +72,7 @@ struct WebSuite {
     private var testing: URL { checkout.appendingPathComponent("lib/StateUI/StateUI.Web/Testing") }
     private var relay: String { checkout.appendingPathComponent("lib/StateUI/StateUI.Web/JavaScript/stateui-web.js").path }
 
-    func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
+    func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         let target = try await BuildTarget.web(compiler: tools.swift, configuration: .debug)
         guard let sdk = target.webSDK else { throw ToolingError(.internalError, "The Web target named no Swift SDK.") }
         let scratch = testing.appendingPathComponent(".build/web")
@@ -123,7 +123,7 @@ struct WebSuite {
 
     /// The tests `listed` split where they run - the browser's the conformance families and the host's classes that
     /// need one, Node's the rest - or, `filter`ed, the class, test or family it names where it belongs.
-    static func split(_ listed: [String], filter: String?) -> (node: [String], browser: [String]) {
+    static func split(_ listed: [String], filter: TestFilter?) -> (node: [String], browser: [String]) {
         let conformance = "StateUIWebTests.WebConformanceTests"
         let browserClasses = [conformance] + inBrowser.map { "StateUIWebTests.\($0)" }
         let needsBrowser = { (test: String) in browserClasses.contains { test == $0 || test.hasPrefix($0 + "/") } }
@@ -132,10 +132,10 @@ struct WebSuite {
         }
         var node: [String] = []
         var browser: [String] = []
-        for name in filter.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
+        for name in filter.names {
             // The conformance class whole is every family, each a program of its own, as an unfiltered run has them:
             // one program holding them all strands the handlers its later families resume.
-            if "StateUIWebTests.\(name)" == conformance || name == conformance {
+            if "StateUIWebTests.\(name)" == conformance {
                 browser += listed.filter { $0.hasPrefix(conformance + "/") }
                 continue
             }
@@ -143,21 +143,18 @@ struct WebSuite {
             let family = listed.filter { test in
                 test.hasPrefix("\(conformance)/test\(name)") && test.dropFirst("\(conformance)/test\(name)".count).allSatisfy(\.isNumber)
             }
-            let named = name.hasPrefix("StateUIWebTests.") ? name : "StateUIWebTests.\(name)"
+            let named = "StateUIWebTests.\(name)"
             if !family.isEmpty { browser += family } else if needsBrowser(named) { browser.append(named) } else { node.append(named) }
         }
         return (node, browser)
     }
 
-    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test, or the filter itself where
-    /// it names none; unfiltered, the conformance class, so an empty listing lacks it.
-    static func missing(_ listed: [String], filter: String?) -> [String] {
+    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test; unfiltered, the
+    /// conformance class, so an empty listing lacks it.
+    static func missing(_ listed: [String], filter: TestFilter?) -> [String] {
         let conformance = "StateUIWebTests.WebConformanceTests"
-        let names = filter?.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            ?? ["WebConformanceTests"]
-        guard !names.isEmpty else { return [filter ?? ""] }
-        return names.filter { name in
-            let named = name.hasPrefix("StateUIWebTests.") ? name : "StateUIWebTests.\(name)"
+        return (filter?.names ?? ["WebConformanceTests"]).filter { name in
+            let named = "StateUIWebTests.\(name)"
             let family = "\(conformance)/test\(name)"
             return !listed.contains { test in
                 test == named || test.hasPrefix(named + "/")
