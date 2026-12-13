@@ -165,6 +165,128 @@ final class AppKitLayoutMotionTests: XCTestCase {
         XCTAssertGreaterThan(button.frame.width, start + 10)
     }
 
+    /// A button whose words come to wrap grows its box down the whole way to the lines they stand on, and shrinks
+    /// the whole way back once they are cut short again.
+    @MainActor
+    func testAButtonWhoseWordsComeToWrapGrowsItsHeightTheWholeWay() throws {
+        var now = 0.0
+        let host = testRuntime(
+            resourceDirectory: nil,
+            presentsWindows: false,
+            clock: { now },
+            reducesMotion: { false })
+        defer { host.finish() }
+
+        func row(wraps: Bool) -> HostPatch {
+            var stack = HostPatch(id: .named("stack"), type: .stack)
+            stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var button = HostPatch(id: .named("long"), type: .button)
+            button.properties = [
+                .text: .string("Words enough to stand on more than one line"),
+                .lineBreak: .enumeration((wraps ? LineBreak.wordWrap : .tailTruncation).rawValue),
+                VisualElementContract.width.token: .number(180),
+                .horizontalAlignment: .enumeration(Alignment.center.rawValue),
+            ]
+            stack.children = .arranged([button])
+            return stack
+        }
+        host.applyForTesting(row(wraps: false))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let button = try XCTUnwrap(host.viewForTesting(id: .named("long")))
+        native.frame = NSRect(x: 0, y: 0, width: 300, height: 300)
+        native.layoutSubtreeIfNeeded()
+        var stood = button.frame.height
+
+        for (wraps, name) in [(true, "wrapping"), (false, "cut short")] {
+            host.applyForTesting(row(wraps: wraps))
+            native.layoutSubtreeIfNeeded()
+            let began = now
+            now = began + 100
+            host.advanceAnimationsForTesting()
+            native.layoutSubtreeIfNeeded()
+            let midway = button.frame.height
+            now = began + 200
+            host.advanceAnimationsForTesting()
+            native.layoutSubtreeIfNeeded()
+            let rests = button.frame.height
+
+            XCTAssertGreaterThan(abs(rests - stood), 10, "\(name), its height changed")
+            XCTAssertEqual(midway, (stood + rests) / 2, accuracy: 1, "\(name), halfway its box halfway: \(stood) to \(rests)")
+            stood = rests
+        }
+    }
+
+    /// On a page shaped as the Gallery's - a scroller of padded stacks under the application's own law - a button
+    /// whose words come to wrap grows its height the whole way, and shrinks the whole way back once they are cut
+    /// short again.
+    @MainActor
+    func testAButtonWhoseWordsComeToWrapOnAGalleryPageGrowsTheWholeWay() throws {
+        var time = 0.0
+        let wraps = State(wrappedValue: false)
+        let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
+            Grid {
+                ScrollView {
+                    VStack {
+                        Text("Words of the summary over the examples.")
+                        VStack {
+                            VStack {
+                                Text("Example")
+                                ZStack {
+                                    VStack {
+                                        VStack {
+                                            Button("Words enough to stand on more than one line")
+                                                .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
+                                                .width(180)
+                                                .horizontalAlignment(.center)
+                                                .id("long")
+                                        }
+                                        .spacing(12)
+                                    }
+                                    .padding(16)
+                                }
+                            }
+                            .spacing(8)
+                        }
+                        .spacing(16)
+                    }
+                    .spacing(24)
+                    .padding(24)
+                }
+            }
+            .width(600)
+            .height(500)
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        let button = try XCTUnwrap(host.viewForTesting(id: .named("long")))
+        func height() -> CGFloat {
+            content.layoutSubtreeIfNeeded()
+            return button.frame.height
+        }
+        var stood = height()
+
+        for (wrap, name) in [(true, "wrapping"), (false, "cut short")] {
+            wraps.wrappedValue = wrap
+            host.runtime.pump.turn()
+            _ = height()
+            let began = time
+            var heights: [CGFloat] = []
+            for step in 1...60 {
+                time = began + Double(step) * 16
+                host.advanceAnimationsForTesting()
+                heights.append(height())
+            }
+            let rests = heights.last ?? 0
+
+            XCTAssertGreaterThan(abs(rests - stood), 10, "\(name), its height changed")
+            XCTAssertTrue(
+                heights.contains { $0 > min(stood, rests) + 1 && $0 < max(stood, rests) - 1 },
+                "\(name), on its way from \(stood) to \(rests): \(heights.prefix(12))")
+            stood = rests
+        }
+    }
+
     /// A label filling a stack whose width travels lays its words out at the width the stack is bound for: the
     /// stack lays its children out there, its own place traveling around them.
     @MainActor
