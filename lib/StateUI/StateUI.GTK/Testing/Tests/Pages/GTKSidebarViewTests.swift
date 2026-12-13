@@ -243,6 +243,38 @@ final class GTKSidebarViewTests: XCTestCase {
         }
     }
 
+    /// With animations off, the sidebar beside the detail hidden and shown again: the detail's text rests as tall as
+    /// its words in the room it rests in, framed nowhere and cut nowhere - the first frame rests.
+    func testWithAnimationsOffTheDetailsWordsRestAsTallAsTheyAre() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = GTKRuntime.running {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first { $0.text.hasPrefix("Words") })
+            host.settle { split.isPresented && gtk_widget_get_width(text.widget) > 0 }
+            guard !split.isCollapsed else { throw XCTSkip("the window collapses the split") }
+
+            for (shown, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+                open.wrappedValue = shown
+                for _ in 0..<10 { host.step() }
+                var natural: Int32 = 0
+                let width = gtk_widget_get_width(text.widget)
+                gtk_widget_measure(text.label, GTK_ORIENTATION_VERTICAL, width, nil, &natural, nil, nil)
+
+                XCTAssertNil(text.wordsFrame, "\(name), its words stand by themselves")
+                XCTAssertNotEqual(gtk_widget_get_overflow(text.widget), GTK_OVERFLOW_HIDDEN, "\(name), nothing cut")
+                XCTAssertEqual(gtk_widget_get_height(text.widget), natural, "\(name), as tall as its words, \(width) wide")
+            }
+        }
+    }
+
     /// A page that comes as the sidebar over a collapsed split closes - a group picked from a menu that closes as it
     /// picks - stands its words as tall as they are: over the detail no room travels, and nothing is bound.
     func testAPageComingAsTheSidebarOverTheDetailClosesStandsItsWords() throws {

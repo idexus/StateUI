@@ -61,6 +61,15 @@ size would hold the window at the size of its content. Each measure GTK asks
 for measures the children again; GTK keeps each child's own answer until
 something about it changes, so asking again costs little.
 
+## Measured again
+
+A child measured again - its words changed, or let go after a slide - has
+each StateUI layout above it forget what it kept and asks GTK to measure it
+again, the layout itself too: GTK allocates a layout whose own size stays
+only when asked, and otherwise lays the re-measured child again at its former
+place - a text let go at a sidebar's rest stood at the height it was bound
+to, in a page-filling stack whose size never changed.
+
 ## Measuring a widget
 
 A widget's size counts its CSS margin, border and padding: a button measured
