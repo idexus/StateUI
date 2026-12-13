@@ -71,6 +71,10 @@ class WebDOMView {
     /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
     func travels(to destination: Rect?) {}
 
+    /// What `read` reads of the view with its words standing by themselves, out of the frame they stand in while
+    /// its box travels - their own measure; most views stand theirs in none.
+    func withOwnWords<Read>(_ read: () -> Read) -> Read { read() }
+
     /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views lay
     /// out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way
     var wordsFrame: Rect? {

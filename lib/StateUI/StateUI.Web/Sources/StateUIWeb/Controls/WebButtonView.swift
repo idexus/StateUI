@@ -149,10 +149,21 @@ final class WebButtonView: WebDOMView, WebWordsView {
             guard newValue != framedWords else { return }
             framedWords = newValue
             // Words given exactly their own width can break a line short in the browser: a pixel more.
-            let reach = newValue.map { WebCSS.signedPixels(-($0.width - wordsBoxWidth + 1) / 2) }
-            WebRelay.setStyle(control.node, "--stateui-words-reach", reach)
+            wordsReach = newValue.map { WebCSS.signedPixels(-($0.width - wordsBoxWidth + 1) / 2) }
+            WebRelay.setStyle(control.node, "--stateui-words-reach", wordsReach)
             WebRelay.setStyle(control.node, "overflow", newValue == nil ? control.styled("overflow") : "hidden")
         }
+    }
+
+    /// How far the row reaches past the box at each end while the words stand in their frame.
+    private var wordsReach: String?
+
+    /// The words read out of their frame: the row reaching nowhere past the box.
+    override func withOwnWords<Read>(_ read: () -> Read) -> Read {
+        guard wordsReach != nil else { return read() }
+        WebRelay.setStyle(control.node, "--stateui-words-reach", nil)
+        defer { WebRelay.setStyle(control.node, "--stateui-words-reach", wordsReach) }
+        return read()
     }
 
     /// Words beside a picture, or content, stand in none: they follow the box.

@@ -284,6 +284,50 @@ final class WebWordsOnTheWayTests: XCTestCase {
         }
     }
 
+    /// A text whose grid column widens while its words turn to the middle keeps them in their frame the whole way,
+    /// their offset in the box growing - never jumping to the middle on the way's first frames.
+    func testAWideningTextsWordsTravelToTheMiddleInTheirFrame() throws {
+        let clock = DriverClock()
+        let wide = State(wrappedValue: false)
+        let host = WebRuntime.running(clock: clock) {
+            Grid {
+                Text("Words that move to the middle")
+                    .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                    .gridColumn(0)
+                    .id("words")
+            }
+            .columns(.proportional(wide.wrappedValue ? 9 : 2), .proportional(1))
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(600)
+            .height(100)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("words"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let text = try XCTUnwrap(node())
+        let offset = {
+            try WebBrowser.number(
+                "e.firstElementChild ? e.firstElementChild.getBoundingClientRect().left - e.getBoundingClientRect().left"
+                    + " : -1", on: text) ?? -2
+        }
+
+        wide.wrappedValue = true
+        host.step()
+        var offsets: [Double] = []
+        for _ in 1...8 {
+            clock.now += 20
+            host.frame()
+            offsets.append(try offset())
+        }
+        clock.now += 400
+        host.frame()
+        host.step()
+
+        XCTAssertFalse(offsets.contains(-1), "its words framed every frame of the way: \(offsets)")
+        XCTAssertEqual(offsets, offsets.sorted(), "their offset growing toward the middle: \(offsets)")
+        XCTAssertGreaterThan(offsets.last ?? 0, offsets.first ?? 0, "on their way: \(offsets)")
+        XCTAssertEqual(try offset(), -1, "landed, its words its own")
+    }
+
     /// A sidebar's entries, the chosen one bold: as the choice moves, the words losing their weight - and those
     /// taking it - stand on one line in every frame of their travel.
     func testWordsLosingTheirWeightStandOnOneLineOnTheWay() throws {

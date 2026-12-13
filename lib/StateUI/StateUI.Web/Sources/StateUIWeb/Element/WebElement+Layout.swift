@@ -73,7 +73,7 @@ extension WebElement {
             return HostChildSize(size: split.size(width: width, height: height), firstBaseline: nil)
         }
         guard let placed = placedElement?.view else { return HostChildSize(size: .zero, firstBaseline: nil) }
-        let size = WebRelay.fitting(placed.node, width: width)
+        let size = placed.withOwnWords { WebRelay.fitting(placed.node, width: width) }
         return HostChildSize(size: size, firstBaseline: nil)
     }
 

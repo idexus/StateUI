@@ -66,6 +66,15 @@ final class WebTextView: WebDOMView, WebWordsView {
         }
     }
 
+    /// The words read out of their frame: their element as wide as the text, at its start.
+    override func withOwnWords<Read>(_ read: () -> Read) -> Read {
+        guard let inner = framed?.words else { return read() }
+        let lifted = ["width", "margin-inline-start", "margin-block-start"]
+        for name in lifted { WebRelay.setStyle(inner.node, name, nil) }
+        defer { for name in lifted { WebRelay.setStyle(inner.node, name, inner.styled(name)) } }
+        return read()
+    }
+
     /// The padding the text was given, which its words' frame stands inside.
     private var padding: Insets?
 
