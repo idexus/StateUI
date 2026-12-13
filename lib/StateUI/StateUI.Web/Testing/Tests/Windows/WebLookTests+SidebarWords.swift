@@ -131,6 +131,109 @@ extension WebLookTests {
         XCTAssertEqual(try inner(), started, accuracy: 1, "its words where it set out")
     }
 
+    /// A button filling the detail, its long words wrapping: as the sidebar hides and shows, its words stand in the
+    /// room they will rest in the whole way.
+    func testADetailsButtonsWordsStandWhereTheyRestAsTheSidebarSlides() throws {
+        let (clock, shows) = (DriverClock(), State(wrappedValue: true))
+        let host = WebRuntime.running(clock: clock) {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                VStack {
+                    Button(String(repeating: "Words that wrap across the button. ", count: 30)) {}
+                        .lineBreak(.wordWrap).id("button")
+                }
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        let button = try shownNode(host, "button")
+        let words = { try WebBrowser.number("e.querySelector(':scope > span').getBoundingClientRect().width", on: button) ?? -1 }
+
+        for (shown, way) in [(false, "out"), (true, "in")] {
+            let (midway, rests) = try slid(host, clock, shows, to: shown, read: words)
+            XCTAssertEqual(midway, rests, accuracy: 1, "sliding \(way), its words where they rest")
+        }
+    }
+
+    /// Right to left, a text in the detail stands its words at its own start - its right - as the sidebar slides.
+    func testADetailsWordsRightToLeftStandAtItsStartAsTheSidebarSlides() throws {
+        let (clock, shows) = (DriverClock(), State(wrappedValue: true))
+        let host = WebRuntime.running(clock: clock) {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 30)).id("words") }
+                    .layoutDirection(.rightToLeft)
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        let text = try shownNode(host, "words")
+        let fromEnd = {
+            try WebBrowser.number(
+                "e.getBoundingClientRect().right - (e.firstElementChild ?? e).getBoundingClientRect().right", on: text) ?? -1
+        }
+
+        for (shown, way) in [(false, "out"), (true, "in")] {
+            let (midway, _) = try slid(host, clock, shows, to: shown, read: fromEnd)
+            XCTAssertEqual(midway, 0, accuracy: 1, "sliding \(way), its words at its right")
+        }
+    }
+
+    /// A text in the detail drawn at twice its size is bound by its own size, not the size it is drawn at.
+    func testADetailsScaledTextIsBoundByItsOwnSize() throws {
+        let (clock, shows) = (DriverClock(), State(wrappedValue: true))
+        let host = WebRuntime.running(clock: clock) {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 30)).scale(2).id("words") }
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        let text = try shownNode(host, "words")
+        let detail = {
+            try WebBrowser.number("document.querySelector('.stateui-detail').getBoundingClientRect().width", on: 0) ?? -1
+        }
+        let height = { try WebBrowser.number("e.offsetHeight", on: text) ?? -1 }
+        var stood = (room: try detail(), height: try height())
+
+        for (shown, way) in [(false, "out"), (true, "in")] {
+            let (midway, rests) = try slid(host, clock, shows, to: shown) { (room: try detail(), height: try height()) }
+            let progress = (midway.room - stood.room) / (rests.room - stood.room)
+            XCTAssertEqual(
+                midway.height, stood.height + (rests.height - stood.height) * progress, accuracy: 1.5,
+                "sliding \(way), as tall as its own box at \(progress)")
+            stood = rests
+        }
+    }
+
+    /// The node of the view shown for the element `id` on `host`.
+    private func shownNode(_ host: WebRuntime, _ id: String) throws -> Int32 {
+        let split = "document.querySelector('.stateui-split')"
+        host.settle { (try? WebBrowser.evaluate("\(split)?.dataset.sidebar", on: 0)) == "shown" }
+        return try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node)
+    }
+
+    /// Hides or shows the sidebar on `host`, reading `read` with the style sheet's slide held at 160 ms and again once
+    /// it rests.
+    private func slid<Read>(
+        _ host: WebRuntime, _ clock: DriverClock, _ shows: State<Bool>, to shown: Bool, read: () throws -> Read
+    ) throws -> (midway: Read, rests: Read) {
+        let split = "document.querySelector('.stateui-split')"
+        shows.wrappedValue = shown
+        host.step()
+        _ = try WebBrowser.evaluate(
+            "(\(split).getAnimations().forEach((a) => { a.pause(); a.currentTime = 160 }), 'held')", on: 0)
+        clock.now += 160
+        host.frame()
+        let midway = try read()
+        _ = try WebBrowser.evaluate("(\(split).getAnimations().forEach((a) => a.finish()), 'done')", on: 0)
+        clock.now += 400
+        host.frame()
+        host.settle { (try? WebBrowser.number("\(split).getAnimations().length", on: 0)) == 0 }
+        return (midway, try read())
+    }
+
     /// With motion reduced, the sidebar beside the detail hidden and shown again: the detail's words rest as tall as
     /// they are in the room they rest in, cut nowhere, never framed.
     func testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre() throws {

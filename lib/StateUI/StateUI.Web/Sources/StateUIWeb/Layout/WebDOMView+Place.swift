@@ -69,10 +69,16 @@ extension WebDOMView: PlacedView {
         }
     }
 
-    /// The browser lays the view out itself: its box there now.
+    /// The browser lays the view out itself: its box there now, as its layout gives it - no transform drawing it
+    /// elsewhere or at another size.
     var laidOutSize: Size {
-        let box = WebRelay.box(of: node)
-        return Size(width: box.width, height: box.height)
+        let box = WebRelay.places([(node, node)]).first ?? nil
+        return Size(width: box?.width ?? 0, height: box?.height ?? 0)
+    }
+
+    /// The width of the box its words' frame is given in: the size it is bound to, else its place's.
+    var wordsBoxWidth: Double {
+        boundBox?.width ?? placedFrame.width
     }
 }
 

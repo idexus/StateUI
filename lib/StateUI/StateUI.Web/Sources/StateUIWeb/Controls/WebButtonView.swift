@@ -149,7 +149,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
             guard newValue != framedWords else { return }
             framedWords = newValue
             // Words given exactly their own width can break a line short in the browser: a pixel more.
-            let reach = newValue.map { WebCSS.signedPixels(-($0.width - placedFrame.width + 1) / 2) }
+            let reach = newValue.map { WebCSS.signedPixels(-($0.width - wordsBoxWidth + 1) / 2) }
             WebRelay.setStyle(control.node, "--stateui-words-reach", reach)
             WebRelay.setStyle(control.node, "overflow", newValue == nil ? control.styled("overflow") : "hidden")
         }

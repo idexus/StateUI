@@ -58,7 +58,7 @@ final class WebTextView: WebDOMView, WebWordsView {
             framed = (frame, inner)
             let pixels: (Double) -> String = WebCSS.signedPixels
             let (start, end) = (padding?.start ?? 0, padding?.end ?? 0)
-            let fromStart = isRightToLeft ? placedFrame.width - frame.x - frame.width : frame.x
+            let fromStart = isRightToLeft ? wordsBoxWidth - frame.x - frame.width : frame.x
             // Words exactly as wide as they are can break a line short in the browser: up to the next whole pixel.
             inner.style("width", pixels(max(0, (frame.width - start - end).rounded(.up))))
             inner.style("margin-inline-start", pixels(fromStart))
