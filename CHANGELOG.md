@@ -1471,6 +1471,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Tooling
 
+- `stateui repo test --filter` reads the same on every host: names a comma apart, each a test class, a class and
+  one of its tests (`Class/test`) or a conformance family, and a name selects exactly what it names - `Button` no
+  test of `ButtonMenu`. Write `--filter AppKitPageTests,AppKitMotionTests` where `'AppKitPageTests|AppKitMotionTests'`
+  stood: an expression is refused, saying the names to write. `swift test --filter` in a package takes its
+  expression as before.
 - A Web page says which pictures the application holds - the tool writes the names of the files in
   `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
   cost a fetch that failed first.
