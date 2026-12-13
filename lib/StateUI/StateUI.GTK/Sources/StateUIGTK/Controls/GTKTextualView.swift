@@ -39,7 +39,8 @@ class GTKTextualView: GTKPanelView {
     }
 
     /// Lays the label out in the box, or in the words' frame while the box travels - the frame given in the box of
-    /// `framedIn`, its border's and padding's insets taken out as its content area takes them.
+    /// `framedIn`, its border's and padding's insets taken out as its content area takes them: in content coordinates
+    /// the frame's content starts where the frame does.
     override func allocate(width: Double, height: Double) {
         var place = Rect(x: 0, y: 0, width: width, height: height)
         if let framed {
@@ -47,7 +48,7 @@ class GTKTextualView: GTKPanelView {
             let box = GTKView.borderBox(of: owner)
             let inner = Size(width: Double(gtk_widget_get_width(owner)), height: Double(gtk_widget_get_height(owner)))
             place = Rect(
-                x: framed.x + box.x, y: framed.y + box.y,
+                x: framed.x, y: framed.y,
                 width: framed.width - (box.width - inner.width), height: framed.height - (box.height - inner.height))
         }
         var corner = graphene_point_t(x: Float(place.x), y: Float(place.y))

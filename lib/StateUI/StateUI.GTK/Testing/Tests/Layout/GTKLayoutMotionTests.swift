@@ -11,11 +11,12 @@ import XCTest
 
 /// A caption whose words a button lengthens, in a stack 300 wide traveling on a 200 ms linear law.
 private struct LengtheningPage: View {
+    var padding = 0.0
     @State private var long = false
 
     var body: some View {
         VStack {
-            Text(long ? "Text & typing" : "Text").horizontalAlignment(.start)
+            Text(long ? "Text & typing" : "Text").horizontalAlignment(.start).padding(Insets(padding))
             Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
@@ -102,6 +103,33 @@ final class GTKLayoutMotionTests: XCTestCase {
             XCTAssertEqual(wordsMidway, rests, accuracy: 1, "its words at the width it is bound for")
             XCTAssertTrue(cutMidway, "the box cuts its words on the way")
             XCTAssertNotEqual(gtk_widget_get_overflow(text.widget), GTK_OVERFLOW_HIDDEN, "and cuts nothing standing")
+        }
+    }
+
+    /// A text with padding whose words lengthen stands them inside its padding while framed on the way, as it stands
+    /// them at rest - the frame given in its box, its words in its content.
+    func testATextsFramedWordsStandInsideItsPadding() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let host = GTKRuntime.running(clock: clock) { LengtheningPage(padding: 12) }
+            let text = try XCTUnwrap(host.views(GTKTextView.self).first)
+            @MainActor func inset() -> Double {
+                var words = graphene_rect_t()
+                _ = gtk_widget_compute_bounds(text.label, text.widget, &words)
+                return Double(words.origin.x) - GTKView.borderBox(of: text.widget).x
+            }
+            let standing = inset()
+
+            try XCTUnwrap(host.views(GTKButtonView.self).first).click()
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now += 100
+            host.frame()
+            let (framed, insetMidway) = (text.wordsFrame, inset())
+
+            XCTAssertEqual(standing, 12, accuracy: 0.5, "standing, its words inside its padding")
+            XCTAssertNotNil(framed, "framed on the way")
+            XCTAssertEqual(insetMidway, 12, accuracy: 0.5, "framed, its words inside its padding still")
         }
     }
 
