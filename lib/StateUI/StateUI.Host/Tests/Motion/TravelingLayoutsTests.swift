@@ -86,78 +86,22 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "seen, it travels again")
     }
 
-    /// A child laying out words travels its size, never narrower than its words need where it is bound: a button a
-    /// wider cell takes grows the whole way, words that need their new width stand in it from the start, and words
-    /// that wrap where they are bound stand at their destination's width and height.
-    func testAChildLayingOutWordsTravelsNoNarrowerThanItsWordsNeed() {
+    /// A child laying out words it cannot stand in a frame - a button's beside its picture - travels as one laying
+    /// out none: its box its own size the whole way, never widened for its words, measured not and told no frame.
+    func testWordsAChildCannotFrameTravelAsNone() {
         let layout = HandWoundLayout()
         let button = Placed()
-        let caption = Placed()
-        let wrapped = Placed()
-        let words: [UInt64: Size] = [
-            1: Size(width: 60, height: 28), 2: Size(width: 100, height: 21),
-            3: Size(width: 300, height: 21),
-        ]
-        layout.arrange([
-            (button, 1, Rect(x: 0, y: 0, width: 371, height: 28)),
-            (caption, 2, Rect(x: 0, y: 40, width: 94, height: 21)),
-            (wrapped, 3, Rect(x: 0, y: 80, width: 200, height: 42)),
-        ], measured: [1, 2, 3], words: words)
-
-        layout.arrange([
-            (button, 1, Rect(x: 0, y: 0, width: 752, height: 28)),
-            (caption, 2, Rect(x: 0, y: 40, width: 100, height: 21)),
-            (wrapped, 3, Rect(x: 0, y: 80, width: 150, height: 63)),
-        ], measured: [1, 2, 3], words: words)
-        XCTAssertEqual(caption.placedFrame.width, 100, "words that need their new width stand in it from the start")
-        XCTAssertEqual(wrapped.placedFrame, Rect(x: 0, y: 80, width: 200, height: 63), "wrapped: no shorter than bound")
+        let words: [UInt64: Size] = [1: Size(width: 300, height: 28)]
+        layout.arrange([(button, 1, Rect(x: 0, y: 0, width: 100, height: 28))], measured: [1], words: words, boxed: [1])
+        layout.arrange([(button, 1, Rect(x: 0, y: 0, width: 200, height: 28))], measured: [1], words: words, boxed: [1])
 
         layout.frame(at: 100)
-        XCTAssertEqual(button.placedFrame.width, 561.5, accuracy: 1e-9, "the button's box grows the whole way")
-        XCTAssertEqual(wrapped.placedFrame, Rect(x: 0, y: 80, width: 175, height: 63), "nor narrower than bound")
+        XCTAssertEqual(button.placedFrame.width, 150, accuracy: 1e-9, "its box halfway, never as wide as its words")
+        XCTAssertNil(button.wordsFrame, "told no frame")
+        XCTAssertEqual(layout.measuredAt[1]?.count ?? 0, 0, "its words measured not")
 
         layout.frame(at: 200)
-        XCTAssertEqual(button.placedFrame, Rect(x: 0, y: 0, width: 752, height: 28), "and lands exactly")
-    }
-
-    /// A button whose new words need more than its box keeps showing its former ones while its box grows, measured
-    /// at its new words' size, and shows the new ones once its box holds them - as it lands, or on the way where it
-    /// is bound wider; words that shrink show at once.
-    func testAButtonKeepsItsFormerWordsUntilItsBoxHoldsTheNewOnes() {
-        let layout = HandWoundLayout()
-        let fitted = Placed()
-        let filling = Placed()
-        let shrunk = Placed()
-        var words: [UInt64: Size] = [
-            1: Size(width: 60, height: 28), 2: Size(width: 60, height: 28),
-            3: Size(width: 60, height: 28),
-        ]
-        func arrange(_ widths: [Double]) {
-            layout.arrange(
-                [(fitted, 1, widths[0]), (filling, 2, widths[1]), (shrunk, 3, widths[2])].map { view, mount, width in
-                    (view, mount, Rect(x: 0, y: Double(mount) * 40, width: width, height: 28))
-                },
-                measured: [1, 2, 3], words: words, boxed: [1, 2, 3])
-        }
-        arrange([60, 60, 60])
-
-        words = [
-            1: Size(width: 100, height: 28), 2: Size(width: 100, height: 28),
-            3: Size(width: 40, height: 28),
-        ]
-        arrange([100, 160, 40])
-        XCTAssertEqual(fitted.heldWords, Size(width: 100, height: 28), "former words, measured as the new ones")
-        XCTAssertEqual(fitted.placedFrame.width, 60, "its box starts where it stood")
-        XCTAssertNil(shrunk.heldWords, "words that shrink show at once")
-
-        layout.frame(at: 100)
-        XCTAssertEqual(fitted.placedFrame.width, 80, accuracy: 1e-9, "its box grows with the former words")
-        XCTAssertEqual(fitted.heldWords, Size(width: 100, height: 28))
-        XCTAssertNil(filling.heldWords, "a box at 110 holds words of 100: the new ones show on the way")
-
-        layout.frame(at: 200)
-        XCTAssertNil(fitted.heldWords, "and as it lands")
-        XCTAssertEqual(fitted.placedFrame.width, 100)
+        XCTAssertEqual(button.placedFrame, Rect(x: 0, y: 0, width: 200, height: 28), "and lands exactly")
     }
 
     /// WORDS ON THE WAY: a child laying out words whose box travels has them laid out once, at the size they take
@@ -325,9 +269,9 @@ final class TravelingLayoutsTests: XCTestCase {
         arrange(100)
         layout.frame(at: 50)
         arrange(100)
-        XCTAssertEqual(layout.measuredAt[1]?.compactMap { $0 }, [100], "bound the same way, measured once")
+        XCTAssertEqual(layout.measuredAt[1], [100], "bound the same way, measured once")
         arrange(140)
-        XCTAssertEqual(layout.measuredAt[1]?.compactMap { $0 }, [100, 140], "bound anew, measured anew")
+        XCTAssertEqual(layout.measuredAt[1], [100, 140], "bound anew, measured anew")
 
         arrange(90, patched: false)
         XCTAssertNil(caption.wordsFrame, "what the room gives arrives - unframed")
@@ -608,7 +552,6 @@ final class TravelingLayoutsTests: XCTestCase {
 @MainActor
 private final class Placed: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-    var heldWords: Size?
     var takesWordsFrame = false
 
     var wordsFrame: Rect? {
@@ -642,7 +585,7 @@ private final class HandWoundLayout {
     private(set) var entries: [UInt64: [LayoutEntry]] = [:]
 
     /// The widths each child's words were measured at, by mount, in order.
-    private(set) var measuredAt: [UInt64: [Double?]] = [:]
+    private(set) var measuredAt: [UInt64: [Double]] = [:]
 
     private var now = 0.0
 
@@ -711,7 +654,6 @@ private struct OneTextApplication: Application {
 private final class WordsNative: NativeElement, PlacedView {
     let presentsView = true
     var placedFrame = Rect(x: 0, y: 0, width: 200, height: 26)
-    var heldWords: Size?
     var wordsFrame: Rect?
     let takesWordsFrame = true
     private(set) var measuredAgain = 0

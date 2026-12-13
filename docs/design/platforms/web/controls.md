@@ -120,7 +120,8 @@ button narrowing past them beside its arrow, and stands them in its middle;
 the button cuts what passes it (`overflow: hidden`). The reach gives a pixel
 more than that room: words given exactly their own width can break a line
 short in the browser. Words beside a picture, or a button holding content,
-take no frame: they follow the box.
+take no frame: they follow the box, which cuts words beside a picture while
+its place travels.
 
 ## A button's content
 

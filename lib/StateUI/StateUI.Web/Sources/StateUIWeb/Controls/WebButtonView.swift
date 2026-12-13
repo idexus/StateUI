@@ -158,6 +158,12 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// Words beside a picture, or content, stand in none: they follow the box.
     override var takesWordsFrame: Bool { contentLayout == nil && picture == nil }
 
+    /// Words beside a picture follow the box while its place travels, the box cutting them.
+    override func travels(to destination: Rect?) {
+        guard picture != nil, contentLayout == nil else { return }
+        WebRelay.setStyle(control.node, "overflow", destination == nil ? control.styled("overflow") : "hidden")
+    }
+
     /// The picture was found under none of its names: it stands nowhere, and the words show.
     private func pictureNotFound() {
         picture?.release()

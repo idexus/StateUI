@@ -56,7 +56,6 @@ private final class Caption: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0) {
         didSet { layOut() }
     }
-    var heldWords: Size?
     var wordsFrame: Rect? {
         didSet { layOut() }
     }

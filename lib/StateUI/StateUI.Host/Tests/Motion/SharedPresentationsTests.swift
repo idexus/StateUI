@@ -183,7 +183,6 @@ final class SharedPresentationsTests: XCTestCase {
 
     private final class Placed: PlacedView {
         var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-        var heldWords: Size?
     }
 
     private final class Shown: FadingView {

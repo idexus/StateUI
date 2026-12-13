@@ -146,7 +146,6 @@ final class PresentationChangesTests: XCTestCase {
     /// A view a place is given to.
     private final class Placed: PlacedView {
         var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-        var heldWords: Size?
     }
 
     /// A view an entry fades.

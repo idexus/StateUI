@@ -560,9 +560,9 @@ says nothing, the application's. A room that moves with no patch behind it - a
 window resized, a sidebar dragged - is followed exactly, and so is a layout
 whose own width changed: a child gliding after the user's hand is late on
 every frame. A layout's first arrangement arrives. A size a child states for
-itself arrives while its place still travels. A label or a button travels no
-narrower than its words need, and a button whose new words need more room
-than its box keeps showing its former words until the box holds the new ones.
+itself arrives while its place still travels. A label's or a button's new
+words show at once, laid out where its box is bound: the box grows its own
+size around them and cuts them on the way.
 Reading a frame changes no motion: children travel under their layout's law,
 read or not. `.onFrameChanged` and `\.layoutFrame` report the layout's
 rectangle - where a traveling view is going, once - and a reading at

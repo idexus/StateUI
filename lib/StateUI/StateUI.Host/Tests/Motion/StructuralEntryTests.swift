@@ -147,7 +147,6 @@ final class StructuralEntryTests: XCTestCase {
     /// A view its layout placed, for the layout motion's seat.
     private final class Seated: PlacedView {
         var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
-        var heldWords: Size?
     }
 
     /// AN EFFECT OUT OF ITS ROOM ENTERS FROM WHOLLY OUTSIDE THE ROOM ITS LAYOUT PLACED IT IN, and from where it

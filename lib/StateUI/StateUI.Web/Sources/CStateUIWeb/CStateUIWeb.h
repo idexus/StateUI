@@ -209,10 +209,6 @@ STATEUI_WEB(read_box) void stateui_web_read_box(int32_t element, double *into);
 /// Writes the element's size in its layout, before any transform, into `into`: width, height.
 STATEUI_WEB(read_size) void stateui_web_read_size(int32_t element, double *into);
 
-/// Writes the room the element's words take as they stand into `into`: their lines' width and height, its padding
-/// and border around them.
-STATEUI_WEB(read_natural) void stateui_web_read_natural(int32_t element, double *into);
-
 /// Writes the element's own size offered `width` - not a number for all its content takes - into `into`: width,
 /// height. The element is laid out so for the read alone.
 STATEUI_WEB(read_fitting) void stateui_web_read_fitting(int32_t element, double width, double *into);

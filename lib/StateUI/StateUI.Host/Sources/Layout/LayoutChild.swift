@@ -3,14 +3,14 @@
 
 @_spi(Host) import StateUI
 
-/// How a child lays out words, which its place travels no narrower than they need.
+/// How a child lays out words, which stand laid out where its place is bound while it travels.
 /// Design: docs/design/host/motion.md#words-on-the-way
 @_spi(Host) public enum LaidOutWords: Equatable, Sendable {
     /// No words.
     case none
-    /// Words that are all the child draws - a label.
+    /// Words that are all the child draws - a label, which gives up width in a row short of room.
     case bare
-    /// Words in a box of their own - a button, which keeps the words it shows until its box holds new ones.
+    /// Words in a box of their own - a button, which keeps its width in a row.
     case boxed
 }
 

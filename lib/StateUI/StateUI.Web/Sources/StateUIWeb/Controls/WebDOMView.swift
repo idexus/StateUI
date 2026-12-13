@@ -68,14 +68,8 @@ class WebDOMView {
     /// Where the view is drawn while its place travels; nil at its slot.
     var traveling: Rect?
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? {
-        didSet { holdWords(heldWords != nil) }
-    }
-
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
+    func travels(to destination: Rect?) {}
 
     /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views lay
     /// out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way

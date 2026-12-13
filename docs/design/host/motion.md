@@ -385,52 +385,40 @@ would grow from no box at all in a room no frame lays out again.
 ## Words on the way
 
 A child that lays out words - a text, a button (`NodeType.laidOutWords`,
-`LayoutValues.words`) - travels its size as any child does, but never
-stands narrower than its words need where it is bound: their natural size,
-measured with no width offered as its place sets out, or the destination's
-size where they wrap there (`TravelingLayouts.room`). A button a wider cell takes
-grows the whole way; a caption made bold stands at its new width from the
-start, so its words never break onto a second line; words that wrap where
-they are bound stand at the destination's width and height until the place
-is wider. The host stands the view at the frame the host layer gives it.
-
-A button's words stand in a box of its own (`LaidOutWords.boxed`), and the
-box is what the eye follows: where its new words need more than the box has
-as its place sets out, it keeps showing the words it showed before while the
-box grows, and shows the new ones once the box holds them - on the way where
-it is bound wider, else as it lands (`PlacedView.heldWords`). Meanwhile it is
-measured at its new words' size, so a layout asked again places it where the
-new words take it; new words given while some are held back show at once.
-Words that shrink show at once, and a place that merely arrives forgets the
-former words.
-
-The trap is a view laying out words held at its whole destination while its
-place travels: a text shows nothing of it, but a button's box is what the
-eye follows, and it jumps to its end while only its corner travels.
-
-A child that stands its words in the frame the host layer gives it
-(`PlacedView.takesWordsFrame`) has them laid out once instead: measured as
-its place sets out at the width it is bound for (`natural`), they keep that
-size the whole way, standing in the box as the box stands that frame by
-their anchor (`WordsOnTheWay`) - 0 at the box's start, a half in its middle,
-1 at its end, across and down; a text's by its alignment, the start its
-reading's, a button's in the middle. The box travels its own size, never
-widened for its words, and cuts what stands past it; the anchor travels as
-two lanes more of the place's animation, so an alignment changed under a
-law moves the words from the old anchor to the new one while the box stands
-still. The frame (`PlacedView.wordsFrame`) stands in the child's own
-coordinates while it travels and is taken away at every end - an arrival,
-a rest, a hide, a leave - when the child stands its words itself again.
-It is handed with each place of the box on the way, even where it is the
-same, as what it reaches past the box follows the box; nil is handed only
-over a frame, so a child standing still is told nothing. While the frame
-stands, what the words reach past the box stands in the view's own room
-around them - its padding or insets - so a reading taken on the way sees
-it there; a test about the room a view stands with reads it once the
-place lands.
+`LayoutValues.words`) - has them laid out once while its place travels:
+measured as its place sets out at the width it is bound for (`natural`),
+they keep that size the whole way, standing in the box as the box stands
+that frame by their anchor (`WordsOnTheWay`) - 0 at the box's start, a half
+in its middle, 1 at its end, across and down; a text's by its alignment, the
+start its reading's, a button's in the middle. New words show at once, laid
+out where the box is bound. The box travels its own size, never widened for
+its words, and cuts what stands past it; the anchor travels as two lanes
+more of the place's animation, so an alignment changed under a law moves
+the words from the old anchor to the new one while the box stands still.
+The frame (`PlacedView.wordsFrame`) stands in the child's own coordinates
+while it travels and is taken away at every end - an arrival, a rest, a
+hide, a leave - when the child stands its words itself again. It is handed
+with each place of the box on the way, even where it is the same, as what
+it reaches past the box follows the box; nil is handed only over a frame,
+so a child standing still is told nothing. While the frame stands, what the
+words reach past the box stands in the view's own room around them - its
+padding or insets - so a reading taken on the way sees it there; a test
+about the room a view stands with reads it once the place lands.
 Inside a block of several lines each line keeps the alignment it stands at
 natively: an alignment changed moves the block, the lines' own places
 jump.
+
+A view whose words cannot stand in such a frame - a button's words beside
+its picture, on GTK and the Web - lets it be: its words follow the box as it
+travels. A button holding content lays out no words: its content's boxes
+follow the box as any. A label's words are all it draws (`LaidOutWords.bare`)
+and give up width in a row short of room; a button's stand in a box of its
+own (`.boxed`) and keep theirs.
+
+The trap is a box held at its words' whole size while its place travels - a
+toolkit sizing a control no smaller than its words, or a caption's least: the
+box jumps to its end while only its corner travels. A framed view asks no
+least of its own.
 
 ## A layout bound for a size
 

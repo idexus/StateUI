@@ -201,7 +201,8 @@ final class WebWordsOnTheWayTests: XCTestCase {
         }
     }
 
-    /// A button's lengthening words stand apart from its picture by their gap all the way.
+    /// A button's lengthening words stand apart from its picture by their gap all the way, its box growing its own
+    /// size and cutting them.
     func testAPicturedButtonsWordsStandApartFromItsPictureOnTheWay() throws {
         let clock = DriverClock()
         let long = State(wrappedValue: false)
@@ -222,16 +223,25 @@ final class WebWordsOnTheWayTests: XCTestCase {
                     + " - e.querySelector(':scope > img').getBoundingClientRect().right", on: button) ?? -1
         }
 
+        let box = { try WebBrowser.number("e.getBoundingClientRect().width", on: button) ?? -1 }
+        let cut = { try WebBrowser.evaluate("getComputedStyle(e).overflow", on: button) }
+        let start = try box()
+
         long.wrappedValue = true
         host.step()
         clock.now += 100
         host.frame()
-        let midway = try gap()
+        let (midway, boxMidway, cutMidway) = (try gap(), try box(), try cut())
         clock.now += 200
         host.frame()
         host.step()
+        let rests = try box()
 
         XCTAssertEqual(midway, try gap(), accuracy: 0.5, "its words past its picture, as they rest")
+        XCTAssertGreaterThan(rests, start + 10, "the button grew")
+        XCTAssertEqual(boxMidway, (start + rests) / 2, accuracy: 1.5, "its box halfway: \(start) to \(rests)")
+        XCTAssertEqual(cutMidway, "hidden", "the box cuts its words on the way")
+        XCTAssertNotEqual(try cut(), "hidden", "landed, nothing is cut")
     }
 
     /// A button whose words come to wrap grows its box down the whole way to the lines they stand on, and shrinks

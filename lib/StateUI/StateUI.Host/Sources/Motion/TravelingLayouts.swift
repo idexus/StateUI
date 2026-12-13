@@ -13,16 +13,12 @@
     /// Design: docs/design/host/motion.md#a-layout-bound-for-a-size
     func travels(to destination: Rect?)
 
-    /// The size of the new words a view laying out words in a box of its own holds back while its box grows to hold
-    /// them, and nil once it shows them: meanwhile it shows the words it showed before, and is measured at this size.
-    /// Set nil as it stands, it forgets its former words. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: Size? { get set }
-
     /// The frame its words stand in, in its own coordinates, while its box travels - laid out once at that frame's
     /// size, cut to its box - and nil once it stands. Design: docs/design/host/motion.md#words-on-the-way
     var wordsFrame: Rect? { get set }
 
-    /// Whether it stands its words in the frame the host layer gives it while its box travels (`wordsFrame`).
+    /// Whether it stands its words in the frame the host layer gives it while its box travels (`wordsFrame`); one
+    /// that cannot - a button's words beside its picture - travels as a view laying out none.
     var takesWordsFrame: Bool { get }
 
     /// The size its box stands at as the toolkit lays it out now: its place's, where the host places it.
@@ -32,12 +28,6 @@
 extension PlacedView {
     /// Nothing of the view's own follows where its place travels.
     public func travels(to destination: Rect?) {}
-
-    /// A view laying out no words in a box holds none back.
-    public var heldWords: Size? {
-        get { nil }
-        set {}
-    }
 
     /// A view laying out no words stands none.
     public var wordsFrame: Rect? {
@@ -83,11 +73,9 @@ extension PlacedView {
         /// The place its layout last gave the child, and the room that layout laid out in.
         var placed = Rect(x: 0, y: 0, width: 0, height: 0)
         var room: Size?
-        /// The natural size of the words a traveling child lays out; nil for one laying out none, or standing words
-        /// in a frame whose box only moves.
+        /// The size the words of a traveling child are laid out at, where its box is bound; nil for one standing
+        /// none in a frame, or whose box only moves.
         var words: Size?
-        /// Whether the child holds its new words back, its box growing with its former ones.
-        var holds = false
         /// Whether its layout hides the child: the place it is shown at next it takes at once.
         var hidden = false
         /// Whether the child stands its words in the frame it is given (`PlacedView.wordsFrame`): its box travels
@@ -101,12 +89,6 @@ extension PlacedView {
         func wordsFrame(_ standing: Rect, anchor: WordsOnTheWay.Anchor?) -> Rect? {
             guard framesWords, let words, let anchor else { return nil }
             return WordsOnTheWay.frame(box: Size(width: standing.width, height: standing.height), words: words, anchor: anchor)
-        }
-
-        /// Where the child stands while its place passes `standing`.
-        func frame(_ standing: Rect) -> Rect {
-            guard let words, !holds, !framesWords else { return standing }
-            return TravelingLayouts.room(standing, destination: destination, words: words)
         }
     }
 
@@ -280,8 +262,8 @@ extension PlacedView {
     }
 
     /// Stands `view` at `target`, or on its way there; `stated` are the sides it sizes itself, and a view laying out
-    /// `words` is measured by `natural` as its place sets out - at the width it is bound for where it stands them
-    /// in the frame it is given, by `anchor`, else with no width offered.
+    /// `words` in the frame it is given is measured by `natural` at the width it is bound for as its place sets out,
+    /// standing them by `anchor`.
     public func place(
         _ view: any PlacedView,
         mount: UInt64,
@@ -289,7 +271,7 @@ extension PlacedView {
         stated: MotionLanes,
         words: LaidOutWords,
         anchor: WordsOnTheWay.Anchor = WordsOnTheWay.Anchor(across: 0, down: 0),
-        natural: (Double?) -> Size,
+        natural: (Double) -> Size,
         enter: ((LayoutEntry) -> Void)?,
         in arrangement: ArrangementMotion,
         room: Size?, underHand: Bool = false
@@ -318,7 +300,6 @@ extension PlacedView {
             (seat.placed, seat.room) = (target, room)
             (seat.framesWords, seat.anchor) = (framesWords, framesWords ? anchor : nil)
             seats[mount] = seat
-            view.heldWords = nil
             Self.stand(view, wordsIn: nil)
             view.placedFrame = target
             enter?(arrangement.joins ? .joining(under: arrangement.law) : .appearing)
@@ -344,7 +325,7 @@ extension PlacedView {
         // The same place asked for again keeps its animation rather than starting it over.
         if transfer == nil, let running, running.destination == destination {
             if let standing = seat.standing {
-                view.placedFrame = seat.frame(standing)
+                view.placedFrame = standing
                 Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor))
             }
             return
@@ -384,12 +365,8 @@ extension PlacedView {
         // their anchor travels: a box only moving holds them as they stand.
         let reframes = framesWords && (abs(standing.width - target.width) > 0.5
             || abs(standing.height - target.height) > 0.5 || startAnchor != anchor)
-        let measured: Size? = switch (words, framesWords) {
-        case (.none, _): nil
-        case (_, true): reframes ? (seat.destination == target && seat.words != nil ? seat.words : natural(target.width)) : nil
-        case (_, false): natural(nil)
-        }
-        let holds = !framesWords && words == .boxed && measured.map { $0.width > standing.width + 0.5 } == true
+        let measured: Size? = reframes
+            ? (seat.destination == target && seat.words != nil ? seat.words : natural(target.width)) : nil
         if running != nil { ended?(mount, .superseded) }
         animator.start(animation, for: key)
         born?(mount)
@@ -397,10 +374,8 @@ extension PlacedView {
         seats[mount]?.standingAnchor = startAnchor
         seats[mount]?.destination = target
         seats[mount]?.words = measured
-        seats[mount]?.holds = holds
-        view.heldWords = holds ? measured : nil
         view.travels(to: target)
-        view.placedFrame = seats[mount]?.frame(standing) ?? standing
+        view.placedFrame = standing
         Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: startAnchor))
         onStart()
     }
@@ -416,15 +391,9 @@ extension PlacedView {
             if step.rested { ended?(mount, .rested) }
             if step.rested {
                 seats[mount]?.words = nil
-                seats[mount]?.holds = false
-                seats[mount]?.view?.heldWords = nil
                 seats[mount]?.view?.travels(to: nil)
-            } else if let seat = seats[mount], seat.holds, standing.width >= (seat.words?.width ?? 0) - 0.5 {
-                // The box holds the new words: they show.
-                seats[mount]?.holds = false
-                seats[mount]?.view?.heldWords = nil
             }
-            seats[mount]?.view?.placedFrame = seats[mount]?.frame(standing) ?? standing
+            seats[mount]?.view?.placedFrame = standing
             if let view = seats[mount]?.view {
                 Self.stand(view, wordsIn: step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor))
             }
@@ -434,7 +403,7 @@ extension PlacedView {
     /// Where the child `mount` stands on its way and the place it travels to; nil for one standing at its place.
     public func travel(of mount: UInt64) -> (standing: Rect, destination: Rect)? {
         guard let seat = seats[mount], let standing = seat.standing else { return nil }
-        return (seat.frame(standing), seat.destination)
+        return (standing, seat.destination)
     }
 
     /// The place its layout last gave the child `mount`, and the room that layout laid out in; nil for a child no
@@ -453,9 +422,7 @@ extension PlacedView {
         seats[mount]?.standing = nil
         seats[mount]?.standingAnchor = nil
         seats[mount]?.words = nil
-        seats[mount]?.holds = false
         seats[mount]?.hidden = true
-        seats[mount]?.view?.heldWords = nil
         if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }
         seats[mount]?.view?.travels(to: nil)
     }
@@ -487,8 +454,6 @@ extension PlacedView {
         seats[mount]?.standing = nil
         seats[mount]?.standingAnchor = nil
         seats[mount]?.words = nil
-        seats[mount]?.holds = false
-        view.heldWords = nil
         view.travels(to: nil)
         view.placedFrame = target
         // Words bound while their room travels stand laid out in the box they will rest in, with each place of theirs.
@@ -496,18 +461,6 @@ extension PlacedView {
             of: mount, box: Size(width: target.width, height: target.height),
             anchor: seats[mount]?.anchor ?? WordsOnTheWay.Anchor(across: 0, down: 0))
         Self.stand(view, wordsIn: bound)
-    }
-
-    /// Where a child laying out words of the natural size `words` stands while its place passes `standing` on its
-    /// way to `destination`: no narrower than its words need there - their natural size, or the destination's where
-    /// they wrap in it. Design: docs/design/host/motion.md#words-on-the-way
-    nonisolated static func room(_ standing: Rect, destination: Rect, words: Size) -> Rect {
-        let needs = words.width > destination.width
-            ? Size(width: destination.width, height: destination.height)
-            : Size(width: words.width, height: min(words.height, destination.height))
-        return Rect(
-            x: standing.x, y: standing.y,
-            width: max(standing.width, needs.width), height: max(standing.height, needs.height))
     }
 
     private static func isReal(_ rect: Rect) -> Bool {

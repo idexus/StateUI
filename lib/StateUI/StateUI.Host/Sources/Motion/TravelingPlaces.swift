@@ -60,7 +60,7 @@
     /// read for words as its place sets out - and `enter` brings it in as it is given its first place.
     public func place(
         _ view: any PlacedView, mount: UInt64, at place: Rect, values: LayoutValues,
-        natural: (Double?) -> Size, enter: ((LayoutEntry) -> Void)?
+        natural: (Double) -> Size, enter: ((LayoutEntry) -> Void)?
     ) {
         guard let travelingLayouts else {
             view.placedFrame = place

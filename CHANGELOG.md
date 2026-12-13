@@ -1165,6 +1165,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A label's and a button's new words show at once as their box travels.** Words that change while their place
+  travels are laid out where the box is bound, the box growing its own size around them and cutting them on the
+  way, on every platform; beside a sliding sidebar the detail's texts grow with the slide, their words laid out where
+  they will rest. A button no longer jumps to its words' width as it sets out, nor keeps showing its former words
+  until its box holds the new ones, and words never break onto other lines at the widths between.
+  [Motion](docs/concepts/motion-and-channels.md)
 - **An address naming no scheme opens nothing on any platform.** A link holding an empty address, or one with no
   scheme (`docs/intro`), opens nothing as it is chosen - on a page, in a menu or on a bar - its click heard still,
   and `application.launch` of one answers false without asking the system. Each platform refused such an address in

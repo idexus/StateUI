@@ -486,12 +486,6 @@ enum WebRelay {
         return Size(width: read[0], height: read[1])
     }
 
-    /// The room the element's words take as they stand: their lines' extent, with its padding and border.
-    static func natural(of element: Int32) -> Size {
-        let read = numbers(2) { stateui_web_read_natural(element, $0) }
-        return Size(width: read[0], height: read[1])
-    }
-
     /// The element's own size offered `width`, nil for all its content takes: what a layout's program asks of a view.
     static func fitting(_ element: Int32, width: Double?) -> Size {
         let read = numbers(2) { stateui_web_read_fitting(element, width ?? .nan, $0) }
