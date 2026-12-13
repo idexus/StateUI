@@ -197,6 +197,21 @@ extension WinUIView {
         return (frame.x.rounded(), frame.y.rounded(), frame.width.rounded(), frame.height.rounded())
     }
 
+    /// The place WinUI's arrange last gave the element in its parent, in DIPs: it stands there, or larger and cut to
+    /// it where its last measure asked for more.
+    var laidOutSlot: Rect {
+        var slot = [0.0, 0.0, 0.0, 0.0]
+        stateui_winui_layout_slot(handle, &slot)
+        return Rect(x: slot[0], y: slot[1], width: slot[2], height: slot[3])
+    }
+
+    /// The size the element asked for in WinUI's last measure, in DIPs.
+    var askedSize: Size {
+        var size = [0.0, 0.0]
+        stateui_winui_asked_size(handle, &size)
+        return Size(width: size[0], height: size[1])
+    }
+
     /// The colors WinUI draws the element in at `points`, in DIPs of it, as ARGB - premultiplied, so a color
     /// drawn half opaque reads half as bright.
     func pixels(at points: [(Double, Double)]) -> [UInt32] {

@@ -24,6 +24,18 @@ class WinUIView {
     /// How deep the layout passes under way stand: a place written inside one lands at once.
     static var arranging = 0
 
+    /// The arrangement depth each layout's measure under way began at, innermost last: WinUI measures a layout inside
+    /// another's arrangement where it is put at a new width, and that measure measures its own children.
+    static var measures: [Int] = []
+
+    /// Whether the innermost layout pass under way is an arrangement, where a view answers the sizes a measure made.
+    /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
+    static var inArrangement: Bool { arranging > (measures.last ?? 0) }
+
+    /// The width WinUI last measured the element at, `.infinity` for none; nil before its first measure and since
+    /// WinUI was told its measure changed. WinUI stands an element at no less than that measure asked.
+    private(set) var lastMeasuredWidth: Double?
+
     /// Where the view was last placed, in DIPs of its parent; nil before its first place.
     private(set) var placed: Rect?
 
@@ -252,6 +264,7 @@ class WinUIView {
     /// Asks WinUI to measure this element again, and every panel above it.
     func invalidateMeasure() {
         measuredAt.removeAll(keepingCapacity: true)
+        lastMeasuredWidth = nil
         stateui_winui_invalidate_measure(handle)
     }
 
@@ -270,14 +283,15 @@ class WinUIView {
 
     /// The view's size at `width`: inside an arrangement the one a measure made there, else WinUI's measure, kept.
     func measured(width: Double?) -> Size {
-        if Self.arranging > 0, let kept = measuredAt.last(where: { $0.width == width }) { return kept.size }
+        if Self.inArrangement, let kept = measuredAt.last(where: { $0.width == width }) { return kept.size }
         let size = measure(width: width, height: nil)
-        guard Self.arranging == 0 else { return size }
+        guard !Self.inArrangement else { return size }
         measuredAt.removeAll { $0.width == width }
         if measuredAt.count == 4 { measuredAt.removeFirst() }
         measuredAt.append((width, size))
         return size
     }
+
 
     /// A distance as XAML's layout holds it: as it is, or none where no 32-bit pixel holds it - XAML counts in floats
     /// and refuses a place past them, as GTK's views stand empty past their pixels.
@@ -299,7 +313,17 @@ class WinUIView {
         let (across, down) = (reach.left + reach.right, reach.top + reach.bottom)
         var size = [0.0, 0.0]
         stateui_winui_measure(handle, width.map { $0 + across } ?? .infinity, height.map { $0 + down } ?? .infinity, &size)
+        lastMeasuredWidth = width ?? .infinity
         return Size(width: size[0] - across, height: size[1] - down)
+    }
+
+    /// Measures the element in WinUI at `size` as it stands, its words' frame and all: a bound text, measured at its
+    /// place as every shown child is.
+    /// Design: docs/design/platforms/winui/layout.md#words-on-the-way
+    func measure(at size: Size) {
+        var measured = [0.0, 0.0]
+        stateui_winui_measure(handle, size.width, size.height, &measured)
+        lastMeasuredWidth = size.width
     }
 
     /// Places the element at `place`, in DIPs of its parent: at once inside a pass, and between passes by asking
@@ -350,6 +374,11 @@ class WinUIView {
     /// Whether it stands its words in the frame the host layer gives it; most views lay out none.
     var takesWordsFrame: Bool { false }
 
+    /// Whether its box stands at exactly its place while its words' frame stands: a text bound while its room travels
+    /// by itself, which WinUI would otherwise stand at a measure it kept from another width.
+    /// Design: docs/design/platforms/winui/layout.md#words-on-the-way
+    var standsAtItsPlace = false
+
     /// The room the tree keeps around its words, in DIPs; nil for the platform's.
     var wordsPadding: Insets?
 
@@ -377,8 +406,9 @@ class WinUIView {
         // WinUI rounds a margin to its pixels: the reach taken back is the one it stands at.
         var applied = [0.0, 0.0, 0.0, 0.0]
         stateui_winui_frame_words(
-            handle, wordsFrame != nil, Self.held(start), Self.held(reach.top), Self.held(end), Self.held(reach.bottom),
-            room.left, room.top, room.right, room.bottom, Self.held(box.width), Self.held(box.height), &applied)
+            handle, wordsFrame != nil, standsAtItsPlace, Self.held(start), Self.held(reach.top), Self.held(end),
+            Self.held(reach.bottom), room.left, room.top, room.right, room.bottom, Self.held(box.width),
+            Self.held(box.height), &applied)
         appliedReach = (applied[0], applied[1], applied[2], applied[3])
     }
 

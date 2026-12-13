@@ -177,8 +177,9 @@ extern "C" void stateui_winui_set_padding(
 }
 
 extern "C" void stateui_winui_frame_words(
-    StateUIObjectRef handle, bool framed, double left, double top, double right, double bottom, double paddingLeft,
-    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied
+    StateUIObjectRef handle, bool framed, bool atItsPlace, double left, double top, double right, double bottom,
+    double paddingLeft, double paddingTop, double paddingRight, double paddingBottom, double width, double height,
+    double *applied
 ) {
     try {
         applied[0] = applied[1] = applied[2] = applied[3] = 0;
@@ -195,6 +196,13 @@ extern "C" void stateui_winui_frame_words(
             edge = button.BorderThickness();
         }
         if (!words) return;
+        // A bound text's border stands at exactly its place while its frame stands: WinUI measures it there whatever
+        // constraint it reuses, so its words take the frame's size.
+        auto border = object.try_as<controls::Border>();
+        if (border && !(framed && atItsPlace)) {
+            border.ClearValue(xaml::FrameworkElement::WidthProperty());
+            border.ClearValue(xaml::FrameworkElement::HeightProperty());
+        }
         if (!framed) {
             words.ClearValue(xaml::FrameworkElement::MarginProperty());
             words.ClearValue(xaml::UIElement::ClipProperty());
@@ -216,6 +224,10 @@ extern "C" void stateui_winui_frame_words(
                    static_cast<float>(std::max(0.0, width - edge.Left - edge.Right)),
                    static_cast<float>(std::max(0.0, height - edge.Top - edge.Bottom))});
         words.Clip(room);
+        if (border && atItsPlace) {
+            border.Width(width);
+            border.Height(height);
+        }
     } catch (...) {
         report("standing words in their frame");
     }

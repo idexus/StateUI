@@ -41,7 +41,14 @@ class WinUITextualView: WinUIView {
             natural = size
             return size
         }
-        if let natural, MeasurementCache.holds(natural, in: width) { return natural }
+        if let natural, MeasurementCache.holds(natural, in: width) {
+            // WinUI stands the words at no less than its last measure asked: last measured at a width, they are
+            // measured at none again, in a measure - never at their own width, which WinUI may break a pixel short.
+            if lastMeasuredWidth != .infinity, !WinUIView.inArrangement {
+                return super.measure(width: nil, height: height)
+            }
+            return natural
+        }
         return super.measure(width: width, height: height)
     }
 

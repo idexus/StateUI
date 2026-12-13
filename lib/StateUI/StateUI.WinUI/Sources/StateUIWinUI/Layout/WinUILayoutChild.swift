@@ -32,7 +32,14 @@ struct WinUILayoutChild: LayoutChild {
     func size(offered width: Double?, height: Double?) -> Size {
         let offer = values.offer(width)
         // A text's box while its room travels by itself grows between the box it stood in and the one it rests in.
-        if let bound = layouts?.boundSize(of: mount, offered: offer) { return values.sized(bound) }
+        if let bound = layouts?.boundSize(of: mount, offered: offer) {
+            // It stands at exactly its place, measured there as every shown child is - in a measure, never inside an
+            // arrangement. Design: docs/design/platforms/winui/layout.md#words-on-the-way
+            view.standsAtItsPlace = true
+            if !WinUIView.inArrangement { view.measure(at: bound) }
+            return values.sized(bound)
+        }
+        view.standsAtItsPlace = false
         // A layout of StateUI's is measured at the width it stands at; its size for any width is the arithmetic's.
         // Design: docs/design/platforms/winui/layout.md#measured-every-pass
         let measured: Size

@@ -189,7 +189,11 @@ class WinUILayoutView: WinUIView {
     /// Design: docs/design/platforms/winui/layout.md#no-room-asked
     func measure(width: Double, height: Double) -> Size {
         Self.measuring += 1
-        defer { Self.measuring -= 1 }
+        WinUIView.measures.append(WinUIView.arranging)
+        defer {
+            Self.measuring -= 1
+            WinUIView.measures.removeLast()
+        }
 
         forgetMeasurements()
         _ = boxView?.measure(width: width, height: height)

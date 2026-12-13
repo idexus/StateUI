@@ -52,7 +52,12 @@ place it stands in: WinUI measures it again only where a change beneath
 marked it. Put in a place of another width, it is measured there first, which
 measures its own children at the widths its arrangement then gives them - a
 control arranged at a width other than the one it was last measured at would
-mark its layout again. Its size at any other width is the arithmetic's, kept
+mark its layout again. That measure runs inside its parent's arrangement, and
+it is a measure all the same: the kept answer belongs to the innermost pass
+being an arrangement (`WinUIView.inArrangement`), never to an arrangement
+somewhere above. Answered from what it kept there, a control keeps WinUI's
+measure from the width it left, and WinUI stands it at no less than that,
+cut to its place: words laid out at the old width, or a line too tall. Its size at any other width is the arithmetic's, kept
 per width until WinUI measures it again or a change forgets it on the way up.
 Measured at every width asked of it, a layout would forget its sizes each time
 and measure its whole subtree again.
@@ -61,8 +66,10 @@ A line that never wraps - a label's, a button's caption - is measured at no
 width and keeps its natural size. Wrapped words keep the natural size the
 layout's own measure at no width gave them in a room at least as wide ([words
 in a wider room](../../host/layout.md#words-in-a-wider-room)), WinUI not
-asked again there; only a narrower room is measured, and the size is
-forgotten as anything the words stand in changes. WinUI rounds the words'
+asked again there - unless WinUI's last measure of them was at a width,
+which it would stand them at: then they are measured at no width again, in a
+measure, never inside an arrangement; only a narrower room is measured, and
+the size is forgotten as anything the words stand in changes. WinUI rounds the words'
 natural width to a whole pixel and takes a room as a float it lays out on
 whole pixels: offered their own width back - 490.399994 at 125%, 612.99999
 pixels there, floored to 612 - words that took 613 break onto a second line,
@@ -259,3 +266,14 @@ hands back the reach it stands at, which the view's measure takes back - a
 reach taken back unrounded measures a fraction off, and a layout no patch
 said lands its box. A margin changes WinUI's own measure, so each frame's
 coming and going measures the layouts above the words once more.
+
+A text bound while its room travels by itself ([a sidebar
+sliding](../../host/motion.md#a-sidebar-sliding)) is sized by the host
+layer, never by its words, so its border stands at exactly its place: the
+relay writes the place as the border's `Width` and `Height` with the frame
+and clears them as the frame goes, and the layout's measure measures it in
+WinUI there, as every shown child is. WinUI measures a border again at the
+last constraint it was given; left at another width, the words' room - the
+border less their margin - is the frame's no longer, and a border its
+measure keeps wider than its place stands wider and is cut, its words laid
+out at a width of their own, or not drawn at all.

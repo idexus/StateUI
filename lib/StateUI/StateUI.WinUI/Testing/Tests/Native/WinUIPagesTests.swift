@@ -151,6 +151,232 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// While the sidebar beside the detail slides, the detail's words stay drawn every frame - their box cuts them,
+    /// never hides them - and once it rests they stand in their box alone, on a page shaped as the Gallery's sample:
+    /// a scroller of an example and its notes, pushed on a stack over another, in its window's room.
+    func testTheDetailsWordsStayDrawnWhileTheSlideMovesAndAfter() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let open = State(wrappedValue: true)
+            let host = Self.samplePageBesideASidebar(open: open, clock: clock)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.layOut()
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            for text in notes {
+                XCTAssertGreaterThan(Self.ink(text), 50, "the words drawn at rest: \(Self.told(text))")
+            }
+
+            for (shown, name) in [(false, "out"), (true, "in"), (false, "out again")] {
+                open.wrappedValue = shown
+                host.runtime.pump.turn()
+                host.layOut()
+                var (frames, larger, blank) = (0, [String](), [String]())
+                for _ in 0..<100 where split.slide?.target != nil {
+                    clock.now += 16
+                    host.frame()
+                    frames += 1
+                    // Told before the ink is read: reading it renders, which lays the page out again.
+                    let told = notes.map { Self.told($0) }
+                    larger += notes.indices.filter {
+                        let (box, slot) = (notes[$0].laidOutFrame, notes[$0].laidOutSlot)
+                        return box.width > slot.width + 0.5 || box.height > slot.height + 0.5
+                    }.map { told[$0] }
+                    blank += notes.indices.filter { Self.ink(notes[$0]) < 50 }.map { told[$0] }
+                }
+                XCTAssertGreaterThan(frames, 2, "sliding \(name), frames on the way")
+                XCTAssertTrue(larger.isEmpty, "sliding \(name), each box where put: \(larger.prefix(3))")
+                XCTAssertTrue(blank.isEmpty, "sliding \(name), the words drawn every frame: \(blank.prefix(3))")
+                // A second's frames after the slide rests: whatever its end set traveling arrives.
+                for _ in 0..<60 {
+                    clock.now += 16
+                    host.frame()
+                }
+                Self.assertStandInTheirBoxes(notes, "slid \(name)")
+            }
+        }
+    }
+
+    /// Once a slide on WinUI's own frames rests - the page laid out by WinUI's passes alone, as in an application -
+    /// every word of the detail stands in its box: the box where its parent put it, the words no wider than it.
+    func testTheDetailsWordsStandInTheirBoxesOnceASlideOnWinUIsFramesRests() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = Self.samplePageBesideASidebar(open: open, clock: nil)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            Self.assertStandInTheirBoxes(notes, "at first")
+
+            for (shown, name) in [(false, "out"), (true, "in"), (false, "out again")] {
+                let stood = notes[0].laidOutSlot.width
+                open.wrappedValue = shown
+                for _ in 0..<300 {
+                    WinUITestHost.pump(0.016)
+                    _ = host.runtime.core.runJobs()
+                    host.runtime.pump.turn()
+                    if split.slide?.target == nil, split.slide != nil { break }
+                }
+                // Until the runtime asks for no more frames: whatever the slide's end set moving has arrived.
+                for _ in 0..<300 where host.frameClock.held {
+                    WinUITestHost.pump(0.016)
+                    _ = host.runtime.core.runJobs()
+                    host.runtime.pump.turn()
+                }
+                WinUITestHost.pump(0.016)
+                XCTAssertNotEqual(
+                    notes[0].laidOutSlot.width, stood, accuracy: 100, "slid \(name): the notes' room changed")
+                Self.assertStandInTheirBoxes(notes, "slid \(name)")
+            }
+        }
+    }
+
+    /// Texts whose room widens and narrows again - one coming to fit a line, others wrapping at every width - stand
+    /// in the boxes their parent gives them, their words laid out there: the room changed with no slide and no motion.
+    func testWrappedWordsStandInTheirBoxesAsTheirRoomWidensAndNarrows() throws {
+        try onUIThread {
+            let width = State(wrappedValue: 747.0)
+            let host = WinUIRuntime.running(reducesMotion: true, room: Size(width: 1116, height: 808)) {
+                Self.notes.width(width.wrappedValue)
+            }
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.layOut()
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            Self.assertStandInTheirBoxes(notes, "narrow")
+            for (room, name) in [(1067.0, "widened"), (747.0, "narrowed"), (1067.0, "widened again")] {
+                width.wrappedValue = room
+                host.runtime.pump.turn()
+                host.layOut()
+                host.settle { notes.allSatisfy { $0.laidOutSlot.width == room } }
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
+    /// Each text stands where its parent put it, its words no wider than their box and in no frame of their own.
+    @MainActor private static func assertStandInTheirBoxes(
+        _ texts: [WinUITextView], _ name: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        for text in texts {
+            let (box, slot) = (text.laidOutFrame, text.laidOutSlot)
+            let put = "\(name), where put: \(told(text))"
+            XCTAssertEqual(box.height, slot.height, accuracy: 0.5, put, file: file, line: line)
+            XCTAssertEqual(box.width, slot.width, accuracy: 0.5, put, file: file, line: line)
+            XCTAssertNil(text.wordsFrame, "\(name), no frame left: \(told(text))", file: file, line: line)
+            XCTAssertLessThanOrEqual(
+                text.laidOutWords.width, box.width + 0.5, "\(name), in its box: \(told(text))", file: file, line: line)
+            XCTAssertGreaterThan(ink(text), 50, "\(name), drawn: \(told(text))", file: file, line: line)
+        }
+    }
+
+    /// How many of a text's points WinUI draws its words over, in its box's first 400 DIPs.
+    @MainActor private static func ink(_ text: WinUITextView) -> Int {
+        let box = text.laidOutFrame
+        let points = stride(from: 1.0, to: box.height, by: 2).flatMap { down in
+            stride(from: 1.0, to: min(box.width, 400), by: 2).map { ($0, down) }
+        }
+        return text.pixels(at: points).filter { $0 >> 24 > 0x40 }.count
+    }
+
+    /// Where a text and its words stand, read without drawing it.
+    @MainActor private static func told(_ text: WinUITextView) -> String {
+        "\(text.text.prefix(16)): box \(text.laidOutFrame) slot \(text.laidOutSlot) asked \(text.askedSize) "
+            + "words \(text.laidOutWords) frame \(String(describing: text.wordsFrame)) reach \(text.appliedReach)"
+    }
+
+    /// The Gallery's sample page pushed on a stack beside a sidebar shown while `open` holds, in its window's room.
+    @MainActor private static func samplePageBesideASidebar(open: State<Bool>, clock: DriverClock?) -> WinUIRuntime {
+        WinUIRuntime.running(clock: clock, room: Size(width: 1116, height: 808)) {
+            SidebarView {
+                Text("Menu words").pageTitle("Menu")
+            } detail: {
+                NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                    Text("Words of a group's page under the sample.").pageTitle("Group")
+                } destination: { _ in
+                    Grid { Self.samplePage }
+                        .ignoresSafeArea(.all)
+                        .pageTitle("Sample")
+                }
+            }
+            .showsSidebar(open.projectedValue)
+        }
+    }
+
+    /// The four notes of the Gallery's State sample, as the page shows them.
+    @MainActor private static var notes: some View {
+        VStack {
+            Text("This view is a value, made afresh whenever the closure around it runs, "
+                + "and its @State is declared right on it. The same view at the same place "
+                + "keeps its state through every build; nothing is invalidated by hand.")
+                .font(.size(12)).textColor(.gray).id("note1")
+            Text("A child view borrows a value with @Binding - `$name` lends it - and "
+                + "writes through it reach the owner. Lending makes no reader: what makes "
+                + "a reader is reading the value inside a closure, and only that closure "
+                + "is rebuilt when the value is written.")
+                .font(.size(12)).textColor(.gray).id("note2")
+            Text("The two rectangles are those two closures drawn. The outlines are "
+                + "decoration: the reader is the VStack whose braces the get sits in. "
+                + "Increment rebuilds the outer closure and the inner one goes with it, "
+                + "which is what `with its parent` means; typing rebuilds the inner "
+                + "closure alone and leaves the one around it standing.")
+                .font(.size(12)).textColor(.gray).id("note3")
+            Text("State lives as long as its owner is held - by the tree, or here by the "
+                + "catalog each gallery window keeps, so the count is still here when you "
+                + "come back.")
+                .font(.size(12)).textColor(.gray).id("note4")
+        }
+        .spacing(8)
+    }
+
+    /// A Gallery sample's page: its summary, an example in its panel, the example's notes, and its Swift.
+    @MainActor private static var samplePage: some View {
+        ScrollView {
+            VStack {
+                Text("A view is a value, made again and again - and its @State survives that.")
+                    .font(.size(15)).textColor(.gray)
+                VStack {
+                    VStack {
+                        Text("Example").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        ZStack {
+                            VStack {
+                                Text("This closure reads `counter`").font(.size(11)).letterSpacing(1)
+                                Text("Count: 0").font(.size(22)).horizontalTextAlignment(.center)
+                                HStack {
+                                    Button("Increment") {}
+                                    Button("Reset") {}
+                                }
+                                .spacing(12)
+                                .horizontalAlignment(.center)
+                                TextField(State(wrappedValue: "").projectedValue).placeholder("And the same for text")
+                                Text("Hello, stranger").font(.size(17)).horizontalTextAlignment(.center)
+                            }
+                            .spacing(14)
+                            .padding(16)
+                        }
+                    }
+                    .spacing(8)
+                    VStack {
+                        Text("Notes").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        Self.notes
+                    }
+                    .spacing(8)
+                    VStack {
+                        Text("In Swift").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        Text("var body: some View {\n    ZStack {\n        VStack {\n        }\n    }\n}")
+                            .font(.size(12))
+                    }
+                    .spacing(8)
+                }
+                .spacing(16)
+            }
+            .spacing(24)
+            .padding(24)
+        }
+    }
+
     /// A sidebar slid out stays closed: its pane does not open again, empty, once WinUI tells it closed.
     func testASidebarSlidOutStaysClosed() throws {
         try onUIThread {

@@ -634,6 +634,8 @@ void stateui_winui_frame(StateUIObjectRef element, double *frame);
 /// Where WinUI laid the element's words out in it - a text's block, a button's caption: x, y, width, height, in DIPs;
 /// zeros for an element with no words of its own.
 void stateui_winui_words_frame(StateUIObjectRef element, double *frame);
+void stateui_winui_layout_slot(StateUIObjectRef element, double *slot);
+void stateui_winui_asked_size(StateUIObjectRef element, double *size);
 
 /// A control's IsEnabled; a view that is no control keeps none, and nothing is done.
 void stateui_winui_set_enabled(StateUIObjectRef control, bool enabled);
@@ -734,10 +736,12 @@ void stateui_winui_set_padding(StateUIObjectRef element, bool has, double left, 
 /// `height` DIPs travels: they reach past the room they stand in by `left`, `top`, `right` and `bottom` DIPs, negative
 /// inside it, beyond the padding `paddingLeft`... folded out of the box, as their margin - on WinUI's pixels, the
 /// reach it stands at into `applied` (left, top, right, bottom) - laid out at the frame's size and cut to that room;
-/// `framed` false stands them as the element does.
+/// `framed` false stands them as the element does. `atItsPlace` stands a text's border at exactly `width` by
+/// `height` while the frame stands - a text bound while its room travels by itself.
 void stateui_winui_frame_words(
-    StateUIObjectRef element, bool framed, double left, double top, double right, double bottom, double paddingLeft,
-    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied);
+    StateUIObjectRef element, bool framed, bool atItsPlace, double left, double top, double right, double bottom,
+    double paddingLeft, double paddingTop, double paddingRight, double paddingBottom, double width, double height,
+    double *applied);
 /// Folds a control's padding - the tree's (`has` and its four sides) or the theme's - out of its box while its words'
 /// frame stands, as WinUI cuts content at its padding's edge: into `room` (left, top, right, bottom), the padding
 /// then none; `fold` false puts it back.

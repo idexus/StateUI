@@ -171,6 +171,30 @@ extern "C" void stateui_winui_words_frame(StateUIObjectRef handle, double *frame
     }
 }
 
+extern "C" void stateui_winui_layout_slot(StateUIObjectRef handle, double *slot) {
+    slot[0] = slot[1] = slot[2] = slot[3] = 0;
+    try {
+        auto rect = controls::Primitives::LayoutInformation::GetLayoutSlot(as<xaml::FrameworkElement>(handle));
+        slot[0] = rect.X;
+        slot[1] = rect.Y;
+        slot[2] = rect.Width;
+        slot[3] = rect.Height;
+    } catch (...) {
+        report("reading the place a parent gave");
+    }
+}
+
+extern "C" void stateui_winui_asked_size(StateUIObjectRef handle, double *size) {
+    size[0] = size[1] = 0;
+    try {
+        auto desired = as<xaml::UIElement>(handle).DesiredSize();
+        size[0] = desired.Width;
+        size[1] = desired.Height;
+    } catch (...) {
+        report("reading the size asked");
+    }
+}
+
 extern "C" void stateui_winui_origin(StateUIObjectRef handle, double *origin) {
     origin[0] = origin[1] = 0;
     try {
