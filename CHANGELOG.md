@@ -15,6 +15,20 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **An action's uncaught error fails the act that ran it.** In a test's window an error that an action throws and
+  nobody catches now fails its act - `perform(_:)`, or the `flush()` or the clock's advance after a `send(_:)` - as
+  a `TestFailure` saying the error, once; the act returned as though nothing had happened. A handler the action's
+  write raised counts as the action's. A dialog asked in a test's window (`confirm`, an alert) has nobody to
+  answer it and throws in its action, so such an act fails too, naming the act asked for. Where a test means the
+  error, expect it - `do { try await button.perform(.activate) } catch let failure as TestFailure { … }`; where
+  the action is to go on, catch the error in the action. What the page does by itself - as it appears, in its own
+  service, as it leaves - fails no act, as before.
+  [Testing](docs/interface/testing.md)
+- **A drag of a carried value clicks nothing in a test.** A press dragged on a view with `dragValue(_:in:)` and
+  let go clicked the view. The drag is now refused, saying that a test's window lays no view out, and the press
+  ends there; a press let go where it went down is still the click. Write `.activate` where a test means the
+  click.
+  [Testing](docs/interface/testing.md)
 - **A test's window is made one way.** `TestWindow(motionLaw:clock:_:)` is its one initializer, `clock` left out
   where the window runs its frames itself: `TestWindow(motionLaw: .none) { … }` and `TestWindow(clock: clock) { … }`
   are written as before. A reference by its full name, `TestWindow.init(motionLaw:_:)`, is written

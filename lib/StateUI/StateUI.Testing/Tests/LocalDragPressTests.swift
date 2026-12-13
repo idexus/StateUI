@@ -1,0 +1,107 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import StateUI
+@testable import StateUITesting
+import XCTest
+
+/// A view carrying a value to its surface, pressed in a test's window: let go where it went down it is the view's
+/// click; dragged, the window says it cannot begin the drag, and the press is over - no click follows.
+@MainActor
+final class LocalDragPressTests: XCTestCase {
+    private let down = Point(x: 10, y: 10)
+
+    func testAPressLetGoWhereItWentDownClicksTheViewCarryingAValue() async throws {
+        let heard = Heard()
+        let window = try await TestWindow(clock: TestClock()) { BoardPage(heard: heard) }
+        let token = try window.element("token")
+
+        try token.send(.pressDown(at: down))
+        try token.send(.lift)
+        try await window.flush()
+
+        XCTAssertEqual(heard.clicks, 1)
+        XCTAssertEqual(heard.phases, [])
+        try await window.close()
+    }
+
+    /// A move that ends where the press went down is no drag: the press is still a click.
+    func testADragBackToWhereThePressWentDownStaysAClick() async throws {
+        let heard = Heard()
+        let window = try await TestWindow(clock: TestClock()) { BoardPage(heard: heard) }
+        let token = try window.element("token")
+
+        try token.send(.pressDown(at: down))
+        try token.send(.drag(to: down))
+        try token.send(.lift)
+        try await window.flush()
+
+        XCTAssertEqual(heard.clicks, 1)
+        try await window.close()
+    }
+
+    /// The drag is refused naming the view, its surface and what is missing; the press ends there, so the lift
+    /// after it reaches no button, and the next press is a click again.
+    func testADragOfACarriedValueIsRefusedAndClicksNothing() async throws {
+        let heard = Heard()
+        let window = try await TestWindow(clock: TestClock()) { BoardPage(heard: heard) }
+        let token = try window.element("token")
+
+        try token.send(.pressDown(at: down))
+        XCTAssertThrowsError(try token.send(.drag(to: Point(x: 40, y: 10)))) { error in
+            let said = "\(error)"
+            XCTAssertTrue(error is TestFailure, said)
+            XCTAssertTrue(said.contains("\"token\""), said)
+            XCTAssertTrue(said.contains("\"board\""), said)
+            XCTAssertTrue(said.contains("frame"), said)
+        }
+        try await window.flush()
+        XCTAssertNil(window.pressedAt, "the press ended with the refusal")
+        XCTAssertThrowsError(try token.send(.lift), "no press is left to let go")
+        try await window.flush()
+        XCTAssertEqual(heard.clicks, 0, "a drag refused is no click")
+        XCTAssertEqual(heard.phases, [])
+
+        try token.send(.pressDown(at: down))
+        try token.send(.lift)
+        try await window.flush()
+        XCTAssertEqual(heard.clicks, 1, "the next press is the view's click")
+        try await window.close()
+    }
+
+    /// Words that carry a value hear no press of their own, and still go down: the drag is what is refused.
+    func testWordsCarryingAValueGoDownAndRefuseAtTheDrag() async throws {
+        let window = try await TestWindow(clock: TestClock()) { BoardPage(heard: Heard()) }
+        let words = try window.element("words")
+
+        try words.send(.pressDown(at: down))
+        XCTAssertThrowsError(try words.send(.drag(to: Point(x: 40, y: 10)))) { error in
+            XCTAssertTrue("\(error)".contains("frame"), "\(error)")
+        }
+        try await window.close()
+    }
+}
+
+@MainActor
+private final class Heard {
+    var clicks = 0
+    var phases: [GesturePhase] = []
+}
+
+private struct BoardPage: View {
+    let heard: Heard
+    private let area = LocalDrag<Int>()
+
+    var body: some View {
+        ZStack {
+            Button("Token") { heard.clicks += 1 }
+                .accessibilityIdentifier("token")
+                .dragValue(7, in: area)
+            Text("Words")
+                .accessibilityIdentifier("words")
+                .dragValue(8, in: area)
+        }
+        .accessibilityIdentifier("board")
+        .onLocalDrop(in: area) { _, phase, _, _ in heard.phases.append(phase) }
+    }
+}

@@ -21,7 +21,8 @@ public struct TestElement {
 
     /// Acts on the view as its user does - `.activate` clicks a button, `.type("Ada")` types into a field - then
     /// waits for what the action began: the handlers it raised, their work and the frames they asked for. It fails
-    /// where the action cannot be made, and where a run the action began is still under way after ten seconds.
+    /// where the action cannot be made, where a handler it raised threw an error nobody caught, and where a run the
+    /// action began is still under way after ten seconds.
     ///
     ///     try await button.perform(.activate)
     ///
@@ -35,6 +36,7 @@ public struct TestElement {
         let begun = HostBoundary.runsBegun
         try does(action)
         try await window.settle(since: begun)
+        try window.failIfHandlersFailed(since: begun, "during \(action) on \(self)")
     }
 
     /// Does `action` to the view as its user does, and waits for nothing: the handlers it raises run at the next
@@ -45,6 +47,7 @@ public struct TestElement {
     ///
     /// - Throws: `TestFailure` where the action cannot be made.
     public func send(_ action: UserAction) throws {
+        if window.sentSince == nil { window.sentSince = HostBoundary.runsBegun }
         try does(action)
     }
 
@@ -53,6 +56,7 @@ public struct TestElement {
         let begun = HostBoundary.runsBegun
         try does(action)
         try window.settleNow(since: begun)
+        try window.failIfHandlersFailed(since: begun, "during \(action) on \(self)")
     }
 
     /// Does `action` to the view standing now, through the window's driver.
@@ -67,6 +71,9 @@ public struct TestElement {
             }
         } catch let cannot as DriverCannot {
             throw TestFailure(description: "\(self) cannot \(action): \(cannot.because ?? cannot.ability)")
+        } catch let refused as PressRefused {
+            window.pressedAt = nil
+            throw TestFailure(description: "\(self) cannot \(action): \(refused.because)")
         }
     }
 

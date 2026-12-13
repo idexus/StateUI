@@ -46,6 +46,10 @@ public final class TestWindow {
     /// Where the press under way stands; nil with none.
     var pressedAt: Point?
 
+    /// The count of runs begun before the first act sent with no wait; nil while none was sent. What the runs begun
+    /// since threw fails the flush that ran them.
+    var sentSince: Int?
+
     /// Shows `page` in a window, every change in it animating under `law` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
     ///
@@ -96,6 +100,7 @@ public final class TestWindow {
         self.driver = driver
         self.clock = clock
         Self.standing?.beginClose()
+        HostBoundary.keepHandlerFailures()
         HostBoundary.application.motionLaw = law
         tree = driver.start(clock: clock?.source, reducesMotion: false) { page() }
         registration = Renderer.shared.applicationRegistration
@@ -190,7 +195,8 @@ public final class TestWindow {
     ///     try button.send(.activate)
     ///     try await window.flush()
     ///
-    /// - Throws: `TestFailure` where work keeps coming with no time passing.
+    /// - Throws: `TestFailure` where work keeps coming with no time passing, and where a handler an act sent
+    ///   raised threw an error nobody caught.
     /// Design: docs/design/host/testing.md#a-clock-wound-by-hand
     public func flush() async throws {
         var quiet = 0
@@ -205,6 +211,16 @@ public final class TestWindow {
             quiet = waited || HostBoundary.wantsTurn || HostBoundary.resumesWaiting ? 0 : quiet + 1
             rounds += 1
         }
+        if let sentSince { try failIfHandlersFailed(since: sentSince, "after an act was sent") }
+    }
+
+    /// Fails where a run descending from one begun after `mark` threw an error nobody caught - the handlers an act
+    /// raised and what they began, the runs its wait is for - saying each error once, `when` it was heard.
+    /// Design: docs/design/host/testing.md#a-handler-that-throws
+    func failIfHandlersFailed(since mark: Int, _ when: String) throws {
+        let reasons = HostBoundary.takeHandlerFailures(since: mark)
+        guard !reasons.isEmpty else { return }
+        throw TestFailure(description: "a handler failed \(when): \(reasons.joined(separator: "; "))")
     }
 
     /// One display frame at the clock's time, the work ready before it and what it raised after.

@@ -106,6 +106,33 @@ start waits a second of frames alone. `motionLaw: .none` makes a change show at
 once, where a test reads what it changed with no frames of motion between;
 the default motion animates as the application's does.
 
+## A handler that throws
+
+An act fails by what its own work threw. The core keeps what a handler threw
+and nobody caught with the origin of the run it threw in (`HandlerFailures`,
+from `Renderer.report`), once a test's window asked
+(`HostBoundary.keepHandlerFailures()`); an application's own process never
+asks and keeps none. The window takes what the runs descending from one
+begun after its mark threw (`HostBoundary.takeHandlerFailures(since:)`) -
+the same runs the act's wait counts - and fails as a test fails, naming the
+act:
+
+```text
+  perform(_:)           the mark before the act     fails once its work is done
+  send(_:)              the mark before the first   the flush or the advance
+                        act sent                    that ran the handler fails
+```
+
+So an action that throws fails its act, as does a handler the action's write
+raised; a question a test's window answers nobody - `confirm`, an alert -
+throws in the action asking it, and fails the act the same way, the refusal
+naming the act asked for. Each error is said once, and what a run begun
+before the mark threw is forgotten with it. The page's own work - its
+appearing, a service it began, its farewell - descends from no act: its
+error fails no opening, no act and no closing, and a later window hears
+nothing of an earlier one's. A host's window (`TestWindow(driver:)`) keeps
+the rule through `performNow(_:)`.
+
 ## A clock wound by hand
 
 A window given a `TestClock` runs no frame of its own. The clock is the
@@ -166,6 +193,14 @@ view that listens for no press takes none - each a failure naming the
 view. A host's driver takes the first three through its toolkit's input;
 a press taken away is the window's alone until a host's driver can tell
 its toolkit one.
+
+A view carrying a value to its surface (`dragValue(_:in:)`,
+`MountedElement.localDropTarget`) goes down though it listens for no press,
+and let go where it went down it is still the view's click. Moved from there
+it is the drag of the value, which a host begins where the view and its
+surface stand; the window places no view, so it refuses the move - a failure
+naming the view, its surface and the frames missing - and ends the press as
+cancelled: the lift after it finds no press, and clicks nothing.
 
 ## What a view presents
 

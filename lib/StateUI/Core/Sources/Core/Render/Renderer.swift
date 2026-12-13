@@ -26,6 +26,9 @@ public final class Renderer {
     public private(set) var applicationRegistration: UInt64 = 0
 
     private var applicationEnd: HostTeardown?
+
+    /// The handlers' uncaught errors, kept for a test's window by the run each descends from.
+    var handlerFailures = HandlerFailures()
     private var dirty = true
 
     /// The states written since the last render, by storage identity, each held

@@ -10,6 +10,8 @@
 @MainActor
 struct ToolkitlessPress {
     weak var element: MountedElement?
+    /// Where the press went down.
+    let down: Point
     var drag = DragRecognition(distance: .radius(0))
     var hand = HandRecognition(distance: .radius(0))
 }
@@ -22,10 +24,11 @@ extension ToolkitlessDriver {
             throw DriverCannot("pressDown on \(element.type.name)", because: "a press is already under way")
         }
         let hearing = element.hearing
-        guard !hearing.isDisjoint(with: [.taps, .pointer, .drags, .hand]) || element.handler(.clicked) != nil else {
+        guard !hearing.isDisjoint(with: [.taps, .pointer, .drags, .hand]) || element.handler(.clicked) != nil
+            || element.carriesLocalValue else {
             throw DriverCannot("pressDown on \(element.type.name)", because: "it listens for no press")
         }
-        var made = ToolkitlessPress(element: element)
+        var made = ToolkitlessPress(element: element, down: point)
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerPressed, point), in: runtime) }
         if hearing.contains(.drags) { made.drag.pressed(at: point) }
         if hearing.contains(.hand), case .began(let at) = made.hand.down(0, at: point, inView: point) {
@@ -38,6 +41,15 @@ extension ToolkitlessDriver {
     func drag(to point: Point, on element: MountedElement, in runtime: HostRuntime) throws {
         guard var made = press, made.element === element else {
             throw DriverCannot("drag on \(element.type.name)", because: "no press went down on it")
+        }
+        // A view carrying a value to its surface, moved from where it went down: the drag of the value, which begins
+        // where the two stand - and this window places no view. The press ends here, so no lift clicks the view.
+        // Design: docs/design/host/testing.md#a-press-in-phases
+        if point != made.down, let surface = element.localDropTarget {
+            try endPress(at: nil, on: element, in: runtime)
+            throw PressRefused(
+                "it carries a value to \(Self.named(surface)), and that drag begins where the two stand: "
+                    + "a test's window lays no view out, so neither has a frame")
         }
         let hearing = element.hearing
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerMoved, point), in: runtime) }
@@ -80,5 +92,20 @@ extension ToolkitlessDriver {
         } else if hearing.contains(.taps) {
             element.hear(.tap(run: 1), in: runtime)
         }
+    }
+
+    /// How a failure names `element`: its type and the identifier automation knows it by, where it has one.
+    private static func named(_ element: MountedElement) -> String {
+        let type = "the \(element.type.name)"
+        return element.value(.accessibilityIdentifier)?.string.map { "\(type) \"\($0)\"" } ?? type
+    }
+}
+
+/// A press the window ended as it refused a move of it: nothing is left to let go.
+struct PressRefused: Error {
+    let because: String
+
+    init(_ because: String) {
+        self.because = because
     }
 }

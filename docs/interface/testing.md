@@ -84,6 +84,20 @@ An act is made by its name and handed over; a test never takes one apart,
 so an act the window comes to offer changes no test. Two acts are equal
 where they do the same.
 
+An error an action throws and nobody catches fails the act: `perform(_:)`
+throws a `TestFailure` saying it, and after a `send(_:)` the `flush()` or
+the clock's advance that ran the action does. A handler the action's write
+raised counts as the action's. A dialog asked of the window - `confirm`, an
+alert - has nobody to answer it in a test's window, so the action asking it
+throws, and the act fails the same way. Each error is said once. What the
+page does by itself - as it appears, in a service it began, as it leaves -
+is no act's: its error fails no act.
+
+A view that carries a value (`dragValue(_:in:)`) takes a press, and let go
+where it went down it is the view's click. A drag of it fails, saying that
+a test's window lays no view out: no click follows, and the press is over.
+Write `.activate` where a test means the click.
+
 `value(_:)` reads a contract member - `TextElementContract.text`,
 `ToggleElementContract.isOn`, `VisualElementContract.accessibilityValue` - as the
 member's own type, nil where the view holds none. Like `perform(_:)`, it

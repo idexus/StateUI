@@ -209,7 +209,8 @@ extension ToolkitlessDriver: RuntimeToolkit {
     func presentFrame(movedChrome: Bool) {}
 
     func perform(_ call: HostActCall) {
-        if let completion = call.completion { runtime?.core.fail(completion, reason: "a test's window performs no act") }
+        guard let completion = call.completion else { return }
+        runtime?.core.fail(completion, reason: "a test's window performs no act, and `\(call.act.name)` asks for one")
     }
 
     func open(link address: String) {}

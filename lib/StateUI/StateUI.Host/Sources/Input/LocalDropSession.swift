@@ -35,7 +35,8 @@ extension MountedElement {
     /// Whether this view offers a private drag to its enclosing local drop surface.
     public var carriesLocalValue: Bool { localDropTarget != nil }
 
-    private var localDropTarget: MountedElement? {
+    /// The enclosing surface this view offers its private drag to; nil where it offers none.
+    public var localDropTarget: MountedElement? {
         guard let scope = whole(ViewContract.localDragScope.token), value(.isDraggable)?.bool != false else { return nil }
         var ancestor = parent
         while let each = ancestor {

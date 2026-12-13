@@ -408,6 +408,17 @@
     /// the handlers an act after the mark raised and what they began; what a run begun before began is left out.
     public static func runsUnderWay(since mark: Int) -> Int { GateRuns.underWay(since: mark) }
 
+    /// Keeps what handlers throw uncaught, from now on in this process: a test's window fails an act by what the
+    /// runs it began threw. An application's own process never asks, and keeps none.
+    public static func keepHandlerFailures() { Renderer.shared.handlerFailures.keep() }
+
+    /// What the runs descending from one begun after `mark` - a count `runsBegun` gave - threw uncaught, oldest
+    /// first, each given once: the handlers an act after the mark raised and what they began, as
+    /// `runsUnderWay(since:)` counts them. None before `keepHandlerFailures()` asked.
+    public static func takeHandlerFailures(since mark: Int) -> [String] {
+        Renderer.shared.handlerFailures.take(since: mark)
+    }
+
     /// What this process's renders came to, for a host that prints the tally.
     public static var tally: HostTally {
         let renderer = Renderer.shared

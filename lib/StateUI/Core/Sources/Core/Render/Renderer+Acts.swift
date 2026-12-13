@@ -160,10 +160,13 @@ extension Renderer {
         UIThreadExecutor.shared.askForTurn()
     }
 
-    /// Reports a handler that threw, as an ordinary act.
+    /// Reports a handler that threw, as an ordinary act - a complaint as its application's tree ends - and keeps
+    /// what it said with the run it threw in, for a test's window.
     func report(_ error: Error) {
-        guard HostTeardown.current == nil else { return complain(String(describing: error)) }
-        send(ApplicationContract.handlerFailed, String(describing: error))
+        let reason = String(describing: error)
+        handlerFailures.heard(reason, from: HandlerRun.current?.origin)
+        guard HostTeardown.current == nil else { return complain(reason) }
+        send(ApplicationContract.handlerFailed, reason)
     }
 
     /// Hands the queued acts over typed; a Swift host answers each by its id.
