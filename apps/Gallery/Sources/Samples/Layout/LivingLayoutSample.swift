@@ -184,18 +184,14 @@ private struct GrowingWords: ExampleContent {
                 .font(.size(15).weight(bold ? .bold : .regular))
                 .horizontalAlignment(.center)
 
-            // The square narrows, so the words' box widens beside it while
-            // the words move to its middle.
-            HStack {
+            // The column's inset shrinks, so the words' box widens across it
+            // while the words move to its middle.
+            VStack {
                 Text("Words that move to the middle")
                     .horizontalTextAlignment(wide ? .center : .start)
                     .background(Palette.raised)
-                Rectangle()
-                    .fill(Palette.brand)
-                    .width(wide ? 24 : 120)
-                    .height(24)
             }
-            .spacing(8)
+            .padding(horizontal: wide ? 0 : 60, vertical: 0)
 
             SwitchRow("Longer words", $long)
             SwitchRow("Bold caption", $bold)
