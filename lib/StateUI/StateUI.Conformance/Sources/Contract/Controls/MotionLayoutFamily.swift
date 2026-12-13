@@ -256,6 +256,101 @@
                     alone.values.last.map(ViewFrameReport.size).map { $0.map { $0.rounded() } },
                     "words measured for a layout are as large as the same words standing alone")
             },
+            ConformanceCase("itsMeasureIsHandedTheHeightTheTreeStates", proves: [
+                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+            ]) { s in
+                // Each layout says what its measure was handed for a height, and answers as tall: twenty where it
+                // was handed none.
+                let handed = Received<(String, Double?)>()
+                let frames = Received<[Double]>()
+                let room = State(wrappedValue: 70.0)
+                @MainActor func probe(_ tag: String) -> MotionLayout<[Int], Int, NoLayoutParameters> {
+                    MotionLayout([0]) { _ in
+                        Rectangle().fill(.red)
+                    } placements: { context in
+                        [Placement(context.bounds)]
+                    }
+                    .measure { context in
+                        handed.values.append((tag, context.proposal.height))
+                        return Size(width: 50, height: context.proposal.height ?? 20)
+                    }
+                }
+                s.start {
+                    VStack {
+                        probe("column")
+                        HStack {
+                            probe("row")
+                            Rectangle().fill(.blue).width(20).height(30)
+                        }
+                        ScrollView { probe("scrolled") }.height(80)
+                        probe("stated").height(60)
+                        ZStack {
+                            probe("layer")
+                                .verticalAlignment(.start)
+                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        }
+                        .height(room.wrappedValue)
+                    }
+                    .spacing(0)
+                }
+
+                let last = { (tag: String) in handed.values.last { $0.0 == tag }.map(\.1) }
+                let tall = { frames.values.last.map(ViewFrameReport.size).flatMap { $0.count == 2 ? $0[1] : nil } }
+                s.settle { ["column", "row", "scrolled", "stated", "layer"].allSatisfy { last($0) != nil } && tall() == 70 }
+                // What a toolkit decides - a column's share, a row's line, a scroller's axis - is no known height;
+                // a stated one is, and so is the room of a ZStack stating its own.
+                for tag in ["column", "row", "scrolled"] {
+                    s.expect(last(tag), .some(nil), "\(tag): no height its toolkit hands is the layout's to read")
+                }
+                s.expect(last("stated"), .some(60), "its own stated height")
+                s.expect(last("layer"), .some(70), "the height of the ZStack it stands in")
+                s.expect(tall(), 70, "and the layout stands as tall as it answered")
+
+                // The same width, another known height: the layout is measured again - at each height on the
+                // ZStack's way, and at the one it comes to - and stands by the new one.
+                room.wrappedValue = 100
+                s.settle { last("layer") == .some(100) && tall() == 100 }
+                s.expect(last("layer"), .some(100), "the ZStack's height written")
+                s.expect(tall(), 100, "the layout measured again in the same width")
+            },
+            ConformanceCase("itStandsAsTallAsItMeasuresInTheWidthItIsLaidOutTo", proves: [
+                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+            ]) { s in
+                // Words three hundred points long: one line twenty tall, three lines where the room is narrower
+                // than two hundred and fifty.
+                let frames = Received<[Double]>()
+                let widths = Received<Double>()
+                let wide = State(wrappedValue: 200.0)
+                s.start {
+                    VStack {
+                        MotionLayout([0]) { _ in
+                            Rectangle().fill(.red)
+                        } placements: { context in
+                            [Placement(context.bounds)]
+                        }
+                        .measure { context in
+                            if let width = context.proposal.width { widths.values.append(width) }
+                            let width = context.proposal.width ?? 300
+                            return Size(width: min(300, width), height: width < 250 ? 60 : 20)
+                        }
+                        .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                    }
+                    .spacing(0)
+                    .width(wide.wrappedValue)
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+                }
+
+                let size = { frames.values.last.map(ViewFrameReport.size).flatMap { $0.count == 2 ? $0 : nil } }
+                s.settle { size() == [200, 60] }
+                s.expect(size(), [200, 60], "across the column, as tall as it measures in the column's width")
+                s.expect(widths.values.contains(200), true, "its measure handed the width it is laid out to")
+
+                // A wider room, the same layout: one line.
+                wide.wrappedValue = 400
+                s.settle { size() == [400, 20] }
+                s.expect(size(), [400, 20], "the room widened, it measures in the new width")
+            },
             ConformanceCase("itsOwnSizeIsTheOneItMeasures", proves: [
                 VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
             ]) { s in

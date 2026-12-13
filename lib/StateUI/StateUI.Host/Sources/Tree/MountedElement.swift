@@ -310,18 +310,20 @@
     private var saidSize: (width: Double?, size: Size?)?
 
     /// The size the layout program says for the layout itself in the width offered, for the host's view to answer
-    /// when it is measured; nil where the program says none and the layout takes the room it is given.
-    /// Design: docs/design/host/layout.md#a-motion-layout
+    /// when it is measured; nil where the program says none and the layout takes the room it is given. The height
+    /// it is handed is the tree's (`knownContentHeight`), never the toolkit's ask: one width has one answer.
+    /// Design: docs/design/host/layout.md#a-known-height
     public private(set) lazy var programSize: @MainActor (_ width: Double?) -> Size? = { [weak self] width in
         guard let self else { return nil }
-        let said = layoutProgram?.measure?(width, nil)
+        let said = layoutProgram?.measure?(width, knownContentHeight)
         saidSize = (width, said)
         return said
     }
 
-    /// Has the toolkit measure the layout again where its program now says another size than it last answered.
+    /// Has the toolkit measure the layout again where its program now says another size than it last answered - in
+    /// the width asked then, and the height the tree knows now.
     func measuredAgainWhereItsSizeMoved() {
-        guard let asked = saidSize, layoutProgram?.measure?(asked.width, nil) != asked.size else { return }
+        guard let asked = saidSize, layoutProgram?.measure?(asked.width, knownContentHeight) != asked.size else { return }
         saidSize = nil
         native.invalidateMeasurements()
     }
@@ -632,6 +634,7 @@
 
         if case .unchanged = patch.children { childrenChanged = false } else { childrenChanged = true }
         if described, !changed.isEmpty || eventsReplaced { changedByRender(changed) }
+        if !changed.isDisjoint(with: Self.knownHeightSources) { knownHeightMoved() }
 
         // A child a new arrangement names for its order alone: nothing of it changed - the hand's program included,
         // which the native half takes as it is applied.
@@ -1101,6 +1104,7 @@
                 if changed.contains(.isEnabled) { element.enablementTurned() }
                 // An element sized anew on a frame measures otherwise for the layout program placing it.
                 if own.arrangesParent { element.parent?.measuredAgainForItsLayout() }
+                if !changed.isDisjoint(with: MountedElement.knownHeightSources) { element.knownHeightMoved() }
                 // A child's place is its parent's business; an element with no view passes it up.
                 let restacked = entry.restacks && element.restack()
                 if own.arrangesChildren || entry.descendants.arrangesParent || restacked {

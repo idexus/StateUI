@@ -30,11 +30,12 @@ extension WebElement {
         view.wordsFrame = layouts.boundWordsFrame(of: element.mount, box: bound, anchor: element.layoutValues.wordsAnchor)
     }
 
-    /// Writes the size a motion layout's program says as the size CSS takes a contained box to have.
-    /// Design: docs/design/host/layout.md#a-motion-layout
+    /// Writes the size a motion layout's program says as the size CSS takes a contained box to have: as wide as it
+    /// says by itself, as tall as it says in the width the browser last gave the box.
+    /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     func writeProgramSize() {
         guard element.type == .motionLayout, let view else { return }
-        let said = element.programSize(nil)
+        let said = element.writtenProgramSize()
         view.style("contain-intrinsic-size", said.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
     }
 

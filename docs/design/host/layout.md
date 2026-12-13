@@ -462,17 +462,75 @@ worked out from - a scroller's content is the room plus how far the run
 reaches. Its size is its padding and what its program says
 (`MountedElement.programSize`): nothing, where the layout takes the room
 its layout gives it, as a shape does; the size its `measure` answers, in the
-width offered within the padding, where it says one. Each host stands the
+width offered within the padding and the height the tree knows
+([a known height](#a-known-height)), where it says one. Each host stands the
 layout on its ZStack and measures it by
 `ZStackArithmetic.size(of:padding:width:motionLayout:program:)`; on the Web
 CSS's size containment says the layout has no size from its content, and
 the program's size is written as the size a contained box has
-(`contain-intrinsic-size`), asked with no width.
+(`contain-intrinsic-size`, [a size written on the view](#a-size-written-on-the-view)).
 
 A layout worked out again may say another size. The host layer keeps the
 width the program was last asked in and what it answered, and has the
 toolkit measure the layout again only where a working-out, or a program
 come since, answers otherwise (`measuredAgainWhereItsSizeMoved`).
+
+## A known height
+
+A motion layout's own measure is handed a height, and never the one its
+toolkit's pass offers. Through the one call a host's view is measured by
+come three things the view cannot tell apart:
+
+```text
+  a constraint        a stated height, the room of a ZStack stating its own
+  a place handed back the layout's own answer, on Android; a row's line, everywhere
+  a natural ask       WinUI asking one layout at one width with its height and
+                      with none; GTK asking along each axis
+```
+
+A program answering by that height would say two sizes in one width, which
+no toolkit's pass settles on. So the height is the tree's
+(`MountedElement.knownContentHeight`): the element's stated height, or - a
+ZStack's child naming no `area` - the ZStack's known height less the child's
+margin and no more than the most the child takes, each less the element's
+padding; nil everywhere a pass decides it - a column's share, a row's line,
+a scroller's axis, a page's room, which the host layer does not hold.
+`programSize` hands it beside the width the toolkit offers: one width has
+one answer on every host by construction, and the Web hands the same height
+with no read of the browser.
+
+A source of it written - a height, a most height, a padding, a margin, an
+area - by a render or on a frame has each program standing in that room,
+through ZStacks, measured again where it now answers otherwise
+(`knownHeightMoved`). The trap is widening what is known by what a pass
+offers: a share in a column of stated height is known to the column's
+arithmetic alone, and saying it means every arithmetic telling, with each
+offer, whether the side is definite.
+
+## A size written on the view
+
+A native toolkit asks the layout its size in each width its pass offers.
+The browser asks nothing: it takes the size written on the box, and lays
+the box out by CSS. So the Web writes two answers as one size
+(`MountedElement.writtenProgramSize`): the width the program says by itself,
+asked with no width, and the height it says in the width the browser last
+gave the box, within the padding - read off the frame the view reports
+(`laidOutRoom`), which it does at the end of the call that changed the page
+and whenever its size moves, before the page draws.
+
+```text
+  the box stretched across a column       as tall as the program says in the column's width
+  the box as wide as it is by itself      asked in its own natural width: its natural height
+  the window made narrower, no patch      the frame reports the width; the height is written again
+```
+
+The width asked is always the browser's, never one this answer gave: the
+width written stays the natural one, so writing a height moves no width and
+the round ends at the second report. The natural size is asked last, which
+is the ask the host layer holds the program to
+(`measuredAgainWhereItsSizeMoved`). The trap is writing the width the
+fitted answer gave: a box sized by its content would then take that width,
+be asked in it, and narrow again.
 
 ## A placing run
 

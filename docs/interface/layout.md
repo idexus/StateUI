@@ -1856,9 +1856,20 @@ result of the measuring. A stated `width` or `height` on the layout still
 bounds what `.measure` answers.
 
 Every platform measures a view in the width offered, as its own layouts do,
-so a height offered changes no answer; on the Web the layout's own size is
-asked with no width. In a test's window with no toolkit every view measures
-nought ([Testing an application](testing.md)).
+so a height offered changes no answer. The layout's own `.measure` is handed
+the room the tree states, the same on every platform:
+
+| Side | Known where | `nil` where |
+|---|---|---|
+| `proposal.height` | the layout states its `height`; it stands in the whole room of a `ZStack` whose height is known, less its own margin and no more than its `maximumHeight` | its toolkit decides it: a column's share, a row's line, the axis a scroller scrolls, a page's own room, a part of a `ZStack` named by `area`, a view another layout's arithmetic places |
+| `proposal.width` | the width its toolkit offers; on the Web, the width the browser laid the layout out to | a row asking how wide the layout is by itself; on the Web, the first ask, before the page is laid out |
+
+So `proposal.height ?? 48` is the whole known room where one is known: a
+layout that wants forty-eight points and no more than its room writes
+`min(48, context.proposal.height ?? 48)`. A known height written - the
+layout's own, its `ZStack`'s - has the layout measured again. In a test's
+window with no toolkit every view measures nought
+([Testing an application](testing.md)).
 
 `MotionLayout` has its own row in the
 [Platform contract](../platform-contract.md); `GalleryView` behaves as far as

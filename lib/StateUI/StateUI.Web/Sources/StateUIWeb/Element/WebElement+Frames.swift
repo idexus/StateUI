@@ -23,6 +23,12 @@ extension WebElement: ViewFrameReporter {
     func reportFrame() {
         guard let view, let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
+        // A motion layout laid out to another width says another height of its own, written before the page draws:
+        // once a width, so a frame that moved nothing across asks no program.
+        if element.type == .motionLayout, numbers.count >= 4, numbers[2] != programWidthWritten {
+            programWidthWritten = numbers[2]
+            writeProgramSize()
+        }
         if let split = view as? WebSidebarView { element.reportSidebarOverlays(split.overlays, in: host.runtime) }
     }
 

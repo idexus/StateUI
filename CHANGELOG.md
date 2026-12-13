@@ -15,6 +15,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **A layout's own measure is handed the height the tree states.** In `.measure`, `context.proposal.height` is the
+  layout's stated `height`, or the room of the `ZStack` it stands in where that height is known, on every
+  platform; it was always nil. Code written `proposal.height ?? 48` now takes the whole known room there: write
+  `min(48, proposal.height ?? 48)` where forty-eight points within the room were meant. Where a toolkit decides the
+  height - a column's share, a row's line, a scroller's axis, a page's room - it is nil as before, and a view's own
+  `sizeThatFits(width:height:)` answers as before. On the Web `proposal.width` is the width the browser laid the
+  layout out to, where it was always nil: a layout taller in a narrower room now stands so there too, and a branch
+  written `if let width = proposal.width` now runs. The first ask, before the page is laid out, still hands none.
+  [A layout that measures](docs/interface/layout.md#a-layout-that-measures)
 - **A local drop's handler takes one value.** `onLocalDrop(in:_:)` hands its handler a `LocalDropUpdate` - `value`,
   `phase`, `at` and `layoutDirection` - where it handed the four apart. Write `{ drop in … drop.phase … }` where
   `{ value, phase, point, direction in … }` stood, and a function passed as the handler takes
