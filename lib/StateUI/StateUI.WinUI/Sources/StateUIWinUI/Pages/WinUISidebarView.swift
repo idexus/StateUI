@@ -130,7 +130,7 @@ final class WinUISidebarView: WinUILayoutView {
             return layouts.letWordsGo()
         }
         slidesFrom = (pane: shown ? 0 : paneWidth, to: shown ? paneWidth : 0)
-        let width = restedDetail[shown] ?? arranged.width - (shown ? paneWidth : 0)
+        let width = detailRoom.width(in: arranged.width, shown: shown, column: shown ? paneWidth : 0)
         layouts.bindWords(under: element) {
             detail.travels(to: Rect(x: 0, y: 0, width: width, height: detail.laidOutFrame.height))
             stateui_winui_update_layout(detail.handle)
@@ -145,8 +145,8 @@ final class WinUISidebarView: WinUILayoutView {
         layouts.roomProgress = abs(span) < 0.5 ? 1 : (pane - slidesFrom.pane) / span
     }
 
-    /// The detail's width as WinUI last laid it out at rest, beside the sidebar and without it.
-    private var restedDetail: [Bool: Double] = [:]
+    /// Where the detail rests beside the sidebar and without it, in the room as it stands.
+    private var detailRoom = DetailRoom()
 
     /// Applies the tree's value without echoing it back as a user's change.
     func present(_ presented: Bool) {
@@ -178,8 +178,9 @@ final class WinUISidebarView: WinUILayoutView {
     }
 
     override func arrange(in bounds: Rect) {
-        if slide?.target == nil, beside, let detail = pages.dropFirst().first?.view, detail.laidOutFrame.width > 0 {
-            restedDetail[isPresented] = detail.laidOutFrame.width
+        if slide?.target == nil, beside, let arranged, let detail = pages.dropFirst().first?.view,
+           detail.laidOutFrame.width > 0 {
+            detailRoom.stood(detail.laidOutFrame.width, in: arranged.width, shown: isPresented)
         }
         let size = Size(width: bounds.width, height: bounds.height)
         if size != arranged {

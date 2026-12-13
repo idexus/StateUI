@@ -194,7 +194,11 @@ final class AppKitSidebarView: AppKitPanelView {
         splitController.splitView.frame = splitController.view.bounds
         splitController.splitView.needsLayout = true
         splitController.splitView.layoutSubtreeIfNeeded()
-        if !sidebarItem.isCollapsed, !folds { detailBeside = detailSurface.bounds.width }
+        if !folds {
+            detailRoom.stood(
+                Double(detailSurface.bounds.width), in: Double(splitController.splitView.bounds.width),
+                shown: !sidebarItem.isCollapsed)
+        }
     }
 
     /// The host's one adaptation: a window wide enough for both panes opens
@@ -252,7 +256,8 @@ final class AppKitSidebarView: AppKitPanelView {
             return layouts.letWordsGo()
         }
         let split = splitController.splitView
-        let pane = Double(opens ? detailBeside ?? split.bounds.width - sidebarWidth - split.dividerThickness : split.bounds.width)
+        let besideColumn = opens ? Double(sidebarWidth + split.dividerThickness) : 0
+        let pane = detailRoom.width(in: Double(split.bounds.width), shown: opens, column: besideColumn)
         let room = element.placedFrame
         let standing = Double(detailSurface.bounds.width)
         folding = (from: standing, to: pane, layouts: layouts)
@@ -273,14 +278,15 @@ final class AppKitSidebarView: AppKitPanelView {
         folding.layouts.roomProgress = abs(span) < 0.5 ? 1 : (width - folding.from) / span
     }
 
-    /// The detail's pane's width beside the shown sidebar, as it last stood there.
-    private var detailBeside: CGFloat?
+    /// Where the detail's pane rests, shown or folded, in the split as it stands.
+    private var detailRoom = DetailRoom()
 
     /// Whether the window's button folds the sidebar or opens it now.
     private var folds = false
 
     var isEffectivelyPresented: Bool { !sidebarItem.isCollapsed }
     var isEffectivelyPresentedForTesting: Bool { isEffectivelyPresented }
+    var foldsForTesting: Bool { folds }
 
     /// Whether the sidebar's pane lies over the detail's: their frames in the sidebar view meet.
     var sidebarOverlaysForTesting: Bool {

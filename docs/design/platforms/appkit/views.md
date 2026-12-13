@@ -165,8 +165,9 @@ The window's sidebar button folds the sidebar away and opens it in AppKit's
 own animation (`AppKitSidebarSplit.toggleSidebar`), by its animator in a
 group of its own: the system's toggle inside such a group ends nothing it is
 told of. As it sets out, the detail's visible page lays its content out once
-in the width it will have once the fold rests - the whole split's, or the
-width it last stood at beside the sidebar - to bind its texts there, while
+in the width it will have once the fold rests - the split's as it stands,
+less what the sidebar's column took as it last stood so (`DetailRoom`) - to
+bind its texts there, while
 every box follows the divider; each layout of the pane says how far the fold
 has come ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)); as
 the group completes, the words are let go.

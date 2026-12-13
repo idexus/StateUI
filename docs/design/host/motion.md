@@ -367,7 +367,11 @@ sets out, in that resting box, framed in the growing box and cut by it
 from the box the layout sees while the room travels, and is one with it at
 rest, when the words are let go. A host finds the resting boxes as the slide
 sets out by laying the page out once in the room it will rest in, and back in
-its own before anything draws. A button holding content stands no words: its
+its own before anything draws. That room is the split's as it stands now,
+less what the sidebar's column took of it as it last stood shown or folded
+(`DetailRoom`) - never the detail's own width remembered: a window resized
+while the sidebar was folded leaves that behind, and the boxes would grow
+toward a room the page never reaches. A button holding content stands no words: its
 content's boxes follow the room as any. A sidebar sliding over the detail
 changes none of the detail's room and binds nothing: a page that comes as it
 slides away - a menu closing as it picks - has stood nowhere, and bound it

@@ -260,6 +260,41 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// The sidebar beside the detail hidden, the window narrowed or widened, then shown: the detail's words rest in
+    /// their boxes, as tall as they are - nothing of the room the detail stood in beside the sidebar before.
+    func testTheDetailsWordsRestInTheirBoxesOnceTheSidebarShowsInAResizedWindow() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(room: Size(width: 1500, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    Self.notes
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let window = try XCTUnwrap(host.window)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            XCTAssertEqual(Self.words(split.sidebar, "paneBeside"), "1", "the sidebar stands beside the detail")
+            Self.assertStandInTheirBoxes(notes, "at first")
+
+            for (width, name) in [(1100.0, "narrowed"), (1500, "widened")] {
+                open.wrappedValue = false
+                Self.untilTheSlideRests(host, split)
+                let stood = split.laidOutFrame.width
+                window.request(WindowFrameRequest(width: width, height: 808))
+                host.settle(until: { abs(split.laidOutFrame.width - stood) > 100 })
+                open.wrappedValue = true
+                Self.untilTheSlideRests(host, split)
+                XCTAssertEqual(Self.words(split.sidebar, "paneOpen"), "1", "\(name), the sidebar shows")
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
     /// Runs WinUI's own frames until the sidebar's slide rests and the runtime asks for no more: whatever the slide's
     /// end set moving has arrived - the page laid out by WinUI's passes alone, as in an application.
     @MainActor private static func untilTheSlideRests(_ host: WinUIRuntime, _ split: WinUISidebarView) {
@@ -312,6 +347,9 @@ final class WinUIPagesTests: XCTestCase {
             XCTAssertNil(text.wordsFrame, "\(name), no frame left: \(told(text))", file: file, line: line)
             XCTAssertLessThanOrEqual(
                 text.laidOutWords.width, box.width + 0.5, "\(name), in its box: \(told(text))", file: file, line: line)
+            XCTAssertEqual(
+                text.laidOutWords.height, box.height, accuracy: 1, "\(name), as tall as its words: \(told(text))",
+                file: file, line: line)
             XCTAssertGreaterThan(ink(text), 50, "\(name), drawn: \(told(text))", file: file, line: line)
         }
     }

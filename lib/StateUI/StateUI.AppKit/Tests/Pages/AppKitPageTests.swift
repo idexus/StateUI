@@ -1671,6 +1671,46 @@ final class AppKitPageTests: XCTestCase {
             stood = rests
         }
     }
+
+    /// A sidebar folded away, the window narrowed or widened, then opened: the detail's text rests as tall as its
+    /// words need in the room it rests in - nothing of the room the detail stood in beside the sidebar before.
+    @MainActor
+    func testADetailsTextRestsAsTallAsItsWordsOnceTheSidebarOpensInANarrowedWindow() throws {
+        let host = AppKitRuntime.running {
+            SidebarView { Text("Folders") } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        window.layoutIfNeeded()
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+        let text = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first { $0.subviews.contains {
+            ($0 as? NSTextField)?.stringValue.hasPrefix("Words") == true } })
+        let field = try XCTUnwrap(text.subviews.compactMap { $0 as? NSTextField }.first)
+        func toggle() {
+            split.splitController.toggleSidebar(nil)
+            let bound = Date().addingTimeInterval(10)
+            // AppKit's animation runs on its own clock: the fold rests as its group completes and lets the words go.
+            while split.foldsForTesting, Date() < bound { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+            XCTAssertFalse(split.foldsForTesting, "the fold rested")
+            window.layoutIfNeeded()
+        }
+        func needs() -> CGFloat {
+            field.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: text.frame.width, height: 10_000)).height ?? 0
+        }
+
+        for (room, name) in [(700.0, "narrowed"), (1200, "widened")] {
+            toggle()
+            window.setContentSize(NSSize(width: room, height: 800))
+            window.layoutIfNeeded()
+            toggle()
+            XCTAssertTrue(split.isEffectivelyPresentedForTesting, "\(name), the sidebar opened")
+            XCTAssertEqual(text.frame.height, needs(), accuracy: 1, "\(name), rested \(text.frame.width) wide")
+        }
+    }
 }
 
 /// What a pushed page asks of the navigation furniture above it.
