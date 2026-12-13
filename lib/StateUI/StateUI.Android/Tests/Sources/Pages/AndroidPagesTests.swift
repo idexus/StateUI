@@ -771,7 +771,10 @@ final class AndroidPagesTests: XCTestCase {
     /// Frames until the sidebar's slide rests - a slide moves at most one longest frame's way a frame.
     @MainActor
     private static func slideToRest(_ split: AndroidSidebarView, _ host: AndroidRuntime, _ clock: DriverClock) {
-        for _ in 0..<200 where split.slide?.target != nil { frame(host, clock) }
+        for _ in 0..<200 {
+            guard split.slide?.target != nil else { break }
+            frame(host, clock)
+        }
     }
 
     /// The drawer slides open: a layout while it slides - opening it changes the bar, which lays the page out

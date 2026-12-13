@@ -173,7 +173,8 @@ final class WinUIPagesTests: XCTestCase {
                 host.runtime.pump.turn()
                 host.layOut()
                 var (frames, larger, blank) = (0, [String](), [String]())
-                for _ in 0..<100 where split.slide?.target != nil {
+                for _ in 0..<100 {
+                    guard split.slide?.target != nil else { break }
                     clock.now += 16
                     host.frame()
                     frames += 1
@@ -330,7 +331,8 @@ final class WinUIPagesTests: XCTestCase {
             host.runtime.pump.turn()
             if split.slide?.target == nil, split.slide != nil { break }
         }
-        for _ in 0..<300 where host.frameClock.held {
+        for _ in 0..<300 {
+            guard host.frameClock.held else { break }
             WinUITestHost.pump(0.016)
             _ = host.runtime.core.runJobs()
             host.runtime.pump.turn()
