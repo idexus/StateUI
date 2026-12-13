@@ -1777,6 +1777,65 @@ final class AppKitPageTests: XCTestCase {
         }
     }
 
+    /// With motion reduced, the sidebar folded away and opened again in a narrow window: each text of the detail rests
+    /// as tall as its words in the room it rests in, framed nowhere - a row's caption on the lines its room gives it.
+    @MainActor
+    func testWithMotionReducedTheDetailsTextsRestAsTallAsTheirWords() throws {
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Folders") } detail: {
+                VStack {
+                    Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("paragraph")
+                    Button("State and bindings", action: {}) {
+                        Grid {
+                            VStack {
+                                Text("State and bindings").id("title")
+                                Text("A view is a value, made again and again - and its state survives that, as any "
+                                    + "value does, whoever reads it.")
+                                    .font(.caption)
+                                    .maximumLines(2)
+                                    .id("caption")
+                            }
+                            .spacing(2)
+                            .horizontalAlignment(.fill)
+                        }
+                        .columns(.fill)
+                        .padding(horizontal: 16, vertical: 11)
+                        .id("content")
+                    }
+                }
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        window.layoutIfNeeded()
+        window.setContentSize(NSSize(width: 700, height: 800))
+        window.layoutIfNeeded()
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+        let paragraph = try XCTUnwrap(host.viewForTesting(id: .named("paragraph")) as? AppKitTextView)
+        let (content, title, caption) = try (
+            XCTUnwrap(host.viewForTesting(id: .named("content"))), XCTUnwrap(host.viewForTesting(id: .named("title"))),
+            XCTUnwrap(host.viewForTesting(id: .named("caption"))))
+        let field = try XCTUnwrap(paragraph.subviews.compactMap { $0 as? NSTextField }.first)
+        func needs() -> CGFloat {
+            field.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: paragraph.frame.width, height: 10_000)).height ?? 0
+        }
+
+        for name in ["folded", "opened", "folded again"] {
+            split.splitController.toggleSidebar(nil)
+            let bound = Date().addingTimeInterval(10)
+            while split.foldsForTesting, Date() < bound { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+            window.layoutIfNeeded()
+
+            XCTAssertNil(paragraph.wordsFrame, "\(name), its words stand by themselves")
+            XCTAssertEqual(paragraph.frame.height, needs(), accuracy: 1, "\(name), \(paragraph.frame.width) wide")
+            XCTAssertEqual(
+                content.frame.height, 11 + title.frame.height + 2 + caption.frame.height + 11, accuracy: 0.5,
+                "\(name), the row as tall as its title and caption")
+        }
+    }
+
     /// As the window's button opens the sidebar beside a detail whose words are wider than the room it will rest in,
     /// the detail follows the divider the whole way and arrives where it rests with no jump - its content's natural
     /// width no floor under the divider; in a window with room for them, the same.

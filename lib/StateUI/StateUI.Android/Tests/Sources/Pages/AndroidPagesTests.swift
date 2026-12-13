@@ -26,6 +26,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
             ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
+            ("testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre", testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre),
             ("testEveryBoxOfAScrolledPageFollowsTheSlide", testEveryBoxOfAScrolledPageFollowsTheSlide),
             ("testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack", testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack),
             ("testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle),
@@ -659,6 +660,39 @@ final class AndroidPagesTests: XCTestCase {
                 XCTAssertEqual(words ?? -1, rests, accuracy: 1, "sliding \(name), its words laid out in the box it rests in")
                 XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
                 stood = rest
+            }
+        }
+    }
+
+    /// With motion reduced, the sidebar beside the detail hidden and shown again: the detail's text rests as tall as
+    /// its words in the room it rests in, framed nowhere.
+    func testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre() throws {
+        try onMainActor {
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("notes") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
+            }
+            let text = try XCTUnwrap(host.view(id: .named("notes")))
+
+            for (shows, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                host.layOut(width: 2000, height: 1600)
+                let (width, height) = (text.frame.width, Double(text.frame.height))
+                let needs = Double(text.measure(width: width | (1 << 30), height: 0).height)
+
+                XCTAssertNil(text.wordsFrame, "\(name), its words stand by themselves")
+                XCTAssertEqual(height, needs, accuracy: 2, "\(name), as tall as its words, \(width) wide")
             }
         }
     }

@@ -295,6 +295,32 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// With motion reduced, the sidebar beside the detail hidden and shown again: every word of the detail rests in
+    /// its box, as tall as its words, framed nowhere.
+    func testWithMotionReducedTheDetailsWordsRestInTheirBoxes() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(reducesMotion: true, room: Size(width: 1116, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    Self.notes
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+
+            for (shown, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+                open.wrappedValue = shown
+                Self.untilTheSlideRests(host, split)
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
     /// Runs WinUI's own frames until the sidebar's slide rests and the runtime asks for no more: whatever the slide's
     /// end set moving has arrived - the page laid out by WinUI's passes alone, as in an application.
     @MainActor private static func untilTheSlideRests(_ host: WinUIRuntime, _ split: WinUISidebarView) {

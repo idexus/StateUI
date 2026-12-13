@@ -108,6 +108,36 @@ final class UIKitSidebarViewTests: XCTestCase {
         }
     }
 
+    /// With motion reduced, the sidebar beside the detail hidden and shown again: the detail's text rests as tall as
+    /// its words in the room it rests in, framed nowhere.
+    @MainActor
+    func testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre() throws {
+        let menuOpen = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Sidebar") } detail: {
+                VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("notes") }
+            }
+            .showsSidebar(menuOpen.projectedValue)
+        }
+        defer { host.finish() }
+        let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
+        let notes = { (host.runtime.tree.root?.first(id: .named("notes"))?.native as? UIKitElement)?.view }
+        host.settle { split.view.window != nil && notes()?.window != nil && split.displayMode != .secondaryOnly }
+        guard split.displayMode == .oneBesideSecondary else { throw XCTSkip("a phone's sidebar slides over the detail") }
+        let text = try XCTUnwrap(notes() as? UIKitTextView)
+
+        for (shown, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+            menuOpen.wrappedValue = shown
+            host.runtime.pump.turn()
+            host.settle { split.displayMode == (shown ? .oneBesideSecondary : .secondaryOnly) }
+            host.layOut()
+            let needs = text.sizeThatFits(CGSize(width: text.bounds.width, height: .greatestFiniteMagnitude)).height
+
+            XCTAssertNil(text.wordsFrame, "\(name), its words stand by themselves")
+            XCTAssertEqual(text.bounds.height, needs, accuracy: 1, "\(name), as tall as its words, \(text.bounds.width) wide")
+        }
+    }
+
     /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, a row a button holding content - every
     /// box beside a sliding sidebar follows the slide live, a text's growing between the box it stood in and the one
     /// it rests in, and only the words stand laid out as they will once it rests.
