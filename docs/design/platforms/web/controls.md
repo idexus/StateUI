@@ -112,14 +112,15 @@ the next tap, so a light under the pointer would stay on it. A press lights
 it while the finger is down, on every screen.
 
 While its box travels its words show at once, laid out in the frame the host
-layer gives them (`wordsFrame`): their `<span>`'s inline margins are half of
-what the frame reaches past the box each, negative where the frame is wider,
-so the button's flex row gives them the room they will rest in - a menu's
-arrow and a picture keeping theirs, a split's button narrowing past them
-beside its arrow - and stands them in its middle; it cuts what passes it
-(`overflow: hidden`). The margins give a pixel more than that room: words given
-exactly their own width can break a line short in the browser. A button
-holding content takes no frame: its layout follows the box.
+layer gives them (`wordsFrame`): the button's row reaches past its box at both
+ends by half of what the frame does (`--stateui-words-reach`, negative where
+the frame is wider) - the words' inline margins, a menu's `▾` taking the end
+one - so the flex row gives the words the room they will rest in, a split's
+button narrowing past them beside its arrow, and stands them in its middle;
+the button cuts what passes it (`overflow: hidden`). The reach gives a pixel
+more than that room: words given exactly their own width can break a line
+short in the browser. Words beside a picture, or a button holding content,
+take no frame: they follow the box.
 
 ## A button's content
 

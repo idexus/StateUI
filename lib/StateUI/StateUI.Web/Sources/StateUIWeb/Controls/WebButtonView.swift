@@ -140,21 +140,23 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// The frame its words stand in while its box travels, in its own coordinates; nil as it stands.
     private var framedWords: Rect?
 
-    /// The frame widens the words' room by what it reaches past the box, the button standing them in its middle and
-    /// cutting them. Design: docs/design/platforms/web/controls.md#a-button
+    /// The frame widens the row's room by what it reaches past the box, at the row's two ends, the button standing
+    /// the words in its middle and cutting them. Design: docs/design/platforms/web/controls.md#a-button
     override var wordsFrame: Rect? {
         get { framedWords }
         set {
-            guard newValue != framedWords, contentLayout == nil else { return }
+            let newValue = takesWordsFrame ? newValue : nil
+            guard newValue != framedWords else { return }
             framedWords = newValue
             // Words given exactly their own width can break a line short in the browser: a pixel more.
-            let side = newValue.map { WebCSS.signedPixels(-($0.width - placedFrame.width + 1) / 2) }
-            WebRelay.setStyle(words.node, "margin-inline", side.map { "\($0) \($0)" } ?? words.styled("margin-inline"))
+            let reach = newValue.map { WebCSS.signedPixels(-($0.width - placedFrame.width + 1) / 2) }
+            WebRelay.setStyle(control.node, "--stateui-words-reach", reach)
             WebRelay.setStyle(control.node, "overflow", newValue == nil ? control.styled("overflow") : "hidden")
         }
     }
 
-    override var takesWordsFrame: Bool { contentLayout == nil }
+    /// Words beside a picture, or content, stand in none: they follow the box.
+    override var takesWordsFrame: Bool { contentLayout == nil && picture == nil }
 
     /// The picture was found under none of its names: it stands nowhere, and the words show.
     private func pictureNotFound() {
@@ -193,6 +195,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
         let shown = picture ?? WebImageView()
         if picture == nil { WebRelay.insert(shown.node, into: control.node, at: 0) }
         picture = shown
+        wordsFrame = nil
         // A file found under none of its names stands nowhere: the words stand in its place.
         shown.onNotFound = { [weak self] in self?.pictureNotFound() }
         shown.apply(picture: source, aspect: aspect)

@@ -164,6 +164,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
                   return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
                 })()
                 """
+            // How far a menu's ▾ stands past its words: their end margin and its start margin.
+            let arrowGap = """
+                parseFloat(getComputedStyle(\(words)).marginInlineEnd)
+                    + parseFloat(getComputedStyle(e, '::after').marginInlineStart)
+                """
             let arrowInside = """
                 (() => {
                   const arrow = e.querySelector('.stateui-split-arrow');
@@ -178,6 +183,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
             host.frame()
             let (wordsMidway, linesMidway, arrowMidway) =
                 (try wordsWidth(), try WebBrowser.number(lines, on: button), try WebBrowser.number(arrowInside, on: button))
+            let gapMidway = try WebBrowser.number(arrowGap, on: button)
             clock.now += 200
             host.frame()
             host.step()
@@ -187,7 +193,45 @@ final class WebWordsOnTheWayTests: XCTestCase {
             XCTAssertEqual(
                 arrowMidway ?? -1, try WebBrowser.number(arrowInside, on: button) ?? -2, accuracy: 0.5,
                 "\(form): its arrow at the box's end, as it rests")
+            if form == "menu" {
+                XCTAssertEqual(
+                    gapMidway ?? -1, try WebBrowser.number(arrowGap, on: button) ?? -2, accuracy: 0.5,
+                    "menu: its ▾ past its words, as it rests")
+            }
         }
+    }
+
+    /// A button's lengthening words stand apart from its picture by their gap all the way.
+    func testAPicturedButtonsWordsStandApartFromItsPictureOnTheWay() throws {
+        let clock = DriverClock()
+        let long = State(wrappedValue: false)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).horizontalAlignment(.center).id("button")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let button = try XCTUnwrap(node())
+        let gap = {
+            try WebBrowser.number(
+                "e.querySelector(':scope > span').getBoundingClientRect().left"
+                    + " - e.querySelector(':scope > img').getBoundingClientRect().right", on: button) ?? -1
+        }
+
+        long.wrappedValue = true
+        host.step()
+        clock.now += 100
+        host.frame()
+        let midway = try gap()
+        clock.now += 200
+        host.frame()
+        host.step()
+
+        XCTAssertEqual(midway, try gap(), accuracy: 0.5, "its words past its picture, as they rest")
     }
 
     /// A button whose words come to wrap grows its box down the whole way to the lines they stand on, and shrinks
