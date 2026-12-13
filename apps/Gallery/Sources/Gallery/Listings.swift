@@ -2037,6 +2037,7 @@ enum Listings {
                         .menu { Button("As PDF") { last = "Exported as PDF" } }
                         .contextMenu { Button("Copy") { last = "Copied" } }
                         .isEnabled($exports)
+                        .verticalAlignment(.center)
 
                     Toggle("Export", isOn: $exports).kind(.switch)
                         .accessibilityIdentifier("switch.export")
@@ -2053,6 +2054,7 @@ enum Listings {
                     .shows(.iconOnly)
                     .style(look)
                     .showsMenuArrow(showsArrow)
+                    .verticalAlignment(.center)
 
                     Toggle($showsArrow).kind(.switch)
                         .accessibilityLabel("Arrow")
