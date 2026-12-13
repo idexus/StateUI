@@ -34,6 +34,46 @@ final class WebWordsOnTheWayTests: XCTestCase {
         XCTAssertEqual(place.height, 10.6, accuracy: 0.01)
     }
 
+    /// A text whose words lengthen has them laid out once, at the width its box is bound for, standing in the box as
+    /// it travels - the box growing its own width and cutting them on the way - and stands them itself once it lands.
+    func testATextsWordsStandAtTheWidthItTravelsTo() throws {
+        let clock = DriverClock()
+        let long = State(wrappedValue: false)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300)
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("caption"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let caption = try XCTUnwrap(node())
+        let width = { try WebBrowser.number("e.getBoundingClientRect().width", on: caption) ?? -1 }
+        let words = { try WebBrowser.number("e.firstElementChild?.getBoundingClientRect().width ?? -1", on: caption) ?? -1 }
+        let cut = { try WebBrowser.evaluate("getComputedStyle(e).overflow", on: caption) }
+        let start = try width()
+
+        long.wrappedValue = true
+        host.step()
+        clock.now += 100
+        host.frame()
+        let (midway, wordsMidway, cutMidway) = (try width(), try words(), try cut())
+        clock.now += 200
+        host.frame()
+        host.step()
+        let rests = try width()
+
+        XCTAssertGreaterThan(rests, start + 1, "the caption grew")
+        XCTAssertEqual(midway, (start + rests) / 2, accuracy: 1.5, "its box halfway: \(start) to \(rests)")
+        XCTAssertEqual(wordsMidway, rests, accuracy: 1, "its words at the width it is bound for")
+        XCTAssertEqual(cutMidway, "hidden", "the box cuts its words on the way")
+        XCTAssertEqual(try words(), -1, "landed, its words stand in it by themselves")
+        XCTAssertNotEqual(try cut(), "hidden", "and nothing is cut")
+    }
+
     /// A sidebar's entries, the chosen one bold: as the choice moves, the words losing their weight - and those
     /// taking it - stand on one line in every frame of their travel.
     func testWordsLosingTheirWeightStandOnOneLineOnTheWay() throws {

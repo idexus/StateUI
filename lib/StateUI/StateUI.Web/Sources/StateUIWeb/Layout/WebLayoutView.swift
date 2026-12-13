@@ -219,7 +219,10 @@ class WebLayoutView: WebDOMView {
         let traveler = index < travelers.count ? travelers[index] : (mount: 0, enter: nil)
         places.place(
             child, mount: traveler.mount, at: slot, values: values(at: index),
-            natural: { _ in child.heldWords ?? WebRelay.natural(of: child.node) }, enter: traveler.enter)
+            natural: { width in
+                // Words framed while their box travels are laid out at the width it is bound for.
+                child.heldWords ?? width.map { WebRelay.fitting(child.node, width: $0) } ?? WebRelay.natural(of: child.node)
+            }, enter: traveler.enter)
     }
 
     private func placeAll() {

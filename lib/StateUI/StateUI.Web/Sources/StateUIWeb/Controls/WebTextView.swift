@@ -38,7 +38,68 @@ final class WebTextView: WebDOMView, WebWordsView {
 
     func setText(_ text: String) {
         words = text
-        if runs == nil { WebRelay.setText(node, text) }
+        if runs == nil { WebRelay.setText(wordsNode, text) }
+    }
+
+    /// The element the words stand in: one of their own while their box travels, laid out in the frame the host layer
+    /// gives them and cut by the box; else the text's own. Design: docs/design/platforms/web/controls.md#words
+    private var framed: (frame: Rect, words: WebDOMView)?
+
+    private var wordsNode: Int32 { framed?.words.node ?? node }
+
+    override var takesWordsFrame: Bool { true }
+
+    override var wordsFrame: Rect? {
+        get { framed?.frame }
+        set {
+            guard newValue != framed?.frame else { return }
+            guard let frame = newValue else { return unframe() }
+            let inner = framed?.words ?? frameWords()
+            framed = (frame, inner)
+            let pixels: (Double) -> String = WebCSS.signedPixels
+            let (start, end) = (padding?.start ?? 0, padding?.end ?? 0)
+            let fromStart = isRightToLeft ? placedFrame.width - frame.x - frame.width : frame.x
+            // Words exactly as wide as they are can break a line short in the browser: up to the next whole pixel.
+            inner.style("width", pixels(max(0, (frame.width - start - end).rounded(.up))))
+            inner.style("margin-inline-start", pixels(fromStart))
+            inner.style("margin-block-start", pixels(frame.y))
+        }
+    }
+
+    /// The padding the text was given, which its words' frame stands inside.
+    private var padding: Insets?
+
+    override func setPadding(_ padding: Insets?) {
+        self.padding = padding
+        super.setPadding(padding)
+    }
+
+    /// Moves the words into an element of their own, laid out as the text's own lines are, the box cutting them.
+    private func frameWords() -> WebDOMView {
+        let inner = WebDOMView(tag: "span")
+        writeLines(on: inner)
+        WebRelay.setText(node, "")
+        WebRelay.insert(inner.node, into: node, at: 0)
+        style("overflow", "hidden")
+        framed = (Rect(x: 0, y: 0, width: 0, height: 0), inner)
+        writeWords()
+        return inner
+    }
+
+    /// The words back in the text's own element, nothing cut.
+    private func unframe() {
+        guard let inner = framed?.words else { return }
+        framed = nil
+        writeWords()
+        WebRelay.detach(inner.node)
+        inner.release()
+        style("overflow", lineStyles.first { $0.0 == "overflow" }?.1)
+    }
+
+    /// Writes the words - the text's own, or its runs - in the element they stand in.
+    private func writeWords() {
+        guard let spans = runs else { return WebRelay.setText(wordsNode, words) }
+        for (index, span) in spans.enumerated() { WebRelay.insert(span.node, into: wordsNode, at: index) }
     }
 
     /// Shows `runs` in place of the text's own words, each in its look over the text's `look`; nil to show the words
@@ -51,14 +112,14 @@ final class WebTextView: WebDOMView, WebWordsView {
             for span in spans { span.release() }
             (runs, shownRuns) = (nil, [])
             writeSpacing()
-            return WebRelay.setText(node, words)
+            return WebRelay.setText(wordsNode, words)
         }
-        if runs == nil { WebRelay.setText(node, "") }
+        if runs == nil { WebRelay.setText(wordsNode, "") }
         var spans = runs ?? []
         while spans.count > shown.count { spans.removeLast().release() }
         while spans.count < shown.count { spans.append(WebDOMView(tag: "span")) }
         for (index, (span, run)) in zip(spans, shown).enumerated() {
-            WebRelay.insert(span.node, into: node, at: index)
+            WebRelay.insert(span.node, into: wordsNode, at: index)
             WebRelay.setText(span.node, run.text)
             var runLook = run.look
             runLook.scales = run.look.scales && look.scales
@@ -75,8 +136,21 @@ final class WebTextView: WebDOMView, WebWordsView {
     /// How the words break: onto more lines at words or anywhere, or on one line, cut short where they do not
     /// fit - at their end, the one cut the page draws - and on how many lines at most.
     func setLines(breaking lineBreak: LineBreak, maximum: Int?) {
-        for (name, value) in WebCSS.lines(lineBreak, most: lineBreak.lines(maximum: maximum)) { style(name, value) }
+        lineStyles = WebCSS.lines(lineBreak, most: lineBreak.lines(maximum: maximum))
+        for (name, value) in lineStyles { style(name, value) }
+        guard let words = framed?.words else { return }
+        writeLines(on: words)
+        style("overflow", "hidden")
     }
+
+    /// The text's lines on its words' own element, a block of the frame's width unless its lines are clamped.
+    private func writeLines(on words: WebDOMView) {
+        for (name, value) in lineStyles { words.style(name, value) }
+        if lineStyles.first(where: { $0.0 == "display" })?.1 == nil { words.style("display", "block") }
+    }
+
+    /// How the text's lines break and how many show, as styles - its words' own element wears them too.
+    private var lineStyles: [(String, String?)] = []
 
     func setAlignment(horizontal: TextAlignment) {
         style("text-align", horizontal == .center ? "center" : horizontal == .end ? "end" : nil)
@@ -107,6 +181,7 @@ final class WebTextView: WebDOMView, WebWordsView {
 
     override func release() {
         for span in runs ?? [] { span.release() }
+        framed?.words.release()
         super.release()
     }
 }

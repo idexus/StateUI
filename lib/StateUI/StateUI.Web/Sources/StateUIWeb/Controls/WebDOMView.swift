@@ -77,6 +77,16 @@ class WebDOMView {
     /// Shows the words held back, or the view's own; most views hold none.
     func holdWords(_ holding: Bool) {}
 
+    /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views lay
+    /// out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        get { nil }
+        set {}
+    }
+
+    /// Whether the view stands its words in the frame the host layer gives it while its box travels.
+    var takesWordsFrame: Bool { false }
+
     /// The place a layout's run last stood the view at; nil while no run places it.
     var placedByRun: HostPlacement?
 

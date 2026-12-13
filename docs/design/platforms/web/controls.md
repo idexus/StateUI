@@ -49,6 +49,13 @@ line breaks. A font, a color and the room around the words are CSS's
 `padding`; what the application leaves unsaid is the page's, and the page's
 font is the system's own.
 
+While its box travels its words stand in a `<span>` of their own inside it
+(`wordsFrame`): a block as wide as the frame the host layer gives, less the
+text's padding, stood at the frame's start and top by its margins, wearing the
+text's lines; the text cuts what passes its box. The width is rounded up to a
+whole pixel - words given exactly their own width can break a line short in
+the browser. As the box rests the words return to the text's own element.
+
 ## The user's text size
 
 Words follow the browser's font size (`isFontAutoScalingEnabled`, on unless
