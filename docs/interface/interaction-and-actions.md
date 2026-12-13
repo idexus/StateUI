@@ -428,10 +428,12 @@ moment, as the platform's own drags do.
 
 A local drag carries a Swift value between a view and its surrounding surface. Keep a
 `LocalDrag<Value>` in state, attach `.dragValue(_:in:)` to the source, and receive it
-on the surrounding `ZStack`. The point is measured from the surface's top left. The
-reported reading direction lets a row place an item in reading order. Preview while
-the phase is `.changed`, commit on `.ended` and clear the preview on `.cancelled`.
-A release outside the surface cancels the drag. The payload stays in this application.
+on the surrounding `ZStack` with `.onLocalDrop(in:_:)`, whose handler takes one
+`LocalDropUpdate`: the `value` carried, the drag's `phase`, where it is - `at`,
+measured from the surface's top left - and the surface's `layoutDirection`, which lets
+a row place an item in reading order. Preview while the phase is `.changed`, commit on
+`.ended` and clear the preview on `.cancelled`. A release outside the surface cancels
+the drag. The payload stays in this application.
 
 ```swift listing LocalDropSample
 // Sources/Samples/Gestures/LocalDropSample.swift
@@ -464,12 +466,14 @@ var body: some View {
     .spacing(12)
 }
 
-private func receive(_ label: LabelName, _ phase: GesturePhase, _ point: Point, _ direction: LayoutDirection) {
-    let over = point.x >= 0 && point.x < 240 && point.y >= 0 && point.y < 48
-    let column = over ? Int(point.x / 80) : nil
-    let place = column.map { direction == .rightToLeft ? labels.count - 1 - $0 : $0 }
-    target = phase == .began || phase == .changed ? place : nil
-    guard phase == .ended, let place, let from = labels.firstIndex(of: label), from != place else { return }
+private func receive(_ drop: LocalDropUpdate<LabelName>) {
+    let over = drop.at.x >= 0 && drop.at.x < 240 && drop.at.y >= 0 && drop.at.y < 48
+    let column = over ? Int(drop.at.x / 80) : nil
+    let place = column.map { drop.layoutDirection == .rightToLeft ? labels.count - 1 - $0 : $0 }
+    target = drop.phase == .began || drop.phase == .changed ? place : nil
+    guard drop.phase == .ended, let place, let from = labels.firstIndex(of: drop.value), from != place else {
+        return
+    }
     var order = labels
     order.insert(order.remove(at: from), at: place)
     labels = order

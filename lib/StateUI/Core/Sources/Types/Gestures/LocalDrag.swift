@@ -35,19 +35,23 @@ extension View {
 }
 
 extension ZStack {
-    /// Receives a drag of a descendant's value within this surface, in points from its top left.
-    /// The handler receives the value, phase, position and resolved reading direction. Preview on
-    /// `.changed`, perform the accepted operation on `.ended`, and clear the preview on `.cancelled`.
+    /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the
+    /// value, the drag's phase, where it is in points from the surface's top left, and the surface's resolved
+    /// reading direction. Preview on `.changed`, perform the accepted operation on `.ended`, and clear the preview
+    /// on `.cancelled`.
+    ///
+    ///     .onLocalDrop(in: area) { drop in
+    ///         if drop.phase == .ended { move(drop.value, to: drop.at) }
+    ///     }
     public func onLocalDrop<Value>(
-        in area: LocalDrag<Value>,
-        _ handler: @escaping @MainActor (Value, GesturePhase, Point, LayoutDirection) throws -> Void
+        in area: LocalDrag<Value>, _ handler: @escaping @MainActor (LocalDropUpdate<Value>) throws -> Void
     ) -> Self {
         modified { node in
             node.write(ZStackContract.localDropScope, area.number)
             node.addHandler(ZStackContract.localDropUpdated) { phase, point, direction in
                 guard let value = area.carried else { return }
                 if phase == .ended || phase == .cancelled { area.carried = nil }
-                try handler(value, phase, point, direction)
+                try handler(LocalDropUpdate(value: value, phase: phase, at: point, layoutDirection: direction))
             }
             node.destroying.append { area.carried = nil }
         }

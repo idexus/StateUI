@@ -18,10 +18,10 @@ final class AppKitLocalDropTests: XCTestCase {
                 Surface().dragValue(17, in: area).id("source")
                     .area(.absolute(Rect(x: 10, y: 10, width: 40, height: 40)))
             }
-            .onLocalDrop(in: area) { value, phase, point, _ in
-                XCTAssertEqual(value, 17)
-                phases.append(phase)
-                locations.append(point)
+            .onLocalDrop(in: area) { drop in
+                XCTAssertEqual(drop.value, 17)
+                phases.append(drop.phase)
+                locations.append(drop.at)
             }
             .width(160).height(90).id("area")
         }

@@ -523,6 +523,8 @@ swift.conformance Link: StateUI.View
 swift.conformance Link: StateUI.Views
 swift.conformance Link: Swift.Sendable
 swift.conformance LocalDrag: Swift.Sendable
+swift.conformance LocalDropUpdate: Swift.Equatable where Value : Equatable
+swift.conformance LocalDropUpdate: Swift.Sendable where Value : Sendable
 swift.conformance Localization: Swift.Sendable
 swift.conformance Map: StateUI.View
 swift.conformance Map: StateUI.Views
@@ -13792,7 +13794,7 @@ swift.method ZStack.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ ke
 swift.method ZStack.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method ZStack.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method ZStack.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method ZStack.onLocalDrop(in:_:): @MainActor func onLocalDrop<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (Value, GesturePhase, Point, LayoutDirection) throws -> Void) -> ZStack
+swift.method ZStack.onLocalDrop(in:_:): @MainActor func onLocalDrop<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) throws -> Void) -> ZStack
 swift.method ZStack.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ZStack.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ZStack.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -14052,6 +14054,10 @@ swift.property LayoutSubviews.endIndex: var endIndex: Int { get }
 swift.property LayoutSubviews.startIndex: var startIndex: Int { get }
 swift.property Line.body: @MainActor var body: Never { get }
 swift.property Link.body: @MainActor var body: Never { get }
+swift.property LocalDropUpdate.at: var at: Point
+swift.property LocalDropUpdate.layoutDirection: var layoutDirection: LayoutDirection
+swift.property LocalDropUpdate.phase: var phase: GesturePhase
+swift.property LocalDropUpdate.value: var value: Value
 swift.property Localization.$formatLocale: @MainActor var $formatLocale: Binding<LanguageTag?> { get }
 swift.property Localization.$language: @MainActor var $language: Binding<Catalog.CatalogLanguage?> { get }
 swift.property Localization.$timeZone: @MainActor var $timeZone: Binding<TimeZoneName?> { get }
@@ -14353,6 +14359,7 @@ swift.struct LayoutSubview: struct LayoutSubview<ID> where ID : Hashable
 swift.struct LayoutSubviews: struct LayoutSubviews<ID> where ID : Hashable
 swift.struct Line: @MainActor struct Line
 swift.struct Link: @MainActor struct Link
+swift.struct LocalDropUpdate: struct LocalDropUpdate<Value>
 swift.struct Map: @MainActor struct Map
 swift.struct MapLocation: struct MapLocation
 swift.struct MapMarker: @MainActor struct MapMarker

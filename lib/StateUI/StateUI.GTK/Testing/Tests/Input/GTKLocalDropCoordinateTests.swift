@@ -19,8 +19,8 @@ import CStateUIGTK
                         .dragValue(2, in: area).id("parent")
                 }
                 .width(240).height(150)
-                .onLocalDrop(in: area) { value, phase, _, _ in
-                    if phase == .ended { received.append(value) }
+                .onLocalDrop(in: area) { drop in
+                    if drop.phase == .ended { received.append(drop.value) }
                 }
                 .id("surface")
             }
@@ -57,9 +57,9 @@ import CStateUIGTK
                         .id("source")
                 }
                 .width(180).height(110)
-                .onLocalDrop(in: area) { _, phase, at, _ in
-                    if phase == .began { beginnings.append(at) }
-                    if phase == .ended { endings.append(at) }
+                .onLocalDrop(in: area) { drop in
+                    if drop.phase == .began { beginnings.append(drop.at) }
+                    if drop.phase == .ended { endings.append(drop.at) }
                 }
                 .id("surface")
             }

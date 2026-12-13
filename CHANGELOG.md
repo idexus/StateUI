@@ -15,6 +15,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **A local drop's handler takes one value.** `onLocalDrop(in:_:)` hands its handler a `LocalDropUpdate` - `value`,
+  `phase`, `at` and `layoutDirection` - where it handed the four apart. Write `{ drop in … drop.phase … }` where
+  `{ value, phase, point, direction in … }` stood, and a function passed as the handler takes
+  `(_ drop: LocalDropUpdate<Value>)`; the compiler names each such closure, "contextual closure type … expects 1
+  argument, but 4 were used in closure body". A handler now takes one value everywhere but a change's pair, what
+  stood and what stands, so a part the library comes to add breaks no closure.
+  [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **A complaint is a value with a code.** `Complaints.route(to:)` hands its closure a `Complaint` - `message`, the
   words, and `code`, a `Complaint.Code` naming the complaint (`.repeatedIdentity`, `.supersededRun`, `.elementGone`;
   nil where the library has given it none yet) - where it handed the words as a `String`. A route that interpolates

@@ -28,8 +28,9 @@ struct SplitWorkspace: View {
         .onChanged(window.isOnScreenKeyboardVisible) {
             session.measured(geometry.surface, keyboardCover: window.isOnScreenKeyboardVisible)
         }
-        .onLocalDrop(in: carry) { value, phase, point, direction in
-            geometry.receive(value, phase: phase, point: point, direction: direction, session: session)
+        .onLocalDrop(in: carry) { drop in
+            geometry.receive(
+                drop.value, phase: drop.phase, point: drop.at, direction: drop.layoutDirection, session: session)
         }
         .onKeyPressed(graph.maximized.isEmpty ? [] : [.escape]) { _ in session.edit { $0.restoreMaximized() } }
         .identityScope(keeping: layout.openingIDs)

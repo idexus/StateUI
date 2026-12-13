@@ -102,6 +102,6 @@ private struct BoardPage: View {
                 .dragValue(8, in: area)
         }
         .accessibilityIdentifier("board")
-        .onLocalDrop(in: area) { _, phase, _, _ in heard.phases.append(phase) }
+        .onLocalDrop(in: area) { drop in heard.phases.append(drop.phase) }
     }
 }

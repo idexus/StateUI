@@ -332,7 +332,7 @@ final class ControlTests: XCTestCase {
                         .horizontalAlignment(.end)
                         .verticalAlignment(.end)
                 }
-                .onLocalDrop(in: carry) { _, _, _, _ in }
+                .onLocalDrop(in: carry) { _ in }
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))

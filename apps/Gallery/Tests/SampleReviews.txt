@@ -82,7 +82,7 @@ LinkSample.swift 289ef9860305eff1
 LinksSample.swift 0f5d0d7a634a2f11
 LivingLayoutSample.swift ef72bc552c9d5f92
 LoadingItemsSample.swift 682996e8cfb89809
-LocalDropSample.swift 9c4ac721d5f32e4c
+LocalDropSample.swift 8752a39ecf347ff0
 LocalizationSample.swift e3b52c61ec4e610d
 LongPressSample.swift 9d790b130c71d11a
 MainQueueSample.swift bba5e92b1d839500

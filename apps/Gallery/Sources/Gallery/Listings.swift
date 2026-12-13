@@ -8836,12 +8836,14 @@ enum Listings {
             .spacing(12)
         }
 
-        private func receive(_ label: LabelName, _ phase: GesturePhase, _ point: Point, _ direction: LayoutDirection) {
-            let over = point.x >= 0 && point.x < 240 && point.y >= 0 && point.y < 48
-            let column = over ? Int(point.x / 80) : nil
-            let place = column.map { direction == .rightToLeft ? labels.count - 1 - $0 : $0 }
-            target = phase == .began || phase == .changed ? place : nil
-            guard phase == .ended, let place, let from = labels.firstIndex(of: label), from != place else { return }
+        private func receive(_ drop: LocalDropUpdate<LabelName>) {
+            let over = drop.at.x >= 0 && drop.at.x < 240 && drop.at.y >= 0 && drop.at.y < 48
+            let column = over ? Int(drop.at.x / 80) : nil
+            let place = column.map { drop.layoutDirection == .rightToLeft ? labels.count - 1 - $0 : $0 }
+            target = drop.phase == .began || drop.phase == .changed ? place : nil
+            guard drop.phase == .ended, let place, let from = labels.firstIndex(of: drop.value), from != place else {
+                return
+            }
             var order = labels
             order.insert(order.remove(at: from), at: place)
             labels = order
