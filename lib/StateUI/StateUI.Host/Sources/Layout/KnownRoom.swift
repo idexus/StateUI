@@ -31,13 +31,20 @@ extension MountedElement {
     /// The size a host writes on the layout's view where its toolkit takes the size as written - the Web: as wide
     /// as the program says by itself, as tall as it says in the width the view was last laid out to, within its
     /// padding; nil where the program says none. The width it asks in is the toolkit's, never one this answer
-    /// gave, so writing it moves no width; the natural size is asked last, which the host layer holds the program
-    /// to (`measuredAgainWhereItsSizeMoved`).
+    /// gave, so writing it moves no width. The host layer holds the program to the whole of it
+    /// (`measuredAgainWhereItsSizeMoved`).
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     public func writtenProgramSize() -> Size? {
+        let written = writtenProgramSizeNow()
+        saidWritten = .some(written)
+        return written
+    }
+
+    /// The size to write as the program answers now, kept nowhere.
+    func writtenProgramSizeNow() -> Size? {
         let padding = insets(.padding)
-        let fitted = laidOutRoom.flatMap { programSize(max(0, $0.width - padding.start - padding.end)) }
-        guard let natural = programSize(nil) else { return nil }
+        let fitted = laidOutRoom.flatMap { programSizeNow(max(0, $0.width - padding.start - padding.end)) }
+        guard let natural = programSizeNow(nil) else { return nil }
         return Size(width: natural.width, height: fitted?.height ?? natural.height)
     }
 

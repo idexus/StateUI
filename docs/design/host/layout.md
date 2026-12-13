@@ -526,11 +526,12 @@ and whenever its size moves, before the page draws.
 
 The width asked is always the browser's, never one this answer gave: the
 width written stays the natural one, so writing a height moves no width and
-the round ends at the second report. The natural size is asked last, which
-is the ask the host layer holds the program to
-(`measuredAgainWhereItsSizeMoved`). The trap is writing the width the
-fitted answer gave: a box sized by its content would then take that width,
-be asked in it, and narrow again.
+the round ends at the second report. The host layer keeps the size written
+and holds the program to the whole of it (`measuredAgainWhereItsSizeMoved`):
+a layout answering another height in the same width - two fields one under
+the other, the shorter grown - is written again though its natural size
+stands. The trap is writing the width the fitted answer gave: a box sized by
+its content would then take that width, be asked in it, and narrow again.
 
 ## A placing run
 

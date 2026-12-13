@@ -115,6 +115,24 @@ final class KnownRoomTests: XCTestCase {
         XCTAssertNil(try layout("nothing").writtenProgramSize(), "a layout saying no size writes none")
     }
 
+    /// The size written is held to whole: a program answering another height in the width laid out to - its natural
+    /// size the same - has the host write it again.
+    func testAWrittenSizeWhoseFittedHeightMovedIsWrittenAgain() throws {
+        let wrapping = try layout("wrapping")
+        wrapping.laidOutRoom = (50, 48)
+        XCTAssertEqual(wrapping.writtenProgramSize(), Size(width: 76, height: 48))
+        let view = try XCTUnwrap(wrapping.native as? NoView)
+        view.measuredAgain = 0
+
+        wrapping.measuredAgainWhereItsSizeMoved()
+        XCTAssertEqual(view.measuredAgain, 0, "nothing answers otherwise")
+
+        handed.wrapped = 72
+        wrapping.measuredAgainWhereItsSizeMoved()
+        XCTAssertEqual(view.measuredAgain, 1, "three lines where two stood, in the same width")
+        XCTAssertEqual(wrapping.writtenProgramSize(), Size(width: 76, height: 72))
+    }
+
     /// A height a state carries to the host - written with no render at all - moves the known height on its frame.
     func testAKnownHeightAStateCarriesIsMeasuredAgainOnItsFrame() throws {
         let carried = try layout("carried")
@@ -149,6 +167,8 @@ private final class Handed {
     var heights: [String: [Double?]] = [:]
     var widths: [String: [Double?]] = [:]
     var built = 0
+    /// How tall the wrapping probe's words stand where they wrap.
+    var wrapped = 48.0
 }
 
 private struct ProbePage: View {
@@ -203,7 +223,7 @@ private struct Probe: View, Equatable {
             // Words seventy-six points long: one line twenty tall, two lines where it is offered less than sixty.
             guard tag != "wrapping" else {
                 let width = context.proposal.width ?? 76
-                return Size(width: min(76, width), height: width < 60 ? 48 : 20)
+                return Size(width: min(76, width), height: width < 60 ? handed.wrapped : 20)
             }
             return Size(width: context.proposal.width ?? 50, height: context.proposal.height ?? 20)
         }

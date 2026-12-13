@@ -309,22 +309,33 @@
     /// The width the program's own size was last asked in, and what it said; nil before any ask.
     private var saidSize: (width: Double?, size: Size?)?
 
+    /// The size last handed to a host that writes it on the view (`writtenProgramSize`); nil where none was.
+    var saidWritten: Size??
+
     /// The size the layout program says for the layout itself in the width offered, for the host's view to answer
     /// when it is measured; nil where the program says none and the layout takes the room it is given. The height
     /// it is handed is the tree's (`knownContentHeight`), never the toolkit's ask: one width has one answer.
     /// Design: docs/design/host/layout.md#a-known-height
     public private(set) lazy var programSize: @MainActor (_ width: Double?) -> Size? = { [weak self] width in
         guard let self else { return nil }
-        let said = layoutProgram?.measure?(width, knownContentHeight)
+        let said = programSizeNow(width)
         saidSize = (width, said)
         return said
     }
 
+    /// What the program says for the layout's own size in `width` and the height the tree knows now, kept nowhere.
+    func programSizeNow(_ width: Double?) -> Size? {
+        layoutProgram?.measure?(width, knownContentHeight)
+    }
+
     /// Has the toolkit measure the layout again where its program now says another size than it last answered - in
-    /// the width asked then, and the height the tree knows now.
+    /// the width asked then, and the height the tree knows now - or than the size last written on its view.
     func measuredAgainWhereItsSizeMoved() {
-        guard let asked = saidSize, layoutProgram?.measure?(asked.width, knownContentHeight) != asked.size else { return }
+        let asked = saidSize.map { programSizeNow($0.width) != $0.size } ?? false
+        let written = saidWritten.map { writtenProgramSizeNow() != $0 } ?? false
+        guard asked || written else { return }
         saidSize = nil
+        saidWritten = nil
         native.invalidateMeasurements()
     }
 
