@@ -26,10 +26,6 @@ final class WebButtonView: WebDOMView, WebWordsView {
     private var picture: WebImageView?
     private var text = ""
 
-    /// The words shown before the tree's last ones, and those written last.
-    private var formerText: String?
-    private var written: String?
-
     /// How the button opens its menu; nil for a button holding none.
     private var menu: WebButtonMenu?
 
@@ -133,34 +129,32 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// words (`AccessibilityDescription`).
     private var showsWords = true
 
-    /// The button's words; new ones while some are held back show at once.
+    /// The button's words, shown at once: while its box travels they stand in the frame the host layer gives them.
     func setText(_ text: String) {
-        let former = self.text
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        if text != self.text, contentLayout == nil { WebRelay.setText(words.node, text) }
         self.text = text
-        if text != former, heldWords != nil {
-            heldWords = nil
-        } else {
-            if text != former { formerText = former }
-            showText()
-        }
         showAlone()
     }
 
-    /// The former words while new ones are held back, else the tree's.
-    /// Design: docs/design/host/motion.md#words-on-the-way
-    override func holdWords(_ holding: Bool) {
-        if !holding { formerText = nil }
-        showText()
+    /// The frame its words stand in while its box travels, in its own coordinates; nil as it stands.
+    private var framedWords: Rect?
+
+    /// The frame widens the words' room by what it reaches past the box, the button standing them in its middle and
+    /// cutting them. Design: docs/design/platforms/web/controls.md#a-button
+    override var wordsFrame: Rect? {
+        get { framedWords }
+        set {
+            guard newValue != framedWords, contentLayout == nil else { return }
+            framedWords = newValue
+            // Words given exactly their own width can break a line short in the browser: a pixel more.
+            let side = newValue.map { WebCSS.signedPixels(-($0.width - placedFrame.width + 1) / 2) }
+            WebRelay.setStyle(words.node, "margin-inline", side.map { "\($0) \($0)" } ?? words.styled("margin-inline"))
+            WebRelay.setStyle(control.node, "overflow", newValue == nil ? control.styled("overflow") : "hidden")
+        }
     }
 
-    private func showText() {
-        // A button holding content stands it in place of its words, which the host layer names it by.
-        guard contentLayout == nil else { return }
-        let shown = heldWords == nil ? text : formerText ?? text
-        guard shown != written else { return }
-        written = shown
-        WebRelay.setText(words.node, shown)
-    }
+    override var takesWordsFrame: Bool { contentLayout == nil }
 
     /// The picture was found under none of its names: it stands nowhere, and the words show.
     private func pictureNotFound() {

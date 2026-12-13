@@ -74,6 +74,162 @@ final class WebWordsOnTheWayTests: XCTestCase {
         XCTAssertNotEqual(try cut(), "hidden", "and nothing is cut")
     }
 
+    /// A button whose words lengthen shows them at once, laid out at the width its box is bound for, in its middle,
+    /// its box growing its own width the whole way and cutting them on the way - and stands them itself once it lands.
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
+        let clock = DriverClock()
+        let on = State(wrappedValue: true)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Button(on.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center).id("button")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let button = try XCTUnwrap(node())
+        let box = { try WebBrowser.number("e.getBoundingClientRect().width", on: button) ?? -1 }
+        let words = "e.querySelector(':scope > span')"
+        let wordsWidth = { try WebBrowser.number("\(words).getBoundingClientRect().width", on: button) ?? -1 }
+        let middle = {
+            try WebBrowser.number(
+                "((w, b) => w.left + w.width / 2 - b.left - b.width / 2)(\(words).getBoundingClientRect(), "
+                    + "e.getBoundingClientRect())", on: button) ?? -1
+        }
+        let said = { try WebBrowser.evaluate("\(words).textContent", on: button) }
+        let lines = """
+            (() => {
+              const range = document.createRange();
+              range.selectNodeContents(\(words));
+              return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+            })()
+            """
+        let cut = { try WebBrowser.evaluate("getComputedStyle(e).overflow", on: button) }
+        let start = try box()
+
+        on.wrappedValue = false
+        host.step()
+        clock.now += 100
+        host.frame()
+        let (midway, wordsMidway, middleMidway) = (try box(), try wordsWidth(), try middle())
+        let (saidMidway, linesMidway, cutMidway) = (try said(), try WebBrowser.number(lines, on: button), try cut())
+        clock.now += 200
+        host.frame()
+        host.step()
+        let rests = try box()
+
+        XCTAssertGreaterThan(rests, start + 10, "the button grew")
+        XCTAssertEqual(saidMidway, "Switched off", "midway, its new words")
+        XCTAssertEqual(midway, (start + rests) / 2, accuracy: 1.5, "its box halfway: \(start) to \(rests)")
+        XCTAssertEqual(wordsMidway, try wordsWidth(), accuracy: 1, "its words at the width they rest at")
+        XCTAssertEqual(linesMidway, 1, "on the one line they rest on")
+        XCTAssertEqual(middleMidway, 0, accuracy: 1, "in the middle of its box")
+        XCTAssertEqual(cutMidway, "hidden", "the box cuts its words on the way")
+        XCTAssertNotEqual(try cut(), "hidden", "landed, nothing is cut")
+        XCTAssertEqual(
+            try WebBrowser.evaluate("\(words).style.marginInlineStart", on: button), "", "its words stand by themselves")
+    }
+
+    /// A split button's and a menu's lengthening words stand at the width they rest at on the way, on one line, their
+    /// arrow beside them in the box.
+    func testAMenusGrownWordsStandAtTheirWidthBesideItsArrow() throws {
+        for form in ["split", "menu"] {
+            let clock = DriverClock()
+            let long = State(wrappedValue: false)
+            let host = WebRuntime.running(clock: clock) {
+                VStack {
+                    if form == "split" {
+                        Button(long.wrappedValue ? "Export the file" : "Export") {}.menu { Button("As PDF") {} }
+                            .horizontalAlignment(.center).id("button")
+                    } else {
+                        Menu(long.wrappedValue ? "Share the file" : "Share") { Button("Mail") {} }
+                            .horizontalAlignment(.center).id("button")
+                    }
+                }
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                .width(300)
+                .verticalAlignment(.start)
+            }
+            let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
+            host.settle { node() != nil }
+            let button = try XCTUnwrap(node())
+            let words = "e.querySelector('.stateui-button > span')"
+            let wordsWidth = { try WebBrowser.number("\(words).getBoundingClientRect().width", on: button) ?? -1 }
+            let lines = """
+                (() => {
+                  const range = document.createRange();
+                  range.selectNodeContents(\(words));
+                  return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+                })()
+                """
+            let arrowInside = """
+                (() => {
+                  const arrow = e.querySelector('.stateui-split-arrow');
+                  const box = e.getBoundingClientRect();
+                  return arrow ? Math.round(box.right - arrow.getBoundingClientRect().right) : 0;
+                })()
+                """
+
+            long.wrappedValue = true
+            host.step()
+            clock.now += 100
+            host.frame()
+            let (wordsMidway, linesMidway, arrowMidway) =
+                (try wordsWidth(), try WebBrowser.number(lines, on: button), try WebBrowser.number(arrowInside, on: button))
+            clock.now += 200
+            host.frame()
+            host.step()
+
+            XCTAssertEqual(wordsMidway, try wordsWidth(), accuracy: 1, "\(form): its words at the width they rest at")
+            XCTAssertEqual(linesMidway, 1, "\(form): on the one line they rest on")
+            XCTAssertEqual(
+                arrowMidway ?? -1, try WebBrowser.number(arrowInside, on: button) ?? -2, accuracy: 0.5,
+                "\(form): its arrow at the box's end, as it rests")
+        }
+    }
+
+    /// A button whose words come to wrap grows its box down the whole way to the lines they stand on, and shrinks
+    /// the whole way back once they are cut short again - the Button sample's "Wrap the long words".
+    func testAButtonWhoseWordsComeToWrapGrowsItsHeightTheWholeWay() throws {
+        let clock = DriverClock()
+        let wraps = State(wrappedValue: false)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Button("Words enough to stand on more than one line") {}
+                    .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
+                    .width(180)
+                    .horizontalAlignment(.center)
+                    .id("button")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let button = try XCTUnwrap(node())
+        let height = { try WebBrowser.number("e.getBoundingClientRect().height", on: button) ?? -1 }
+        var stood = try height()
+
+        for (wrap, name) in [(true, "wrapping"), (false, "cut short")] {
+            wraps.wrappedValue = wrap
+            host.step()
+            clock.now += 100
+            host.frame()
+            let midway = try height()
+            clock.now += 200
+            host.frame()
+            host.step()
+            let rests = try height()
+
+            XCTAssertGreaterThan(abs(rests - stood), 10, "\(name), its height changed")
+            XCTAssertEqual(midway, (stood + rests) / 2, accuracy: 1.5, "\(name), halfway its box halfway: \(stood) to \(rests)")
+            stood = rests
+        }
+    }
+
     /// A sidebar's entries, the chosen one bold: as the choice moves, the words losing their weight - and those
     /// taking it - stand on one line in every frame of their travel.
     func testWordsLosingTheirWeightStandOnOneLineOnTheWay() throws {
