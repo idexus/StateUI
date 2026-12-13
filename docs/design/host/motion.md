@@ -398,7 +398,11 @@ the words from the old anchor to the new one while the box stands still. A
 room that then moves by itself - a grid's columns or a padding traveling on
 their own - takes the box at once, as it always does, and the words go on to
 their anchor at the pace they set out at, measured again for each new box; a
-patch saying no motion ends the turn.
+patch saying no motion ends the turn. Words are measured standing by
+themselves - their frame taken away for the read and handed back after it - as
+a toolkit asked while they stand in a frame answers the frame's size, and a
+box bent on its way, or a room moving by itself, would lay them out on the
+frame's last lines.
 The frame (`PlacedView.wordsFrame`) stands in the child's own coordinates
 while it travels and is taken away at every end - an arrival, a rest, a
 hide, a leave - when the child stands its words itself again. It is handed

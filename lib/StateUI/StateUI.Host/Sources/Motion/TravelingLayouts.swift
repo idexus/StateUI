@@ -370,7 +370,8 @@ extension PlacedView {
         let reframes = framesWords && (abs(standing.width - target.width) > 0.5
             || abs(standing.height - target.height) > 0.5 || startAnchor != anchor)
         let measured: Size? = reframes
-            ? (seat.destination == target && seat.words != nil ? seat.words : natural(target.width)) : nil
+            ? (seat.destination == target && seat.words != nil ? seat.words : Self.ownWords(of: view, natural, at: target.width))
+            : nil
         if running != nil { ended?(mount, .superseded) }
         animator.start(animation, for: key)
         born?(mount)
@@ -382,6 +383,15 @@ extension PlacedView {
         view.placedFrame = standing
         Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: startAnchor))
         onStart()
+    }
+
+    /// The size `view`'s words take `width` wide, measured standing by themselves: a toolkit asked while they stand
+    /// in a frame answers the frame's size. Design: docs/design/host/motion.md#words-on-the-way
+    private static func ownWords(of view: any PlacedView, _ natural: (Double) -> Size, at width: Double) -> Size {
+        guard let frame = view.wordsFrame else { return natural(width) }
+        view.wordsFrame = nil
+        defer { view.wordsFrame = frame }
+        return natural(width)
     }
 
     /// Whether `running` still carries a framed child's words toward `anchor` at `time`.
@@ -406,7 +416,7 @@ extension PlacedView {
             velocity: [0, 0, 0, 0] + running.velocity.suffix(2), law: running.law, began: running.began)
         animator.start(animation, for: .placed(mount))
         if seats[mount]?.destination != target || seats[mount]?.words == nil {
-            seats[mount]?.words = natural(target.width)
+            seats[mount]?.words = Self.ownWords(of: view, natural, at: target.width)
         }
         seats[mount]?.destination = target
         seats[mount]?.standing = target

@@ -281,6 +281,7 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(caption.wordsFrame?.width ?? 0, 60, accuracy: 1e-9, "its words still framed")
         XCTAssertEqual(caption.wordsFrame?.x ?? .nan, (140 - 60) * 0.25, accuracy: 1e-9, "their anchor at its own pace")
         XCTAssertEqual(layout.measuredAt[1], [100, 110, 120, 130, 140], "measured for each new box")
+        XCTAssertEqual(layout.measuredFramed[1], [false, false, false, false, false], "out of their frame each time")
 
         layout.frame(at: 200)
         XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
@@ -359,6 +360,7 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(layout.measuredAt[1], [100], "bound the same way, measured once")
         arrange(140)
         XCTAssertEqual(layout.measuredAt[1], [100, 140], "bound anew, measured anew")
+        XCTAssertEqual(layout.measuredFramed[1], [false, false], "bent on its way, its words measured out of their frame")
 
         arrange(90, patched: false)
         XCTAssertNil(caption.wordsFrame, "what the room gives arrives - unframed")
@@ -674,6 +676,9 @@ private final class HandWoundLayout {
     /// The widths each child's words were measured at, by mount, in order.
     private(set) var measuredAt: [UInt64: [Double]] = [:]
 
+    /// Whether each measure of a child's words found them standing in a frame, by mount, in order.
+    private(set) var measuredFramed: [UInt64: [Bool]] = [:]
+
     private var now = 0.0
 
     /// A layout whose patches say `motion`: 200 ms on a linear law, every side of a place.
@@ -713,6 +718,7 @@ private final class HandWoundLayout {
                 child.view, mount: child.mount, at: child.place, values: values,
                 natural: { [unowned self] offered in
                     self.measuredAt[child.mount, default: []].append(offered)
+                    self.measuredFramed[child.mount, default: []].append(child.view.wordsFrame != nil)
                     return words[child.mount] ?? .zero
                 }
             ) { [unowned self] entry in

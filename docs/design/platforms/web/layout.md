@@ -165,8 +165,10 @@ so the room it takes in its layout is its slot's from the first frame, and
 everything around it stands where it is going. A view laying out words
 stands them in the frame the host layer gives it - laid out where its place
 is bound, the box cutting them on the way
-([words on the way](../../host/motion.md#words-on-the-way)). At rest the
-view's own CSS stands again.
+([words on the way](../../host/motion.md#words-on-the-way)). Measured inside
+that frame, a text answers the box's width as its words' - their element is
+the frame's width, its margins the frame's place - so the words are read out
+of it (`withOwnWords`). At rest the view's own CSS stands again.
 
 Moved views are drawn once in their creation order (`WebDOMView.serial`),
 which remains stable when the relay reuses a released element's number.

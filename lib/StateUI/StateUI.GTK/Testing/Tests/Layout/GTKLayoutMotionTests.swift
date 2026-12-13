@@ -171,6 +171,43 @@ final class GTKLayoutMotionTests: XCTestCase {
         }
     }
 
+    /// A wrapping text turning to the middle while its grid column widens stands its words, on the way, on the lines
+    /// they take at its box's width - measured out of their frame, never at the frame's last width.
+    func testATurningTextsWordsTakeTheLinesOfEachNewBox() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let wide = State(wrappedValue: false)
+            let host = GTKRuntime.running(clock: clock) {
+                Grid {
+                    Text("Words enough to break onto more than one line in a narrow column of a grid")
+                        .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                        .gridColumn(0)
+                        .id("words")
+                }
+                .columns(.proportional(wide.wrappedValue ? 9 : 1), .proportional(1))
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                .width(600)
+                .height(200)
+            }
+            host.layOut()
+            let text = try XCTUnwrap(host.view(id: .named("words")) as? GTKTextualView)
+            let start = text.laidOutFrame.width
+
+            wide.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now += 100
+            host.frame()
+            host.layOut()
+            let frame = try XCTUnwrap(text.wordsFrame, "framed on its way")
+            let box = text.laidOutFrame.width
+            let lines = GTKMeasured.of(text.presentedControl, across: false, forSize: Int32(box.rounded(.down))).natural
+
+            XCTAssertGreaterThan(box, start + 50, "its column on its way: \(start) to \(box)")
+            XCTAssertEqual(frame.height, Double(lines), accuracy: 1, "on the lines its box gives them")
+        }
+    }
+
     /// Words standing in their frame while their box travels ask GTK no baseline past the least they ask, and are as
     /// tall as they stand in the frame whatever width they are measured for - measured below their own least width,
     /// GTK warns, every frame of the way.
