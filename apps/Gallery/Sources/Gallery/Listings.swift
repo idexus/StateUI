@@ -6278,16 +6278,38 @@ enum Listings {
         "GrowingWords": #"""
         // Sources/Samples/Layout/LivingLayoutSample.swift
         @State private var long = false
+        @State private var bold = false
+        @State private var wide = false
 
         var body: some View {
             VStack {
-                // The box travels to the width the new words take; they show as
-                // it arrives, never broken on the way. Shorter words show at once.
+                // The longer words show at once, laid out where the box is
+                // going; the box grows around them and cuts them on the way.
                 Button(long ? "Show every detail" : "Details") { long.toggle() }
                     .horizontalAlignment(.center)
 
-                SwitchRow("Longer words", $long)
+                // Made bold, the words need more room: they stand on one line
+                // the whole way while their box grows to it.
+                Text("A caption made bold")
+                    .font(.size(15).weight(bold ? .bold : .regular))
                     .horizontalAlignment(.center)
+
+                // The square narrows, so the words' box widens beside it while
+                // the words move to its middle.
+                HStack {
+                    Text("Words that move to the middle")
+                        .horizontalTextAlignment(wide ? .center : .start)
+                        .background(Palette.raised)
+                    Rectangle()
+                        .fill(Palette.brand)
+                        .width(wide ? 24 : 120)
+                        .height(24)
+                }
+                .spacing(8)
+
+                SwitchRow("Longer words", $long)
+                SwitchRow("Bold caption", $bold)
+                SwitchRow("Wider, words in the middle", $wide)
             }
             .spacing(12)
         }

@@ -163,28 +163,50 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
     }
 }
 
-/// A button whose words lengthen: its box grows, and the longer words show
-/// once it holds them.
+/// Words that change while their box travels: they show at once, laid out
+/// where the box is going, the box growing its own size around them.
 private struct GrowingWords: ExampleContent {
     // listing: GrowingWords
     @State private var long = false
+    @State private var bold = false
+    @State private var wide = false
 
     var body: some View {
         VStack {
-            // The box travels to the width the new words take; they show as
-            // it arrives, never broken on the way. Shorter words show at once.
+            // The longer words show at once, laid out where the box is
+            // going; the box grows around them and cuts them on the way.
             Button(long ? "Show every detail" : "Details") { long.toggle() }
                 .horizontalAlignment(.center)
 
-            SwitchRow("Longer words", $long)
+            // Made bold, the words need more room: they stand on one line
+            // the whole way while their box grows to it.
+            Text("A caption made bold")
+                .font(.size(15).weight(bold ? .bold : .regular))
                 .horizontalAlignment(.center)
+
+            // The square narrows, so the words' box widens beside it while
+            // the words move to its middle.
+            HStack {
+                Text("Words that move to the middle")
+                    .horizontalTextAlignment(wide ? .center : .start)
+                    .background(Palette.raised)
+                Rectangle()
+                    .fill(Palette.brand)
+                    .width(wide ? 24 : 120)
+                    .height(24)
+            }
+            .spacing(8)
+
+            SwitchRow("Longer words", $long)
+            SwitchRow("Bold caption", $bold)
+            SwitchRow("Wider, words in the middle", $wide)
         }
         .spacing(12)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Turn the switch on: the button grows, and its longer words show once its box holds them.")
+        Text("Turn a switch on or off: the new words show at once, laid out where their box is going.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }
