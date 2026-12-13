@@ -237,6 +237,26 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(native.measuredAgain, released, "nothing bound, nothing measured again")
     }
 
+    /// A box widening while its words' alignment changes keeps them in their frame the whole way: their anchor travels
+    /// from the old to the new as the box grows, and nothing stands framed once they land.
+    func testABoxWideningWhileItsWordsTurnToTheMiddleKeepsThemFramed() {
+        let layout = HandWoundLayout()
+        let caption = Placed(takingWordsFrame: true)
+        let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
+        layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: 100, height: 21))], measured: [1], words: words)
+        layout.arrange(
+            [(caption, 1, Rect(x: 0, y: 0, width: 200, height: 21))], measured: [1], words: words, anchors: [1: .middle])
+
+        layout.frame(at: 50)
+        XCTAssertEqual(caption.placedFrame.width, 125, accuracy: 1e-9, "the box a quarter of the way")
+        let frame = caption.wordsFrame
+        XCTAssertEqual(frame?.width ?? 0, 60, accuracy: 1e-9, "its words still framed")
+        XCTAssertEqual(frame?.x ?? .nan, (125 - 60) * 0.125, accuracy: 1e-9, "their anchor an eighth of the way")
+
+        layout.frame(at: 200)
+        XCTAssertNil(caption.wordsFrame, "landed, it stands its words itself")
+    }
+
     /// An alignment changed under the layout's law moves the words from their old anchor to the new one - the box
     /// standing still - and nothing stands framed once they arrive.
     func testAnAlignmentChangedMovesTheWordsWithTheBoxStill() {
