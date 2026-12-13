@@ -195,8 +195,8 @@ final class GTKButtonViewTests: XCTestCase {
                 }
             }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
-            let label = try XCTUnwrap(gtk_button_get_child(button.widget.of(GtkButton.self)))
-            let said = try XCTUnwrap(gtk_label_get_attributes(label.opaque)).kinds
+            let label = try XCTUnwrap(button.captionLabel)
+            let said = try XCTUnwrap(gtk_label_get_attributes(label)).kinds
             host.layOut()
             let (width, height) = (button.frame.width, button.frame.height)
 
@@ -391,9 +391,9 @@ final class GTKButtonViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running { VStack { Button("Plain") } }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
-            let label = try XCTUnwrap(gtk_button_get_child(button.widget.of(GtkButton.self)))
+            let label = try XCTUnwrap(button.captionLabel)
 
-            XCTAssertEqual(gtk_label_get_attributes(label.opaque).map(\.kinds) ?? [], [])
+            XCTAssertEqual(gtk_label_get_attributes(label).map(\.kinds) ?? [], [])
             XCTAssertFalse(GTKTestHost.classes(of: button.widget).contains { $0.hasPrefix("stateui-") })
         }
     }

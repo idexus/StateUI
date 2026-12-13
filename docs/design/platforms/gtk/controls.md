@@ -34,8 +34,12 @@ technology meets the label, the element's words and role on it.
 A text's padding is room inside its own box, around its words
 ([a widget's own box](drawing.md#a-widgets-own-box)), and its background a
 class filling that box in its color - a brush's first color. A button's caption is
-the `GtkLabel` the button shows it in, and takes the same look, font and
-color, and the button its padding.
+a text's box of its own as the button's child, centered, and takes the same
+look, font and color, and the button its padding; its words' frame is given in
+the button's box, so a caption that grows or comes to wrap keeps the lines of
+where the button is going while the button travels, cut inside it. A plain
+button wears GTK's `text-button` look by hand: GTK gives it only to a label it
+makes itself.
 
 ## The user's text size
 

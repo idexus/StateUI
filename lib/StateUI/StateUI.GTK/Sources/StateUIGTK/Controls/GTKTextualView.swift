@@ -31,19 +31,24 @@ class GTKTextualView: GTKPanelView {
 
     override var presentedControl: GTKWidget { label }
 
+    /// The label's measure; while its words stand in a frame the box may stand narrower than them, cutting them.
     override func measured(across: Bool, forSize: Int32) -> GTKMeasured? {
-        GTKMeasured.of(label, across: across, forSize: forSize)
+        var measured = GTKMeasured.of(label, across: across, forSize: forSize)
+        if framed != nil { measured.least = 0 }
+        return measured
     }
 
-    /// Lays the label out in the box, or in the words' frame while the box travels - the frame given in the box's
-    /// own coordinates, its border's and padding's insets taken out as the box's content area takes them.
+    /// Lays the label out in the box, or in the words' frame while the box travels - the frame given in the box of
+    /// `framedIn`, its border's and padding's insets taken out as its content area takes them.
     override func allocate(width: Double, height: Double) {
         var place = Rect(x: 0, y: 0, width: width, height: height)
         if let framed {
-            let box = GTKView.borderBox(of: widget)
+            let owner = framedIn ?? widget
+            let box = GTKView.borderBox(of: owner)
+            let inner = Size(width: Double(gtk_widget_get_width(owner)), height: Double(gtk_widget_get_height(owner)))
             place = Rect(
                 x: framed.x + box.x, y: framed.y + box.y,
-                width: framed.width - (box.width - width), height: framed.height - (box.height - height))
+                width: framed.width - (box.width - inner.width), height: framed.height - (box.height - inner.height))
         }
         var corner = graphene_point_t(x: Float(place.x), y: Float(place.y))
         gtk_widget_allocate(
@@ -54,13 +59,17 @@ class GTKTextualView: GTKPanelView {
     /// The frame the words stand in while the box travels; the box cuts them meanwhile.
     private var framed: Rect?
 
+    /// The widget whose box the words' frame is given in, the view filling its content - a button's, for its
+    /// caption; nil for the view's own.
+    var framedIn: GTKWidget?
+
     override var wordsFrame: Rect? {
         get { framed }
         set {
             guard newValue != framed else { return }
             framed = newValue
             gtk_widget_set_overflow(widget, newValue == nil ? GTK_OVERFLOW_VISIBLE : GTK_OVERFLOW_HIDDEN)
-            gtk_widget_queue_allocate(widget)
+            gtk_widget_queue_resize(widget)
         }
     }
 

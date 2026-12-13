@@ -151,8 +151,8 @@ final class GTKButtonView: GTKView {
     /// The style sheet's class drawing the button's box.
     private var boxClass: String?
 
-    /// The caption, and how it breaks; nil for GTK's own, one line.
-    private var caption = ""
+    /// The caption's words, and how they break; nil for GTK's own, one line.
+    private var words = ""
     private var lineBreak: LineBreak?
 
     /// The picture beside the caption or in its place, where it stands, how far from the words, and how it fills its
@@ -183,11 +183,29 @@ final class GTKButtonView: GTKView {
         gtk_accessible_reset_relation(widget.opaque, GTK_ACCESSIBLE_RELATION_LABELLED_BY)
     }
 
-    /// Words alone: GTK's own label for a button, a label of the host's on one holding a menu.
+    /// Words alone: the caption's view as the button's child - and on a plain button the look GTK gives the label it
+    /// makes itself (`text-button`), which a child of the host's takes by hand.
     private func setLabel(_ text: String) {
-        guard opening == .click || opening == .arrow else { return gtk_button_set_label(widget.of(GtkButton.self), text) }
-        if let label = child, Self.isLabel(label) { return gtk_label_set_text(label.opaque, text) }
-        setChild(gtk_label_new(text))
+        let caption = captionView(showing: text)
+        guard child != caption.widget else { return }
+        setChild(caption.widget)
+        if opening == .none || opening == .longPress { gtk_widget_add_css_class(widget, "text-button") }
+    }
+
+    /// The view the caption's words stand in, in the button's middle - wrapped or cut as the button says - its
+    /// words' frame given in the button's box. Design: docs/design/platforms/gtk/controls.md#words
+    private var caption: GTKTextualView?
+
+    private func captionView(showing text: String) -> GTKTextualView {
+        let view = caption ?? GTKTextualView()
+        if caption == nil {
+            view.framedIn = widget
+            view.setAlignment(horizontal: .center)
+            view.setAlignment(vertical: .center)
+            caption = view
+        }
+        if view.text != text { view.setText(text) }
+        return view
     }
 
     /// The menu a button holding one opens, its actions on the button.
@@ -229,13 +247,10 @@ final class GTKButtonView: GTKView {
         set { if opening == .click { gtk_menu_button_set_always_show_arrow(widget.opaque, newValue ? 1 : 0) } }
     }
 
-    /// The caption's label beside the picture, or the one GTK makes for words alone; nil for a picture alone.
+    /// The caption's label, alone or beside the picture; nil for a picture alone.
     var captionLabel: OpaquePointer? {
-        guard let child else { return nil }
-        if Self.isLabel(child) { return child.opaque }
-        var each = gtk_widget_get_first_child(child)
-        while let widget = each, !Self.isLabel(widget) { each = gtk_widget_get_next_sibling(widget) }
-        return each?.opaque
+        guard let caption, gtk_widget_get_parent(caption.widget) != nil else { return nil }
+        return caption.label.opaque
     }
 
     /// The box holding the picture and the caption; nil where the button shows one alone.
@@ -249,26 +264,25 @@ final class GTKButtonView: GTKView {
     private var showsWords = true
 
     /// Whether the button shows its caption beside its picture.
-    private var wordsInSight: Bool { !caption.isEmpty && showsWords }
+    private var wordsInSight: Bool { !words.isEmpty && showsWords }
 
-    /// The caption shown before the tree's last one.
-    private var formerCaption: String?
-
-    /// The caption; a new one while one is held back shows at once.
+    /// The caption, shown at once: while the button's box travels its words stand in the frame the host layer gives
+    /// them. Design: docs/design/host/motion.md#words-on-the-way
     func setText(_ text: String) {
-        let former = caption
-        if text != former, heldWords != nil {
-            heldWords = nil
-        } else if text != former {
-            formerCaption = former
-        }
         writeCaption(text)
-        showCaption()
         shownWordsChanged()
     }
 
+    override var wordsFrame: Rect? {
+        get { caption?.wordsFrame }
+        set { caption?.wordsFrame = newValue }
+    }
+
+    /// A caption alone stands in the button's words frame; one beside a picture, or content, stands none.
+    override var takesWordsFrame: Bool { picture == nil && contentLayout == nil }
+
     /// The caption it shows; nil where it shows none.
-    override var shownWords: String? { wordsInSight ? caption : nil }
+    override var shownWords: String? { wordsInSight ? words : nil }
 
     /// libadwaita names a split's main part by the split itself (`LABELLED_BY`), whose own words name nothing.
     /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
@@ -276,7 +290,7 @@ final class GTKButtonView: GTKView {
 
     private func writeCaption(_ text: String) {
         let hadWords = wordsInSight
-        caption = text
+        words = text
         // A button holding content stands it in place of its words, which the host layer names it by.
         guard contentLayout == nil else { return }
         guard picture != nil else {
@@ -284,20 +298,7 @@ final class GTKButtonView: GTKView {
             return writeWords()
         }
         if hadWords != wordsInSight { return compose() }
-        if let label = captionLabel { gtk_label_set_text(label, text) }
-    }
-
-    override func holdWords(_ holding: Bool) {
-        if !holding { formerCaption = nil }
-        showCaption()
-    }
-
-    /// The caption held back's former one while the box grows, else the tree's.
-    /// Design: docs/design/host/motion.md#words-on-the-way
-    private func showCaption() {
-        let shown = heldWords == nil ? caption : formerCaption ?? caption
-        guard let label = captionLabel, String(cString: gtk_label_get_text(label)) != shown else { return }
-        gtk_label_set_text(label, shown)
+        _ = captionView(showing: text)
     }
 
     /// Changes how the caption's words look.
@@ -325,7 +326,7 @@ final class GTKButtonView: GTKView {
             picture = nil
             gtk_widget_remove_css_class(widget, "image-button")
             gtk_widget_remove_css_class(widget, "image-text-button")
-            setLabel(caption)
+            setLabel(words)
             return writeWords()
         }
         let picture = self.picture ?? GTKImageView()
@@ -345,6 +346,7 @@ final class GTKButtonView: GTKView {
         guard let picture else { return }
         setChild(nil)
         let alone = !wordsInSight
+        gtk_widget_remove_css_class(widget, "text-button")
         gtk_widget_remove_css_class(widget, alone ? "image-text-button" : "image-button")
         gtk_widget_add_css_class(widget, alone ? "image-button" : "image-text-button")
         guard !alone else {
@@ -357,7 +359,7 @@ final class GTKButtonView: GTKView {
         let box = gtk_box_new(across ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, gap)!
         gtk_widget_set_direction(box, gtk_widget_get_direction(widget))
         gtk_widget_set_halign(box, GTK_ALIGN_CENTER)
-        let label = gtk_label_new(caption)!
+        let label = captionView(showing: words).widget
         let first = side == .start || side == .top
         for part in first ? [picture.widget, label] : [label, picture.widget] {
             gtk_box_append(box.of(GtkBox.self), part)
@@ -375,10 +377,6 @@ final class GTKButtonView: GTKView {
         gtk_label_set_attributes(label, list)
         pango_attr_list_unref(list)
         GTKTextualView.setLines(of: label, breaking: lineBreak ?? .noWrap, maximum: nil)
-    }
-
-    private static func isLabel(_ widget: GTKWidget) -> Bool {
-        g_type_check_instance_is_a(widget.of(GTypeInstance.self), gtk_label_get_type()) != 0
     }
 
     /// The button's box - its fill, its outline's color and width, and its shape (`GTKButtonBox`).

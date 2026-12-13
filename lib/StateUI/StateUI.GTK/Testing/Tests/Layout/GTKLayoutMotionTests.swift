@@ -39,6 +39,23 @@ private struct SwitchedPage: View {
     }
 }
 
+/// A button 180 wide whose long words wrap as a state says, in a stack whose children travel for 200 ms.
+private struct WrappingPage: View {
+    let wraps: State<Bool>
+
+    var body: some View {
+        VStack {
+            Button("Words enough to stand on more than one line") {}
+                .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
+                .width(180)
+                .horizontalAlignment(.center)
+        }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        .width(300)
+        .verticalAlignment(.start)
+    }
+}
+
 /// Words in a stack as wide as they are, which travels on a 400 ms linear law as they change.
 private struct SaidPage: View {
     let open: State<Bool>
@@ -96,9 +113,9 @@ final class GTKLayoutMotionTests: XCTestCase {
         return child ?? text.widget
     }
 
-    /// A button whose new words need more than its box keeps showing its former words while the box grows, and
-    /// shows the new ones as it lands.
-    func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
+    /// A button whose new words need more than its box shows them at once, laid out for the box it is bound for and
+    /// standing in its middle while the box grows - cut by it - and stands them itself as it lands.
+    func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
         try onUIThread {
             let clock = DriverClock()
             let on = State(wrappedValue: true)
@@ -108,22 +125,58 @@ final class GTKLayoutMotionTests: XCTestCase {
             @MainActor func said() -> String {
                 button.captionLabel.map { String(cString: gtk_label_get_text($0)) } ?? ""
             }
-            let start = Double(gtk_widget_get_width(button.widget))
+            let start = button.laidOutFrame.width
 
             on.wrappedValue = false
             host.runtime.pump.turn()
             host.layOut()
             clock.now += 100
             host.frame()
-            let (midway, saidMidway) = (Double(gtk_widget_get_width(button.widget)), said())
+            let midway = button.laidOutFrame.width
+            let (saidMidway, framedMidway) = (said(), button.wordsFrame)
             clock.now += 100
             host.frame()
-            let end = Double(gtk_widget_get_width(button.widget))
+            let end = button.laidOutFrame.width
 
-            XCTAssertEqual(saidMidway, "On", "midway, its former words")
+            XCTAssertEqual(saidMidway, "Switched off", "midway, its new words")
             XCTAssertEqual(midway, (start + end) / 2, accuracy: 1.5, "in a box halfway grown")
-            XCTAssertEqual(said(), "Switched off", "and the new ones as it lands")
+            XCTAssertEqual(framedMidway?.width ?? 0, end, accuracy: 1, "laid out for the box it lands as")
+            XCTAssertEqual(
+                (framedMidway?.x ?? 0) + (framedMidway?.width ?? 0) / 2, midway / 2, accuracy: 1,
+                "standing in the middle of the box it stands as")
+            XCTAssertNil(button.wordsFrame, "landed, it stands its words itself")
+            XCTAssertEqual(said(), "Switched off")
             XCTAssertGreaterThan(end, start + 10)
+        }
+    }
+
+    /// A button whose words come to wrap grows its box down the whole way to the lines they stand on, and shrinks
+    /// the whole way back once they are cut short again - the Button sample's "Wrap the long words".
+    func testAButtonWhoseWordsComeToWrapGrowsItsHeightTheWholeWay() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let wraps = State(wrappedValue: false)
+            let host = GTKRuntime.running(clock: clock) { WrappingPage(wraps: wraps) }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            var stood = Double(gtk_widget_get_height(button.widget))
+
+            for (wrap, name) in [(true, "wrapping"), (false, "cut short")] {
+                wraps.wrappedValue = wrap
+                host.runtime.pump.turn()
+                host.layOut()
+                clock.now += 100
+                host.frame()
+                let midway = Double(gtk_widget_get_height(button.widget))
+                clock.now += 100
+                host.frame()
+                let rests = Double(gtk_widget_get_height(button.widget))
+
+                XCTAssertGreaterThan(abs(rests - stood), 10, "\(name), its height changed")
+                XCTAssertEqual(
+                    midway, (stood + rests) / 2, accuracy: 1.5, "\(name), halfway its box halfway: \(stood) to \(rests)")
+                stood = rests
+            }
         }
     }
 
