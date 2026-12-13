@@ -194,7 +194,7 @@ final class GTKButtonView: GTKView {
 
     /// The view the caption's words stand in, in the button's middle - wrapped or cut as the button says - its
     /// words' frame given in the button's box. Design: docs/design/platforms/gtk/controls.md#words
-    private var caption: GTKTextualView?
+    private(set) var caption: GTKTextualView?
 
     private func captionView(showing text: String) -> GTKTextualView {
         let view = caption ?? GTKTextualView()

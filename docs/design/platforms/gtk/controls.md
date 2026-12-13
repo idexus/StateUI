@@ -28,7 +28,11 @@ the label out across its content. While the box travels, the label stands in
 the frame the host layer gives its words, at the size they rest at, and the
 box hides what overflows it: the words keep the lines of where they are going,
 cut by the box, the box's ground and border travelling whole
-([words on the way](../../host/motion.md#words-on-the-way)). Assistive
+([words on the way](../../host/motion.md#words-on-the-way)). Meanwhile the
+panel asks no least size - the box may stand narrower or shorter than the
+words - and so no baseline past it, which GTK warns of at every measure; and
+its height is the words' at the frame's width, whatever width it is measured
+for: measured below the label's own least, GTK warns again. Assistive
 technology meets the label, the element's words and role on it.
 
 A text's padding is room inside its own box, around its words

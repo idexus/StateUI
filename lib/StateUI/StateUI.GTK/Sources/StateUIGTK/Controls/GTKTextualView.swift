@@ -31,26 +31,34 @@ class GTKTextualView: GTKPanelView {
 
     override var presentedControl: GTKWidget { label }
 
-    /// The label's measure; while its words stand in a frame the box may stand narrower than them, cutting them.
+    /// The label's measure; while its words stand in a frame the box may stand narrower or shorter than them,
+    /// cutting them: it asks no least - nor a baseline past it - and its words are as tall as they stand in the frame.
+    /// Design: docs/design/platforms/gtk/controls.md#words
     override func measured(across: Bool, forSize: Int32) -> GTKMeasured? {
-        var measured = GTKMeasured.of(label, across: across, forSize: forSize)
-        if framed != nil { measured.least = 0 }
+        guard let place = framedPlace else { return GTKMeasured.of(label, across: across, forSize: forSize) }
+        let laidOut = across ? forSize : GTKPixels.size(place.width, rounding: .up)
+        var measured = GTKMeasured.of(label, across: across, forSize: laidOut)
+        measured.least = 0
+        measured.leastBaseline = min(measured.leastBaseline, 0)
         return measured
     }
 
-    /// Lays the label out in the box, or in the words' frame while the box travels - the frame given in the box of
-    /// `framedIn`, its border's and padding's insets taken out as its content area takes them: in content coordinates
-    /// the frame's content starts where the frame does.
+    /// Where the label stands in the words' frame while the box travels - the frame given in the box of `framedIn`,
+    /// its border's and padding's insets taken out as its content area takes them: in content coordinates the
+    /// frame's content starts where the frame does; nil while no frame stands.
+    private var framedPlace: Rect? {
+        guard let framed else { return nil }
+        let owner = framedIn ?? widget
+        let box = GTKView.borderBox(of: owner)
+        let inner = Size(width: Double(gtk_widget_get_width(owner)), height: Double(gtk_widget_get_height(owner)))
+        return Rect(
+            x: framed.x, y: framed.y,
+            width: framed.width - (box.width - inner.width), height: framed.height - (box.height - inner.height))
+    }
+
+    /// Lays the label out in the box, or in the words' frame while the box travels.
     override func allocate(width: Double, height: Double) {
-        var place = Rect(x: 0, y: 0, width: width, height: height)
-        if let framed {
-            let owner = framedIn ?? widget
-            let box = GTKView.borderBox(of: owner)
-            let inner = Size(width: Double(gtk_widget_get_width(owner)), height: Double(gtk_widget_get_height(owner)))
-            place = Rect(
-                x: framed.x, y: framed.y,
-                width: framed.width - (box.width - inner.width), height: framed.height - (box.height - inner.height))
-        }
+        let place = framedPlace ?? Rect(x: 0, y: 0, width: width, height: height)
         var corner = graphene_point_t(x: Float(place.x), y: Float(place.y))
         gtk_widget_allocate(
             label, GTKPixels.size(place.width, rounding: .up), GTKPixels.size(place.height, rounding: .up), -1,

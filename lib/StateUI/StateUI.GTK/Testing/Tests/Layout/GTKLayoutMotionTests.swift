@@ -77,6 +77,33 @@ private struct SaidPage: View {
 /// A stack's children travel to the places a patch gives them; one that joins fades in, one hidden fades out first.
 @MainActor
 final class GTKLayoutMotionTests: XCTestCase {
+    /// Words standing in their frame while their box travels ask GTK no baseline past the least they ask, and are as
+    /// tall as they stand in the frame whatever width they are measured for - measured below their own least width,
+    /// GTK warns, every frame of the way.
+    func testFramedWordsMeasureAsTheyStandInTheirFrame() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let wraps = State(wrappedValue: false)
+            let host = GTKRuntime.running(clock: clock) { WrappingPage(wraps: wraps) }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+
+            wraps.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now += 100
+            host.frame()
+            let frame = try XCTUnwrap(button.wordsFrame, "its words stand in their frame")
+            // Asked of the caption itself: GTK takes back a baseline past the size as it warns of it.
+            let caption = try XCTUnwrap(button.caption)
+            let narrow = try XCTUnwrap(caption.measured(across: false, forSize: 40))
+            let framed = try XCTUnwrap(caption.measured(across: false, forSize: Int32(frame.width)))
+
+            XCTAssertLessThanOrEqual(narrow.leastBaseline, narrow.least, "no baseline past the least it asks")
+            XCTAssertEqual(narrow.natural, framed.natural, "as tall as they stand in the frame")
+        }
+    }
+
     /// A label whose words lengthen has them laid out once, at the width its box is bound for, standing in the box as
     /// it travels - the box growing its own width and cutting them on the way - and stands them itself once it lands.
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
