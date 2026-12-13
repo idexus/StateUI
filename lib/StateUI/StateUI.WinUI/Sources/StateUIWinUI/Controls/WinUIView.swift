@@ -374,11 +374,6 @@ class WinUIView {
     /// Whether it stands its words in the frame the host layer gives it; most views lay out none.
     var takesWordsFrame: Bool { false }
 
-    /// Whether its box stands at exactly its place while its words' frame stands: a text bound while its room travels
-    /// by itself, which WinUI would otherwise stand at a measure it kept from another width.
-    /// Design: docs/design/platforms/winui/layout.md#words-on-the-way
-    var standsAtItsPlace = false
-
     /// The room the tree keeps around its words, in DIPs; nil for the platform's.
     var wordsPadding: Insets?
 
@@ -406,9 +401,8 @@ class WinUIView {
         // WinUI rounds a margin to its pixels: the reach taken back is the one it stands at.
         var applied = [0.0, 0.0, 0.0, 0.0]
         stateui_winui_frame_words(
-            handle, wordsFrame != nil, standsAtItsPlace, Self.held(start), Self.held(reach.top), Self.held(end),
-            Self.held(reach.bottom), room.left, room.top, room.right, room.bottom, Self.held(box.width),
-            Self.held(box.height), &applied)
+            handle, wordsFrame != nil, Self.held(start), Self.held(reach.top), Self.held(end), Self.held(reach.bottom),
+            room.left, room.top, room.right, room.bottom, Self.held(box.width), Self.held(box.height), &applied)
         appliedReach = (applied[0], applied[1], applied[2], applied[3])
     }
 

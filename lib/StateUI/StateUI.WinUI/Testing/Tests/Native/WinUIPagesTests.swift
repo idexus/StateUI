@@ -235,8 +235,8 @@ final class WinUIPagesTests: XCTestCase {
 
     /// Texts whose room widens and narrows again - one coming to fit a line, others wrapping at every width - stand
     /// in the boxes their parent gives them, their words laid out there: the room changed with no slide and no motion.
-    func testWrappedWordsStandInTheirBoxesAsTheirRoomWidensAndNarrows() throws {
-        try onUIThread {
+    func testWrappedWordsStandInTheirBoxesAsTheirRoomWidensAndNarrows() {
+        onUIThread {
             let width = State(wrappedValue: 747.0)
             let host = WinUIRuntime.running(reducesMotion: true, room: Size(width: 1116, height: 808)) {
                 Self.notes.width(width.wrappedValue)

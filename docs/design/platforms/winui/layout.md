@@ -269,11 +269,10 @@ coming and going measures the layouts above the words once more.
 
 A text bound while its room travels by itself ([a sidebar
 sliding](../../host/motion.md#a-sidebar-sliding)) is sized by the host
-layer, never by its words, so its border stands at exactly its place: the
-relay writes the place as the border's `Width` and `Height` with the frame
-and clears them as the frame goes, and the layout's measure measures it in
-WinUI there, as every shown child is. WinUI measures a border again at the
-last constraint it was given; left at another width, the words' room - the
-border less their margin - is the frame's no longer, and a border its
-measure keeps wider than its place stands wider and is cut, its words laid
-out at a width of their own, or not drawn at all.
+layer, never by its words, and the layout's measure measures it in WinUI at
+that size, its words' frame standing, as every shown child is. WinUI
+measures a border again at the last constraint it was given; left at
+another width, the words' room - the border less their margin - is the
+frame's no longer, and a border its measure keeps wider than its place
+stands wider and is cut, its words laid out at a width of their own, or not
+drawn at all.

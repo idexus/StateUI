@@ -736,12 +736,10 @@ void stateui_winui_set_padding(StateUIObjectRef element, bool has, double left, 
 /// `height` DIPs travels: they reach past the room they stand in by `left`, `top`, `right` and `bottom` DIPs, negative
 /// inside it, beyond the padding `paddingLeft`... folded out of the box, as their margin - on WinUI's pixels, the
 /// reach it stands at into `applied` (left, top, right, bottom) - laid out at the frame's size and cut to that room;
-/// `framed` false stands them as the element does. `atItsPlace` stands a text's border at exactly `width` by
-/// `height` while the frame stands - a text bound while its room travels by itself.
+/// `framed` false stands them as the element does.
 void stateui_winui_frame_words(
-    StateUIObjectRef element, bool framed, bool atItsPlace, double left, double top, double right, double bottom,
-    double paddingLeft, double paddingTop, double paddingRight, double paddingBottom, double width, double height,
-    double *applied);
+    StateUIObjectRef element, bool framed, double left, double top, double right, double bottom, double paddingLeft,
+    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied);
 /// Folds a control's padding - the tree's (`has` and its four sides) or the theme's - out of its box while its words'
 /// frame stands, as WinUI cuts content at its padding's edge: into `room` (left, top, right, bottom), the padding
 /// then none; `fold` false puts it back.
