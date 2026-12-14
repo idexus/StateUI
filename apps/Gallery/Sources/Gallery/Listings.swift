@@ -10000,7 +10000,10 @@ enum Listings {
                 }
                 .spacing(8)
 
-                Picker(Array(Self.laws.indices), selection: $law) { Self.laws[$0] }
+                HStack {
+                    Picker(Array(Self.laws.indices), selection: $law) { Self.laws[$0] }
+                    Spacer()
+                }
 
                 Text("A move's own law, then the one declared for the value")
                     .font(.size(11))

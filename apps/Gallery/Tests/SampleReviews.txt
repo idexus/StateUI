@@ -90,7 +90,7 @@ MapSample.swift 1293bc30d69f4e7f
 MaterialsSample.swift dc8805f4d504104f
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift 5f162e8e2f405e90
-MotionLawSample.swift e5fb9e9b8e2d867c
+MotionLawSample.swift 0aed43c66a2523f3
 MotionLayoutSample.swift b2586d0c2ec81b07
 MovingEditorSample.swift 26472de7adac325f
 MultiWindowSample.swift b6d6040522d5bcae
