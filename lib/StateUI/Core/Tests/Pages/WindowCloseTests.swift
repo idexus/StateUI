@@ -364,7 +364,7 @@ final class WindowCloseTests: XCTestCase {
         let arranged: [(kind: WindowKind<Void>, name: String)] = [
             (.stacked, "stack"), (.tabbed, "tabs"), (.sided, "sidebar"),
         ]
-        for (kind, name) in arranged { try await application.openWindow(kind) }
+        for each in arranged { try await application.openWindow(each.kind) }
         whole()
         answers.refusing = Set(arranged.map(\.name))
 

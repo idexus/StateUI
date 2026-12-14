@@ -19,13 +19,14 @@ private final class Answering {
 
 @MainActor private var answering = Answering()
 
-/// A page that answers for its window's close while a state says so, and shows the same words either way.
+/// A page that answers for its window's close while a state says so, and shows the same view either way: one
+/// identity in both branches, so nothing but the page's answer comes or goes.
 private struct Switching: View {
     var body: some View {
         if answering.asked {
-            Text("draft").onWindowCloseRequested { true }
+            Text("draft").id("draft").onWindowCloseRequested { true }
         } else {
-            Text("draft")
+            Text("draft").id("draft")
         }
     }
 }
@@ -183,6 +184,7 @@ final class WindowCloseRequestTests: XCTestCase {
         runtime.connectWindow()
         await turn(runtime)
         let window = try XCTUnwrap(runtime.tree.root?.windows.first)
+        let words = try XCTUnwrap(window.first(type: .text))
         XCTAssertFalse(HostRuntime.isAskedToClose(window))
 
         for asked in [true, false] {
@@ -192,6 +194,7 @@ final class WindowCloseRequestTests: XCTestCase {
 
             XCTAssertEqual(HostRuntime.isAskedToClose(window), asked)
             XCTAssertTrue(toolkit.touched.contains(true), "asked \(asked): the render touched the chrome")
+            XCTAssertTrue(window.first(type: .text) === words, "the same view stands: its answer alone moved")
         }
 
         toolkit.touched = []
