@@ -156,7 +156,11 @@ page, of the children's places in their layout from its own layout -
 `offsetLeft`, `offsetTop` and their size, which no transform moves. The size
 is the computed one, a fraction of a pixel included: `offsetWidth` rounds to
 a whole pixel, and words a place bound for 82 when they need 82.1 break onto
-a second line for the last frames of its travel.
+a second line for the last frames of its travel. A child standing its words in
+a frame on the way is read with them standing by themselves (`withOwnWords`):
+the browser lays a box out at the width of the frame in it, so words changed
+on the way - a count rising every frame - would be read, and laid out, in the
+last words' frame, a line or more taller.
 
 A child is drawn where its place stands on the way: moved from where the
 browser lays it out by a translation before its own transform, and sized as

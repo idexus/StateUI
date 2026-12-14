@@ -71,6 +71,12 @@ final class WebPlacements {
         moved = [:]
     }
 
+    /// `read` with each of `views`' words standing by themselves.
+    private static func withOwnWords<Read>(of views: ArraySlice<WebDOMView>, _ read: () -> Read) -> Read {
+        guard let first = views.first else { return read() }
+        return first.withOwnWords { withOwnWords(of: views.dropFirst(), read) }
+    }
+
     private func place(_ layouts: [WebLayoutView]) {
         // A motion layout takes its program's run in the room the browser gave it before any child's place is read:
         // each child's first place is the program's. Design: docs/design/host/layout.md#placed-from-the-first-pass
@@ -94,7 +100,10 @@ final class WebPlacements {
                 pairs.append((layout.childContainer.node, child.node))
             }
         }
-        var read = WebRelay.places(pairs)[...]
+        // Each child laid out by itself for the read: its words out of the frame they stand in on the way, which
+        // would lay its box out at the frame's width - new words in the frame of the last ones break onto more lines.
+        let framed = layouts.flatMap(\.children).filter { $0.wordsFrame != nil }
+        var read = Self.withOwnWords(of: framed[...]) { WebRelay.places(pairs) }[...]
         for layout in layouts {
             let room = read.removeFirst()
             layout.places.begin(width: room?.width ?? 0, height: room?.height ?? 0,

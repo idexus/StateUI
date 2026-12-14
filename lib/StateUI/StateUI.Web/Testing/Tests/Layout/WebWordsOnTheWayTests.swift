@@ -74,6 +74,46 @@ final class WebWordsOnTheWayTests: XCTestCase {
         XCTAssertNotEqual(try cut(), "hidden", "and nothing is cut")
     }
 
+    /// Words changed again while their box travels are laid out at the width the new words need: they stand on one
+    /// line the whole way, as they will at rest - a count rising every frame changes them on every frame.
+    func testWordsChangedAgainOnTheWayStandOnOneLine() throws {
+        let clock = DriverClock()
+        let said = State(wrappedValue: "Text")
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Text(said.wrappedValue).horizontalAlignment(.end).id("caption")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(400)
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("caption"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let caption = try XCTUnwrap(node())
+        let height = { try WebBrowser.number("e.getBoundingClientRect().height", on: caption) ?? -1 }
+        let wordsHeight = {
+            try WebBrowser.number("(e.firstElementChild ?? e).getBoundingClientRect().height", on: caption) ?? -1
+        }
+        let line = try height()
+
+        said.wrappedValue = "Text & typing"
+        host.step()
+        clock.now += 100
+        host.frame()
+        said.wrappedValue = "Text & typing, and words wider by far"
+        host.step()
+        clock.now += 16
+        host.frame()
+        let onTheWay = try wordsHeight()
+        clock.now += 400
+        host.frame()
+        host.step()
+
+        XCTAssertEqual(onTheWay, line, accuracy: 1, "the new words on one line on the way")
+        XCTAssertEqual(try height(), line, accuracy: 1, "and at rest")
+    }
+
     /// A button whose words lengthen shows them at once, laid out at the width its box is bound for, in its middle,
     /// its box growing its own width the whole way and cutting them on the way - and stands them itself once it lands.
     func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {
@@ -354,11 +394,16 @@ final class WebWordsOnTheWayTests: XCTestCase {
             (host.runtime.tree.root?.first(id: .named("words\(index)"))?.native as? WebElement)?.view?.node
         } }
         host.settle { nodes().count == names.count }
+        // The lines of the words themselves: their text's rectangles, never the box of the frame they stand in.
         let lines = """
             (() => {
-              const range = document.createRange();
-              range.selectNodeContents(e);
-              return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+              const tops = new Set(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+              for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+                const range = document.createRange();
+                range.selectNodeContents(text);
+                for (const line of range.getClientRects()) tops.add(Math.round(line.top));
+              }
+              return tops.size;
             })()
             """
         var broken: [String] = []
