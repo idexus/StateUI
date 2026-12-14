@@ -29,12 +29,15 @@ struct BuildOptions: ParsableArguments {
     @Option(help: "A machine paired with the project (stateui remote list) whose device --device names - its simulator or iPhone, its Android device, its browser - which builds and runs the head; left out, the device is this machine's.")
     var machine: String?
 
+    @Option(name: .customLong("trait"), help: "A trait of the application's head the build enables, beside its host's - one the head's Package.swift declares; given again for another.")
+    var traits: [String] = []
+
     /// The request these options name, laid in `output` where given.
     func request(output: String? = nil) -> BuildRequest {
         BuildRequest(
             projectUri: project.map { FileURI.string(URL(fileURLWithPath: $0)) }, application: application, host: host,
             configuration: configuration, architecture: architecture, device: device, machine: machine,
-            outputUri: output.map { FileURI.string(URL(fileURLWithPath: $0)) })
+            outputUri: output.map { FileURI.string(URL(fileURLWithPath: $0)) }, traits: traits.isEmpty ? nil : traits)
     }
 
     /// The folder a project is read from where none is named.

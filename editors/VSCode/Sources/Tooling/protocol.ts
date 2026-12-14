@@ -251,10 +251,13 @@ export interface BuildRequest {
     /** The machine paired with the project whose device `device` names, which works the head. */
     machine?: string;
     outputUri?: string;
+    /** The traits of the application's head the build enables, beside the one naming its host. */
+    traits?: string[];
 }
 export const BuildRequest = object<BuildRequest>({
     projectUri: optional(string), application: optional(string), host: optional(HostFamily), configuration: optional(BuildConfiguration),
     architecture: optional(Architecture), device: optional(string), machine: optional(string), outputUri: optional(string),
+    traits: optional(array(string)),
 });
 
 export interface BuildResult {

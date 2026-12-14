@@ -21,11 +21,13 @@ public struct BuildContext: Hashable, Sendable {
     public var sdk: String
     /// The StateUI checkout the application builds with, its real path.
     public var library: URL
+    /// The traits of the head the build enables beside its host's, once each, in order.
+    public var traits: [String]
 
-    /// A build of `product` of `application` for `host`.
+    /// A build of `product` of `application` for `host`, with `traits` enabled on its head.
     public init(
         application: URL, product: String, host: HostFamily, configuration: BuildConfiguration,
-        architecture: Architecture, compiler: String, sdk: String, library: URL
+        architecture: Architecture, compiler: String, sdk: String, library: URL, traits: [String] = []
     ) {
         self.application = application
         self.product = product
@@ -35,17 +37,21 @@ public struct BuildContext: Hashable, Sendable {
         self.compiler = compiler
         self.sdk = sdk
         self.library = library
+        self.traits = Set(traits).sorted()
     }
 
     /// What tells two scratch folders apart: the architecture, then a digest of the compiler, the SDK and the
-    /// library - never the configuration, which SwiftPM keeps apart inside one scratch folder.
+    /// library - never the configuration, which SwiftPM keeps apart inside one scratch folder, nor the traits, whose
+    /// change SwiftPM compiles again there.
     public var key: String {
         let identity = [compiler, sdk, library.path].joined(separator: "\n")
         return "\(architecture.rawValue)-\(Self.digest(identity))"
     }
 
-    /// The published artifact this build replaces: its host, its key and its configuration.
-    public var artifact: String { "\(host.rawValue)-\(key)-\(configuration.rawValue)" }
+    /// The published artifact this build replaces: its host, its key, its configuration and its traits.
+    public var artifact: String {
+        "\(host.rawValue)-\(key)-\(configuration.rawValue)" + traits.map { "+\($0)" }.joined()
+    }
 
     /// The head's own package, which builds the application for its host: `<application>/Platforms/<Host>`.
     public var head: URL {

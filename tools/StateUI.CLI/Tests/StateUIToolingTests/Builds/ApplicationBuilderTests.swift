@@ -114,6 +114,24 @@ final class ApplicationBuilderTests: XCTestCase {
         }
     }
 
+    /// The traits a request names are enabled on the head, once each and in one order, and a build with them is
+    /// published apart from the build without: the head built both ways stands both ways at once.
+    func testARequestsTraitsAreEnabledOnTheHeadAndPublishedApart() async throws {
+        let bench = try bench()
+        let builder = ApplicationBuilder(environment: bench.environment, permit: bench.permit)
+
+        let plain = try await builder.build(BuildRequest(host: .web), in: bench.application, operation: "op-plain")
+        let toldPlain = try String(contentsOf: bench.arguments, encoding: .utf8)
+        XCTAssertFalse(toldPlain.contains("--traits"), toldPlain)
+
+        let mapped = try await builder.build(
+            BuildRequest(host: .web, traits: ["WebMap", "Offline", "WebMap"]), in: bench.application, operation: "op-traits")
+        let told = try String(contentsOf: bench.arguments, encoding: .utf8)
+        XCTAssertTrue(told.contains("--traits Offline,WebMap"), told)
+        XCTAssertNotEqual(plain.programUri, mapped.programUri, "the two builds share one published artifact")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try FileURI.url(plain.programUri).path), "the plain build stands")
+    }
+
     /// A host the tool does not build yet, an application without its head, and an application not named among
     /// several are refused before anything runs.
     func testWhatCannotBeBuiltIsRefusedFirst() async throws {

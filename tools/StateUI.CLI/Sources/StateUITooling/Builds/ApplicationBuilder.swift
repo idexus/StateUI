@@ -142,7 +142,7 @@ public struct ApplicationBuilder: Sendable {
             application: folderOfApplication, product: "\(application.name)\(host.folder)", host: host,
             configuration: configuration, architecture: target.architecture,
             compiler: (await ToolOutput.text(compiler, ["--version"]))?.split(separator: "\n").first.map(String.init) ?? "",
-            sdk: target.sdkIdentity, library: try FileURI.url(libraryUri))
+            sdk: target.sdkIdentity, library: try FileURI.url(libraryUri), traits: request.traits ?? [])
 
         let lease = try await permit.hold(.folder(context.scratch), for: "\(application.name) for \(host.rawValue)", reporter: reporter)
         defer { lease.release() }
@@ -170,8 +170,9 @@ public struct ApplicationBuilder: Sendable {
         _ context: BuildContext, _ target: BuildTarget, name: String, identity: ApplicationFile, operation: String,
         entry: OperationJournal.Entry, reporter: BuildReporter
     ) async throws -> BuildResult {
+        let traits = context.traits.isEmpty ? [] : ["--traits", context.traits.joined(separator: ",")]
         let common = ["--package-path", context.head.path, "--scratch-path", context.scratch.path,
-                      "--configuration", context.configuration.rawValue] + target.arguments
+                      "--configuration", context.configuration.rawValue] + traits + target.arguments
         let environment = target.environment.reduce(ProcessEnvironment.inherited) { $0.setting($1.key, to: $1.value) }
         let compiler = target.compiler ?? tools.swift
         if context.host == .winui {

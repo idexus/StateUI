@@ -16,8 +16,12 @@ folder on every run and machine; another compiler, SDK, checkout or
 architecture writes another, so a new toolchain never meets modules an older
 one compiled. The configuration is not in the key: SwiftPM keeps debug and
 release apart inside one scratch folder, and a folder each would compile every
-dependency twice. Source contents and the checkout's revision are not in it
-either - a commit to the library keeps the incremental build. A result names
+dependency twice. Nor are the traits a build enables beside its host's
+(`--trait`): SwiftPM compiles again, in the same folder, the modules a changed
+trait reaches. The published artifact names them, so a head built with a
+trait stands beside the one built without. Source contents and the checkout's
+revision are not in the key either - a commit to the library keeps the
+incremental build. A result names
 the paths its build wrote; no client spells them.
 
 ## Builds side by side
@@ -77,7 +81,8 @@ application with no head for it, one naming no checkout. It resolves the
 build's context, waits for its scratch folder, journals the operation, and
 runs `swift build --product <Name><Host>` in the head's own package,
 `Platforms/<Host>` - which enables the host's trait on the application - with
-the target's triple and SDK: an AppKit head's only for an
+the traits the request names (`--traits`, once each, in order) and the
+target's triple and SDK: an AppKit head's only for an
 architecture not the machine's own, a UIKit head's always - the simulator's
 or the device's the build is for (destinations.md) - and an Android head's
 Swift SDK and triple, built by the swift.org compiler of the SDK's release

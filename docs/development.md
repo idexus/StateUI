@@ -69,6 +69,14 @@ compiles no line of one host's half, and a head's folder needs no condition
 inside it. A trait is declared, never inherited: Xcode, the language server
 and SwiftPM's caches all see it.
 
+An application may declare traits of its own beside the six - a sample left
+out of a build, a provider linked into one. Its head declares the trait and
+hands it on to the application,
+`traits: ["Web", .trait(name: "WebMap", condition: .when(traits: ["WebMap"]))]`,
+and a build enables it by name: `stateui run --host web --trait WebMap`, the
+same for `stateui build` and `stateui package`. A build with a trait is
+published apart from the build without it.
+
 The `stateui` tool, and the AppKit tasks, which call it, build a head by its
 package. The editor indexes the application with the trait of the host chosen
 in its status bar, and that host's head by its package
