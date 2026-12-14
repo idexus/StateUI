@@ -38,6 +38,16 @@ struct MapSample: SampleContent, ExampleContent {
 
     // listing: MapSample
     var body: some View {
+        #if WEB && !WEBMAP
+        // Google's map is a script from Google's site, run in the page; the
+        // page the Gallery publishes runs none, so its place says what brings it.
+        Text("The map appears here once a developer connects a Google Maps key.")
+            .font(.size(13))
+            .textColor(Palette.subtle)
+            .horizontalTextAlignment(.center)
+            .padding(24)
+            .background(Palette.well)
+        #else
         VStack {
             // What the map last said is read here, so every tap on it builds
             // this closure.
@@ -114,6 +124,7 @@ struct MapSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
         }
         .spacing(12)
+        #endif
     }
     // listing: end
 
@@ -133,7 +144,10 @@ struct MapSample: SampleContent, ExampleContent {
                 + "`StateUI.googleMapsKey = \"your key\";`. On Android, "
                 + "apps/Gallery/Platforms/Android/google-maps-key.properties, beside "
                 + "build.gradle.kts, says `key=your key` - a key for Android apps, allowed "
-                + "for dev.stateui.gallery - and the next build hands it to the map.")
+                + "for dev.stateui.gallery - and the next build hands it to the map. The Web "
+                + "page draws the map only when built with the Gallery's trait WebMap - "
+                + "`stateui run --project apps/Gallery --host web --trait WebMap`; the page "
+                + "the Gallery publishes is built without it.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

@@ -1607,7 +1607,8 @@ stand and some that passed in silence fail.
   beside its host's, given again for another - `stateui run --host web --trait WebMap`. The head declares it and
   hands it on to the application; `application/build` takes them as `traits`. A build with traits is published
   apart from the one without, and a name not a trait's is refused before anything runs. The Gallery's Web page
-  lists its Map sample only with its trait `WebMap`: the page it publishes runs no other site's code.
+  draws its Map sample's map only with its trait `WebMap`, and says in the map's place what brings it: the page
+  it publishes runs no other site's code.
 
 ## 0.8.6 - 2026-11-16
 

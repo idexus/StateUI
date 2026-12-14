@@ -391,16 +391,16 @@ final class Catalog {
         SampleGroup(
             route: "media",
             title: "Media",
-            summary: Self.map.isEmpty
-                ? "Pictures from the app's resources, the platform's icons and a page of the web."
-                : "Pictures from the app's resources, the platform's icons, a page of the web, and the world on a map.",
+            summary: "Pictures from the app's resources, the platform's icons, a page of "
+                + "the web, and the world on a map.",
             icon: "nav_media.png",
             card: "cat_media.png",
             samples: [
                 Sample(ImageSample()),
                 Sample(IconSample()),
                 Sample(WebViewSample()),
-            ] + Self.map)
+                Sample(MapSample()),
+            ])
     }
 
     /// The group at `navigation`.
@@ -520,17 +520,6 @@ final class Catalog {
         []
         #else
         [Sample(FoundationProbeSample())]
-        #endif
-    }
-
-    /// The map, on the Web only in a build with the trait `WebMap`: there it is its provider's script, loaded from the
-    /// provider's site and run in the page - the one sample that runs another site's code there, which the page the
-    /// Gallery publishes, built without the trait, does not.
-    private static var map: [Sample] {
-        #if WEB && !WEBMAP
-        []
-        #else
-        [Sample(MapSample())]
         #endif
     }
 

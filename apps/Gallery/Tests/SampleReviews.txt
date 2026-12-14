@@ -86,7 +86,7 @@ LocalDropSample.swift 8752a39ecf347ff0
 LocalizationSample.swift e3b52c61ec4e610d
 LongPressSample.swift 9d790b130c71d11a
 MainQueueSample.swift bba5e92b1d839500
-MapSample.swift ce426740bd103366
+MapSample.swift 1293bc30d69f4e7f
 MaterialsSample.swift dc8805f4d504104f
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift 87bc956822af17f7
