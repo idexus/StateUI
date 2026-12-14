@@ -10,6 +10,43 @@ import XCTest
 @MainActor private var isAsked = true
 @MainActor private var agrees = true
 
+/// Whether the page of the switching application answers for its window's close: a state, so writing it builds the
+/// page again with nothing else changed.
+@MainActor
+private final class Answering {
+    @State var asked = false
+}
+
+@MainActor private var answering = Answering()
+
+/// A page that answers for its window's close while a state says so, and shows the same words either way.
+private struct Switching: View {
+    var body: some View {
+        if answering.asked {
+            Text("draft").onWindowCloseRequested { true }
+        } else {
+            Text("draft")
+        }
+    }
+}
+
+private struct SwitchingApplication: Application {
+    var body: some Scene { WindowGroup { Switching() } }
+}
+
+/// A toolkit noting each render it is told to show, with whether the render touched the windows' chrome.
+@MainActor
+private final class Showing: RuntimeToolkit {
+    var touched: [Bool] = []
+
+    func presentRendered(touchedChrome: Bool) { touched.append(touchedChrome) }
+    func presentFrame(movedChrome: Bool) {}
+    func perform(_ call: HostActCall) {}
+    func open(link address: String) {}
+    func focus(_ element: MountedElement) {}
+    func turn(_ toggle: MountedElement) {}
+}
+
 /// A window's page that says what it hears as its window goes, with the phase its window stands in then.
 private struct Draft: View {
     @Environment(\.window) private var window
@@ -44,6 +81,7 @@ final class WindowCloseRequestTests: XCTestCase {
         heard = []
         isAsked = true
         agrees = true
+        answering = Answering()
     }
 
     /// Turns of the runtime until `done`, for a bounded while: a wait for the work.
@@ -132,6 +170,33 @@ final class WindowCloseRequestTests: XCTestCase {
         XCTAssertEqual(windows(runtime), 0)
         XCTAssertFalse(closedByItsToolkit.isEmpty, "the page hears its window go")
         XCTAssertEqual(closedOnceAgreed, closedByItsToolkit)
+    }
+
+    /// A page that comes to answer for its window's close, or no longer does, touches the window's chrome though
+    /// it shows the same: a host whose toolkit's question stands only while a window is asked - the system's Back -
+    /// follows the renders that touch the chrome, and reads the whole window on none other.
+    func testAPageComingToBeAskedTouchesItsWindowsChrome() async throws {
+        Renderer.shared.setApplication(SwitchingApplication())
+        let runtime = HostRuntime.still()
+        let toolkit = Showing()
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        await turn(runtime)
+        let window = try XCTUnwrap(runtime.tree.root?.windows.first)
+        XCTAssertFalse(HostRuntime.isAskedToClose(window))
+
+        for asked in [true, false] {
+            toolkit.touched = []
+            answering.asked = asked
+            await turn(runtime) { HostRuntime.isAskedToClose(window) == asked }
+
+            XCTAssertEqual(HostRuntime.isAskedToClose(window), asked)
+            XCTAssertTrue(toolkit.touched.contains(true), "asked \(asked): the render touched the chrome")
+        }
+
+        toolkit.touched = []
+        await turn(runtime)
+        XCTAssertFalse(toolkit.touched.contains(true), "a turn that changes nothing touches none")
     }
 
     /// The rule finds what is asked anywhere in the window, and nothing in a window that is not asked.

@@ -170,8 +170,12 @@ first ([a window asked before it
 closes](../../host/runtime.md#a-window-asked-before-it-closes)) the host takes
 that Back, the activity stays, and the request goes to the core. From
 Android 13 the system asks the host only while a callback is registered, so
-`refreshBack` registers one while the window is asked too, read after every
-render: a page comes to be asked with no change to the window's chrome.
+`refreshBack` registers one while the window is asked too. It reads the window
+on the renders that touch the chrome, and a page that comes to be asked, or no
+longer is, touches it (`WindowCloseRequestTests`). While the callback stands
+the system shows no back-to-home preview of its own: a page that answers for
+its window holds Back at the root for as long as its answer is written,
+whatever it would answer.
 
 A window the tree lets go - its pages agreed, or the application closed it -
 finishes its activity (`finishWithItsWindow`), once, where the context is the

@@ -562,9 +562,11 @@ extension AndroidRuntime: RuntimeToolkit {
     /// Shows what a render changed: the activity's title, the window's pages, its sheets and its overlays, and
     /// whether there is a way back - where it changed what they are made of; the scenes it keeps, always.
     func presentRendered(touchedChrome: Bool) {
-        if touchedChrome { showWindow() }
-        // Every render: a page comes to be asked, or no longer, with no change to the window's chrome.
-        refreshBack()
+        // A page that comes to be asked before its window closes touches the chrome: Back is read again with it.
+        if touchedChrome {
+            showWindow()
+            refreshBack()
+        }
         finishWithItsWindow()
         for popover in runtime.tree.takeWaitingPopovers() { popover.android.configurePopover() }
         if let text = scenes.changed(root: runtime.tree.root) {

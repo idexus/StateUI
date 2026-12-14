@@ -51,6 +51,15 @@ extension Renderer {
         }
     }
 
+    /// Starts one of an event's handlers alone, the one written at `index`, as `start(_:)` starts them all:
+    /// outside every run, with the payload the buffer holds.
+    func start(_ handlers: EventHandlers, at index: Int) -> Task<Void, Never>? {
+        let payload = EventBuffer.current
+        return HostTeardown.$current.withValue(nil) {
+            HandlerRun.$current.withValue(nil) { handlers.start(at: index, payload: payload) }
+        }
+    }
+
     /// Runs a handler a render's walk found, with no payload, through its gate, outside every run, as an event's.
     /// Design: docs/design/core/runs.md#what-a-walk-runs
     func run(_ found: FoundHandler, teardown: HostTeardown? = nil) {

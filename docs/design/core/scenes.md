@@ -101,11 +101,12 @@ The asking belongs to the core, one per open window:
   answer's task in `closeQuestions`; a request made meanwhile waits for that
   task and asks nothing. The task clears its own entry.
 - **Who is asked.** Every element of the window that hears
-  `windowCloseRequested`, as the tree stands rendered, the outermost first;
-  the first that refuses ends the asking. A window in no render yet, or with
+  `windowCloseRequested`, as the tree stands rendered, the outermost first,
+  and each one's answers one after another in the order written; the first
+  that refuses ends the asking. A window in no render yet, or with
   nothing asked, closes at once, in the caller's own step, as it did before
   the question existed.
-- **What counts as consent.** Each started handler answering `true`. A handler
+- **What counts as consent.** Each handler answering `true`. A handler
   that threw, a run superseded - its page left, or is no longer asked - gives
   no answer, and no answer keeps the window: what the window shows now was not
   asked.
@@ -118,6 +119,9 @@ The asking belongs to the core, one per open window:
 - **Its own answer.** A close asked from inside the answer it would wait for -
   directly, or through a question asked within it (`CloseQuestion.asker`) - is
   refused with a complaint; answering `true` is how a page closes its window.
+  A question is over once its handler's run ended: a task the answer started -
+  refuse now, save, then close - still reads the question and is held by it
+  no longer.
 - **A window gone meanwhile.** The user closed it where nothing can be asked
   first, or its scene ended: the waiters return, the window being closed as
   they asked, and the late answer closes nothing.

@@ -41,6 +41,17 @@ final class EventHandlers {
         }
     }
 
+    /// How many handlers the event runs.
+    var count: Int { handlers.count }
+
+    /// Starts the handler written at `index` alone, through its gate - what asks an event's handlers one after
+    /// another; its run's task, nil for a place that runs nothing.
+    func start(at index: Int, payload: [MemberValue]?) -> Task<Void, Never>? {
+        guard handlers.indices.contains(index), handlers[index].admits == nil else { return nil }
+        let (handler, owner) = (handlers[index], owners[index])
+        return handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
+    }
+
     /// What starts `written` - a composed view's handlers, given the values of an event that came now - each
     /// through the owner kept at its place now, those `chosen` picks. Called after the frame, it starts nothing for a
     /// handler whose owner the registration no longer keeps by then: no longer written, or the view gone.

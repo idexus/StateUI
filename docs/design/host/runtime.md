@@ -1177,8 +1177,10 @@ its page is told what the page of a window its user closed is told, in the
 same order (`WindowCloseRequestTests`).
 
 `HostRuntime.isAskedToClose(_:)` says whether a window is asked - what a host
-reads after a render where its toolkit's question has to be registered only
-while one stands. The close the tree performs for a consent passes the host's
+reads where its toolkit's question has to be registered only while one stands.
+A page that comes to be asked, or no longer is, touches the window's chrome,
+so such a host reads it on the renders that say so and walks the window on no
+other. The close the tree performs for a consent passes the host's
 hook unasked: the host knows the tree is closing the window.
 
 Where a toolkit closes a window with no way to keep it - a scene swiped away,

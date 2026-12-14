@@ -439,12 +439,37 @@ Every way of closing asks the same pages:
 - **One question.** Requests made while a page answers wait for that answer;
   the page is asked once.
 - **Every page of the window.** Each page and arrangement that is asked
-  answers, the outermost first; the first refusal ends the asking.
+  answers, the outermost first, one answer after another; the first refusal
+  ends the asking.
 - **An answer that never comes keeps the window.** A handler that throws is
   reported as any handler's error, and a page that left the window before it
   answered gave no answer for what the window shows now.
 - **A page does not close its own window from inside its answer.** That close
-  is refused; answering `true` closes the window.
+  is refused; answering `true` closes the window. A page that must finish
+  something first refuses, and closes the window itself once it is done:
+
+  ```swift
+  struct SavingPage: View {
+      @Environment(\.window) private var window
+      @State private var saved = false
+
+      var body: some View {
+          Text(saved ? "Saved" : "Unsaved")
+              .onWindowCloseRequested {
+                  guard !saved else { return true }
+                  Task {
+                      try await save()
+                      try await window.close()
+                  }
+                  return false
+              }
+      }
+
+      private func save() async throws {
+          saved = true
+      }
+  }
+  ```
 
 A program's close that a page refuses is caught where the application wants to
 say so:

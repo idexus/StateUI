@@ -68,20 +68,27 @@ extension OpenScene {
         return await answering.value
     }
 
-    /// Asks the elements of window `key` in the tree's order: false at the first that refuses or never answers -
-    /// its handler threw, its run was superseded. A window that went meanwhile is asked no more.
+    /// Asks the elements of window `key` in the tree's order, each one's answers one after another as written:
+    /// false at the first that refuses or never answers - its handler threw, its run was superseded. A window that
+    /// went meanwhile is asked no more.
     private func ask(_ asked: [EventHandlers], toClose key: String) async -> Bool {
         defer { closeQuestions[key] = nil }
 
         for handlers in asked {
-            let question = CloseQuestion(scene: self, window: key)
-            // The asking carries nothing: whatever the last event left is not its payload.
-            EventBuffer.current = []
-            let runs = CloseQuestion.$current.withValue(question) { Renderer.shared.start(handlers) }
-            for run in runs { await run.value }
+            var index = 0
+            // Read each turn: a render while an answer is awaited may write fewer.
+            while index < handlers.count {
+                let question = CloseQuestion(scene: self, window: key)
+                // The asking carries nothing: whatever the last event left is not its payload.
+                EventBuffer.current = []
+                let run = CloseQuestion.$current.withValue(question) { Renderer.shared.start(handlers, at: index) }
+                await run?.value
+                question.end()
 
-            guard holds(key) else { return true }
-            guard !question.refused, question.answers == runs.count else { return false }
+                guard holds(key) else { return true }
+                guard run == nil || question.answer == true else { return false }
+                index += 1
+            }
         }
 
         return true

@@ -4,6 +4,7 @@
 // A window that is asked before it closes: its pages answer whether it may, once for every request made while they
 // answer, whoever asks - its user, its own session, its scene's, the application's.
 
+import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -15,6 +16,8 @@ private extension WindowKind where Value == Void {
     static let sided = WindowKind("sided")
     static let closing = WindowKind("closing")
     static let leaving = WindowKind("leaving")
+    static let saving = WindowKind("saving")
+    static let twice = WindowKind("twice")
 }
 
 private struct Unsaved: Error, CustomStringConvertible {
@@ -133,6 +136,48 @@ private struct Leaving: View {
     }
 }
 
+/// What a page that saves before it closes came to: whether it saved, and what its own later close threw.
+@MainActor
+private final class Saving {
+    var saved = false
+    var finished = false
+    var refused: WindowError?
+}
+
+@MainActor private var saving = Saving()
+
+/// A page that refuses now, saves, and closes its window itself once saved - from a task its answer started.
+private struct SavingFirst: View {
+    @Environment(\.window) private var window
+
+    var body: some View {
+        Text("saving")
+            .onWindowCloseRequested { [window] in
+                guard !saving.saved else { return true }
+                Task { @MainActor in
+                    _ = try? await answers.decide("save")
+                    saving.saved = true
+                    do {
+                        try await window.close()
+                    } catch {
+                        saving.refused = error as? WindowError
+                    }
+                    saving.finished = true
+                }
+                return false
+            }
+    }
+}
+
+/// A page that answers twice: two answers written on one view.
+private struct AnsweringTwice: View {
+    var body: some View {
+        Text("twice")
+            .onWindowCloseRequested { try await answers.decide("first") }
+            .onWindowCloseRequested { try await answers.decide("second") }
+    }
+}
+
 /// A desk: windows that are asked, notes that are asked, and windows that are not.
 private struct DeskScene: Scene {
     var body: some Scene {
@@ -144,6 +189,8 @@ private struct DeskScene: Scene {
         Window(.sided) { AskingSidebar() }
         Window(.closing) { ClosingItself() }
         Window(.leaving) { Leaving() }
+        Window(.saving) { SavingFirst() }
+        Window(.twice) { AnsweringTwice() }
     }
 }
 
@@ -159,6 +206,7 @@ final class WindowCloseTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         answers = Answers()
         showing = Showing()
+        saving = Saving()
         Renderer.shared.setApplication(Desk())
         _ = whole()
     }
@@ -398,6 +446,55 @@ final class WindowCloseTests: XCTestCase {
 
         XCTAssertEqual(said, .closeRefused)
         XCTAssertEqual(try desk().windows.map(\.key), [main, leaving])
+    }
+
+    /// A page that refuses now and closes its window itself later - once it has saved, from a task its answer
+    /// started - is not refused that close: the question it answered is over, and nothing is complained about.
+    func testAPageMayCloseItsWindowOnceItsAnswerIsOver() async throws {
+        try await application.openWindow(.saving)
+        whole()
+        let key = StructuralKey.window(kind: "saving", serial: 2)
+        let heard = Mutex<[String]>([])
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
+        defer { Complaints.route(to: nil) }
+        answers.held = ["save"]
+
+        let refused = await refusal { try await self.session(key).close() }
+        XCTAssertEqual(refused, .closeRefused, "it refuses now")
+        try await waitUntil("the save begins") { answers.asked == ["save"] }
+
+        answers.release("save")
+        try await waitUntil("its own close") { saving.finished }
+
+        XCTAssertNil(saving.refused, "the question it answered is over")
+        XCTAssertEqual(try desk().windows.map(\.key), [main])
+        XCTAssertEqual(heard.withLock { $0 }.filter { $0.contains("its own answer") }, [])
+    }
+
+    /// Two answers written on one view are asked one after the other, in the order written, and the first that
+    /// refuses ends the asking.
+    func testTwoAnswersOnOneViewAreAskedInTheOrderWritten() async throws {
+        try await application.openWindow(.twice)
+        whole()
+        let key = StructuralKey.window(kind: "twice", serial: 2)
+        answers.held = ["first"]
+
+        var said: WindowError??
+        Task { @MainActor in said = await self.refusal { try await self.session(key).close() } }
+        try await waitUntil("the first is asked") { answers.asked.contains("first") }
+        for _ in 0..<8 { await settle(timeout: 0) }
+        XCTAssertEqual(answers.asked, ["first"], "the second waits for the first's answer")
+
+        answers.refusing = ["first"]
+        answers.release("first")
+        try await waitUntil("the close's answer") { said != nil }
+        XCTAssertEqual(said, .closeRefused)
+        XCTAssertEqual(answers.asked, ["first"], "the first refused: the second is not asked")
+
+        answers.refusing = []
+        let taken = await refusal { try await self.session(key).close() }
+        XCTAssertNil(taken)
+        XCTAssertEqual(answers.asked, ["first", "first", "second"])
     }
 
     // MARK: - Its user's request

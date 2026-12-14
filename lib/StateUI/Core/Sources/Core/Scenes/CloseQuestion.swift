@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One asking of one element of a window whether the window may close: what its handlers answer lands here, by
-/// the task the asking started each in.
+/// One asking of one answer of a window's page whether the window may close: what the handler answers lands
+/// here, by the task the asking started it in.
 /// Design: docs/design/core/scenes.md#a-close-that-is-asked
 @MainActor
 final class CloseQuestion {
@@ -16,9 +16,11 @@ final class CloseQuestion {
     /// The question in whose answer this one was asked, where a page asked to close closes another window.
     let asker: CloseQuestion?
 
-    /// How many handlers answered, and whether one refused.
-    private(set) var answers = 0
-    private(set) var refused = false
+    /// What the handler answered; nil while it has not - and for good where it threw or its run was superseded.
+    private(set) var answer: Bool?
+
+    /// Whether the asking is over: a task the handler started still reads the question, and no longer answers it.
+    private(set) var isOver = false
 
     init(scene: OpenScene, window: String) {
         self.scene = scene
@@ -26,19 +28,24 @@ final class CloseQuestion {
         asker = Self.current
     }
 
-    /// One handler answered; a superseded run's answer is none - its page left, or is no longer asked.
+    /// The handler answered; a superseded run's answer is none - its page left, or is no longer asked.
     func heard(_ agreed: Bool) {
-        guard HandlerRun.current?.superseded != true else { return }
-        answers += 1
-        if !agreed { refused = true }
+        guard !isOver, HandlerRun.current?.superseded != true else { return }
+        answer = agreed
     }
 
-    /// Whether the calling task answers, itself or through the question it was asked in, for one of `windows` of
-    /// `scene`: a close of it asked from there would wait for its own answer.
+    /// The handler's run ended: the question is over, whatever task it started lives on.
+    func end() {
+        isOver = true
+    }
+
+    /// Whether the calling task answers now, itself or through the question it was asked in, for one of `windows`
+    /// of `scene`: a close of it asked from there would wait for its own answer. A question that is over holds
+    /// nobody: a task its answer started closes the window later as anyone does.
     static func answers(for windows: [String], of scene: OpenScene) -> Bool {
         var question = current
         while let each = question {
-            if each.scene === scene, windows.contains(each.window) { return true }
+            if !each.isOver, each.scene === scene, windows.contains(each.window) { return true }
             question = each.asker
         }
         return false
