@@ -597,6 +597,32 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    /// The Map sample is listed on the Web only in a build with the Gallery's trait `WebMap`, as its map runs its
+    /// provider's script in the page: the Web head hands the trait on only when a build enables it, no manifest
+    /// enables a trait by default, and the catalog lists the sample in one place, under that condition. A head handing
+    /// it on unasked would give the page the Gallery publishes another site's code, with every other test green.
+    func testTheWebListsTheMapOnlyWithItsTrait() throws {
+        func text(_ relative: String) throws -> String {
+            try String(contentsOf: GallerySources.gallery.appendingPathComponent(relative), encoding: .utf8)
+        }
+        let code = { (text: String) in text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n") }
+
+        let head = code(try text("Platforms/Web/Package.swift"))
+        let handedOn = ".trait(name: \"WebMap\", condition: .when(traits: [\"WebMap\"]))"
+        XCTAssertTrue(head.contains(handedOn), "the Web head does not hand WebMap on under its own trait")
+        let unasked = head.replacingOccurrences(of: handedOn, with: "").replacingOccurrences(of: "Trait(name: \"WebMap\")", with: "")
+        XCTAssertFalse(unasked.contains("\"WebMap\""), "the Web head enables WebMap where no build asked for it")
+        for manifest in ["Package.swift", "Platforms/Web/Package.swift"] {
+            XCTAssertFalse(code(try text(manifest)).contains(".default("), "\(manifest) enables a trait by default")
+        }
+
+        let catalog = try text("Sources/Gallery/Catalog.swift")
+        XCTAssertEqual(catalog.components(separatedBy: "Sample(MapSample())").count - 1, 1, "the Map is listed in more places than one")
+        XCTAssertTrue(
+            catalog.contains("#if WEB && !WEBMAP\n        []\n        #else\n        [Sample(MapSample())]"),
+            "the catalog lists the Map on the Web without its trait")
+    }
+
     /// A sample showing a fact of the device - its display, its network, its battery - is listed only where the host
     /// reports that fact: where it says nothing, the page would show nothing but placeholders.
     func testASampleOfAFactTheHostDoesNotReportIsNotListed() throws {
