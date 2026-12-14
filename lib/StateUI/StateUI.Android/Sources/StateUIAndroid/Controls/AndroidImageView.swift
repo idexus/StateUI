@@ -116,7 +116,8 @@ final class AndroidImageView: AndroidView {
     /// for more, beside the UI thread while the view shows what it holds - a size in motion never waits on it.
     /// Design: docs/design/platforms/android/drawing.md#pictures
     private func show(at shown: (width: Int32, height: Int32)) {
-        guard let picture, pictureSize.width > 0, shown.width > 0, shown.height > 0 else { return }
+        // A drawing of frames is shown whole: no bitmap of it is read.
+        guard frames == nil, let picture, pictureSize.width > 0, shown.width > 0, shown.height > 0 else { return }
 
         let needed = aspect == .center ? 1 : AndroidPictures.sample(picture, size: pictureSize, shown: shown)
         if sample == 0 {
