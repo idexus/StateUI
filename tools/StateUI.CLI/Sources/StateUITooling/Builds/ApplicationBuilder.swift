@@ -326,8 +326,14 @@ public struct ApplicationBuilder: Sendable {
     /// `request` with what was chosen for its application where it names nothing: the host, and that host's device.
     /// Design: docs/design/tooling/projects.md#what-was-chosen
     ///
-    /// - Throws: ``ToolingError`` - the project's, and `INVALID_CONFIGURATION` for no host named or chosen.
+    /// - Throws: ``ToolingError`` - the project's, and `INVALID_CONFIGURATION` for no host named or chosen, or for a
+    ///   trait not named as SwiftPM names one.
     public static func chosen(_ request: BuildRequest, in folder: URL) throws -> BuildRequest {
+        if let name = (request.traits ?? []).first(where: { !isTraitName($0) }) {
+            throw ToolingError(
+                .invalidConfiguration,
+                "\"\(name)\" names no trait: a trait's name is a letter or `_`, then letters, digits and `_`.")
+        }
         var chosen = request
         let application = try ProjectReader.applicationFolder(
             named: request.application, containing: try request.projectUri.map(FileURI.url) ?? folder)
@@ -341,6 +347,14 @@ public struct ApplicationBuilder: Sendable {
         // A machine paired picks its own device where none is named: the one chosen here is of this machine.
         chosen.device = request.device ?? (request.machine == nil ? settings.device(for: host) : nil)
         return chosen
+    }
+
+    /// Whether `name` is named as SwiftPM names a trait: a letter or `_`, then letters, digits and `_`.
+    static func isTraitName(_ name: String) -> Bool {
+        guard let first = name.unicodeScalars.first, first == "_" || (first.isASCII && first.properties.isAlphabetic) else {
+            return false
+        }
+        return name.unicodeScalars.allSatisfy { $0 == "_" || ($0.isASCII && $0.properties.isAlphabetic) || ("0"..."9").contains($0) }
     }
 
     /// The project `request` names - its `projectUri`, else `folder` - the application in it it means

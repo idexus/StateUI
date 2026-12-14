@@ -77,7 +77,9 @@ and `BuildPermitTests` reads the tool's sources for one run past it.
 `stateui build` (`application/build`) reads the project, picks the
 application - the one named, else the only one - and refuses before anything
 runs what cannot be: a host whose row has not moved to the tool, an
-application with no head for it, one naming no checkout. It resolves the
+application with no head for it, one naming no checkout, a trait not named as
+SwiftPM names one - a letter or `_`, then letters, digits and `_` - as the
+name reaches the published artifact's folder. It resolves the
 build's context, waits for its scratch folder, journals the operation, and
 runs `swift build --product <Name><Host>` in the head's own package,
 `Platforms/<Host>` - which enables the host's trait on the application - with

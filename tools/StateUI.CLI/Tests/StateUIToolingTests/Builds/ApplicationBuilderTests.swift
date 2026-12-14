@@ -132,6 +132,22 @@ final class ApplicationBuilderTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: try FileURI.url(plain.programUri).path), "the plain build stands")
     }
 
+    /// A trait is named as SwiftPM names one - a letter or `_`, then letters, digits and `_` - or the build is
+    /// refused before anything runs: the name reaches the published artifact's folder and SwiftPM's list of traits.
+    func testATraitNamedOtherwiseIsRefusedBeforeAnythingRuns() async throws {
+        let bench = try bench()
+        let builder = ApplicationBuilder(environment: bench.environment, permit: bench.permit)
+        for name in ["../Map", "Web,Map", "1Map", "", "Web Map"] {
+            do {
+                _ = try await builder.build(BuildRequest(host: .web, traits: [name]), in: bench.application, operation: "op")
+                XCTFail("the trait \"\(name)\" was built")
+            } catch let error as ToolingError {
+                XCTAssertTrue(error.message.contains("\"\(name)\""), error.message)
+            }
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: bench.arguments.path), "SwiftPM was asked to build")
+    }
+
     /// A host the tool does not build yet, an application without its head, and an application not named among
     /// several are refused before anything runs.
     func testWhatCannotBeBuiltIsRefusedFirst() async throws {
