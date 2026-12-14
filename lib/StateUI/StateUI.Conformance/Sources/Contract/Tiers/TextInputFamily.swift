@@ -27,11 +27,6 @@
                 MemberCases.holds(TextInputContract.isSpellCheckEnabled, on: element, true, then: false),
                 MemberCases.holds(TextInputContract.isTextPredictionEnabled, on: element, true, then: false),
                 // Counted in characters, which a toolkit counts in UTF-16 units or Unicode scalars of its own.
-                MemberCases.holds(TextInputContract.cursorPosition, on: element, 2, then: 4,
-                              with: [Write(TextElementContract.text, Self.words)]),
-                MemberCases.holds(TextInputContract.selectionLength, on: element, 3, then: 1, with: [
-                    Write(TextElementContract.text, Self.words), Write(TextInputContract.cursorPosition, 2),
-                ]),
                 MemberCases.holds(
                     TextInputContract.selection, on: element, TextSelection(start: 2, count: 3),
                     then: TextSelection(start: 4, count: 1), with: [Write(TextElementContract.text, Self.words)]),

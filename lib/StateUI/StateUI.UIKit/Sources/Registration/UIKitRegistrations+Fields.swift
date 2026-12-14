@@ -115,7 +115,7 @@ extension UIKitRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection)
+            TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(
         _ view: any UIKitTextInputView, _ values: ElementValues<Realized>
@@ -148,11 +148,7 @@ extension UIKitRegistrations {
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
-            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
-        }
-        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
-            || values.changed(TextInputContract.selectionLength), let asked {
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
             // The program's own: told to nobody.
             view.typing.isWriting = true
             view.select(start: asked.start, length: asked.count)

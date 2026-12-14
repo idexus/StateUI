@@ -602,9 +602,9 @@ final class ContractRoadsTests: XCTestCase {
                 _ = Button($caption) {}
                 """),
         Road(
-            name: "a field's cursor placed by a style",
-            closed: #"_ = Style<TextField>().cursorPosition(3)"#,
-            open: #"_ = TextField("Name").cursorPosition(3)"#),
+            name: "a field's selection placed by a style",
+            closed: #"_ = Style<TextField>().selection(TextSelection(start: 3))"#,
+            open: #"_ = TextField("Name").selection(TextSelection(start: 3))"#),
         Road(
             name: "a picker opened by a style",
             closed: #"_ = Style<TimePicker>().isOpen(true)"#,

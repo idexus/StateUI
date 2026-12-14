@@ -97,7 +97,7 @@ extension WebRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection)
+            TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(_ view: WebTextInputView, _ values: ElementValues<Realized>) {
         if values.changed(TextInputContract.maximumLength) {
@@ -123,11 +123,7 @@ extension WebRegistrations {
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
-            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
-        }
-        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
-            || values.changed(TextInputContract.selectionLength), let asked {
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
             view.select(start: asked.start, length: asked.count)
         }
     }

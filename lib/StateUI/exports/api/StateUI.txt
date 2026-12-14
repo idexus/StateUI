@@ -9073,8 +9073,6 @@ swift.method SearchField.control(_:): @MainActor func control(_ handle: Control<
 swift.method SearchField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method SearchField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SearchField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
-swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
-swift.method SearchField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method SearchField.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SearchField.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SearchField.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -9250,8 +9248,6 @@ swift.method SearchField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Dou
 swift.method SearchField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
 swift.method SearchField.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
-swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
-swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method SearchField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method SearchField.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
@@ -11778,8 +11774,6 @@ swift.method TextEditor.control(_:): @MainActor func control(_ handle: Control<S
 swift.method TextEditor.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method TextEditor.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method TextEditor.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
-swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
-swift.method TextEditor.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextEditor.debugInfo(): @MainActor func debugInfo() -> String
 swift.method TextEditor.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method TextEditor.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -11953,8 +11947,6 @@ swift.method TextEditor.scaleX(_:): @MainActor func scaleX(_ state: Binding<Doub
 swift.method TextEditor.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
 swift.method TextEditor.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
-swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
-swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextEditor.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method TextEditor.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
@@ -12009,8 +12001,6 @@ swift.method TextField.control(_:): @MainActor func control(_ handle: Control<Se
 swift.method TextField.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
 swift.method TextField.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method TextField.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
-swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
-swift.method TextField.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextField.debugInfo(): @MainActor func debugInfo() -> String
 swift.method TextField.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method TextField.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -12187,8 +12177,6 @@ swift.method TextField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Doubl
 swift.method TextField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
 swift.method TextField.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
-swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
-swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method TextField.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method TextField.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
@@ -12222,8 +12210,6 @@ swift.method TextField.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>)
 swift.method TextFieldElement.showsClearButton(_:): @MainActor func showsClearButton(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextFieldElement.showsClearButton(_:): @MainActor func showsClearButton(_ value: Bool) -> Self.Modified
 swift.method TextFieldProperties.isPassword(_:): @MainActor func isPassword(_ value: Bool) -> Self.Modified
-swift.method TextInput.cursorPosition(_:): @MainActor func cursorPosition(_ state: Binding<Int>) -> Self.Modified
-swift.method TextInput.cursorPosition(_:): @MainActor func cursorPosition(_ value: Int) -> Self.Modified
 swift.method TextInput.inputPurpose(_:): @MainActor func inputPurpose(_ state: Binding<InputPurpose>) -> Self.Modified
 swift.method TextInput.isReadOnly(_:): @MainActor func isReadOnly(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextInput.isSpellCheckEnabled(_:): @MainActor func isSpellCheckEnabled(_ state: Binding<Bool>) -> Self.Modified
@@ -12235,8 +12221,6 @@ swift.method TextInput.onTextChanged(policy:_:): @MainActor func onTextChanged(p
 swift.method TextInput.placeholderColor(_:): @MainActor func placeholderColor(_ state: Binding<Color>) -> Self.Modified
 swift.method TextInput.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
 swift.method TextInput.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
-swift.method TextInput.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
-swift.method TextInput.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextInputProperties.inputPurpose(_:): @MainActor func inputPurpose(_ value: InputPurpose) -> Self.Modified
 swift.method TextInputProperties.isReadOnly(_:): @MainActor func isReadOnly(_ value: Bool) -> Self.Modified
 swift.method TextInputProperties.isSpellCheckEnabled(_:): @MainActor func isSpellCheckEnabled(_ value: Bool) -> Self.Modified
@@ -15187,7 +15171,6 @@ swift.type.property TextFieldContract.isPassword: static let isPassword: Element
 swift.type.property TextFieldContract.name: static var name: String { get }
 swift.type.property TextFieldElementContract.name: static let name: String
 swift.type.property TextFieldElementContract.showsClearButton: static let showsClearButton: ElementProperty<TextFieldElementContract, Bool>
-swift.type.property TextInputContract.cursorPosition: static let cursorPosition: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.inputPurpose: static let inputPurpose: ElementProperty<TextInputContract, InputPurpose>
 swift.type.property TextInputContract.isReadOnly: static let isReadOnly: ElementProperty<TextInputContract, Bool>
 swift.type.property TextInputContract.isSpellCheckEnabled: static let isSpellCheckEnabled: ElementProperty<TextInputContract, Bool>
@@ -15197,7 +15180,6 @@ swift.type.property TextInputContract.name: static let name: String
 swift.type.property TextInputContract.placeholderColor: static let placeholderColor: ElementProperty<TextInputContract, Color>
 swift.type.property TextInputContract.selection: static let selection: ElementProperty<TextInputContract, TextSelection>
 swift.type.property TextInputContract.selectionChanged: static let selectionChanged: ElementEvent<TextInputContract, TextSelection>
-swift.type.property TextInputContract.selectionLength: static let selectionLength: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.textChanged: static let textChanged: ElementEvent<TextInputContract, String>
 swift.type.property TextSpanContract.name: static var name: String { get }
 swift.type.property TextSpansContract.name: static var name: String { get }

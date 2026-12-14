@@ -237,7 +237,7 @@ final class PlacesRulesTests: XCTestCase {
         let drawn: Set<PropertyKey> = [
             .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,
             .isOn, .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
-            DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .cursorPosition, .selectionLength,
+            DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .selection,
             ShapeContract.stroke.token, BorderElementContract.stroke.token, .fill, ShapeContract.lineWidth.token,
             BorderElementContract.lineWidth.token, .dash, .dashPhase, .lineCap, .lineJoin,
             .miterLimit, .shape, .cornerRadius, .geometryTransform, .barBackground, .barForegroundColor,

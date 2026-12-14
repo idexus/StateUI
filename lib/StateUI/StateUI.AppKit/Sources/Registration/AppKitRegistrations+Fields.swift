@@ -44,8 +44,7 @@ extension AppKitRegistrations {
                     secure: values[TextFieldContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
+                    selection: values[TextInputContract.selection],
                     writeSelection: Self.writesSelection(values))
             }
             entry.applies(Self.outlineMembers) { view, values in
@@ -87,8 +86,7 @@ extension AppKitRegistrations {
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
+                    selection: values[TextInputContract.selection],
                     writeSelection: Self.writesSelection(values),
                     growsWithText: values[TextEditorContract.growsWithText] == true)
             }
@@ -158,8 +156,7 @@ extension AppKitRegistrations {
             readOnly: values[TextInputContract.isReadOnly] ?? false,
             maximumLength: values[TextInputContract.maximumLength],
             traits: InputTraits(values),
-            cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
-            selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
+            selection: values[TextInputContract.selection],
             writeSelection: Self.writesSelection(values))
     }
 
@@ -175,16 +172,14 @@ extension AppKitRegistrations {
         FontElementContract.fontWeight, FontElementContract.textRole,
         TextAlignmentElementContract.horizontalTextAlignment, EnabledElementContract.isEnabled,
         TextInputContract.isReadOnly, TextInputContract.maximumLength, TextInputContract.isSpellCheckEnabled,
-        TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.cursorPosition,
-        TextInputContract.selectionLength, TextInputContract.selection)
+        TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.selection)
 
     /// The caret moves only where the tree moved it, never because something
     /// else about the field changed.
     private static func writesSelection<Realized: ElementContract>(
         _ values: ElementValues<Realized>
     ) -> Bool {
-        values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength)
-            || values.changed(TextInputContract.selection)
+        values.changed(TextInputContract.selection)
     }
 }
 

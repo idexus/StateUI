@@ -1,5 +1,4 @@
-# revision 11.1
-SearchField.cursorPosition: – WinUI's search box keeps its caret in the text box of its template, and offers no caret or selection of its own.
+# revision 12.1
 SearchField.inputPurpose: ☑️ Filling in: WinUI's text box keeps no saved names, passwords or codes to fill it in from; a name, a password and a code get their keys and checking all the same.
 SearchField.isReadOnly: ✅
 SearchField.isSpellCheckEnabled: ✅
@@ -8,9 +7,7 @@ SearchField.maximumLength: ✅
 SearchField.placeholderColor: ✅
 SearchField.selection: – WinUI's search box keeps its caret in the text box of its template, and offers no caret or selection of its own.
 SearchField.selectionChanged: – WinUI's search box keeps its caret in the text box of its template, and offers no caret or selection of its own.
-SearchField.selectionLength: – WinUI's search box keeps its caret in the text box of its template, and offers no caret or selection of its own.
 SearchField.textChanged: ✅
-TextEditor.cursorPosition: ✅
 TextEditor.inputPurpose: ☑️ Filling in: WinUI's text box keeps no saved names, passwords or codes to fill it in from; a name, a password and a code get their keys and checking all the same.
 TextEditor.isReadOnly: ✅
 TextEditor.isSpellCheckEnabled: ✅
@@ -19,9 +16,7 @@ TextEditor.maximumLength: ✅
 TextEditor.placeholderColor: ✅
 TextEditor.selection: ✅
 TextEditor.selectionChanged: ✅
-TextEditor.selectionLength: ✅
 TextEditor.textChanged: ✅
-TextField.cursorPosition: ✅
 TextField.inputPurpose: ☑️ Filling in: WinUI's text box keeps no saved names, passwords or codes to fill it in from; a name, a password and a code get their keys and checking all the same.
 TextField.isReadOnly: ✅
 TextField.isSpellCheckEnabled: ✅
@@ -30,5 +25,4 @@ TextField.maximumLength: ✅
 TextField.placeholderColor: ✅
 TextField.selection: ✅
 TextField.selectionChanged: ✅
-TextField.selectionLength: ✅
 TextField.textChanged: ✅

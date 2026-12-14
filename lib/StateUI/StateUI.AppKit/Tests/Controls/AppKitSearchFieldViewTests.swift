@@ -20,8 +20,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         search.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
             backgroundColor: .white, font: .systemFont(ofSize: 22), horizontalAlignment: .center, enabled: true,
-            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), cursorPosition: nil,
-            selectionLength: nil, writeSelection: false)
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), selection: nil, writeSelection: false)
         search.layoutSubtreeIfNeeded()
 
         let ink = try XCTUnwrap(try inkBounds(of: search, where: isRed), "the placeholder is drawn")
@@ -64,8 +63,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             readOnly: true,
             maximumLength: 12,
             traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
 
         XCTAssertEqual(search.stringValue, "Ada")
@@ -99,8 +97,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             readOnly: false,
             maximumLength: 4,
             traits: InputTraits(spellChecked: true, predicted: true, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
         XCTAssertTrue(texts.isEmpty)
         XCTAssertEqual(submits, 0)
@@ -252,7 +249,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             text: "tea", writeText: true, placeholder: nil, placeholderColor: nil, foregroundColor: .red,
             backgroundColor: nil, font: .systemFont(ofSize: 13), horizontalAlignment: nil, enabled: true,
             readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
-            cursorPosition: nil, selectionLength: nil, writeSelection: false)
+            selection: nil, writeSelection: false)
         let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
         let place = cell.cancelButtonRect(forBounds: search.bounds).insetBy(dx: 2, dy: 2)
         XCTAssertGreaterThan(place.width, 4, "where AppKit draws the button")

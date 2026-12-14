@@ -414,7 +414,7 @@ extension WinUIDriver {
         var facts = [Int32](repeating: 0, count: 9)
         stateui_winui_field_facts(view.handle, &facts)
         // A search box keeps its caret in its template's text box, which offers none of its own.
-        if view is WinUISearchFieldView, ["cursorPosition", "selectionLength", "selection"].contains(name) { return nil }
+        if view is WinUISearchFieldView, name == "selection" { return nil }
         switch name {
         case "isReadOnly": return (facts[0] != 0).memberValue
         case "isSpellCheckEnabled": return (facts[1] != 0).memberValue
@@ -422,12 +422,11 @@ extension WinUIDriver {
         case "inputPurpose":
             return WinUIInputScope(rawValue: Int32(try read(view, "scope")) ?? 0).map(Self.purpose)?.memberValue
         // WinUI counts in UTF-16 units; the characters they cover are read back.
-        case "cursorPosition", "selectionLength", "selection":
+        case "selection":
             let words = (view as? WinUITextInputView)?.text ?? ""
             let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(facts[5]), length: Int(facts[6]),
                 in: words)
-            if name == "selection" { return TextSelection(start: selection.start, count: selection.length).memberValue }
-            return (name == "cursorPosition" ? selection.start : selection.length).memberValue
+            return TextSelection(start: selection.start, count: selection.length).memberValue
         default: return nil
         }
     }

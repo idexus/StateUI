@@ -134,8 +134,6 @@ enum WinUIRealization {
     /// A control's or a part's own.
     private static let entryRecords: [HostRecord] = [
         .notPlanned(PageContract.backButtonTitle, reason: "WinUI's way back is an arrow, with no words."),
-        .notPlanned(TextInputContract.cursorPosition, on: SearchFieldContract.self, reason: searchCaret),
-        .notPlanned(TextInputContract.selectionLength, on: SearchFieldContract.self, reason: searchCaret),
         .notPlanned(TextInputContract.selection, on: SearchFieldContract.self, reason: searchCaret),
         .notPlanned(TextInputContract.selectionChanged, on: SearchFieldContract.self, reason: searchCaret),
         .complete(VisualElementContract.accessibilityRole, on: StackContract.self),

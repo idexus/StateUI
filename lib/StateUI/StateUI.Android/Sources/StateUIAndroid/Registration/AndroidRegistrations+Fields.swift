@@ -92,8 +92,7 @@ extension AndroidRegistrations {
             PlaceholderElementContract.placeholder, TextInputContract.placeholderColor,
             TextAlignmentElementContract.horizontalTextAlignment, TextInputContract.inputPurpose,
             TextInputContract.isTextPredictionEnabled, TextInputContract.maximumLength,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection,
-            TextInputContract.isReadOnly, EnabledElementContract.isEnabled)
+            TextInputContract.selection, TextInputContract.isReadOnly, EnabledElementContract.isEnabled)
 
     private static func applyField<Realized: ElementContract>(
         _ view: AndroidTextInputView, _ values: ElementValues<Realized>
@@ -127,12 +126,8 @@ extension AndroidRegistrations {
         if values.changed(TextInputContract.isReadOnly) { view.setReadOnly(values[TextInputContract.isReadOnly] ?? false) }
         view.maximumLength = values[TextInputContract.maximumLength].map { max(0, $0) }
 
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength)
-            || values.changed(TextInputContract.selection) {
-            let asked = values[TextInputContract.selection]
-            view.select(
-                from: asked?.start ?? values[TextInputContract.cursorPosition] ?? 0,
-                length: asked?.count ?? values[TextInputContract.selectionLength] ?? 0)
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
+            view.select(from: asked.start, length: asked.count)
         }
     }
 

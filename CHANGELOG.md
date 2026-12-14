@@ -15,6 +15,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **A field's caret and selection are one value.** `cursorPosition(_:)` and `selectionLength(_:)` are gone, with
+  `TextInputContract.cursorPosition` and `.selectionLength`: write `.selection(TextSelection(start: 2, count: 3))`
+  where `.cursorPosition(2).selectionLength(3)` stood, `.selection(TextSelection(start: text.count))` for the caret
+  after the words and `TextSelection(start: 0, count: .max)` to select the lot. A state bound by `.selection($x)` is
+  a `TextSelection`, written back as the user moves the selection, where the two numbers were told nothing. An
+  extension reading the members reads `TextInputContract.selection`.
+  [Controls and input](docs/interface/controls-and-input.md)
 - **A layout's own measure is handed the height the tree states.** In `.measure`, `context.proposal.height` is the
   layout's stated `height`, or the room of the `ZStack` it stands in where that height is known, on every
   platform; it was always nil. Code written `proposal.height ?? 48` now takes the whole known room there: write

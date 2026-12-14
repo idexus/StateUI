@@ -25,8 +25,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
 
     /// What the field's keyboard and its checking of the words do.
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
 
     override init(frame frameRect: NSRect) {
         let field = AppKitWordsField()
@@ -101,8 +100,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         secure: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool
     ) {
         if secure != isSecure {
@@ -112,8 +110,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.traits = traits
         (textField as? AppKitWordsField)?.traits = traits
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         textField.placeholderString = nil
         textField.placeholderAttributedString = nil
@@ -243,8 +240,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard cursorPosition != nil || selectionLength != nil else { return }
-        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
+        if let selection { write(selection) }
     }
 
     func typeForTesting(_ text: String) {

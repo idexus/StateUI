@@ -185,7 +185,6 @@ ScrollView
   verticalScrollIndicator
   scrollStopped()
 SearchField
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -201,7 +200,6 @@ SearchField
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text
@@ -284,7 +282,6 @@ Text
   textRole
   verticalTextAlignment
 TextEditor
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -301,7 +298,6 @@ TextEditor
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text
@@ -311,7 +307,6 @@ TextEditor
   selectionChanged()
   textChanged()
 TextField
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -328,7 +323,6 @@ TextField
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text

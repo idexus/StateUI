@@ -30,8 +30,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
 
     /// What the search's keyboard and its checking of the words do.
     private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
 
     /// The words the field last told or was given: the field's action with other words in it is its cancel button's.
     private var told = ""
@@ -74,14 +73,12 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         readOnly: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool
     ) {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.traits = traits
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         placeholderString = nil
         placeholderAttributedString = nil
@@ -213,8 +210,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard cursorPosition != nil || selectionLength != nil else { return }
-        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
+        if let selection { write(selection) }
     }
 
     var placeholderStringForTesting: String? {

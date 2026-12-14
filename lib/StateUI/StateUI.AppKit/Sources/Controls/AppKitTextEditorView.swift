@@ -33,8 +33,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTel
     var textCase: TextCase?
 
     private var growsWithText = false
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -143,15 +142,13 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTel
         readOnly: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool,
         growsWithText: Bool
     ) {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.growsWithText = growsWithText
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         textView.textColor = foregroundColor
         // A color with an alpha lets what lies behind the editor through.
@@ -222,8 +219,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTel
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard cursorPosition != nil || selectionLength != nil else { return }
-        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
+        if let selection { write(selection) }
     }
 
     var placeholderForTesting: String { placeholder.stringValue }

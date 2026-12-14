@@ -228,10 +228,10 @@ final class WinUITextFieldViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     if searching.wrappedValue {
-                        SearchField(words.projectedValue).cursorPosition(1).selectionLength(2)
+                        SearchField(words.projectedValue).selection(TextSelection(start: 1, count: 2))
                             .onTextChanged { heard.values.append($0) }.id("field").width(200)
                     } else {
-                        TextField(words.projectedValue).cursorPosition(1).selectionLength(2)
+                        TextField(words.projectedValue).selection(TextSelection(start: 1, count: 2))
                             .onTextChanged { heard.values.append($0) }.id("field").width(200)
                     }
                 }

@@ -1,5 +1,4 @@
-# revision 11.2
-SearchField.cursorPosition: ✅
+# revision 12.2
 SearchField.inputPurpose: ☑️ Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a password and a code get their keys and checking all the same.
 SearchField.isReadOnly: ✅
 SearchField.isSpellCheckEnabled: ✅
@@ -8,9 +7,7 @@ SearchField.maximumLength: ✅
 SearchField.placeholderColor: ✓ read placeholderColor of SearchField: the class of the host's style sheet the widget wears: GTK reads back no placeholderColor
 SearchField.selection: ✅
 SearchField.selectionChanged: ✅
-SearchField.selectionLength: ✅
 SearchField.textChanged: ✅
-TextEditor.cursorPosition: ✅
 TextEditor.inputPurpose: ☑️ Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a password and a code get their keys and checking all the same.
 TextEditor.isReadOnly: ✅
 TextEditor.isSpellCheckEnabled: ✅
@@ -19,9 +16,7 @@ TextEditor.maximumLength: ✅
 TextEditor.placeholderColor: ✓ read placeholderColor of TextEditor: the class of the host's style sheet the widget wears: GTK reads back no placeholderColor
 TextEditor.selection: ✅
 TextEditor.selectionChanged: ✅
-TextEditor.selectionLength: ✅
 TextEditor.textChanged: ✅
-TextField.cursorPosition: ✅
 TextField.inputPurpose: ☑️ Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a password and a code get their keys and checking all the same.
 TextField.isReadOnly: ✅
 TextField.isSpellCheckEnabled: ✅
@@ -30,5 +25,4 @@ TextField.maximumLength: ✅
 TextField.placeholderColor: ✓ read placeholderColor of TextField: the class of the host's style sheet the widget wears: GTK reads back no placeholderColor
 TextField.selection: ✅
 TextField.selectionChanged: ✅
-TextField.selectionLength: ✅
 TextField.textChanged: ✅

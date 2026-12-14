@@ -593,8 +593,6 @@ final class ControlTests: XCTestCase {
                         .maximumLength(40)
                         .isSpellCheckEnabled(false)
                         .isTextPredictionEnabled(false)
-                        .cursorPosition(1)
-                        .selectionLength(2)
                         .selection(TextSelection(start: 1, count: 2))
                 }
                 .spacing(12)

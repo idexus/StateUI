@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What every field a user types into has: the text's limits and caret, the
+/// What every field a user types into has: the text's limits and selection, the
 /// keyboard it asks for, and the placeholder shown while it is empty.
 public enum TextInputContract: Tier {
     /// The tier's name.
@@ -9,10 +9,6 @@ public enum TextInputContract: Tier {
 
     /// A field is a view.
     public static let tiers: [any Tier.Type] = [ViewContract.self, FocusElementContract.self, PlaceholderElementContract.self]
-
-    /// Where the caret is, in characters from the start.
-    public static let cursorPosition = ElementProperty<Self, Int>(
-        "cursorPosition", layer: .native, travels: false)
 
     /// What the text is for, which picks the on-screen keyboard.
     public static let inputPurpose = ElementProperty<Self, InputPurpose>("inputPurpose", layer: .adaptive)
@@ -42,13 +38,9 @@ public enum TextInputContract: Tier {
     /// The user moved the selection, with the one the field holds.
     public static let selectionChanged = ElementEvent<Self, TextSelection>("selectionChanged", layer: .native)
 
-    /// How many characters are selected from the caret.
-    public static let selectionLength = ElementProperty<Self, Int>(
-        "selectionLength", layer: .native, travels: false)
-
     /// The user changed the text, with the text the field holds.
     public static let textChanged = ElementEvent<Self, String>("textChanged", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [cursorPosition, inputPurpose, isReadOnly, isSpellCheckEnabled, isTextPredictionEnabled, maximumLength, placeholderColor, selection, selectionChanged, selectionLength, textChanged]
+    public static let members: [any ContractMember] = [inputPurpose, isReadOnly, isSpellCheckEnabled, isTextPredictionEnabled, maximumLength, placeholderColor, selection, selectionChanged, textChanged]
 }

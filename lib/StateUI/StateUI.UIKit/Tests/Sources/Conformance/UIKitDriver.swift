@@ -626,8 +626,6 @@ final class UIKitDriver: HostDriver {
         case (.shape, let field as any UIKitTextInputView):
             let radius = Double(field.layer.cornerRadius)
             return (radius == 0 ? BoxShape.rectangle : .roundedRectangle(radius)).memberValue
-        case (.cursorPosition, let field as any UIKitTextInputView): return field.selection.start.memberValue
-        case (.selectionLength, let field as any UIKitTextInputView): return field.selection.length.memberValue
         case (.selection, let field as any UIKitTextInputView):
             return TextSelection(start: field.selection.start, count: field.selection.length).memberValue
         case (.placeholder, let field as UITextField): return field.attributedPlaceholder?.string.memberValue

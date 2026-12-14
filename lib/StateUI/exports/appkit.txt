@@ -187,7 +187,6 @@ ScrollView
   verticalScrollIndicator
 SearchField
   background
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -201,7 +200,6 @@ SearchField
   placeholder
   placeholderColor
   selection
-  selectionLength
   showsClearButton
   text
   textCase
@@ -253,7 +251,6 @@ Stepper
 Surface
 TextEditor
   background
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -269,7 +266,6 @@ TextEditor
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text
@@ -280,7 +276,6 @@ TextEditor
   textChanged()
 TextField
   background
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -296,7 +291,6 @@ TextField
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text

@@ -285,7 +285,6 @@ Text
   textRole
   verticalTextAlignment
 TextEditor
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -302,7 +301,6 @@ TextEditor
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text
@@ -312,7 +310,6 @@ TextEditor
   selectionChanged()
   textChanged()
 TextField
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -329,7 +326,6 @@ TextField
   placeholder
   placeholderColor
   selection
-  selectionLength
   shape
   stroke
   text

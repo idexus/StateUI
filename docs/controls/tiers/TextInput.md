@@ -2,7 +2,7 @@
 
 # TextInput
 
-What every field a user types into has: the text's limits and caret, the keyboard it asks for, and the placeholder shown while it is empty.
+What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
 
 ```swift
 @State var email = ""
@@ -23,7 +23,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `cursorPosition` | property | `Int` | native |
 | `inputPurpose` | property | `InputPurpose` | adaptive |
 | `isReadOnly` | property | `Bool` | native |
 | `isSpellCheckEnabled` | property | `Bool` | native |
@@ -32,5 +31,4 @@ How each of them realizes these members is on its own page.
 | `placeholderColor` | property | `Color` | native |
 | `selection` | property | `TextSelection` | native |
 | `selectionChanged` | event | `TextSelection` | native |
-| `selectionLength` | property | `Int` | native |
 | `onTextChanged` (`textChanged`) | event | `String` | native |

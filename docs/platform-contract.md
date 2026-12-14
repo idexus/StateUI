@@ -508,7 +508,7 @@ Every control, and every part an application, its windows and its pages are made
 | [ProgressBar](controls/ProgressBar.md) | 86 | 42 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 48 ✅ · 2 ☑️ · 29 ✓ · 7 – | 52 ✅ · 3 ☑️ · 24 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Rectangle](controls/Rectangle.md) | 95 | 55 ✅ · 3 ☑️ · 36 ✓ · 1 – | 54 ✅ · 4 ☑️ · 36 ✓ · 1 – | 75 ✅ · 6 ☑️ · 11 ✓ · 2 – | 54 ✅ · 3 ☑️ · 31 ✓ · 7 – | 63 ✅ · 4 ☑️ · 21 ✓ · 7 – | 69 ✅ · 3 ☑️ · 20 ✓ · 3 – |
 | [ScrollView](controls/ScrollView.md) | 101 | 50 ✅ · 4 ☑️ · 39 ✓ · 8 – | 52 ✅ · 3 ☑️ · 40 ✓ · 4 – | 75 ✅ · 5 ☑️ · 14 ✓ · 6 – | 60 ✅ · 3 ☑️ · 29 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 68 ✅ · 2 ☑️ · 22 ✓ · 9 – |
-| [SearchField](controls/SearchField.md) | 117 | 64 ✅ · 5 ☑️ · 38 ✓ · 6 – | 72 ✅ · 3 ☑️ · 40 ✓ · 2 – | 93 ✅ · 6 ☑️ · 13 ✓ · 3 – | 70 ✅ · 7 ☑️ · 29 ✓ · 11 – | 75 ✅ · 5 ☑️ · 29 ✓ · 8 – | 89 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [SearchField](controls/SearchField.md) | 115 | 64 ✅ · 5 ☑️ · 38 ✓ · 6 – | 70 ✅ · 3 ☑️ · 40 ✓ · 2 – | 91 ✅ · 6 ☑️ · 13 ✓ · 3 – | 70 ✅ · 7 ☑️ · 29 ✓ · 9 – | 73 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Separator](controls/Separator.md) | 84 | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 2 – | 65 ✅ · 5 ☑️ · 11 ✓ · 2 – | 44 ✅ · 3 ☑️ · 30 ✓ · 6 – | 51 ✅ · 3 ☑️ · 23 ✓ · 7 – | 57 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Slider](controls/Slider.md) | 96 | 50 ✅ · 3 ☑️ · 38 ✓ · 3 – | 46 ✅ · 3 ☑️ · 42 ✓ · 5 – | 71 ✅ · 5 ☑️ · 13 ✓ · 6 – | 56 ✅ · 3 ☑️ · 29 ✓ · 6 – | 58 ✅ · 3 ☑️ · 26 ✓ · 9 – | 69 ✅ · 1 ☑️ · 22 ✓ · 4 – |
 | [Spacer](controls/Spacer.md) | 89 | 48 ✅ · 2 ☑️ · 38 ✓ · 1 – | 47 ✅ · 3 ☑️ · 38 ✓ · 1 – | 71 ✅ · 5 ☑️ · 11 ✓ · 2 – | 51 ✅ · 3 ☑️ · 31 ✓ · 4 – | 57 ✅ · 2 ☑️ · 23 ✓ · 7 – | 62 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -518,17 +518,17 @@ Every control, and every part an application, its windows and its pages are made
 | [Stepper](controls/Stepper.md) | 94 | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 46 ✅ · 3 ☑️ · 40 ✓ · 5 – | 69 ✅ · 5 ☑️ · 13 ✓ · 6 – | 55 ✅ · 4 ☑️ · 29 ✓ · 6 – | 59 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 87 | 46 ✅ · 2 ☑️ · 38 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 69 ✅ · 5 ☑️ · 11 ✓ · 2 – | 49 ✅ · 3 ☑️ · 31 ✓ · 4 – | 55 ✅ · 2 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Text](controls/Text.md) | 102 | 58 ✅ · 4 ☑️ · 38 ✓ · 1 – | 60 ✅ · 2 ☑️ · 38 ✓ · 1 – | 83 ✅ · 6 ☑️ · 11 ✓ · 1 – | 63 ✅ · 3 ☑️ · 30 ✓ · 6 – | 68 ✅ · 4 ☑️ · 24 ✓ · 6 – | 75 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [TextEditor](controls/TextEditor.md) | 115 | 70 ✅ · 4 ☑️ · 38 ✓ · 3 – | 70 ✅ · 3 ☑️ · 40 ✓ · 2 – | 92 ✅ · 6 ☑️ · 13 ✓ · 2 – | 76 ✅ · 4 ☑️ · 29 ✓ · 6 – | 74 ✅ · 5 ☑️ · 29 ✓ · 7 – | 88 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [TextField](controls/TextField.md) | 118 | 67 ✅ · 5 ☑️ · 38 ✓ · 4 – | 73 ✅ · 3 ☑️ · 40 ✓ · 2 – | 94 ✅ · 6 ☑️ · 13 ✓ · 3 – | 76 ✅ · 6 ☑️ · 29 ✓ · 6 – | 76 ✅ · 5 ☑️ · 29 ✓ · 8 – | 90 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextEditor](controls/TextEditor.md) | 113 | 68 ✅ · 4 ☑️ · 38 ✓ · 3 – | 68 ✅ · 3 ☑️ · 40 ✓ · 2 – | 90 ✅ · 6 ☑️ · 13 ✓ · 2 – | 74 ✅ · 4 ☑️ · 29 ✓ · 6 – | 72 ✅ · 5 ☑️ · 29 ✓ · 7 – | 86 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextField](controls/TextField.md) | 116 | 67 ✅ · 5 ☑️ · 38 ✓ · 4 – | 71 ✅ · 3 ☑️ · 40 ✓ · 2 – | 92 ✅ · 6 ☑️ · 13 ✓ · 3 – | 74 ✅ · 6 ☑️ · 29 ✓ · 6 – | 74 ✅ · 5 ☑️ · 29 ✓ · 8 – | 88 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [TimePicker](controls/TimePicker.md) | 102 | 52 ✅ · 3 ☑️ · 39 ✓ · 8 – | 46 ✅ · 2 ☑️ · 40 ✓ · 10 – | 76 ✅ · 6 ☑️ · 14 ✓ · 4 – | 59 ✅ · 4 ☑️ · 29 ✓ · 6 – | 65 ✅ · 3 ☑️ · 26 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Toggle](controls/Toggle.md) | 114 | 60 ✅ · 11 ☑️ · 38 ✓ · 4 – | 56 ✅ · 12 ☑️ · 41 ✓ · 5 – | 77 ✅ · 17 ☑️ · 14 ✓ · 4 – | 67 ✅ · 12 ☑️ · 29 ✓ · 6 – | 68 ✅ · 12 ☑️ · 27 ✓ · 7 – | 78 ✅ · 11 ☑️ · 22 ✓ · 3 – |
 | [Toolbar](controls/Toolbar.md) | 88 | 41 ✅ · 4 ☑️ · 38 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 3 – | 64 ✅ · 6 ☑️ · 11 ✓ · 6 – | 46 ✅ · 4 ☑️ · 29 ✓ · 8 – | 52 ✅ · 4 ☑️ · 23 ✓ · 9 – | 60 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 100 | 56 ✅ · 3 ☑️ · 39 ✓ · 2 – | 54 ✅ · 3 ☑️ · 41 ✓ · 2 – | 76 ✅ · 5 ☑️ · 13 ✓ · 5 – | 60 ✅ · 14 ✓ · 23 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 97 | 53 ✅ · 2 ☑️ · 40 ✓ · 1 – | 50 ✅ · 3 ☑️ · 42 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 2 – | 57 ✅ · 3 ☑️ · 31 ✓ · 4 – | 60 ✅ · 2 ☑️ · 27 ✓ · 7 – | 68 ✅ · 2 ☑️ · 24 ✓ · 3 – |
-| ✅ |  | 1903 | 1861 | 2573 | 2018 | 2169 | 2421 |
+| ✅ |  | 1901 | 1855 | 2567 | 2014 | 2163 | 2415 |
 | ✓ |  | 1381 | 1421 | 420 | 1029 | 864 | 771 |
-| – |  | 95 | 99 | 195 | 241 | 263 | 141 |
-| **Met** | 3526 | **3379** | **3381** | **3188** | **3288** | **3296** | **3333** |
+| – |  | 95 | 99 | 195 | 239 | 263 | 141 |
+| **Met** | 3520 | **3377** | **3375** | **3182** | **3282** | **3290** | **3327** |
 | 🧩 |  | 0 | 0 | 92 | 92 | 92 | 92 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -597,7 +597,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `layoutFrameChanged`, `presentationFrameChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `localDragScope`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `tapCount`, `onTapped` (`tapped`), `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 43 |
 | [Layout](controls/tiers/Layout.md) | `ignoresSafeArea`, `clipsContent`, `letsInputThrough`, `layoutBodies`, `onFocusWithinChanged` (`focusWithinChanged`) | 5 |
 | [StackElement](controls/tiers/StackElement.md) | `lineAlignment`, `lineSpacing`, `spacing`, `wraps` | 4 |
-| [TextInput](controls/tiers/TextInput.md) | `cursorPosition`, `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selection`, `selectionChanged`, `selectionLength`, `onTextChanged` (`textChanged`) | 11 |
+| [TextInput](controls/tiers/TextInput.md) | `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selection`, `selectionChanged`, `onTextChanged` (`textChanged`) | 9 |
 | [Shape](controls/tiers/Shape.md) | `geometryTransform`, `stroke`, `dashPhase`, `dash`, `lineCap`, `lineWidth` | 6 |
 | [FilledShape](controls/tiers/FilledShape.md) | `fill` | 1 |
 | [CorneredShape](controls/tiers/CorneredShape.md) | `lineJoin`, `miterLimit` | 2 |
@@ -729,45 +729,44 @@ realizes the element and each of its members.
 `allowsDrop`, `area`, `backButtonTitle`, `background`, `barBackground`,
 `barButtonStyle`, `barEdge`, `barForegroundColor`, `barGroupSpacing`,
 `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`, `columns`,
-`columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`, `dash`,
-`dashPhase`, `data`, `date`, `dividerStyle`, `dividerThickness`, `dragText`,
-`drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`,
-`floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`,
-`format`, `from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`,
-`gridRow`, `gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
-`hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
-`horizontalTextAlignment`, `icon`, `iconSide`, `iconSize`, `iconSpacing`,
-`ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`,
-`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
-`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
-`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
-`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
-`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
-`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
-`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
-`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`,
-`localDropScope`, `location`, `longPressDuration`, `margin`, `maximum`,
-`maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`, `meaning`,
-`menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`,
-`miterLimit`, `offIcon`, `opacity`, `options`, `optionsVersion`, `order`,
-`orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
-`pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
+`columnSpacing`, `contentMode`, `cornerRadius`, `dash`, `dashPhase`, `data`,
+`date`, `dividerStyle`, `dividerThickness`, `dragText`, `drawing`,
+`droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
+`fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `from`,
+`geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`,
+`growsWithText`, `height`, `hidesWhenInactive`, `hidesWithSidebar`,
+`horizontalAlignment`, `horizontalScrollIndicator`, `horizontalTextAlignment`,
+`icon`, `iconSide`, `iconSize`, `iconSpacing`, `ignoresInput`,
+`ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`, `isDraggable`,
+`isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`,
+`isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`,
+`isRefreshing`, `isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
+`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
+`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
+`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
+`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
+`lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`, `localDropScope`,
+`location`, `longPressDuration`, `margin`, `maximum`, `maximumHeight`,
+`maximumLength`, `maximumLines`, `maximumWidth`, `meaning`, `menuOpening`,
+`minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`,
+`offIcon`, `opacity`, `options`, `optionsVersion`, `order`, `orientation`,
+`orientations`, `padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`,
+`pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
 `preferredHeight`, `preferredWidth`, `presentationFrame`, `progress`, `region`,
 `role`, `rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`,
 `safeAreaInset`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
-`selectedIndex`, `selectedItems`, `selectedTab`, `selection`, `selectionLength`,
-`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
-`showsCloseButton`, `showsContent`, `showsMenuArrow`, `showsNavigationBar`,
-`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
-`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
-`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
-`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
-`swipeThreshold`, `tapCount`, `text`, `textCase`, `textColor`,
-`textDecorations`, `textRole`, `time`, `tint`, `title`, `to`, `tooltip`,
-`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
-`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
+`selectedIndex`, `selectedItems`, `selectedTab`, `selection`, `selectionMode`,
+`shape`, `shows`, `showsBackButton`, `showsClearButton`, `showsCloseButton`,
+`showsContent`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
+`showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
+`sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
+`spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
+`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`,
+`text`, `textCase`, `textColor`, `textDecorations`, `textRole`, `time`, `tint`,
+`title`, `to`, `tooltip`, `transition`, `transitionID`, `transitionScope`,
+`translationX`, `translationY`, `userAgent`, `value`, `verticalAlignment`,
+`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
+`windowValue`, `wraps`, `x`, `y`, `zIndex`.
 
 ### Events
 

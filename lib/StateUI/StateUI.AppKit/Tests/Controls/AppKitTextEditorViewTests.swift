@@ -19,8 +19,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
         editor.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
             backgroundColor: .white, font: .systemFont(ofSize: 22), horizontalAlignment: .center, enabled: true,
-            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), cursorPosition: nil,
-            selectionLength: nil, writeSelection: false, growsWithText: false)
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), selection: nil, writeSelection: false, growsWithText: false)
         editor.layoutSubtreeIfNeeded()
 
         let ink = try XCTUnwrap(try inkBounds(of: editor, where: isRed), "the placeholder is drawn")
@@ -44,8 +43,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
             readOnly: false,
             maximumLength: 20,
             traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false,
             growsWithText: false)
 
@@ -150,8 +148,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
             readOnly: false,
             maximumLength: maximumLength,
             traits: InputTraits(spellChecked: true, predicted: true, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false,
             growsWithText: growsWithText)
     }

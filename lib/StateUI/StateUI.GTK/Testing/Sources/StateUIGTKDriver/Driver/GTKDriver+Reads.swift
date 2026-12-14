@@ -85,18 +85,13 @@ extension GTKDriver {
         case .placeholder: return .some(gtk_text_get_placeholder_text(words).map { String(cString: $0).memberValue })
         // GTK counts in Unicode scalars; the characters they cover are read back
         // (`InputWordsArithmetic.characterSelection`).
-        case .cursorPosition, .selectionLength, .selection:
+        case .selection:
             let words = gtk_editable_get_text(editable).map { String(cString: $0) } ?? ""
             var (start, end): (Int32, Int32) = (0, 0)
             _ = gtk_editable_get_selection_bounds(editable, &start, &end)
-            let caret = InputWordsArithmetic.characterSelection(
-                scalarStart: Int(gtk_editable_get_position(editable)), length: 0, in: words).start
             let selection = InputWordsArithmetic.characterSelection(scalarStart: Int(start), length: Int(end - start),
                 in: words)
-            if property == .selection {
-                return TextSelection(start: selection.start, count: selection.length).memberValue
-            }
-            return (property == .cursorPosition ? caret : selection.length).memberValue
+            return TextSelection(start: selection.start, count: selection.length).memberValue
         case .isReadOnly: return (gtk_editable_get_editable(editable) == 0).memberValue
         case .isPassword: return (gtk_text_get_visibility(words) == 0).memberValue
         case .horizontalTextAlignment: return Self.alignment(gtk_editable_get_alignment(editable)).memberValue
@@ -121,23 +116,17 @@ extension GTKDriver {
                 $0.isEmpty ? nil : $0.memberValue
             })
         // GTK counts in Unicode scalars; the characters they cover are read back.
-        case .cursorPosition, .selectionLength, .selection:
+        case .selection:
             var (first, last) = (GtkTextIter(), GtkTextIter())
             gtk_text_buffer_get_bounds(buffer, &first, &last)
             let text = gtk_text_buffer_get_text(buffer, &first, &last, 0)
             defer { g_free(text) }
             let words = text.map { String(cString: $0) } ?? ""
-            var (cursor, start, end) = (GtkTextIter(), GtkTextIter(), GtkTextIter())
-            gtk_text_buffer_get_iter_at_mark(buffer, &cursor, gtk_text_buffer_get_insert(buffer))
+            var (start, end) = (GtkTextIter(), GtkTextIter())
             _ = gtk_text_buffer_get_selection_bounds(buffer, &start, &end)
-            let caret = InputWordsArithmetic.characterSelection(
-                scalarStart: Int(gtk_text_iter_get_offset(&cursor)), length: 0, in: words).start
             let (from, to) = (Int(gtk_text_iter_get_offset(&start)), Int(gtk_text_iter_get_offset(&end)))
             let selection = InputWordsArithmetic.characterSelection(scalarStart: from, length: to - from, in: words)
-            if property == .selection {
-                return TextSelection(start: selection.start, count: selection.length).memberValue
-            }
-            return (property == .cursorPosition ? caret : selection.length).memberValue
+            return TextSelection(start: selection.start, count: selection.length).memberValue
         case .isReadOnly: return (gtk_text_view_get_editable(text) == 0).memberValue
         case .horizontalTextAlignment:
             let justified = gtk_text_view_get_justification(text)

@@ -111,19 +111,14 @@ extension WinUIRegistrations {
     private static let boxMembers = PropertyList(
         TextInputContract.isReadOnly, TextInputContract.isSpellCheckEnabled, TextInputContract.isTextPredictionEnabled,
         TextInputContract.inputPurpose, TextAlignmentElementContract.horizontalTextAlignment,
-        TextInputContract.placeholderColor, TextInputContract.cursorPosition, TextInputContract.selectionLength,
-        TextInputContract.selection)
+        TextInputContract.placeholderColor, TextInputContract.selection)
 
     private static func applyBox<Realized: ElementContract>(_ view: WinUITextInputView, _ values: ElementValues<Realized>) {
         view.setBehavior(readOnly: values[TextInputContract.isReadOnly] ?? false, traits: InputTraits(values))
         view.setLook(
             alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
             placeholderColor: values[TextInputContract.placeholderColor]?.memberValue)
-        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
-            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
-        }
-        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
-            || values.changed(TextInputContract.selectionLength), let asked {
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
             view.select(start: asked.start, length: asked.count)
         }
     }

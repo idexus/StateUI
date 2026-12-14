@@ -1,5 +1,4 @@
-# revision 11.2
-SearchField.cursorPosition: ✅
+# revision 12.2
 SearchField.inputPurpose: ✅
 SearchField.isReadOnly: ✅
 SearchField.isSpellCheckEnabled: – Android has no switch for spell checking alone: its marks go with the suggestions, which `isTextPredictionEnabled` turns off.
@@ -8,9 +7,7 @@ SearchField.maximumLength: ✅
 SearchField.placeholderColor: ✅
 SearchField.selection: ✅
 SearchField.selectionChanged: ✅
-SearchField.selectionLength: ✅
 SearchField.textChanged: ✅
-TextEditor.cursorPosition: ✅
 TextEditor.inputPurpose: ✅
 TextEditor.isReadOnly: ✅
 TextEditor.isSpellCheckEnabled: – Android has no switch for spell checking alone: its marks go with the suggestions, which `isTextPredictionEnabled` turns off.
@@ -19,9 +16,7 @@ TextEditor.maximumLength: ✅
 TextEditor.placeholderColor: ✅
 TextEditor.selection: ✅
 TextEditor.selectionChanged: ✅
-TextEditor.selectionLength: ✅
 TextEditor.textChanged: ✅
-TextField.cursorPosition: ✅
 TextField.inputPurpose: ✅
 TextField.isReadOnly: ✅
 TextField.isSpellCheckEnabled: – Android has no switch for spell checking alone: its marks go with the suggestions, which `isTextPredictionEnabled` turns off.
@@ -30,5 +25,4 @@ TextField.maximumLength: ✅
 TextField.placeholderColor: ✅
 TextField.selection: ✅
 TextField.selectionChanged: ✅
-TextField.selectionLength: ✅
 TextField.textChanged: ✅

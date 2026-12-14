@@ -69,21 +69,6 @@ extension TextInputProperties {
 }
 
 extension TextInput {
-    /// Where the caret sits, counted in characters from the start.
-    ///
-    /// Typing moves it by itself; write it to put the caret somewhere else,
-    /// such as the end of text just filled in. A position past the end lands
-    /// at the end.
-    public func cursorPosition(_ value: Int) -> Modified {
-        setValue(TextInputContract.cursorPosition, value)
-    }
-
-    /// `cursorPosition` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func cursorPosition(_ state: Binding<Int>) -> Modified {
-        twin(TextInputContract.cursorPosition, by: state)
-    }
-
     /// `isReadOnly` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func isReadOnly(_ state: Binding<Bool>) -> Modified {
@@ -136,20 +121,5 @@ extension TextInput {
     ///     TextEditor($draft).selection($selection)
     public func selection(_ state: Binding<TextSelection>) -> Modified {
         plain(TextInputContract.selection.token, by: state, direction: .inOut)
-    }
-
-    /// How many characters from the caret are selected, 0 being none.
-    ///
-    ///     TextField($name).cursorPosition(0).selectionLength(name.count)
-    ///
-    /// selects the lot, for a field filled in for the user to replace.
-    public func selectionLength(_ value: Int) -> Modified {
-        setValue(TextInputContract.selectionLength, value)
-    }
-
-    /// `selectionLength` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func selectionLength(_ state: Binding<Int>) -> Modified {
-        twin(TextInputContract.selectionLength, by: state)
     }
 }

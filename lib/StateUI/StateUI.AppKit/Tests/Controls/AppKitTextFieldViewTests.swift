@@ -13,14 +13,14 @@ import XCTest
 final class AppKitTextFieldViewTests: XCTestCase {
     /// The render that follows a keystroke carries the typed text back. It
     /// must not move the caret the user is typing at, even when the entry
-    /// describes a caret position: only a change of that position moves it.
+    /// describes a selection: only a change of that selection moves it.
     @MainActor
     func testReapplyingTheTypedTextKeepsTheUsersCaret() throws {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("")
-        entry.properties[.cursorPosition] = .number(0)
+        entry.properties[.selection] = TextSelection().memberValue
         host.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
@@ -308,8 +308,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
             secure: secure,
             maximumLength: maximumLength,
             traits: traits,
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
     }
 

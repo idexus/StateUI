@@ -34,7 +34,7 @@ final class GTKTextInputViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("First")
-                    TextField(words.projectedValue).cursorPosition(2).selectionLength(3)
+                    TextField(words.projectedValue).selection(TextSelection(start: 2, count: 3))
                 }
             }
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
@@ -63,8 +63,8 @@ final class GTKTextInputViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("First")
-                    TextField(words.projectedValue).cursorPosition(1).selectionLength(1)
-                    TextEditor(words.projectedValue).cursorPosition(1).selectionLength(1)
+                    TextField(words.projectedValue).selection(TextSelection(start: 1, count: 1))
+                    TextEditor(words.projectedValue).selection(TextSelection(start: 1, count: 1))
                 }
             }
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
@@ -238,8 +238,7 @@ final class GTKTextInputViewTests: XCTestCase {
                         .inputPurpose(.email)
                         .horizontalTextAlignment(.center)
                         .isPassword(true)
-                        .cursorPosition(2)
-                        .selectionLength(3)
+                        .selection(TextSelection(start: 2, count: 3))
                     TextField("")
                 }
             }

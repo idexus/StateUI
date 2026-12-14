@@ -145,7 +145,6 @@ extension NodeType {
     static let iconSize = IconPlacementElementContract.iconSize.token
     static let cornerRadius = RectangleContract.cornerRadius.token
     static let selectedTab = TabViewContract.selectedTab.token
-    static let cursorPosition = TextInputContract.cursorPosition.token
     static let data = PathContract.data.token
     static let date = DatePickerContract.date.token
     static let localDragScope = ViewContract.localDragScope.token
@@ -260,7 +259,6 @@ extension NodeType {
     static let scrollOffset = ScrollViewContract.scrollOffset.token
     static let selectedIndex = ChoiceElementContract.selectedIndex.token
     static let selection = TextInputContract.selection.token
-    static let selectionLength = TextInputContract.selectionLength.token
     static let hidesWithSidebar = ToolbarGroupContract.hidesWithSidebar.token
     static let standsAlone = ToolbarGroupContract.standsAlone.token
     static let dashPhase = ShapeContract.dashPhase.token

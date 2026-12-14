@@ -435,10 +435,8 @@ A selection past the words' end is held to them, so `count: .max` selects to
 the end. Typing writes the words first and the selection after them; a
 selection the application writes is shown and comes back as nobody's. On
 WinUI a search field keeps its caret to itself, and its selection is neither
-placed nor told. `cursorPosition` and `selectionLength` place the caret and
-the selection as two numbers and are told nothing back. `maximumLength`
-limits accepted content; the other choices are separate semantic
-capabilities, each a property of its own:
+placed nor told. `maximumLength` limits accepted content; the other choices
+are separate semantic capabilities, each a property of its own:
 
 | Modifier | On | Meaning |
 | --- | --- | --- |
