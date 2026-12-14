@@ -152,7 +152,8 @@ final class WinUIConformanceTests: XCTestCase {
     func testShortcutElement() { conform(ShortcutElementFamily.self) }
     func testIconElement() { conform(IconElementFamily.self) }
     func testBackgroundElement() { conform(BackgroundElementFamily.self) }
-    func testEnabledElement() { conform(EnabledElementFamily.self) }
+    func testEnabledElement1() { conform(EnabledElementFamily.self, part: Conformance.Part(1, of: 2)) }
+    func testEnabledElement2() { conform(EnabledElementFamily.self, part: Conformance.Part(2, of: 2)) }
     func testClickElement() { conform(ClickElementFamily.self) }
     func testRangeElement() { conform(RangeElementFamily.self) }
     func testSubmitElement() { conform(SubmitElementFamily.self) }
