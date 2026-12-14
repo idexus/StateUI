@@ -17,6 +17,9 @@ import StateUI
     case enterWords(String)
     /// A field's words, as typing leaves them.
     case type(String)
+    /// A part of a field's text selected - the caret put, where it holds no character - as the keyboard, the
+    /// pointer or a finger does it.
+    case selectText(TextSelection)
     /// Enter pressed in a field.
     case submit
     /// A choice picked from a list, or a tab, by its place.
@@ -120,6 +123,7 @@ import StateUI
         case .step: "step"
         case .enterWords: "enterWords"
         case .type: "type"
+        case .selectText: "selectText"
         case .submit: "submit"
         case .choose: "choose"
         case .open: "open"

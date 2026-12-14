@@ -85,6 +85,12 @@ enum WinUICallbacks {
                 let text = utf8.map { String(cString: $0) } ?? ""
                 MainActor.assumeIsolated { (WinUIView.find(view) as? WinUITextInputView)?.typed(text, composing: composing) }
             },
+            selectionChanged: { view, start, length, composing in
+                MainActor.assumeIsolated {
+                    (WinUIView.find(view) as? WinUITextInputView)?
+                        .selectionMoved(start: Int(start), length: Int(length), composing: composing)
+                }
+            },
             promptTyped: { ticket, utf8, composing in
                 let words = utf8.map { String(cString: $0) } ?? ""
                 MainActor.assumeIsolated { WinUIRuntime.shared?.promptTyped(ticket: ticket, words, composing: composing) }

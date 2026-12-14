@@ -1,4 +1,4 @@
-# revision 10.3
+# revision 11.3
 SearchField.cursorPosition: cannot read cursorPosition of SearchField - AppKit's driver has no path for it yet
 SearchField.inputPurpose: ☑️ A Mac has no keyboard on the screen: a purpose sets capitals, spell checking, correction, prediction and what macOS fills the words in with, no keys.
 SearchField.isReadOnly: ✅
@@ -6,6 +6,8 @@ SearchField.isSpellCheckEnabled: cannot read isSpellCheckEnabled of SearchField 
 SearchField.isTextPredictionEnabled: ✅
 SearchField.maximumLength: ✅
 SearchField.placeholderColor: ✅
+SearchField.selection: ◐ cannot read selection of SearchField - AppKit's driver has no path for it yet
+SearchField.selectionChanged: ✅
 SearchField.selectionLength: cannot read selectionLength of SearchField - AppKit's driver has no path for it yet
 SearchField.textChanged: ✅
 TextEditor.cursorPosition: ✅
@@ -15,6 +17,8 @@ TextEditor.isSpellCheckEnabled: ✅
 TextEditor.isTextPredictionEnabled: ✅
 TextEditor.maximumLength: ✅
 TextEditor.placeholderColor: ✅
+TextEditor.selection: ✅
+TextEditor.selectionChanged: ✅
 TextEditor.selectionLength: ✅
 TextEditor.textChanged: ✅
 TextField.cursorPosition: cannot read cursorPosition of TextField - AppKit's driver has no path for it yet
@@ -24,5 +28,7 @@ TextField.isSpellCheckEnabled: cannot read isSpellCheckEnabled of TextField - Ap
 TextField.isTextPredictionEnabled: ✅
 TextField.maximumLength: ✅
 TextField.placeholderColor: ✅
+TextField.selection: ◐ cannot read selection of TextField - AppKit's driver has no path for it yet
+TextField.selectionChanged: ✅
 TextField.selectionLength: cannot read selectionLength of TextField - AppKit's driver has no path for it yet
 TextField.textChanged: ✅

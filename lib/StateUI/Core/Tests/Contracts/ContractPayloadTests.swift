@@ -58,6 +58,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.longPressed)
         check(OpenedLinkElementContract.linkOpened, [.string("notes://note/7")])
         check(TextInputContract.textChanged, [.string("typed")])
+        check(TextInputContract.selectionChanged, [.numbers([2, 3])])
         check(ClickElementContract.clicked)
         check(HoverElementContract.pointerEntered)
         check(HoverElementContract.pointerExited)

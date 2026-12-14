@@ -15537,7 +15537,7 @@ enum Listings {
         @State private var name = ""
         @State private var editing = false
         @State private var code = ""
-        @State private var selectAll = false
+        @State private var selection = TextSelection()
         @State private var email = ""
         @State private var done = 0
         @State private var hidden = true
@@ -15549,8 +15549,9 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // The greeting below reads `name` and the caret below reads `code`,
-                // so a keystroke in either builds this closure; the fields read
+                // The greeting below reads `name` and the words under the serial
+                // number read its selection, so a keystroke in the name or a caret
+                // moved in the number builds this closure; the fields read
                 // nothing - they are handed the state - and typing an address or a
                 // password builds nothing at all.
                 DebugInfoLabel()
@@ -15577,9 +15578,10 @@ enum Listings {
                     .horizontalTextAlignment(.center)
 
                 // A field for something that is not prose: the platform's
-                // underline and its next-word guesses only get in the way, the
-                // caret can be put where the user did not, and every letter
-                // typed stands in capitals, as a serial number's do.
+                // underline and its next-word guesses only get in the way, every
+                // letter typed stands in capitals, as a serial number's do, and
+                // its selection is a state: the field shows the one written and
+                // writes back the one its user makes.
                 TextField($code)
                     .accessibilityIdentifier("entry.code")
                     .accessibilityLabel("Serial number")
@@ -15587,15 +15589,17 @@ enum Listings {
                     .textCase(.uppercase)
                     .isSpellCheckEnabled(false)
                     .isTextPredictionEnabled(false)
-                    .cursorPosition(selectAll ? 0 : code.count)
-                    .selectionLength(selectAll ? code.count : 0)
+                    .selection($selection)
 
-                // SELECTING IS SOMETHING THAT HAPPENS, so it is a button rather
-                // than a switch - and it says which of the two it will do next,
-                // because a press has to WRITE a value the field has not been
-                // given: a value the patch leaves out means unchanged, so a press
-                // that asks for the selection the field already has says nothing.
-                Button(selectAll ? "Clear the selection" : "Select the lot") { selectAll.toggle() }
+                Text("\(selection.count) selected from \(selection.start)")
+                    .accessibilityIdentifier("entry.selection")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .horizontalTextAlignment(.center)
+
+                // A count past the words' end is held to them: `.max` selects
+                // the lot, and a start at their end puts the caret after them.
+                Button(selection.count == 0 ? "Select the lot" : "Clear the selection", action: selectOrClear)
                     .horizontalAlignment(.center)
 
                 TextField("read only")
@@ -15657,6 +15661,10 @@ enum Listings {
                     .shape(.capsule)
             }
             .spacing(12)
+        }
+
+        private func selectOrClear() {
+            selection = selection.count == 0 ? TextSelection(start: 0, count: .max) : TextSelection(start: code.count)
         }
         """#,
         "TextSample": #"""

@@ -259,6 +259,7 @@ extension NodeType {
     static let scaleY = VisualElementContract.scaleY.token
     static let scrollOffset = ScrollViewContract.scrollOffset.token
     static let selectedIndex = ChoiceElementContract.selectedIndex.token
+    static let selection = TextInputContract.selection.token
     static let selectionLength = TextInputContract.selectionLength.token
     static let hidesWithSidebar = ToolbarGroupContract.hidesWithSidebar.token
     static let standsAlone = ToolbarGroupContract.standsAlone.token
@@ -368,6 +369,7 @@ extension NodeType {
     static let stopped = SessionElementContract.stopped.token
     static let swiped = ViewContract.swiped.token
     static let tapped = ViewContract.tapped.token
+    static let selectionChanged = TextInputContract.selectionChanged.token
     static let textChanged = TextInputContract.textChanged.token
     static let timeChanged = TimePickerContract.timeChanged.token
     static let toggled = ToggleElementContract.toggled.token

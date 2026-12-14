@@ -407,11 +407,38 @@ stands at least as wide as twenty digits and as its placeholder, in its own
 font, on every platform; a width, a `.fill` column or an area given to it
 stands instead.
 
-`cursorPosition` and `selectionLength` place the native caret and selection;
-the host does not report them back. The host remains responsible for valid
-positions after native text normalization. `maximumLength` limits accepted
-content; the other choices are separate semantic capabilities, each a property
-of its own:
+A field's selection is one value, `TextSelection`: where it starts and how
+many characters it holds, the caret alone where it holds none. Both count
+characters as a reader sees them, on every platform. `.selection($selection)`
+carries it both ways - the field shows each selection the state is written,
+and writes back the one its user makes by the keyboard, the pointer or a
+finger - and `.selection(_:)` with a value places it once:
+
+```swift
+struct NotePage: View {
+    @State private var draft = "A note"
+    @State private var selection = TextSelection()
+
+    var body: some View {
+        VStack {
+            TextEditor($draft)
+                .selection($selection)
+            Text("\(selection.count) selected from \(selection.start)")
+            Button("Select the lot") { selection = TextSelection(start: 0, count: .max) }
+            Button("Go to end") { selection = TextSelection(start: draft.count) }
+        }
+    }
+}
+```
+
+A selection past the words' end is held to them, so `count: .max` selects to
+the end. Typing writes the words first and the selection after them; a
+selection the application writes is shown and comes back as nobody's. On
+WinUI a search field keeps its caret to itself, and its selection is neither
+placed nor told. `cursorPosition` and `selectionLength` place the caret and
+the selection as two numbers and are told nothing back. `maximumLength`
+limits accepted content; the other choices are separate semantic
+capabilities, each a property of its own:
 
 | Modifier | On | Meaning |
 | --- | --- | --- |

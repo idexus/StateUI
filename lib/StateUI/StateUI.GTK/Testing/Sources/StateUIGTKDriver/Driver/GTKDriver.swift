@@ -349,6 +349,11 @@ final class GTKDriver: HostDriver {
             type(words, into: field, keys: gtk_editable_get_delegate(field.widget.opaque))
         case (.type(let words), let editor as GTKTextEditorView):
             type(words, into: editor, keys: OpaquePointer(gtk_scrolled_window_get_child(editor.widget.opaque)))
+        // A selection made as the keyboard and the pointer make it: the range put, which GTK tells of.
+        case (.selectText(let selection), let field as GTKTextFieldView):
+            field.select(start: selection.start, length: selection.count)
+        case (.selectText(let selection), let editor as GTKTextEditorView):
+            editor.select(start: selection.start, length: selection.count)
         case (.submit, let field as GTKTextFieldView): GTKTestHost.emit(field.widget.opaque, "activate")
         case (.focus, let view?): gtk_widget_grab_focus(view.widget)
         // Orca's press: the action a panel offers assistive technology.

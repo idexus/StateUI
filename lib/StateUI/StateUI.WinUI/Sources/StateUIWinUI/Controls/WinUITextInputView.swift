@@ -20,6 +20,35 @@ class WinUITextInputView: WinUIView {
     /// What the view does when the user submits it: Enter in a field, a search box's query.
     var onSubmitted: (() -> Void)?
 
+    /// What the view does when its user moved the selection, and what of the selection the tree hears.
+    /// Design: docs/design/platforms/winui/controls.md#a-fields-selection
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    private var selections = SelectionReports()
+
+    /// The text box says its selection moved to `length` UTF-16 units from `start`.
+    func selectionMoved(start: Int, length: Int, composing: Bool) {
+        let words = text
+        let stands = InputWordsArithmetic.characterSelection(utf16Start: start, length: length, in: words)
+        guard let moved = selections.moved(
+            to: TextSelection(start: stands.start, count: stands.length), in: words, writing: ProgramWrite.isWriting,
+            composing: composing)
+        else { return }
+        onSelectionChanged?(moved)
+    }
+
+    /// How many facts the relay reads off a text box, and which is its selection's start; its length follows.
+    private static let factCount = 9
+    private static let selectionStartFact = 5
+
+    /// The selection the text box holds, in the characters a reader counts.
+    private var standingSelection: TextSelection {
+        var facts = [Int32](repeating: 0, count: Self.factCount)
+        stateui_winui_field_facts(handle, &facts)
+        let stands = InputWordsArithmetic.characterSelection(
+            utf16Start: Int(facts[Self.selectionStartFact]), length: Int(facts[Self.selectionStartFact + 1]), in: text)
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
     /// The most characters the user can type; nil for no bound.
     var maximumLength: Int?
 
@@ -53,6 +82,7 @@ class WinUITextInputView: WinUIView {
     /// Writes the words where they differ from the view's, with the caret after them.
     func setText(_ text: String) {
         stateui_winui_field_set_text(handle, text)
+        selections.wordsWritten(text)
     }
 
     /// The words shown while there are none.
@@ -102,8 +132,12 @@ class WinUITextInputView: WinUIView {
     /// Puts the caret `start` characters in and selects `length` from it, in the UTF-16 units WinUI counts
     /// (`InputWordsArithmetic.utf16Selection`).
     func select(start: Int, length: Int) {
-        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: text)
-        stateui_winui_field_select(handle, Int32(clamping: units.start), Int32(clamping: units.length))
+        let words = text
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
+        ProgramWrite.perform {
+            stateui_winui_field_select(handle, Int32(clamping: units.start), Int32(clamping: units.length))
+        }
+        selections.applied(TextSelection(start: start, count: length), in: words)
     }
 
     /// The words changed: kept in the field's case within `maximumLength` - as typed while an input method is
@@ -117,11 +151,13 @@ class WinUITextInputView: WinUIView {
             ProgramWrite.perform { setText(cut) }
         }
         onTextChanged?(kept)
+        if let moved = selections.wordsTold(kept, selection: standingSelection) { onSelectionChanged?(moved) }
     }
 
     override func detach() {
         super.detach()
         onTextChanged = nil
+        onSelectionChanged = nil
         onSubmitted = nil
         // Gone from the tree, the field is typed into no more.
         stateui_winui_hear_focus(handle, number, false)

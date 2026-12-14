@@ -8,7 +8,7 @@ import AppKit
 
 /// A native multiline editor whose scroll ownership stays inside the control.
 @MainActor
-final class AppKitTextEditorView: NSView, NSTextViewDelegate {
+final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTelling {
     /// What the editor's keyboard and its checking of the words do.
     private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 
@@ -20,6 +20,13 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
     private let placeholder = AppKitTextEditorPlaceholder()
 
     var onTextChanged: ((String) -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { textView }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        selectionMoved()
+    }
     private(set) var maximumLength: Int?
 
     /// The case the view holds its words in; nil for as they are typed.
@@ -176,6 +183,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         ProgramWrite.perform {
             textView.string = text
         }
+        selectionReports.wordsWritten(text)
         updatePlaceholder()
         invalidateMeasurements()
     }
@@ -195,6 +203,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         updatePlaceholder()
         invalidateMeasurements()
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
     /// The text checking the user's typing runs follows the editor's traits.
@@ -214,10 +223,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
     /// the caret where the user put it.
     private func applySelection() {
         guard cursorPosition != nil || selectionLength != nil else { return }
-        let words = textView.string
-        let selection = InputWordsArithmetic.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
-        textView.selectedRange = NSRange(location: selection.start, length: selection.length)
+        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
     }
 
     var placeholderForTesting: String { placeholder.stringValue }

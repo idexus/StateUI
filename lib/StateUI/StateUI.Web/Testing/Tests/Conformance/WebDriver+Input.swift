@@ -75,6 +75,12 @@ extension WebDriver {
             try type(words, into: e, part: "input")
             press("Enter")
         case (.type(let words), is WebTextInputView): try type(words, into: e)
+        // A selection made as the keyboard and the pointer make it: the field focused and the range put, which the
+        // browser tells of.
+        case (.selectText(let selection), is WebTextInputView):
+            let words = try WebBrowser.evaluate("(e.focus(), e.value)", on: e) ?? ""
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: words)
+            try WebBrowser.run("e.setSelectionRange(\(units.start), \(units.start + units.length))", on: e)
         case (.close, is WebPopoverView):
             // Escape, which takes the popover over everything down as the browser's own.
             press("Escape")

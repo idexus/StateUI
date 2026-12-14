@@ -36,6 +36,11 @@ namespace {
             auto bytes = winrt::to_string(sender.Text());
             callbacks.textChanged(view, bytes.c_str(), composing.count(view) > 0);
         }));
+        box.SelectionChanged(guarded("handling SelectionChanged",
+            [view](IInspectable const &sender, xaml::RoutedEventArgs const &) {
+            auto box = sender.as<controls::TextBox>();
+            callbacks.selectionChanged(view, box.SelectionStart(), box.SelectionLength(), composing.count(view) > 0);
+        }));
         box.TextCompositionStarted(guarded("handling TextCompositionStarted",
             [view](controls::TextBox const &, controls::TextCompositionStartedEventArgs const &) { composing.insert(view); }));
         box.TextCompositionEnded(guarded("handling TextCompositionEnded",

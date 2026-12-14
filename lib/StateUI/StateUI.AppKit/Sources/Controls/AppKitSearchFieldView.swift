@@ -8,8 +8,17 @@ import AppKit
 
 /// AppKit's native search field with separate edit and submit reports.
 @MainActor
-final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
+final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitSelectionTelling {
     var onTextChanged: ((String) -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { currentEditor() }
+
+    /// The search is its editor's delegate: it hears the selection move.
+    @objc(textViewDidChangeSelection:)
+    func textViewDidChangeSelection(_ notification: Notification) {
+        selectionMoved()
+    }
     var onSubmitted: (() -> Void)?
     private(set) var maximumLength: Int?
 
@@ -148,6 +157,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
             stringValue = text
             currentEditor()?.string = text
         }
+        selectionReports.wordsWritten(text)
     }
 
     func controlTextDidBeginEditing(_ notification: Notification) {
@@ -172,6 +182,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
         told = typed
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
     /// Return submits the search; AppKit's cancel button empties the field and sends the same action - heard as the
@@ -202,14 +213,8 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard let editor = currentEditor(),
-              cursorPosition != nil || selectionLength != nil
-        else { return }
-
-        let words = editor.string
-        let selection = InputWordsArithmetic.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
-        editor.selectedRange = NSRange(location: selection.start, length: selection.length)
+        guard cursorPosition != nil || selectionLength != nil else { return }
+        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
     }
 
     var placeholderStringForTesting: String? {

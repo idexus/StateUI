@@ -47,6 +47,7 @@ extension AndroidDriver {
             // The scrim's tap hides the sidebar, the bar's button shows it: both the host's own entry.
             (element.native as? AndroidElement)?.changeSidebarVisibility(to: !split.isPresented)
         case (.type(let words), let field as AndroidTextInputView): Self.type(words, into: field)
+        case (.selectText(let selection), let field as AndroidTextInputView): Self.select(selection, in: field)
         case (.submit, let field as AndroidTextInputView):
             // The keyboard's own action, as the field's return key says it - done where it says nothing.
             let action = Java.callInt(field.reference, Self.getImeOptions) & 0xff
@@ -278,6 +279,19 @@ extension AndroidDriver {
             else { return }
             _ = Java.callBool(connection, setSelection, .int(0), .int(Java.callInt(editable, length)))
             _ = Java.callBool(connection, commitText, .object(Java.string(words)), .int(1))
+        }
+    }
+
+    /// Selects in a field as a keyboard does: through the input connection the field gives a keyboard, in the
+    /// UTF-16 units Android counts in.
+    private static func select(_ selection: TextSelection, in field: AndroidTextInputView) {
+        Java.frame {
+            let info = Java.new(editorInfo, newEditorInfo)
+            guard let connection = Java.callObject(field.reference, onCreateInputConnection, .object(info.reference))
+            else { return }
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: field.text)
+            _ = Java.callBool(
+                connection, setSelection, .int(Int32(units.start)), .int(Int32(units.start + units.length)))
         }
     }
 

@@ -1003,6 +1003,9 @@ swift.conformance TextRole: Swift.Equatable
 swift.conformance TextRole: Swift.Hashable
 swift.conformance TextRole: Swift.RawRepresentable
 swift.conformance TextRole: Swift.Sendable
+swift.conformance TextSelection: Swift.Equatable
+swift.conformance TextSelection: Swift.Hashable
+swift.conformance TextSelection: Swift.Sendable
 swift.conformance TextSpan: Swift.Sendable
 swift.conformance TextSpanContract: StateUI.WornContract
 swift.conformance TextSpanContract: Swift.Sendable
@@ -1884,6 +1887,7 @@ swift.init TextEditor.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init TextEditor.init(_:): @MainActor init(_ text: String)
 swift.init TextField.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init TextField.init(_:): @MainActor init(_ text: String)
+swift.init TextSelection.init(start:count:): init(start: Int = 0, count: Int = 0)
 swift.init TextSpan.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init TextSpan.init(_:): @MainActor init(_ text: String)
 swift.init Ticker.init(every:limit:onTick:): @MainActor init(every interval: Duration, limit: Int? = nil, onTick: Ticker.Tick? = nil)
@@ -9244,6 +9248,8 @@ swift.method SearchField.samples(_:into:_:): @MainActor func samples<Value>(_ ke
 swift.method SearchField.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method SearchField.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
+swift.method SearchField.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
 swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method SearchField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
@@ -11945,6 +11951,8 @@ swift.method TextEditor.samples(_:into:_:): @MainActor func samples<Value>(_ key
 swift.method TextEditor.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method TextEditor.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
+swift.method TextEditor.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
 swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextEditor.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
@@ -12177,6 +12185,8 @@ swift.method TextField.samples(_:into:_:): @MainActor func samples<Value>(_ key:
 swift.method TextField.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method TextField.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
+swift.method TextField.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
 swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextField.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
@@ -12223,6 +12233,8 @@ swift.method TextInput.onTextChanged(_:): @MainActor func onTextChanged(_ handle
 swift.method TextInput.onTextChanged(gate:_:): @MainActor func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method TextInput.onTextChanged(policy:_:): @MainActor func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method TextInput.placeholderColor(_:): @MainActor func placeholderColor(_ state: Binding<Color>) -> Self.Modified
+swift.method TextInput.selection(_:): @MainActor func selection(_ state: Binding<TextSelection>) -> Self.Modified
+swift.method TextInput.selection(_:): @MainActor func selection(_ value: TextSelection) -> Self.Modified
 swift.method TextInput.selectionLength(_:): @MainActor func selectionLength(_ state: Binding<Int>) -> Self.Modified
 swift.method TextInput.selectionLength(_:): @MainActor func selectionLength(_ value: Int) -> Self.Modified
 swift.method TextInputProperties.inputPurpose(_:): @MainActor func inputPurpose(_ value: InputPurpose) -> Self.Modified
@@ -14211,6 +14223,8 @@ swift.property TabView.body: @MainActor var body: Never { get }
 swift.property Text.body: @MainActor var body: Never { get }
 swift.property TextEditor.body: @MainActor var body: Never { get }
 swift.property TextField.body: @MainActor var body: Never { get }
+swift.property TextSelection.count: var count: Int
+swift.property TextSelection.start: var start: Int
 swift.property Ticker.$interval: @MainActor var $interval: Binding<Duration> { get }
 swift.property Ticker.$limit: @MainActor var $limit: Binding<Int?> { get }
 swift.property Ticker.interval: @State @MainActor var interval: Duration { get set }
@@ -14431,6 +14445,7 @@ swift.struct Text: @MainActor struct Text
 swift.struct TextDecorations: struct TextDecorations
 swift.struct TextEditor: @MainActor struct TextEditor
 swift.struct TextField: @MainActor struct TextField
+swift.struct TextSelection: struct TextSelection
 swift.struct TextSpan: @MainActor struct TextSpan
 swift.struct TimePicker: @MainActor struct TimePicker
 swift.struct TimeZoneName: struct TimeZoneName
@@ -15180,6 +15195,8 @@ swift.type.property TextInputContract.isTextPredictionEnabled: static let isText
 swift.type.property TextInputContract.maximumLength: static let maximumLength: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.name: static let name: String
 swift.type.property TextInputContract.placeholderColor: static let placeholderColor: ElementProperty<TextInputContract, Color>
+swift.type.property TextInputContract.selection: static let selection: ElementProperty<TextInputContract, TextSelection>
+swift.type.property TextInputContract.selectionChanged: static let selectionChanged: ElementEvent<TextInputContract, TextSelection>
 swift.type.property TextInputContract.selectionLength: static let selectionLength: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.textChanged: static let textChanged: ElementEvent<TextInputContract, String>
 swift.type.property TextSpanContract.name: static var name: String { get }

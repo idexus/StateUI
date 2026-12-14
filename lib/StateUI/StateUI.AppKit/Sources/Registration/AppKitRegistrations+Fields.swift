@@ -20,6 +20,7 @@ extension AppKitRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             entry.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            entry.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return entry
         }, members: { entry in
             entry.applies(Self.fieldMembers, TextFieldContract.isPassword) { view, values in
@@ -43,8 +44,8 @@ extension AppKitRegistrations {
                     secure: values[TextFieldContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
+                    cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
+                    selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
                     writeSelection: Self.writesSelection(values))
             }
             entry.applies(Self.outlineMembers) { view, values in
@@ -54,6 +55,7 @@ extension AppKitRegistrations {
                     shape: values[BorderElementContract.shape]?.memberValue)
             }
             entry.declares(TextInputContract.textChanged)
+            entry.declares(TextInputContract.selectionChanged)
             entry.declares(SubmitElementContract.submitted)
         })
 
@@ -62,6 +64,7 @@ extension AppKitRegistrations {
             editor.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
+            editor.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return editor
         }, members: { editor in
             editor.applies(Self.fieldMembers, TextEditorContract.growsWithText) { view, values in
@@ -84,8 +87,8 @@ extension AppKitRegistrations {
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
+                    cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
+                    selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
                     writeSelection: Self.writesSelection(values),
                     growsWithText: values[TextEditorContract.growsWithText] == true)
             }
@@ -96,6 +99,7 @@ extension AppKitRegistrations {
                     shape: values[BorderElementContract.shape]?.memberValue)
             }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
 
         registry.add(SearchFieldContract.self, create: { reports in
@@ -104,6 +108,7 @@ extension AppKitRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            search.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return search
         }, members: { search in
             search.applies(Self.fieldMembers, apply: Self.dressSearch)
@@ -111,6 +116,7 @@ extension AppKitRegistrations {
                 view.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
 
@@ -152,8 +158,8 @@ extension AppKitRegistrations {
             readOnly: values[TextInputContract.isReadOnly] ?? false,
             maximumLength: values[TextInputContract.maximumLength],
             traits: InputTraits(values),
-            cursorPosition: values[TextInputContract.cursorPosition],
-            selectionLength: values[TextInputContract.selectionLength],
+            cursorPosition: values[TextInputContract.selection]?.start ?? values[TextInputContract.cursorPosition],
+            selectionLength: values[TextInputContract.selection]?.count ?? values[TextInputContract.selectionLength],
             writeSelection: Self.writesSelection(values))
     }
 
@@ -170,7 +176,7 @@ extension AppKitRegistrations {
         TextAlignmentElementContract.horizontalTextAlignment, EnabledElementContract.isEnabled,
         TextInputContract.isReadOnly, TextInputContract.maximumLength, TextInputContract.isSpellCheckEnabled,
         TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.cursorPosition,
-        TextInputContract.selectionLength)
+        TextInputContract.selectionLength, TextInputContract.selection)
 
     /// The caret moves only where the tree moved it, never because something
     /// else about the field changed.
@@ -178,6 +184,7 @@ extension AppKitRegistrations {
         _ values: ElementValues<Realized>
     ) -> Bool {
         values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength)
+            || values.changed(TextInputContract.selection)
     }
 }
 

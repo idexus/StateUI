@@ -102,6 +102,11 @@ final class ToolkitlessDriver: HostDriver {
                 words, in: element.value(.textCase)?.enumeration.flatMap(TextCase.init(rawValue:)),
                 toBound: element.whole(.maximumLength), composing: false)
             element.reportUserChange(.text, .textChanged, .string(held ?? words), in: runtime)
+        case .selectText(let asked) where WornMembers.element(element.type, wears: TextInputContract.self) != false:
+            // Held to the words the field holds, as a host's field holds it, and told as its user's.
+            let words = element.value(.text)?.string ?? ""
+            let held = InputWordsArithmetic.heldSelection(asked, in: words)
+            element.reportUserChange(.selection, .selectionChanged, held.memberValue, in: runtime)
         case .submit where WornMembers.element(element.type, wears: SubmitElementContract.self) != false:
             element.send(.submitted, [], in: runtime)
         case .slide(let value) where element.type == .slider:

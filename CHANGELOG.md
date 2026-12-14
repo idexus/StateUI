@@ -825,6 +825,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A field's selection is a state.** `TextSelection(start:count:)` is the part of a field's text that is selected -
+  the caret alone where it holds no character - counted in characters as a reader sees them on every platform.
+  `.selection($selection)` on a `TextField`, a `SearchField` or a `TextEditor` carries it both ways: the field shows
+  each selection written, and writes back the one its user makes by the keyboard, the pointer or a finger, the
+  words first where typing moved it; `.selection(_:)` with a value places it once, and a count past the words' end
+  is held to them, so `count: .max` selects the lot. In a test, `perform(.selectText(TextSelection(start: 1,
+  count: 2)))` selects as a user does and `value(TextInputContract.selection)` reads it. A search field on WinUI
+  keeps its caret to itself.
+  [Controls and input](docs/interface/controls-and-input.md)
 - **A link in a box, an action as its words alone.** A `Link` is always the platform's link and a `Button` its
   button; a link in a box, or an action as its words alone, is painted - once for the application by a keyed style,
   `Style<Link>(.boxed)`, `Style<Button>(.wordsAlone)`, which takes none of the states `Style<Button>()` gives every

@@ -22,6 +22,11 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// The user pressed Return in a field.
     var onSubmitted: () -> Void = {}
 
+    /// The user moved the selection, which it is handed; and what of the selection the tree hears.
+    /// Design: docs/design/platforms/web/controls.md#a-fields-selection
+    var onSelectionChanged: (TextSelection) -> Void = { _ in }
+    private var selections = SelectionReports()
+
     /// Whether an editor grows with its words rather than scrolling them.
     private var grows = false
 
@@ -39,6 +44,11 @@ final class WebTextInputView: WebDOMView, WebWordsView {
         listen("input") { [weak self] in self?.typed(composing: WebRelay.eventComposing) }
         // Safari ends a composition after its last input: the words are held as it ends.
         listen("compositionend") { [weak self] in self?.typed(composing: false) }
+        // The selection's own event where the browser tells a field of it, and what moves a selection where it
+        // does not: a key let go, the pointer lifted, words selected.
+        for event in ["selectionchange", "select", "keyup", "pointerup"] {
+            listen(event) { [weak self] in self?.selectionMoved() }
+        }
         if kind != .editor { hear(.enter) { [weak self] in self?.onSubmitted() } }
     }
 
@@ -50,7 +60,26 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     func setText(_ text: String) {
         said = text
         WebRelay.setValue(node, text)
+        selections.wordsWritten(text)
         fit()
+    }
+
+    /// The field's selection in the characters a reader counts, read off the UTF-16 units the browser counts.
+    private var standingSelection: TextSelection {
+        let (start, end) = (WebRelay.number(of: node, "selectionStart"), WebRelay.number(of: node, "selectionEnd"))
+        guard start.isFinite, end.isFinite else { return TextSelection() }
+        let stands = InputWordsArithmetic.characterSelection(
+            utf16Start: Int(start), length: Int(end - start), in: WebRelay.value(of: node))
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
+    /// The browser says the selection may have moved - by the user's hand, by typing or by the program.
+    private func selectionMoved() {
+        guard let moved = selections.moved(
+            to: standingSelection, in: WebRelay.value(of: node), writing: ProgramWrite.isWriting,
+            composing: WebRelay.eventComposing)
+        else { return }
+        onSelectionChanged(moved)
     }
 
     override func setEnabled(_ enabled: Bool) {
@@ -114,6 +143,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
         said = words
         fit()
         onTextChanged(words)
+        if let moved = selections.wordsTold(words, selection: standingSelection) { onSelectionChanged(moved) }
     }
 
     /// Whether a field hides its words, as a password's.
@@ -174,8 +204,10 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// Puts the caret `start` characters in and selects `length` from it, in the UTF-16 units the browser counts
     /// (`InputWordsArithmetic.utf16Selection`).
     func select(start: Int, length: Int) {
-        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: WebRelay.value(of: node))
+        let words = WebRelay.value(of: node)
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
         WebRelay.select(node, from: units.start, length: units.length)
+        selections.applied(TextSelection(start: start, count: length), in: words)
     }
 
     /// Whether an editor grows with its words.

@@ -54,6 +54,18 @@ no placeholder of its own, so an editor shows one in a label over itself; an
 editor that grows with its words asks for their whole height instead of
 scrolling them.
 
+## A field's selection
+
+The one delegate of a field, a search field and an editor
+(`UIKitTypingDelegate`) hears UIKit say a selection moved -
+`textFieldDidChangeSelection`, `textViewDidChangeSelection` - and tells the
+tree what the host layer's rule lets through
+([a selection told](../../host/runtime.md#a-selection-told)), read as the
+view's `selectedTextRange` in characters. The registration marks its own
+writes of the words and of the selection (`isWriting`), and says each to the
+rule (`wordsWritten`, `applied`), so a notice UIKit sends after the write is
+the tree's own, told to nobody.
+
 ## A text's words
 
 A Text is UIKit's label showing its words - or its spans' runs, each its

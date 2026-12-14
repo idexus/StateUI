@@ -595,6 +595,7 @@ final class ControlTests: XCTestCase {
                         .isTextPredictionEnabled(false)
                         .cursorPosition(1)
                         .selectionLength(2)
+                        .selection(TextSelection(start: 1, count: 2))
                 }
                 .spacing(12)
                 .wraps(true)

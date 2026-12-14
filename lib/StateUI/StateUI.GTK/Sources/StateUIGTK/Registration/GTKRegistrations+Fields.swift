@@ -19,6 +19,7 @@ extension GTKRegistrations {
             field.property(TextFieldContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
         registry.add(TextEditorContract.self, create: { reports in
@@ -30,6 +31,7 @@ extension GTKRegistrations {
             editor.property(TextEditorContract.growsWithText) { view, grows in view.setGrowsWithText(grows ?? false) }
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
         registry.add(SearchFieldContract.self, create: { reports in
             let search = GTKSearchFieldView()
@@ -40,6 +42,7 @@ extension GTKRegistrations {
             search.applies(inputMembers) { view, values in applyInput(view, values) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
         // The page's search on its bar: the same field in the search bar beneath the header bar; what is typed lands
@@ -68,6 +71,9 @@ extension GTKRegistrations {
 
     private static func hearInput<Realized: ElementContract>(_ view: any GTKTextInputView, _ reports: ControlReports<Realized>) {
         view.onTextChanged = { typed in reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged) }
+        view.onSelectionChanged = { moved in
+            reports.report(TextInputContract.selection, moved, as: TextInputContract.selectionChanged)
+        }
     }
 
     /// What every view the user types in takes: its words, their bound and what shows while they are none, whether
@@ -80,7 +86,7 @@ extension GTKRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength)
+            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(_ view: any GTKTextInputView, _ values: ElementValues<Realized>) {
         if values.changed(TextInputContract.maximumLength) {
@@ -109,9 +115,12 @@ extension GTKRegistrations {
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
-           let caret = values[TextInputContract.cursorPosition] {
-            view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)
+        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
+            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
+        }
+        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
+            || values.changed(TextInputContract.selectionLength), let asked {
+            view.select(start: asked.start, length: asked.count)
         }
     }
 }

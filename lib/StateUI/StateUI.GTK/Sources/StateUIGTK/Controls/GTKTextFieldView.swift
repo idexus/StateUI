@@ -14,6 +14,11 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     var onTextChanged: ((String) -> Void)?
     var outlineClass: String?
 
+    /// What the field does when its user moved the selection, and what of the selection the tree hears.
+    /// Design: docs/design/platforms/gtk/controls.md#a-fields-selection
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    private var selections = SelectionReports()
+
     /// What the field does when the user presses Enter in it.
     var onSubmitted: (() -> Void)?
 
@@ -36,6 +41,12 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
                 guard let view = GTKView.find(viewNumber(data)) as? GTKTextFieldView else { return }
                 if !ProgramWrite.isWriting { view.programCaret = nil }
                 view.onTextChanged?(view.text)
+                view.wordsChanged()
+            }
+        }
+        for property in ["cursor-position", "selection-bound"] {
+            connectNotify(UnsafeMutableRawPointer(widget.opaque), property, number: number) { _, _, data in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextFieldView)?.selectionMoved() }
             }
         }
         let focus = gtk_event_controller_focus_new()!
@@ -162,6 +173,29 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
         let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: text)
         gtk_editable_select_region(
             editable, Int32(clamping: scalars.start), Int32(clamping: scalars.start + scalars.length))
+        if ProgramWrite.isWriting { selections.applied(TextSelection(start: start, count: length), in: text) }
+    }
+
+    /// The field's selection in the characters a reader counts, read off the scalars GTK counts.
+    private var standingSelection: TextSelection {
+        var (from, to): (Int32, Int32) = (0, 0)
+        _ = gtk_editable_get_selection_bounds(editable, &from, &to)
+        let stands = InputWordsArithmetic.characterSelection(scalarStart: Int(from), length: Int(to - from), in: text)
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
+    /// GTK says the caret or the selection's other end moved - by the user's hand, by typing or by the program.
+    private func selectionMoved() {
+        guard let moved = selections.moved(
+            to: standingSelection, in: text, writing: ProgramWrite.isWriting, composing: false)
+        else { return }
+        onSelectionChanged?(moved)
+    }
+
+    /// The words changed: the program's are told no more, the user's are followed by the selection after them.
+    private func wordsChanged() {
+        guard !ProgramWrite.isWriting else { return selections.wordsWritten(text) }
+        if let moved = selections.wordsTold(text, selection: standingSelection) { onSelectionChanged?(moved) }
     }
 
     /// The field took the focus: GNOME has selected its words whole, and the program's caret, where it put one,
@@ -180,6 +214,7 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     override func detach() {
         super.detach()
         onTextChanged = nil
+        onSelectionChanged = nil
         onSubmitted = nil
     }
 }

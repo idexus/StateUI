@@ -11,6 +11,11 @@ import CStateUIGTK
 @MainActor
 final class GTKTextEditorView: GTKView, GTKTextInputView {
     var onTextChanged: ((String) -> Void)?
+
+    /// What the editor does when its user moved the selection, and what of the selection the tree hears.
+    /// Design: docs/design/platforms/gtk/controls.md#a-fields-selection
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    private var selections = SelectionReports()
     var outlineClass: String?
 
     /// Whether the editor takes the height of its words.
@@ -45,6 +50,11 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
 
         connectSignal(UnsafeMutableRawPointer(buffer), "changed", number: number) { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextEditorView)?.changed() }
+        }
+        for property in ["cursor-position", "has-selection"] {
+            connectNotify(UnsafeMutableRawPointer(buffer), property, number: number) { _, _, data in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextEditorView)?.selectionMoved() }
+            }
         }
         connectSignal(UnsafeMutableRawPointer(buffer), "insert-text", number: number) { buffer, place, words, bytes, data in
             MainActor.assumeIsolated {
@@ -163,6 +173,25 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         gtk_text_buffer_get_iter_at_offset(buffer, &from, Int32(clamping: scalars.start))
         gtk_text_buffer_get_iter_at_offset(buffer, &to, Int32(clamping: scalars.start + scalars.length))
         gtk_text_buffer_select_range(buffer, &to, &from)
+        if ProgramWrite.isWriting { selections.applied(TextSelection(start: start, count: length), in: text) }
+    }
+
+    /// The editor's selection in the characters a reader counts, read off the scalars GTK counts.
+    private var standingSelection: TextSelection {
+        var (from, to) = (GtkTextIter(), GtkTextIter())
+        _ = gtk_text_buffer_get_selection_bounds(buffer, &from, &to)
+        let start = Int(gtk_text_iter_get_offset(&from))
+        let stands = InputWordsArithmetic.characterSelection(
+            scalarStart: start, length: Int(gtk_text_iter_get_offset(&to)) - start, in: text)
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
+    /// GTK says the caret moved or a selection came or went - by the user's hand, by typing or by the program.
+    private func selectionMoved() {
+        guard let moved = selections.moved(
+            to: standingSelection, in: text, writing: ProgramWrite.isWriting, composing: false)
+        else { return }
+        onSelectionChanged?(moved)
     }
 
     func setGrowsWithText(_ grows: Bool) {
@@ -205,6 +234,8 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         showPlaceholder()
         coverDigits()
         onTextChanged?(text)
+        guard !ProgramWrite.isWriting else { return selections.wordsWritten(text) }
+        if let moved = selections.wordsTold(text, selection: standingSelection) { onSelectionChanged?(moved) }
     }
 
     /// Words going in at `place`: in the editor's case, and where they would take the editor past its bound only the
@@ -230,5 +261,6 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
     override func detach() {
         super.detach()
         onTextChanged = nil
+        onSelectionChanged = nil
     }
 }

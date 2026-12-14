@@ -219,6 +219,21 @@ its scale as a field takes the keyboard - Safari zooms into a field whose words
 are smaller than 16 points, and no native field does - by a viewport of at most
 scale 1, set on iOS alone, where the user's fingers still zoom the page.
 
+## A field's selection
+
+A field hears its selection four ways: `selectionchange`, the selection's own
+event where the browser tells a field of it, and what moves a selection where
+it does not - a key let go, the pointer lifted, words selected (`keyup`,
+`pointerup`, `select`). Several of them say one move, which is one report:
+the host layer's rule tells a selection once
+([a selection told](../../host/runtime.md#a-selection-told)). The field reads
+`selectionStart` and `selectionEnd`, the browser's UTF-16 units, crossed to
+characters by the host layer. The browser says a selection the program wrote
+after the write, in a task of its own: the rule holds what the tree wrote and
+tells nothing of it. The trap is the count's width: a count is thirty-two
+bits wide in a page, so a selection crosses as numbers held as numbers, never
+shifted as counts (`WebTextSelectionTests`).
+
 ## Toggles
 
 A toggle as a switch is the browser's checkbox with the role of a switch,

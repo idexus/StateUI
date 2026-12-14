@@ -88,6 +88,12 @@ final class StateUIHost {
     /** A field's words changed; {@code text} is all of them, {@code composing} while an input method composes some. */
     static native void textChanged(long view, String text, boolean composing);
 
+    /**
+     * A field's selection moved to the UTF-16 units from {@code start} to {@code end}; {@code composing} while an
+     * input method composes some of its words.
+     */
+    static native void selectionChanged(long view, int start, int end, boolean composing);
+
     /** The user submitted a field. */
     static native void submitted(long view);
 

@@ -19,6 +19,9 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
 
     var onTextChanged: ((String) -> Void)?
     var onSubmitted: (() -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { textField.currentEditor() }
 
     /// What the field's keyboard and its checking of the words do.
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
@@ -26,8 +29,10 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     private var selectionLength: Int?
 
     override init(frame frameRect: NSRect) {
-        textField = AppKitWordsField()
+        let field = AppKitWordsField()
+        textField = field
         super.init(frame: frameRect)
+        field.selectionMoved = { [weak self] in self?.selectionMoved() }
         install(textField)
     }
 
@@ -164,6 +169,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
             }
 
         }
+        selectionReports.wordsWritten(text)
         invalidateMeasurements()
     }
 
@@ -191,6 +197,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         }
 
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
     @objc func submitted(_ sender: NSTextField) {
@@ -236,14 +243,8 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard let editor = textField.currentEditor(),
-              cursorPosition != nil || selectionLength != nil
-        else { return }
-
-        let text = editor.string
-        let selection = InputWordsArithmetic.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: text)
-        editor.selectedRange = NSRange(location: selection.start, length: selection.length)
+        guard cursorPosition != nil || selectionLength != nil else { return }
+        write(TextSelection(start: cursorPosition ?? 0, count: selectionLength ?? 0))
     }
 
     func typeForTesting(_ text: String) {
@@ -251,6 +252,8 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
     }
 }
+
+extension AppKitTextFieldView: AppKitSelectionTelling {}
 
 extension AppKitTextFieldView: AppKitAccessibilityPresenting {
     var presentedControl: NSView { textField }

@@ -62,6 +62,9 @@ extension AppKitDriver {
         case (.type(let words), let field as AppKitTextFieldView): try type(words, into: field.textField)
         case (.type(let words), let search as AppKitSearchFieldView): try type(words, into: search)
         case (.type(let words), let editor as AppKitTextEditorView): try type(words, into: editor.textView)
+        case (.selectText(let selection), let field as AppKitTextFieldView): try select(selection, in: field.textField)
+        case (.selectText(let selection), let search as AppKitSearchFieldView): try select(selection, in: search)
+        case (.selectText(let selection), let editor as AppKitTextEditorView): try select(selection, in: editor.textView)
         case (.submit, let field as AppKitTextFieldView): try submit(field.textField)
         case (.submit, let search as AppKitSearchFieldView): try submit(search)
         case (.choose(let place), let picker as any AppKitChoosing): picker.chooseForTesting(index: place)
@@ -389,6 +392,24 @@ extension AppKitDriver {
         }
         editor.selectAll(nil)
         editor.insertText(words, replacementRange: editor.selectedRange())
+    }
+
+    /// Selects in `field` as the keyboard and the pointer do, through the editor AppKit gives the field that holds
+    /// the keyboard.
+    private func select(_ selection: TextSelection, in field: NSTextField) throws {
+        guard let window = field.window, window.makeFirstResponder(field),
+              let editor = field.currentEditor() as? NSTextView
+        else { throw DriverCannot("select in a field with no editor") }
+        try select(selection, in: editor)
+    }
+
+    /// Selects in `editor` as the keyboard and the pointer do: the range set, which the editor tells its delegate.
+    private func select(_ selection: TextSelection, in editor: NSTextView) throws {
+        guard let window = editor.window, window.firstResponder === editor || window.makeFirstResponder(editor) else {
+            throw DriverCannot("select in an editor in no window")
+        }
+        let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: editor.string)
+        editor.setSelectedRange(NSRange(location: units.start, length: units.length))
     }
 
     /// Presses Return in `field`, which ends its editing as the keyboard's Return does.

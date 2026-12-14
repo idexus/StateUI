@@ -120,6 +120,24 @@ extension TextInput {
         twin(TextInputContract.placeholderColor, by: state)
     }
 
+    /// The part of the text that is selected - the caret alone where it holds no character.
+    ///
+    ///     TextField($name).selection(TextSelection(start: 0, count: .max))
+    ///
+    /// selects the lot, for a field filled in for the user to replace. Typing and the user's own selecting move it
+    /// by themselves; a selection past the text's end is held to the text.
+    public func selection(_ value: TextSelection) -> Modified {
+        setValue(TextInputContract.selection, value)
+    }
+
+    /// The selection from a state carried both ways: the field shows each selection the state is written, and
+    /// writes back the one its user makes - by the keyboard, the pointer or a finger.
+    ///
+    ///     TextEditor($draft).selection($selection)
+    public func selection(_ state: Binding<TextSelection>) -> Modified {
+        plain(TextInputContract.selection.token, by: state, direction: .inOut)
+    }
+
     /// How many characters from the caret are selected, 0 being none.
     ///
     ///     TextField($name).cursorPosition(0).selectionLength(name.count)

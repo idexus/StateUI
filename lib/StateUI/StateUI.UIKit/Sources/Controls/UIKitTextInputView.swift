@@ -95,8 +95,9 @@ extension UIKitTextInputView where Self: UITextField {
     func hearTyping() {
         delegate = typing
         addAction(UIAction { [weak self] _ in
-            guard let self, let cut = typing.heard(words, composing: markedTextRange != nil) else { return }
-            text = cut
+            guard let self else { return }
+            if let cut = typing.heard(words, composing: markedTextRange != nil) { text = cut }
+            typing.selectionAfterWords(in: self)
         }, for: .editingChanged)
     }
 }

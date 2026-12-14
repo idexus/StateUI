@@ -31,6 +31,11 @@ final class AndroidTextInputView: AndroidTextualView {
     /// What the field does when the user changes its words, handed all of them.
     var onTextChanged: ((String) -> Void)?
 
+    /// What the field does when its user moved the selection, and what of the selection the tree hears.
+    /// Design: docs/design/platforms/android/controls.md#a-fields-selection
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    private var selections = SelectionReports()
+
     /// What the field does when the user submits it.
     var onSubmitted: (() -> Void)?
 
@@ -63,7 +68,9 @@ final class AndroidTextInputView: AndroidTextualView {
 
     init(_ kind: Kind = .field) {
         self.kind = kind
-        super.init { _ in Java.new(JavaAPI.textInput, JavaAPI.newTextInput, .object(AndroidRuntime.context)) }
+        super.init { number in
+            Java.new(JavaAPI.textInput, JavaAPI.newTextInput, .object(AndroidRuntime.context), .long(number))
+        }
         applyInputType()
         switch kind {
         case .field, .search:
@@ -207,9 +214,33 @@ final class AndroidTextInputView: AndroidTextualView {
     override func setText(_ text: String) {
         guard text != self.text else { return }
 
-        super.setText(text)
-        let end = Int32(text.utf16.count)
-        Java.call(reference, JavaAPI.setSelection, .int(end), .int(end))
+        ProgramWrite.perform {
+            super.setText(text)
+            let end = Int32(text.utf16.count)
+            Java.call(reference, JavaAPI.setSelection, .int(end), .int(end))
+        }
+        selections.wordsWritten(text)
+    }
+
+    /// The field's selection in the characters a reader counts, read off the platform's own.
+    private var standingSelection: TextSelection {
+        let start = Int(Java.callInt(reference, JavaAPI.getSelectionStart))
+        let end = Int(Java.callInt(reference, JavaAPI.getSelectionEnd))
+        return characters(from: start, to: end)
+    }
+
+    private func characters(from start: Int, to end: Int) -> TextSelection {
+        let selection = InputWordsArithmetic.characterSelection(
+            utf16Start: max(0, min(start, end)), length: abs(end - start), in: text)
+        return TextSelection(start: selection.start, count: selection.length)
+    }
+
+    /// The platform says the selection moved to the units from `start` to `end`.
+    func selectionMoved(from start: Int, to end: Int, composing: Bool) {
+        guard let moved = selections.moved(
+            to: characters(from: start, to: end), in: text, writing: ProgramWrite.isWriting, composing: composing)
+        else { return }
+        onSelectionChanged?(moved)
     }
 
     /// The user changed the words: held in the field's case within `maximumLength` (`InputWordsArithmetic.held`) - as
@@ -223,6 +254,7 @@ final class AndroidTextInputView: AndroidTextualView {
             ProgramWrite.perform { setText(kept) }
         }
         onTextChanged?(kept)
+        if let moved = selections.wordsTold(kept, selection: standingSelection) { onSelectionChanged?(moved) }
     }
 
     /// How wide a one-line field asks to be where nothing sizes it - its placeholder, or twenty digits, in its
@@ -310,14 +342,18 @@ final class AndroidTextInputView: AndroidTextualView {
     /// Selects `length` characters from `position`: a caret where `length` is zero.
     func select(from position: Int, length: Int) {
         let selection = InputWordsArithmetic.utf16Selection(start: position, length: length, in: text)
-        Java.call(
-            reference, JavaAPI.setSelection, .int(Int32(selection.start)),
-            .int(Int32(selection.start + selection.length)))
+        ProgramWrite.perform {
+            Java.call(
+                reference, JavaAPI.setSelection, .int(Int32(selection.start)),
+                .int(Int32(selection.start + selection.length)))
+        }
+        selections.applied(TextSelection(start: position, count: length), in: text)
     }
 
     override func detach() {
         super.detach()
         onTextChanged = nil
+        onSelectionChanged = nil
         onSubmitted = nil
     }
 }

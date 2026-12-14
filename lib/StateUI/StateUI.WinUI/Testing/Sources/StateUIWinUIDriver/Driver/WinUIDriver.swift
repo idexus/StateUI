@@ -172,6 +172,10 @@ final class WinUIDriver: HostDriver {
                 step()
             }
         case (.type(let words), let field as WinUITextInputView): type(words, into: field)
+        // A selection made as the keyboard and the pointer make it: the range put, which the text box tells.
+        case (.selectText(let selection), let field as WinUITextInputView) where !(field is WinUISearchFieldView):
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: field.text)
+            stateui_winui_field_select(field.handle, Int32(clamping: units.start), Int32(clamping: units.length))
         case (.submit, let search as WinUISearchFieldView): stateui_winui_search_submit_as_user(search.handle)
         case (.submit, let field as WinUITextInputView) where element.type == .textField:
             // Enter as the system sends it, to the field holding the keyboard: WinUI raises a text box's KeyDown from

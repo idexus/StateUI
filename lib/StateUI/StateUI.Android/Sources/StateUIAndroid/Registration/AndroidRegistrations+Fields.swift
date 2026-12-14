@@ -15,12 +15,14 @@ extension AndroidRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             field.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            field.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return field
         }, members: { field in
             field.applies(inputMembers, TextFieldContract.isPassword) { view, values in applyField(view, values) }
             field.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
 
@@ -30,12 +32,14 @@ extension AndroidRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            search.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return search
         }, members: { search in
             search.applies(inputMembers) { view, values in applyField(view, values) }
             search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
 
@@ -58,12 +62,14 @@ extension AndroidRegistrations {
             editor.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
+            editor.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return editor
         }, members: { editor in
             editor.applies(inputMembers) { view, values in applyField(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.setGrows(grows ?? false) }
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
     }
 
@@ -86,8 +92,8 @@ extension AndroidRegistrations {
             PlaceholderElementContract.placeholder, TextInputContract.placeholderColor,
             TextAlignmentElementContract.horizontalTextAlignment, TextInputContract.inputPurpose,
             TextInputContract.isTextPredictionEnabled, TextInputContract.maximumLength,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.isReadOnly,
-            EnabledElementContract.isEnabled)
+            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection,
+            TextInputContract.isReadOnly, EnabledElementContract.isEnabled)
 
     private static func applyField<Realized: ElementContract>(
         _ view: AndroidTextInputView, _ values: ElementValues<Realized>
@@ -121,10 +127,12 @@ extension AndroidRegistrations {
         if values.changed(TextInputContract.isReadOnly) { view.setReadOnly(values[TextInputContract.isReadOnly] ?? false) }
         view.maximumLength = values[TextInputContract.maximumLength].map { max(0, $0) }
 
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength) {
+        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength)
+            || values.changed(TextInputContract.selection) {
+            let asked = values[TextInputContract.selection]
             view.select(
-                from: values[TextInputContract.cursorPosition] ?? 0,
-                length: values[TextInputContract.selectionLength] ?? 0)
+                from: asked?.start ?? values[TextInputContract.cursorPosition] ?? 0,
+                length: asked?.count ?? values[TextInputContract.selectionLength] ?? 0)
         }
     }
 

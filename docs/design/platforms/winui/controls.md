@@ -478,6 +478,17 @@ own and measures its least height alone, so it is given WinUI's own,
 `DefaultTextBoxStyle`, the key WinUI's styles are based on; on the editor's
 `XamlRoot` it lays out on that window's pixels.
 
+## A field's selection
+
+A field and an editor are both a `TextBox`, whose `SelectionChanged` the
+relay hears beside its words (`hearWords`) and hands on with the selection's
+start and length in UTF-16 units and whether an input method composes
+(`selectionChanged`). The Swift view reads the box's words back, counts the
+units as characters and tells the tree what the host layer's rule lets
+through ([a selection told](../../host/runtime.md#a-selection-told)). A
+search box is an `AutoSuggestBox`, which keeps its caret in its template's
+text box and offers none of its own: its selection is `–`, as its caret is.
+
 ## A search field
 
 A SearchField is WinUI's `AutoSuggestBox` with its search glyph: its words and

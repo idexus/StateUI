@@ -136,6 +136,8 @@ enum WinUIRealization {
         .notPlanned(PageContract.backButtonTitle, reason: "WinUI's way back is an arrow, with no words."),
         .notPlanned(TextInputContract.cursorPosition, on: SearchFieldContract.self, reason: searchCaret),
         .notPlanned(TextInputContract.selectionLength, on: SearchFieldContract.self, reason: searchCaret),
+        .notPlanned(TextInputContract.selection, on: SearchFieldContract.self, reason: searchCaret),
+        .notPlanned(TextInputContract.selectionChanged, on: SearchFieldContract.self, reason: searchCaret),
         .complete(VisualElementContract.accessibilityRole, on: StackContract.self),
         .complete(VisualElementContract.accessibilityRole, on: ZStackContract.self),
         .complete(VisualElementContract.accessibilityRole, on: SurfaceContract.self),

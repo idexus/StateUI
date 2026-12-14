@@ -235,6 +235,13 @@ enum AndroidCallbacks {
                 (AndroidView.find(number) as? AndroidTextInputView)?.typed(Java.text(text), composing: composing != 0)
             }
         }
+        let selectionChanged: @convention(c) (Environment, jclass?, jlong, jint, jint, jboolean) -> Void = {
+            _, _, number, start, end, composing in
+            MainActor.assumeIsolated {
+                (AndroidView.find(number) as? AndroidTextInputView)?
+                    .selectionMoved(from: Int(start), to: Int(end), composing: composing != 0)
+            }
+        }
         let submitted: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
             MainActor.assumeIsolated {
                 (AndroidView.find(number) as? AndroidTextInputView)?.submitted()
@@ -458,6 +465,7 @@ enum AndroidCallbacks {
             ("dragStarted", "(J)V", unsafeBitCast(dragStarted, to: UnsafeMutableRawPointer.self)),
             ("dragCompleted", "(J)V", unsafeBitCast(dragCompleted, to: UnsafeMutableRawPointer.self)),
             ("textChanged", "(JLjava/lang/String;Z)V", unsafeBitCast(textChanged, to: UnsafeMutableRawPointer.self)),
+            ("selectionChanged", "(JIIZ)V", unsafeBitCast(selectionChanged, to: UnsafeMutableRawPointer.self)),
             ("heldWords", "(Ljava/lang/String;IZ)Ljava/lang/String;", unsafeBitCast(heldWords, to: UnsafeMutableRawPointer.self)),
             ("submitted", "(J)V", unsafeBitCast(submitted, to: UnsafeMutableRawPointer.self)),
             ("scrolled", "(J)V", unsafeBitCast(scrolled, to: UnsafeMutableRawPointer.self)),

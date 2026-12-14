@@ -34,6 +34,14 @@ public enum TextInputContract: Tier {
     /// The placeholder's color.
     public static let placeholderColor = ElementProperty<Self, Color>("placeholderColor", layer: .native)
 
+    /// The part of the text that is selected: where it starts and how many characters it holds, the caret alone
+    /// where it holds none.
+    public static let selection = ElementProperty<Self, TextSelection>(
+        "selection", layer: .native, travels: false)
+
+    /// The user moved the selection, with the one the field holds.
+    public static let selectionChanged = ElementEvent<Self, TextSelection>("selectionChanged", layer: .native)
+
     /// How many characters are selected from the caret.
     public static let selectionLength = ElementProperty<Self, Int>(
         "selectionLength", layer: .native, travels: false)
@@ -42,5 +50,5 @@ public enum TextInputContract: Tier {
     public static let textChanged = ElementEvent<Self, String>("textChanged", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [cursorPosition, inputPurpose, isReadOnly, isSpellCheckEnabled, isTextPredictionEnabled, maximumLength, placeholderColor, selectionLength, textChanged]
+    public static let members: [any ContractMember] = [cursorPosition, inputPurpose, isReadOnly, isSpellCheckEnabled, isTextPredictionEnabled, maximumLength, placeholderColor, selection, selectionChanged, selectionLength, textChanged]
 }

@@ -20,6 +20,7 @@ extension WinUIRegistrations {
             field.applies(boxMembers) { view, values in applyBox(view, values) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
         registry.add(TextEditorContract.self, create: { reports in
@@ -32,6 +33,7 @@ extension WinUIRegistrations {
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.growsWithText = grows ?? false }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
         registry.add(SearchFieldContract.self, create: { reports in
             let search = WinUISearchFieldView()
@@ -78,6 +80,9 @@ extension WinUIRegistrations {
 
     private static func hearInput<Realized: ElementContract>(_ view: WinUITextInputView, _ reports: ControlReports<Realized>) {
         view.onTextChanged = { typed in reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged) }
+        view.onSelectionChanged = { moved in
+            reports.report(TextInputContract.selection, moved, as: TextInputContract.selectionChanged)
+        }
     }
 
     /// What every view the user types in takes: its words and their case, what it shows while they are none, how
@@ -106,16 +111,20 @@ extension WinUIRegistrations {
     private static let boxMembers = PropertyList(
         TextInputContract.isReadOnly, TextInputContract.isSpellCheckEnabled, TextInputContract.isTextPredictionEnabled,
         TextInputContract.inputPurpose, TextAlignmentElementContract.horizontalTextAlignment,
-        TextInputContract.placeholderColor, TextInputContract.cursorPosition, TextInputContract.selectionLength)
+        TextInputContract.placeholderColor, TextInputContract.cursorPosition, TextInputContract.selectionLength,
+        TextInputContract.selection)
 
     private static func applyBox<Realized: ElementContract>(_ view: WinUITextInputView, _ values: ElementValues<Realized>) {
         view.setBehavior(readOnly: values[TextInputContract.isReadOnly] ?? false, traits: InputTraits(values))
         view.setLook(
             alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
             placeholderColor: values[TextInputContract.placeholderColor]?.memberValue)
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
-           let caret = values[TextInputContract.cursorPosition] {
-            view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)
+        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
+            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
+        }
+        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
+            || values.changed(TextInputContract.selectionLength), let asked {
+            view.select(start: asked.start, length: asked.count)
         }
     }
 }

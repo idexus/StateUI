@@ -79,6 +79,23 @@ its size (`AppKitFieldOutline`); a field so outlined, as one filled, lays its
 bezel aside and sets its words in as the bezel does. AppKit's search field
 draws its own rounded field, which no outline replaces: it takes none.
 
+## A field's selection
+
+A field, a search field and an editor tell the tree their selection through
+one piece (`AppKitSelectionTelling`). AppKit says a selection moved to the
+delegate of the text that holds it, `textViewDidChangeSelection`: an editor
+is its text view's delegate, and a field and a search field are the
+delegates of the editor AppKit lends them while they hold the keyboard - as
+they already are for its text checking - so each hears it with no observer
+of its own. What the tree hears of it is the host layer's rule
+([a selection told](../../host/runtime.md#a-selection-told)); the range is
+AppKit's UTF-16 units, crossed to characters by the host layer.
+
+The tree's own selection is written inside `ProgramWrite`, which AppKit
+answers with the same notice at once - told to nobody. A field nobody edits
+has no editor and so no selection: the tree's selection reaches it as it
+takes the keyboard, and a driver reads none off it.
+
 ## A search field
 
 A search field's element is AppKit's search field itself. A page's title view

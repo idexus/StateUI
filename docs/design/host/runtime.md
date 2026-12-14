@@ -1405,6 +1405,35 @@ their end. A picker is given its options where they changed, and
 its selection only where the tree changed it or the options (`PickerOptions`):
 the user's own selection is never argued with.
 
+## A selection told
+
+A field's selection is one value, `TextSelection`: where it starts and how
+many characters it holds, counted as a reader counts them. A host's toolkit
+counts in its own units, so the selection crosses by the host layer's
+arithmetic both ways (`InputWordsArithmetic.utf16Selection`,
+`characterSelection(utf16Start:length:in:)`, their scalar twins): an end
+inside a character takes the character whole, and each end is held within
+the words before any arithmetic (`heldSelection`), as a program hands any
+number - `count: .max` selects to the end.
+
+Every toolkit says its selection moved for more than its user's hand: as
+the program writes it, as typing moves the caret, on each keystroke of a
+composition. `SelectionReports` decides what of that the tree hears, the
+same for every host:
+
+```text
+  the program writes the selection        told no more; the toolkit saying it back tells nothing
+  the user moves it, the words standing   told, held to the words, once
+  typing moves the caret                  nothing until the field told its words; then the selection after them
+  a composition under way                 nothing; what stands as it ends is told
+```
+
+So a state bound to the selection hears the words' write first and the
+selection after it, in one user transaction, and an application's own write
+never returns as a user's. The trap is telling the selection the moment the
+toolkit says it: mid-typing it stands in words the tree has not heard yet,
+and held to the old words it would say a caret one short.
+
 ## What typing is given
 
 What a field's keyboard and the platform's checking of its words do is read

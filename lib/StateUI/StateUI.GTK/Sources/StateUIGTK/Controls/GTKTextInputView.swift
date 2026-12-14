@@ -12,6 +12,9 @@ protocol GTKTextInputView: GTKView {
     /// What the view does when the user changes its words, handed all of them.
     var onTextChanged: ((String) -> Void)? { get set }
 
+    /// What the view does when its user moved the selection.
+    var onSelectionChanged: ((TextSelection) -> Void)? { get set }
+
     /// The class drawing the outline and the shape the tree gives the view; nil for the platform's.
     var outlineClass: String? { get set }
 

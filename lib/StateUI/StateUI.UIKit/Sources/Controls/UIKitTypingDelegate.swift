@@ -29,6 +29,40 @@ final class UIKitTypingDelegate: NSObject, UITextFieldDelegate, UITextViewDelega
     /// Whether the user can change the words.
     var isReadOnly = false
 
+    /// What the view does when its user moved the selection.
+    var onSelectionChanged: ((TextSelection) -> Void)?
+
+    /// What of the view's selection the tree hears, and whether the program writes its words or selection now.
+    /// Design: docs/design/platforms/uikit/controls.md#a-fields-selection
+    var selections = SelectionReports()
+    var isWriting = false
+
+    func textFieldDidChangeSelection(_ field: UITextField) {
+        if let view = field as? any UIKitTextInputView { selectionMoved(in: view) }
+    }
+
+    func textViewDidChangeSelection(_ view: UITextView) {
+        if let view = view as? any UIKitTextInputView { selectionMoved(in: view) }
+    }
+
+    /// The view says its selection moved - by its user's hand, by typing or by the program.
+    func selectionMoved(in view: any UIKitTextInputView) {
+        let stands = view.selection
+        guard let moved = selections.moved(
+            to: TextSelection(start: stands.start, count: stands.length), in: view.words, writing: isWriting,
+            composing: view.markedTextRange != nil)
+        else { return }
+        onSelectionChanged?(moved)
+    }
+
+    /// The view told the tree its user's words: the selection standing after them follows.
+    func selectionAfterWords(in view: any UIKitTextInputView) {
+        let stands = view.selection
+        guard let moved = selections.wordsTold(view.words, selection: TextSelection(start: stands.start, count: stands.length))
+        else { return }
+        onSelectionChanged?(moved)
+    }
+
     /// Reports the words the user left: the view's own, or what it holds of them in its case and bound - which the
     /// view shows instead, handed back - none while an input method is `composing` them.
     func heard(_ typed: String, composing: Bool) -> String? {
@@ -52,6 +86,7 @@ final class UIKitTypingDelegate: NSObject, UITextFieldDelegate, UITextViewDelega
 
     func textViewDidChange(_ view: UITextView) {
         if let cut = heard(view.text, composing: view.markedTextRange != nil) { view.text = cut }
+        if let view = view as? any UIKitTextInputView { selectionAfterWords(in: view) }
     }
 }
 #endif

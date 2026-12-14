@@ -11,6 +11,14 @@ import AppKit
 final class AppKitWordsField: NSTextField, AppKitBoxedField {
     var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 
+    /// Told its editor's selection moved: the field is its editor's delegate.
+    var selectionMoved: (() -> Void)?
+
+    @objc(textViewDidChangeSelection:)
+    func textViewDidChangeSelection(_ notification: Notification) {
+        selectionMoved?()
+    }
+
     var ringBox: NSRect? {
         didSet { if ringBox != oldValue { noteFocusRingMaskChanged() } }
     }

@@ -312,6 +312,13 @@ final class UIKitDriver: HostDriver {
         case (.scroll(let target), let items as UIKitItemsView): items.scrollForTesting(to: target)
         // UIKit lets a touch reach no control that is not enabled.
         case (.activate, let button as UIKitButtonView): if button.isEnabled { button.sendActions(for: .primaryActionTriggered) }
+        // A selection made as a finger makes it: the range set, which UIKit tells the view's delegate.
+        case (.selectText(let selection), let editor as UIKitTextEditorView):
+            editor.select(start: selection.start, length: selection.count)
+            editor.delegate?.textViewDidChangeSelection?(editor)
+        case (.selectText(let selection), let field as UITextField & UIKitTextInputView):
+            field.select(start: selection.start, length: selection.count)
+            field.delegate?.textFieldDidChangeSelection?(field)
         case (.type(let words), let editor as UIKitTextEditorView):
             // UIKit asks the editor's delegate before any change a key makes.
             let whole = NSRange(location: 0, length: editor.text.utf16.count)
@@ -621,6 +628,8 @@ final class UIKitDriver: HostDriver {
             return (radius == 0 ? BoxShape.rectangle : .roundedRectangle(radius)).memberValue
         case (.cursorPosition, let field as any UIKitTextInputView): return field.selection.start.memberValue
         case (.selectionLength, let field as any UIKitTextInputView): return field.selection.length.memberValue
+        case (.selection, let field as any UIKitTextInputView):
+            return TextSelection(start: field.selection.start, count: field.selection.length).memberValue
         case (.placeholder, let field as UITextField): return field.attributedPlaceholder?.string.memberValue
         case (.placeholderColor, let field as UITextField):
             guard let words = field.attributedPlaceholder, words.length > 0 else { return nil }

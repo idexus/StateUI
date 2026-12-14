@@ -85,7 +85,7 @@ extension GTKDriver {
         case .placeholder: return .some(gtk_text_get_placeholder_text(words).map { String(cString: $0).memberValue })
         // GTK counts in Unicode scalars; the characters they cover are read back
         // (`InputWordsArithmetic.characterSelection`).
-        case .cursorPosition, .selectionLength:
+        case .cursorPosition, .selectionLength, .selection:
             let words = gtk_editable_get_text(editable).map { String(cString: $0) } ?? ""
             var (start, end): (Int32, Int32) = (0, 0)
             _ = gtk_editable_get_selection_bounds(editable, &start, &end)
@@ -93,6 +93,9 @@ extension GTKDriver {
                 scalarStart: Int(gtk_editable_get_position(editable)), length: 0, in: words).start
             let selection = InputWordsArithmetic.characterSelection(scalarStart: Int(start), length: Int(end - start),
                 in: words)
+            if property == .selection {
+                return TextSelection(start: selection.start, count: selection.length).memberValue
+            }
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isReadOnly: return (gtk_editable_get_editable(editable) == 0).memberValue
         case .isPassword: return (gtk_text_get_visibility(words) == 0).memberValue
@@ -118,7 +121,7 @@ extension GTKDriver {
                 $0.isEmpty ? nil : $0.memberValue
             })
         // GTK counts in Unicode scalars; the characters they cover are read back.
-        case .cursorPosition, .selectionLength:
+        case .cursorPosition, .selectionLength, .selection:
             var (first, last) = (GtkTextIter(), GtkTextIter())
             gtk_text_buffer_get_bounds(buffer, &first, &last)
             let text = gtk_text_buffer_get_text(buffer, &first, &last, 0)
@@ -131,6 +134,9 @@ extension GTKDriver {
                 scalarStart: Int(gtk_text_iter_get_offset(&cursor)), length: 0, in: words).start
             let (from, to) = (Int(gtk_text_iter_get_offset(&start)), Int(gtk_text_iter_get_offset(&end)))
             let selection = InputWordsArithmetic.characterSelection(scalarStart: from, length: to - from, in: words)
+            if property == .selection {
+                return TextSelection(start: selection.start, count: selection.length).memberValue
+            }
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isReadOnly: return (gtk_text_view_get_editable(text) == 0).memberValue
         case .horizontalTextAlignment:

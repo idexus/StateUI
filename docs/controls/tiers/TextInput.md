@@ -30,5 +30,7 @@ How each of them realizes these members is on its own page.
 | `isTextPredictionEnabled` | property | `Bool` | native |
 | `maximumLength` | property | `Int` | native |
 | `placeholderColor` | property | `Color` | native |
+| `selection` | property | `TextSelection` | native |
+| `selectionChanged` | event | `TextSelection` | native |
 | `selectionLength` | property | `Int` | native |
 | `onTextChanged` (`textChanged`) | event | `String` | native |

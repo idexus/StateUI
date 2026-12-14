@@ -20,6 +20,7 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
         case tap(count: Int)
         case toggle
         case type(String)
+        case selectText(TextSelection)
         case submit
         case focus
         case slide(to: Double)
@@ -50,6 +51,12 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
 
     /// A field's words, as typing leaves them.
     public static func type(_ words: String) -> UserAction { UserAction(kind: .type(words)) }
+
+    /// A part of a field's text selected - the caret put, where the selection holds no character - as the
+    /// keyboard or the pointer selects it.
+    public static func selectText(_ selection: TextSelection) -> UserAction {
+        UserAction(kind: .selectText(selection))
+    }
 
     /// Enter pressed in a field.
     public static let submit = UserAction(kind: .submit)
@@ -104,6 +111,7 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
         case .tap: "tap"
         case .toggle: "toggle"
         case .type: "type"
+        case .selectText: "selectText"
         case .submit: "submit"
         case .focus: "focus"
         case .slide: "slide"
@@ -131,6 +139,7 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
         case .tap(let count): return .tap(count: count)
         case .toggle: return .toggle
         case .type(let words): return .type(words)
+        case .selectText(let selection): return .selectText(selection)
         case .submit: return .submit
         case .focus: return .focus
         case .slide(let value): return .slide(to: value)

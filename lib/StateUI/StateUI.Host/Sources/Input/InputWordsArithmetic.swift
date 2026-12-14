@@ -50,6 +50,14 @@
         return String(part)
     }
 
+    /// `selection` as a field holding `words` holds it: its start no further than the words' end, its count no
+    /// more than the characters left from there - each end kept within the words before any arithmetic.
+    public static func heldSelection(_ selection: TextSelection, in words: String) -> TextSelection {
+        let count = words.count
+        let start = min(max(0, selection.start), count)
+        return TextSelection(start: start, count: min(max(0, selection.count), count - start))
+    }
+
     /// A selection of `length` characters from the `start`th, in the UTF-16 units a toolkit counts in, each end
     /// kept within `words`.
     public static func utf16Selection(start: Int, length: Int, in words: String) -> (start: Int, length: Int) {

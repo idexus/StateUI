@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 SearchField.cursorPosition: ✅
 SearchField.inputPurpose: ✅
 SearchField.isReadOnly: ✅
@@ -6,6 +6,8 @@ SearchField.isSpellCheckEnabled: ✅
 SearchField.isTextPredictionEnabled: ✅
 SearchField.maximumLength: ✅
 SearchField.placeholderColor: ✅
+SearchField.selection: ✅
+SearchField.selectionChanged: ✅
 SearchField.selectionLength: ✅
 SearchField.textChanged: ✅
 TextEditor.cursorPosition: ✅
@@ -15,6 +17,8 @@ TextEditor.isSpellCheckEnabled: ✅
 TextEditor.isTextPredictionEnabled: ✅
 TextEditor.maximumLength: ✅
 TextEditor.placeholderColor: ✅
+TextEditor.selection: ✅
+TextEditor.selectionChanged: ✅
 TextEditor.selectionLength: ✅
 TextEditor.textChanged: ✅
 TextField.cursorPosition: ✅
@@ -24,5 +28,7 @@ TextField.isSpellCheckEnabled: ✅
 TextField.isTextPredictionEnabled: ✅
 TextField.maximumLength: ✅
 TextField.placeholderColor: ✅
+TextField.selection: ✅
+TextField.selectionChanged: ✅
 TextField.selectionLength: ✅
 TextField.textChanged: ✅

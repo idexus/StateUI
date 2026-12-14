@@ -10,7 +10,8 @@ import XCTest
 final class UserActionTests: XCTestCase {
     /// Each act the window offers, once.
     private static let actions: [UserAction] = [
-        .activate, .tap(count: 2), .toggle, .type("Ada"), .submit, .focus, .slide(to: 0.5), .step(up: true),
+        .activate, .tap(count: 2), .toggle, .type("Ada"), .selectText(TextSelection(start: 1, count: 2)), .submit,
+        .focus, .slide(to: 0.5), .step(up: true),
         .choose("Week"), .pickDate(CalendarDate(year: 2026, month: 11, day: 9)), .pickTime(ClockTime(hour: 10, minute: 30)),
         .pickColor(.blue), .performAccessibilityAction("Archive"), .adjust(.increment),
         .pressDown(at: Point(x: 10, y: 10)), .drag(to: Point(x: 30, y: 10)), .cancelPress,
@@ -24,7 +25,7 @@ final class UserActionTests: XCTestCase {
         case .activate: "acts.button"
         case .tap, .performAccessibilityAction, .adjust: "acts.mail"
         case .toggle: "acts.switch"
-        case .type, .submit, .focus: "acts.field"
+        case .type, .selectText, .submit, .focus: "acts.field"
         case .slide: "acts.slider"
         case .step: "acts.stepper"
         case .choose: "acts.picker"
@@ -44,6 +45,29 @@ final class UserActionTests: XCTestCase {
             try await window.element(Self.view(for: action)).perform(action)
             XCTAssertNotEqual(try shown.value(TextElementContract.text), before, "\(action) changed nothing")
         }
+    }
+
+    /// A selection is made as a field holding its words holds it - no further than their end, in the characters a
+    /// reader counts - written to the state bound to it and read back off the field.
+    func testASelectionIsHeldToTheFieldsWords() async throws {
+        let window = try await TestWindow(motionLaw: .none) { SelectionPage() }
+        let note = try window.element("selection.note")
+
+        try await note.perform(.selectText(TextSelection(start: 1, count: 1)))
+        XCTAssertEqual(try note.value(TextInputContract.selection), TextSelection(start: 1, count: 1))
+        XCTAssertEqual(try window.element("selection.status").value(TextElementContract.text), "Selected: 1 from 1")
+
+        try await note.perform(.selectText(TextSelection(start: 2, count: .max)))
+        XCTAssertEqual(try note.value(TextInputContract.selection), TextSelection(start: 2, count: 1), "the words' end")
+        try await note.perform(.selectText(TextSelection(start: 9)))
+        XCTAssertEqual(try note.value(TextInputContract.selection), TextSelection(start: 3), "the caret after the last")
+
+        try await window.element("selection.end").perform(.activate)
+        XCTAssertEqual(try note.value(TextInputContract.selection), TextSelection(start: 3))
+        XCTAssertThrowsError(try window.element("selection.status").performNow(.selectText(TextSelection()))) { error in
+            XCTAssertTrue("\(error)".contains("cannot selectText"), "\(error)")
+        }
+        try await window.close()
     }
 
     /// A field bounded past any count of letters takes every word typed into it.
@@ -154,6 +178,7 @@ private struct EveryActPage: View {
     @State private var heard: [String] = []
     @State private var lit = false
     @State private var name = ""
+    @State private var selection = TextSelection()
     @State private var focused = false
     @State private var level = 0.0
     @State private var count = 1.0
@@ -172,6 +197,7 @@ private struct EveryActPage: View {
                 .accessibilityIdentifier("acts.mail")
             Toggle($lit).kind(.switch).accessibilityIdentifier("acts.switch")
             TextField($name).onSubmitted { heard.append("submitted") }.isFocused(into: $focused)
+                .selection($selection)
                 .accessibilityIdentifier("acts.field")
             Slider($level).accessibilityIdentifier("acts.slider")
             Stepper($count).accessibilityIdentifier("acts.stepper")
@@ -184,8 +210,26 @@ private struct EveryActPage: View {
                 .onPointerReleased { _ in heard.append("released") }
                 .onPanUpdated { heard.append("panned \($0.phase)") }
                 .accessibilityIdentifier("acts.pan")
-            Text("\(heard) \(lit) \(name) \(focused) \(level) \(count) \(span) \(day) \(time) \(tint)")
+            Text("\(heard) \(lit) \(name) \(selection) \(focused) \(level) \(count) \(span) \(day) \(time) \(tint)")
                 .accessibilityIdentifier("acts.shown")
+        }
+    }
+}
+
+/// A note of three characters as a reader counts them - the middle one many code points - and its selection.
+private struct SelectionPage: View {
+    @State private var draft = "A👩🏽‍💻B"
+    @State private var selection = TextSelection()
+
+    var body: some View {
+        VStack {
+            TextEditor($draft)
+                .selection($selection)
+                .accessibilityIdentifier("selection.note")
+            Text("Selected: \(selection.count) from \(selection.start)")
+                .accessibilityIdentifier("selection.status")
+            Button("Go to end") { selection = TextSelection(start: draft.count) }
+                .accessibilityIdentifier("selection.end")
         }
     }
 }

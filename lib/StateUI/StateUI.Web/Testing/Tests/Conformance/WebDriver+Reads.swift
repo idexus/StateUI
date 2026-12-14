@@ -470,7 +470,7 @@ extension WebDriver {
         case .isReadOnly: return try WebBrowser.truth("e.readOnly", on: e).memberValue
         case .isPassword: return try WebBrowser.truth("e.type === 'password'", on: e).memberValue
         // The browser counts in UTF-16 units; the characters they cover are read back.
-        case .cursorPosition, .selectionLength:
+        case .cursorPosition, .selectionLength, .selection:
             guard let start = try WebBrowser.number("e.selectionStart", on: e),
                   let end = try WebBrowser.number("e.selectionEnd", on: e),
                   let words = try WebBrowser.evaluate("e.value", on: e)
@@ -478,6 +478,9 @@ extension WebDriver {
             let caret = InputWordsArithmetic.characterSelection(utf16Start: Int(end), length: 0, in: words).start
             let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(start), length: Int(end - start),
                 in: words)
+            if property == .selection {
+                return TextSelection(start: selection.start, count: selection.length).memberValue
+            }
             return (property == .cursorPosition ? caret : selection.length).memberValue
         case .isSpellCheckEnabled: return try WebBrowser.truth("e.spellcheck", on: e).memberValue
         case .isTextPredictionEnabled: return try WebBrowser.truth("e.autocomplete !== 'off'", on: e).memberValue

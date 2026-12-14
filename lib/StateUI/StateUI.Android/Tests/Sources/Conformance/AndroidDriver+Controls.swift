@@ -66,11 +66,15 @@ extension AndroidDriver {
             return number("hintColor").map { color(UInt32(bitPattern: Int32(truncatingIfNeeded: Int($0)))).memberValue }
         // Android counts in UTF-16 units; the characters they cover are read back
         // (`InputWordsArithmetic.characterSelection`).
-        case .cursorPosition where view is AndroidTextInputView, .selectionLength where view is AndroidTextInputView:
+        case .cursorPosition where view is AndroidTextInputView, .selectionLength where view is AndroidTextInputView,
+             .selection where view is AndroidTextInputView:
             guard let start = number("selectionStart"), let end = number("selectionEnd"), let words = read("words")
             else { return nil }
             let selection = InputWordsArithmetic.characterSelection(utf16Start: Int(start), length: Int(end - start),
                 in: words)
+            if property == .selection {
+                return TextSelection(start: selection.start, count: selection.length).memberValue
+            }
             return (property == .cursorPosition ? selection.start : selection.length).memberValue
         case .isPassword where view is AndroidTextInputView:
             return number("inputType").map { (Int($0) & 0x80 != 0).memberValue }

@@ -218,6 +218,7 @@ SearchField
   maximumLength
   placeholder
   placeholderColor
+  selection
   selectionLength
   shape
   showsClearButton
@@ -227,6 +228,7 @@ SearchField
   textCase
   textColor
   textRole
+  selectionChanged()
   submitted()
   textChanged()
 Separator
@@ -324,6 +326,7 @@ TextEditor
   maximumLength
   placeholder
   placeholderColor
+  selection
   selectionLength
   shape
   stroke
@@ -331,6 +334,7 @@ TextEditor
   textCase
   textColor
   textRole
+  selectionChanged()
   textChanged()
 TextField
   cursorPosition
@@ -349,6 +353,7 @@ TextField
   maximumLength
   placeholder
   placeholderColor
+  selection
   selectionLength
   shape
   showsClearButton
@@ -358,6 +363,7 @@ TextField
   textCase
   textColor
   textRole
+  selectionChanged()
   submitted()
   textChanged()
 TimePicker

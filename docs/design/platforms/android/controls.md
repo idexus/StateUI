@@ -564,6 +564,20 @@ platform has - `monospace` for letters of one width, `sans-serif` for the
 platform's own font said. A view and a run take the same typeface, a run as
 its `TypefaceSpan`.
 
+## A field's selection
+
+Android's `EditText` has no listener for its selection: it says a selection
+moved to itself, `onSelectionChanged(int, int)`. The relay's field is already
+its own subclass (`StateUITextInput`), so it overrides that method and hands
+the two ends on to the Swift view of its number (`StateUIHost.selectionChanged`),
+with whether an input method is composing. The number is the constructor's:
+the platform's own constructor calls the method before the subclass has one,
+and that call is left out. The Swift view counts the UTF-16 units as
+characters and tells the tree what the host layer's rule lets through
+([a selection told](../../host/runtime.md#a-selection-told)); the program's
+words and selection are written inside `ProgramWrite`, in which the
+platform's call arrives.
+
 ## A field's outline
 
 A field the tree outlines or shapes (`stroke`, `lineWidth`, `shape`) is drawn

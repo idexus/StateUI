@@ -338,6 +338,10 @@ typedef struct {
     /// them, told again as it commits them.
     void (*textChanged)(int64_t view, char const *utf8, bool composing);
 
+    /// A text box's selection moved - by the user's hand, by typing or by the program - to `length` UTF-16 units
+    /// from `start`; `composing` while an input method is composing its words.
+    void (*selectionChanged)(int64_t view, int32_t start, int32_t length, bool composing);
+
     /// The words of the prompt asked under `ticket` changed - an input method composing them or not: the host holds
     /// them within the prompt's bound (`stateui_winui_prompt_write`).
     void (*promptTyped)(int64_t ticket, char const *utf8, bool composing);

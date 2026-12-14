@@ -27,6 +27,7 @@ extension UIKitRegistrations {
                 view.clearButtonMode = shows == true ? .whileEditing : .never
             }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
         registry.add(TextEditorContract.self, create: { reports in
@@ -38,6 +39,7 @@ extension UIKitRegistrations {
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.growsWithText = grows ?? false }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
         registry.add(SearchFieldContract.self, create: { reports in
             let search = UIKitSearchFieldView()
@@ -55,6 +57,7 @@ extension UIKitRegistrations {
                 view.clearButtonMode = shows == false ? .never : .whileEditing
             }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
         // The page's search on its bar: its search controller's bar, what is typed landing on its state, heard by no
@@ -97,6 +100,9 @@ extension UIKitRegistrations {
         view.typing.onTextChanged = { typed in
             reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
         }
+        view.typing.onSelectionChanged = { moved in
+            reports.report(TextInputContract.selection, moved, as: TextInputContract.selectionChanged)
+        }
     }
 
     /// What every view the user types in takes: its words in their case, their bound and what shows while they are none, whether
@@ -109,7 +115,7 @@ extension UIKitRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength)
+            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(
         _ view: any UIKitTextInputView, _ values: ElementValues<Realized>
@@ -118,7 +124,12 @@ extension UIKitRegistrations {
             view.typing.maximumLength = values[TextInputContract.maximumLength].flatMap { $0 > 0 ? $0 : nil }
         }
         if values.changed(TextualElementContract.textCase) { view.typing.textCase = values[TextualElementContract.textCase] }
-        if let words = TextMembers.words(values) { view.setText(words) }
+        if let words = TextMembers.words(values) {
+            view.typing.isWriting = true
+            view.setText(words)
+            view.typing.isWriting = false
+            view.typing.selections.wordsWritten(words)
+        }
         if values.changed(PlaceholderElementContract.placeholder) || values.changed(TextInputContract.placeholderColor) {
             view.setPlaceholder(
                 values[PlaceholderElementContract.placeholder],
@@ -137,9 +148,16 @@ extension UIKitRegistrations {
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
-           let caret = values[TextInputContract.cursorPosition] {
-            view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)
+        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
+            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
+        }
+        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
+            || values.changed(TextInputContract.selectionLength), let asked {
+            // The program's own: told to nobody.
+            view.typing.isWriting = true
+            view.select(start: asked.start, length: asked.count)
+            view.typing.isWriting = false
+            view.typing.selections.applied(asked, in: view.words)
         }
     }
 }

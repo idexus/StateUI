@@ -129,10 +129,13 @@ extension AppKitDriver {
             case .isSpellCheckEnabled: return text.isContinuousSpellCheckingEnabled.memberValue
             case .isTextPredictionEnabled: return text.isAutomaticTextCompletionEnabled.memberValue
             // AppKit counts in UTF-16 units; the characters they cover are read back.
-            case .cursorPosition, .selectionLength:
+            case .cursorPosition, .selectionLength, .selection:
                 let range = text.selectedRange()
                 let selection = InputWordsArithmetic.characterSelection(utf16Start: range.location,
                     length: range.length, in: text.string)
+                if property == .selection {
+                    return TextSelection(start: selection.start, count: selection.length).memberValue
+                }
                 return (property == .cursorPosition ? selection.start : selection.length).memberValue
             case .inputPurpose: return (filled(text.contentType) ?? purpose(of: editor.traits)).memberValue
             default: return nil

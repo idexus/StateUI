@@ -22,6 +22,7 @@ extension WebRegistrations {
                 view.setSubmitLabel(InputTraits.submitLabel(label, searching: false))
             }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
         registry.add(SearchFieldContract.self, create: { reports in
@@ -37,6 +38,7 @@ extension WebRegistrations {
                 view.setSubmitLabel(InputTraits.submitLabel(label, searching: true))
             }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
         // The page's search on its bar: the same search field at the bar's end; what is typed lands on its state,
@@ -64,6 +66,7 @@ extension WebRegistrations {
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.setGrowsWithText(grows ?? false) }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
     }
 
@@ -79,6 +82,9 @@ extension WebRegistrations {
 
     private static func hearInput<Realized: ElementContract>(_ view: WebTextInputView, _ reports: ControlReports<Realized>) {
         view.onTextChanged = { typed in reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged) }
+        view.onSelectionChanged = { moved in
+            reports.report(TextInputContract.selection, moved, as: TextInputContract.selectionChanged)
+        }
     }
 
     /// What every view the user types in takes: its words, their bound and what shows while they are none, whether
@@ -91,7 +97,7 @@ extension WebRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength)
+            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(_ view: WebTextInputView, _ values: ElementValues<Realized>) {
         if values.changed(TextInputContract.maximumLength) {
@@ -117,9 +123,12 @@ extension WebRegistrations {
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
-           let caret = values[TextInputContract.cursorPosition] {
-            view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)
+        let asked = values[TextInputContract.selection] ?? values[TextInputContract.cursorPosition].map {
+            TextSelection(start: $0, count: values[TextInputContract.selectionLength] ?? 0)
+        }
+        if values.changed(TextInputContract.selection) || values.changed(TextInputContract.cursorPosition)
+            || values.changed(TextInputContract.selectionLength), let asked {
+            view.select(start: asked.start, length: asked.count)
         }
     }
 }

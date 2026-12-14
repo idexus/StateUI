@@ -296,6 +296,19 @@ to the first that fit, as a field's text cuts them, from a key, a paste and a
 program's write alike - so the words are never changed from inside the
 buffer's own `changed`, where GTK still holds its iterators.
 
+## A field's selection
+
+GTK tells a selection by two properties of an editable - the caret's place
+and the selection's other end - each with a notice of its own
+(`notify::cursor-position`, `notify::selection-bound`); an entry and a search
+entry are heard through both, and the two notices of one move are one report,
+since the second finds the selection as told. An editor's text stands in a
+buffer, heard by `notify::cursor-position` and `notify::has-selection`: a
+selection whose other end alone moved, the caret standing, is not heard
+there. Both are read as scalars, which GTK counts in, and crossed to
+characters by the host layer; what the tree hears is its rule
+([a selection told](../../host/runtime.md#a-selection-told)).
+
 ## A search field
 
 A SearchField is a `GtkSearchEntry` - its search icon and a button clearing

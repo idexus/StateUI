@@ -1373,6 +1373,9 @@ swift.conformance TextRole: StateUI.CarriedValue
 swift.conformance TextRole: StateUI.HostRepresentable
 swift.conformance TextRole: StateUI.LaneValue
 swift.conformance TextRole: StateUI.StateChoice
+swift.conformance TextSelection: StateUI.CarriedValue
+swift.conformance TextSelection: StateUI.HostRepresentable
+swift.conformance TextSelection: StateUI.LaneValue
 swift.conformance TextSpan: StateUI.Element
 swift.conformance TextSpan: StateUI.FontElement
 swift.conformance TextSpan: StateUI.LetterSpacingElement
@@ -1829,6 +1832,8 @@ swift.init TextDecorations.init(rawValue:): init(rawValue: Int32)
 swift.init TextRole.init(carried:): init?(carried: CarriedForm)
 swift.init TextRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextRole.init(rawValue:): init?(rawValue: Int32)
+swift.init TextSelection.init(carried:): init?(carried: CarriedForm)
+swift.init TextSelection.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Theme.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Theme.init(rawValue:): init?(rawValue: Int32)
 swift.init TimeFormat.init(carried:): init?(carried: CarriedForm)
@@ -2774,6 +2779,8 @@ swift.property TextField.node: @MainActor var node: Node
 swift.property TextField.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextRole.carried: var carried: CarriedForm { get }
 swift.property TextRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property TextSelection.carried: var carried: CarriedForm { get }
+swift.property TextSelection.memberValue: var memberValue: MemberValue { get }
 swift.property TextSpan.node: @MainActor var node: Node
 swift.property Theme.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TimeFormat.carried: var carried: CarriedForm { get }
@@ -3087,6 +3094,8 @@ swift.type.method TextDecorations.list(from:): static func list(from value: Memb
 swift.type.method TextDecorations.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextRole.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method TextRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextSelection.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextSelection.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Theme.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Theme.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TimeFormat.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3708,6 +3717,9 @@ swift.type.property TextInputContract.tiers: static var tiers: [any Tier.Type] {
 swift.type.property TextRole.laneKind: static var laneKind: LaneKind { get }
 swift.type.property TextRole.lanes: static var lanes: Int { get }
 swift.type.property TextRole.moving: static var moving: MotionValues { get }
+swift.type.property TextSelection.laneKind: static var laneKind: LaneKind { get }
+swift.type.property TextSelection.lanes: static var lanes: Int { get }
+swift.type.property TextSelection.moving: static var moving: MotionValues { get }
 swift.type.property TextSpanContract.layer: static let layer: ElementLayer
 swift.type.property TextSpanContract.layer: static var layer: ElementLayer { get }
 swift.type.property TextSpanContract.members: static let members: [any ContractMember]
