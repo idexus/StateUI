@@ -95,6 +95,31 @@ final class UIKitMotionTests: XCTestCase {
         XCTAssertGreaterThan(button.bounds.width, start + 10)
     }
 
+    /// A BUTTON'S FRAMED WORDS HAVE THE ROOM THEY WERE LAID OUT FOR: while its words' frame stands, the room inside its
+    /// insets is never less than the frame less the button's padding - on whole pixels, however far the box stands
+    /// past the frame or short of it - so the words never break onto a line the frame did not lay out.
+    @MainActor
+    func testAButtonsFramedWordsHaveTheRoomTheyWereLaidOutFor() throws {
+        let host = UIKitRuntime.running {
+            VStack { Button("Media") {}.icon(.home).id("button") }.verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIKitButtonView)
+        host.layOut()
+        let natural = button.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+        let padding = try XCTUnwrap(button.configuration?.contentInsets)
+        let laidOut = natural.width - padding.leading - padding.trailing
+        for step in -60...60 {
+            let excess = Double(step) / 20
+            button.bounds = CGRect(x: 0, y: 0, width: natural.width + excess, height: natural.height)
+            button.wordsFrame = CGRect(x: excess / 2, y: 0, width: natural.width, height: natural.height)
+            let insets = try XCTUnwrap(button.configuration?.contentInsets)
+            let room = button.bounds.width - insets.leading - insets.trailing
+            XCTAssertGreaterThanOrEqual(room, laidOut - 1e-9, "the box \(excess) past its frame")
+        }
+        button.wordsFrame = nil
+    }
+
     /// A button whose room widens around words that already fit grows its box the whole way - a button taking a
     /// wider cell, midway between the width it stood at and the one it lands at.
     @MainActor

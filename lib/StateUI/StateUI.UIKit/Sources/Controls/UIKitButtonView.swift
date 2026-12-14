@@ -104,11 +104,12 @@ final class UIKitButtonView: UIButton {
     }
 
     /// What the words' frame adds to the content's room on each side: negative where it reaches past the box. On
-    /// whole pixels, as UIKit sizes the button: its size less this reach is then its size with none.
+    /// whole pixels, as UIKit sizes the button - its size less this reach is then its size with none - each taken
+    /// toward more room, so the words never stand in less than the frame laid them out for.
     private var framedReach: NSDirectionalEdgeInsets {
         guard let wordsFrame else { return .zero }
         let scale = max(traitCollection.displayScale, 1)
-        func pixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
+        func pixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded(.down) / scale }
         let (left, right) = (pixels(wordsFrame.minX), pixels(bounds.width - wordsFrame.maxX))
         let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
         return NSDirectionalEdgeInsets(

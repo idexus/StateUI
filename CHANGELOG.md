@@ -1276,6 +1276,9 @@ stand and some that passed in silence fail.
 - **An editor nothing sizes stands a line tall on a Mac, an iPhone and an iPad.** A `TextEditor` that does not grow
   with its words, given no height - in a stack, under a panel's title - stands a line of its words tall and scrolls
   the rest, as on Windows, Android, GNOME and the Web, where it stood no room at all and showed nothing.
+- **A button's words stay on their line under a fast slider on an iPhone and an iPad.** A button whose box moves
+  fast - its icon's spacing on a slider dragged quickly - gives its words, framed where the box is bound, the whole
+  room they were laid out for, where a pixel lost to rounding broke a word such as "Media" onto two lines.
 - **Words a hair too wide stay on their line as their box moves.** A text or a button whose new words make it less
   than half a point wider or narrower - one digit for another in a count, a slider moving a button's spacing - takes
   its new size at once rather than traveling to it, so its words never stand for a few frames broken onto a line its

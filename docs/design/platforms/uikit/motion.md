@@ -19,4 +19,7 @@ the one its placing layout draws it with, and whether UIKit shows it. A
 label or a button whose place travels stands at the frame the host layer
 gives it, its words laid out where the box is bound and cut by the box on
 the way: UIKit breaks words at the bounds
-([words on the way](../../host/motion.md#words-on-the-way)).
+([words on the way](../../host/motion.md#words-on-the-way)). A button
+takes the frame as room added to its insets, on whole pixels taken toward
+more room: the nearest pixel on each side can leave the two a pixel short
+between them, and words laid out to fit then break onto a second line.
