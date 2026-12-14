@@ -11,6 +11,35 @@ proposal to change one starts as a Proposal issue that answers the reason given
 here ([Contributing](../../CONTRIBUTING.md)). The last section says what a
 consistent API is and the rules every change to it keeps.
 
+## Made by a person and AI, for people and AI
+
+StateUI lets an author take an idea to a proven native application, and gets
+it there faster. That author is a person, AI, or the two working together,
+and StateUI is made that way itself. So every decision on this page is one
+both can keep, and both are held to:
+
+- **Each thing is said one way.** A concept has one spelling and one way in
+  ([One road to one place](#one-road-to-one-place)): what an author learns
+  once holds everywhere, and there is nothing to choose between.
+- **A mistake shows where it is written.** Where a type can tell it, the
+  compiler refuses it; where only running can, the library says so once
+  ([A mistake is refused by its type, or said once](#a-mistake-is-refused-by-its-type-or-said-once)).
+- **The same session gives the same patch**
+  ([below](#the-same-session-gives-the-same-patch)): two runs can be
+  compared, so a result is checked, not believed.
+- **A test answers in the time a function takes.** An application's tests use
+  its pages as its user does, with no platform's toolkit
+  ([Testing an application](../interface/testing.md)), and one suite of tests
+  holds every platform to the same contract
+  ([Platform contract](../platform-contract.md)).
+
+What makes an API exact enough for AI is what makes it quick to learn and
+safe to change for a person. Whatever either writes is checked the same way.
+
+**Deliberately rejected:** anything taken on trust, whoever wrote it - a rule
+kept only by convention, a second way to say the same thing, a defect mended
+with no test that fails without the mend.
+
 ## A property is one modifier: a value or a state
 
 Every property of a control is one member of its element's contract, set by

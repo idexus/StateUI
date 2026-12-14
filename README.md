@@ -10,13 +10,23 @@
 # StateUI
 
  **Native interfaces, written in Swift.**
-> StateUI describes an application's interface in Swift. Swift owns the UI tree,
-identity, state, diffing, and motion; a thin host applies sparse patches to
-controls from its platform toolkit.
+> StateUI lets you take an idea to a proven native application, and gets you
+> there faster. You write the interface once, in Swift. Every platform draws it
+> with its own controls. Each thing is said one way. Where a type can tell a
+> mistake, the compiler refuses it. A test answers in the time a function
+> takes.
+>
+> StateUI is made by a person and AI, for people and AI. What either writes is
+> checked the same way, and one suite of tests holds every platform to the
+> same contract.
+> [Why it is shaped this way](docs/concepts/why.md#made-by-a-person-and-ai-for-people-and-ai)
+> says what that asks of every API.
 
-Every host is Swift, in the application's own process, and all six hosts are
-active on the same host contract: AppKit, UIKit, Android Views, WinUI 3, GTK 4
-with libadwaita, and the Web - StateUI compiled to WebAssembly, drawing the
+Swift owns the interface's tree, identity, state, diffing, and motion; a thin
+host applies sparse patches to controls from its platform toolkit. Every host
+is Swift, in the application's own process, and all six hosts are active on
+the same host contract: AppKit, UIKit, Android Views, WinUI 3, GTK 4 with
+libadwaita, and the Web - StateUI compiled to WebAssembly, drawing the
 browser's own elements under a small JavaScript relay. What each realizes,
 element by element and member by member, is the
 [platform contract](docs/platform-contract.md), rendered from each host's own
