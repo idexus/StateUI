@@ -62,6 +62,7 @@
         IconPlacementElementContract.self,
         PageElementContract.self,
         OpenedLinkElementContract.self,
+        WindowCloseElementContract.self,
     ]
 
     /// Every element: one contract per node type the library declares.

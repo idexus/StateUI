@@ -400,8 +400,87 @@ browser answer `.unsupported`.
 A body that reads either is rebuilt when the collection changes.
 
 Operations fail explicitly with `WindowError`: `.alreadyOpen`, `.notOpen`,
-`.noScene`, `.undeclared`, `.wrongValue`, or `.unsupported`. A retained session
-does not silently start referring to a newer scene after its own scene ends.
+`.noScene`, `.undeclared`, `.wrongValue`, `.unsupported`, or `.closeRefused`.
+A retained session does not silently start referring to a newer scene after
+its own scene ends.
+
+### Asking before a window closes
+
+A page answers whether its window may close. `.onWindowCloseRequested` is said
+of the page, as its title is - on the view a page shows, or on an arrangement
+standing where a page stands. `true` closes the window; `false` keeps it open
+with everything in it as it stands:
+
+```swift
+struct DraftPage: View {
+    @Environment(\.window) private var window
+    @State private var draft = ""
+    @State private var saved = ""
+
+    var body: some View {
+        TextEditor($draft)
+            .onWindowCloseRequested {
+                guard draft != saved else { return true }
+                return try await window.confirm(
+                    "Discard the changes?", accept: "Discard", cancel: "Keep editing")
+            }
+    }
+}
+```
+
+Every way of closing asks the same pages:
+
+| Who asks | How it hears the answer |
+|---|---|
+| The window's user: its close button, the system's Back at the root on Android | The window stays, or closes |
+| `window.close()` | Returns, or throws `WindowError.closeRefused` |
+| `scene.close()`, `application.closeWindow(_:)` | All the windows close, or none: `WindowError.closeRefused` |
+
+- **One question.** Requests made while a page answers wait for that answer;
+  the page is asked once.
+- **Every page of the window.** Each page and arrangement that is asked
+  answers, the outermost first; the first refusal ends the asking.
+- **An answer that never comes keeps the window.** A handler that throws is
+  reported as any handler's error, and a page that left the window before it
+  answered gave no answer for what the window shows now.
+- **A page does not close its own window from inside its answer.** That close
+  is refused; answering `true` closes the window.
+
+A program's close that a page refuses is caught where the application wants to
+say so:
+
+```swift
+struct ClosingPage: View {
+    @Environment(\.window) private var window
+    @State private var status = ""
+
+    var body: some View {
+        VStack {
+            Button("Close", policy: .ignoreWhileRunning) { await close() }
+            Text(status)
+        }
+        .onWindowCloseRequested { false }
+    }
+
+    private func close() async {
+        do {
+            try await window.close()
+        } catch {
+            status = "The window stays open"
+        }
+    }
+}
+```
+
+What is not asked: a window the platform closes with no way to keep it - an
+iPad's scene swiped away, a browser's tab, an Android task removed - and the
+application quitting. Keep what must survive those in state the platform
+restores ([Scene-local restored state](#scene-local-restored-state)). The
+[platform matrix](../platform-contract.md#contract-members) says where the
+user's request is asked (`Window.closeRequested`).
+
+In a test, `TestWindow.requestClose()` asks as the user does and answers
+whether the window closed.
 
 ## Links into the application
 

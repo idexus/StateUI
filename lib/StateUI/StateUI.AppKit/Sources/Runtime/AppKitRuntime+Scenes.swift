@@ -135,6 +135,14 @@ extension AppKitRuntime {
         frameClock.follow(open.first { $0.element === element }?.controller.window)
     }
 
+    /// Whether a window its user asks to close closes now, by the host layer's rule: one the tree is closing
+    /// does, unasked.
+    /// Design: docs/design/platforms/appkit/runtime.md#a-window-asked-before-it-closes
+    func windowShouldClose(_ controller: AppKitWindowController) -> Bool {
+        guard !controller.closingFromTree, let element = controller.element else { return true }
+        return runtime.userAsksToClose(element)
+    }
+
     /// A window closes: one the tree closed tells nothing; one the user closed is heard by it and its scene.
     /// Design: docs/design/host/runtime.md#a-window-the-user-closes
     func windowWillClose(_ controller: AppKitWindowController) {

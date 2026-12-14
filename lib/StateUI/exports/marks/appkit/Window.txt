@@ -1,5 +1,6 @@
-# revision 17.1
+# revision 18.1
 Window: ✅
+Window.closeRequested: ✅
 Window.created: ✅
 Window.destroying: ✅
 Window.floatsOnTop: ✓ bringToFront on Window: the notification AppKit would post, posted by the driver; the window does not move

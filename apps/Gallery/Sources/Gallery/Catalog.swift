@@ -455,6 +455,7 @@ final class Catalog {
                 Sample(ScenesSample()),
             ]) + [
                 Sample(WindowOverlaySample(nav: nav)),
+                Sample(WindowClosingSample(nav: nav)),
                 Sample(LifecycleSample(log: log)),
                 Sample(WindowPhaseSample()),
                 Sample(LinksSample(nav: nav)),

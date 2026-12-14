@@ -1,5 +1,6 @@
-# revision 17.1
+# revision 18.1
 Window: ✅
+Window.closeRequested: – UIKit says a window's scene was closed only once it is gone, with no way to keep it: a page is asked by a program's close alone.
 Window.created: ✅
 Window.destroying: ✓ close on Window: the host told the scene's phase, no scene moved
 Window.floatsOnTop: – iPadOS stacks its windows itself: UIKit keeps none above the others.

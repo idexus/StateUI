@@ -29,6 +29,10 @@ final class OpenScene {
     /// Each window's session, kept while the window is open.
     private var windowSessions: [String: WindowSession] = [:]
 
+    /// The answer the pages of a window are giving to a request to close it, by the window's key, which every
+    /// request made meanwhile waits for (OpenScene+Closing.swift).
+    var closeQuestions: [String: Task<Bool, Never>] = [:]
+
     /// What the platform kept for the scene's keys, by the name it keeps each under: a key claims its own by its name.
     private var restored: [String: MemberValue] = [:]
 
@@ -65,20 +69,26 @@ final class OpenScene {
         return windows.contains { $0.kind == declaration.kind && $0.value == value }
     }
 
-    /// Closes the window of `kind` for `value` - every window of a group of no value - the scene ending with its
-    /// last.
-    func close(_ kind: InternedName, value: AnyHashable?) throws {
+    /// Closes the window of `kind` for `value` - every window of a group of no value - once their pages agree,
+    /// the scene ending with its last.
+    func close(_ kind: InternedName, value: AnyHashable?) async throws {
         let closing = windows.filter { $0.kind == kind && $0.value == value }.map(\.key)
         guard !closing.isEmpty else { throw WindowError.notOpen }
 
-        for key in closing { remove(key, ending: true) }
+        try await close(closing)
     }
 
-    /// Closes one of its windows by its key - what that window's session asks for.
-    func closeWindow(key: String) throws {
+    /// Closes every window of `kind` without asking: a window of the library's own, in which no page of the
+    /// application stands.
+    func closeUnasked(_ kind: InternedName) {
+        for key in windows.filter({ $0.kind == kind }).map(\.key) { remove(key, ending: true) }
+    }
+
+    /// Closes one of its windows by its key, once its pages agree - what that window's session asks for.
+    func closeWindow(key: String) async throws {
         guard windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
 
-        remove(key, ending: true)
+        try await close([key])
     }
 
     /// The user closed one of its windows; a report about one already gone changes nothing.

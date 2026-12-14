@@ -154,6 +154,16 @@ final class WinUIRuntime {
         }
     }
 
+    /// The user asks to close the window numbered `number`: whether it closes now, by the host layer's rule - one
+    /// the tree is closing does, unasked.
+    /// Design: docs/design/platforms/winui/runtime.md#a-window-asked-before-it-closes
+    func windowCloseRequested(number: Int64) -> Bool {
+        guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed,
+              let element = controller.element
+        else { return true }
+        return runtime.userAsksToClose(element)
+    }
+
     /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it
     /// and its scene.
     /// Design: docs/design/host/runtime.md#a-window-the-user-closes

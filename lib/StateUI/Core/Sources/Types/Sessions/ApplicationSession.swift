@@ -158,16 +158,18 @@ public final class ApplicationSession {
     }
 
     /// Closes the window of `kind` - every window of a `WindowGroup(kind)` -
-    /// its scene ending with its last window.
+    /// its scene ending with its last window, once the pages of each that are
+    /// asked agree (`onWindowCloseRequested`): all of them, or none.
     ///
-    /// - Throws: `WindowError.notOpen` where none is open, and
-    ///   `WindowError.undeclared` where no scene declares it.
+    /// - Throws: `WindowError.notOpen` where none is open,
+    ///   `WindowError.undeclared` where no scene declares it, and
+    ///   `WindowError.closeRefused` where a page keeps its window open.
     public func closeWindow(_ kind: WindowKind<Void>) async throws {
-        try OpenScenes.shared.close(kind.key)
+        try await OpenScenes.shared.close(kind.key)
     }
 
     /// Closes the window of `kind` for `value`, its scene ending with its last
-    /// window.
+    /// window, once its pages that are asked agree.
     ///
     /// - Throws: `WindowError.notOpen` where no window for that value is open,
     ///   and the rest of `WindowError` where it cannot close.
@@ -175,7 +177,7 @@ public final class ApplicationSession {
         _ kind: WindowKind<Value>,
         value: Value
     ) async throws {
-        try OpenScenes.shared.close(kind.key, value: AnyHashable(value), of: Value.self)
+        try await OpenScenes.shared.close(kind.key, value: AnyHashable(value), of: Value.self)
     }
 
     /// Forgets what an application wrote - what a registration starts from, so

@@ -41,8 +41,8 @@ extension Node {
     }
 
     /// Takes, as an arrangement standing where a page stands, what of a page `values` give its contract wears - a
-    /// title, an icon, the ground of its pages, the links its window is given; anything else, and anywhere but at a
-    /// page's position everything, is complained about.
+    /// title, an icon, the ground of its pages, the links its window is given, whether its window may close;
+    /// anything else, and anywhere but at a page's position everything, is complained about.
     /// Design: docs/design/views/pages.md#an-arrangement-is-a-view
     mutating func takeAsArrangement(_ values: PageValues) {
         let node = values.node
@@ -73,8 +73,8 @@ extension Node {
         }
     }
 
-    /// The keys the page tier's properties - a title, an icon, a ground - and its event - a link given - are written
-    /// under, made once.
+    /// The keys the page tier's properties - a title, an icon, a ground - and its events - a link given, a close
+    /// asked - are written under, made once.
     private static let pageProps = Set(declared(.property, in: PageElementContract.worn).map { PropertyKey(key: $0) })
     private static let pageEvents = Set(declared(.event, in: PageElementContract.worn).map { EventKey(key: $0) })
 
@@ -89,6 +89,7 @@ extension Node {
             (PageElementContract.title.memberKey, "a title"), (IconElementContract.icon.memberKey, "an icon"),
             (BackgroundElementContract.background.memberKey, "the ground of its pages"),
             (OpenedLinkElementContract.linkOpened.memberKey, "the links its window is given"),
+            (WindowCloseElementContract.windowCloseRequested.memberKey, "whether its window may close"),
         ]
         return Dictionary(uniqueKeysWithValues: arrangements.map { contract in
             let worn = Set(declared(.property, in: contract.worn) + declared(.event, in: contract.worn))

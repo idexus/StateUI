@@ -51,15 +51,17 @@ public final class SceneSession {
         self.init(id: "")
     }
 
-    /// Closes every window of the scene, ending it.
+    /// Closes every window the scene has open, ending it, once the pages of each that are asked agree
+    /// (`onWindowCloseRequested`): all of them, or none.
     ///
-    /// - Throws: `WindowError.noScene` for a scene that has ended already, and `WindowError.unsupported` where the
-    ///   platform opens no second window, a phone's one window being the application's.
+    /// - Throws: `WindowError.noScene` for a scene that has ended already, `WindowError.unsupported` where the
+    ///   platform opens no second window, a phone's one window being the application's, and
+    ///   `WindowError.closeRefused` where a page keeps its window open.
     public func close() async throws {
         let record = try standing()
         guard OpenScenes.opensWindows else { throw WindowError.unsupported }
 
-        OpenScenes.shared.ended(record)
+        try await record.close(record.windows.map(\.key))
     }
 
     /// The scene while the application still lists it; `WindowError.noScene`

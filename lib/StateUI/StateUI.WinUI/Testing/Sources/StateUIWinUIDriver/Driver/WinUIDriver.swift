@@ -321,7 +321,9 @@ final class WinUIDriver: HostDriver {
             // As a click beside it: the flyout hidden while it is wanted, which tells its closing.
             guard let flyout = popover.flyout else { throw DriverCannot(act, on: element) }
             stateui_winui_popover_hide(flyout)
-        case (.close, _) where element.type == .window: stateui_winui_window_close(try window(of: element).handle)
+        // The close button, as its user presses it: the system's close command, which asks before the window goes.
+        case (.close, _) where element.type == .window:
+            stateui_winui_window_close_as_user(try window(of: element).handle)
         case (.close, _) where element.type == .page: try sheet(of: element).chose(-2)
         case (.minimize, _) where element.type == .window: try state(of: element, inBackground: true, activated: false)
         case (.restore, _) where element.type == .window: try state(of: element, inBackground: false, activated: true)

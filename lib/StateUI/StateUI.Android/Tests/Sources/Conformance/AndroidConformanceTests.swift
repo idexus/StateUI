@@ -136,6 +136,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testIconPlacementElement", testIconPlacementElement),
             ("testPageElement", testPageElement),
             ("testOpenedLinkElement", testOpenedLinkElement),
+            ("testWindowCloseElement", testWindowCloseElement),
             ("testAWindowsPhaseIsTheHostsOwnOnAWindowAlone", testAWindowsPhaseIsTheHostsOwnOnAWindowAlone),
         ]
     }
@@ -263,6 +264,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testIconPlacementElement() throws { try conform(IconPlacementElementFamily.self) }
     func testPageElement() throws { try conform(PageElementFamily.self) }
     func testOpenedLinkElement() throws { try conform(OpenedLinkElementFamily.self) }
+    func testWindowCloseElement() throws { try conform(WindowCloseElementFamily.self) }
 
     /// The host tells a window its activity's phase: closing or minimizing anything else is Android's own.
     func testAWindowsPhaseIsTheHostsOwnOnAWindowAlone() {

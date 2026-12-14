@@ -81,6 +81,9 @@ final class AndroidRuntime {
     /// Whether the activity was last told there is a way back.
     private var handlesBack = false
 
+    /// Whether the tree held a window at the last render: one gone since finishes the activity.
+    private var windowStood = false
+
     /// The title the activity was last given, as the first window says it; none before any window says.
     private(set) var windowTitle: String??
 
@@ -471,9 +474,28 @@ final class AndroidRuntime {
             close()
             return true
         }
-        guard let way = systemBackNavigation else { return false }
+        guard let way = systemBackNavigation else { return keptOpenAtTheRoot() }
         goBack(way)
         return true
+    }
+
+    /// Back with no way back closes the window: whether the activity stays instead, a page of the window being
+    /// asked first - it finishes once its pages agree.
+    /// Design: docs/design/platforms/android/runtime.md#back-at-the-root
+    private func keptOpenAtTheRoot() -> Bool {
+        guard let window = runtime.tree.root?.first(type: .window) else { return false }
+        return !runtime.userAsksToClose(window)
+    }
+
+    /// The tree let its window go - its pages agreed to a close, or the application closed it: the activity
+    /// finishes, once.
+    /// Design: docs/design/platforms/android/runtime.md#back-at-the-root
+    private func finishWithItsWindow() {
+        let stands = runtime.tree.root?.first(type: .window) != nil
+        defer { windowStood = stands }
+        guard windowStood, !stands, Java.jni.IsInstanceOf(Java.env, context.reference, JavaAPI.activity) != 0
+        else { return }
+        Java.call(context.reference, JavaAPI.finish)
     }
 
     /// The way back the system's back takes: the host layer's, and a stack's top page going where the page hides its
@@ -522,10 +544,12 @@ final class AndroidRuntime {
         runtime.goBack(way, in: window)
     }
 
-    /// Tells the activity whether there is a way back, so the system's own back gesture knows whose it is.
+    /// Tells the activity whether Back is the host's - a way back, or a window asked before it closes - so the
+    /// system's own back gesture knows whose it is.
     func refreshBack() {
         let handles = systemBackNavigation != nil
             || (shownWindow.sheets.last ?? shownWindow.arrangement)?.android.drawerBack != nil
+            || runtime.tree.root?.first(type: .window).map(HostRuntime.isAskedToClose) == true
         guard handles != handlesBack else { return }
 
         handlesBack = handles
@@ -538,10 +562,10 @@ extension AndroidRuntime: RuntimeToolkit {
     /// Shows what a render changed: the activity's title, the window's pages, its sheets and its overlays, and
     /// whether there is a way back - where it changed what they are made of; the scenes it keeps, always.
     func presentRendered(touchedChrome: Bool) {
-        if touchedChrome {
-            showWindow()
-            refreshBack()
-        }
+        if touchedChrome { showWindow() }
+        // Every render: a page comes to be asked, or no longer, with no change to the window's chrome.
+        refreshBack()
+        finishWithItsWindow()
         for popover in runtime.tree.takeWaitingPopovers() { popover.android.configurePopover() }
         if let text = scenes.changed(root: runtime.tree.root) {
             AndroidKeptValues.writeScenes(text, context: context.reference)

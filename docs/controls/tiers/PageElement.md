@@ -2,7 +2,7 @@
 
 # PageElement
 
-What a page shows about itself - a title and a picture where another container presents it as an item, and what it stands on - and the links its window is given. A page and an arrangement that can be presented as an item say them under the same keys, so both wear this tier, and it wears what they stand on, their picture and the links: an arrangement's background is the ground of its pages that say none.
+What a page shows about itself - a title and a picture where another container presents it as an item, and what it stands on - the links its window is given and whether that window may close. A page and an arrangement that can be presented as an item say them under the same keys, so both wear this tier, and it wears what they stand on, their picture, the links and the close request: an arrangement's background is the ground of its pages that say none.
 
 ```swift
 @State var path: [String] = []
@@ -16,7 +16,7 @@ NavigationStack($path) {
 .pageIcon("settings.png")
 ```
 
-Wears: [BackgroundElement](BackgroundElement.md) · [IconElement](IconElement.md) · [OpenedLinkElement](OpenedLinkElement.md)
+Wears: [BackgroundElement](BackgroundElement.md) · [IconElement](IconElement.md) · [OpenedLinkElement](OpenedLinkElement.md) · [WindowCloseElement](WindowCloseElement.md)
 
 Worn by: [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [TabView](../TabView.md)
 

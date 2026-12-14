@@ -15,6 +15,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   still matches: a test that sorted acts keeps its own enumeration and makes the act from it. In return the
   window gains an act with no test changed.
   [Testing](docs/interface/testing.md)
+- **A close may be refused.** `WindowError` gains `closeRefused`: `window.close()`, `scene.close()` and
+  `application.closeWindow(_:)` throw it where a page of a window answers that the window stays open
+  (`onWindowCloseRequested`), and then close nothing - of a group or a scene, not one window. A `switch` over
+  `WindowError` with no `default` names the new case; an application that asks no page is thrown nothing new.
+  Each of the three now waits for the pages' answer before it returns where a page is asked, and closes at once,
+  as before, where none is.
+  [Application and sessions](docs/interface/application-and-sessions.md#asking-before-a-window-closes)
 - **A field's caret and selection are one value.** `cursorPosition(_:)` and `selectionLength(_:)` are gone, with
   `TextInputContract.cursorPosition` and `.selectionLength`: write `.selection(TextSelection(start: 2, count: 3))`
   where `.cursorPosition(2).selectionLength(3)` stood, `.selection(TextSelection(start: text.count))` for the caret
@@ -832,6 +839,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A page answers whether its window closes.** `.onWindowCloseRequested { … }` on the view a page shows, or on an
+  arrangement where a page stands, is asked before the window closes and answers `true` or `false` - after a
+  question to the user where it wants one. Its user's request - the close button on a desktop, Back at the root on
+  Android - and a program's close ask the same pages, once for every request made while they answer; a refusal
+  keeps the window with everything in it as it stands. An iPad's scene swiped away, a browser's tab and the
+  application quitting are not asked. In a test, `try await window.requestClose()` asks as the user does and
+  answers whether the window closed.
+  [Application and sessions](docs/interface/application-and-sessions.md#asking-before-a-window-closes)
 - **A field's selection is a state.** `TextSelection(start:count:)` is the part of a field's text that is selected -
   the caret alone where it holds no character - counted in characters as a reader sees them on every platform.
   `.selection($selection)` on a `TextField`, a `SearchField` or a `TextEditor` carries it both ways: the field shows

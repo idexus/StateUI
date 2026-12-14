@@ -176,6 +176,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     func testPageElement() { conform(PageElementFamily.self) }
     func testOpenedLinkElement() { conform(OpenedLinkElementFamily.self) }
+    func testWindowCloseElement() { conform(WindowCloseElementFamily.self) }
 
     /// Runs `family` - or `part` of it - on WinUI, and holds its verdicts to its file of WinUI's marks. A test runs
     /// in a process of its own, whose GDI objects - some forty left by every window a case shows - stay well below

@@ -212,6 +212,7 @@ enum WinUIRealization {
         .complete(BackgroundElementContract.background, on: PageElementContract.self),
         .complete(BackgroundElementContract.background, on: SidebarViewContract.self),
         .complete(OpenedLinkElementContract.linkOpened),
+        .complete(WindowCloseElementContract.windowCloseRequested),
         .complete(PageContract.disappearing),
         .complete(PageContract.showsBackButton),
         .complete(PageContract.showsCloseButton),
@@ -304,6 +305,7 @@ enum WinUIRealization {
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .partial(BackgroundElementContract.background, on: WindowContract.self, missing: "WinUI has no glass: a window of glass shows the desktop acrylic "
             + "at the glass's fallback thickness."),
+        .complete(WindowContract.closeRequested),
         .complete(WindowContract.created),
         .notPlanned(WindowContract.keyboardVisibilityChanged, reason: "This host does not receive on-screen keyboard occlusion for its windows."),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),

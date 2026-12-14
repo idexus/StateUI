@@ -134,6 +134,9 @@ final class ToolkitlessDriver: HostDriver {
             element.reportUserChange(.color, .colorChanged, chosen.memberValue, in: runtime)
         case .focus where WornMembers.element(element.type, wears: FocusElementContract.self) != false:
             moveFocus(to: element, in: runtime)
+        case .close where element.type == .window:
+            // The window's close button: a page of it is asked first where one answers, else it goes at once.
+            if runtime.userAsksToClose(element) { runtime.userClosed(element) }
         case .performAccessibilityAction(let name):
             guard element.hear(.accessibilityAction(name), in: runtime) else { throw DriverCannot(act, on: element) }
         case .adjust(let step):

@@ -59,6 +59,38 @@ controls to act on. A host act begun by its farewell throws
 closure. This restriction concerns closing the whole test window, not a
 page leaving an application that keeps running.
 
+`close()` ends the test's window and asks nobody. `try await
+window.requestClose()` asks as the window's user does - the close button, the
+system's Back - and answers whether the window closed: `false` where a page
+keeps it open ([asking before a window
+closes](application-and-sessions.md#asking-before-a-window-closes)), the page
+standing with everything it held; `true` where it closed, as `close()` leaves
+it. The request fails where the page's answer threw.
+
+```swift
+import StateUI
+import StateUITesting
+
+struct DraftPage: View {
+    @State private var keepsOpen = true
+
+    var body: some View {
+        Toggle("Keep open", isOn: $keepsOpen)
+            .accessibilityIdentifier("keeps")
+            .onWindowCloseRequested { !keepsOpen }
+    }
+}
+
+let window = try await TestWindow(motionLaw: .none) { DraftPage() }
+
+let refused = try await window.requestClose()
+assert(!refused)
+
+try await window.element("keeps").perform(.toggle)
+let closed = try await window.requestClose()
+assert(closed)
+```
+
 ## Acting and reading
 
 `perform(_:)` takes a `UserAction`, what a user does - `.activate`,

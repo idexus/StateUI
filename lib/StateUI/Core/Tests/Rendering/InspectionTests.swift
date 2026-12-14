@@ -445,7 +445,7 @@ final class InspectionTests: XCTestCase {
     }
 
     /// The first window closing hands the docked inspector to the window that is first then.
-    func testADockedInspectorMovesToTheWindowFirstNow() throws {
+    func testADockedInspectorMovesToTheWindowFirstNow() async throws {
         let renders = Renders()
         renders.render(tree())
         try OpenScenes.shared.open(nil)
@@ -454,7 +454,7 @@ final class InspectionTests: XCTestCase {
         let docked = renders.render(tree(), changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(docked.at(.scene("1"), .window(2))?.children.map(\.type), [.page])
 
-        try record.closeWindow(key: StructuralKey.window(kind: nil, serial: 1))
+        try await record.closeWindow(key: StructuralKey.window(kind: nil, serial: 1))
         let moved = renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(moved.at(.scene("1"))?.arrangement, [.window(2)])

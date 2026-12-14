@@ -43,13 +43,13 @@ Inherits: [BackgroundElement](tiers/BackgroundElement.md) · [SessionElement](ti
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (23)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>14 ✅ · 2 ☑️ · 5 ✓ · 1 –</td><td><code>NSWindow</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>4 ✅ · 1 ☑️ · 4 ✓ · 8 –</td><td><code>UIWindow</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>3 ✅ · 2 ☑️ · 4 ✓ · 12 –</td><td><code>Activity</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>16 ✅ · 1 ☑️ · 5 ✓ · 1 –</td><td><code>Window</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>8 ✅ · 3 ☑️ · 4 ✓ · 8 –</td><td><code>AdwApplicationWindow</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>4 ✅ · 1 ☑️ · 4 ✓ · 14 –</td><td>fixed <code>&lt;div&gt;</code> over the browser window</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (24)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>15 ✅ · 2 ☑️ · 5 ✓ · 1 –</td><td><code>NSWindow</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>4 ✅ · 1 ☑️ · 4 ✓ · 9 –</td><td><code>UIWindow</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>3 ✅ · 2 ☑️ · 5 ✓ · 12 –</td><td><code>Activity</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>17 ✅ · 1 ☑️ · 5 ✓ · 1 –</td><td><code>Window</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>9 ✅ · 3 ☑️ · 4 ✓ · 8 –</td><td><code>AdwApplicationWindow</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>4 ✅ · 1 ☑️ · 4 ✓ · 15 –</td><td>fixed <code>&lt;div&gt;</code> over the browser window</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContract.swift`.
@@ -58,6 +58,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/WindowContrac
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>closeRequested</code></td><td>event</td><td></td><td>adaptive</td><td align="center">✅</td><td align="center">–</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td></tr>
+<tr><td colspan="9">UIKit: UIKit says a window's scene was closed only once it is gone, with no way to keep it: a page is asked by a program's close alone.<br>Android Views: only through the host's own: close on Window: the host told the activity's phase, no activity moved<br>Web: A browser closes a page's tab without waiting for an answer: a page is asked by a program's close alone.</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>created</code></td><td>event</td><td></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>destroying</code></td><td>event</td><td></td><td>adaptive</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td></tr>
 <tr><td colspan="9">UIKit: only through the host's own: close on Window: the host told the scene's phase, no scene moved<br>Android Views: only through the host's own: close on Window: the host told the activity's phase, no activity moved<br>Web: only through the host's own: close on Window: the notice the browser gives as it leaves the page, told by the driver: a page closes no tab</td></tr></tbody>

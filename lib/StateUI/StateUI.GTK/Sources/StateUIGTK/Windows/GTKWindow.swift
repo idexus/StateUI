@@ -113,10 +113,12 @@ final class GTKWindow {
     /// Design: docs/design/platforms/gtk/runtime.md#a-windows-life
     private func hearItsLife() {
         let window = UnsafeMutableRawPointer(widget)
-        // The close button and Alt+F4 ask to close; GTK then closes the window.
+        // The close button and Alt+F4 ask to close; GTK closes the window unless the answer stops it.
         connectAnswering(window, "close-request", number: number) { _, data in
-            MainActor.assumeIsolated { GTKRuntime.shared?.windowClosed(number: viewNumber(data)) }
-            return 0
+            let closes = MainActor.assumeIsolated {
+                GTKRuntime.shared?.windowCloseRequested(number: viewNumber(data)) ?? true
+            }
+            return closes ? 0 : 1
         }
         connectNotify(window, "is-active", number: number) { _, _, data in
             MainActor.assumeIsolated { GTKRuntime.shared?.windowStateChanged(number: viewNumber(data)) }

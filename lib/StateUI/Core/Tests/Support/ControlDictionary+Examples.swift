@@ -1211,6 +1211,13 @@ extension ControlDictionary {
             }
             .onLinkOpened { address in opened = address }
             """#),
+
+        (WindowCloseElementContract.self, #"""
+            @State var draft = ""
+
+            TextEditor($draft)
+                .onWindowCloseRequested { draft.isEmpty }
+            """#),
     ]
 
     /// What an application registers with a host that does not realize a provider's element, shown under the

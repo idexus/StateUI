@@ -1093,7 +1093,8 @@ final class SceneTests: XCTestCase {
         let opened = differ.reconcile(nil, with: tree(), describeAll: true)
         let (studio, fonts, about) = (ElementID.window(1), ElementID.window(2, kind: "fonts"), ElementID.window(1, kind: "about"))
         let sceneEvents: Set<EventKey> = ["activated", "deactivated", "stopped", "windowClosed"]
-        let windowEvents = HostPatch.windowEvents
+        // A scene's window also hears its user's request to close, which its scene answers.
+        let windowEvents = HostPatch.windowEvents.union([WindowContract.closeRequested.token])
 
         XCTAssertEqual(opened.patch.arrangement, [.scene("1"), .scene("2")])
         XCTAssertEqual(opened.patch.at(.scene("1"))?.arrangement, [studio, fonts])

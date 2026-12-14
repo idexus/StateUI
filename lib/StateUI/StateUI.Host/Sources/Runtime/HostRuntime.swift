@@ -326,6 +326,24 @@
         }
     }
 
+    /// The user asks to close `window` - its close button, the system's Back - before the toolkit closes it: true
+    /// where nothing in it is asked, and the toolkit closes it as it would; false where a page of it is asked
+    /// first - the host keeps the window open, the request goes to the core, and the tree closes the window once
+    /// its pages agree.
+    /// Design: docs/design/host/runtime.md#a-window-asked-before-it-closes
+    public func userAsksToClose(_ window: MountedElement) -> Bool {
+        guard Self.isAskedToClose(window), let request = window.handler(.closeRequested) else { return true }
+        pump.handlers.enqueuePhase(request)
+        pump.turn()
+        return false
+    }
+
+    /// Whether a page or an arrangement of `window` answers for its close: what a host that registers its
+    /// toolkit's question only while one does reads after a render.
+    public static func isAskedToClose(_ window: MountedElement) -> Bool {
+        window.handler(.windowCloseRequested) != nil || window.children.contains(where: isAskedToClose)
+    }
+
     /// The user closed `window`: what that tells (`toldOnClosing`) runs in order, each rendered before the next.
     public func userClosed(_ window: MountedElement) {
         for each in Self.toldOnClosing(window) { pump.handlers.enqueuePhase(each.handler, payload: each.payload) }

@@ -550,15 +550,15 @@ Every control, and every part an application, its windows and its pages are made
 | [MenuPicker](controls/MenuPicker.md) | 6 | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 6 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 8 | 7 ✅ · 1 ☑️ | 7 ✅ · 1 ☑️ | 5 ✅ · 3 – | 8 ✅ | 5 ✅ · 3 – | 8 ✅ |
-| [NavigationStack](controls/NavigationStack.md) | 11 | 3 ✅ · 3 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 3 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](controls/NavigationStack.md) | 12 | 4 ✅ · 3 ☑️ · 2 ✓ · 2 – | 9 ✅ · 1 ✓ · 2 – | 7 ✅ · 2 ☑️ · 1 ✓ · 2 – | 7 ✅ · 1 ☑️ · 2 ✓ · 2 – | 4 ✅ · 2 ☑️ · 1 ✓ · 4 – | 10 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Page](controls/Page.md) | 14 | 10 ✅ · 1 ✓ | 13 ✅ · 1 ✓ | 12 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 1 – | 11 ✅ · 1 ✓ · 2 – | 12 ✅ · 1 ✓ |
+| [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 2 – | 13 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [SidebarView](controls/SidebarView.md) | 14 | 7 ✅ · 3 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 5 ✅ · 4 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
+| [SidebarView](controls/SidebarView.md) | 15 | 8 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ✓ · 2 – | 5 ✅ · 4 ☑️ · 4 ✓ · 2 – | 8 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 4 ☑️ · 1 ✓ · 3 – | 11 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
-| [TabView](controls/TabView.md) | 13 | 5 ✅ · 3 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 5 ✅ · 2 ☑️ · 1 ✓ · 4 – | 11 ✅ · 1 ☑️ · 1 ✓ |
+| [TabView](controls/TabView.md) | 14 | 6 ✅ · 3 ☑️ · 2 ✓ · 2 – | 11 ✅ · 1 ✓ · 2 – | 9 ✅ · 2 ☑️ · 1 ✓ · 2 – | 10 ✅ · 1 ☑️ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 4 – | 12 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TitleView](controls/TitleView.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -568,11 +568,11 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarSearchField](controls/ToolbarSearchField.md) | 6 | 5 ✅ · 1 – | 6 ✅ | 6 ✅ | 5 ✅ · 1 – | 4 ✅ · 2 – | 6 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
-| [Window](controls/Window.md) | 23 | 14 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 8 – | 3 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ · 1 – | 8 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 128 | 133 | 109 | 147 | 118 | 205 |
-| ✓ |  | 27 | 28 | 25 | 21 | 18 | 14 |
-| – |  | 69 | 73 | 91 | 70 | 92 | 16 |
-| **Met** | 250 | **224** | **234** | **225** | **238** | **228** | **235** |
+| [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
+| ✅ |  | 133 | 137 | 113 | 152 | 123 | 209 |
+| ✓ |  | 27 | 28 | 26 | 21 | 18 | 14 |
+| – |  | 69 | 74 | 91 | 70 | 92 | 17 |
+| **Met** | 255 | **229** | **239** | **230** | **243** | **233** | **240** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -646,6 +646,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [IconPlacementElement](controls/tiers/IconPlacementElement.md) | `iconSide`, `iconSpacing`, `iconSize` | 3 |
 | [PageElement](controls/tiers/PageElement.md) | `title` | 1 |
 | [OpenedLinkElement](controls/tiers/OpenedLinkElement.md) | `onLinkOpened` (`linkOpened`) | 1 |
+| [WindowCloseElement](controls/tiers/WindowCloseElement.md) | `onWindowCloseRequested` (`windowCloseRequested`) | 1 |
 
 ### Elements
 
@@ -689,7 +690,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | `width` | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
-| [Window](controls/Window.md) | `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 18 | 14 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 8 – | 3 ✅ · 1 ✓ · 12 – | 15 ✅ · 2 ✓ · 1 – | 8 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 14 – |
+| [Window](controls/Window.md) | `closeRequested`, `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 19 | 15 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 9 – | 3 ✅ · 2 ✓ · 12 – | 16 ✅ · 2 ✓ · 1 – | 9 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 15 – |
 | [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated` | 2 | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ |
 <!-- members:end -->
 
@@ -772,22 +773,23 @@ realizes the element and each of its members.
 
 `accessibilityActionPerformed`, `accessibilityAdjusted`, `activated`,
 `appearing`, `canGoBackChanged`, `canGoForwardChanged`, `clicked`, `closed`,
-`colorChanged`, `contextChanged`, `created`, `dateChanged`, `deactivated`,
-`destroying`, `detailsClicked`, `disappearing`, `dismissed`, `dragEnded`,
-`dragEntered`, `dragExited`, `dragStarting`, `endReached`, `filesDropped`,
-`focusWithinChanged`, `heldChanged`, `insetCoveredChanged`, `isFocusedChanged`,
-`isPresentedChanged`, `itemActivated`, `itemDismissed`, `itemDragUpdated`,
-`itemsReachChanged`, `keyboardVisibilityChanged`, `keyPressed`,
-`layoutFrameChanged`, `linkOpened`, `localDropUpdated`, `locationTapped`,
-`longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`, `navigating`,
-`navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`,
-`pointerExited`, `pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
-`presentationFrameChanged`, `pressed`, `processTerminated`, `refreshRequested`,
-`released`, `resized`, `rotationUpdated`, `scrollStopped`, `selected`,
-`selectedIndexChanged`, `selectedItemsChanged`, `selectedTabChanged`,
-`selectionChanged`, `settled`, `showsSidebarChanged`, `stopped`, `submitted`,
-`swiped`, `tabShownInstead`, `tapped`, `textChanged`, `textDropped`,
-`timeChanged`, `toggled`, `valueChanged`, `windowClosed`.
+`closeRequested`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
+`deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
+`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `endReached`,
+`filesDropped`, `focusWithinChanged`, `heldChanged`, `insetCoveredChanged`,
+`isFocusedChanged`, `isPresentedChanged`, `itemActivated`, `itemDismissed`,
+`itemDragUpdated`, `itemsReachChanged`, `keyboardVisibilityChanged`,
+`keyPressed`, `layoutFrameChanged`, `linkOpened`, `localDropUpdated`,
+`locationTapped`, `longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`,
+`navigating`, `navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`,
+`pointerEntered`, `pointerExited`, `pointerMoved`, `pointerPressed`,
+`pointerReleased`, `popped`, `presentationFrameChanged`, `pressed`,
+`processTerminated`, `refreshRequested`, `released`, `resized`,
+`rotationUpdated`, `scrollStopped`, `selected`, `selectedIndexChanged`,
+`selectedItemsChanged`, `selectedTabChanged`, `selectionChanged`, `settled`,
+`showsSidebarChanged`, `stopped`, `submitted`, `swiped`, `tabShownInstead`,
+`tapped`, `textChanged`, `textDropped`, `timeChanged`, `toggled`,
+`valueChanged`, `windowClosed`, `windowCloseRequested`.
 
 ### Acts
 

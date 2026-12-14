@@ -1157,6 +1157,34 @@ ends with its last. A window the tree closes tells its scene nothing: the
 tree already knows. Either way its page hears it disappears before it is
 destroyed ([a page that leaves the tree](pages.md#a-page-that-leaves-the-tree)).
 
+## A window asked before it closes
+
+A page may answer whether its window closes
+([a close that is asked](../core/scenes.md#a-close-that-is-asked)). A host
+hears its toolkit's request to close a window before the window goes - the
+close button, the system's Back - and hands it to
+`HostRuntime.userAsksToClose(_:)`, which answers what the toolkit does:
+
+- **true** - nothing in the window hears `windowCloseRequested`. The toolkit
+  closes the window as it would, and the host says `userClosed` as before.
+- **false** - a page or an arrangement of the window is asked. The host keeps
+  the window open, and the rule sends the window's `closeRequested` to the
+  core, which asks. Once its pages agree the scene drops the window and the
+  tree closes it; a refusal changes nothing.
+
+A window that closes once its pages agreed hears that it is going first, so
+its page is told what the page of a window its user closed is told, in the
+same order (`WindowCloseRequestTests`).
+
+`HostRuntime.isAskedToClose(_:)` says whether a window is asked - what a host
+reads after a render where its toolkit's question has to be registered only
+while one stands. The close the tree performs for a consent passes the host's
+hook unasked: the host knows the tree is closing the window.
+
+Where a toolkit closes a window with no way to keep it - a scene swiped away,
+a browser's tab - there is no request to hand over: the host says
+`userClosed`, and the member stands as `–` with that reason.
+
 ## Acts
 
 An act the application calls is answered on every host the same way: with

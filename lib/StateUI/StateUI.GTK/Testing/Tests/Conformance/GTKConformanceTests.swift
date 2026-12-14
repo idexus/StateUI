@@ -139,6 +139,7 @@ final class GTKConformanceTests: XCTestCase {
     func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     func testPageElement() { conform(PageElementFamily.self) }
     func testOpenedLinkElement() { conform(OpenedLinkElementFamily.self) }
+    func testWindowCloseElement() { conform(WindowCloseElementFamily.self) }
 
     /// Runs `family` on GTK, and holds its verdicts to the family's file of GTK's marks.
     private func conform(_ family: any ConformanceFamily.Type) {

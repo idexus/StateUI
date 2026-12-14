@@ -1134,6 +1134,9 @@ swift.conformance Weekday: Swift.RawRepresentable
 swift.conformance Weekday: Swift.Sendable
 swift.conformance Window: StateUI.Scene
 swift.conformance Window: Swift.Sendable
+swift.conformance WindowCloseElementContract: StateUI.Tier
+swift.conformance WindowCloseElementContract: StateUI.WornContract
+swift.conformance WindowCloseElementContract: Swift.Sendable
 swift.conformance WindowContract: StateUI.WornContract
 swift.conformance WindowContract: Swift.Sendable
 swift.conformance WindowError: Swift.Equatable
@@ -1378,6 +1381,7 @@ swift.enum WebNavigationKind: enum WebNavigationKind
 swift.enum WebNavigationResult: enum WebNavigationResult
 swift.enum WebViewContract: enum WebViewContract
 swift.enum Weekday: enum Weekday
+swift.enum WindowCloseElementContract: enum WindowCloseElementContract
 swift.enum WindowContract: enum WindowContract
 swift.enum WindowError: enum WindowError
 swift.enum WritingDirection: enum WritingDirection
@@ -1693,6 +1697,7 @@ swift.enum.case Weekday.thursday: case thursday
 swift.enum.case Weekday.tuesday: case tuesday
 swift.enum.case Weekday.wednesday: case wednesday
 swift.enum.case WindowError.alreadyOpen: case alreadyOpen
+swift.enum.case WindowError.closeRefused: case closeRefused
 swift.enum.case WindowError.noScene: case noScene
 swift.enum.case WindowError.notOpen: case notOpen
 swift.enum.case WindowError.undeclared(_:): case undeclared(String)
@@ -2067,6 +2072,7 @@ swift.method @SwiftNever.onSwiped(directions:threshold:policy:_:): @MainActor fu
 swift.method @SwiftNever.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method @SwiftNever.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method @SwiftNever.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method @SwiftNever.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method @SwiftNever.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method @SwiftNever.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -2258,6 +2264,7 @@ swift.method AnyView.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method AnyView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method AnyView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method AnyView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method AnyView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method AnyView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method AnyView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -2516,6 +2523,7 @@ swift.method Button.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method Button.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Button.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Button.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Button.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Button.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Button.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -2727,6 +2735,7 @@ swift.method Canvas.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method Canvas.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Canvas.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Canvas.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Canvas.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Canvas.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Canvas.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -2935,6 +2944,7 @@ swift.method Capsule.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Capsule.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Capsule.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Capsule.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Capsule.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Capsule.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Capsule.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -3150,6 +3160,7 @@ swift.method ColorPicker.onSwiped(directions:threshold:policy:_:): @MainActor fu
 swift.method ColorPicker.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ColorPicker.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ColorPicker.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ColorPicker.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ColorPicker.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ColorPicker.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -3390,6 +3401,7 @@ swift.method DatePicker.onSwiped(directions:threshold:policy:_:): @MainActor fun
 swift.method DatePicker.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method DatePicker.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method DatePicker.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method DatePicker.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method DatePicker.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method DatePicker.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -3585,6 +3597,7 @@ swift.method DebugInspector.onSwiped(directions:threshold:policy:_:): @MainActor
 swift.method DebugInspector.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method DebugInspector.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method DebugInspector.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method DebugInspector.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method DebugInspector.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method DebugInspector.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -3805,6 +3818,7 @@ swift.method Either.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method Either.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Either.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Either.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Either.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Either.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.opacity(_:): @MainActor func opacity(_ value: Double) -> Self.Modified
 swift.method Either.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
@@ -4029,6 +4043,7 @@ swift.method Ellipse.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Ellipse.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Ellipse.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Ellipse.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Ellipse.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Ellipse.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Ellipse.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -4253,6 +4268,7 @@ swift.method GalleryView.onSwiped(directions:threshold:policy:_:): @MainActor fu
 swift.method GalleryView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method GalleryView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method GalleryView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method GalleryView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method GalleryView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -4446,6 +4462,7 @@ swift.method GeometryReader.onSwiped(directions:threshold:policy:_:): @MainActor
 swift.method GeometryReader.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method GeometryReader.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method GeometryReader.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method GeometryReader.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method GeometryReader.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method GeometryReader.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -4657,6 +4674,7 @@ swift.method Grid.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Grid.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Grid.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Grid.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Grid.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Grid.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Grid.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -4874,6 +4892,7 @@ swift.method Image.onSwiped(directions:threshold:policy:_:): @MainActor func onS
 swift.method Image.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Image.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Image.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Image.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Image.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Image.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -5108,6 +5127,7 @@ swift.method ItemsView.onSwiped(directions:threshold:policy:_:): @MainActor func
 swift.method ItemsView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ItemsView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ItemsView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ItemsView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ItemsView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ItemsView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -5317,6 +5337,7 @@ swift.method Label.onSwiped(directions:threshold:policy:_:): @MainActor func onS
 swift.method Label.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Label.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Label.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Label.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Label.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Label.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -5547,6 +5568,7 @@ swift.method Line.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Line.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Line.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Line.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Line.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Line.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Line.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -5778,6 +5800,7 @@ swift.method Link.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Link.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Link.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Link.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Link.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Link.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Link.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -6001,6 +6024,7 @@ swift.method Map.onSwiped(directions:threshold:policy:_:): @MainActor func onSwi
 swift.method Map.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Map.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Map.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Map.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Map.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Map.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -6232,6 +6256,7 @@ swift.method Menu.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Menu.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Menu.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Menu.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Menu.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Menu.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -6453,6 +6478,7 @@ swift.method ModifiedContent.onSwiped(directions:threshold:policy:_:): @MainActo
 swift.method ModifiedContent.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ModifiedContent.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ModifiedContent.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ModifiedContent.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ModifiedContent.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ModifiedContent.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -6672,6 +6698,7 @@ swift.method MotionLayout.onSwiped(directions:threshold:policy:_:): @MainActor f
 swift.method MotionLayout.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method MotionLayout.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method MotionLayout.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method MotionLayout.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method MotionLayout.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method MotionLayout.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -6876,6 +6903,7 @@ swift.method NavigationStack.onSwiped(directions:threshold:policy:_:): @MainActo
 swift.method NavigationStack.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method NavigationStack.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method NavigationStack.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method NavigationStack.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method NavigationStack.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method NavigationStack.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -7089,6 +7117,7 @@ swift.method Path.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Path.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Path.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Path.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Path.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Path.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Path.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -7310,6 +7339,7 @@ swift.method Picker.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method Picker.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Picker.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Picker.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Picker.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Picker.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Picker.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -7915,6 +7945,7 @@ swift.method Polygon.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Polygon.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Polygon.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Polygon.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Polygon.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Polygon.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Polygon.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -8127,6 +8158,7 @@ swift.method Polyline.onSwiped(directions:threshold:policy:_:): @MainActor func 
 swift.method Polyline.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Polyline.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Polyline.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Polyline.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Polyline.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Polyline.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -8339,6 +8371,7 @@ swift.method PositionDots.onSwiped(directions:threshold:policy:_:): @MainActor f
 swift.method PositionDots.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method PositionDots.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method PositionDots.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method PositionDots.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method PositionDots.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method PositionDots.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -8545,6 +8578,7 @@ swift.method ProgressBar.onSwiped(directions:threshold:policy:_:): @MainActor fu
 swift.method ProgressBar.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ProgressBar.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ProgressBar.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ProgressBar.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ProgressBar.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ProgressBar.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -8765,6 +8799,7 @@ swift.method Rectangle.onSwiped(directions:threshold:policy:_:): @MainActor func
 swift.method Rectangle.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Rectangle.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Rectangle.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Rectangle.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Rectangle.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Rectangle.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -8990,6 +9025,7 @@ swift.method ScrollView.onSwiped(directions:threshold:policy:_:): @MainActor fun
 swift.method ScrollView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ScrollView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ScrollView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ScrollView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ScrollView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.orientations(_:): @MainActor func orientations(_ state: Binding<Orientations>) -> ScrollView.Modified
 swift.method ScrollView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
@@ -9221,6 +9257,7 @@ swift.method SearchField.onTapped(count:policy:_:): @MainActor func onTapped(cou
 swift.method SearchField.onTextChanged(_:): @MainActor func onTextChanged(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method SearchField.onTextChanged(gate:_:): @MainActor func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method SearchField.onTextChanged(policy:_:): @MainActor func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SearchField.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method SearchField.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method SearchField.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -9428,6 +9465,7 @@ swift.method Separator.onSwiped(directions:threshold:policy:_:): @MainActor func
 swift.method Separator.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Separator.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Separator.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Separator.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Separator.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Separator.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -9641,6 +9679,7 @@ swift.method SidebarView.onSwiped(directions:threshold:policy:_:): @MainActor fu
 swift.method SidebarView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SidebarView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SidebarView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SidebarView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method SidebarView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method SidebarView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -9866,6 +9905,7 @@ swift.method Slider.onTapped(count:policy:_:): @MainActor func onTapped(count: I
 swift.method Slider.onValueChanged(_:): @MainActor func onValueChanged(_ handler: @escaping @MainActor @Sendable (Double) throws -> Void) -> Self.Modified in extension where Self : ModifiableElement
 swift.method Slider.onValueChanged(gate:_:): @MainActor func onValueChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Double>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method Slider.onValueChanged(policy:_:): @MainActor func onValueChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Double>) -> Self.Modified in extension where Self : ModifiableElement
+swift.method Slider.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Slider.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Slider.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -10065,6 +10105,7 @@ swift.method Spacer.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method Spacer.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Spacer.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Spacer.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Spacer.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Spacer.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Spacer.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -10268,6 +10309,7 @@ swift.method Spinner.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Spinner.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Spinner.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Spinner.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Spinner.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Spinner.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Spinner.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -10480,6 +10522,7 @@ swift.method SplitView.onSwiped(directions:threshold:policy:_:): @MainActor func
 swift.method SplitView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SplitView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SplitView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method SplitView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method SplitView.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -10695,6 +10738,7 @@ swift.method Stack.onSwiped(directions:threshold:policy:_:): @MainActor func onS
 swift.method Stack.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stack.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Stack.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Stack.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Stack.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Stack.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -10916,6 +10960,7 @@ swift.method Stepper.onTapped(count:policy:_:): @MainActor func onTapped(count: 
 swift.method Stepper.onValueChanged(_:): @MainActor func onValueChanged(_ handler: @escaping @MainActor @Sendable (Double) throws -> Void) -> Self.Modified in extension where Self : ModifiableElement
 swift.method Stepper.onValueChanged(gate:_:): @MainActor func onValueChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Double>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method Stepper.onValueChanged(policy:_:): @MainActor func onValueChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Double>) -> Self.Modified in extension where Self : ModifiableElement
+swift.method Stepper.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Stepper.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Stepper.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -11270,6 +11315,7 @@ swift.method Surface.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Surface.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Surface.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Surface.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Surface.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Surface.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Surface.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -11476,6 +11522,7 @@ swift.method TabView.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method TabView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method TabView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method TabView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method TabView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method TabView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method TabView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -11686,6 +11733,7 @@ swift.method Text.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method Text.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Text.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Text.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Text.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Text.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Text.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -11920,6 +11968,7 @@ swift.method TextEditor.onTapped(count:policy:_:): @MainActor func onTapped(coun
 swift.method TextEditor.onTextChanged(_:): @MainActor func onTextChanged(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method TextEditor.onTextChanged(gate:_:): @MainActor func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method TextEditor.onTextChanged(policy:_:): @MainActor func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method TextEditor.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method TextEditor.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method TextEditor.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -12150,6 +12199,7 @@ swift.method TextField.onTapped(count:policy:_:): @MainActor func onTapped(count
 swift.method TextField.onTextChanged(_:): @MainActor func onTextChanged(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method TextField.onTextChanged(gate:_:): @MainActor func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method TextField.onTextChanged(policy:_:): @MainActor func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method TextField.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method TextField.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method TextField.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -12428,6 +12478,7 @@ swift.method TimePicker.onTapped(count:policy:_:): @MainActor func onTapped(coun
 swift.method TimePicker.onTimeChanged(_:): @MainActor func onTimeChanged(_ handler: @escaping @MainActor @Sendable (ClockTime) throws -> Void) -> TimePicker.Modified
 swift.method TimePicker.onTimeChanged(gate:_:): @MainActor func onTimeChanged(gate: Gate, _ handler: @escaping ValueEventHandler<ClockTime>) -> TimePicker.Modified
 swift.method TimePicker.onTimeChanged(policy:_:): @MainActor func onTimeChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ClockTime>) -> TimePicker.Modified
+swift.method TimePicker.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method TimePicker.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method TimePicker.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -12651,6 +12702,7 @@ swift.method Toggle.onTapped(count:policy:_:): @MainActor func onTapped(count: I
 swift.method Toggle.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method Toggle.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method Toggle.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
+swift.method Toggle.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Toggle.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Toggle.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -12870,6 +12922,7 @@ swift.method Toolbar.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method Toolbar.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Toolbar.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Toolbar.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Toolbar.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method Toolbar.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -13115,6 +13168,7 @@ swift.method View.onSwiped(directions:threshold:policy:_:): @MainActor func onSw
 swift.method View.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method View.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method View.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method View.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method View.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method View.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
 swift.method View.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
@@ -13300,6 +13354,7 @@ swift.method ViewScope.onSwiped(directions:threshold:policy:_:): @MainActor func
 swift.method ViewScope.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ViewScope.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ViewScope.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ViewScope.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ViewScope.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ViewScope.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -13600,6 +13655,7 @@ swift.method WebView.onSwiped(directions:threshold:policy:_:): @MainActor func o
 swift.method WebView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method WebView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method WebView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method WebView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method WebView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method WebView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
@@ -13833,6 +13889,7 @@ swift.method ZStack.onSwiped(directions:threshold:policy:_:): @MainActor func on
 swift.method ZStack.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ZStack.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ZStack.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method ZStack.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
 swift.method ZStack.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ZStack.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -15308,6 +15365,9 @@ swift.type.property WebViewContract.processTerminated: static let processTermina
 swift.type.property WebViewContract.reload: static let reload: ElementAct<WebViewContract, Void, Void>
 swift.type.property WebViewContract.source: static let source: ElementProperty<WebViewContract, WebViewSource>
 swift.type.property WebViewContract.userAgent: static let userAgent: ElementProperty<WebViewContract, String>
+swift.type.property WindowCloseElementContract.name: static let name: String
+swift.type.property WindowCloseElementContract.windowCloseRequested: static let windowCloseRequested: ElementEvent<WindowCloseElementContract, Void>
+swift.type.property WindowContract.closeRequested: static let closeRequested: ElementEvent<WindowContract, Void>
 swift.type.property WindowContract.created: static let created: ElementEvent<WindowContract, Void>
 swift.type.property WindowContract.destroying: static let destroying: ElementEvent<WindowContract, Void>
 swift.type.property WindowContract.floatsOnTop: static let floatsOnTop: ElementProperty<WindowContract, Bool>

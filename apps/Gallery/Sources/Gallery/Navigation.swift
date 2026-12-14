@@ -147,6 +147,10 @@ final class Navigation {
     /// overlay sample's switch, the window's own declaration.
     @State var windowNotice = false
 
+    /// Whether the window asks its user before it closes - the Closing
+    /// sample's switch, which the window's page answers by.
+    @State var asksBeforeClosing = false
+
     /// The tabs the demonstration is showing, in order - the LIST a
     /// `TabView` is built over, held as state so that the user can change
     /// it while a tab is selected. See `TabsControls`.

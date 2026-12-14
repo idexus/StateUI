@@ -11,13 +11,13 @@ public enum SidebarViewContract: ElementContract {
     public static let layer: ElementLayer = .adaptive
 
     /// A sidebar view declares the bar over what it shows, the ground of its
-    /// pages and the links its window is given, and automation finds it by
-    /// its name. It stands only at a window's or a sheet's root, where nothing
+    /// pages, the links its window is given and whether that window may
+    /// close, and automation finds it by its name. It stands only at a window's or a sheet's root, where nothing
     /// presents it as an item, so it has no title or icon of its own: its
     /// pages have theirs.
     public static let tiers: [any Tier.Type] = [
         BarElementContract.self, BarScrollEdgeElementContract.self, BackgroundElementContract.self, OpenedLinkElementContract.self,
-        AutomationElementContract.self,
+        WindowCloseElementContract.self, AutomationElementContract.self,
     ]
 
     /// Whether the sidebar is showing.

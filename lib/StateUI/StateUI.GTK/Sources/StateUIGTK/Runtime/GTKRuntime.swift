@@ -246,6 +246,18 @@ final class GTKRuntime {
         followFrames()
     }
 
+    /// The window numbered `number` is asked to close: whether GTK closes it now. One the tree is closing does,
+    /// telling nothing; one nothing in which is asked does, heard as its user's; one a page of which is asked
+    /// first stays, and the tree closes it once its pages agree.
+    /// Design: docs/design/platforms/gtk/runtime.md#a-windows-life
+    func windowCloseRequested(number: Int64) -> Bool {
+        guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed
+        else { return true }
+        if let element = controller.element, !runtime.userAsksToClose(element) { return false }
+        windowClosed(number: number)
+        return true
+    }
+
     /// The window numbered `number` went: one the tree closed tells nothing; one the user closed is heard by it and
     /// its scene.
     /// Design: docs/design/host/runtime.md#a-window-the-user-closes

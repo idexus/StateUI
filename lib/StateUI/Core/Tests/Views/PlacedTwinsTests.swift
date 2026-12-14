@@ -149,6 +149,7 @@ final class PlacedTwinsTests: XCTestCase {
         "onTapped(count:_:)",
         "onTapped(count:gate:_:)",
         "onTapped(count:policy:_:)",
+        "onWindowCloseRequested(_:)",
         "overlays(_:)",
         "pageBackground(_:)",
         "pageIcon(_:)",

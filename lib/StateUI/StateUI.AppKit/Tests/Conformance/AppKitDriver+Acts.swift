@@ -197,7 +197,8 @@ extension AppKitDriver {
             let window = try window(of: element)
             tell(NSWindow.didDeminiaturizeNotification, window)
             comeToTheFront(window)
-        case (.close, _) where element.type == .window: try window(of: element).close()
+        // The close button, as its user presses it: the window's delegate is asked first.
+        case (.close, _) where element.type == .window: try window(of: element).performClose(nil)
         case (.close, _) where element.type == .page:
             // The close button on the bar of the sheet the page's stack stands in, as the user presses it.
             try sheet(of: element).toolbarForTesting.performForTesting(AppKitWindowToolbar.close)

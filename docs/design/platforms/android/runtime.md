@@ -162,6 +162,22 @@ shared terminal's session, at every change of theme. The window's title - the vi
 the window's own, as the host layer's chrome says it - is the activity's, and
 the label its task shows among the recent ones.
 
+## Back at the root
+
+Back with no way back - no page to pop, no sheet, no drawer - finishes the
+activity: the window's user closes it. Where a page of the window is asked
+first ([a window asked before it
+closes](../../host/runtime.md#a-window-asked-before-it-closes)) the host takes
+that Back, the activity stays, and the request goes to the core. From
+Android 13 the system asks the host only while a callback is registered, so
+`refreshBack` registers one while the window is asked too, read after every
+render: a page comes to be asked with no change to the window's chrome.
+
+A window the tree lets go - its pages agreed, or the application closed it -
+finishes its activity (`finishWithItsWindow`), once, where the context is the
+library's activity. An activity taken off the recent tasks is not asked: the
+system gives no request to hand over.
+
 ## A link opened
 
 An activity hears a link as the intent it is started with, `ACTION_VIEW` - not

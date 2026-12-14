@@ -78,6 +78,7 @@ private struct EveryPropertyPage: View {
             // And every phase it hears.
             .onAppearing {}
             .onLinkOpened { _ in }
+            .onWindowCloseRequested { true }
             .onDisappearing {}
             .onNavigatedTo {}
             .onNavigatingFrom {}
@@ -474,10 +475,10 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(said.count, 3, "\(said)")
     }
 
-    /// A sidebar view takes of what a view says of its page the ground of its pages and the links its window is
-    /// given: it has no title or icon of its own, so those - written on it, or on a view whose body is one - are said
-    /// and left out, where a stack takes them and its pages keep their own.
-    func testASidebarViewTakesTheGroundAndTheLinksOfAPageAlone() throws {
+    /// A sidebar view takes of what a view says of its page the ground of its pages, the links its window is given
+    /// and whether its window may close: it has no title or icon of its own, so those - written on it, or on a view
+    /// whose body is one - are said and left out, where a stack takes them and its pages keep their own.
+    func testASidebarViewTakesOfAPageOnlyWhatItWears() throws {
         struct Split: View {
             var body: some View { SidebarView { Plain().pageTitle("Places") } detail: { Plain() } }
         }
@@ -490,12 +491,14 @@ final class PageTests: XCTestCase {
         }
         let direct = SidebarView { Plain().pageTitle("Places") } detail: { Plain() }
 
-        for split in [try root(Split().pageTitle("Mail").pageIcon("mail.png").pageBackground(.red).onLinkOpened { _ in }),
-                      try root(direct.pageTitle("Mail").pageBackground(.red).onLinkOpened { _ in })] {
+        let split = Split().pageTitle("Mail").pageIcon("mail.png").pageBackground(.red).onLinkOpened { _ in }
+        let written = direct.pageTitle("Mail").pageBackground(.red).onLinkOpened { _ in }
+        for split in [try root(split.onWindowCloseRequested { true }), try root(written.onWindowCloseRequested { true })] {
             XCTAssertNil(split.properties[PageElementContract.title.token], "no title of its own")
             XCTAssertNil(split.properties[IconElementContract.icon.token], "nor an icon")
             XCTAssertNotNil(split.properties[BackgroundElementContract.background.token], "the ground of its pages")
             XCTAssertNotNil(split.events?[.linkOpened], "the links its window is given")
+            XCTAssertNotNil(split.events?[.windowCloseRequested], "whether its window may close")
             let sidebar = try XCTUnwrap(split.subtree.first { $0.type == .page })
             XCTAssertEqual(
                 sidebar.properties[PageElementContract.title.token], .string("Places"), "its page keeps its own")
@@ -504,7 +507,9 @@ final class PageTests: XCTestCase {
         let said = heard.withLock { $0 }.filter { $0.contains("written on SidebarView") }
         XCTAssertEqual(said.map { $0.components(separatedBy: " says").first ?? "" },
                        ["IconElement.icon, PageElement.title", "PageElement.title"], "\(heard.withLock { $0 })")
-        XCTAssertTrue(said.allSatisfy { $0.contains("takes only the ground of its pages and the links its window is given") })
+        XCTAssertTrue(said.allSatisfy {
+            $0.contains("takes only the ground of its pages, the links its window is given and whether its window may close")
+        })
 
         let path = State<[Int]>([])
         let stack = try root(

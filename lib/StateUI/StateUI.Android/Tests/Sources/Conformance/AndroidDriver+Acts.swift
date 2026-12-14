@@ -172,6 +172,8 @@ extension AndroidDriver {
             // The close button on the bar over the page, as a touch presses it.
             guard Self.pressNavigation(over: element) else { throw DriverCannot(act, on: element) }
         case (.close, _) where element.type == .window:
+            // Back is how its user closes a window a page of which is asked first: the system's entry, as pressed.
+            if HostRuntime.isAskedToClose(element), runtime?.goBack() == true { return }
             runtime?.setPhase(.inactive)
             runtime?.setPhase(.background)
             runtime?.destroying()

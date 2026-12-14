@@ -430,6 +430,10 @@ typedef struct {
     /// The window `window` names closed - the user's click, or the program's.
     void (*windowClosed)(int64_t window);
 
+    /// The user asks to close the window `window` names - its close button, Alt+F4, the system menu: whether it
+    /// closes now; false keeps it open.
+    bool (*windowCloseRequested)(int64_t window);
+
     /// The window numbered `window` was laid out, before it is drawn: whether what reads a frame said where it stands,
     /// which the window then lays out again.
     bool (*windowLaidOut)(int64_t window);
@@ -552,6 +556,8 @@ void stateui_winui_window_activate(StateUIObjectRef window);
 /// in front.
 bool stateui_winui_window_bring_forward(StateUIObjectRef window);
 void stateui_winui_window_close(StateUIObjectRef window);
+/// Asks to close the window as its close button does: the system's close command, posted. What a test does.
+void stateui_winui_window_close_as_user(StateUIObjectRef window);
 /// Hides the window, or shows it again without activating it.
 void stateui_winui_window_set_shown(StateUIObjectRef window, bool shown);
 /// Minimizes or restores the window as its buttons do: `ShowWindow` with `command`. What a test does.

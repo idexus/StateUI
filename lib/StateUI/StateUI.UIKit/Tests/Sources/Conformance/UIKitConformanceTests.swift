@@ -170,6 +170,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testIconPlacementElement() { conform(IconPlacementElementFamily.self) }
     @MainActor func testPageElement() { conform(PageElementFamily.self) }
     @MainActor func testOpenedLinkElement() { conform(OpenedLinkElementFamily.self) }
+    @MainActor func testWindowCloseElement() { conform(WindowCloseElementFamily.self) }
 
     /// Runs `family` - or `part` of it - on UIKit, and holds its verdicts to its file of UIKit's marks. A long family
     /// runs in parts, each a test of its own, so a part can be run alone.

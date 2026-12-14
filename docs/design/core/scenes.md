@@ -83,6 +83,53 @@ front and whether it floats are written on every build, either way, so none of
 them is ever cleared off a window it was on - those members have no host
 default (contracts.md). A window of the group with no name carries no kind.
 
+## A close that is asked
+
+A page, and an arrangement standing where a page stands, answers whether the
+window it stands in may close: `.onWindowCloseRequested { … -> Bool }`, said of
+the page as its title is. The answer is an ordinary handler under the event
+`windowCloseRequested`, so it leaves with its element and a host reads from
+the tree that a window is asked.
+
+The asking belongs to the core, one per open window:
+
+- **Who asks.** `WindowSession.close()`, `SceneSession.close()`,
+  `ApplicationSession.closeWindow`, and the user's request, which a host
+  raises as the window's `closeRequested` once it has kept the window open.
+  All come to `OpenScene.close(_:)`.
+- **One question.** While the pages of a window answer, its key holds the
+  answer's task in `closeQuestions`; a request made meanwhile waits for that
+  task and asks nothing. The task clears its own entry.
+- **Who is asked.** Every element of the window that hears
+  `windowCloseRequested`, as the tree stands rendered, the outermost first;
+  the first that refuses ends the asking. A window in no render yet, or with
+  nothing asked, closes at once, in the caller's own step, as it did before
+  the question existed.
+- **What counts as consent.** Each started handler answering `true`. A handler
+  that threw, a run superseded - its page left, or is no longer asked - gives
+  no answer, and no answer keeps the window: what the window shows now was not
+  asked.
+- **All or none.** Several windows - a group, a scene - are asked in the order
+  they opened and taken out in one write once all agreed; one refusal throws
+  `WindowError.closeRefused` and closes nothing.
+- **Outside every run.** The asking and the removal run in a task of no
+  handler's run. A requester whose run is superseded while the pages answer -
+  its button left - neither stops the question nor loses the close.
+- **Its own answer.** A close asked from inside the answer it would wait for -
+  directly, or through a question asked within it (`CloseQuestion.asker`) - is
+  refused with a complaint; answering `true` is how a page closes its window.
+- **A window gone meanwhile.** The user closed it where nothing can be asked
+  first, or its scene ended: the waiters return, the window being closed as
+  they asked, and the late answer closes nothing.
+- **An empty payload.** The asking starts the handlers with nothing in the
+  event buffer: what the last event left there is not its payload.
+
+The library's own window - the inspector's - is closed unasked
+(`closeUnasked`): no page of the application stands in it.
+
+What is not asked: a window the platform closes with no way to keep it - a
+scene swiped away, a browser's tab - and the application quitting.
+
 ## What the platform hands over
 
 A window the platform made comes through one entry,

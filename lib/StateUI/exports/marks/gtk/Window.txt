@@ -1,5 +1,6 @@
-# revision 17.1
+# revision 18.1
 Window: ✅
+Window.closeRequested: ✅
 Window.created: ✅
 Window.destroying: ✅
 Window.floatsOnTop: – GTK 4 keeps no window above the others: the desktop stacks them.

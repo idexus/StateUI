@@ -123,6 +123,31 @@ public final class TestWindow {
         try await close(until: .now + Self.patience)
     }
 
+    /// Asks to close the window as its user does - the close button, the system's Back - and waits for what its
+    /// page answers (`onWindowCloseRequested`): true where the window closed, false where a page keeps it open,
+    /// everything in it as it stood. A window nothing in which is asked closes.
+    ///
+    ///     XCTAssertFalse(try await window.requestClose(), "the draft is unsaved")
+    ///
+    /// A window that closed is closed as `close()` leaves it: it has no views to find, and `close()` after it does
+    /// nothing more.
+    ///
+    /// - Throws: `TestFailure` for a window closed already, and where the page's answer threw an error nobody
+    ///   caught - the window stays open then.
+    public func requestClose() async throws -> Bool {
+        guard let window = root?.windows.first else {
+            throw TestFailure(description: "the window is closed already: there is none to ask to close")
+        }
+        let begun = HostBoundary.runsBegun
+        try driver.perform(.close, on: window)
+        if clock == nil { try await settle(since: begun) } else { try await flush() }
+        try failIfHandlersFailed(since: begun, "during the request to close the window")
+        guard root?.windows.isEmpty != false else { return false }
+
+        try await close()
+        return true
+    }
+
     /// Waits for this window's cleanup alone, with a bounded deadline.
     func close(until deadline: ContinuousClock.Instant) async throws {
         let ending = beginClose()

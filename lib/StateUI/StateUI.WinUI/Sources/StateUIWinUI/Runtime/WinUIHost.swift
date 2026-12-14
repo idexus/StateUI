@@ -222,6 +222,9 @@ enum WinUICallbacks {
             windowClosed: { window in
                 MainActor.assumeIsolated { WinUIRuntime.shared?.windowClosed(number: window) }
             },
+            windowCloseRequested: { window in
+                MainActor.assumeIsolated { WinUIRuntime.shared?.windowCloseRequested(number: window) ?? true }
+            },
             windowLaidOut: { _ in
                 MainActor.assumeIsolated { WinUIRuntime.shared?.runtime.frames.reportLaidOut() == true }
             },

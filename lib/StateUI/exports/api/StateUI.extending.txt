@@ -1562,6 +1562,7 @@ swift.conformance WebViewProperties: StateUI.PropertyContainer
 swift.conformance WebViewSource: StateUI.HostRepresentable
 swift.conformance WebViewSource: Swift.Equatable
 swift.conformance WebViewSource: Swift.Sendable
+swift.conformance WindowCloseElementContract: StateUI.Contract
 swift.conformance WindowContract: StateUI.Contract
 swift.conformance WindowContract: StateUI.ElementContract
 swift.conformance WornContract: StateUI.Contract
@@ -3817,6 +3818,8 @@ swift.type.property WebViewContract.members: static let members: [any ContractMe
 swift.type.property WebViewContract.nodeType: static let nodeType: NodeType
 swift.type.property WebViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property WebViewContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property WindowCloseElementContract.members: static let members: [any ContractMember]
+swift.type.property WindowCloseElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property WindowContract.layer: static let layer: ElementLayer
 swift.type.property WindowContract.layer: static var layer: ElementLayer { get }
 swift.type.property WindowContract.members: static let members: [any ContractMember]

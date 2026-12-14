@@ -126,17 +126,19 @@ public final class WindowSession {
         self.init(key: "", scene: nil)
     }
 
-    /// Closes the window - and where it is its scene's last, the scene with it.
+    /// Closes the window - and where it is its scene's last, the scene with it - once the pages of it that are
+    /// asked agree (`onWindowCloseRequested`).
     ///
     /// - Throws: `WindowError.noScene` for a window of no open scene - one
-    ///   whose scene has ended included, whoever still holds it - and
-    ///   `WindowError.notOpen` for one already closed.
+    ///   whose scene has ended included, whoever still holds it -
+    ///   `WindowError.notOpen` for one already closed, and
+    ///   `WindowError.closeRefused` where a page keeps it open.
     public func close() async throws {
         guard let scene, OpenScenes.shared.openScene(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
-        try scene.closeWindow(key: key)
+        try await scene.closeWindow(key: key)
     }
 
     /// The window as an act on it names it: its scene's key and its own - both empty for a session of no

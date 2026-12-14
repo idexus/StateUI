@@ -122,6 +122,14 @@ struct MainPage: View {
             nav.follow(link: address, in: catalog)
         }
         // listing: end
+        // listing: MainPage.closing
+        // Asked before the window closes - by its close button, the system's
+        // Back, or a program's close: its user decides while the switch is on.
+        .onWindowCloseRequested {
+            guard nav.asksBeforeClosing else { return true }
+            return try await window.confirm("Close this window?", accept: "Close", cancel: "Keep open")
+        }
+        // listing: end
         // listing: MainPage.overlays
         // The window's notice, over every page while the gallery says so.
         .overlays {

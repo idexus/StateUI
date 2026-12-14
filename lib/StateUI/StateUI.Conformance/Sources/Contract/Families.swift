@@ -130,5 +130,6 @@
         IconPlacementElementFamily.self,
         PageElementFamily.self,
         OpenedLinkElementFamily.self,
+        WindowCloseElementFamily.self,
     ]
 }

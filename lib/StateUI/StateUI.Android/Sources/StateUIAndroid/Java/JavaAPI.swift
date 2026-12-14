@@ -570,6 +570,7 @@ enum JavaAPI {
     static let closeContextMenu = Java.method(androidActivity, "closeContextMenu", "()V")
     static let activity = Java.findClass("stateui/android/StateUIActivity")
     static let setHandlesBack = Java.method(activity, "setHandlesBack", "(Z)V")
+    static let finish = Java.method(activity, "finish", "()V")
 
     static let views = Java.findClass("stateui/android/StateUIViews")
     static let statusWords = Java.staticMethod(views, "statusWords", "(Landroid/content/Context;I)V")

@@ -339,6 +339,8 @@ extension NodeType {
     static let itemDragUpdated = MotionLayoutContract.itemDragUpdated.token
     static let keyPressed = KeyboardElementContract.keyPressed.token
     static let linkOpened = OpenedLinkElementContract.linkOpened.token
+    static let windowCloseRequested = WindowCloseElementContract.windowCloseRequested.token
+    static let closeRequested = WindowContract.closeRequested.token
     static let showsSidebarChanged = SidebarViewContract.showsSidebarChanged.token
     static let locationTapped = MapContract.locationTapped.token
     static let navigated = WebViewContract.navigated.token

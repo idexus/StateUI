@@ -170,6 +170,32 @@ extension View {
         pageSays { $0.modified { $0.addHandler(OpenedLinkElementContract.linkOpened, gate: gate, handler) } }
     }
 
+    /// Asks, before the window the page this view stands on stands in closes, whether it may: `true` closes it,
+    /// `false` keeps it open with everything in it as it stands. Its user's request - the close button, the
+    /// system's Back - and a program's `close()` ask alike, and requests made while it answers share the one
+    /// answer. Said of the page, as its title is: on a view the page shows, or on an arrangement where a page
+    /// stands.
+    ///
+    ///     .onWindowCloseRequested {
+    ///         guard draft.isChanged else { return true }
+    ///         return try await window.confirm("Discard the changes?")
+    ///     }
+    ///
+    /// Every page and arrangement of the window that is asked answers, the outermost first, and the first that
+    /// refuses ends the asking. A refused `close()` throws `WindowError.closeRefused`; a handler that throws
+    /// keeps the window open, its error reported as any handler's. A window closed where nothing can be asked
+    /// first - a scene swiped away, a browser's tab, the application quitting - is not asked.
+    public func onWindowCloseRequested(_ decide: @escaping @MainActor () async throws -> Bool) -> Modified {
+        pageSays {
+            $0.modified {
+                $0.addHandler(WindowCloseElementContract.windowCloseRequested, policy: .runConcurrently) {
+                    let question = CloseQuestion.current
+                    question?.heard(try await decide())
+                }
+            }
+        }
+    }
+
     /// Runs once navigation has arrived at the page. Only navigation says it; `onAppearing` answers any showing.
     public func onNavigatedTo(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, handler) } }

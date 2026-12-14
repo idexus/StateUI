@@ -9213,6 +9213,15 @@ enum Listings {
             }
         }
         """#,
+        "MainPage.closing": #"""
+        // Sources/Gallery/MainPage.swift
+        // Asked before the window closes - by its close button, the system's
+        // Back, or a program's close: its user decides while the switch is on.
+        .onWindowCloseRequested {
+            guard nav.asksBeforeClosing else { return true }
+            return try await window.confirm("Close this window?", accept: "Close", cancel: "Keep open")
+        }
+        """#,
         "MainPage.created": #"""
         // Sources/Gallery/MainPage.swift
         // The window's name and its size: `width` and `height` are its size
@@ -17128,6 +17137,45 @@ enum Listings {
         var body: some View {
             Toggle("Surprise me on every page", isOn: bar.$showsSurprise).kind(.switch)
                 .accessibilityIdentifier("windowBar.surprise")
+        }
+        """#,
+        "WindowClosingSample": #"""
+        // Sources/Samples/Windows/WindowClosingSample.swift
+        /// Where the gallery is: whether its window asks before it closes is its state.
+        let nav: Navigation
+
+        /// The window this page stands in, closed from here.
+        @Environment(\.window) private var window
+
+        /// What the last close from here came to.
+        @State private var said = ""
+
+        var body: some View {
+            VStack {
+                Toggle("Ask before closing", isOn: nav.$asksBeforeClosing).kind(.switch)
+                    .accessibilityIdentifier("window.closing.asks")
+
+                Button("Close this window", policy: .ignoreWhileRunning) { await close() }
+                    .accessibilityIdentifier("window.closing.close")
+
+                Text(said)
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .accessibilityIdentifier("window.closing.said")
+            }
+            .spacing(10)
+        }
+
+        /// Closes the window as a program does: its page is asked as it is for the close button, and a refusal is
+        /// thrown here.
+        private func close() async {
+            do {
+                try await window.close()
+            } catch WindowError.closeRefused {
+                said = "WindowError.closeRefused - the window stays."
+            } catch {
+                said = "\(error)"
+            }
         }
         """#,
         "WindowEditors": #"""

@@ -61,7 +61,7 @@ enum Inspector {
             try? OpenScenes.shared.open(WindowKind.debugInspector.key)
         } else {
             if windowed(scene) {
-                try? scene.close(WindowKind.debugInspector.key, value: nil)
+                scene.closeUnasked(WindowKind.debugInspector.key)
             }
 
             dock(place == .window ? (offersSide ? .side : .bottom) : place, in: scene, window: window)
@@ -81,7 +81,7 @@ enum Inspector {
         let model = InspectorModel.shared
 
         if windowed(scene) {
-            try? scene.close(WindowKind.debugInspector.key, value: nil)
+            scene.closeUnasked(WindowKind.debugInspector.key)
         }
 
         dock(nil, in: scene)

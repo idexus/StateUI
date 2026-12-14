@@ -57,6 +57,8 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.tapped)
         check(ViewContract.longPressed)
         check(OpenedLinkElementContract.linkOpened, [.string("notes://note/7")])
+        check(WindowCloseElementContract.windowCloseRequested)
+        check(WindowContract.closeRequested)
         check(TextInputContract.textChanged, [.string("typed")])
         check(TextInputContract.selectionChanged, [.numbers([2, 3])])
         check(ClickElementContract.clicked)

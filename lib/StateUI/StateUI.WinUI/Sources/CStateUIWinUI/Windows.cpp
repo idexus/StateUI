@@ -222,6 +222,11 @@ extern "C" StateUIObjectRef stateui_winui_window_make(int64_t number) {
                 if (!args.DidPresenterChange() && !args.DidSizeChange()) return;
                 if (minimized(sender)) callbacks.windowStateChanged(number, true, false);
             }));
+        // The close button, Alt+F4 and the system menu ask before the window closes: the host says whether it does.
+        window.AppWindow().Closing(guarded("handling Closing", [number](
+                windowing::AppWindow const &, windowing::AppWindowClosingEventArgs const &args) {
+                if (!callbacks.windowCloseRequested(number)) args.Cancel(true);
+            }));
         window.Closed(guarded("handling Closed", [number](IInspectable const &, xaml::WindowEventArgs const &) {
             callbacks.windowClosed(number);
         }));
@@ -313,6 +318,15 @@ extern "C" void stateui_winui_window_close(StateUIObjectRef handle) {
         borrow<xaml::Window>(handle).Close();
     } catch (...) {
         report("closing a window");
+    }
+}
+
+extern "C" void stateui_winui_window_close_as_user(StateUIObjectRef handle) {
+    try {
+        auto window = reinterpret_cast<HWND>(borrow<xaml::Window>(handle).AppWindow().Id().Value);
+        PostMessageW(window, WM_SYSCOMMAND, SC_CLOSE, 0);
+    } catch (...) {
+        report("closing a window as the user");
     }
 }
 

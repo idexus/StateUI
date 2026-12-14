@@ -82,6 +82,16 @@ again without the keyboard. A window the user closes is heard by it and its
 scene; the application ending tells every window. *File ▸ New Window*, and the
 Dock with no window open, open one more window of the group with no name.
 
+## A window asked before it closes
+
+`windowShouldClose(_:)` is AppKit's question before a window its user closes
+goes - the close button, ⌘W, *File ▸ Close*. The controller hands it to the
+host layer's rule ([a window asked before it closes](../../host/runtime.md#a-window-asked-before-it-closes)):
+the window closes where nothing in it is asked, and stays where a page of it
+is asked first. The tree's own close (`closeFromTree`) calls `close()`, which
+AppKit does not ask about, and the hook lets a window the tree is closing go
+in any case. Quitting the application asks no window.
+
 ## Restored windows
 
 The system restores a Mac's windows itself: each window encodes its record's

@@ -134,15 +134,15 @@ final class OpenScenes {
         scene(index, restoring: [:]).open(declaration.kind, value: value, text: text)
     }
 
-    /// Closes the window of `kind` for `value` - every window of a group of no value.
-    func close(_ kind: InternedName, value: AnyHashable? = nil, of valueType: Any.Type? = nil) throws {
+    /// Closes the window of `kind` for `value` - every window of a group of no value - once their pages agree.
+    func close(_ kind: InternedName, value: AnyHashable? = nil, of valueType: Any.Type? = nil) async throws {
         guard let scenes else { throw WindowError.notOpen }
 
         let (index, declaration) = try Self.declaration(of: kind, in: scenes)
         guard declaration.takes(valueType) else { throw WindowError.wrongValue(kind.name) }
         guard let openScene = standing(index) else { throw WindowError.notOpen }
 
-        try openScene.close(kind, value: value)
+        try await openScene.close(kind, value: value)
     }
 
     /// The scene declaring windows of `kind` and the declaration - the window launch opens for nil.

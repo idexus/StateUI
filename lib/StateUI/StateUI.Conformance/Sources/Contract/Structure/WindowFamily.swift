@@ -50,6 +50,27 @@
                 s.settle { log.values.last == .background }
                 s.expect(log.values.last, .background, "going away: out of sight, the place to save")
             },
+            ConformanceCase("aWindowItsUserAsksToCloseStaysUntilItsPageAgrees", proves: [
+                VerdictSubject(WindowContract.closeRequested),
+            ]) { s in
+                let asking = Asking()
+                s.start { AskedPage.standing(as: PageContract.nodeType.name, asking) }
+                let windows = { s.elements(ofType: WindowContract.nodeType) }
+
+                try s.perform(.close, on: s.element(ofType: WindowContract.nodeType))
+                s.settle { asking.answers.values == [false] }
+                // The page goes on working in the window it kept: its next change shows after the refusal.
+                try s.perform(.activate, on: s.element("count"))
+                try s.settle { try s.held(TextElementContract.text, on: s.element("counted")) == "1" }
+                s.expect(asking.answers.values, [false], "its page was asked, once")
+                s.expect(windows().count, 1, "refused: the window stands")
+
+                asking.agrees = true
+                try s.perform(.close, on: s.element(ofType: WindowContract.nodeType))
+                s.settle { windows().isEmpty }
+                s.expect(windows().count, 0, "the window closed once its page agreed")
+                s.expect(asking.answers.values, [false, true], "asked once more")
+            },
             holds(WindowContract.title, "Notes", then: "Drafts") { $0.title = $1 },
             holds(WindowContract.width, 640, then: 800) { $0.width = $1 },
             holds(WindowContract.height, 480, then: 600) { $0.height = $1 },

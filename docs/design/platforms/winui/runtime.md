@@ -160,6 +160,17 @@ and its edge - the line under the bar and beside the sidebar - is the
 theme's divider (`DividerStrokeColorDefault`), in a dictionary for each
 theme so it follows the theme by itself. A window left to the platform keeps WinUI's card.
 
+## A window asked before it closes
+
+`AppWindow.Closing` is raised before a window its user closes goes - the close
+button, Alt+F4, the system menu - and can cancel it. The relay asks the host
+(`windowCloseRequested`), which answers by the host layer's rule ([a window
+asked before it closes](../../host/runtime.md#a-window-asked-before-it-closes));
+a window kept open has the event cancelled. A window the tree closes is marked
+closed before `Window.Close()`, and is let go in any case. A test asks as the
+button does, by the system's close command posted to the window
+(`stateui_winui_window_close_as_user`).
+
 ## The application's phase
 
 Each window's activation and its going to the background settle into the

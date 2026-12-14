@@ -24,7 +24,7 @@ MenuBar 5
 MenuItem 4
 winui MenuItem 2
 MenuSeparator 3
-Window 17
+Window 18
 Scene 4
 Overlay 6
 BarElement 20

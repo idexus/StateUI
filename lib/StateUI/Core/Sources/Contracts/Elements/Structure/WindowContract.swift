@@ -15,6 +15,10 @@ public enum WindowContract: ElementContract {
     /// Whether a docked on-screen keyboard covers part of the window after a change.
     public static let keyboardVisibilityChanged = ElementEvent<Self, Bool>("keyboardVisibilityChanged", layer: .adaptive)
 
+    /// The window's user asks to close it - its close button, the system's Back - while a page of it is asked
+    /// first: the window stays, and closes once its pages agree.
+    public static let closeRequested = ElementEvent<Self, Void>("closeRequested", layer: .adaptive)
+
     /// The window is going.
     public static let destroying = ElementEvent<Self, Void>("destroying", layer: .adaptive)
 
@@ -78,5 +82,5 @@ public enum WindowContract: ElementContract {
     ]
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [created, destroying, floatsOnTop, height, hidesWhenInactive, isMaximizable, isMinimizable, keyboardVisibilityChanged, maximumHeight, maximumWidth, minimumHeight, minimumWidth, title, width, windowKind, windowValue, x, y]
+    public static let members: [any ContractMember] = [closeRequested, created, destroying, floatsOnTop, height, hidesWhenInactive, isMaximizable, isMinimizable, keyboardVisibilityChanged, maximumHeight, maximumWidth, minimumHeight, minimumWidth, title, width, windowKind, windowValue, x, y]
 }

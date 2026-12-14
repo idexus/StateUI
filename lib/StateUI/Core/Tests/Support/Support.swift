@@ -45,9 +45,10 @@ extension HostPatch {
         events.map { Set($0.keys) } ?? []
     }
 
-    /// The six reports every page hears.
+    /// Everything a page hears: its six reports, and the question whether its window may close.
     static let pageEvents: Set<EventKey> = [
         "appearing", "disappearing", "linkOpened", "navigatedFrom", "navigatedTo", "navigatingFrom",
+        "windowCloseRequested",
     ]
 
     /// The five reports every window hears.

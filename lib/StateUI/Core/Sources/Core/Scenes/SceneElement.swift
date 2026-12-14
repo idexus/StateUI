@@ -51,6 +51,10 @@ struct SceneElement: Element {
             window.write(WindowContract.hidesWhenInactive, declaration.hides)
             window.write(WindowContract.floatsOnTop, declaration.floats)
 
+            // Its user asks to close it while a page of it is asked first: it closes once its pages agree.
+            let key = opened.key
+            window.addHandler(WindowContract.closeRequested.token) { openScene.userAsksToClose(key: key) }
+
             children.append(window)
         }
 

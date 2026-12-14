@@ -1,5 +1,6 @@
-# revision 17.1
+# revision 18.1
 Window: ✅
+Window.closeRequested: – A browser closes a page's tab without waiting for an answer: a page is asked by a program's close alone.
 Window.created: ✅
 Window.destroying: ✓ close on Window: the notice the browser gives as it leaves the page, told by the driver: a page closes no tab
 Window.floatsOnTop: – A page keeps no browser window above the others: the system stacks them.

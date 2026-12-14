@@ -110,6 +110,13 @@ closes](../../host/runtime.md#a-window-the-user-closes)); one the tree or the
 host closes tells nothing. A window let go of tells nobody it went: its
 handlers leave before GTK destroys it.
 
+The close request's answer is the window's stay: the handler asks the host
+layer's rule ([a window asked before it
+closes](../../host/runtime.md#a-window-asked-before-it-closes)) and answers
+`TRUE` - stop - where a page of the window is asked first. The tree's own
+`gtk_window_close` raises the same request, and passes it unasked: the window
+is marked closed before the call.
+
 ## A link opened
 
 The application handles `open` (`G_APPLICATION_HANDLES_OPEN`): started with a
