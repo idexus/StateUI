@@ -91,10 +91,11 @@ final class NativeProjectTests: XCTestCase {
     }
 
     /// Whether a head's manifest, `Platforms/<Host>/Package.swift`, declares the head `<Name><Host>` building the
-    /// application with the host's trait, StateUIHead bringing the host with the same trait.
+    /// application with the host's trait first - the application's own traits the head hands on may follow it -
+    /// StateUIHead bringing the host with the same trait.
     private func declaresHead(_ manifest: String, of name: String, for host: String) -> Bool {
         manifest.contains("name: \"\(name)\(host)\"")
-            && manifest.contains(".package(name: \"\(name)UI\", path: \"../..\", traits: [\"\(host)\"])")
+            && manifest.contains(".package(name: \"\(name)UI\", path: \"../..\", traits: [\"\(host)\"")
             && manifest.contains(".package(name: \"StateUIHead\", path: \"../../../../lib/StateUI.Head\", traits: [\"\(host)\"])")
             && manifest.contains(".product(name: \"StateUIHead\", package: \"StateUIHead\")")
     }

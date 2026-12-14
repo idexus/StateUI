@@ -12,6 +12,10 @@ import PackageDescription
 // so `swift test` compiles no line of any host's half.
 let hosts = ["AppKit", "UIKit", "Android", "WinUI", "GTK", "Web"]
 
+// The Gallery's own trait: `WebMap` lists the Map sample on the Web, whose map runs its provider's script in the
+// page; the page the Gallery publishes is built without it. Its head hands it on: `stateui run --trait WebMap`.
+let ownTraits = ["WebMap"]
+
 // NonisolatedNonsendingByDefault is the one setting an application must not
 // leave out; see the note in ../../Package.swift. MemberImportVisibility holds
 // each file to the modules it imports itself: a member of StateUI, or one
@@ -19,6 +23,7 @@ let hosts = ["AppKit", "UIKit", "Android", "WinUI", "GTK", "Web"]
 let settings: [SwiftSetting] = [
     .enableUpcomingFeature("NonisolatedNonsendingByDefault"), .enableUpcomingFeature("MemberImportVisibility"),
 ] + hosts.map { .define($0.uppercased(), .when(traits: [$0])) }
+    + ownTraits.map { .define($0.uppercased(), .when(traits: [$0])) }
 
 // The platforms that link a library dynamically: every one but WebAssembly.
 let dynamicLinking: [Platform] = [.macOS, .macCatalyst, .iOS, .linux, .windows, .android]
@@ -35,7 +40,7 @@ let package = Package(
         // Linked into the head; StateUI is the one dynamic library a process holds.
         .library(name: "GalleryUI", targets: ["GalleryUI"]),
     ],
-    traits: Set(hosts.map { Trait(name: $0) }),
+    traits: Set(hosts.map { Trait(name: $0) }).union(ownTraits.map { Trait(name: $0) }),
     // The StateUI checkout: the library at its root, the host layer the tests walk the gallery over, and the testing
     // library they use its samples through.
     dependencies: [

@@ -269,7 +269,10 @@ StateUI.googleMapsKey = "your key";
 ```
 
 Without a key Google marks the map for development only, and the Gallery says
-so under it.
+so under it. The Gallery lists its Map sample on the Web only in a build with
+its trait `WebMap` - `stateui run --project apps/Gallery --host web --trait
+WebMap` - as the map is the one sample that runs another site's code in the
+page, and the page the Gallery publishes, built without it, runs none.
 
 Google's API keeps every map it makes for as long as the page lives, so a map
 is made once and reused: a `<gallery-map>` that leaves the page hands its map,
