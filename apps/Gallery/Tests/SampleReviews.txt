@@ -89,7 +89,7 @@ MainQueueSample.swift bba5e92b1d839500
 MapSample.swift 1293bc30d69f4e7f
 MaterialsSample.swift dc8805f4d504104f
 MenuBarSample.swift 71f3f56ba8f18538
-ModalSample.swift 87bc956822af17f7
+ModalSample.swift 5f162e8e2f405e90
 MotionLawSample.swift 8a5d28b8a1ddba62
 MotionLayoutSample.swift b2586d0c2ec81b07
 MovingEditorSample.swift 26472de7adac325f
@@ -153,7 +153,7 @@ TickerSample.swift 1a7fec1244ca5c15
 TimePickerSample.swift 799759d6813f295d
 ToggleSample.swift ac88f28dfe4a7b21
 ToolbarLayersSample.swift 4d352a9d8e1a951e
-ToolbarSample.swift f0e24f1f65aa46aa
+ToolbarSample.swift b9644b57fac1303f
 ToolbarViewSample.swift f1f481fa3b104d12
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift 8248826ac480b6cb

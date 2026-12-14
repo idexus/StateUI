@@ -132,6 +132,10 @@ final class Navigation {
     /// it lives.
     @State var showsMenuButton = true
 
+    /// Whether every sample's page stands its title at the bar's start - see
+    /// `ToolbarSample`, which is where the switch that writes it lives.
+    @State var titleAtStart = false
+
     /// Whether the menu lists the row that is hidden by default - see
     /// `SidebarViewSample`, which is where the switch that writes it lives.
     @State var listsHiddenRow = false

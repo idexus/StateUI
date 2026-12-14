@@ -3,6 +3,10 @@ import StateUI
 /// Page-owned native toolbar and menu items.
 struct ToolbarSample: SampleContent, ExampleContent {
     // listing: ToolbarSample
+    /// Where the gallery is: this sample stands every sample page's title at
+    /// the bar's start.
+    let nav: Navigation
+
     @State private var saved = 0
     @State private var recent = ["notes.txt", "budget.csv"]
 
@@ -90,6 +94,10 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 switchRow($atStart, "At the start", id: "toolbar.atStart")
                 switchRow($overSidebar, "Over the sidebar", id: "toolbar.overSidebar")
                 switchRow($hidesWithSidebar, "Hidden with the sidebar", id: "toolbar.hidesWithSidebar")
+
+                SectionTitle("Where the title stands")
+
+                switchRow(nav.$titleAtStart, "Title at the start", id: "toolbar.titleAtStart")
 
                 SectionTitle("A picture and its words")
 
@@ -350,8 +358,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Where the bar stands the title is the page's own, `.pageTitlePosition(.start)`: try it on a "
-                + "pushed page in Navigation.")
+            Text("Title at the start stands every sample page's title right after the way back, "
+                + "`.pageTitlePosition(.start)` on the page; a pushed page in Navigation says it of itself from a "
+                + "state.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

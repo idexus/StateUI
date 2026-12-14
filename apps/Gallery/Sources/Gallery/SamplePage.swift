@@ -43,7 +43,7 @@ struct SamplePage: View {
         Grid { scrolling }
             .ignoresSafeArea(.all)
             .galleryPage(sample.title)
-            .pageTitlePosition(sample.titlePosition)
+            .pageTitlePosition(nav.titleAtStart ? .start : sample.titlePosition)
     }
 
     /// Everything in one scroller: the summary, then each example with its

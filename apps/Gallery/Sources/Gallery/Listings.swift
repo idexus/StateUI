@@ -16158,6 +16158,10 @@ enum Listings {
         """#,
         "ToolbarSample": #"""
         // Sources/Samples/Navigation/ToolbarSample.swift
+        /// Where the gallery is: this sample stands every sample page's title at
+        /// the bar's start.
+        let nav: Navigation
+
         @State private var saved = 0
         @State private var recent = ["notes.txt", "budget.csv"]
 
@@ -16239,6 +16243,10 @@ enum Listings {
                     switchRow($atStart, "At the start", id: "toolbar.atStart")
                     switchRow($overSidebar, "Over the sidebar", id: "toolbar.overSidebar")
                     switchRow($hidesWithSidebar, "Hidden with the sidebar", id: "toolbar.hidesWithSidebar")
+
+                    SectionTitle("Where the title stands")
+
+                    switchRow(nav.$titleAtStart, "Title at the start", id: "toolbar.titleAtStart")
 
                     SectionTitle("A picture and its words")
 
