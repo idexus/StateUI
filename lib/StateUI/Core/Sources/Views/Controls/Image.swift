@@ -5,7 +5,7 @@
 public protocol ImageProperties: PropertyContainer {}
 
 extension ImageProperties {
-    /// Whether an animated picture - a GIF, an animated WebP - is running.
+    /// Whether an animated picture - a GIF, an animated WebP - runs its frames; unwritten, it runs.
     public func isAnimating(_ value: Bool) -> Modified {
         setValue(ImageContract.isAnimating, value)
     }

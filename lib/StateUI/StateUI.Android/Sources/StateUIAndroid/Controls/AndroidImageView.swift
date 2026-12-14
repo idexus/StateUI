@@ -40,7 +40,7 @@ final class AndroidImageView: AndroidView {
     private var frames: JavaObject?
 
     /// Whether a picture with frames runs them; standing, it stands on the one it reached.
-    var isAnimating = false {
+    var isAnimating = HostPicture.runsFrames(nil) {
         didSet { if isAnimating != oldValue { runFrames() } }
     }
 

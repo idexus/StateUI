@@ -37,6 +37,13 @@
         self.init(source.memberValue)
     }
 
+    /// Whether a picture with frames runs them: as its view's `isAnimating` says, and where it says nothing - never
+    /// written, or written and taken away - it runs.
+    /// Design: docs/design/host/layout.md#a-pictures-frames
+    public static func runsFrames(_ isAnimating: Bool?) -> Bool {
+        isAnimating ?? true
+    }
+
     /// The picture a host's files hold for this one (`PictureArithmetic.standing`): a file's under the name its
     /// files answer, any other picture itself.
     public func standing(drawn: Bool = false, exists: (String) -> Bool) -> HostPicture {

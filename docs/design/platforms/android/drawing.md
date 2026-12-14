@@ -123,8 +123,8 @@ half a second.
 A picture with frames - a GIF or a WebP of more than one - is decoded as
 Android's animated drawing (`ImageDecoder`, `AnimatedImageDrawable`) and
 shown in place of its bitmap, scaled by the view's scale type. It runs its
-frames while the Image is told it animates and stands on the frame it reached
-otherwise; a view that leaves stops it. The conformance case reads whether
+frames as the Image is told, or where it is told nothing, and stands on the
+frame it reached while it is told it does not; a view that leaves stops it. The conformance case reads whether
 the drawing runs (`isRunning`), on a GIF of the tests' own.
 
 ## Icons

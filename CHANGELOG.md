@@ -1268,7 +1268,9 @@ stand and some that passed in silence fail.
 
 - **A picture's frames stop and run on Windows and Android.** `.isAnimating(false)` on an `Image` showing an
   animated GIF or WebP stands it on the frame it reached, and `true` runs it again, on WinUI and Android Views as on
-  a Mac; the Gallery's Image sample shows its switch only where a platform does so.
+  a Mac; the Gallery's Image sample shows its switch only where a platform does so. An `Image` whose view says nothing
+  of `isAnimating` runs its picture's frames on a Mac, Windows, Android and the Web alike, where a Mac stood it on
+  its first frame; UIKit and GTK show a picture's first frame.
 - **A place that jumps as its room moves travels there.** Where a layout program's room moves by itself - a slider
   writing its width, a window resized - a child put further than the room moved, as two fields side by side become
   one under the other, comes onto its new place on its body's spring rather than jumping; one big step of the room,

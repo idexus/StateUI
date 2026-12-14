@@ -159,8 +159,9 @@ struct ImageSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("`.isAnimating(true)` runs a picture that HAS frames - a GIF, an "
-                + "animated WebP - and does nothing at all to a still one. It is a property "
+            Text("A picture that HAS frames - a GIF, an animated WebP - runs them, and "
+                + "`.isAnimating(false)` stands it on the frame it reached; a still one has "
+                + "none to run. It is a property "
                 + "rather than an act, so a paused animation is a state the tree describes "
                 + "and a rebuild cannot lose. A host that cannot start and stop a picture's "
                 + "frames shows the GIF as its platform shows one, and the platform contract "

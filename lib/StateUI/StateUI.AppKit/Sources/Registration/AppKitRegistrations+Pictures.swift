@@ -20,7 +20,7 @@ extension AppKitRegistrations {
                 view.apply(
                     source: values[ImageContract.source],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    animationPlaying: values[ImageContract.isAnimating] ?? false)
+                    animationPlaying: HostPicture.runsFrames(values[ImageContract.isAnimating]))
             }
             image.property(TintElementContract.tint) { view, tint in view.tint = tint.flatMap { nsColor($0.memberValue) } }
         }

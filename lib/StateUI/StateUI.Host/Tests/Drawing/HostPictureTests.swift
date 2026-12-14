@@ -19,6 +19,13 @@ final class HostPictureTests: XCTestCase {
         XCTAssertNil(HostPicture(("dot.png" as ImageSource).memberValue), "a pair with no theme chosen is no picture a host draws")
     }
 
+    /// A picture's frames run as its view says, and run where it says nothing.
+    func testFramesRunWhereTheViewSaysNothing() {
+        XCTAssertTrue(HostPicture.runsFrames(nil), "nothing said: they run")
+        XCTAssertTrue(HostPicture.runsFrames(true), "said true: they run")
+        XCTAssertFalse(HostPicture.runsFrames(false), "said false: they stand")
+    }
+
     func testNothingToShowIsNoPicture() {
         XCTAssertNil(HostPicture(nil))
         XCTAssertNil(HostPicture(("" as ImageSource).memberValue))

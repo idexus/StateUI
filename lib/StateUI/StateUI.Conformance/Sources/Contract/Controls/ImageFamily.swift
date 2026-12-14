@@ -7,7 +7,7 @@
 /// `ImageContract` on a host: a picture found by its name stands at its own size - a bitmap's pixels, a drawing's
 /// declared size - the picture the tree changes it to replaces it, one the application does not have shows nothing
 /// and takes no room, a picture with a dark file beside it shows that file in the dark theme, and a moving picture
-/// plays as the tree says.
+/// plays as the tree says - and where it says nothing.
 ///
 /// Every host's suite holds the pictures the cases name: test_dot.png, 6 by 4, test_wide.svg, 40 by 20, and
 /// test_theme.png, 8 by 2, with its dark file test_theme_dark.png, 2 by 8.
@@ -204,7 +204,45 @@
             // A picture with frames: a still one has none to run or to stop.
             MemberCases.holds(ImageContract.isAnimating, on: "Image", false, then: true,
                           with: [Write(ImageContract.source, "test_turning.gif")]),
+            ConformanceCase("Image.isAnimating.runsWhereItsViewSaysNothing", proves: [
+                VerdictSubject(ImageContract.isAnimating, on: "Image"),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let says = State<Bool?>(wrappedValue: nil)
+                s.start { SaidFrames(says: says) }
+                let specimen = try s.specimen("Image")
+                try s.settle { try s.held(ImageContract.isAnimating, on: specimen) == true }
+                s.expect(try s.held(ImageContract.isAnimating, on: specimen), true, "nothing said: its frames run")
+
+                try s.perform(.activate, on: s.element("stop"))
+                try s.settle { try s.held(ImageContract.isAnimating, on: specimen) == false }
+                s.expect(try s.held(ImageContract.isAnimating, on: specimen), false, "said false: they stand")
+
+                try s.perform(.activate, on: s.element("unsay"))
+                try s.settle { try s.held(ImageContract.isAnimating, on: specimen) == true }
+                s.expect(try s.specimen("Image") === specimen, true, "the same picture, its value taken away")
+                s.expect(try s.held(ImageContract.isAnimating, on: specimen), true, "nothing said again: they run again")
+            },
         ]
+    }
+
+    /// A picture with frames whose view says `isAnimating` as `says` holds, or nothing where it holds nil, under
+    /// buttons saying false and taking the value away.
+    private struct SaidFrames: View {
+        let says: State<Bool?>
+
+        var body: some View {
+            VStack {
+                if let running = says.wrappedValue {
+                    Image("test_turning.gif").isAnimating(running).id("specimen")
+                } else {
+                    Image("test_turning.gif").id("specimen")
+                }
+                Button("Stop") { says.wrappedValue = false }.id("stop")
+                Button("Unsay") { says.wrappedValue = nil }.id("unsay")
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
     }
 
     /// A picture with a dark file beside it over one with none, each telling its frame, under buttons holding the

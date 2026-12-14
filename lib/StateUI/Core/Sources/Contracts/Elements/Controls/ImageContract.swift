@@ -12,7 +12,7 @@ public enum ImageContract: ElementContract {
     /// An image is a view whose picture is fitted, an icon of the platform's drawn in its tint.
     public static let tiers: [any Tier.Type] = [ViewContract.self, ContentModeElementContract.self, TintElementContract.self]
 
-    /// Whether an animated picture is running.
+    /// Whether an animated picture runs its frames; unwritten, it runs.
     public static let isAnimating = ElementProperty<Self, Bool>("isAnimating", layer: .native)
 
     /// The picture shown.

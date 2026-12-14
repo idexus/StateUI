@@ -14,7 +14,7 @@ extension WinUIRegistrations {
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit)
             }
             image.property(TintElementContract.tint) { view, tint in view.tint = tint?.memberValue.argb }
-            image.property(ImageContract.isAnimating) { view, playing in view.isAnimating = playing ?? false }
+            image.property(ImageContract.isAnimating) { view, playing in view.isAnimating = HostPicture.runsFrames(playing) }
         }
     }
 }
