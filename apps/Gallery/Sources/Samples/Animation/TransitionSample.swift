@@ -60,12 +60,12 @@ struct TransitionSample: SampleContent, ExampleContent {
             }
             .spacing(6)
 
+            Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
+                .accessibilityIdentifier("transition.way")
+
             HStack {
                 Button("Add", action: add)
                     .accessibilityIdentifier("transition.add")
-
-                Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
-                    .accessibilityIdentifier("transition.way")
 
                 // A NOTE REMOVED is no more the stack's at once - the notes
                 // under it close over its place - and is drawn until it has

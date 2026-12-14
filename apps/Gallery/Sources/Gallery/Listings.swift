@@ -2690,7 +2690,8 @@ enum Listings {
                 }
                 .spacing(8)
                 .wraps(true)
-                .lineSpacing(0)
+                .lineSpacing(8)
+                .lineAlignment(.center)
                 .horizontalAlignment(.center)
 
                 // THE LAYOUT CHANGES: the same cards, another arithmetic - each
@@ -8741,17 +8742,19 @@ enum Listings {
         private func cell(
             _ text: String, _ color: Color, at column: Int, faded: Bool = false
         ) -> some View {
+            // A frame in its color alone: a place, not a button to press.
             ZStack {
                 Text(text)
                     .font(.size(13))
-                    .textColor(Palette.onBrand)
+                    .textColor(color)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
             }
             .style(.card)
-            .background(color)
+            .background(.transparent)
+            .stroke(color)
+            .lineWidth(2)
             .opacity(faded ? 0.55 : 1)
-            .lineWidth(0)
             .gridColumn(column)
         }
         """#,
@@ -9945,18 +9948,18 @@ enum Listings {
         """#,
         "MotionLawSample": #"""
         // Sources/Samples/Animation/MotionLawSample.swift
-        static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
+        static let laws = ["Spring", "Long and slow", "None", "Eased 200ms"]
 
         static func law(_ index: Int) -> MotionLaw {
             switch index {
-            case 1: .spring(response: .milliseconds(320))
-            case 2: .eased(.milliseconds(900), curve: .sineInOut)
-            case 3: .none
+            case 0: .spring(response: .milliseconds(320))
+            case 1: .eased(.milliseconds(900), curve: .sineInOut)
+            case 2: .none
             default: .standard
             }
         }
 
-        @State private var law = 2
+        @State private var law = 1
         @State private var wide = false
         @State private var warm = false
         @State private var reach = 120.0
@@ -9994,9 +9997,10 @@ enum Listings {
                 HStack {
                     Button("Size") { wide.toggle() }
                     Button("Color") { warm.toggle() }
-                    Button(Self.laws[law]) { law = (law + 1) % Self.laws.count }
                 }
                 .spacing(8)
+
+                Picker(Array(Self.laws.indices), selection: $law) { Self.laws[$0] }
 
                 Text("A move's own law, then the one declared for the value")
                     .font(.size(11))
@@ -16882,12 +16886,12 @@ enum Listings {
                 }
                 .spacing(6)
 
+                Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
+                    .accessibilityIdentifier("transition.way")
+
                 HStack {
                     Button("Add", action: add)
                         .accessibilityIdentifier("transition.add")
-
-                    Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
-                        .accessibilityIdentifier("transition.way")
 
                     // A NOTE REMOVED is no more the stack's at once - the notes
                     // under it close over its place - and is drawn until it has

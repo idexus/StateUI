@@ -114,17 +114,19 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
     private func cell(
         _ text: String, _ color: Color, at column: Int, faded: Bool = false
     ) -> some View {
+        // A frame in its color alone: a place, not a button to press.
         ZStack {
             Text(text)
                 .font(.size(13))
-                .textColor(Palette.onBrand)
+                .textColor(color)
                 .horizontalAlignment(.center)
                 .verticalAlignment(.center)
         }
         .style(.card)
-        .background(color)
+        .background(.transparent)
+        .stroke(color)
+        .lineWidth(2)
         .opacity(faded ? 0.55 : 1)
-        .lineWidth(0)
         .gridColumn(column)
     }
     // listing: end

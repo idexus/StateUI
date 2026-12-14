@@ -93,7 +93,8 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             }
             .spacing(8)
             .wraps(true)
-            .lineSpacing(0)
+            .lineSpacing(8)
+            .lineAlignment(.center)
             .horizontalAlignment(.center)
 
             // THE LAYOUT CHANGES: the same cards, another arithmetic - each

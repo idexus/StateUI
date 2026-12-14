@@ -12,18 +12,18 @@ struct MotionLawSample: SampleContent, ExampleContent {
     }
 
     // listing: MotionLawSample
-    static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
+    static let laws = ["Spring", "Long and slow", "None", "Eased 200ms"]
 
     static func law(_ index: Int) -> MotionLaw {
         switch index {
-        case 1: .spring(response: .milliseconds(320))
-        case 2: .eased(.milliseconds(900), curve: .sineInOut)
-        case 3: .none
+        case 0: .spring(response: .milliseconds(320))
+        case 1: .eased(.milliseconds(900), curve: .sineInOut)
+        case 2: .none
         default: .standard
         }
     }
 
-    @State private var law = 2
+    @State private var law = 1
     @State private var wide = false
     @State private var warm = false
     @State private var reach = 120.0
@@ -61,9 +61,10 @@ struct MotionLawSample: SampleContent, ExampleContent {
             HStack {
                 Button("Size") { wide.toggle() }
                 Button("Color") { warm.toggle() }
-                Button(Self.laws[law]) { law = (law + 1) % Self.laws.count }
             }
             .spacing(8)
+
+            Picker(Array(Self.laws.indices), selection: $law) { Self.laws[$0] }
 
             Text("A move's own law, then the one declared for the value")
                 .font(.size(11))
@@ -127,7 +128,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Change the law to compare eased, spring, slow and immediate "
+            Text("Pick a law to compare spring, slow, immediate and eased "
                 + "motion. StateUI sends destinations; the host supplies the frames.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
