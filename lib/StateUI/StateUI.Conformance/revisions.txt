@@ -45,7 +45,7 @@ DatePicker 6
 TimePicker 6
 Picker 10
 ChoiceElement 4
-Image 7
+Image 8
 Page 11
 PageElement 8
 IconElement 9

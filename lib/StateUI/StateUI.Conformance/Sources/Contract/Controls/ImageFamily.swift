@@ -201,8 +201,9 @@
                 try s.settle { try s.theme() == .light && sizes() == [[8, 2], [6, 4]] }
                 s.expect(sizes(), [[8, 2], [6, 4]], "and its own again in the light")
             },
+            // A picture with frames: a still one has none to run or to stop.
             MemberCases.holds(ImageContract.isAnimating, on: "Image", false, then: true,
-                          with: [Write(ImageContract.source, "test_dot.png")]),
+                          with: [Write(ImageContract.source, "test_turning.gif")]),
         ]
     }
 

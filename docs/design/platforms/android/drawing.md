@@ -120,6 +120,13 @@ card 1200 pixels across on a phone - so a ring of eight cards growing past
 a thinning under two fingers, read on the UI thread, stopped the pinch for
 half a second.
 
+A picture with frames - a GIF or a WebP of more than one - is decoded as
+Android's animated drawing (`ImageDecoder`, `AnimatedImageDrawable`) and
+shown in place of its bitmap, scaled by the view's scale type. It runs its
+frames while the Image is told it animates and stands on the frame it reached
+otherwise; a view that leaves stops it. The conformance case reads whether
+the drawing runs (`isRunning`), on a GIF of the tests' own.
+
 ## Icons
 
 An icon is its Material Symbols drawable - the icons of Android's own

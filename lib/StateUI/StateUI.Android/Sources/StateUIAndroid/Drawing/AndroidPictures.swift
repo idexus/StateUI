@@ -202,6 +202,20 @@ enum AndroidPictures {
         if kept.holders > 1 { self.kept[held.reading]?.holders = kept.holders - 1 } else { self.kept[held.reading] = nil }
     }
 
+    /// `picture` as a drawing running its frames, where it is a file of more than one - an animated GIF or WebP; nil
+    /// for a still picture, an icon, bytes and no such file.
+    static func animation(_ picture: HostPicture) -> JavaObject? {
+        guard case .file(let name) = picture, let path = asset(named: name)?.path,
+              [".gif", ".webp"].contains(where: path.lowercased().hasSuffix)
+        else { return nil }
+        return Java.frame {
+            let assets = Java.callObject(AndroidRuntime.context, JavaAPI.getAssets)
+            return Java.callStaticObject(
+                JavaAPI.pictures, JavaAPI.animatedPicture, .object(assets), .object(Java.string(path))
+            ).map(JavaObject.init)
+        }
+    }
+
     /// `picture` whole, for a bar's or a tab's icon, which the host keeps for as long as it runs.
     static func bitmap(_ picture: HostPicture) -> JavaObject? {
         take(picture, sample: 1)?.bitmap

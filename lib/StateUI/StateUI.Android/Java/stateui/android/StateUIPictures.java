@@ -6,6 +6,9 @@ package stateui.android;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
@@ -56,6 +59,19 @@ final class StateUIPictures {
             Bitmap bitmap = read(assets, path, bytes, sample, density, target);
             ui.post(() -> StateUIHost.pictureRead(ticket, bitmap));
         });
+    }
+
+    /**
+     * The file at `path` as a drawing running its frames, where it has more than one - an animated GIF or WebP; null
+     * for a still picture or none. It stands on its first frame until started.
+     */
+    static AnimatedImageDrawable animated(AssetManager assets, String path) {
+        try {
+            Drawable drawable = ImageDecoder.decodeDrawable(ImageDecoder.createSource(assets, path));
+            return drawable instanceof AnimatedImageDrawable ? (AnimatedImageDrawable) drawable : null;
+        } catch (IOException unreadable) {
+            return null;
+        }
     }
 
     private static Bitmap decode(AssetManager assets, String path, byte[] bytes, BitmapFactory.Options options) {

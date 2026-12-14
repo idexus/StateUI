@@ -36,6 +36,17 @@ final class AndroidImageView: AndroidView {
     /// written; 0 for any other picture, or one at its own size.
     private var outset: Int32 = 0
 
+    /// The picture as a drawing of frames, where it has more than one; nil for a still picture.
+    private var frames: JavaObject?
+
+    /// Whether a picture with frames runs them; standing, it stands on the one it reached.
+    var isAnimating = false {
+        didSet { if isAnimating != oldValue { runFrames() } }
+    }
+
+    /// Whether the drawing shown runs its frames, as Android holds it.
+    var running: Bool { frames.map { Java.callBool($0.reference, JavaAPI.framesRunning) } ?? false }
+
     init() {
         super.init { _ in Java.new(JavaAPI.imageView, JavaAPI.newImageView, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setCropToPadding, .bool(true))
@@ -50,7 +61,12 @@ final class AndroidImageView: AndroidView {
             letGoOfPicture()
             self.picture = picture
             pictureSize = picture.flatMap(AndroidPictures.size(of:)) ?? (0, 0)
+            frames = picture.flatMap(AndroidPictures.animation)
             Java.call(reference, JavaAPI.setImageBitmap, .object(nil))
+            if let frames {
+                Java.call(reference, JavaAPI.setImageDrawable, .object(frames.reference))
+                runFrames()
+            }
             onSized?()
         }
         if aspect != self.aspect {
@@ -124,9 +140,17 @@ final class AndroidImageView: AndroidView {
         (held, self.sample) = (taken, sample)
     }
 
+    /// Starts or stops the frames of the drawing shown.
+    private func runFrames() {
+        guard let frames else { return }
+        Java.call(frames.reference, isAnimating ? JavaAPI.startFrames : JavaAPI.stopFrames)
+    }
+
     /// Shows `bitmap` drawn at the host's density, as the picture was read and measured, not at the system's; an
-    /// icon in the theme's color, its canvas `outset` past the square it is fitted in.
+    /// icon in the theme's color, its canvas `outset` past the square it is fitted in. A drawing of frames stands
+    /// in its place.
     private func show(_ bitmap: JavaObject?) {
+        guard frames == nil else { return }
         Java.frame {
             let drawable = bitmap.flatMap { bitmap in
                 Java.callStaticObject(
@@ -158,6 +182,8 @@ final class AndroidImageView: AndroidView {
     override func detach() {
         super.detach()
         letGoOfPicture()
+        frames.map { Java.call($0.reference, JavaAPI.stopFrames) }
+        frames = nil
     }
 
     /// Android's scaling for each of StateUI's four.

@@ -381,6 +381,13 @@ enum JavaAPI {
         pictures, "read", "(Landroid/content/res/AssetManager;Ljava/lang/String;[BIII)Landroid/graphics/Bitmap;")
     static let readPictureLater = Java.staticMethod(
         pictures, "readLater", "(JLandroid/content/res/AssetManager;Ljava/lang/String;[BIII)V")
+    static let animatedPicture = Java.staticMethod(
+        pictures, "animated",
+        "(Landroid/content/res/AssetManager;Ljava/lang/String;)Landroid/graphics/drawable/AnimatedImageDrawable;")
+    static let animatedDrawable = Java.findClass("android/graphics/drawable/AnimatedImageDrawable")
+    static let startFrames = Java.method(animatedDrawable, "start", "()V")
+    static let stopFrames = Java.method(animatedDrawable, "stop", "()V")
+    static let framesRunning = Java.method(animatedDrawable, "isRunning", "()Z")
 
     static let linearLayout = Java.findClass("android/widget/LinearLayout")
     static let newLinearLayout = Java.method(linearLayout, "<init>", "(Landroid/content/Context;)V")
