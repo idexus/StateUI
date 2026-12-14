@@ -199,10 +199,11 @@ final class WebToolbarViewTests: XCTestCase {
     }
 
     /// HIDDEN BY ITS OWNER IT STAYS HIDDEN, whatever its items do: what it holds is not what says whether it shows.
+    /// Reduced motion hides it at once, as its state turns, rather than after its fade.
     func testHiddenItStaysHiddenAsItsItemsChange() throws {
         WebRuntime.shared?.finish()
         let (shown, holds) = (State(wrappedValue: true), State(wrappedValue: true))
-        let host = WebRuntime.running { HiddenPage(shown: shown, holds: holds) }
+        let host = WebRuntime.running(reducesMotion: true) { HiddenPage(shown: shown, holds: holds) }
         for _ in 0..<5 { host.step() }
         let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
         XCTAssertTrue(try WebBrowser.truth("e.checkVisibility()", on: bar.node))
