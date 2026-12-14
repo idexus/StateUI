@@ -111,6 +111,30 @@ final class WebSplitViewTests: XCTestCase {
         XCTAssertEqual(frame.first, -45)
     }
 
+    /// An editor in a panel stands in the panel's frame, however short the user makes it: its own look's least - an
+    /// editor's lines - gives way, as a platform's editor in a pane does, and nothing of it stands past the split.
+    func testAnEditorInAShortPanelStandsWithinTheSplit() throws {
+        let draft = State(wrappedValue: "let value = 1")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.vertical) {
+                    Text("let value = 1")
+                    TextEditor(draft.projectedValue).splitLength(.fixed(30))
+                }
+                .width(300).height(100)
+            }
+        }
+        let past = """
+            (() => {
+              const editor = document.querySelector('textarea'), split = document.querySelector('[role=separator]').parentElement;
+              return editor.getBoundingClientRect().bottom - split.getBoundingClientRect().bottom;
+            })()
+            """
+        host.settle { (try? WebBrowser.number(past, on: 0)) != nil }
+
+        XCTAssertLessThanOrEqual(try XCTUnwrap(WebBrowser.number(past, on: 0)), 0.5, "the editor within the split")
+    }
+
     func testAutomaticPaneMeasuresTheWidthStatedByItsChild() throws {
         let stated = State(wrappedValue: 90.0)
         let host = WebRuntime.running(reducesMotion: true) {

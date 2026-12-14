@@ -36,7 +36,9 @@ A split measures its panes in the browser and gives their sizes to the common
 split arithmetic. Each pane has a persistent scrolling viewport. A child with
 a minimum wider than a fixed pane can scroll within it while its neighbor
 keeps its place. The split itself scrolls when the combined slots extend
-beyond the available room. Frames inside those viewports are physical. The
+beyond the available room. A child placed in its panel's frame stands in it
+whatever least its own look gives it - an editor's lines - as a platform's
+view in a pane does, so nothing of it stands past the split. Frames inside those viewports are physical. The
 child retains its reading direction and the right-to-left viewport opens at
 its aligned edge.
 

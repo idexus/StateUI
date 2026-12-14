@@ -51,12 +51,15 @@ final class WebSplitPane: WebDOMView {
 }
 
 extension WebDOMView {
-    /// A frame already placed by the common layout: only physical coordinates reach the browser.
+    /// A frame already placed by the common layout: only physical coordinates reach the browser, and the view stands
+    /// in that frame whatever least its own look gives it - an editor's lines - as a platform's view in a pane does.
     func placeDOMFrame(_ frame: Rect) {
         style("position", "absolute")
         style("left", WebCSS.signedPixels(frame.x))
         style("top", WebCSS.signedPixels(frame.y))
         style("width", WebCSS.signedPixels(frame.width))
         style("height", WebCSS.signedPixels(frame.height))
+        style("min-width", "0")
+        style("min-height", "0")
     }
 }
