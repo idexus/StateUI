@@ -424,6 +424,53 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen.count, 1, "one standing, frame after frame: \(seen)")
     }
 
+    /// A search field on the window's bar - among its actions, or in its title's place - stands as the bar's buttons
+    /// do, in the bar's style of them: shaped as they are and as tall, on a ground of its own, its magnifier at its
+    /// start.
+    func testABarsSearchFieldStandsAsItsButtons() throws {
+        let query = State(wrappedValue: "")
+        let pages: [(String, () -> NavigationStack)] = [
+            ("among its actions", {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        Button("Add") {}
+                        SearchField(query.projectedValue).placeholder("Search notes")
+                    }
+                } destination: { _ in Text("Pushed") }
+            }),
+            ("in its title's place", {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").titleView { SearchField(query.projectedValue).placeholder("Search notes") }.toolbar {
+                        Button("Add") {}
+                    }
+                } destination: { _ in Text("Pushed") }
+            }),
+        ]
+        let look = """
+            (() => {
+              const bar = document.querySelector('.stateui-window > .stateui-bar');
+              const field = bar.querySelector('input[type="search"]'), button = [...bar.querySelectorAll('button')]
+                .find((b) => b.innerText.trim() === 'Add');
+              if (!field || !button) return 'none';
+              const glass = button.closest('.stateui-bar-group') ?? button;
+              const f = getComputedStyle(field), b = getComputedStyle(glass);
+              const ground = f.backgroundColor !== 'rgba(0, 0, 0, 0)' && f.backgroundColor !== 'transparent';
+              return [f.borderTopLeftRadius === b.borderTopLeftRadius ? 'shaped as they are'
+                  : f.borderTopLeftRadius + ' beside ' + b.borderTopLeftRadius,
+                ground ? 'on a ground' : 'on nothing',
+                Math.abs(field.getBoundingClientRect().height - glass.getBoundingClientRect().height) < 1
+                  ? 'as tall' : field.getBoundingClientRect().height + ' beside ' + glass.getBoundingClientRect().height,
+                f.backgroundImage.includes('svg') ? 'its magnifier' : 'no magnifier'].join(', ');
+            })()
+            """
+        for (place, page) in pages {
+            let host = WebRuntime.running { page() }
+            host.settle { (try? WebBrowser.evaluate(look, on: 0)).map { $0 != "none" } == true }
+
+            XCTAssertEqual(try WebBrowser.evaluate(look, on: 0), "shaped as they are, on a ground, as tall, its magnifier", place)
+        }
+    }
+
     /// THE BAR'S SEARCH FOLDS BEFORE ANY ACTION LEAVES: on a wide bar the field stands at its end; on a phone's bar it
     /// is the magnifier, the actions all standing; pressed, the field opens across the bar holding the keyboard, and
     /// let go empty it folds again.
