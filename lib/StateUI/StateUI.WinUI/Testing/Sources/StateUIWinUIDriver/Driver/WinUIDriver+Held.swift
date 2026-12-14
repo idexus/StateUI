@@ -459,6 +459,7 @@ extension WinUIDriver {
         case ("step", let stepper as WinUIStepperView): return Double(try read(stepper, "step"))?.memberValue
         case ("progress", let bar as WinUIProgressBarView): return bar.progress.memberValue
         case ("isAnimating", let spinner as WinUISpinnerView): return spinner.isAnimating.memberValue
+        case ("isAnimating", let image as WinUIImageView): return image.playing.memberValue
         case ("tint", _): return try Self.color(read(view, "tint")).map { $0.memberValue }
         case ("selectedIndex", let picker as WinUIPickerView): return picker.selectedIndex < 0 ? nil : picker.selectedIndex.memberValue
         case ("options", let picker as WinUIPickerView): return picker.options.memberValue

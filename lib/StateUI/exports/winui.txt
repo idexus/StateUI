@@ -81,6 +81,7 @@ Grid
   insetCoveredChanged()
 Image
   contentMode
+  isAnimating
   source
   tint
 ItemsView

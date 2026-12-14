@@ -496,7 +496,7 @@ Every control, and every part an application, its windows and its pages are made
 | [DatePicker](controls/DatePicker.md) | 104 | 54 ✅ · 3 ☑️ · 39 ✓ · 8 – | 45 ✅ · 2 ☑️ · 40 ✓ · 13 – | 76 ✅ · 6 ☑️ · 16 ✓ · 4 – | 64 ✅ · 5 ☑️ · 29 ✓ · 6 – | 66 ✅ · 6 ☑️ · 25 ✓ · 7 – | 72 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 92 | 50 ✅ · 3 ☑️ · 38 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 1 – | 72 ✅ · 6 ☑️ · 11 ✓ · 2 – | 51 ✅ · 3 ☑️ · 31 ✓ · 7 – | 58 ✅ · 4 ☑️ · 23 ✓ · 7 – | 64 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Grid](controls/Grid.md) | 101 | 59 ✅ · 2 ☑️ · 38 ✓ · 1 – | 56 ✅ · 3 ☑️ · 40 ✓ · 1 – | 81 ✅ · 5 ☑️ · 13 ✓ · 2 – | 63 ✅ · 3 ☑️ · 29 ✓ · 4 – | 66 ✅ · 2 ☑️ · 25 ✓ · 7 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [Image](controls/Image.md) | 88 | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 47 ✅ · 2 ☑️ · 31 ✓ · 7 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Image](controls/Image.md) | 88 | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 48 ✅ · 2 ☑️ · 31 ✓ · 7 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [ItemsView](controls/ItemsView.md) | 102 | 52 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 44 ✓ · 5 – | 79 ✅ · 5 ☑️ · 14 ✓ · 3 – | 61 ✅ · 3 ☑️ · 29 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
 | [Line](controls/Line.md) | 93 | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 74 ✅ · 5 ☑️ · 11 ✓ · 2 – | 53 ✅ · 2 ☑️ · 31 ✓ · 7 – | 60 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 92 | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 🧩 | 92 🧩 | 92 🧩 | 92 🧩 |
@@ -525,10 +525,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 88 | 41 ✅ · 4 ☑️ · 38 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 3 – | 64 ✅ · 6 ☑️ · 11 ✓ · 6 – | 46 ✅ · 4 ☑️ · 29 ✓ · 8 – | 52 ✅ · 4 ☑️ · 23 ✓ · 9 – | 60 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 100 | 56 ✅ · 3 ☑️ · 39 ✓ · 2 – | 54 ✅ · 3 ☑️ · 41 ✓ · 2 – | 76 ✅ · 5 ☑️ · 13 ✓ · 5 – | 60 ✅ · 14 ✓ · 23 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 97 | 53 ✅ · 2 ☑️ · 40 ✓ · 1 – | 50 ✅ · 3 ☑️ · 42 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 2 – | 57 ✅ · 3 ☑️ · 31 ✓ · 4 – | 60 ✅ · 2 ☑️ · 27 ✓ · 7 – | 68 ✅ · 2 ☑️ · 24 ✓ · 3 – |
-| ✅ |  | 1901 | 1855 | 2567 | 2014 | 2163 | 2415 |
+| ✅ |  | 1901 | 1855 | 2567 | 2015 | 2163 | 2415 |
 | ✓ |  | 1381 | 1421 | 420 | 1029 | 864 | 771 |
 | – |  | 95 | 99 | 195 | 239 | 263 | 141 |
-| **Met** | 3520 | **3377** | **3375** | **3182** | **3282** | **3290** | **3327** |
+| **Met** | 3520 | **3377** | **3375** | **3182** | **3283** | **3290** | **3327** |
 | 🧩 |  | 0 | 0 | 92 | 92 | 92 | 92 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -658,7 +658,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows`, `safeAreaInset`, `insetCoveredChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
-| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 1 ✅ |  | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 1 ✅ |  | 2 ✅ | 1 ✅ | 1 ✅ |
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |

@@ -657,6 +657,32 @@ extern "C" void stateui_winui_image_size(StateUIObjectRef handle, double *size) 
     }
 }
 
+extern "C" void stateui_winui_image_play(StateUIObjectRef handle, bool playing) {
+    try {
+        auto image = imageOf(handle);
+        auto bitmap = image ? image.Source().try_as<imaging::BitmapImage>() : nullptr;
+        if (!bitmap) return;
+        bitmap.AutoPlay(playing);
+        if (bitmap.IsAnimatedBitmap()) {
+            if (playing) bitmap.Play();
+            else bitmap.Stop();
+        }
+    } catch (...) {
+        report("running a picture's frames");
+    }
+}
+
+extern "C" bool stateui_winui_image_playing(StateUIObjectRef handle) {
+    try {
+        auto image = imageOf(handle);
+        auto bitmap = image ? image.Source().try_as<imaging::BitmapImage>() : nullptr;
+        return bitmap && bitmap.AutoPlay();
+    } catch (...) {
+        report("reading whether a picture runs its frames");
+        return false;
+    }
+}
+
 extern "C" void stateui_winui_svgs_read(StateUIObjectRef handle, int32_t *counts) {
     counts[0] = counts[1] = 0;
     try {

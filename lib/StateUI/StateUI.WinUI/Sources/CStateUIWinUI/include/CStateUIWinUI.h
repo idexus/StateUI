@@ -1691,6 +1691,13 @@ void stateui_winui_image_tint(StateUIObjectRef image, uint32_t argb, bool tinted
 /// layout holding the image is asked to measure again.
 void stateui_winui_image_size(StateUIObjectRef image, double *size);
 
+/// Runs the frames of the bitmap `image` shows, or stands it on the one it reached: its `AutoPlay`, and `Play` or `Stop`
+/// where it has frames. A still picture holds the word all the same.
+void stateui_winui_image_play(StateUIObjectRef image, bool playing);
+
+/// Whether the bitmap `image` shows runs its frames: its `AutoPlay`; false where it shows none.
+bool stateui_winui_image_playing(StateUIObjectRef image);
+
 /// Draws an SVG `image` shows at `width` by `height` DIPs, at the display's scale; nothing for a bitmap. True where
 /// it is shown at once - drawn already, or no drawing standing to keep - else it is drawn under the one shown, which
 /// stays, and told to `pictureDrawn` with `view`.

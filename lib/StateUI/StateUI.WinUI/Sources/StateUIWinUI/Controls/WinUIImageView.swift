@@ -37,6 +37,19 @@ final class WinUIImageView: WinUIView {
         stateui_winui_image_tint(handle, tint ?? 0, tint != nil)
     }
 
+    /// Whether a picture with frames runs them; standing, it stands on the one it reached.
+    var isAnimating = false {
+        didSet { if isAnimating != oldValue { showFrames() } }
+    }
+
+    /// Whether the bitmap shown runs its frames, as WinUI holds it.
+    var playing: Bool { stateui_winui_image_playing(handle) }
+
+    /// Tells each bitmap shown whether to run its frames: a new picture is a new bitmap.
+    private func showFrames() {
+        stateui_winui_image_play(handle, isAnimating)
+    }
+
     /// Shows `picture`, filling its room as `aspect` says. Its layout is told itself: WinUI hears nothing from a
     /// picture that asks it for no room.
     func apply(picture: HostPicture?, aspect: ContentMode) {
@@ -53,6 +66,7 @@ final class WinUIImageView: WinUIView {
         if let placed { draw(in: placed) }
         placingLayout?.invalidateMeasurements()
         showTint()
+        showFrames()
     }
 
     /// The picture's own size, whatever the room offered: an SVG's declared, a bitmap's once read. WinUI is asked
