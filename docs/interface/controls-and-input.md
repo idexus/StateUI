@@ -795,6 +795,23 @@ Button("Share") {}
 Image(.bytes(downloaded))
 ```
 
+A picture with frames - a GIF or an animated WebP among the application's
+files - runs them, and `isAnimating(false)` stands it on the frame it
+reached; a state runs and stands it as it changes. A still picture has none
+to run. UIKit and GTK show a picture's first frame whatever is written, and
+`device.honors(ImageContract.isAnimating)` is false there:
+
+```swift
+struct Turning: View {
+    @State private var playing = true
+
+    var body: some View {
+        Image("dots_turning.gif")
+            .isAnimating($playing)
+    }
+}
+```
+
 A button's picture is its `icon`, beside its words, placed by `iconSide` and
 set apart by `iconSpacing` - with `iconSize` the members of
 `IconPlacementElement` (`IconPlacementElementContract`), where any element

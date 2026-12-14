@@ -847,6 +847,10 @@ stand and some that passed in silence fail.
   `ButtonContract.address`, its form `ButtonContract.kind`, where they were `LinkContract.address` and a node type
   of its own; a host's verdicts for a link stand in the button's families, and its link stands in its button's
   view. [Links](docs/interface/controls-and-input.md#links)
+- **A picture with frames runs them unless it is told to stand.** An `Image` whose view says nothing of
+  `isAnimating` runs its GIF's or animated WebP's frames on a Mac, where it stood on the first frame - as it runs
+  them on Windows, Android and the Web; write `.isAnimating(false)` where a picture should stand. It builds as it
+  stands and moves where it stood still. UIKit and GTK show a picture's first frame.
 
 ### New
 
@@ -1268,9 +1272,7 @@ stand and some that passed in silence fail.
 
 - **A picture's frames stop and run on Windows and Android.** `.isAnimating(false)` on an `Image` showing an
   animated GIF or WebP stands it on the frame it reached, and `true` runs it again, on WinUI and Android Views as on
-  a Mac; the Gallery's Image sample shows its switch only where a platform does so. An `Image` whose view says nothing
-  of `isAnimating` runs its picture's frames on a Mac, Windows, Android and the Web alike, where a Mac stood it on
-  its first frame; UIKit and GTK show a picture's first frame.
+  a Mac; the Gallery's Image sample shows its switch only where a platform does so.
 - **A place that jumps as its room moves travels there.** Where a layout program's room moves by itself - a slider
   writing its width, a window resized - a child put further than the room moved, as two fields side by side become
   one under the other, comes onto its new place on its body's spring rather than jumping; one big step of the room,
