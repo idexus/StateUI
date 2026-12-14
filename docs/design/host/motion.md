@@ -814,7 +814,10 @@ as the fade ends, landed or cut short, does it hide, hear again and its
 layout close over it; shown again mid-fade, it comes back from the opacity it
 stands at and hears again; shown from nothing, it fades in.
 Where nothing moves - no motion, or the user asked for less - nothing
-crosses, and the view simply shows or hides.
+crosses, and the view simply shows or hides. A visibility a bound state
+turns - `.isVisible($shown)`, written by a switch with no patch - crosses
+the same way: a frame hands it to the element's native half as a described
+change, never presenting it hidden at once.
 
 Its layout closing over it is the change hiding it at once would be, though
 no patch carries it: every layout from its own up to the page travels to its

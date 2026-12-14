@@ -44,7 +44,9 @@ final class NoView: NativeElement {
     /// Whether the view takes its properties' movements; a test that moves one says so.
     var animatesProperties = false
     func animates(_ property: PropertyKey) -> Bool { animatesProperties }
-    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    /// What the element was told changed, a patch's or a bound state's crossing as one, and whether it was described.
+    var appliedChanges: [(changed: Set<PropertyKey>, wasDescribed: Bool)] = []
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { appliedChanges.append((changed, wasDescribed)) }
 
     /// The properties the element was asked to present, a frame's or an entry's at a time.
     var presented: [Set<PropertyKey>] = []

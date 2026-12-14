@@ -1151,7 +1151,12 @@
     /// children through its run's places alone.
     /// Design: docs/design/host/tree.md#a-frame-arranges-what-moved
     private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
-        native.presentFrame(changed)
+        // A visibility its bound state turned crosses as a described one: it fades, and its layout closes over it.
+        // Design: docs/design/host/motion.md#showing-and-hiding
+        let crosses = changed.contains(.isVisible) && described
+        if crosses { native.applied(changed: [.isVisible], wasDescribed: true) }
+        let presented = crosses ? changed.subtracting([.isVisible]) : changed
+        if !presented.isEmpty { native.presentFrame(presented) }
         let insetChanged = changed.contains(.ignoresSafeArea) && parent?.insetEdge != nil
         if insetChanged { parent?.applyLocalSafeArea() }
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])

@@ -8,6 +8,18 @@ import XCTest
 /// An element's showing: fading in as it joins, and a change of its visibility crossed, the same on every host.
 @MainActor
 final class VisibilityCrossingTests: XCTestCase {
+    /// A toolkit that takes what a frame presents.
+    private final class Presenting: RuntimeToolkit {
+        func presentRendered(touchedChrome: Bool) {}
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
+        func focus(_ element: MountedElement) {}
+    }
+
+    private let presenting = Presenting()
+
     /// A hidden element fades out, standing shown the while; as the fade lands it hides, and the layout placing it
     /// closes over it, once - its traveling places told the change arrived.
     func testAHiddenElementFadesOutThenHidesAndItsLayoutCloses() throws {
@@ -35,6 +47,45 @@ final class VisibilityCrossingTests: XCTestCase {
         XCTAssertTrue(places.patched, "the change arrives where the layout travels")
         XCTAssertFalse(view.isShown, "hidden once the fade landed")
         XCTAssertFalse(element.standsShown)
+    }
+
+    /// A VISIBILITY ITS BOUND STATE TURNS CROSSES AS A DESCRIBED ONE: the user's switch hiding words bound to its state
+    /// tells their native half the change as a patch's - which fades them out and closes their layout over them - never
+    /// hiding them at once on a frame.
+    func testAVisibilityItsBoundStateTurnsCrossesAsADescribedOne() throws {
+        let model = ShownModel()
+        shownModel = model
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        Renderer.shared.setApplication(ShownApplication())
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        runtime.toolkit = presenting
+        clock.time += 16
+        runtime.displayCycle.frame(now: clock.time)
+        runtime.pump.turn()
+        let words = try XCTUnwrap(runtime.tree.root?.first(id: .named("words")))
+        let toggle = try XCTUnwrap(runtime.tree.root?.first(type: .toggle))
+        let native = try XCTUnwrap(words.native as? NoView)
+        native.appliedChanges = []
+        native.presented = []
+
+        runtime.performUserTransaction {
+            toggle.reportUserChange(
+                ToggleElementContract.isOn.token, ToggleElementContract.toggled.token, .bool(false), in: runtime)
+        }
+        for _ in 0..<3 {
+            runtime.pump.turn()
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+        }
+
+        XCTAssertFalse(model.shown)
+        XCTAssertTrue(native.appliedChanges.contains { $0.changed.contains(.isVisible) && $0.wasDescribed },
+                      "told as a described change: \(native.appliedChanges)")
+        XCTAssertFalse(native.presented.contains { $0.contains(.isVisible) }, "never hidden at once on a frame")
     }
 
     /// An element shown again as it fades out comes back from the opacity it stands at, and its layout never closes.
@@ -179,5 +230,25 @@ private final class Faded: FadingView {
 
     func setIgnoresInput(_ ignores: Bool) {
         said.append("ignores \(ignores)")
+    }
+}
+
+@MainActor private final class ShownModel {
+    @State var shown = true
+}
+
+@MainActor private var shownModel = ShownModel()
+
+private struct ShownApplication: Application {
+    var body: some Scene { WindowGroup { ShownPage() } }
+}
+
+private struct ShownPage: View {
+    var body: some View {
+        let model = shownModel
+        VStack {
+            Text("Now you see me").isVisible(model.$shown).id("words")
+            Toggle("Shown", isOn: model.$shown)
+        }
     }
 }
