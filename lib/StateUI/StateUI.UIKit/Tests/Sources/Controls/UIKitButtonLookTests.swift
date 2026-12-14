@@ -10,6 +10,26 @@ import XCTest
 /// A button wears what its style says, and the moment the style leaves it, it looks as a button that never wore one.
 @MainActor
 final class UIKitButtonLookTests: XCTestCase {
+    /// A button's words stand centered in it, on every line they wrap onto - its main action's filled look too; a
+    /// link's words keep the reading's start.
+    func testAButtonsWrappedWordsStandCentered() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Words enough to stand on more than one line") {}.width(180).id("plain")
+                Button("Words enough to stand on more than one line") {}.role(.primary).width(180).id("primary")
+                Link("Words enough to stand on more than one line", address: "https://example.com").width(180)
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let buttons = host.views(UIKitButtonView.self)
+        XCTAssertEqual(buttons.count, 3)
+        for button in buttons.prefix(2) {
+            XCTAssertEqual(button.configuration?.titleAlignment, .center, "centered on every line")
+        }
+        XCTAssertNotEqual(buttons.last?.configuration?.titleAlignment, .center, "a link's words keep the reading's start")
+    }
+
     func testAButtonWhoseStyleLeavesLooksAsOneThatNeverWoreIt() throws {
         let platform = State(wrappedValue: false)
         let host = UIKitRuntime.running { StyledButtons(platform: platform.projectedValue) }

@@ -56,6 +56,7 @@ struct UIKitButtonBox {
         next.imagePlacement = standing.imagePlacement
         next.imagePadding = standing.imagePadding
         next.titleLineBreakMode = standing.titleLineBreakMode
+        next.titleAlignment = standing.titleAlignment
         next.titleTextAttributesTransformer = standing.titleTextAttributesTransformer
         next.imageColorTransformer = standing.imageColorTransformer
         next.contentInsets = standing.contentInsets

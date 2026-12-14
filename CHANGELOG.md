@@ -1270,6 +1270,9 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **A button's wrapped words stand centered on an iPhone and an iPad.** A button whose words wrap onto several lines
+  stands each of them in its middle, as on a Mac and the Web, where every line stood at the button's start; a link's
+  words keep the reading's start.
 - **An editor nothing sizes stands a line tall on a Mac, an iPhone and an iPad.** A `TextEditor` that does not grow
   with its words, given no height - in a stack, under a panel's title - stands a line of its words tall and scrolls
   the rest, as on Windows, Android, GNOME and the Web, where it stood no room at all and showed nothing.

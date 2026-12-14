@@ -68,6 +68,8 @@ final class UIKitButtonView: UIButton {
             addSubview(contentLayout)
         }
         var plain = UIButton.Configuration.plain()
+        // A button's words stand centered on every line; a link's keep the reading's start.
+        plain.titleAlignment = kind == .link ? .automatic : .center
         if kind == .link {
             plain.contentInsets = .zero
             plain.baseForegroundColor = .link
