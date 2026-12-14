@@ -61,8 +61,10 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             // Words and a picture: the picture on the side chosen, the gap
-            // between them as the slider says - together, however wide.
+            // between them as the slider says - together, however wide; a
+            // capsule however tall its picture makes it.
             Button("Media") { taps += 1 }
+                .shape(.capsule)
                 .icon("nav_media.png")
                 .shows($shown)
                 .iconSide(side)

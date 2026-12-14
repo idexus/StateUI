@@ -795,8 +795,10 @@ enum Listings {
             .textColor(Palette.accent)
 
         // Every button the gallery shows wears its violet - a style with no
-        // key is every button's - in its platform's shape: a capsule on
-        // Apple's platforms and the Web, rounded everywhere else; and
+        // key is every button's - in its platform's shape: on Apple's
+        // platforms, Windows and the Web a capsule while it stands on one
+        // line - its corners half a one-line button's height, kept as its
+        // words wrap taller - rounded everywhere else; and
         // lower on the desktops and the Web, where a pointer presses it.
         // Held down on a phone or a tablet, it grows a breath and lights
         // up, under its own motion; elsewhere it presses as the
@@ -805,8 +807,14 @@ enum Listings {
             .textColor(Palette.onAccent)
             .background(Palette.accent)
             .lineWidth(0)
-            #if APPKIT || UIKIT || WINUI || WEB
-            .shape(.capsule)
+            #if APPKIT
+            .shape(.roundedRectangle(15))
+            #elseif UIKIT
+            .shape(.roundedRectangle(21))
+            #elseif WINUI
+            .shape(.roundedRectangle(16))
+            #elseif WEB
+            .shape(.roundedRectangle(18))
             #else
             .shape(.roundedRectangle(10))
             #endif
@@ -7047,8 +7055,10 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 // Words and a picture: the picture on the side chosen, the gap
-                // between them as the slider says - together, however wide.
+                // between them as the slider says - together, however wide; a
+                // capsule however tall its picture makes it.
                 Button("Media") { taps += 1 }
+                    .shape(.capsule)
                     .icon("nav_media.png")
                     .shows($shown)
                     .iconSide(side)
