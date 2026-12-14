@@ -185,7 +185,7 @@ final class WebWindowBar: WebDOMView {
         WebRelay.setText(name.node, area?.title ?? "")
         // A page showing no title leaves its place empty; the tab keeps its name.
         attribute("data-title", chrome.showsTitle ? nil : "none")
-        // A title at the bar's start - and a view in its place - stands after what leads, its words at their start.
+        // A title at the bar's start stands after what leads, its words at their start.
         titlePosition = chrome.titlePosition
         attribute("data-title-position", titlePosition == .start ? "start" : nil)
         let view = (chrome.center?.native as? WebElement)?.view

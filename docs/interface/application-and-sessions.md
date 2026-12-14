@@ -730,7 +730,7 @@ What the page is, the view it shows says by modifier:
 | `.pageBackground` | what the whole page is made of behind what it shows - a color, a gradient, a blur or glass - also where the view does not reach; on an arrangement, what each of its pages that says none stands on |
 | `.showsNavigationBar` | whether a containing navigation stack shows its bar for this page |
 | `.showsTitle` | whether the page shows its title - on its bar, or over its content where the bar names the application; the title names the window and the way back all the same |
-| `.pageTitlePosition` | where the title stands on the bar, a `TitlePosition`: `.start` right after the way back and the sidebar's toggle, the actions at the other edge, on every platform; `.automatic` where the platform stands it - at the bar's start on a desktop and on Android, in its middle on iOS and on the Web. A view in the title's place stands there too |
+| `.pageTitlePosition` | where the title stands on the bar, a `TitlePosition`: `.start` right after the way back and the sidebar's toggle, the actions at the other edge, on every platform; `.automatic` where the platform stands it - at the bar's start on a desktop and on Android, in its middle on iOS and on the Web |
 | `.showsBackButton` | whether that bar offers its native back affordance |
 | `.backButtonTitle` | short title supplied by this page for the page pushed above it |
 

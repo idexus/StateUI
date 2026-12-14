@@ -78,8 +78,7 @@ extension View {
     }
 
     /// Where the page's title stands on its bar: `.start` right after the way back and the sidebar's toggle, the
-    /// actions at the bar's other edge, on every platform; `.automatic` where the platform stands it. A view in the
-    /// title's place stands there too.
+    /// actions at the bar's other edge, on every platform; `.automatic` where the platform stands it.
     ///
     ///     NotesPage().pageTitle("Notes").pageTitlePosition(.start)
     public func pageTitlePosition(_ value: TitlePosition) -> Modified {
