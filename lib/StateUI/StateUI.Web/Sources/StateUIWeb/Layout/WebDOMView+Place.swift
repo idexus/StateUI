@@ -25,7 +25,9 @@ extension WebDOMView: PlacedView {
             travelOffset = nil
             return writeTransform()
         }
-        let sized = traveling.width != slot.width || traveling.height != slot.height
+        // A size within half a pixel of the slot's is the slot's - the host layer's own measure of a box only moving,
+        // whose words it holds as they stand: a box a fraction narrower than its words would break them a line short.
+        let sized = abs(traveling.width - slot.width) > 0.5 || abs(traveling.height - slot.height) > 0.5
         if sized {
             override(width: traveling.width, height: traveling.height, slot: slot)
         } else {

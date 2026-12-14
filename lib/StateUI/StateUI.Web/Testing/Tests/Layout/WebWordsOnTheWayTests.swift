@@ -114,6 +114,52 @@ final class WebWordsOnTheWayTests: XCTestCase {
         XCTAssertEqual(try height(), line, accuracy: 1, "and at rest")
     }
 
+    /// A count's words, one digit for another, stand on one line in every frame of their box's travel: the box
+    /// changes by a fraction of a pixel, which the host layer holds the words through as they stand, so the box stands
+    /// at its slot's size - a box a fraction narrower than its words breaks them a line short on a dense screen.
+    func testACountsWordsStandOnOneLineInEveryFrame() throws {
+        WebBrowser.ask([("density", .number(2))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let clock = DriverClock()
+        let count = State(wrappedValue: 1)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Text("\(count.wrappedValue) builds, for counter").font(.size(12)).horizontalAlignment(.end).id("count")
+            }
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .width(300)
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("count"))?.native as? WebElement)?.view?.node }
+        host.settle { node() != nil }
+        let lines = """
+            (() => {
+              const tops = new Set(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+              for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+                const range = document.createRange();
+                range.selectNodeContents(text);
+                for (const line of range.getClientRects()) if (line.width > 0) tops.add(Math.round(line.top));
+              }
+              return tops.size;
+            })()
+            """
+        var broken: [String] = []
+        for next in 2...40 {
+            count.wrappedValue = next
+            host.step()
+            for frame in 0..<14 {
+                clock.now += 16
+                host.frame()
+                if let node = node(), try WebBrowser.number(lines, on: node) != 1 {
+                    broken.append("\(next) builds at frame \(frame)")
+                }
+            }
+        }
+
+        XCTAssertEqual(broken, [], "the count's words on one line")
+    }
+
     /// A button whose words lengthen shows them at once, laid out at the width its box is bound for, in its middle,
     /// its box growing its own width the whole way and cutting them on the way - and stands them itself once it lands.
     func testAButtonsGrownWordsShowAtOnceInItsGrowingBox() throws {

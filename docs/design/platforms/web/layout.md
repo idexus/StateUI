@@ -166,7 +166,11 @@ A child is drawn where its place stands on the way: moved from where the
 browser lays it out by a translation before its own transform, and sized as
 the place passes through, its end margins making up the rest of its slot -
 so the room it takes in its layout is its slot's from the first frame, and
-everything around it stands where it is going. A view laying out words
+everything around it stands where it is going. A size within half a pixel of
+the slot's is the slot's: the host layer holds a box's words as they stand
+while its size travels that little, and words in a box a fraction narrower
+than they are break onto a second line on a dense screen - a count's words,
+one digit for another. A view laying out words
 stands them in the frame the host layer gives it - laid out where its place
 is bound, the box cutting them on the way
 ([words on the way](../../host/motion.md#words-on-the-way)). Measured inside
