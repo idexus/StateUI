@@ -708,6 +708,7 @@ final class UIKitDriver: HostDriver {
             return scroll.toolkitStanding.memberValue
         case (.orientations, let scroll as UIKitScrollView): return scroll.orientations.memberValue
         case (ImageContract.source.token, let image as UIKitImageView): return image.image?.accessibilityIdentifier.map { .string($0) }
+        case (ImageContract.isAnimating.token, let image as UIKitImageView): return image.isAnimating.memberValue
         case (.userAgent, let web as WebKitView): return web.customUserAgent.memberValue
         case (WebViewContract.source.token, let web as WebKitView): return Self.shown(by: web)?.memberValue
         // Shown: in a window, and neither it nor any view it stands in hidden.

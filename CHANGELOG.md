@@ -849,8 +849,8 @@ stand and some that passed in silence fail.
   view. [Links](docs/interface/controls-and-input.md#links)
 - **A picture with frames runs them unless it is told to stand.** An `Image` whose view says nothing of
   `isAnimating` runs its GIF's or animated WebP's frames on a Mac, where it stood on the first frame - as it runs
-  them on Windows, Android and the Web; write `.isAnimating(false)` where a picture should stand. It builds as it
-  stands and moves where it stood still. UIKit and GTK show a picture's first frame.
+  them on an iPhone, an iPad, Windows, Android and the Web; write `.isAnimating(false)` where a picture should
+  stand. It builds as it stands and moves where it stood still. GTK shows a picture's first frame.
 
 ### New
 
@@ -1280,9 +1280,10 @@ stand and some that passed in silence fail.
   than half a point wider or narrower - one digit for another in a count, a slider moving a button's spacing - takes
   its new size at once rather than traveling to it, so its words never stand for a few frames broken onto a line its
   box cuts.
-- **A picture's frames stop and run on Windows and Android.** `.isAnimating(false)` on an `Image` showing an
-  animated GIF or WebP stands it on the frame it reached, and `true` runs it again, on WinUI and Android Views as on
-  a Mac; the Gallery's Image sample shows its switch only where a platform does so.
+- **A picture's frames stop and run on an iPhone, an iPad, Windows and Android.** `.isAnimating(false)` on an `Image`
+  showing an animated GIF or WebP stands it on the frame it reached, and `true` runs it again, on UIKit, WinUI and
+  Android Views as on a Mac, where UIKit showed the first frame alone; the Gallery's Image sample shows its switch
+  only where a platform does so.
 - **A place that jumps as its room moves travels there.** Where a layout program's room moves by itself - a slider
   writing its width, a window resized - a child put further than the room moved, as two fields side by side become
   one under the other, comes onto its new place on its body's spring rather than jumping; one big step of the room,

@@ -22,6 +22,14 @@ final class UIKitImageView: UIImageView, UIKitSteppable {
     /// Whether the picture shown is an icon of the platform's, which is drawn in a color; any other draws its own.
     private var isIcon = false
 
+    /// Whether a picture with frames runs them; standing, it stands on the one it reached.
+    var runsFrames = HostPicture.runsFrames(nil) {
+        didSet { if runsFrames != oldValue { showFrames() } }
+    }
+
+    /// When the frames running set out, on the media clock.
+    private var setOut = 0.0
+
     /// The color an icon is drawn in; nil for the color of the words around it.
     var iconTint: UIColor? {
         didSet { showTint() }
@@ -67,11 +75,32 @@ final class UIKitImageView: UIImageView, UIKitSteppable {
         let dark = traitCollection.userInterfaceStyle == .dark
         let picture = HostPicture(source, dark: dark)
         image = picture.flatMap(UIKitRuntime.image)
+        let frames = picture.flatMap(UIKitRuntime.frames)
+        stopAnimating()
+        animationImages = frames?.images
+        animationDuration = frames?.duration ?? 0
         // An icon is drawn in its tint, else the color of the words around it - not the accent.
         isIcon = if case .icon = picture { true } else { false }
         showTint()
         invalidateIntrinsicContentSize()
         onSized?()
+        showFrames()
+    }
+
+    /// Runs the picture's frames, or stands them on the one they reached - the first of them where they run again.
+    /// Design: docs/design/platforms/uikit/drawing.md#a-pictures-frames
+    private func showFrames() {
+        guard let frames = animationImages, frames.count > 1, animationDuration > 0 else { return }
+        if runsFrames, !isAnimating {
+            startAnimating()
+            setOut = CACurrentMediaTime()
+        } else if !runsFrames, isAnimating {
+            let shares = (CACurrentMediaTime() - setOut) / animationDuration * Double(frames.count)
+            let reached = Int(shares.rounded(.down)) % frames.count
+            image = frames[reached]
+            stopAnimating()
+            animationImages = Array(frames[reached...] + frames[..<reached])
+        }
     }
 }
 #endif

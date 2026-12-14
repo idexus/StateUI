@@ -34,7 +34,7 @@ See [the dictionary](README.md) for how a mark is given.
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (88)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>45 ✅ · 3 ☑️ · 38 ✓ · 1 –</td><td><code>NSImageView</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>45 ✅ · 3 ☑️ · 38 ✓ · 1 –</td><td><code>UIImageView</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>46 ✅ · 3 ☑️ · 38 ✓ · 1 –</td><td><code>UIImageView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>68 ✅ · 5 ☑️ · 11 ✓ · 2 –</td><td><code>ImageView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>48 ✅ · 2 ☑️ · 31 ✓ · 7 –</td><td><code>Image</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>54 ✅ · 3 ☑️ · 23 ✓ · 7 –</td><td>custom <code>GtkWidget</code> drawing a <code>GdkTexture</code></td></tr></tbody>
@@ -47,8 +47,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ImageContract.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>isAnimating</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center"></td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td></tr>
-<tr><td colspan="9">UIKit, GTK 4, Web: not realized</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>isAnimating</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td></tr>
+<tr><td colspan="9">GTK 4, Web: not realized</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>source</code></td><td>property</td><td><code>ImageSource</code></td><td>native</td><td align="center">◐</td><td align="center">✅</td><td align="center">◐</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: cannot read source of Image - AppKit's driver has no path for it yet<br>Android Views: cannot read source of Image - Android's driver has no path for it yet</td></tr></tbody>
 </table>

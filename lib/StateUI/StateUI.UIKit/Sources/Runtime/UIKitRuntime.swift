@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #if os(iOS)
+import ImageIO
 import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
@@ -441,6 +442,45 @@ final class UIKitRuntime {
             image?.accessibilityIdentifier = picture.identity
             return image
         }
+    }
+
+    /// The frames of a picture holding more than one - a GIF, an animated WebP - as ImageIO reads them, each named as
+    /// the picture is, and how long they run together; nil for a still picture. Read for the view showing it alone.
+    /// Design: docs/design/platforms/uikit/drawing.md#a-pictures-frames
+    static func frames(_ asked: HostPicture) -> (images: [UIImage], duration: Double)? {
+        let picture = standing(asked)
+        let read: (data: Data, scale: Double)?
+        switch picture {
+        case .file(let name):
+            read = PictureArithmetic.drawnFiles(for: name).lazy.compactMap { drawn in
+                resourceDirectory.flatMap { FileManager.default.contents(atPath: $0.appendingPathComponent(drawn.file).path) }
+                    .map { (data: $0, scale: Double(drawn.scale)) }
+            }.first
+        case .bytes(let bytes): read = (Data(bytes), 1)
+        case .icon: read = nil
+        }
+        guard let read, let source = CGImageSourceCreateWithData(read.data as CFData, nil),
+              CGImageSourceGetCount(source) > 1 else { return nil }
+        var (images, duration) = ([UIImage](), 0.0)
+        for index in 0..<CGImageSourceGetCount(source) {
+            guard let frame = CGImageSourceCreateImageAtIndex(source, index, nil) else { continue }
+            let image = UIImage(cgImage: frame, scale: CGFloat(read.scale), orientation: .up)
+            image.accessibilityIdentifier = picture.identity
+            images.append(image)
+            duration += delay(of: source, at: index)
+        }
+        return images.count > 1 ? (images, duration) : nil
+    }
+
+    /// How long frame `index` stands, as its file says; a tenth of a second where it says none or next to nothing.
+    private static func delay(of source: CGImageSource, at index: Int) -> Double {
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+        let gif = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+        let webP = properties?[kCGImagePropertyWebPDictionary] as? [CFString: Any]
+        let said = [gif?[kCGImagePropertyGIFUnclampedDelayTime], gif?[kCGImagePropertyGIFDelayTime],
+                    webP?[kCGImagePropertyWebPUnclampedDelayTime], webP?[kCGImagePropertyWebPDelayTime]]
+            .lazy.compactMap { $0 as? Double }.first ?? 0
+        return said > 0.01 ? said : 0.1
     }
 
     /// The pictures made, and their glyphs at each height: each found again while a view shows it, the latest asked

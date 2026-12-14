@@ -11,6 +11,40 @@ import XCTest
 /// A picture is read from the application's images and measured in points.
 @MainActor
 final class UIKitImageViewTests: XCTestCase {
+    /// A picture with frames runs them where its view says nothing, stands where it is told to, and runs again
+    /// from the frame it stood on; a still picture has none to run, and a picture keeps its name all the while.
+    func testAPictureWithFramesRunsThemUnlessItIsToldToStand() throws {
+        let runs = State(wrappedValue: true)
+        let host = UIKitRuntime.running {
+            VStack {
+                Image("test_turning.gif")
+                Image("test_turning.gif").isAnimating(runs.projectedValue)
+                Image("test_dot.png")
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let images = host.views(UIKitImageView.self)
+        XCTAssertEqual(images.count, 3)
+        let (unsaid, told, still) = (images[0], images[1], images[2])
+        XCTAssertTrue(unsaid.isAnimating, "nothing said: its frames run")
+        XCTAssertGreaterThan(unsaid.animationImages?.count ?? 0, 1, "the picture's own frames")
+        XCTAssertTrue(told.isAnimating, "told to run")
+        XCTAssertFalse(still.isAnimating, "a still picture has none to run")
+
+        runs.wrappedValue = false
+        host.settle { !told.isAnimating }
+        XCTAssertFalse(told.isAnimating, "told to stand")
+        let stood = try XCTUnwrap(told.image)
+        XCTAssertTrue(told.animationImages?.contains(stood) == true, "on one of its frames")
+        XCTAssertEqual(stood.accessibilityIdentifier, unsaid.image?.accessibilityIdentifier, "named as its picture")
+
+        runs.wrappedValue = true
+        host.settle { told.isAnimating }
+        XCTAssertTrue(told.isAnimating, "running again")
+        XCTAssertTrue(told.animationImages?.first === stood, "from the frame it stood on")
+    }
+
     /// An SVG of 40 by 20 points, drawn three times over; a PNG of 6 by 4 pixels kept at a pixel a point; a name
     /// with no picture, which takes no room.
     @MainActor

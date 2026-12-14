@@ -1044,7 +1044,7 @@ control's frames by that one rule, whether the value was never written or
 was written and taken away. A view holds the rule's answer from the start,
 for a member never written reaches no registration. A host whose toolkit
 cannot start and stop a picture's frames shows the picture as its platform
-does - UIKit and GTK its first frame, a browser its frames running - and its
+does - GTK its first frame, a browser its frames running - and its
 matrix says the member is not realized there.
 
 ## An icon
