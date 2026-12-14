@@ -557,6 +557,13 @@ cards (`testEverySVGIsReadByItsFilesAddress`). The relay keeps each source
 weakly, with its file, which is how a picture's file is read back. WinUI's
 renderer draws no SVG text: a picture's words are outlines.
 
+A picture with frames - an animated GIF - runs them while the Image is told
+it animates and stands on the frame it reached otherwise: the relay writes
+the bitmap's `AutoPlay` and, once it is read as animated
+(`IsAnimatedBitmap`), plays or stops it. Each picture shown is a new bitmap,
+so it is told again as it is shown; the conformance case reads `AutoPlay`
+back (`ImageFamily`, `isAnimating`).
+
 ## Icons
 
 A picture crosses to the relay as lines: the files a name stands for, an
