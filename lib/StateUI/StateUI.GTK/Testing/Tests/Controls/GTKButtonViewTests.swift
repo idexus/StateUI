@@ -414,7 +414,8 @@ final class GTKButtonViewTests: XCTestCase {
             let red = { (pixel: UInt32) in pixel >> 16 & 0xFF > 0xC0 && pixel >> 8 & 0xFF < 0x60 }
             let (inButton, inImage) = (Self.inkWidth(of: button, red), Self.inkWidth(of: image) { _ in true })
 
-            XCTAssertGreaterThan(inImage, 10, "the probe reads the glyph")
+            // An icon theme draws its glyph narrower than its square - 14 of 14 here, 10 of 14 in CI's container.
+            XCTAssertGreaterThan(inImage, 14 / 2, "the probe reads the glyph: more than half its square")
             XCTAssertEqual(inButton, inImage, accuracy: 1, "button \(inButton), image \(inImage)")
         }
     }
