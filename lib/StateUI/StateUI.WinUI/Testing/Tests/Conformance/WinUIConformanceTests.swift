@@ -133,14 +133,16 @@ final class WinUIConformanceTests: XCTestCase {
     func testCorneredShape() { conform(CorneredShapeFamily.self) }
     func testTextualElement() { conform(TextualElementFamily.self) }
     func testTextColorElement() { conform(TextColorElementFamily.self) }
-    func testFontElement() { conform(FontElementFamily.self) }
+    func testFontElement1() { conform(FontElementFamily.self, part: Conformance.Part(1, of: 2)) }
+    func testFontElement2() { conform(FontElementFamily.self, part: Conformance.Part(2, of: 2)) }
     func testTextAlignmentElement() { conform(TextAlignmentElementFamily.self) }
     func testLineHeightElement() { conform(LineHeightElementFamily.self) }
     func testLetterSpacingElement() { conform(LetterSpacingElementFamily.self) }
     func testTextDecorationsElement() { conform(TextDecorationsElementFamily.self) }
     func testPaddingElement() { conform(PaddingElementFamily.self) }
     func testDividedElement() { conform(DividedElementFamily.self) }
-    func testBorderElement() { conform(BorderElementFamily.self) }
+    func testBorderElement1() { conform(BorderElementFamily.self, part: Conformance.Part(1, of: 2)) }
+    func testBorderElement2() { conform(BorderElementFamily.self, part: Conformance.Part(2, of: 2)) }
     func testContentModeElement() { conform(ContentModeElementFamily.self) }
     func testTintElement() { conform(TintElementFamily.self) }
     func testLanguageElement() { conform(LanguageElementFamily.self) }
