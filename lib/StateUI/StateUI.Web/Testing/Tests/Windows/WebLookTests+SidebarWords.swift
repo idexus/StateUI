@@ -121,9 +121,19 @@ extension WebLookTests {
         clock.now += 160
         host.frame()
         let midway = try height()
+        // The page holds the turn the moment it starts: the page goes on while the program waits, so a hold asked for
+        // after the turn lets a slow machine run it - its end lays the texts out at rest - first.
+        defer { _ = try? WebBrowser.evaluate("(delete document.body.dataset.turnHeld, 'cleared')", on: 0) }
+        _ = try WebBrowser.evaluate("""
+            (\(split).addEventListener('transitionrun', () => {
+                document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 })
+                document.body.dataset.turnHeld = 'yes'
+            }, { once: true }), 'armed')
+            """, on: 0)
         shows.wrappedValue = true
         host.step()
-        _ = try WebBrowser.evaluate("(\(split).getAnimations().forEach((a) => a.pause()), 'held')", on: 0)
+        host.settle { (try? WebBrowser.evaluate("document.body.dataset.turnHeld", on: 0)) == "yes" }
+        WebBrowser.pause()
         clock.now += 16
         host.frame()
 
