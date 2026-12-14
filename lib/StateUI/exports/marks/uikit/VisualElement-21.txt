@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityHint: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -30,31 +30,37 @@ Polyline.rotationX: ✓ read rotationX of Polyline: the host's own transform, ch
 ProgressBar.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Rectangle.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Rectangle.translationX: ✅
-ScrollView.pivotX: ✓ read pivotX of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.accessibilityRole: ✅
+ScrollView.layoutDirection: ✅
+SearchField.accessibilityHint: ✅
 Separator.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Slider.ignoresInput: ✅
-Slider.scaleY: ✓ read scaleY of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.layoutDirection: ✅
+Slider.maximumHeight: ✅
+Slider.maximumWidth: ✅
+Slider.scaleX: ✓ read scaleX of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.accessibilityPresence: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.layoutDirection: ✅
-Stack.accessibilityRole: ✅
-Stepper.accessibilityRole: ✅
+SplitView.accessibilityPresence: ✅
+Stack.accessibilityHint: ✅
+Stepper.accessibilityHint: ✅
 Surface.maximumHeight: ✅
 Surface.maximumWidth: ✅
 Surface.scaleX: ✓ read scaleX of Surface: the host's own transform, checked against the layer it composed itself
 Text.accessibilityPresence: ✅
-TextEditor.ignoresInput: ✅
-TextEditor.scaleY: ✓ read scaleY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.layoutDirection: ✅
-TimePicker.accessibilityRole: ✅
-Toggle.accessibilityRole: ✅
-Toggle.ignoresInput: ✅
-Toggle.layoutDirection: ✅
-Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.ignoresInput: ✅
-Toolbar.scaleY: ✓ read scaleY of Toolbar: the host's own transform, checked against the layer it composed itself
+TextEditor.maximumHeight: ✅
+TextEditor.maximumWidth: ✅
+TextEditor.scaleX: ✓ read scaleX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityPresence: ✅
+TimePicker.accessibilityHint: ✅
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.maximumHeight: ✅
+Toolbar.maximumWidth: ✅
+Toolbar.scaleX: ✓ read scaleX of Toolbar: the host's own transform, checked against the layer it composed itself
 WebView.maximumHeight: ✅
 WebView.maximumWidth: ✅
-WebView.scaleX: ✓ read scaleX of WebView: the host's own transform, checked against the layer it composed itself
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
 ZStack.accessibilityPresence: ✅

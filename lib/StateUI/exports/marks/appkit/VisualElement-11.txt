@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Button.height: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
@@ -32,43 +32,33 @@ Polyline.accessibilityActions: ✅
 ProgressBar.presentationFrame: ✅
 ProgressBar.translationY: ✓ read translationY of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.pivotY: ✓ read pivotY of Rectangle: the host's own transform, checked against the layer it composed itself
-ScrollView.accessibilityHint: ✅
-SearchField.maximumHeight: ✅
-SearchField.maximumWidth: ✅
-SearchField.minimumHeight: ✅
-SearchField.minimumWidth: ✅
-SearchField.scale: ✓ read scale of SearchField: the host's own transform, checked against the layer it composed itself
+ScrollView.accessibilityLabel: ✅
+SearchField.height: ✅
+SearchField.rotationY: ✓ read rotationY of SearchField: the host's own transform, checked against the layer it composed itself
+SearchField.width: ✅
 Separator.pivotY: ✓ read pivotY of Separator: the host's own transform, checked against the layer it composed itself
-Slider.accessibilityPresence: ✅
-Spacer.accessibilityLabel: ✅
+Slider.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Spacer.accessibilityPresence: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.accessibilityLabel: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
-Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.maximumHeight: ✅
-Stepper.maximumWidth: ✅
-Stepper.minimumHeight: ✅
-Stepper.minimumWidth: ✅
-Stepper.scale: ✓ read scale of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.accessibilityPresence: ✅
+Stack.height: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform, checked against the layer it composed itself
+Stack.width: ✅
+Stepper.height: ✅
+Stepper.rotationY: ✓ read rotationY of Stepper: the host's own transform, checked against the layer it composed itself
+Stepper.width: ✅
 Surface.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Text.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-TextEditor.accessibilityPresence: ✅
-TextField.accessibilityLabel: ✅
-TimePicker.maximumHeight: ✅
-TimePicker.maximumWidth: ✅
-TimePicker.minimumHeight: ✅
-TimePicker.minimumWidth: ✅
-TimePicker.scale: ✓ read scale of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityLabel: ✅
+TextEditor.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+TextField.accessibilityPresence: ✅
+TimePicker.height: ✅
+TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own transform, checked against the layer it composed itself
+TimePicker.width: ✅
+Toggle.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Toggle.accessibilityPresence: ✅
-Toggle.maximumHeight: ✅
-Toggle.maximumWidth: ✅
-Toggle.minimumHeight: ✅
-Toggle.minimumWidth: ✅
-Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.accessibilityPresence: ✅
-WebView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-ZStack.accessibilityPresence: ✅
+Toggle.height: ✅
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.width: ✅
+Toolbar.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+WebView.tooltip: ✅
+ZStack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

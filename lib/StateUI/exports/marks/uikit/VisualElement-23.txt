@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityValue: ✅
 Button.layoutFrame: ✅
 Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
@@ -33,35 +33,30 @@ Polyline.minimumWidth: ✅
 Polyline.scale: ✓ read scale of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.accessibilityPresence: ✅
 Rectangle.accessibilityLabel: ✅
-ScrollView.isVisible: ✅
-ScrollView.rotation: ✓ read rotation of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.accessibilityActionPerformed: ✅
-SearchField.accessibilityActions: ✅
+Rectangle.isVisible: ✅
+ScrollView.pivotY: ✓ read pivotY of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityValue: ✅
 Separator.accessibilityLabel: ✅
-Slider.presentationFrame: ✅
-Slider.translationY: ✓ read translationY of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform, checked against the layer it composed itself
+Slider.layoutFrame: ✅
+Slider.translationX: ✓ read translationX of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityActionPerformed: ✅
-Stack.accessibilityActions: ✅
-Stepper.accessibilityActionPerformed: ✅
-Stepper.accessibilityActions: ✅
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityValue: ✅
+Stepper.accessibilityValue: ✅
 Surface.layoutFrame: ✅
 Surface.translationX: ✓ read translationX of Surface: the host's own transform, checked against the layer it composed itself
 Text.layoutDirection: ✅
-TextEditor.presentationFrame: ✅
-TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityActionPerformed: ✅
-TimePicker.accessibilityActions: ✅
-Toggle.accessibilityActionPerformed: ✅
-Toggle.accessibilityActions: ✅
-Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.presentationFrame: ✅
-Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.presentationFrame: ✅
-Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.layoutFrame: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.layoutFrame: ✅
+TextEditor.translationX: ✓ read translationX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.pivotX: ✓ read pivotX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityValue: ✅
+Toggle.accessibilityValue: ✅
+Toggle.layoutFrame: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.layoutFrame: ✅
+Toolbar.translationX: ✓ read translationX of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.ignoresInput: ✅
+WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.layoutDirection: ✅

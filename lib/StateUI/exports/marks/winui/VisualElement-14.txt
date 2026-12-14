@@ -1,4 +1,4 @@
-# revision 47.5
+# revision 48.5
 Button.layoutDirection: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -38,44 +38,46 @@ ProgressBar.maximumWidth: ✅
 ProgressBar.pivotX: ✅
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own tip, checked against the projection it laid on the element
 Rectangle.zIndex: ✅
-ScrollView.accessibilityHeading: ✅
-ScrollView.scale: ✅
-SearchField.accessibilityHint: ✅
-SearchField.translationX: ✅
+ScrollView.rotationY: ✓ read rotationY of ScrollView: the host's own tip, checked against the projection it laid on the element
+ScrollView.zIndex: ✅
+SearchField.accessibilityLabel: ✅
+SearchField.scaleY: ✅
 Separator.accessibilityPresence: ✅
 Separator.height: ✅
 Separator.width: ✅
-Slider.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Slider.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Slider.accessibilityActions: – UI Automation offers no action of an application's own words.
 Spacer.accessibilityPresence: ✅
-Spacer.height: ✅
-Spacer.width: ✅
+Spacer.opacity: ✅
 Spinner.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Spinner.translationY: ✅
 SplitView.accessibilityPresence: ✅
-SplitView.height: ✅
-SplitView.width: ✅
-Stack.layoutFrame: ✅
-Stack.rotation: ✅
-Stepper.layoutFrame: ✅
-Stepper.rotation: ✅
+SplitView.opacity: ✅
+Stack.ignoresInput: ✅
+Stack.pivotY: ✅
+Stepper.ignoresInput: ✅
+Stepper.pivotY: ✅
 Surface.accessibilityHeading: ✅
 Surface.scale: ✅
 Text.layoutFrame: ✅
 Text.rotation: ✅
+TextEditor.layoutDirection: ✅
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
-TextEditor.pivotX: ✅
-TextField.rotationY: ✓ read rotationY of TextField: the host's own tip, checked against the projection it laid on the element
-TextField.zIndex: ✅
-TimePicker.accessibilityHint: ✅
-TimePicker.translationX: ✅
+TextEditor.minimumHeight: ✅
+TextEditor.minimumWidth: ✅
+TextField.presentationFrame: ✅
+TextField.rotationX: ✓ read rotationX of TextField: the host's own tip, checked against the projection it laid on the element
+TimePicker.accessibilityLabel: ✅
+TimePicker.scaleY: ✅
 Toggle.accessibilityHeading: ✅
-Toggle.accessibilityPresence: ✅
-Toggle.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Toggle.isVisible: ✅
-Toggle.scaleX: ✅
-Toolbar.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-WebView.accessibilityHeading: ✅
-WebView.scale: ✅
-ZStack.accessibilityRole: ✅
-ZStack.translationY: ✅
+Toggle.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Toggle.scale: ✅
+Toggle.tooltip: ✅
+Toggle.translationY: ✅
+Toolbar.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Toolbar.accessibilityActions: – UI Automation offers no action of an application's own words.
+WebView.rotationY: ✓ read rotationY of WebView: the host's own tip, checked against the projection it laid on the element
+WebView.zIndex: ✅
+ZStack.accessibilityHint: ✅
+ZStack.translationX: ✅

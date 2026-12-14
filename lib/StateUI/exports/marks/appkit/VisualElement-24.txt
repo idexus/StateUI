@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.presentationFrame: ✅
@@ -30,30 +30,35 @@ Polyline.maximumWidth: ✅
 Polyline.scaleX: ✓ read scaleX of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.accessibilityPresence: ✅
 Rectangle.accessibilityHint: ✅
-ScrollView.opacity: ✅
-ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ScrollView.isVisible: ✅
+ScrollView.rotation: ✓ read rotation of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityActionPerformed: ✅
+SearchField.accessibilityActions: ✅
 Separator.accessibilityHint: ✅
-Slider.zIndex: ✅
-Spacer.isVisible: ✅
-Spacer.rotation: ✓ read rotation of Spacer: the host's own transform, checked against the layer it composed itself
+Slider.presentationFrame: ✅
+Slider.translationY: ✓ read translationY of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.isVisible: ✅
-SplitView.rotation: ✓ read rotation of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityAdjusted: ✅
-Stepper.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityActionPerformed: ✅
+Stack.accessibilityActions: ✅
+Stepper.accessibilityActionPerformed: ✅
+Stepper.accessibilityActions: ✅
 Surface.presentationFrame: ✅
 Surface.translationY: ✓ read translationY of Surface: the host's own transform, checked against the layer it composed itself
 Text.pivotX: ✓ read pivotX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.zIndex: ✅
-TextField.isVisible: ✅
-TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Toggle.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Toggle.isVisible: ✅
-Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.zIndex: ✅
-Toolbar.zIndex: ✅
-WebView.presentationFrame: ✅
-WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.presentationFrame: ✅
+TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityActionPerformed: ✅
+TimePicker.accessibilityActions: ✅
+Toggle.accessibilityActionPerformed: ✅
+Toggle.accessibilityActions: ✅
+Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.presentationFrame: ✅
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.presentationFrame: ✅
+Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.layoutFrame: ✅
+WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself

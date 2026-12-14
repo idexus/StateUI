@@ -52,7 +52,7 @@
             let material: [ConformanceCase] = element == "Stack" ? [followsAMaterial] : []
             let headedLater: [ConformanceCase] = element == "Text" ? [headedByAState(element)] : []
             let transformed: [ConformanceCase] = element == "Rectangle"
-                ? [placedUnderATransform, reachedWhereDrawn, deafWhileFading] : []
+                ? [placedUnderATransform, reachedWhereDrawn, deafWhileFading, followsABoundVisibility] : []
             return held + answered + laidOut + boxed + boxFilled(element) + material + headedLater + transformed
         }
     }
@@ -150,6 +150,36 @@
             try s.perform(.activate, on: s.element("show"))
             try s.settle { try s.reaches(view, at: Point(x: 40, y: 20)) }
             s.expect(try s.reaches(view, at: Point(x: 40, y: 20)), true, "shown again as it fades, a press reaches it")
+        }
+    }
+
+    /// A view whose visibility is a state's, `$x`, hides as one the tree describes - still drawn while it fades, then
+    /// gone - and the state shows it again.
+    @MainActor
+    static var followsABoundVisibility: ConformanceCase {
+        ConformanceCase("Rectangle.isVisible.followsABoundState", proves: [
+            VerdictSubject(VisualElementContract.isVisible, on: "Rectangle"),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let shown = State(wrappedValue: true)
+            s.start {
+                VStack {
+                    Rectangle().fill(.red).width(80).height(40).isVisible(shown.projectedValue)
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear)).id("fading")
+                    Button("Hide") { shown.wrappedValue = false }.id("hide")
+                    Button("Show") { shown.wrappedValue = true }.id("show")
+                }
+            }
+            let view = try s.element("fading")
+            s.expect(try s.held(VisualElementContract.isVisible, on: view), true, "shown as the state says")
+
+            try s.perform(.activate, on: s.element("hide"))
+            s.expect(try s.held(VisualElementContract.isVisible, on: view), true, "still drawn as it fades")
+            try s.settle { try s.held(VisualElementContract.isVisible, on: view) == false }
+            s.expect(try s.held(VisualElementContract.isVisible, on: view), false, "gone once it faded")
+
+            try s.perform(.activate, on: s.element("show"))
+            try s.settle { try s.held(VisualElementContract.isVisible, on: view) == true }
+            s.expect(try s.held(VisualElementContract.isVisible, on: view), true, "shown again by the state")
         }
     }
 

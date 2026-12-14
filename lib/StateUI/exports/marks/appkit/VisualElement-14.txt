@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.ignoresInput: ✅
 Button.layoutDirection: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself
@@ -31,31 +31,30 @@ ProgressBar.accessibilityPresence: ✅
 Rectangle.height: ✅
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own transform, checked against the layer it composed itself
 Rectangle.width: ✅
-ScrollView.accessibilityActionPerformed: ✅
-ScrollView.accessibilityActions: ✅
-SearchField.layoutFrame: ✅
-SearchField.translationX: ✓ read translationX of SearchField: the host's own transform, checked against the layer it composed itself
+ScrollView.accessibilityValue: ✅
+SearchField.ignoresInput: ✅
+SearchField.scaleY: ✓ read scaleY of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.height: ✅
 Separator.rotationY: ✓ read rotationY of Separator: the host's own transform, checked against the layer it composed itself
 Separator.width: ✅
-Slider.pivotX: ✓ read pivotX of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.accessibilityValue: ✅
+Slider.layoutDirection: ✅
+Spacer.accessibilityRole: ✅
 Spinner.accessibilityRole: ✅
-SplitView.accessibilityValue: ✅
-Stack.layoutFrame: ✅
-Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.layoutFrame: ✅
-Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.accessibilityRole: ✅
+Stack.ignoresInput: ✅
+Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.ignoresInput: ✅
+Stepper.scaleY: ✓ read scaleY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.layoutDirection: ✅
 Text.accessibilityHint: ✅
-TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityValue: ✅
-TimePicker.layoutFrame: ✅
-TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityValue: ✅
-Toggle.layoutFrame: ✅
-Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.layoutDirection: ✅
-ZStack.accessibilityRole: ✅
+TextEditor.layoutDirection: ✅
+TextField.accessibilityRole: ✅
+TimePicker.ignoresInput: ✅
+TimePicker.scaleY: ✓ read scaleY of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityRole: ✅
+Toggle.ignoresInput: ✅
+Toggle.layoutDirection: ✅
+Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.layoutDirection: ✅
+WebView.accessibilityPresence: ✅
+ZStack.accessibilityHint: ✅

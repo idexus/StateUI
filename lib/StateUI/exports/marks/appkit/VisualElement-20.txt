@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityLabel: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -33,17 +33,19 @@ ProgressBar.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - 
 Rectangle.scale: ✅
 Rectangle.translationX: ✅
 Rectangle.zIndex: ✅
-ScrollView.layoutDirection: ✅
-SearchField.accessibilityHint: ✅
+ScrollView.accessibilityPresence: ✅
+SearchField.accessibilityLabel: ✅
 Separator.zIndex: ✅
 Slider.maximumHeight: ✅
 Slider.maximumWidth: ✅
-Slider.scaleX: ✓ read scaleX of Slider: the host's own transform, checked against the layer it composed itself
+Slider.minimumHeight: ✅
+Slider.minimumWidth: ✅
+Slider.scale: ✓ read scale of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityPresence: ✅
 Spinner.accessibilityPresence: ✅
 SplitView.accessibilityPresence: ✅
-Stack.accessibilityHint: ✅
-Stepper.accessibilityHint: ✅
+Stack.accessibilityLabel: ✅
+Stepper.accessibilityLabel: ✅
 Surface.maximumHeight: ✅
 Surface.maximumWidth: ✅
 Surface.minimumHeight: ✅
@@ -52,20 +54,24 @@ Surface.scale: ✓ read scale of Surface: the host's own transform, checked agai
 Text.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
-TextEditor.scaleX: ✓ read scaleX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextEditor.minimumHeight: ✅
+TextEditor.minimumWidth: ✅
+TextEditor.scale: ✓ read scale of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.accessibilityPresence: ✅
-TimePicker.accessibilityHint: ✅
-Toggle.accessibilityHint: ✅
+TimePicker.accessibilityLabel: ✅
+Toggle.accessibilityLabel: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
-Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.maximumHeight: ✅
 Toolbar.maximumWidth: ✅
-Toolbar.scaleX: ✓ read scaleX of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.minimumHeight: ✅
-WebView.minimumWidth: ✅
-WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityPresence: ✅
+Toolbar.minimumHeight: ✅
+Toolbar.minimumWidth: ✅
+Toolbar.scale: ✓ read scale of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.height: ✅
+WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
+WebView.width: ✅
+ZStack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level

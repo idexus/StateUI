@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityPresence: ✅
 Button.height: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
@@ -30,43 +30,34 @@ ProgressBar.accessibilityActions: ✅
 Rectangle.presentationFrame: ✅
 Rectangle.translationY: ✓ read translationY of Rectangle: the host's own transform, checked against the layer it composed itself
 ScrollView.accessibilityPresence: ✅
-SearchField.accessibilityLabel: ✅
+SearchField.accessibilityPresence: ✅
 Separator.presentationFrame: ✅
 Separator.translationY: ✓ read translationY of Separator: the host's own transform, checked against the layer it composed itself
-Slider.maximumHeight: ✅
-Slider.maximumWidth: ✅
-Slider.minimumHeight: ✅
-Slider.minimumWidth: ✅
-Slider.scale: ✓ read scale of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.accessibilityPresence: ✅
+Slider.height: ✅
+Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checked against the layer it composed itself
+Slider.width: ✅
+Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Spinner.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-SplitView.accessibilityPresence: ✅
-Stack.accessibilityLabel: ✅
-Stepper.accessibilityLabel: ✅
+SplitView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Stack.accessibilityPresence: ✅
+Stepper.accessibilityPresence: ✅
 Surface.height: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
 Surface.width: ✅
 Text.tooltip: ✅
-TextEditor.maximumHeight: ✅
-TextEditor.maximumWidth: ✅
-TextEditor.minimumHeight: ✅
-TextEditor.minimumWidth: ✅
-TextEditor.scale: ✓ read scale of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityPresence: ✅
-TimePicker.accessibilityLabel: ✅
-Toggle.accessibilityLabel: ✅
+TextEditor.height: ✅
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextEditor.width: ✅
+TextField.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+TimePicker.accessibilityPresence: ✅
+Toggle.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Toggle.accessibilityPresence: ✅
-Toggle.maximumHeight: ✅
-Toggle.maximumWidth: ✅
-Toggle.minimumHeight: ✅
-Toggle.minimumWidth: ✅
-Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.maximumHeight: ✅
-Toolbar.maximumWidth: ✅
-Toolbar.minimumHeight: ✅
-Toolbar.minimumWidth: ✅
-Toolbar.scale: ✓ read scale of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.height: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
-WebView.width: ✅
-ZStack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Toggle.height: ✅
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.width: ✅
+Toolbar.height: ✅
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform, checked against the layer it composed itself
+Toolbar.width: ✅
+WebView.opacity: ✅
+WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.tooltip: ✅

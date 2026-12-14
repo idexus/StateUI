@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityValue: ✅
 Button.pivotX: ✓ read pivotX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.layoutFrame: ✅
@@ -33,35 +33,31 @@ ProgressBar.minimumHeight: ✅
 ProgressBar.minimumWidth: ✅
 ProgressBar.scale: ✓ read scale of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.accessibilityPresence: ✅
-ScrollView.layoutDirection: ✅
-ScrollView.zIndex: ✅
-SearchField.pivotY: ✓ read pivotY of SearchField: the host's own transform, checked against the layer it composed itself
+ScrollView.presentationFrame: ✅
+ScrollView.translationY: ✓ read translationY of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityPresence: ✅
-Slider.accessibilityActionPerformed: ✅
-Slider.accessibilityActions: ✅
-Spacer.presentationFrame: ✅
-Spacer.translationY: ✓ read translationY of Spacer: the host's own transform, checked against the layer it composed itself
+Slider.accessibilityValue: – AppKit's slider says its own number to assistive technology, over any value given.
+Spacer.layoutFrame: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutFrame: ✅
 Spinner.translationX: ✓ read translationX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.presentationFrame: ✅
-SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.pivotY: ✓ read pivotY of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.layoutFrame: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.accessibilityValue: ✅
 Text.ignoresInput: ✅
 Text.scaleY: ✓ read scaleY of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityActionPerformed: ✅
-TextEditor.accessibilityActions: ✅
-TextField.presentationFrame: ✅
-TextField.translationY: ✓ read translationY of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.pivotY: ✓ read pivotY of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityActionPerformed: ✅
-Toggle.accessibilityActions: ✅
-Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.presentationFrame: ✅
-Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.accessibilityActionPerformed: ✅
-Toolbar.accessibilityActions: ✅
-WebView.accessibilityValue: ✅
-ZStack.layoutFrame: ✅
-ZStack.translationX: ✓ read translationX of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityValue: ✅
+TextField.layoutFrame: ✅
+TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.pivotX: ✓ read pivotX of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityValue: ✅
+Toggle.layoutFrame: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.accessibilityValue: ✅
+WebView.accessibilityRole: ✅
+ZStack.ignoresInput: ✅
+ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself

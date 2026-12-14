@@ -1,4 +1,4 @@
-# revision 47.1
+# revision 48.1
 Button.accessibilityPresence: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -35,34 +35,44 @@ Polyline.accessibilityAdjusted: ✅
 ProgressBar.zIndex: ✅
 Rectangle.isVisible: ✅
 Rectangle.rotation: ✓ read rotation of Rectangle: the host's own transform, checked against the layer it composed itself
-ScrollView.accessibilityRole: ✅
+ScrollView.accessibilityHint: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅
-SearchField.scaleX: ✓ read scaleX of SearchField: the host's own transform, checked against the layer it composed itself
+SearchField.minimumHeight: ✅
+SearchField.minimumWidth: ✅
+SearchField.scale: ✓ read scale of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.isVisible: ✅
 Separator.rotation: ✓ read rotation of Separator: the host's own transform, checked against the layer it composed itself
 Slider.accessibilityPresence: ✅
-Spacer.accessibilityHint: ✅
+Spacer.accessibilityLabel: ✅
 Spinner.accessibilityLabel: ✅
-SplitView.accessibilityHint: ✅
+SplitView.accessibilityLabel: ✅
 Stack.maximumHeight: ✅
 Stack.maximumWidth: ✅
-Stack.scaleX: ✓ read scaleX of Stack: the host's own transform, checked against the layer it composed itself
+Stack.minimumHeight: ✅
+Stack.minimumWidth: ✅
+Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
-Stepper.scaleX: ✓ read scaleX of Stepper: the host's own transform, checked against the layer it composed itself
+Stepper.minimumHeight: ✅
+Stepper.minimumWidth: ✅
+Stepper.scale: ✓ read scale of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.accessibilityPresence: ✅
 Text.accessibilityPresence: ✅
 TextEditor.accessibilityPresence: ✅
-TextField.accessibilityHint: ✅
+TextField.accessibilityLabel: ✅
 TimePicker.maximumHeight: ✅
 TimePicker.maximumWidth: ✅
-TimePicker.scaleX: ✓ read scaleX of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityHint: ✅
+TimePicker.minimumHeight: ✅
+TimePicker.minimumWidth: ✅
+TimePicker.scale: ✓ read scale of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityLabel: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
-Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.accessibilityPresence: ✅
-WebView.accessibilityPresence: ✅
-ZStack.accessibilityLabel: ✅
+WebView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+ZStack.accessibilityPresence: ✅
