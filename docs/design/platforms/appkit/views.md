@@ -116,12 +116,6 @@ then wears the system's focus ring (`focusRingMaskBounds`,
 `drawFocusRingMask`) round its line - two points across - rather than round
 the wider reach the hand is given.
 
-## The room around a floating panel
-
-macOS stands a window's sidebar on glass that floats 8 points from the
-window's leading, top and bottom edges; the system lays the glass, so the
-sidebar's view stands at that inset in the window. The sidebar owns this inset.
-
 ## A box that stops drawing
 
 A view whose `wantsUpdateLayer` answers otherwise as its values change - a
