@@ -1261,6 +1261,26 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **A place that jumps as its room moves travels there.** Where a layout program's room moves by itself - a slider
+  writing its width, a window resized - a child put further than the room moved, as two fields side by side become
+  one under the other, comes onto its new place on its body's spring rather than jumping; one big step of the room,
+  past a hundred points in a frame, as a window maximized, brings every changed place on its way. Places following
+  the room stand where it puts them at once, so a window's edge dragged leaves nothing behind.
+  [Motion](docs/concepts/motion-and-channels.md)
+- **On the Web a text's changing words stay on their lines.** Words changed while their box travels are laid out at
+  the width they need - a count rising every frame broke onto two lines in the frame of its former words, and a
+  sample reading its own frame then built without end - and a box changing its size by a fraction of a pixel, one
+  digit for another, stands at its slot's size rather than breaking its words a line short on a dense screen.
+- **On the Web a stack's parent follows it.** A row removed, added, hidden or shown grows and shrinks the layouts
+  around it on the way, as on every platform; they stood at their new sizes at once.
+- **On the Web an open drawer has a top of its own.** A sidebar over a narrow window shows the application's name and
+  the toggle that closes it over the drawer, on the drawer's ground, as a sidebar beside its page does; the drawer
+  covered the bar's toggle and showed no name.
+- **On the Web a search field on the bar stands as the bar's buttons.** Among a page's actions or in its title's
+  place it is a capsule of the bar's buttons' style and height with its magnifier; it stood as a bare field.
+- **On the Web an editor stands within its panel.** An editor in a split's panel shrinks with the panel, as on every
+  platform, rather than standing past the split at its own least height, and it has no handle of its own to resize
+  it: its size is its layout's, and a size the tree does not know went at the next placing.
 - **A label's and a button's new words show at once as their box travels.** Words that change while their place
   travels are laid out where the box is bound, the box growing its own size around them and cutting them on the
   way, on every platform; beside a sliding sidebar the detail's texts grow with the slide, their words laid out where
