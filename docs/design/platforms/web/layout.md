@@ -150,8 +150,15 @@ moves its own layouts' children, and a patch is applied from the children
 up, so a layout is read before any change below it. A layout elsewhere on
 the page is not read - reading every one before each call cost a page of
 icons most of its patch. Once the call's changes are all in, each layout the
-call arranged is read again, and the host layer's motion takes each child
-from where it stood to where it now stands. Each read is one call to the
+call arranged is read again - and where it arranged any, a child come, gone,
+shown or hidden, so is each layout read above the change, as one the change
+reached: the browser stands a change's room at its end at once - a child gone
+leaves the flow - so a layout above it would stand its children at their ends
+while the changed one's travel, where a toolkit's layout follows what it holds
+and the parent of a stack losing a row shrinks on the way on every host. A
+change inside a child arranges none, and its box stands at once. The host
+layer's motion takes each child from where it stood to where it now stands,
+under its own layout's motion. Each read is one call to the
 page, of the children's places in their layout from its own layout -
 `offsetLeft`, `offsetTop` and their size, which no transform moves. The size
 is the computed one, a fraction of a pixel included: `offsetWidth` rounds to

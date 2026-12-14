@@ -5,8 +5,9 @@
 @_spi(Host) import StateUIHost
 
 /// Where the children of the page's traveling layouts stand, for the host layer's layout motion: read once before
-/// the first change a call from the page makes, and again, for each layout arranged, once the call's changes are
-/// all in - then each view drawn where its place stands on the way.
+/// the first change a call from the page makes, and again, for each layout arranged - and the layouts read above a
+/// change where it arranged any - once the call's changes are all in; then each view drawn where its place stands on
+/// the way.
 /// Design: docs/design/platforms/web/layout.md#places-that-travel
 @MainActor
 final class WebPlacements {
@@ -17,8 +18,10 @@ final class WebPlacements {
     /// The layouts whose children travel, held weakly.
     private var followed: [ObjectIdentifier: Followed] = [:]
 
-    /// The layouts whose children's places, as they stood before this call's changes, are read.
+    /// The layouts whose children's places, as they stood before this call's changes, are read, and those layouts
+    /// in the order they were read - a changing view's own, then those above it.
     private var read: Set<ObjectIdentifier> = []
+    private var readInOrder: [WebLayoutView] = []
 
     /// The layouts arranged in this call, in their order, and the views whose places moved.
     private var arranged: [WebLayoutView] = []
@@ -40,6 +43,7 @@ final class WebPlacements {
             reading.append(layout)
         }
         guard !reading.isEmpty else { return }
+        readInOrder += reading
 
         let standing = reading.flatMap { layout in
             layout.children.filter { $0.traveling == nil && !$0.isReleased }.map { (layout, $0) }
@@ -61,10 +65,16 @@ final class WebPlacements {
     /// The call is over: each layout arranged places its children where the browser laid them out, traveling there
     /// from where they stood, and every view whose place moved is drawn where it stands.
     func settle() {
-        defer { read = [] }
+        defer { (read, readInOrder) = ([], []) }
         // Let go of released layouts where this call read any: not every frame.
         if !read.isEmpty { followed = followed.filter { $0.value.layout?.isReleased == false } }
-        let layouts = arranged.filter { !$0.isReleased }
+        // The layouts arranged, and - where a call arranged any, a child come, gone, shown or hidden - those read above
+        // the change, as reached by it: the browser stands a change's room at its end at once - a child gone leaves the
+        // flow - so it resizes and moves their children, which travel there under each layout's own motion, as a
+        // toolkit's layout follows what it holds on every host. A change inside a child arranges none: its box stands.
+        let above = arranged.isEmpty ? [] : readInOrder.filter { layout in !arranged.contains { $0 === layout } }
+        for layout in above { layout.places.patchArrived() }
+        let layouts = (arranged + above).filter { !$0.isReleased }
         arranged = []
         if !layouts.isEmpty { place(layouts) }
         for view in moved.values.sorted(by: { $0.serial < $1.serial }) where !view.isReleased { view.writePlace() }

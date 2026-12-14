@@ -74,6 +74,44 @@ final class WebPlacementsTests: XCTestCase {
         XCTAssertEqual(third.slot?.y, 0, "the other stack's, as it was")
     }
 
+    /// A stack losing a row shrinks in the stack above it on the way, and what stands under it travels up: the
+    /// layouts above a change are placed again with it, as on every host - a change below resizes their children.
+    func testAStackLosingARowShrinksInTheStackAboveItOnTheWay() {
+        let outer = WebLayoutView(arrangement: .stack(.vertical))
+        let inner = WebLayoutView(arrangement: .stack(.vertical))
+        let (below, first, second) = (WebDOMView(tag: "div"), WebDOMView(tag: "div"), WebDOMView(tag: "div"))
+        defer { for view in [outer, inner, below, first, second] { view.release() } }
+        travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
+        for layout in [outer, inner] {
+            layout.placing = placements
+            layout.places.travelingLayouts = travelingLayouts
+            placements.follow(layout)
+        }
+        WebPage.layOut(outer.node, at: Rect(x: 0, y: 0, width: 100, height: 200))
+        outer.setItems([inner, below].map { ($0, { LayoutValues() }) }, travelers: [(1, nil), (2, nil)])
+        inner.setItems([first, second].map { ($0, { LayoutValues() }) }, travelers: [(3, nil), (4, nil)])
+        WebPage.layOut(inner.node, at: Rect(x: 0, y: 0, width: 100, height: 80))
+        WebPage.layOut(below.node, at: Rect(x: 0, y: 80, width: 100, height: 40))
+        WebPage.layOut(first.node, at: Rect(x: 0, y: 0, width: 100, height: 40))
+        WebPage.layOut(second.node, at: Rect(x: 0, y: 40, width: 100, height: 40))
+        placements.settle()
+
+        placements.beforeChange(along: [inner, outer])
+        inner.places.patchArrived()
+        inner.setItems([first].map { ($0, { LayoutValues() }) }, travelers: [(3, nil)])
+        WebPage.layOut(inner.node, at: Rect(x: 0, y: 0, width: 100, height: 40))
+        WebPage.layOut(below.node, at: Rect(x: 0, y: 40, width: 100, height: 40))
+        placements.settle()
+        frame(at: 100)
+
+        XCTAssertEqual(WebPage.style(of: inner.node, "height"), "60px", "the stack halfway shrunk")
+        XCTAssertEqual(WebPage.style(of: below.node, "transform"), "translate(0px, 20px)", "what stands under it halfway up")
+
+        frame(at: 200)
+        XCTAssertEqual(WebPage.style(of: inner.node, "height"), "")
+        XCTAssertEqual(WebPage.style(of: below.node, "transform"), "")
+    }
+
     /// A child laid out wider is drawn at the widths it passes through, its end margin keeping its slot's room; at
     /// rest its own CSS stands again.
     func testAChildLaidOutWiderGrowsInsideItsSlot() {
