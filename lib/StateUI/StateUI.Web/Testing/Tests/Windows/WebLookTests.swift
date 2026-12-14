@@ -329,6 +329,47 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(toggle, "the toggle", "its toggle over the drawer")
     }
 
+    /// A title the page stands at the bar's start stands right after the way back over a sidebar view's detail,
+    /// the sidebar shown beside it or hidden - its words at the start of the room the actions leave, never in the
+    /// middle of the detail.
+    func testATitleAtTheStartStandsAfterTheWayBackBesideASidebar() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(1280))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let shows = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                    Text("Root").pageTitle("Root")
+                } destination: { _ in
+                    Text("Words of the page").pageTitle("Notes").pageTitlePosition(.start)
+                        .toolbar { Button("Share") {} }
+                }
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        let bar = "document.querySelector('.stateui-window > .stateui-bar')"
+        // How far the title's words stand past the way back: a few points at the start, the detail's half in its middle.
+        let gap = { try WebBrowser.number("""
+            (() => { const b = \(bar), title = b.querySelector('.stateui-bar-title');
+              const walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT); let words = null;
+              while (!words && walk.nextNode()) if (walk.currentNode.textContent.trim()) words = walk.currentNode;
+              const range = document.createRange(); range.selectNodeContents(words);
+              return range.getBoundingClientRect().left - b.querySelector('button:has(> [data-glyph=back])').getBoundingClientRect().right; })()
+            """, on: 0) }
+        host.settle { (try? WebBrowser.evaluate("\(bar)?.dataset.sidebar", on: 0)) == "shown" && (try? gap()) != nil }
+        let beside = try XCTUnwrap(gap())
+
+        shows.wrappedValue = false
+        host.settle { (try? WebBrowser.evaluate("\(bar)?.dataset.sidebar", on: 0)) == "hidden" }
+        for _ in 0..<60 { host.step() }
+        let alone = try XCTUnwrap(gap())
+
+        XCTAssertLessThan(beside, 30, "right after the way back, the sidebar beside it")
+        XCTAssertLessThan(alone, 30, "right after the way back, the sidebar hidden")
+    }
+
     /// On a window as narrow as a phone the bar's parts overlap nothing and stand within it: the first actions in
     /// reading order stay on the bar, and those that do not fit stand behind More.
     func testABarOnANarrowWindowOverlapsNothing() throws {
