@@ -216,6 +216,57 @@ final class UIKitMotionTests: XCTestCase {
         XCTAssertEqual(start - below.frame.minY, 40, accuracy: 1)
     }
 
+    /// AN ITEM PUT BACK WHILE IT LEAVES STANDS ONCE: a list's item removed is drawn as it goes where its transition
+    /// says; written again before it has gone, one view of it stands, going on from how the leaving one is drawn back
+    /// to whole - a Put back pressed straight after a Remove.
+    @MainActor
+    func testAnItemPutBackWhileItLeavesStandsOnce() throws {
+        let clock = DriverClock()
+        let cards = State(wrappedValue: [2, 1])
+        let host = UIKitRuntime.running(clock: clock) {
+            VStack {
+                ForEach(cards.wrappedValue) { number in
+                    Text("Note \(number)")
+                        .height(40)
+                        .transition(.symmetric(.opacity.combined(with: .translation(y: 24))))
+                        .motionLaw(.eased(.milliseconds(1000), curve: .linear))
+                }
+            }
+        }
+        defer { host.finish() }
+        func drawn() -> [UILabel] {
+            (TestScene.scene?.windows ?? []).flatMap(Self.labels(in:)).filter { $0.attributedText?.string == "Note 2" }
+        }
+        host.layOut()
+        XCTAssertEqual(drawn().count, 1)
+
+        cards.wrappedValue.removeFirst()
+        host.runtime.pump.turn()
+        clock.now = 400
+        host.frame()
+        host.layOut()
+        XCTAssertEqual(drawn().first?.alpha ?? 0, 0.6, accuracy: 0.05, "on its way out")
+
+        cards.wrappedValue.insert(2, at: 0)
+        host.runtime.pump.turn()
+        clock.now = 450
+        host.frame()
+        host.layOut()
+        XCTAssertEqual(drawn().count, 1, "one view of it")
+        XCTAssertEqual(drawn().first?.alpha ?? 0, 0.6, accuracy: 0.15, "going on from how it is drawn")
+
+        clock.now = 2000
+        host.frame()
+        host.layOut()
+        XCTAssertEqual(drawn().count, 1, "one view of it stands")
+        XCTAssertEqual(drawn().first?.alpha ?? 0, 1, accuracy: 1e-6, "whole again")
+    }
+
+    /// Every label `view` holds, itself included.
+    private static func labels(in view: UIView) -> [UILabel] {
+        ((view as? UILabel).map { [$0] } ?? []) + view.subviews.flatMap(labels(in:))
+    }
+
     /// A row joining a standing stack fades in while the row below it slides down to make room, both halfway at half
     /// their time.
     @MainActor
