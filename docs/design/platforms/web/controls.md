@@ -196,7 +196,9 @@ nothing. The input chooses no opacity - every color it gives is opaque - so
 ## A field
 
 A TextField is an `<input>`, a SearchField a search `<input>` and a TextEditor
-a `<textarea>`, each reporting every change of its words, and a field the
+a `<textarea>` - with no handle of its own to resize it: an editor's size is
+its layout's, as on every host, and a size the tree does not know would go at
+its next placing - each reporting every change of its words, and a field the
 Return key - but not the Return that commits an input method's words, which
 is the method's (`isComposing`, and Safari's key of number 229): heard, a
 Japanese candidate chosen would submit half a word. The tree writes its words only where they differ from what the

@@ -424,6 +424,16 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen.count, 1, "one standing, frame after frame: \(seen)")
     }
 
+    /// An editor's size is its layout's alone, as on every host: no handle of the browser's resizes it to a size the
+    /// tree does not know, which the next placing - the editor moved to another panel - would take away.
+    func testAnEditorsSizeIsItsLayoutsAlone() throws {
+        let draft = State(wrappedValue: "Words")
+        let host = WebRuntime.running { VStack { TextEditor(draft.projectedValue) } }
+        host.settle { (try? WebBrowser.evaluate("document.querySelector('textarea') ? 'here' : ''", on: 0)) == "here" }
+
+        XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(document.querySelector('textarea')).resize", on: 0), "none")
+    }
+
     /// A search field on the window's bar - among its actions, or in its title's place - stands as the bar's buttons
     /// do, in the bar's style of them: shaped as they are and as tall, on a ground of its own, its magnifier at its
     /// start.

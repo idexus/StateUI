@@ -962,7 +962,8 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field { field-sizing: content; min-width: calc(20ch + 26px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field[type="search"] { min-width: calc(20ch + 48px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input::placeholder, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea::placeholder { color: var(--stateui-placeholder, var(--stateui-muted)); }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea { min-height: 88px; line-height: 1.45; resize: vertical; }
+/* An editor's size is its layout's, as on every host: no handle resizes it to a size the tree does not know. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea { min-height: 88px; line-height: 1.45; resize: none; }
 /* An editor given a ground of its own stands in it with no frame, focused or not: the platforms' editors draw none. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-ground],
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-ground]:focus-visible {
