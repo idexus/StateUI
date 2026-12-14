@@ -280,7 +280,7 @@
         let answer = askProgram(program) ?? program.answered()
         let placed = programPresentation.take(
             answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
-            at: now, reducesMotion: reducesMotion)
+            room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
         return presents(placed)
     }
 

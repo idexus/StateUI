@@ -67,6 +67,74 @@ final class LayoutProgramPresentationTests: XCTestCase {
         XCTAssertFalse(shown.moves, "and a body no more")
     }
 
+    /// A PLACE JUMPING AS ITS ROOM MOVES BY ITSELF TRAVELS: two fields side by side while the room holds them, one
+    /// under the other where it does not, the room narrowed a point a frame across that line. While they stand side by
+    /// side each follows the room at once; the frame the row becomes a column the second field - put further than the
+    /// room moved - sets out from where it was shown and is still on its way frames later, the room moving on.
+    func testAPlaceJumpingAsItsRoomMovesTravels() {
+        var shown = LayoutProgramPresentation()
+        func fields(_ width: Double) -> HostLayoutAnswer {
+            func at(_ x: Double, _ y: Double, _ wide: Double) -> HostPlacement {
+                HostPlacement(
+                    bounds: Rect(x: x, y: y, width: wide, height: 30), translationX: 0, translationY: 0, rotation: 0,
+                    scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: HostPlacement.unshaded)
+            }
+            let row = width >= 280
+            let half = (width - 12) / 2
+            return answer([
+                HostLayoutChild(key: 1, target: row ? at(0, 0, half) : at(0, 0, width), body: nil),
+                HostLayoutChild(key: 2, target: row ? at(half + 12, 0, half) : at(0, 40, width), body: nil),
+            ])
+        }
+        var now = 0.0
+        var width = 300.0
+        _ = shown.take(fields(width), layoutBodies: spring, room: Size(width: width, height: 100), at: now,
+                       reducesMotion: false)
+        var jumped: Double?
+        var onTheWay: [Double] = []
+        while width > 250 {
+            width -= 1
+            now += 16
+            let placed = shown.take(fields(width), layoutBodies: spring, room: Size(width: width, height: 100), at: now,
+                                    reducesMotion: false)
+            if width >= 280 {
+                XCTAssertEqual(placed.map(\.bounds), fields(width).children.map(\.target.bounds),
+                               "side by side, each follows the room at once: \(width)")
+            } else if jumped == nil {
+                jumped = now
+            }
+            if let jumped, now - jumped <= 80 { onTheWay.append(placed[1].bounds.y) }
+        }
+        XCTAssertTrue(onTheWay.dropFirst().allSatisfy { $0 > 0.5 && $0 < 39.5 }, "the second field on its way: \(onTheWay)")
+        for frame in 1...200 {
+            guard shown.moves else { break }
+            _ = shown.step(to: now + Double(frame) * 16)
+        }
+        XCTAssertFalse(shown.moves, "and at its place")
+    }
+
+    /// A ROOM CHANGED BY ONE BIG STEP SETS EVERY CHANGED PLACE OUT: a window maximized in a frame - its places,
+    /// even those following the room, travel there; a step of a point moves them at once.
+    func testARoomChangedByOneBigStepSetsEveryChangedPlaceOut() {
+        var shown = LayoutProgramPresentation()
+        func centered(_ width: Double) -> HostLayoutAnswer {
+            answer([HostLayoutChild(key: 1, target: HostPlacement(
+                bounds: Rect(x: width / 2 - 50, y: 0, width: 100, height: 30), translationX: 0, translationY: 0,
+                rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: HostPlacement.unshaded), body: nil)])
+        }
+        _ = shown.take(centered(300), layoutBodies: spring, room: Size(width: 300, height: 100), at: 0, reducesMotion: false)
+        let stepped = shown.take(centered(301), layoutBodies: spring, room: Size(width: 301, height: 100), at: 16,
+                                 reducesMotion: false)
+        XCTAssertEqual(stepped[0].bounds.x, 100.5, accuracy: 0.001, "a point's step: at once")
+
+        let leapt = shown.take(centered(701), layoutBodies: spring, room: Size(width: 701, height: 100), at: 32,
+                               reducesMotion: false)
+        XCTAssertEqual(leapt[0].bounds.x, 100.5, accuracy: 0.001, "a big step: where it was shown")
+        let going = shown.step(to: 112)[0].bounds.x
+        XCTAssertGreaterThan(going, 100.5, "on its way")
+        XCTAssertLessThan(going, 300.5)
+    }
+
     /// A CHANGE READ AGAIN SETS OUT ONCE: the same answer taken a second time moves nothing anew.
     func testAChangeReadTwiceSetsOutOnce() {
         var shown = LayoutProgramPresentation()

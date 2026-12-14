@@ -329,6 +329,24 @@ The trap is two movers of one place: a body's spring beside the layout's
 motion would each take the child part of the way. A child has one law for
 its place, chosen once as it is placed.
 
+## A place jumping as its room moves
+
+A layout program's place follows its room at once as the room moves by
+itself - but a place that jumps travels there, on its body's spring, from
+where it was shown, as a change's would (`PlaceJump`,
+`LayoutProgramPresentation.take(room:)`): one put further than the room
+moved on that axis, past half a point - two fields side by side become one
+under the other - and any place at all where the room moved by one big step,
+past a hundred points on an axis in a frame - a window maximized or turned.
+A hand dragging a window's edge moves its room a few points a frame, and the
+places following it stand where they go. A room that did not move is no
+jump: the program's parameters moving its places are their own motion.
+
+A stack's, a grid's and a wrapping row's children keep the rule above - every
+child follows its room exactly: a paragraph wrapping anew moves what stands
+under it by a line on every step of a live resize, which no room's step
+explains.
+
 ## A sidebar sliding
 
 A host whose toolkit moves a sidebar view's pane by itself - the detail beside it

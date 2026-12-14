@@ -35,6 +35,9 @@ struct LayoutProgramPresentation {
     private var offsets: [Int: PresentationOffset] = [:]
     private var taken: [Int: HostPlacement] = [:]
 
+    /// The room the last answer was taken in; nil before one said its room.
+    private var lastRoom: Size?
+
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
 
@@ -45,13 +48,19 @@ struct LayoutProgramPresentation {
     /// body, stand at their places.
     mutating func take(
         _ answer: HostLayoutAnswer, change: LayoutProgramChange = LayoutProgramChange(),
-        layoutBodies: LayoutBody = .onChange(), locals: [HandOffsetSprings] = [], at now: Double, reducesMotion: Bool
+        layoutBodies: LayoutBody = .onChange(), locals: [HandOffsetSprings] = [], room: Size? = nil, at now: Double,
+        reducesMotion: Bool
     ) -> [HostPlacement] {
         // The first answer shows the layout as it stands: nothing was shown for a change to set out from.
         let sets = applied != nil && applied != change.number
         applied = change.number
         self.layoutBodies = layoutBodies
         self.reducesMotion = reducesMotion
+        // The room moved by itself since the last answer: a child put further than it moved jumps, and sets out from
+        // where it was shown as a change's would. Design: docs/design/host/motion.md#a-place-jumping-as-its-room-moves
+        let roomMoved = room.flatMap { room in lastRoom.map { Size(width: room.width - $0.width, height: room.height - $0.height) } }
+            .flatMap { $0.width != 0 || $0.height != 0 ? $0 : nil }
+        if let room { lastRoom = room }
 
         var bodied = Set<Int>()
         for view in answer.children {
@@ -67,6 +76,12 @@ struct LayoutProgramPresentation {
                     bodies.set(view.key, lanes: shift.lanes, velocity: velocity, spring: body, at: now)
                 }
                 last = discrete
+            } else if let roomMoved, let standing = stood[view.key],
+                      PlaceJump.jumps(from: standing.target.bounds, to: view.target.bounds, as: roomMoved) {
+                let going = bodies[view.key]
+                bodies.set(view.key, lanes: LayoutShift(from: standing.shown, to: view.target).lanes,
+                           velocity: going?.velocity ?? LayoutShift.none.lanes, spring: body, at: now)
+                last = view.target
             }
             if body.follows, let last, last != view.target {
                 bodies.carry(view.key, by: LayoutShift(from: last, to: view.target).lanes, spring: body, at: now)
