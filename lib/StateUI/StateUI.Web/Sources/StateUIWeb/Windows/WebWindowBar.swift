@@ -164,8 +164,12 @@ final class WebWindowBar: WebDOMView {
         attribute("data-sidebar", sidebar.map { $0 ? "shown" : "hidden" })
         // Its parts move as the sidebar does, and stand at once where it does.
         attribute("data-moves", split?.moves == true ? "" : nil)
-        // The part over a sidebar beside the page stands on the sidebar's own ground, as one column with it.
-        for name in ["--stateui-sidebar-ground", "--stateui-sidebar-filter"] { style(name, split?.styled(name)) }
+        // The part over a sidebar beside the page stands on the sidebar's own ground, as one column with it - and over
+        // an open drawer on the drawer's, its top.
+        for name in [
+            "--stateui-sidebar-ground", "--stateui-sidebar-filter", "--stateui-sidebar-overlay-ground",
+            "--stateui-sidebar-overlay-filter", "--stateui-sidebar-overlay-layer",
+        ] { style(name, split?.styled(name)) }
         toggle.setShown(chrome.showsSidebarToggle)
         back.setShown(chrome.back != nil)
         back.attribute("title", chrome.back?.title)

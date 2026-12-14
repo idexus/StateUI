@@ -290,6 +290,45 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(clear, bar, accuracy: 0.5, "its first row clear of it")
     }
 
+    /// On a window too narrow for a sidebar beside its page the open sidebar is a drawer over the page with a top of
+    /// its own: the bar's part over it stands as wide as the drawer, its name shown and its toggle over the drawer,
+    /// as beside a page, on the drawer's own ground.
+    func testAnOpenDrawerShowsItsNameAndItsToggleOverIt() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(600))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let host = WebRuntime.running {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                Text("Words of the page")
+            }
+            .showsSidebar(State(wrappedValue: true).projectedValue)
+            .sidebarOverlayBackground(State(wrappedValue: Color(hex: 0x224466)).projectedValue)
+        }
+        let bar = "document.querySelector('.stateui-window > .stateui-bar')"
+        host.settle { (try? WebBrowser.evaluate("\(bar)?.dataset.sidebar", on: 0)) == "shown" }
+        let brand = try XCTUnwrap(WebBrowser.evaluate("""
+            (() => { const b = \(bar).querySelector('.stateui-bar-brand'), s = getComputedStyle(b);
+              const r = b.getBoundingClientRect(), d = document.querySelector('.stateui-sidebar').getBoundingClientRect();
+              return s.opacity + ' ' + s.visibility + ' ' + (r.right <= d.right + 0.5 ? 'within' : 'past') + ' the drawer'; })()
+            """, on: 0))
+        let toggle = try WebBrowser.evaluate("""
+            (() => { const t = \(bar).querySelector('[aria-label=Sidebar]'), r = t.getBoundingClientRect();
+              const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              return t.contains(hit) ? 'the toggle' : (hit?.className || hit?.tagName); })()
+            """, on: 0)
+
+        let grounds = try WebBrowser.evaluate("""
+            (() => { const g = (e) => { const s = getComputedStyle(e); return s.backgroundColor + ' ' + s.backgroundImage; };
+              const side = g(\(bar).querySelector('.stateui-bar-side')), drawer = g(document.querySelector('.stateui-sidebar'));
+              return side === drawer ? 'the same' : side + ' over ' + drawer; })()
+            """, on: 0)
+
+        XCTAssertEqual(brand, "1 visible within the drawer", "the drawer's name over it")
+        XCTAssertEqual(grounds, "the same", "the part over the drawer on the drawer's ground")
+        XCTAssertEqual(toggle, "the toggle", "its toggle over the drawer")
+    }
+
     /// On a window as narrow as a phone the bar's parts overlap nothing and stand within it: the first actions in
     /// reading order stay on the bar, and those that do not fit stand behind More.
     func testABarOnANarrowWindowOverlapsNothing() throws {
