@@ -65,6 +65,13 @@ extension AndroidDriver {
             return Java.callStaticBool(testBars, barShown, .object(bar.reference)).memberValue
         case .showsTitle:
             return Java.callStaticBool(testBars, barTitled, .object(bar.reference)).memberValue
+        // Where the bar stands the title, as drawn.
+        case .titlePosition:
+            guard let words = page.value(PageElementContract.title.token)?.string else { return nil }
+            let atStart = Java.frame {
+                Java.callStaticBool(testBars, barTitleAtStart, .object(bar.reference), .object(Java.string(words)))
+            }
+            return (atStart ? TitlePosition.start : .automatic).memberValue
         case .showsBackButton:
             let words = Java.frame {
                 Java.callStaticObject(testBars, barNavigation, .object(bar.reference)).map { Java.text($0) }
@@ -87,6 +94,8 @@ extension AndroidDriver {
 
     private static let testBars = Java.findClass("stateui/android/test/TestBars")
     private static let barEndButton = Java.staticMethod(testBars, "endButton", "(Landroid/widget/Toolbar;)Z")
+    private static let barTitleAtStart = Java.staticMethod(
+        testBars, "titleAtStart", "(Landroid/widget/Toolbar;Ljava/lang/String;)Z")
     private static let barNavigation = Java.staticMethod(
         testBars, "navigation", "(Landroid/widget/Toolbar;)Ljava/lang/String;")
     private static let barShown = Java.staticMethod(testBars, "shown", "(Landroid/widget/Toolbar;)Z")

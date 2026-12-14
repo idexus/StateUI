@@ -14,6 +14,8 @@ struct UIKitPageChrome {
     var title = ""
     /// Whether the bar shows the title; the title names the way back all the same.
     var showsTitle = true
+    /// Where the title stands on the bar: in its middle, UIKit's own, or at its start.
+    var titlePosition = TitlePosition.automatic
     var titleView: UIView?
     var showsBar = true
     var offersBack = true
@@ -48,6 +50,10 @@ struct UIKitPageChrome {
     /// says what they say.
     func show(on item: UINavigationItem, barSize: CGSize, buttons standing: inout [[UIKitToolbarAction.Said]]?) {
         item.title = title
+        // A title at the bar's start is UIKit's browser layout: after the way back, the actions at the other edge.
+        // Design: docs/design/platforms/uikit/pages.md#the-bar
+        let style: UINavigationItem.ItemStyle = titlePosition == .start ? .browser : .navigator
+        if item.style != style { item.style = style }
         // A layout's size follows what it holds; a control is fitted once and keeps the width the bar gives it:
         // fitted to its words at every render, it would be cut and widened by the bar, letter by letter.
         // Design: docs/design/platforms/uikit/pages.md#the-bar

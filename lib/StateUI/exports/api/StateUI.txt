@@ -1040,6 +1040,11 @@ swift.conformance TimeZoneName: Swift.Sendable
 swift.conformance TintElementContract: StateUI.Tier
 swift.conformance TintElementContract: StateUI.WornContract
 swift.conformance TintElementContract: Swift.Sendable
+swift.conformance TitlePosition: Swift.CaseIterable
+swift.conformance TitlePosition: Swift.Equatable
+swift.conformance TitlePosition: Swift.Hashable
+swift.conformance TitlePosition: Swift.RawRepresentable
+swift.conformance TitlePosition: Swift.Sendable
 swift.conformance TitleViewContract: StateUI.WornContract
 swift.conformance TitleViewContract: Swift.Sendable
 swift.conformance Toggle: StateUI.View
@@ -1358,6 +1363,7 @@ swift.enum Theme: enum Theme
 swift.enum TimeFormat: enum TimeFormat
 swift.enum TimePickerContract: enum TimePickerContract
 swift.enum TintElementContract: enum TintElementContract
+swift.enum TitlePosition: enum TitlePosition
 swift.enum TitleViewContract: enum TitleViewContract
 swift.enum ToggleContract: enum ToggleContract
 swift.enum ToggleElementContract: enum ToggleElementContract
@@ -1668,6 +1674,8 @@ swift.enum.case Theme.dark: case dark
 swift.enum.case Theme.light: case light
 swift.enum.case TimeFormat.medium: case medium
 swift.enum.case TimeFormat.short: case short
+swift.enum.case TitlePosition.automatic: case automatic
+swift.enum.case TitlePosition.start: case start
 swift.enum.case ToggleKind.automatic: case automatic
 swift.enum.case ToggleKind.button: case button
 swift.enum.case ToggleKind.checkbox: case checkbox
@@ -2083,6 +2091,8 @@ swift.method @SwiftNever.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method @SwiftNever.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method @SwiftNever.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method @SwiftNever.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method @SwiftNever.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method @SwiftNever.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method @SwiftNever.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -2275,6 +2285,8 @@ swift.method AnyView.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method AnyView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method AnyView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method AnyView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method AnyView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method AnyView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method AnyView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -2537,6 +2549,8 @@ swift.method Button.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Button.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Button.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Button.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Button.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Button.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Button.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedButton
@@ -2746,6 +2760,8 @@ swift.method Canvas.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Canvas.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Canvas.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Canvas.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Canvas.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Canvas.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -2955,6 +2971,8 @@ swift.method Capsule.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Capsule.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Capsule.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Capsule.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Capsule.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Capsule.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Capsule.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -3171,6 +3189,8 @@ swift.method ColorPicker.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method ColorPicker.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ColorPicker.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ColorPicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ColorPicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ColorPicker.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -3412,6 +3432,8 @@ swift.method DatePicker.pageBackground(_:): @MainActor func pageBackground(_ val
 swift.method DatePicker.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method DatePicker.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method DatePicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method DatePicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method DatePicker.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -3608,6 +3630,8 @@ swift.method DebugInspector.pageBackground(_:): @MainActor func pageBackground(_
 swift.method DebugInspector.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method DebugInspector.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DebugInspector.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method DebugInspector.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method DebugInspector.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method DebugInspector.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -3830,6 +3854,8 @@ swift.method Either.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Either.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Either.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Either.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Either.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Either.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Either.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.pivotX(_:): @MainActor func pivotX(_ value: Double) -> Self.Modified
 swift.method Either.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
@@ -4054,6 +4080,8 @@ swift.method Ellipse.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Ellipse.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Ellipse.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Ellipse.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Ellipse.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Ellipse.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Ellipse.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -4279,6 +4307,8 @@ swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method GalleryView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method GalleryView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method GalleryView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method GalleryView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method GalleryView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method GalleryView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -4473,6 +4503,8 @@ swift.method GeometryReader.pageBackground(_:): @MainActor func pageBackground(_
 swift.method GeometryReader.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method GeometryReader.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GeometryReader.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method GeometryReader.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method GeometryReader.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method GeometryReader.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -4688,6 +4720,8 @@ swift.method Grid.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Grid.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Grid.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Grid.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Grid.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Grid.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -4903,6 +4937,8 @@ swift.method Image.pageBackground(_:): @MainActor func pageBackground(_ value: M
 swift.method Image.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Image.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Image.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Image.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Image.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Image.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -5138,6 +5174,8 @@ swift.method ItemsView.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method ItemsView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ItemsView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ItemsView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ItemsView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ItemsView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -5351,6 +5389,8 @@ swift.method Label.pageBackground(_:): @MainActor func pageBackground(_ value: M
 swift.method Label.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Label.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Label.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Label.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Label.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Label.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel
@@ -5579,6 +5619,8 @@ swift.method Line.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Line.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Line.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Line.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Line.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Line.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Line.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -5814,6 +5856,8 @@ swift.method Link.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Link.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Link.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Link.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Link.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Link.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Link.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
@@ -6035,6 +6079,8 @@ swift.method Map.pageBackground(_:): @MainActor func pageBackground(_ value: Mat
 swift.method Map.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Map.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Map.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Map.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Map.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Map.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -6270,6 +6316,8 @@ swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Menu.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Menu.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Menu.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Menu.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Menu.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Menu.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedMenu
@@ -6489,6 +6537,8 @@ swift.method ModifiedContent.pageBackground(_:): @MainActor func pageBackground(
 swift.method ModifiedContent.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ModifiedContent.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ModifiedContent.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ModifiedContent.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ModifiedContent.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ModifiedContent.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -6709,6 +6759,8 @@ swift.method MotionLayout.pageBackground(_:): @MainActor func pageBackground(_ v
 swift.method MotionLayout.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method MotionLayout.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method MotionLayout.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method MotionLayout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method MotionLayout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method MotionLayout.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method MotionLayout.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -6914,6 +6966,8 @@ swift.method NavigationStack.pageBackground(_:): @MainActor func pageBackground(
 swift.method NavigationStack.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method NavigationStack.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method NavigationStack.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method NavigationStack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method NavigationStack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method NavigationStack.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -7128,6 +7182,8 @@ swift.method Path.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Path.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Path.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Path.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Path.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Path.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Path.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -7350,6 +7406,8 @@ swift.method Picker.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Picker.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Picker.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Picker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Picker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Picker.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
@@ -7956,6 +8014,8 @@ swift.method Polygon.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Polygon.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Polygon.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polygon.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Polygon.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Polygon.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Polygon.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -8169,6 +8229,8 @@ swift.method Polyline.pageBackground(_:): @MainActor func pageBackground(_ value
 swift.method Polyline.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Polyline.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polyline.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Polyline.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Polyline.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Polyline.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -8382,6 +8444,8 @@ swift.method PositionDots.pageBackground(_:): @MainActor func pageBackground(_ v
 swift.method PositionDots.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method PositionDots.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method PositionDots.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method PositionDots.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method PositionDots.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method PositionDots.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -8589,6 +8653,8 @@ swift.method ProgressBar.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method ProgressBar.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ProgressBar.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ProgressBar.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ProgressBar.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ProgressBar.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -8810,6 +8876,8 @@ swift.method Rectangle.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method Rectangle.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Rectangle.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Rectangle.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Rectangle.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Rectangle.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Rectangle.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -9040,6 +9108,8 @@ swift.method ScrollView.pageBackground(_:): @MainActor func pageBackground(_ val
 swift.method ScrollView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ScrollView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ScrollView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ScrollView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ScrollView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -9268,6 +9338,8 @@ swift.method SearchField.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method SearchField.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method SearchField.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SearchField.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method SearchField.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method SearchField.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method SearchField.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
@@ -9476,6 +9548,8 @@ swift.method Separator.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method Separator.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Separator.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Separator.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Separator.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Separator.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -9690,6 +9764,8 @@ swift.method SidebarView.pageBackground(_:): @MainActor func pageBackground(_ va
 swift.method SidebarView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method SidebarView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SidebarView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method SidebarView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method SidebarView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method SidebarView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -9916,6 +9992,8 @@ swift.method Slider.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Slider.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Slider.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Slider.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Slider.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Slider.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -10116,6 +10194,8 @@ swift.method Spacer.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Spacer.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Spacer.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spacer.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Spacer.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Spacer.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Spacer.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -10320,6 +10400,8 @@ swift.method Spinner.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Spinner.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Spinner.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Spinner.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Spinner.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Spinner.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -10536,6 +10618,8 @@ swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method SplitView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method SplitView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method SplitView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method SplitView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method SplitView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -10752,6 +10836,8 @@ swift.method Stack.pageBackground(_:): @MainActor func pageBackground(_ value: M
 swift.method Stack.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Stack.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stack.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Stack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Stack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Stack.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -10971,6 +11057,8 @@ swift.method Stepper.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Stepper.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Stepper.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Stepper.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Stepper.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Stepper.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -11326,6 +11414,8 @@ swift.method Surface.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Surface.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Surface.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Surface.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Surface.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Surface.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Surface.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -11533,6 +11623,8 @@ swift.method TabView.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method TabView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method TabView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TabView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method TabView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method TabView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method TabView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -11747,6 +11839,8 @@ swift.method Text.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method Text.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Text.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Text.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Text.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Text.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Text.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel
@@ -11979,6 +12073,8 @@ swift.method TextEditor.pageBackground(_:): @MainActor func pageBackground(_ val
 swift.method TextEditor.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method TextEditor.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextEditor.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method TextEditor.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method TextEditor.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method TextEditor.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
@@ -12210,6 +12306,8 @@ swift.method TextField.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method TextField.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method TextField.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextField.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method TextField.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method TextField.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method TextField.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
@@ -12489,6 +12587,8 @@ swift.method TimePicker.pageBackground(_:): @MainActor func pageBackground(_ val
 swift.method TimePicker.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method TimePicker.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method TimePicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method TimePicker.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method TimePicker.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -12716,6 +12816,8 @@ swift.method Toggle.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method Toggle.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Toggle.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Toggle.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Toggle.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Toggle.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Toggle.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedToggle
@@ -12933,6 +13035,8 @@ swift.method Toolbar.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method Toolbar.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method Toolbar.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Toolbar.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Toolbar.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Toolbar.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method Toolbar.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -13178,6 +13282,8 @@ swift.method View.pageBackground(_:): @MainActor func pageBackground(_ value: Ma
 swift.method View.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method View.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method View.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method View.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method View.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
@@ -13365,6 +13471,8 @@ swift.method ViewScope.pageBackground(_:): @MainActor func pageBackground(_ valu
 swift.method ViewScope.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ViewScope.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ViewScope.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ViewScope.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ViewScope.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ViewScope.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -13666,6 +13774,8 @@ swift.method WebView.pageBackground(_:): @MainActor func pageBackground(_ value:
 swift.method WebView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method WebView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method WebView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method WebView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method WebView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -13903,6 +14013,8 @@ swift.method ZStack.pageBackground(_:): @MainActor func pageBackground(_ value: 
 swift.method ZStack.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
 swift.method ZStack.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method ZStack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method ZStack.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method ZStack.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -15081,6 +15193,7 @@ swift.type.property PageContract.showsBackButton: static let showsBackButton: El
 swift.type.property PageContract.showsCloseButton: static let showsCloseButton: ElementProperty<PageContract, Bool>
 swift.type.property PageContract.showsNavigationBar: static let showsNavigationBar: ElementProperty<PageContract, Bool>
 swift.type.property PageContract.showsTitle: static let showsTitle: ElementProperty<PageContract, Bool>
+swift.type.property PageContract.titlePosition: static let titlePosition: ElementProperty<PageContract, TitlePosition>
 swift.type.property PageElementContract.name: static let name: String
 swift.type.property PageElementContract.title: static let title: ElementProperty<PageElementContract, String>
 swift.type.property PathContract.data: static let data: ElementProperty<PathContract, String>

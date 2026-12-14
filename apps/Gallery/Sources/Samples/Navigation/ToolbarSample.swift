@@ -350,6 +350,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
+            Text("Where the bar stands the title is the page's own, `.pageTitlePosition(.start)`: try it on a "
+                + "pushed page in Navigation.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
             Text("At the foot, a `Spacer` is the bar's room between Clear and Save, where the platform's bar keeps "
                 + "room among its items.")
                 .font(.size(12))

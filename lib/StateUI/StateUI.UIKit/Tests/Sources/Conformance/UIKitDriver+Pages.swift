@@ -123,6 +123,7 @@ extension UIKitDriver {
         case .showsCloseButton: return (Self.closeAction(on: controller) != nil).memberValue
         // The bar shows the title where it holds no view in its place.
         case .showsTitle: return (controller.navigationItem.titleView == nil).memberValue
+        case .titlePosition: return Self.titlePosition(on: controller)?.memberValue
         case .backButtonTitle: return controller.navigationItem.backButtonTitle?.memberValue
         case .showsNavigationBar:
             guard let navigation = controller.navigationController else { return nil }
@@ -301,6 +302,23 @@ extension UIKitDriver {
             top = each.presentedViewController
         }
         return count
+    }
+
+    /// Where the navigation bar over `controller` stands its title, as drawn: at its start where its words' middle
+    /// lies well before the bar's, else in its middle - UIKit's own.
+    static func titlePosition(on controller: UIViewController) -> TitlePosition? {
+        guard let bar = controller.navigationController?.navigationBar, let title = controller.navigationItem.title,
+              let words = labels(in: bar).first(where: { $0.text == title && !$0.isHidden && $0.alpha > 0 })
+        else { return nil }
+        return words.convert(words.bounds, to: bar).midX < bar.bounds.midX - 24 ? .start : .automatic
+    }
+
+    /// Every label under `view`.
+    private static func labels(in view: UIView) -> [UILabel] {
+        view.subviews.flatMap { subview -> [UILabel] in
+            if let label = subview as? UILabel { return [label] }
+            return labels(in: subview)
+        }
     }
 
     /// The close button's action on the bar over `controller`'s page; nil where it offers none.

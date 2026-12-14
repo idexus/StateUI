@@ -97,6 +97,12 @@ by their own title, else by the page beneath - which names the window's
 scene too. Every bar in the window is written again as the window is shown,
 so a bar always says what its page says now.
 
+A title stands where the page says (`TitlePosition`): in the bar's middle,
+UIKit's navigator layout, or at its start, UIKit's browser layout
+(`UINavigationItem.style`) - right after the way back, the actions at the
+other edge. The conformance driver reads where the bar draws the title's
+words, not the style it was given.
+
 A bar's button holding a menu is a bar button with a menu: its tap opens it
 where it is a `Menu`'s, else holding it does - UIKit's bar
 offers no arrow part, so a split stands as held. The menu carries its

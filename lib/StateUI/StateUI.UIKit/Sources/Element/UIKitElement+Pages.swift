@@ -42,12 +42,14 @@ extension UIKitElement {
             var chrome = element.selectedTab?.visiblePage?.uiKit.chrome ?? UIKitPageChrome()
             chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
+            chrome.titlePosition = element.titledPage?.titlePosition ?? .automatic
             return chrome
         }
 
         var chrome = UIKitPageChrome()
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
+        chrome.titlePosition = element.titlePosition
         chrome.titleView = element.chromeTitleView?.uiKit.view
         chrome.showsBar = value(.showsNavigationBar)?.bool != false
         chrome.offersBack = value(.showsBackButton)?.bool != false

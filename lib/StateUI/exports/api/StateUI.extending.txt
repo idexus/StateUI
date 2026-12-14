@@ -1417,6 +1417,10 @@ swift.conformance TimePickerContract: StateUI.ElementContract
 swift.conformance TimePickerProperties: StateUI.PropertyContainer
 swift.conformance TintElement: StateUI.PropertyContainer
 swift.conformance TintElementContract: StateUI.Contract
+swift.conformance TitlePosition: StateUI.CarriedValue
+swift.conformance TitlePosition: StateUI.HostRepresentable
+swift.conformance TitlePosition: StateUI.LaneValue
+swift.conformance TitlePosition: StateUI.StateChoice
 swift.conformance TitleViewContract: StateUI.Contract
 swift.conformance TitleViewContract: StateUI.ElementContract
 swift.conformance Toggle: StateUI.AutomationElement
@@ -1840,6 +1844,9 @@ swift.init Theme.init(rawValue:): init?(rawValue: Int32)
 swift.init TimeFormat.init(carried:): init?(carried: CarriedForm)
 swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
+swift.init TitlePosition.init(carried:): init?(carried: CarriedForm)
+swift.init TitlePosition.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init TitlePosition.init(rawValue:): init?(rawValue: Int32)
 swift.init ToggleKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ToggleKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2788,6 +2795,8 @@ swift.property TimeFormat.carried: var carried: CarriedForm { get }
 swift.property TimeFormat.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TimePicker.node: @MainActor var node: Node
 swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
+swift.property TitlePosition.carried: var carried: CarriedForm { get }
+swift.property TitlePosition.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Toggle.node: @MainActor var node: Node
 swift.property Toggle.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToggleKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -3101,6 +3110,8 @@ swift.type.method Theme.list(from:): static func list(from value: MemberValue) -
 swift.type.method Theme.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TimeFormat.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method TimeFormat.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TitlePosition.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TitlePosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToggleKind.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ToggleKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3747,6 +3758,9 @@ swift.type.property TimePickerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property TimePickerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property TintElementContract.members: static let members: [any ContractMember]
 swift.type.property TintElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property TitlePosition.laneKind: static var laneKind: LaneKind { get }
+swift.type.property TitlePosition.lanes: static var lanes: Int { get }
+swift.type.property TitlePosition.moving: static var moving: MotionValues { get }
 swift.type.property TitleViewContract.layer: static let layer: ElementLayer
 swift.type.property TitleViewContract.layer: static var layer: ElementLayer { get }
 swift.type.property TitleViewContract.members: static let members: [any ContractMember]

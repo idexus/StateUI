@@ -11,7 +11,7 @@ AppSwitcherSample.swift ce4d94bfc7a83a36
 AppThemeSample.swift 455f092bce434c18
 AppearanceSample.swift 43217395cd6fb9d5
 ApplicationSessionSample.swift f5efee28a4bacf58
-BarSearchSample.swift a0f855d53febafc9
+BarSearchSample.swift 34e44a9adc890340
 BatterySample.swift 8604be9ec404bfb7
 BindingReaderSample.swift 3c74292c7e27ac74
 BottomViewSample.swift e125594444c5a6db
@@ -153,7 +153,7 @@ TickerSample.swift 1a7fec1244ca5c15
 TimePickerSample.swift 799759d6813f295d
 ToggleSample.swift ac88f28dfe4a7b21
 ToolbarLayersSample.swift 4d352a9d8e1a951e
-ToolbarSample.swift a8131cb4790388ac
+ToolbarSample.swift f0e24f1f65aa46aa
 ToolbarViewSample.swift f1f481fa3b104d12
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift 8248826ac480b6cb

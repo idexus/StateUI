@@ -112,6 +112,7 @@ enum WebRealization {
         .complete(PageContract.showsCloseButton),
         .complete(PageContract.showsNavigationBar),
         .complete(PageContract.showsTitle),
+        .complete(PageContract.titlePosition),
         .complete(PresentedElementContract.isPresented, on: PopoverContract.self),
         .complete(PresentedElementContract.isPresentedChanged, on: PopoverContract.self),
         .complete(SidebarViewContract.showsSidebar),

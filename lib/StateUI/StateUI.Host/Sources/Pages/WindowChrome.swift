@@ -17,6 +17,9 @@
     /// leaves the title naming the window to the system alone.
     public var showsTitle = true
 
+    /// Where the title stands on the bar, as the page naming the window says: `.automatic` where it says nothing.
+    public var titlePosition = TitlePosition.automatic
+
     /// The stack whose top page the way back takes, and the way back's words.
     public var back: (stack: MountedElement, title: String)?
 
@@ -72,6 +75,7 @@
         let page = arrangement?.visiblePage
         title = Self.title(of: arrangement?.titledPage, in: window)
         showsTitle = arrangement?.titledPage?.value(.showsTitle)?.bool != false
+        titlePosition = arrangement?.titledPage?.titlePosition ?? .automatic
         back = arrangement?.visibleBackStack.map { stack in
             (stack, stack.arrangedChildren.dropLast().last?.value(.backButtonTitle)?.string
                 ?? window.tree?.core.chromeWords.back ?? "")
@@ -129,10 +133,10 @@
 
     private static let followed: Set<NodeType> = [.window, .navigationStack, .tabView, .sidebarView]
 
-    /// What of a page the chrome shows - its title and its picture, its way back, its bar and the back button's
-    /// words: a change to one shows the chrome again, from a state too.
+    /// What of a page the chrome shows - its title, where it stands and its picture, its way back, its bar and the
+    /// back button's words: a change to one shows the chrome again, from a state too.
     public static let pageValues: Set<PropertyKey> = [
         PageElementContract.title.token, .icon, .showsBackButton, .showsCloseButton, .backButtonTitle,
-        .showsNavigationBar, .showsTitle,
+        .showsNavigationBar, .showsTitle, .titlePosition,
     ]
 }

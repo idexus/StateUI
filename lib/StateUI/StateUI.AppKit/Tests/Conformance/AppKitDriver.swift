@@ -186,6 +186,14 @@ final class AppKitDriver: HostDriver {
         runtime?.runtime.pump.turn()
     }
 
+    /// Every text field under `view`.
+    static func fields(in view: NSView) -> [NSTextField] {
+        view.subviews.flatMap { subview -> [NSTextField] in
+            if let field = subview as? NSTextField { return [field] }
+            return fields(in: subview)
+        }
+    }
+
     /// The edge the band under the toolbar shows over `page`: the band of the room nearest the page's view.
     static func bandEdge(over page: MountedElement?) -> MemberValue? {
         var view = (page?.native as? AppKitElement)?.view
@@ -290,6 +298,16 @@ final class AppKitDriver: HostDriver {
         // Whether a page shows its title: the window draws its name, which it keeps for the system either way.
         if property == .showsTitle, element.type == .page {
             return (try controller(of: element).window?.titleVisibility == .visible).memberValue
+        }
+        // Where the window stands a page's title, as drawn: its words' middle well before the window's is its start.
+        if property == .titlePosition, element.type == .page {
+            guard let window = try controller(of: element).window, let frame = window.contentView?.superview,
+                  let words = Self.fields(in: frame).first(where: {
+                      $0.stringValue == window.title && !$0.isHiddenOrHasHiddenAncestor
+                  })
+            else { return nil }
+            let middle = words.convert(words.bounds, to: frame).midX
+            return (middle < frame.bounds.midX - 24 ? TitlePosition.start : .automatic).memberValue
         }
         // Whether a page offers the way back: the window's toolbar holds its back item while the page shows.
         if property == .showsBackButton, element.type == .page {

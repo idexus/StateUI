@@ -98,6 +98,12 @@
             pushedFollows(PageContract.backButtonTitle, "Notes", then: "All notes") { $0.backButtonTitle($1) },
             pushedFollows(PageContract.showsNavigationBar, false, then: true) { $0.showsNavigationBar($1) },
             pushedFollows(PageContract.showsTitle, false, then: true) { $0.pageTitle("Notes").showsTitle($1) },
+            comesToTheStart("standsAtTheStartAsItsViewSays") { value in
+                Saying(value: value, second: .start) { $0.pageTitle("Notes").pageTitlePosition($1) }
+            },
+            comesToTheStart("standsAtTheStartAsItsStateSays") { value in
+                changing(value, to: .start).pageTitle("Notes").pageTitlePosition(value.projectedValue)
+            },
             sheetsStackHolds(PageContract.showsCloseButton, false, then: true) { $0.showsCloseButton($1) },
             closesItsSheet,
         ]
@@ -201,6 +207,30 @@
         VStack {
             Text("Page")
             Button("Change") { value.wrappedValue = second }.id("change")
+        }
+    }
+
+    /// The title of a page pushed over the root stands at its bar's start once `page` says so - where it stood before
+    /// is the platform's own place, which no host is held to.
+    @MainActor
+    static func comesToTheStart(
+        _ aspect: String, _ page: @escaping @MainActor (State<TitlePosition>) -> any View
+    ) -> ConformanceCase {
+        ConformanceCase("Page.titlePosition.\(aspect)", proves: [
+            VerdictSubject(PageContract.titlePosition),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let value = State(wrappedValue: TitlePosition.automatic)
+            s.start {
+                NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                    Text("Root")
+                } destination: { _ in
+                    AnyView(page(value))
+                }
+            }
+            _ = try pushedPage(s)
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try s.held(PageContract.titlePosition, on: pushedPage(s)) == .start }
+            s.expect(try s.held(PageContract.titlePosition, on: pushedPage(s)), .start, "at the bar's start")
         }
     }
 

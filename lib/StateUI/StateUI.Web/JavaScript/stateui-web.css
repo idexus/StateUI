@@ -250,6 +250,10 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-crowded] { grid-template-columns: auto minmax(0, 1fr) auto; }
 .stateui-bar[data-crowded] .stateui-bar-title { text-align: center; }
 .stateui-bar-title[data-squeezed] { visibility: hidden; }
+/* A title the page stands at the bar's start takes the room the actions leave, never the middle (BarFit), its words -
+   or a view in its place - at that room's start. */
+.stateui-bar[data-title-position="start"] .stateui-bar-title { text-align: start; }
+.stateui-bar[data-title-position="start"] .stateui-bar-title[data-holds-view] { justify-items: start; }
 /* The page's search at the bar's end: a field as wide as a search box stands, folded into its magnifier where the
    bar has no room for it, and - opened from there - across the bar beside the way back, over its title and actions. */
 .stateui-bar-search { display: flex; align-items: center; }

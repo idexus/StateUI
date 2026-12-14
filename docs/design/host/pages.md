@@ -385,7 +385,10 @@ they leave; else the first groups in reading order, the leading ones first,
 while they fit, and the rest behind the bar's More - each group's items apart,
 ahead of what is placed there anyway - as the platforms' own bars keep their
 first items on a phone. The host tries each standing on its bar in that order
-and keeps the first that crowds nothing.
+and keeps the first that crowds nothing. A title the page stands at the bar's
+start (`TitlePosition.start`) is never centered: the groups stand around it in
+the room they leave, words at their start, so a search field beside them too
+(`BarFitTests`, `BarSearchFoldTests`).
 
 ## A search with no room
 

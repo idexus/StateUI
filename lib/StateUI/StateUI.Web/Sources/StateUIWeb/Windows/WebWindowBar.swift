@@ -38,6 +38,9 @@ final class WebWindowBar: WebDOMView {
     private weak var searchField: WebDOMView?
     private var searchFold = BarSearchFold()
 
+    /// Where the title stands on the bar, as the page naming the window says.
+    private var titlePosition = TitlePosition.automatic
+
     /// The button of each action shown, by the item it stands for.
     private(set) var buttons: [ObjectIdentifier: WebBarButton] = [:]
 
@@ -182,6 +185,9 @@ final class WebWindowBar: WebDOMView {
         WebRelay.setText(name.node, area?.title ?? "")
         // A page showing no title leaves its place empty; the tab keeps its name.
         attribute("data-title", chrome.showsTitle ? nil : "none")
+        // A title at the bar's start - and a view in its place - stands after what leads, its words at their start.
+        titlePosition = chrome.titlePosition
+        attribute("data-title-position", titlePosition == .start ? "start" : nil)
         let view = (chrome.center?.native as? WebElement)?.view
         showTitle(chrome.showsTitle ? shown : "", or: view, repeating: area?.title)
 
@@ -315,7 +321,7 @@ final class WebWindowBar: WebDOMView {
         let standing: BarFit.Standing
         if searchField == nil {
             standSearch(nil)
-            standing = BarFit.standing(groups: groups.count) { trial in
+            standing = BarFit.standing(groups: groups.count, title: titlePosition) { trial in
                 stand(trial)
                 return !WebRelay.crowded(node)
             }
@@ -323,7 +329,8 @@ final class WebWindowBar: WebDOMView {
             let holding = searchField.map { !WebRelay.value(of: $0.node).isEmpty } ?? false
             // How it stands folded while the bar tries a standing: opened where it was, or holds words.
             let folded: BarSearchFold.Standing = searchFold.isOpened || holding ? .opened : .folded
-            let found = searchFold.standing(groups: groups.count, holdingWords: holding) { trial, asField in
+            let found = searchFold.standing(groups: groups.count, title: titlePosition, holdingWords: holding) {
+                trial, asField in
                 standSearch(asField ? .field : folded)
                 stand(trial)
                 return !WebRelay.crowded(node)

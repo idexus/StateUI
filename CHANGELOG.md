@@ -850,6 +850,11 @@ stand and some that passed in silence fail.
 
 ### New
 
+- **A page stands its title at the bar's start.** `.pageTitlePosition(.start)` on the view a page shows - or from a
+  state, `$position` - stands the title right after the way back and the sidebar's toggle, the actions at the
+  other edge, on every platform; `.automatic` leaves it where the platform stands it: at the bar's start on a
+  desktop and on Android, in its middle on iOS and on the Web. A view in the title's place stands there too.
+  [Application and sessions](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
 - **A page answers whether its window closes.** `.onWindowCloseRequested { … }` on the view a page shows, or on an
   arrangement where a page stands, is asked before the window closes and answers `true` or `false` - after a
   question to the user where it wants one. Its user's request - the close button on a desktop, Back at the root on

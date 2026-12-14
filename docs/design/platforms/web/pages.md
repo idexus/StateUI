@@ -113,7 +113,9 @@ as wide as what they hold (`data-crowded`), its words in the middle of it; one
 left less than a few letters' room - 72 pixels - stands hidden
 (`data-squeezed`), as an ellipsis alone says nothing. The bar stands its groups
 again as the window's width changes, and as the part before the title moves
-with a sidebar view's sidebar.
+with a sidebar view's sidebar. A title the page stands at the bar's start
+(`data-title-position`) is never centered: it takes the room the actions
+leave, its words - or a view in its place - at that room's start.
 
 A standing tried is measured as it stands at once, so nothing it changes
 moves: a bar whose columns moved to a standing would be measured on its way

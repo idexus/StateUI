@@ -1,4 +1,4 @@
-# revision 10.2
+# revision 11.2
 Page: ✅
 Page.appearing: ✅
 Page.backButtonTitle: – WinUI's way back is an arrow, with no words.
@@ -10,3 +10,4 @@ Page.showsBackButton: ✅
 Page.showsCloseButton: ✅
 Page.showsNavigationBar: ✅
 Page.showsTitle: ✅
+Page.titlePosition: ✅

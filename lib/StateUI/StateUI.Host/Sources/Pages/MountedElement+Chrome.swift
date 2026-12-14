@@ -141,6 +141,11 @@ extension MountedElement {
         HostMaterial(barValue(.barBackground))
     }
 
+    /// Where this page's title stands on its bar, as it says; `.automatic` where it says nothing.
+    public var titlePosition: TitlePosition {
+        value(.titlePosition)?.enumeration.flatMap(TitlePosition.init(rawValue:)) ?? .automatic
+    }
+
     /// How this element's bar's buttons stand, found as its bar's colors; `.automatic` where none is declared.
     public var barButtonStyle: BarButtonStyle {
         barValue(.barButtonStyle)?.enumeration.flatMap(BarButtonStyle.init(rawValue:)) ?? .automatic

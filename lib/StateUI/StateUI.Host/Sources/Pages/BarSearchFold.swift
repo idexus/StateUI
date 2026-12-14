@@ -28,16 +28,17 @@
 
     /// How the bar of `groups` stands with its search - holding words or not - where `fits` says whether a standing
     /// fits, the search a field in it or its button: every group beside the field, else every group `BarFit` keeps
-    /// beside the button. Room enough for the field forgets that the user opened it.
+    /// beside the button, the title standing at `position`. Room enough for the field forgets that the user opened it.
     public mutating func standing(
-        groups: Int, holdingWords: Bool = false, fits: (BarFit.Standing, Bool) -> Bool
+        groups: Int, title position: TitlePosition = .automatic, holdingWords: Bool = false,
+        fits: (BarFit.Standing, Bool) -> Bool
     ) -> (bar: BarFit.Standing, search: Standing) {
-        let all = BarFit.Standing(groups: groups, title: .centered)
+        let all = BarFit.Standing(groups: groups, title: position == .start ? .between : .centered)
         if fits(all, true) {
             isOpened = false
             return (all, .field)
         }
-        let bar = BarFit.standing(groups: groups) { fits($0, false) }
+        let bar = BarFit.standing(groups: groups, title: position) { fits($0, false) }
         return (bar, isOpened || holdingWords ? .opened : .folded)
     }
 

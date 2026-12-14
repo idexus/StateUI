@@ -154,6 +154,7 @@ final class PlacedTwinsTests: XCTestCase {
         "pageBackground(_:)",
         "pageIcon(_:)",
         "pageTitle(_:)",
+        "pageTitlePosition(_:)",
         "popover(isPresented:content:)",
         "popover(item:content:)",
         "setValue(_:whenDescribed:)",

@@ -65,6 +65,11 @@ extension GTKDriver {
             return (try? bars(of: element)).map { (adw_toolbar_view_get_reveal_top_bars($0.widget.opaque) != 0).memberValue }
         case _ where property == .showsTitle && element.type == .page:
             return (try? bars(of: element)).map { (gtk_widget_get_visible($0.titleWidget) != 0).memberValue }
+        // Where the header bar stands the title, as drawn.
+        case _ where property == .titlePosition && element.type == .page:
+            return (try? bars(of: element)).map {
+                (Self.standsAtStart($0.titleWidget, on: $0.header) ? TitlePosition.start : .automatic).memberValue
+            }
         case _ where property == .showsCloseButton && element.type == .page:
             return (try? bars(of: element)).map {
                 (adw_header_bar_get_show_end_title_buttons($0.header.opaque) != 0).memberValue
@@ -313,6 +318,13 @@ extension GTKDriver {
         else { return nil }
         let start = runs[..<index].reduce(0) { $0 + $1.text.utf8.count }
         return (label, start, start + runs[index].text.utf8.count)
+    }
+
+    /// Whether `title` stands at the start of `bar`, as drawn: its middle well before the bar's.
+    private static func standsAtStart(_ title: GTKWidget, on bar: GTKWidget) -> Bool {
+        var bounds = graphene_rect_t()
+        guard gtk_widget_compute_bounds(title, bar, &bounds) != 0 else { return false }
+        return Double(bounds.origin.x + bounds.size.width / 2) < Double(gtk_widget_get_width(bar)) / 2 - 24
     }
 
     /// The child label GTK shows a check button's caption in.

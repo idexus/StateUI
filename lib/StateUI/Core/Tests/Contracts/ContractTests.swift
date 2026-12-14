@@ -226,7 +226,7 @@ final class ContractTests: XCTestCase {
             LineCap(rawValue: 1)!, LineJoin(rawValue: 1)!,
             FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, SidebarViewPane.sidebar,
             SafeAreaEdges.top, IconSide(rawValue: 1)!, TextAndIconShown.textOnly, ButtonRole.cancel, ActionRole.destructive,
-            DateFormat.medium,
+            DateFormat.medium, TitlePosition.start,
             TimeFormat.medium,
             [Key.escape, "a"], MapImagery(rawValue: 1)!,
             WebNavigationKind(rawValue: 1)!, WebNavigationResult(rawValue: 1)!, GesturePhase.changed,

@@ -14,6 +14,9 @@ struct BarSearchSample: SampleContent, ExampleContent {
     static let title = "Search on the bar"
     static let summary = "The page's search on its bar, where each platform stands one, and the rows it filters."
 
+    /// The bar is the sample: its title at the start, the search after it.
+    static let titlePosition = TitlePosition.start
+
     // listing: BarSearchSample
     var body: some View {
         VStack {
@@ -62,6 +65,11 @@ struct BarSearchSample: SampleContent, ExampleContent {
 
             Text("A bar holds one search, and keeps it within reach where it has little room: a Mac keeps it in "
                 + "sight as other items give way, a browser folds it into its magnifier.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("This page stands its title at the bar's start, `.pageTitlePosition(.start)`: right after the way "
+                + "back, the actions and the search at the other edge.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }

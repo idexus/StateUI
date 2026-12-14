@@ -65,6 +65,10 @@ protocol SampleContent {
     /// own scroller has no bounded height to fill.
     static var fills: Bool { get }
 
+    /// Where the sample's page stands its title on the bar: where the platform stands it, unless the sample is
+    /// about the bar and asks for its start.
+    static var titlePosition: TitlePosition { get }
+
     /// The examples, in the order the page shows them: "Example" where there
     /// is one, "Example 1", "Example 2" and on where there are several.
     var examples: [Example] { get }
@@ -76,6 +80,9 @@ extension SampleContent {
     /// An example as tall as it needs to be, which is what almost every sample
     /// is - only the ones that scroll themselves ask for the window's height.
     static var fills: Bool { false }
+
+    /// The title where the platform stands it, which is what almost every sample's page has.
+    static var titlePosition: TitlePosition { .automatic }
 
     /// Listed on every kind of device, which is what almost every sample is.
     static var formFactors: Set<FormFactor> { [.phone, .tablet, .desktop, .television, .watch] }
@@ -260,6 +267,9 @@ struct Sample {
     /// Whether an example is given the window's height rather than its own.
     let fills: Bool
 
+    /// Where the sample's page stands its title on the bar.
+    let titlePosition: TitlePosition
+
     /// The examples, usually one. Stored as values: an example is a
     /// View, so what is kept here is a placeholder whose content builds
     /// when the page does - and whose `@State` lives as long as the gallery
@@ -292,6 +302,7 @@ struct Sample {
         formFactors = Content.formFactors
         shows = { Content.shows($0) }
         fills = Content.fills
+        titlePosition = Content.titlePosition
         examples = content.examples
     }
 }

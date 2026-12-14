@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import StateUI
 @_spi(Host) import StateUIHost
 import XCTest
 
@@ -19,6 +20,14 @@ final class BarSearchFoldTests: XCTestCase {
         let standing = fold.standing(groups: 3, fits: fits(room: 400))
         XCTAssertEqual(standing.search, .field)
         XCTAssertEqual(standing.bar.groups, 3)
+    }
+
+    /// Beside a title at the bar's start the field stands among the groups as they stand there: never centered.
+    func testBesideATitleAtTheStartTheFieldStandsBetween() {
+        var fold = BarSearchFold()
+        let standing = fold.standing(groups: 3, title: .start, fits: fits(room: 400))
+        XCTAssertEqual(standing.search, .field)
+        XCTAssertEqual(standing.bar, .init(groups: 3, title: .between))
     }
 
     func testTheFieldFoldsBeforeAnyGroupLeaves() {

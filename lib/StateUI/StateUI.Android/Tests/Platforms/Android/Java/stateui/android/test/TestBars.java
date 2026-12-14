@@ -65,6 +65,35 @@ public final class TestBars {
         return bar.getTitle() != null;
     }
 
+    /**
+     * Whether the bar stands the title {@code words} at its start, as drawn: the words' middle well before the bar's
+     * own - in the toolbar's own title, or in the row the bar stands it in after a second button.
+     */
+    public static boolean titleAtStart(Toolbar bar, String words) {
+        TextView title = shownWords(bar, words);
+        if (title == null) return false;
+        int[] at = new int[2];
+        int[] barAt = new int[2];
+        title.getLocationInWindow(at);
+        bar.getLocationInWindow(barAt);
+        float middle = at[0] - barAt[0] + title.getWidth() / 2f;
+        return middle < bar.getWidth() / 2f - 24 * bar.getResources().getDisplayMetrics().density;
+    }
+
+    /** The shown text view under {@code view} saying {@code words}; null where none does. */
+    private static TextView shownWords(View view, String words) {
+        if (view instanceof TextView && view.isShown() && words.contentEquals(((TextView) view).getText())) {
+            return (TextView) view;
+        }
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int at = 0; at < group.getChildCount(); at++) {
+            TextView found = shownWords(group.getChildAt(at), words);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     /** What the bar's navigation button says to TalkBack; null where the bar shows no navigation button. */
     public static String navigation(Toolbar bar) {
         if (bar.getNavigationIcon() == null) return null;

@@ -228,6 +228,7 @@ extension NodeType {
     static let showsCloseButton = PageContract.showsCloseButton.token
     static let showsNavigationBar = PageContract.showsNavigationBar.token
     static let showsTitle = PageContract.showsTitle.token
+    static let titlePosition = PageContract.titlePosition.token
     static let opacity = VisualElementContract.opacity.token
     static let pane = ToolbarGroupContract.pane.token
     static let barEdge = ToolbarGroupContract.barEdge.token

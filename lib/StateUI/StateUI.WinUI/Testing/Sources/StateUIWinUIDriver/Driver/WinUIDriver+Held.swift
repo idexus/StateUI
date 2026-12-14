@@ -519,6 +519,13 @@ extension WinUIDriver {
             let shown = element.enclosing(type: .window) ?? element
             let heading = WinUIRuntime.views(WinUILayoutView.self, in: shown).contains { $0.heading != nil }
             return try (heading || !read(window(of: element).titleBar, "title").isEmpty).memberValue
+        // WinUI's title bar has one place for a title, its start after the way back and the pane's button, and a
+        // page's heading stands at its content's start: a title shown stands at the start.
+        case ("titlePosition", _):
+            let shown = element.enclosing(type: .window) ?? element
+            let heading = WinUIRuntime.views(WinUILayoutView.self, in: shown).contains { $0.heading != nil }
+            let titled = try heading || !read(window(of: element).titleBar, "title").isEmpty
+            return titled ? TitlePosition.start.memberValue : nil
         // The window's title bar offers the way back of the page it shows.
         case ("showsBackButton", _): return (try read(window(of: element).titleBar, "back") == "1").memberValue
         // The head of the card of the sheet its stack stands in offers the close button.

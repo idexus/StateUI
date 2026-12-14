@@ -194,6 +194,20 @@ extension WebDriver {
         case (.page, .showsTitle):
             guard let bar = try? bar(over: element) else { return nil }
             return try WebBrowser.truth("e.dataset.title !== 'none'", on: bar).memberValue
+        case (.page, .titlePosition):
+            // Where the bar stands the title, as drawn: its words' middle well before the bar's is its start.
+            guard let bar = try? bar(over: element) else { return nil }
+            // The words' own glyphs, their text nodes: the element holding them is as wide as its column.
+            let atStart = try WebBrowser.truth("""
+                (() => { const walk = document.createTreeWalker(e.querySelector('.stateui-bar-title'), NodeFilter.SHOW_TEXT);
+                    let words = null;
+                    while (!words && walk.nextNode()) if (walk.currentNode.textContent.trim()) words = walk.currentNode;
+                    if (!words) return false;
+                    const range = document.createRange(); range.selectNodeContents(words);
+                    const drawn = range.getBoundingClientRect(), box = e.getBoundingClientRect();
+                    return drawn.left + drawn.width / 2 < box.left + box.width / 2 - 24; })()
+                """, on: bar)
+            return (atStart ? TitlePosition.start : .automatic).memberValue
         case (.page, .showsCloseButton):
             guard let bar = try? sheetBar(over: element) else { return nil }
             return try WebBrowser.truth(

@@ -548,6 +548,24 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(WindowChrome.pageValues.contains(.showsTitle), "the chrome follows it")
     }
 
+    /// The title stands where the page naming the window says - at the bar's start - else where the platform stands
+    /// it, and the chrome follows the page's word as it changes.
+    func testTheTitleStandsWhereThePageNamingTheWindowSays() throws {
+        func position(_ said: MemberValue?) throws -> TitlePosition {
+            let runtime = runtime(node("window", .window, children: [
+                node("stack", .navigationStack, children: [
+                    node("home", .page, [PageElementContract.title.token: .string("Home")]
+                        .merging(said.map { [.titlePosition: $0] } ?? [:]) { $1 }),
+                ]),
+            ])) { _ in }
+            let root = try XCTUnwrap(runtime.tree.root)
+            return WindowChrome(window: root, arrangement: root.first(id: .named("stack"))).titlePosition
+        }
+        XCTAssertEqual(try position(.enumeration(TitlePosition.start.rawValue)), .start)
+        XCTAssertEqual(try position(nil), .automatic, "unsaid: the platform's own")
+        XCTAssertTrue(WindowChrome.follows(.page, changed: [.titlePosition]), "the chrome follows it")
+    }
+
     /// The window is named by the shown page's title, else by its session's; an empty title names nothing, and
     /// where neither names it the host's own name stands.
     func testTheWindowIsNamedByItsPageElseItsSession() throws {

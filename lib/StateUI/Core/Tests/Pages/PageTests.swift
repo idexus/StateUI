@@ -67,6 +67,7 @@ private struct EveryPropertyPage: View {
             // The page's own.
             .pageTitle("Everything")
             .showsTitle(false)
+            .pageTitlePosition(.start)
             .pageIcon("tab.png")
             .pageBackground(.whiteSmoke)
             // What it asks of a NavigationStack.
@@ -115,6 +116,7 @@ private struct KnobPage: View {
         VStack { Button("dress") { on = true } }
             .pageTitle(on ? "On" : "Off")
             .showsTitle(on)
+            .pageTitlePosition(on ? .start : .automatic)
             .pageIcon(on ? "on.png" : "off.png")
             .pageBackground(on ? .red : .whiteSmoke)
             .showsNavigationBar(on)
@@ -735,7 +737,7 @@ final class PageTests: XCTestCase {
             "backButtonTitle": .string("Back"), "background": Color(hex: 0xF5F5F5).memberValue,
             "showsBackButton": .bool(false), "showsNavigationBar": .bool(false), "icon": .string("tab.png"),
             "PageElement.title": .string("Everything"), "showsTitle": .bool(false),
-            "showsCloseButton": .bool(false),
+            "showsCloseButton": .bool(false), "titlePosition": .enumeration(TitlePosition.start.rawValue),
         ])
         XCTAssertEqual(page.eventNames, HostPatch.pageEvents)
         XCTAssertEqual(page.children.map(\.type), [.text])

@@ -77,6 +77,20 @@ extension View {
         pageSays { $0.twin(PageContract.showsTitle, by: state) }
     }
 
+    /// Where the page's title stands on its bar: `.start` right after the way back and the sidebar's toggle, the
+    /// actions at the bar's other edge, on every platform; `.automatic` where the platform stands it. A view in the
+    /// title's place stands there too.
+    ///
+    ///     NotesPage().pageTitle("Notes").pageTitlePosition(.start)
+    public func pageTitlePosition(_ value: TitlePosition) -> Modified {
+        pageSays { $0.setValue(PageContract.titlePosition, value) }
+    }
+
+    /// Where the page's title stands on its bar, from a state, `$x`.
+    public func pageTitlePosition(_ state: Binding<TitlePosition>) -> Modified {
+        pageSays { $0.twin(PageContract.titlePosition, by: state) }
+    }
+
     /// Whether the way back is offered while the page is on top - false for a page the user must finish rather than
     /// leave. It controls the stack's own back affordances, not every system way of leaving.
     public func showsBackButton(_ value: Bool) -> Modified {

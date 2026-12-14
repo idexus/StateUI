@@ -29,6 +29,17 @@ final class BarFitTests: XCTestCase {
         XCTAssertEqual(BarFit.standing(groups: 0) { _ in false }, .init(groups: 0, title: .between))
     }
 
+    /// A title standing at the bar's start is never centered: the groups are tried around it in the room they leave
+    /// between them, one fewer each time.
+    func testATitleAtTheStartIsNeverTriedCentered() {
+        var tried: [BarFit.Standing] = []
+        let none = BarFit.standing(groups: 2, title: .start) { tried.append($0); return false }
+
+        XCTAssertEqual(tried, [.init(groups: 2, title: .between), .init(groups: 1, title: .between)])
+        XCTAssertEqual(none, .init(groups: 0, title: .between))
+        XCTAssertEqual(BarFit.standing(groups: 2, title: .start) { _ in true }, .init(groups: 2, title: .between))
+    }
+
     /// Behind More stand the items of each group that left the bar, then of each placed there, each group apart.
     func testTheGroupsThatLeftStandBehindMoreAheadOfThosePlacedThere() throws {
         let runtime = HostRuntime.still()
