@@ -62,6 +62,14 @@ per width until WinUI measures it again or a change forgets it on the way up.
 Measured at every width asked of it, a layout would forget its sizes each time
 and measure its whole subtree again.
 
+That nested measure forgets the layout's kept sizes too, so a layout measured
+at its place inside an arrangement sizes its children again at the width it was
+just sized at, in the same pass: words changing six grids deep take 68 sizings
+where 60 did before (`WinUIMeasurementTests`). Keeping the sizes there brings
+the 60 back and leaves a text standing at the width WinUI last measured it at,
+wider than its place (`WinUIPagesTests`' words in their boxes): the repeat is
+what keeps each text's last measure at its slot.
+
 A line that never wraps - a label's, a button's caption - is measured at no
 width and keeps its natural size. Wrapped words keep the natural size the
 layout's own measure at no width gave them in a room at least as wide ([words

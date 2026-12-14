@@ -27,9 +27,12 @@ private func nest(_ depth: Int, _ words: String) -> AnyView {
 }
 
 final class WinUIMeasurementTests: XCTestCase {
-    /// A change sizes only the layouts above it, each once for each width it is asked about: words changing six
-    /// grids deep leave every layout beside them as it was sized - a layout measured at every width asked of it
-    /// sized its whole subtree again each time.
+    /// A change sizes only the layouts above it and those whose room it moved, a few times each: words changing six
+    /// grids deep size the grids above them and each grid's stack beside them, whose fill column narrows - a layout
+    /// measured at every width asked of it sized its whole subtree again each time. A layout measured at its place
+    /// inside an arrangement forgets its kept sizes and asks its children again at the width it was just sized at:
+    /// eight such sizings here, which keep each text's last measure at its slot.
+    /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
     func testAChangeSizesOnlyTheLayoutsAboveIt() {
         onUIThread {
             let words = State(wrappedValue: "short")
@@ -41,7 +44,7 @@ final class WinUIMeasurementTests: XCTestCase {
             host.settle { host.views(WinUITextView.self).contains { $0.text == "words a good deal longer" } }
             host.layOut()
 
-            XCTAssertLessThanOrEqual(WinUILayoutView.sizings - before, 60, "a few for each grid above it, none beside")
+            XCTAssertLessThanOrEqual(WinUILayoutView.sizings - before, 68, "a few for each layout above it or beside it")
         }
     }
 
