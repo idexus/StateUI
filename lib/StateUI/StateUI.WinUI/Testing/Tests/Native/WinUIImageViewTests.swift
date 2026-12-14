@@ -325,37 +325,49 @@ extension WinUIImageViewTests {
     }
 
     /// An icon given a tint is drawn in it and, the tint taken away, as it was drawn before it: in the words' color,
-    /// which it inherits once its own is cleared.
+    /// which it inherits once its own is cleared - in the light theme and the dark one, whose words' colors differ
+    /// (the light theme's is not opaque).
     func testAnIconsTintTakenAwayLeavesTheWordsColor() throws {
-        try onUIThread {
-            let tinted = State(wrappedValue: false)
-            let host = WinUIRuntime.running {
-                VStack {
-                    let icon = Image(.add)
-                    (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
+        for theme in [Theme.light, .dark] {
+            try onUIThread {
+                let tinted = State(wrappedValue: false)
+                let host = WinUIRuntime.running {
+                    VStack {
+                        let icon = Image(.add)
+                        (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
+                    }
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
-            }
-            let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
-            host.layOut()
-            // The icon's lines are thin: its most opaque pixel among a grid's, a pixel apart.
-            let drawn = { () -> UInt32 in
-                var points: [(Double, Double)] = []
-                for y in 0..<32 { for x in 0..<32 { points.append((Double(x), Double(y))) } }
-                return image.pixels(at: points).max { $0 >> 24 < $1 >> 24 } ?? 0
-            }
-            let untinted = drawn()
-            XCTAssertEqual(untinted >> 24, 0xFF, "the icon is drawn: \(String(untinted, radix: 16))")
-            XCTAssertNotEqual(untinted, Self.red)
+                let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+                // Asked once the application stands: a new application starts in the platform's own theme.
+                HostBoundary.application.theme = theme
+                defer { HostBoundary.application.theme = nil }
+                host.settle { HostTheme.current == theme }
+                XCTAssertEqual(HostTheme.current, theme, "the window stands in the theme the application asked for")
+                host.layOut()
+                // The icon's lines are thin: its most opaque pixel among a grid's, a pixel apart.
+                let drawn = { () -> UInt32 in
+                    var points: [(Double, Double)] = []
+                    for y in 0..<32 { for x in 0..<32 { points.append((Double(x), Double(y))) } }
+                    return image.pixels(at: points).max { $0 >> 24 < $1 >> 24 } ?? 0
+                }
+                let untinted = drawn()
+                // The theme's words' color, the light one's not opaque (#E4000000).
+                let words = try XCTUnwrap(HostBoundary.statedTextColor(for: theme)?.memberValue.fractions)
+                let byte = { (fraction: Double) in UInt32((fraction * 255).rounded()) }
+                let inWords = byte(words.3) << 24 | byte(words.0) << 16 | byte(words.1) << 8 | byte(words.2)
+                XCTAssertEqual(untinted, inWords, "\(theme): drawn in the words' color: \(String(untinted, radix: 16))")
+                XCTAssertNotEqual(untinted, Self.red)
 
-            tinted.wrappedValue = true
-            host.settle { drawn() == Self.red }
-            XCTAssertEqual(drawn(), Self.red, "in its tint: \(String(drawn(), radix: 16))")
+                tinted.wrappedValue = true
+                host.settle { drawn() == Self.red }
+                XCTAssertEqual(drawn(), Self.red, "\(theme): in its tint: \(String(drawn(), radix: 16))")
 
-            tinted.wrappedValue = false
-            host.settle { drawn() == untinted }
-            XCTAssertEqual(drawn(), untinted, "the words' color again: \(String(drawn(), radix: 16))")
+                tinted.wrappedValue = false
+                host.settle { drawn() == untinted }
+                XCTAssertEqual(drawn(), untinted, "\(theme): the words' color again: \(String(drawn(), radix: 16))")
+            }
         }
     }
 
