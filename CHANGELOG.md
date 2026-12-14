@@ -1270,6 +1270,10 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **Words a hair too wide stay on their line as their box moves.** A text or a button whose new words make it less
+  than half a point wider or narrower - one digit for another in a count, a slider moving a button's spacing - takes
+  its new size at once rather than traveling to it, so its words never stand for a few frames broken onto a line its
+  box cuts.
 - **A picture's frames stop and run on Windows and Android.** `.isAnimating(false)` on an `Image` showing an
   animated GIF or WebP stands it on the frame it reached, and `true` runs it again, on WinUI and Android Views as on
   a Mac; the Gallery's Image sample shows its switch only where a platform does so.

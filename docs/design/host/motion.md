@@ -410,7 +410,11 @@ that frame by their anchor (`WordsOnTheWay`) - 0 at the box's start, a half
 in its middle, 1 at its end, across and down; a text's by its alignment, the
 start its reading's, a button's in the middle. New words show at once, laid
 out where the box is bound. The box travels its own size, never widened for
-its words, and cuts what stands past it; the anchor travels as two lanes
+its words, and cuts what stands past it - but a size within half a point of
+where it is bound takes it at once: one digit for another moves a text's box
+less, and a box a hair short of its words, or a spring overshooting a
+narrower one, would leave them standing in the box itself, where a toolkit
+breaks them onto a line the box cuts. The anchor travels as two lanes
 more of the place's animation, so an alignment changed under a law moves
 the words from the old anchor to the new one while the box stands still. A
 room that then moves by itself - a grid's columns or a padding traveling on

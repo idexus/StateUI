@@ -17,5 +17,6 @@ crossed - faded out before the layout closes over it, faded in as it opens.
 A view fades by its drawing (`UIKitViewDrawing`): its own opacity, times
 the one its placing layout draws it with, and whether UIKit shows it. A
 label or a button whose place travels stands at the frame the host layer
-gives it, never narrower than its words need: UIKit breaks words at the
-bounds ([words on the way](../../host/motion.md#words-on-the-way)).
+gives it, its words laid out where the box is bound and cut by the box on
+the way: UIKit breaks words at the bounds
+([words on the way](../../host/motion.md#words-on-the-way)).

@@ -355,6 +355,13 @@ extension PlacedView {
             start[index] = destination[index]
             velocity[index] = 0
         }
+        // A size within half a point of its destination takes it at once: no box stands a hair short of its words.
+        // Design: docs/design/host/motion.md#words-on-the-way
+        for (index, lane) in Self.order.enumerated()
+        where (lane == .width || lane == .height) && abs(start[index] - destination[index]) <= 0.5 {
+            start[index] = destination[index]
+            velocity[index] = 0
+        }
 
         let animation = Animation(from: start, destination: destination, velocity: velocity, law: arrangement.law, began: now())
 

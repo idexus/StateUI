@@ -139,6 +139,29 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(centered.wordsFrame)
     }
 
+    /// A child laying out words never stands them itself in a box narrower than they need where it is bound - one
+    /// digit for another moving its box less than half a point, or a spring overshooting a narrower one: a toolkit
+    /// would break them onto a line the box cuts.
+    func testWordsNeverStandUnframedInABoxNarrowerThanTheyNeed() {
+        for (from, to) in [(100.0, 100.3), (100.3, 100.0), (100.0, 100.6), (100.6, 100.0), (100.0, 160.0)] {
+            let layout = HandWoundLayout(layoutMotion: HostLayoutMotion(
+                law: .spring(response: .milliseconds(300), damping: 0.5), lanes: .all))
+            let caption = Placed(takingWordsFrame: true)
+            for width in [from, to] {
+                layout.arrange([(caption, 1, Rect(x: 0, y: 0, width: width, height: 21))],
+                               measured: [1], words: [1: Size(width: width, height: 21)])
+            }
+            for time in stride(from: 0.0, through: 1500, by: 16) {
+                if time > 0 { layout.frame(at: time) }
+                guard caption.wordsFrame != nil || caption.placedFrame.width >= to - 1e-9 else {
+                    XCTFail("\(from) -> \(to) at \(time) ms: words \(to) wide stand alone in a box \(caption.placedFrame.width) wide")
+                    break
+                }
+            }
+            XCTAssertEqual(caption.placedFrame.width, to, accuracy: 1e-9, "\(from) -> \(to) lands")
+        }
+    }
+
     /// A child laying out words whose box only moves - its size and its words' anchor standing - stands them itself
     /// the whole way: they are measured not, and it is told of no frame.
     func testWordsOfABoxThatOnlyMovesStandAsTheyStand() {

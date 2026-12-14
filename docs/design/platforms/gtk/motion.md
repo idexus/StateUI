@@ -30,8 +30,8 @@ last wrote, the value a slider's thumb shows. GTK keeps a widget's opacity in
 host's own number, exactly.
 
 A label or a button whose place travels is allocated at the frame the host
-layer gives it, never narrower than its words need: GTK breaks a text's
-words at the width it is allocated
+layer gives it, its words laid out where the box is bound and cut by the box
+on the way: GTK breaks a text's words at the width it is allocated
 ([words on the way](../../host/motion.md#words-on-the-way)).
 
 ## Moved, turned and scaled
