@@ -9,6 +9,7 @@ struct ImageSample: SampleContent, ExampleContent {
     // listing: ImageSample
     /// Whether the picture with frames runs them.
     @State private var animates = true
+    @Environment(\.device) private var device
 
     var body: some View {
         VStack {
@@ -121,9 +122,13 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(48)
                     .accessibilityIdentifier("image.turning")
 
-                Toggle("Animating", isOn: $animates).kind(.switch)
-                    .accessibilityIdentifier("image.animates")
-                    .verticalAlignment(.center)
+                // The switch stands where the platform starts and stops a
+                // picture's frames: elsewhere it would promise what is not.
+                if device.honors(ImageContract.isAnimating) {
+                    Toggle("Animating", isOn: $animates).kind(.switch)
+                        .accessibilityIdentifier("image.animates")
+                        .verticalAlignment(.center)
+                }
             }
             .spacing(12)
         }
@@ -158,8 +163,9 @@ struct ImageSample: SampleContent, ExampleContent {
                 + "animated WebP - and does nothing at all to a still one. It is a property "
                 + "rather than an act, so a paused animation is a state the tree describes "
                 + "and a rebuild cannot lose. A host that cannot start and stop a picture's "
-                + "frames shows the GIF as its platform shows one - still, or running whatever "
-                + "the switch says - and the platform contract marks where.")
+                + "frames shows the GIF as its platform shows one, and the platform contract "
+                + "marks where; there `device.honors(ImageContract.isAnimating)` is false and "
+                + "the switch is left out.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }

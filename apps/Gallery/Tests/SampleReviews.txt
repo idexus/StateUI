@@ -62,7 +62,7 @@ HostTimeSample.swift c1c7e5b36e839bd6
 IconButtonSample.swift 2bf8f0355a2c3712
 IconSample.swift 6331c3cbfb846c06
 IdentitySample.swift cd11d7ecb22b2e98
-ImageSample.swift 9ecbeba428e0bea8
+ImageSample.swift 050313118d7cab6b
 InteropActsSample.swift 2acccd7a42011cc6
 InteropControlSample.swift ae5f80236708e151
 InteropEventsSample.swift bd5c30424fa099ee

@@ -7228,6 +7228,7 @@ enum Listings {
         // Sources/Samples/Media/ImageSample.swift
         /// Whether the picture with frames runs them.
         @State private var animates = true
+        @Environment(\.device) private var device
 
         var body: some View {
             VStack {
@@ -7340,9 +7341,13 @@ enum Listings {
                         .height(48)
                         .accessibilityIdentifier("image.turning")
 
-                    Toggle("Animating", isOn: $animates).kind(.switch)
-                        .accessibilityIdentifier("image.animates")
-                        .verticalAlignment(.center)
+                    // The switch stands where the platform starts and stops a
+                    // picture's frames: elsewhere it would promise what is not.
+                    if device.honors(ImageContract.isAnimating) {
+                        Toggle("Animating", isOn: $animates).kind(.switch)
+                            .accessibilityIdentifier("image.animates")
+                            .verticalAlignment(.center)
+                    }
                 }
                 .spacing(12)
             }
