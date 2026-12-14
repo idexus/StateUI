@@ -359,8 +359,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Title at the start stands every sample page's title right after the way back, "
-                + "`.pageTitlePosition(.start)` on the page; a pushed page in Navigation says it of itself from a "
-                + "state.")
+                + "`.pageTitlePosition(.start)` on the page - a change on iOS and on the Web, whose bars stand it "
+                + "in their middle; a desktop's and Android's stand it there already. A pushed page in Navigation "
+                + "says it of itself from a state.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
