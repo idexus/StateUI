@@ -33,6 +33,10 @@ final class OpenScene {
     /// request made meanwhile waits for (OpenScene+Closing.swift).
     var closeQuestions: [String: Task<Bool, Never>] = [:]
 
+    /// How many askings of its pages whether windows may close are under way - from the request to the close or
+    /// the refusal (OpenScene+Closing.swift).
+    var askings = 0
+
     /// What the platform kept for the scene's keys, by the name it keeps each under: a key claims its own by its name.
     private var restored: [String: MemberValue] = [:]
 

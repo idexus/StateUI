@@ -405,6 +405,11 @@
     /// to wait on the runs the act began alone.
     public static var runsBegun: Int { HandlerRun.begun }
 
+    /// Whether the pages of a window are being asked whether it may close - from the request to the close or the
+    /// refusal: what a test's window waits for after it asked as its user does.
+    /// Design: docs/design/core/scenes.md#a-close-that-is-asked
+    public static var closeBeingAsked: Bool { OpenScenes.shared.closesBeingAsked }
+
     /// How many runs under way or waiting their turn descend from one begun after `mark`, a count `runsBegun` gave:
     /// the handlers an act after the mark raised and what they began; what a run begun before began is left out.
     public static func runsUnderWay(since mark: Int) -> Int { GateRuns.underWay(since: mark) }

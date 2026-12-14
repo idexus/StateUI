@@ -24,6 +24,7 @@ extension OpenScene {
         }
 
         // Outside every run: the asking outlives the run that asked first, and what agrees closes whoever waits.
+        askings += 1
         let closing = HandlerRun.$current.withValue(nil) {
             Task { @MainActor in await self.asking(keys) }
         }
@@ -35,13 +36,16 @@ extension OpenScene {
     func userAsksToClose(key: String) {
         guard windows.contains(where: { $0.key == key }) else { return }
 
+        askings += 1
         HandlerRun.$current.withValue(nil) {
             _ = Task { @MainActor in await self.asking([key], byUser: true) }
         }
     }
 
-    /// Asks each of `keys` still open, and closes them all where all agreed; false where one refused.
+    /// Asks each of `keys` still open, and closes them all where all agreed; false where one refused. Counted from
+    /// the request, so whoever waits for it sees it under way before its task begins.
     private func asking(_ keys: [String], byUser: Bool = false) async -> Bool {
+        defer { askings -= 1 }
         for key in keys where holds(key) {
             guard await consent(toClose: key) else { return false }
         }

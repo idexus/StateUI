@@ -140,12 +140,36 @@ public final class TestWindow {
         }
         let begun = HostBoundary.runsBegun
         try driver.perform(.close, on: window)
-        if clock == nil { try await settle(since: begun) } else { try await flush() }
+        try await answered(since: begun)
         try failIfHandlersFailed(since: begun, "during the request to close the window")
         guard root?.windows.isEmpty != false else { return false }
 
         try await close()
         return true
+    }
+
+    /// Waits for the answer of the pages asked whether the window may close: the asking runs no handler of its own
+    /// between the pages' answers, so the runs begun alone do not say it is over.
+    /// Design: docs/design/host/testing.md#a-close-asked-for
+    private func answered(since begun: Int) async throws {
+        guard clock != nil else {
+            try await settle(since: begun)
+            let deadline = ContinuousClock.now + Self.patience
+            while HostBoundary.closeBeingAsked {
+                guard ContinuousClock.now < deadline else {
+                    throw TestFailure(description: "the page's answer to the request to close never came after \(Self.patience)")
+                }
+                driver.step()
+                await Task.yield()
+            }
+            return
+        }
+        for _ in 0..<Self.flushRounds {
+            try await flush()
+            if !HostBoundary.closeBeingAsked, HostBoundary.runsUnderWay(since: begun) == 0 { return }
+        }
+        throw TestFailure(description: "the page's answer to the request to close never came with no time passing: "
+            + "it waits for something the clock or another task gives")
     }
 
     /// Waits for this window's cleanup alone, with a bounded deadline.

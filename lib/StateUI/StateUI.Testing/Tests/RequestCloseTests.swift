@@ -35,6 +35,40 @@ private struct DraftPage: View {
     }
 }
 
+/// How many times the slow page was asked, and what it answers.
+@MainActor
+private final class Slow {
+    var asked = 0
+    var agrees = false
+}
+
+@MainActor private var slow = Slow()
+
+/// A page whose answer takes many turns of the UI thread before it gives it - work with no time passing.
+private struct SlowPage: View {
+    var body: some View {
+        Text("slow")
+            .accessibilityIdentifier("slow")
+            .onWindowCloseRequested {
+                slow.asked += 1
+                for _ in 0..<200 { await Task.yield() }
+                return slow.agrees
+            }
+    }
+}
+
+/// A page whose answer waits an hour - for time, which a wound clock never passes by itself.
+private struct WaitingPage: View {
+    var body: some View {
+        Text("waiting")
+            .accessibilityIdentifier("waiting")
+            .onWindowCloseRequested {
+                try await Task.sleep(for: .seconds(3600))
+                return true
+            }
+    }
+}
+
 /// A page nothing of which is asked.
 private struct PlainPage: View {
     var body: some View { Text("plain").accessibilityIdentifier("plain") }
@@ -133,6 +167,47 @@ final class RequestCloseTests: XCTestCase {
         } catch let failure as TestFailure {
             XCTAssertTrue(failure.description.contains("closed already"), failure.description)
         }
+    }
+
+    /// The request waits for the page's answer however many turns of the UI thread it takes: a page asked and
+    /// refusing keeps the window, one agreeing closes it - in a window a clock winds and in one that runs its own.
+    func testARequestWaitsForAnAnswerThatTakesManyTurns() async throws {
+        for clocked in [true, false] {
+            slow = Slow()
+            let window = clocked
+                ? try await TestWindow(clock: TestClock()) { SlowPage() }
+                : try await TestWindow(motionLaw: .none) { SlowPage() }
+
+            let refused = try await window.requestClose()
+            XCTAssertFalse(refused, "clocked \(clocked)")
+            XCTAssertEqual(slow.asked, 1, "clocked \(clocked): the page was asked, and answered")
+
+            slow.agrees = true
+            let taken = try await window.requestClose()
+            XCTAssertTrue(taken, "clocked \(clocked): the answer came before the request returned")
+            XCTAssertEqual(slow.asked, 2)
+            try await window.close()
+        }
+    }
+
+    /// An answer that waits for time fails the request in a window a clock winds, by name, rather than answering
+    /// that the window stayed; the window closed after it, the next window's request is answered as any.
+    func testAnAnswerThatWaitsForTimeFailsTheRequestByName() async throws {
+        let window = try await TestWindow(clock: TestClock()) { WaitingPage() }
+
+        do {
+            _ = try await window.requestClose()
+            XCTFail("the request answered though the page never did")
+        } catch let failure as TestFailure {
+            XCTAssertTrue(failure.description.contains("never came with no time passing"), failure.description)
+        }
+        try await window.close()
+
+        slow = Slow()
+        slow.agrees = true
+        let next = try await TestWindow(clock: TestClock()) { SlowPage() }
+        let taken = try await next.requestClose()
+        XCTAssertTrue(taken, "the question left by the window closed asks nothing of the next")
     }
 
     /// In a window a clock winds, the request is answered with no time passing.

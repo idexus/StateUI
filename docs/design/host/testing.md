@@ -59,6 +59,22 @@ no controls or new host acts to the handlers: an awaited host act fails
 with `StateUIError.notPerformed`, and one with no waiter is diagnosed and
 left out. Cleanup that needs those must finish before the host is closed.
 
+## A close asked for
+
+`TestWindow.requestClose()` asks as the window's user does and answers whether
+the window closed, so it waits for the pages' answer. The asking runs no
+handler of its own between the pages' answers - its tasks hop from one to the
+next - so neither the runs begun since the request nor a quiet turn say it is
+over: an answer that takes a few turns of the UI thread came after the request
+returned, and the request said the window stayed (a run on Linux and under
+the thread sanitizer showed it). The core counts each asking from the request
+to the close or the refusal (`HostBoundary.closeBeingAsked`), and the request
+waits until none is under way: in a window a clock winds by flushing, with no
+time passing - an answer that waits for time fails the request by name rather
+than answering that the window stayed - and in one that runs its own frames by
+settling within the patience. The count belongs to a standing scene, so a
+question left by a window closed holds no later window's request.
+
 ## The acts a window offers
 
 A test's window offers the acts it does and no others: its own `UserAction`, the

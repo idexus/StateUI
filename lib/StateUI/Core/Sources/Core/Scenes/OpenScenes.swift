@@ -210,6 +210,12 @@ final class OpenScenes {
         return openScene.id
     }
 
+    /// Whether a standing scene's pages are being asked whether a window may close: what a test that asks waits
+    /// for.
+    var closesBeingAsked: Bool {
+        _list.storage.value.contains { $0.askings > 0 }
+    }
+
     /// A scene has ended: its last window went, or its session closed it.
     func ended(_ scene: OpenScene) {
         if waiting?.scene === scene { waiting = nil }
