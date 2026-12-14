@@ -135,7 +135,7 @@ SizingSample.swift 212f8636d4ba9fa2
 SliderSample.swift 90586226c92692d7
 SpinnerSample.swift 2c9b2d2368907455
 SplitViewSample.swift a2bcff414b293f15
-StackLayoutSample.swift 4b7a2cee44aa49af
+StackLayoutSample.swift a2864e1489b13e43
 StateClassSample.swift db5a6d265b670de8
 StateSample.swift 37c982127b4034ca
 StepperSample.swift bd03ecada1d03488
@@ -158,7 +158,7 @@ ToolbarViewSample.swift f1f481fa3b104d12
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift 8248826ac480b6cb
 TransformSample.swift 28f5e9b8c8ed90c1
-TransitionSample.swift 9fbaa4006b79ace4
+TransitionSample.swift f5f96ffde8fcdb5f
 TwoFingersSample.swift 8515f9ab0ab75819
 TwoLayersSample.swift 3029cc9799db58e1
 UserLocaleSample.swift 4516c9ad7f2ca36d

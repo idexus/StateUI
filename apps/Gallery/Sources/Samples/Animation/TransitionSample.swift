@@ -64,7 +64,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                 Button("Add", action: add)
                     .accessibilityIdentifier("transition.add")
 
-                Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
+                Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
                     .accessibilityIdentifier("transition.way")
 
                 // A NOTE REMOVED is no more the stack's at once - the notes
@@ -134,7 +134,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The second button chooses what the NEXT note comes from. The "
+            Text("The picker chooses what the NEXT note comes from. The "
                 + "notes already standing are given the new transition too, and "
                 + "do not move for it: a transition is how a view comes and goes.")
                 .font(.size(12))

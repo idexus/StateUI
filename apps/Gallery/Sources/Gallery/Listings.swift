@@ -14612,7 +14612,7 @@ enum Listings {
         /// The folder last opened from either side of the separator.
         @State private var opened = "nothing"
         static let tags = [
-            "One", "Two", "Three", "Four", "Five", "Six",
+            "One", "Two", "Three", "Four", "Five", "Six", "Seven",
         ]
 
         var body: some View {
@@ -14766,7 +14766,7 @@ enum Listings {
         }
 
         private var wrappedCells: Stack {
-            // Changing the axis moves the same six cells. Without a separate
+            // Changing the axis moves the same seven cells. Without a separate
             // line spacing, the gap is 8 both along and between lines.
             let stack = Stack(vertical ? .vertical : .horizontal) {
                 ForEach(Self.tags) { tag in
@@ -16873,7 +16873,7 @@ enum Listings {
                     Button("Add", action: add)
                         .accessibilityIdentifier("transition.add")
 
-                    Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
+                    Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
                         .accessibilityIdentifier("transition.way")
 
                     // A NOTE REMOVED is no more the stack's at once - the notes

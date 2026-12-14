@@ -16,7 +16,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
     /// The folder last opened from either side of the separator.
     @State private var opened = "nothing"
     static let tags = [
-        "One", "Two", "Three", "Four", "Five", "Six",
+        "One", "Two", "Three", "Four", "Five", "Six", "Seven",
     ]
     // listing: end
 
@@ -176,7 +176,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
     }
 
     private var wrappedCells: Stack {
-        // Changing the axis moves the same six cells. Without a separate
+        // Changing the axis moves the same seven cells. Without a separate
         // line spacing, the gap is 8 both along and between lines.
         let stack = Stack(vertical ? .vertical : .horizontal) {
             ForEach(Self.tags) { tag in
