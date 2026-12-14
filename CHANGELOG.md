@@ -8,14 +8,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Breaking changes
 
 The first nine entries below come first for whoever moves over. The compiler names every place for six of them;
-three build as they stand and change what runs:
+three build as they stand and change what runs.
 
-- **An application's sources:** a close that may be refused (`WindowError.closeRefused`), a field's caret and
-  selection as one value, a local drop's handler taking one value, a complaint as a value. A layout's own
-  `.measure` is handed a height it was not handed before: it builds as it stands and may measure otherwise.
-- **A test's sources:** an act made by its name (`UserAction`), the test window's one initializer. An action's
-  uncaught error now fails its act, and a drag of a carried value clicks nothing: tests build as they stand and
-  some that passed in silence fail.
+An application's sources move for a close that may be refused (`WindowError.closeRefused`), a field's caret and
+selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
+`.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise.
+
+A test's sources move for an act made by its name (`UserAction`) and the test window's one initializer; an
+action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
+stand and some that passed in silence fail.
 
 - **A test makes an act and never takes it apart.** `UserAction` is a value whose acts are its static members,
   where it was an enumeration: `perform(.activate)`, `.type("Ada")`, `.tap(count: 2)` and every other act are
