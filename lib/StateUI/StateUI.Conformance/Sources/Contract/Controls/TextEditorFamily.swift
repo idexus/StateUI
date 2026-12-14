@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextEditorContract` on a host: an editor's lines are heard as typed, within their bound, and it grows with its
-/// words only where it is told to.
+/// `TextEditorContract` on a host: an editor's lines are heard as typed, within their bound, it grows with its
+/// words only where it is told to, and nothing sizing it, it stands at least a line tall.
 @_spi(Host) public enum TextEditorFamily: ConformanceFamily {
     public static let name = "TextEditor"
 
@@ -62,6 +62,23 @@
                 s.expect(fixed.values.last?[3] ?? 0, before.1, within: 0.5, "a line's height, however many it holds")
             },
             MemberCases.holds(TextEditorContract.growsWithText, on: "TextEditor", false, then: true),
+            ConformanceCase("anEditorNothingSizesStandsAtLeastALineTall", proves: [
+                VerdictSubject(TextEditorContract.self),
+            ]) { s in
+                let (editor, line) = (Received<[Double]>(), Received<[Double]>())
+                s.start {
+                    VStack {
+                        Text("one").onEvent(ViewContract.layoutFrameChanged) { line.values.append($0) }.id("line")
+                        TextEditor(State(wrappedValue: "one\ntwo\nthree").projectedValue).width(200)
+                            .onEvent(ViewContract.layoutFrameChanged) { editor.values.append($0) }.id("editor")
+                    }
+                    .horizontalAlignment(.start)
+                    .verticalAlignment(.start)
+                }
+                let (tall, oneLine) = ({ editor.values.last?[3] ?? 0 }, { line.values.last?[3] ?? 0 })
+                s.settle { oneLine() > 0 && tall() >= oneLine() - 0.5 }
+                s.expect(tall() >= oneLine() - 0.5, true, "a line tall at least: \(tall()) beside a line of \(oneLine())")
+            },
         ]
     }
 }

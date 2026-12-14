@@ -84,8 +84,16 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        guard growsWithText else { return CGSize(width: size.width.isFinite ? size.width : 0, height: 0) }
+        guard growsWithText else { return CGSize(width: size.width.isFinite ? size.width : 0, height: lineTall) }
         return super.sizeThatFits(size)
+    }
+
+    /// One line of its words and the room around it: an editor that does not grow stands that tall where nothing
+    /// sizes it, and scrolls the rest.
+    /// Design: docs/design/platforms/uikit/controls.md#an-editor-a-line-tall
+    private var lineTall: CGFloat {
+        let line = (font ?? .preferredFont(forTextStyle: .body)).lineHeight
+        return (line + textContainerInset.top + textContainerInset.bottom).rounded(.up)
     }
 
     override func layoutSubviews() {

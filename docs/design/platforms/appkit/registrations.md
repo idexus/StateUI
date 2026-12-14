@@ -70,6 +70,14 @@ and asks the host for display frames, and neither is an event of its
 contract, so its registration takes the members alone. Its offset is written
 only where the tree moved it - see [scrolling](input.md#scrolling).
 
+## An editor a line tall
+
+An editor that does not grow stands a line tall where the tree states no
+height, whatever its words hold, and scrolls within that line: its font's
+line and the text view's own inset above and below it. A scroll view asks no
+height of its own, so it would stand no room at all in a stack. A height the
+tree states still wins, and a taller room shows every line it holds.
+
 ## A field's outline
 
 A field or an editor the tree outlines or shapes (`stroke`, `lineWidth`,

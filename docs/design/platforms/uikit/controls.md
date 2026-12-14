@@ -54,6 +54,15 @@ no placeholder of its own, so an editor shows one in a label over itself; an
 editor that grows with its words asks for their whole height instead of
 scrolling them.
 
+## An editor a line tall
+
+An editor that does not grow stands a line tall where the tree states no
+height, whatever its words hold, and scrolls within that line: its font's
+line and the text view's own inset above and below it. A text view that
+scrolls has no height of its own to ask, so it would stand no room at all in
+a stack - in a panel beside its title, nothing of it shown. A height the tree
+states still wins, and a taller room shows every line it holds.
+
 ## A field's selection
 
 The one delegate of a field, a search field and an editor

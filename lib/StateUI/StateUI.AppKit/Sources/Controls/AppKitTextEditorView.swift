@@ -101,6 +101,14 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTel
         return NSSize(width: NSView.noIntrinsicMetric, height: grownHeight(at: nil))
     }
 
+    /// A line of its words with the text's insets: an editor that does not grow stands that tall where nothing sizes
+    /// it, and scrolls the rest.
+    /// Design: docs/design/platforms/appkit/registrations.md#an-editor-a-line-tall
+    private var lineTall: CGFloat {
+        let font = textView.font ?? .systemFont(ofSize: NSFont.systemFontSize)
+        return ceil(font.boundingRectForFont.height + textView.textContainerInset.height * 2)
+    }
+
     /// The height of the words laid out at `width` - the editor's own where none is offered - a line at the least,
     /// with the text's insets around them.
     private func grownHeight(at width: CGFloat?) -> CGFloat {
@@ -239,11 +247,10 @@ private final class AppKitTextEditorPlaceholder: NSTextField {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// A growing editor stands as tall as its words at the width offered; a fixed one as AppKit measures it.
+/// A growing editor stands as tall as its words at the width offered; one that does not grow a line tall.
 extension AppKitTextEditorView: AppKitWidthConstrainedMeasuring {
     func fittingContentSize(width: CGFloat?) -> NSSize {
-        let native = fittingSize
-        return growsWithText ? NSSize(width: native.width, height: grownHeight(at: width)) : native
+        NSSize(width: fittingSize.width, height: growsWithText ? grownHeight(at: width) : lineTall)
     }
 }
 
