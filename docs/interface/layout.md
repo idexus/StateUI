@@ -1141,10 +1141,12 @@ should drive placement, add [parameters](#drive-placement-with-state).
 
 ### A layout that measures
 
-Let the fields decide whether the form fits on one line. Measure each
-field first, then compare the space needed for two equal columns and
-their gap with the proposed width. When the columns no longer fit, give
-each field the full width and place the second below the first.
+Keep the form on one line while each field still gets the least width it
+takes, then measure each field at the width it gets. A field's natural
+width is its platform's own - on a phone two never fit side by side - so
+the rule compares the least widths and their gap with the proposed width.
+When they no longer fit, give each field the full width and place the
+second below the first.
 
 The parent can ask for a size before assigning a rectangle. Both
 closures use the same `plan` function so that the requested height and
@@ -1157,10 +1159,13 @@ struct Fields: View {
     @State private var name = "Ada"
     @State private var city = "London"
 
+    /// The narrowest a field stands.
+    static let leastWidth = 140.0
+
     var body: some View {
         Layout([0, 1]) { index in
             TextField(index == 0 ? $name : $city)
-                .minimumWidth(140)
+                .minimumWidth(Self.leastWidth)
         } placements: { context in
             Self.plan(context).placements
         }
@@ -1173,8 +1178,7 @@ struct Fields: View {
     static func plan(_ context: some LayoutContext<Int>) -> (size: Size, placements: [Placement]) {
         let fields = context.subviews
         let gap = 12.0
-        let widest = fields.map { $0.sizeThatFits().width }.max() ?? 0
-        let rowWidth = 2 * widest + gap
+        let rowWidth = 2 * leastWidth + gap
         let width = context.proposal.width ?? rowWidth
         let sideBySide = rowWidth <= width
         let fieldWidth = sideBySide ? (width - gap) / 2 : width
