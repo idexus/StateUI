@@ -8,7 +8,7 @@
 ///         .dotColor(.lightGray)
 ///         .currentDotColor(.cornflowerBlue)
 ///
-/// It is joined to a `GalleryView` by shared state: the gallery's
+/// It is joined to a `CarouselView` by shared state: the gallery's
 /// `.position($shown)` writes it as the user swipes, and the row's `position`
 /// reads it. It serves anything with a place in a sequence.
 ///

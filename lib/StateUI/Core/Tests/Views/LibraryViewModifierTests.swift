@@ -22,8 +22,8 @@ final class LibraryViewModifierTests: XCTestCase {
             ItemsView([1, 2]) { Text("\($0)") }.selection(selected.projectedValue).margin(8).node,
         ]
         let galleries = [
-            GalleryView([1, 2]) { Text("\($0)") }.margin(8).position(shown.projectedValue).node,
-            GalleryView([1, 2]) { Text("\($0)") }.position(shown.projectedValue).margin(8).node,
+            CarouselView([1, 2]) { Text("\($0)") }.margin(8).position(shown.projectedValue).node,
+            CarouselView([1, 2]) { Text("\($0)") }.position(shown.projectedValue).margin(8).node,
         ]
         let layouts = [
             Layout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }

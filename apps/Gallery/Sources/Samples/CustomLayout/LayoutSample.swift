@@ -443,7 +443,7 @@ struct LayoutSample: SampleContent, ExampleContent {
 
             Text("With Flung outward enabled, the engine samples the speed of the turn to widen the ring. "
                 + "The layout updates on each frame without rebuilding the cards. For a built-in wheel, fan, "
-                + "row or deck, see `GalleryView` in Items and Cards.")
+                + "row or deck, see `CarouselView` in Items and Cards.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }

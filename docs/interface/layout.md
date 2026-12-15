@@ -69,7 +69,7 @@ HStack {
 
 `layoutDirection` lays a view and everything under it out right to left or
 left to right: a row fills from the right, a view aligned to `.start` stands
-at the right, a grid's first column is the rightmost, a `GalleryView`'s cards
+at the right, a grid's first column is the rightmost, a `CarouselView`'s cards
 stand in the mirror, and padding and margins swap sides. A view left at
 `.inherited`, the default, takes its parent's direction, and the top of the
 tree the direction the user's language is written in. Transforms and drawings
@@ -1021,11 +1021,11 @@ The [platform contract](../platform-contract.md) says where each is realized.
 
 ## StateUI-authored layouts
 
-Use `GalleryView` for a swipeable collection with one current card.
+Use `CarouselView` for a swipeable collection with one current card.
 It uses [`Layout`](#custom-layout) to implement four arrangements,
 so you can pick a shape without writing placement code. See the
 [platform contract](../platform-contract.md) for support for `Layout`
-and the frame reporting that `GalleryView` uses.
+and the frame reporting that `CarouselView` uses.
 
 ```swift
 struct Album {
@@ -1040,7 +1040,7 @@ struct AlbumsPage: View {
 
     var body: some View {
         Grid {
-            GalleryView(albums, id: \.title) { album in
+            CarouselView(albums, id: \.title) { album in
                 Text(album.title)
             }
             .layout(.fan)
@@ -1057,23 +1057,24 @@ struct AlbumsPage: View {
 ```
 
 Each item supplies one card. Pass `id:` when the item itself does not
-provide a stable, unique ID. Pass a `GalleryLayout` to `.layout(_:)`.
+provide a stable, unique ID. Pass a `CarouselLayout` to `.layout(_:)`.
 Choose `.wheel` (the default), `.fan`, `.row`, or `.deck`. Changing the shape animates the
 existing cards. In a deck, swiping the top card puts it under the next.
 
 `.position($shown)` binds the index of the current card, counting from
 zero. A swipe updates the index and writing it brings another card into
-view. `.onPositionChanged` reports a change of position.
+view. The run stops at the first and the last card; it does not wrap
+around from one end to the other. `.onPositionChanged` reports a change of position.
 `.onItemActivated` reports the identity of the card the user activates.
 Cards follow reading order in right-to-left layouts.
 
-Give the gallery a bounded height or a `.fill` row in a `Grid`.
+Give the carousel a bounded height or a `.fill` row in a `Grid`.
 `.itemSize(width:height:)` controls card size. Use `.emptyView` for an
 empty collection, `.shade` and `.fade` for depth, and `.isSwipeEnabled`
-to control swiping. `.release(_:)` sets how the gallery settles after a
+to control swiping. `.release(_:)` sets how the carousel settles after a
 gesture, as in a [custom layout](#drive-placement-with-state).
 `.layoutBodies(.followsLayout(response: .milliseconds(300), damping: 0.8))`
-lets cards follow their places on a spring. The gallery can move the cards
+lets cards follow their places on a spring. The carousel can move the cards
 without rebuilding their views.
 
 ## Custom layout
@@ -1324,7 +1325,7 @@ with a hand or none - and `try await $turn.motionChannel?.move(to: 2).result()` 
 the hand it is the snap the run passes and the one it comes to rest on, and
 a hand taking the run on its way stops the movement. A tap activates the view
 drawn on top, and `.onItemActivated` is handed its item's identity, as a
-list's and a gallery's activation is; `.shade(_:)` darkens a far view by
+list's and a carousel's activation is; `.shade(_:)` darkens a far view by
 the `shade` its placement answers.
 
 By default, `Layout` keeps the same coordinates in right-to-left languages.

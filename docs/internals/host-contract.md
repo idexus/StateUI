@@ -278,7 +278,7 @@ state values.
 
 Each host is a sibling package linked to the `StateUI` library, so platform
 dependencies never enter the core. `Layout` and
-`GalleryView` are StateUI's own layouts: a host stands the custom layout on its
+`CarouselView` are StateUI's own layouts: a host stands the custom layout on its
 ZStack and wears the run of placements it is handed, and neither justifies a
 larger renderer surface.
 

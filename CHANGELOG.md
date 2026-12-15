@@ -7,7 +7,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first ten entries below come first for whoever moves over. The compiler names every place for seven of them;
+The first eleven entries below come first for whoever moves over. The compiler names every place for eight of them;
 three build as they stand and change what runs.
 
 An application's sources move for a close that may be refused (`WindowError.closeRefused`), a field's caret and
@@ -18,6 +18,12 @@ A test's sources move for an act made by its name (`UserAction`) and the test wi
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail.
 
+- **`GalleryView` is `CarouselView`.** One card at a time, swiped through, now reads as what it does beside
+  `ScrollView`, `ItemsView`, `TabView`, `SplitView` and `Layout`: rename `GalleryView` to `CarouselView` and
+  `GalleryLayout` to `CarouselLayout`. The initializers, `.layout(.wheel)`, `.fan`, `.row`, `.deck`,
+  `.position(_:)`, `.onItemActivated` and every other modifier stand as they were. The run stops at the first and
+  the last card; it does not wrap around. The Gallery's sample is `stateui-gallery://sample/carouselView`.
+  [StateUI-authored layouts](docs/interface/layout.md#stateui-authored-layouts)
 - **A custom layout is a `LayoutElement`; a padding is the layouts' own.** `LayoutElement` asks that a view's
   modifiers give the view back (`Modified == Self`) rather than that it be an `ElementView`, so `Layout` wears it:
   `.clipsContent`, `.letsInputThrough`, `.ignoresSafeArea`, `.onFocusWithinChanged`, a border, a key press and a style
@@ -125,7 +131,7 @@ stand and some that passed in silence fail.
 - **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
   one dot.
-- **A gallery's cards take their body as a layout's children do.** `GalleryView.itemBody(_:)` is
+- **A gallery's cards take their body as a layout's children do.** `CarouselView.itemBody(_:)` is
   `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a custom layout;
   a card saying its own `.layoutBody(_:)` keeps it, and `.layoutBody(_:)` on the gallery stays the gallery's own.
   Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
@@ -477,7 +483,7 @@ stand and some that passed in silence fail.
 - **A value grows as the hand moves right or down.** It grew as the hand moved left or up. A row of cards whose
   growing number moves them left says `.reversed(true)`; every `.scroll`, `.swipe` and `.pages` moved over says it.
 - **A throw is the interaction's release.** `.throwMotion(_:)` is `.release(.projected(_:))` on the interaction -
-  on several at once, every one of them - and on a `GalleryView`, `.release(_:)`. Unless said a value is thrown on
+  on several at once, every one of them - and on a `CarouselView`, `.release(_:)`. Unless said a value is thrown on
   as a glide of 800 ms at the longest, where a layout threw by 400 ms of `cubicOut`: say
   `.release(.projected(.eased(.milliseconds(400), curve: .cubicOut)))` to keep the throw it had.
 - **An axis maps, and names its segments.** `.axis(_:range:keyframes:segments:periodic:)` - `.axis(range:...)`
@@ -546,7 +552,7 @@ stand and some that passed in silence fail.
 - **A test's act says what it is.** What a test does to a view is a `UserAction`, where it was a `UserAct`. The name
   alone changes.
 - **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
-  `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `GalleryLayout`,
+  `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `CarouselLayout`,
   `ContainerShape` `BoxShape`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile` `NetworkTransport`,
   `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; a host reads how a button's menu opens as
   `MenuOpening`, where it was `ButtonMenuOpening`.
@@ -2480,7 +2486,7 @@ stand and some that passed in silence fail.
   | `ItemDragStart.across`, `.held` | `.perpendicular`, `.longPress` |
 
   A throw goes on by one law for the whole layout: `.throwMotion(_:)` replaces the `throwing:` argument of every
-  `LayoutInput` (`.magnification(throwing:)` is gone), and a `GalleryView`'s `.throwing(_:)` is `.throwMotion(_:)`.
+  `LayoutInput` (`.magnification(throwing:)` is gone), and a `CarouselView`'s `.throwing(_:)` is `.throwMotion(_:)`.
   A gallery's `onItemTapped { item in }` is `onItemActivated { id in }`, handed the card's identity.
 - **A motion is compared, never read apart.** `Motion.law`, `.curve`, `.factor`, `.isInherited`, `.isCustom`,
   `.length` and `Motion.Law` are gone (`motion == .none`). A law given to `move(to:_:)` is that move's alone: a plain
@@ -2719,7 +2725,7 @@ stand and some that passed in silence fail.
 
 - The layout engine: keyframes on an axis; a pan in every direction; two fingers move an axis by spreading and
   turning; a press dragged with ⌥ or Alt is two mirrored fingers; a wheel turned with Control is a pinch; the hand
-  carries the view in front; a view can be taken by the hand. `GalleryView` stands its cards as a deck too.
+  carries the view in front; a view can be taken by the hand. `CarouselView` stands its cards as a deck too.
 - Every value modifier has its binding twin beside it.
 - A split view tells whether its sidebar lies over the page.
 - `StateUIFoundation`: the platform's C library behind one import (`exp`, `sin`), the same on every platform.

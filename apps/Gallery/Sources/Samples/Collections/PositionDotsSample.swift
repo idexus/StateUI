@@ -157,7 +157,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The usual home for one is under a GalleryView. Both take a `position`, so "
+            Text("The usual home for one is under a CarouselView. Both take a `position`, so "
                 + "one @State joins them - which is also what makes a PositionDots useful "
                 + "on its own, as above.")
                 .font(.size(12))

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The library's own gallery: where a card goes in each of its four layouts,
+// The library's own carousel: where a card goes in each of its four layouts,
 // how long the run the user swipes is, and what the hand on it does to the
 // position.
 //
-// A GalleryView is a Layout whose placements are the four layouts'
+// A CarouselView is a Layout whose placements are the four layouts'
 // arithmetic, and whose interaction moves the position under the hand - so
 // there is nothing in a host to check it against and everything worth pinning
 // is here.
@@ -21,15 +21,15 @@ private final class Built {
 }
 
 @MainActor
-final class GalleryViewTests: XCTestCase {
+final class CarouselViewTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
     }
 
-    /// A gallery of numbered cards, each showing its own number.
-    private func gallery(_ count: Int) -> GalleryView<Range<Int>, Int> {
-        GalleryView(0..<count) { number in
+    /// A carousel of numbered cards, each showing its own number.
+    private func carousel(_ count: Int) -> CarouselView<Range<Int>, Int> {
+        CarouselView(0..<count) { number in
             Text("\(number)")
         }
     }
@@ -73,7 +73,7 @@ final class GalleryViewTests: XCTestCase {
     /// answered is a cycle with nothing to do.
     private var turned = 0.0
 
-    /// The program the gallery's layout runs, remembered from the render that
+    /// The program the carousel's layout runs, remembered from the render that
     /// described it: a patch names a program only when its description made
     /// another.
     private var program: HostLayoutProgram?
@@ -81,8 +81,8 @@ final class GalleryViewTests: XCTestCase {
     /// Renders, tells every reader how big the room is, and renders again -
     /// until no reader stands that has not been told, as the run of cards
     /// stands only once its reader knows its room - which is the state a
-    /// gallery is in the moment it is on screen: the last patch, and the whole
-    /// gallery described as it then stands.
+    /// carousel is in the moment it is on screen: the last patch, and the whole
+    /// carousel described as it then stands.
     private func laid(
         _ renders: Renders,
         _ tree: () -> Node,
@@ -152,7 +152,7 @@ final class GalleryViewTests: XCTestCase {
         find(.layout, in: patch) ?? patch
     }
 
-    /// The placements the gallery's layout program answers, asked the way the
+    /// The placements the carousel's layout program answers, asked the way the
     /// host asks: the room laid out between two turns of the cycle, and the run
     /// read back. NOT ONE OF THEM IS DESCRIBED, so this is where the numbers a
     /// card is drawn at live.
@@ -162,7 +162,7 @@ final class GalleryViewTests: XCTestCase {
         line: UInt = #line
     ) -> [Placement] {
         guard let run = board(patch).program ?? program else {
-            XCTFail("the gallery's layout runs no program", file: file, line: line)
+            XCTFail("the carousel's layout runs no program", file: file, line: line)
             return []
         }
         program = run
@@ -222,7 +222,7 @@ final class GalleryViewTests: XCTestCase {
     ///
     /// Where each card GOES is the layout program's, worked out from the
     /// position on the host's own frames, so nothing about a card's picture follows the run
-    /// being turned. The gallery does read the position - a watcher compares
+    /// being turned. The carousel does read the position - a watcher compares
     /// the value it was described with - but it reads it in a view of its OWN,
     /// beside the deck rather than above it, which is the whole of why a card
     /// crossed leaves the deck standing.
@@ -239,7 +239,7 @@ final class GalleryViewTests: XCTestCase {
         let built = Built()
 
         func tree() -> Node {
-            GalleryView(0..<6) { number in
+            CarouselView(0..<6) { number in
                 built.count += 1
                 return Text("\(number)")
             }
@@ -266,10 +266,10 @@ final class GalleryViewTests: XCTestCase {
             """)
     }
 
-    /// THE CARDS STAND IN READING ORDER, as a stack's views do: the gallery's
+    /// THE CARDS STAND IN READING ORDER, as a stack's views do: the carousel's
     /// layout mirrors right to left.
     func testTheCardsStandInReadingOrder() throws {
-        let patch = Renders().render(gallery(3).node)
+        let patch = Renders().render(carousel(3).node)
 
         XCTAssertEqual(try XCTUnwrap(patch.first(.layout)).properties[.mirrorsRightToLeft], .bool(true))
     }
@@ -278,7 +278,7 @@ final class GalleryViewTests: XCTestCase {
     /// was told, and its neighbors stand out from it.
     func testTheChosenCardStandsInTheMiddle() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).node }).patch
+        let showing = laid(renders, { self.carousel(3).node }).patch
 
         // 352 wide is room for exactly one card at half of it: 176 by 248 in
         // the middle.
@@ -292,7 +292,7 @@ final class GalleryViewTests: XCTestCase {
     /// there are.
     func testARowPutsTheCardsSideBySide() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).layout(.row).node }).patch
+        let showing = laid(renders, { self.carousel(3).layout(.row).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 200.64, y: 76, width: 176, height: 248))
@@ -302,7 +302,7 @@ final class GalleryViewTests: XCTestCase {
     /// well as to the side.
     func testAFanLeansTheCardsOutAndSinksThem() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).layout(.fan).node }).patch
+        let showing = laid(renders, { self.carousel(3).layout(.fan).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 158.4, y: 92.12, width: 176, height: 248))
@@ -313,13 +313,13 @@ final class GalleryViewTests: XCTestCase {
     /// smaller and turned a little.
     func testADeckStandsTheCardsOneBehindAnother() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).layout(.deck).node }).patch
+        let showing = laid(renders, { self.carousel(3).layout(.deck).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 102, y: 79, width: 176, height: 248))
     }
 
-    /// A SMALL ROOM shows the same gallery smaller rather than a slice of a
+    /// A SMALL ROOM shows the same carousel smaller rather than a slice of a
     /// large one: the card is at most half the width and within the height.
     ///
     /// SMALLER IS A SCALE, never a smaller rectangle - which is what takes a
@@ -327,7 +327,7 @@ final class GalleryViewTests: XCTestCase {
     /// size in a card too narrow to hold it.
     func testASmallRoomShowsTheSameGallerySmaller() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).node }, width: 264, height: 400).patch
+        let showing = laid(renders, { self.carousel(3).node }, width: 264, height: 400).patch
 
         // The rectangle is the size the card was told, in the middle of the
         // room: 176 by 248 about (132, 200).
@@ -343,7 +343,7 @@ final class GalleryViewTests: XCTestCase {
     /// its own would fill the whole room, its pictures drawn that large.
     func testACardStandsAtItsStatedSizeBeforeTheRunPlacesIt() {
         // Each card in the wrapper the run places, the card's own inside it.
-        let cards = board(Renders().render(gallery(3).node)).children.compactMap(\.children.first)
+        let cards = board(Renders().render(carousel(3).node)).children.compactMap(\.children.first)
 
         XCTAssertEqual(cards.count, 3)
         for card in cards {
@@ -357,7 +357,7 @@ final class GalleryViewTests: XCTestCase {
     /// out from nothing.
     func testARoomNotYetMeasuredPlacesNoCard() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).node }, width: 0, height: 0).patch
+        let showing = laid(renders, { self.carousel(3).node }, width: 0, height: 0).patch
 
         XCTAssertEqual(placements(showing).count, 0)
     }
@@ -373,7 +373,7 @@ final class GalleryViewTests: XCTestCase {
         // Room for twice a card, so the ceiling is what answers: 242 by 341,
         // in the middle of a thousand by 575.
         let showing = laid(
-            renders, { self.gallery(3).node }, width: 1000, height: 575.36).patch
+            renders, { self.carousel(3).node }, width: 1000, height: 575.36).patch
 
         assertCard(showing, 0, Rect(x: 412, y: 163.68, width: 176, height: 248))
         XCTAssertEqual(scale(showing, 0), 1.1 * 1.375, accuracy: 0.001)
@@ -384,7 +384,7 @@ final class GalleryViewTests: XCTestCase {
         let renders = Renders()
         let showing = laid(
             renders,
-            { self.gallery(3).itemSize(width: 100, height: 100).node }).patch
+            { self.carousel(3).itemSize(width: 100, height: 100).node }).patch
 
         // Half of 352 is 176, which is 1.76 cards, and 400 within 116 is 3.45
         // - so the ceiling answers, and a 100-square card is drawn at 137.5.
@@ -394,18 +394,18 @@ final class GalleryViewTests: XCTestCase {
 
     // MARK: - What the user swipes
 
-    /// A gallery told to darken puts most of what a far card wears into the
+    /// A carousel told to darken puts most of what a far card wears into the
     /// SHADE and keeps the card nearly opaque - which is the whole point, a
     /// faded card on a wheel showing the card behind it rather than the page.
     func testAShadedGalleryDarkensWhereItWouldHaveFaded() {
-        let plain = settled { self.gallery(5).node }
+        let plain = settled { self.carousel(5).node }
 
         guard let without = placements(plain).card(4)?.opacity else {
             return XCTFail("a far card said nothing about how opaque it is")
         }
 
         let shaded = settled {
-            self.gallery(5)
+            self.carousel(5)
                 .shade {
                     Rectangle()
                         .fill(Color(hex: 0x000000))
@@ -441,12 +441,12 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// Both strengths are the author's, and nought turns each one off - so a
-    /// gallery can darken without fading at all, which is what a run on a dark
+    /// carousel can darken without fading at all, which is what a run on a dark
     /// page wants.
     func testEachStrengthIsTheAuthorsToTurnDown() {
-        func farCard(_ build: (GalleryView<Range<Int>, Int>) -> GalleryView<Range<Int>, Int>)
+        func farCard(_ build: (CarouselView<Range<Int>, Int>) -> CarouselView<Range<Int>, Int>)
             -> (opacity: Double, shade: Double) {
-            let card = board(settled { build(self.gallery(5)).node }).children[4]
+            let card = board(settled { build(self.carousel(5)).node }).children[4]
 
             guard case .number(let opacity)? = card.properties[.opacity] else { return (1, 0) }
 
@@ -473,7 +473,7 @@ final class GalleryViewTests: XCTestCase {
             """)
 
         XCTAssertEqual(none.opacity, 1, accuracy: 0.001, """
-            a gallery told to fade by nought leaves its far cards as opaque as \
+            a carousel told to fade by nought leaves its far cards as opaque as \
             the one in front, whatever else they wear
             """)
 
@@ -485,7 +485,7 @@ final class GalleryViewTests: XCTestCase {
     func testAStrengthOutsideTheRangeIsHeldToIt() {
         func shade(of amount: Double) -> Double {
             placements(settled {
-                self.gallery(5)
+                self.carousel(5)
                     .shade(amount: amount) {
                         Rectangle()
                             .fill(Color(hex: 0x000000))
@@ -498,17 +498,17 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertEqual(shade(of: -2), 0, accuracy: 0.001, "and below is none of it")
     }
 
-    /// A SHAPE CHANGED KEEPS THE RUN WHERE IT STANDS: a gallery at its fourth card stands there in its new shape -
+    /// A SHAPE CHANGED KEEPS THE RUN WHERE IT STANDS: a carousel at its fourth card stands there in its new shape -
     /// the position not written and no handler of it run, no card made anew.
     func testAChangedShapeKeepsTheRunWhereItStands() throws {
         let renders = Renders()
-        let shape = State(wrappedValue: GalleryLayout.wheel)
+        let shape = State(wrappedValue: CarouselLayout.wheel)
         let position = State(wrappedValue: 3)
         var writes = 0
         position.storage.keep = { _ in writes += 1 }
         var heard: [Int] = []
         func tree() -> Node {
-            gallery(6).layout(shape.wrappedValue).position(position.projectedValue)
+            carousel(6).layout(shape.wrappedValue).position(position.projectedValue)
                 .onPositionChanged { heard.append($0) }.node
         }
         let wheel = placements(laid(renders, tree).patch)
@@ -532,7 +532,7 @@ final class GalleryViewTests: XCTestCase {
             Renderer.shared.clearInvalidation()
             Renderer.shared.clearStates()
             let renders = Renders()
-            func tree() -> Node { (body.map { gallery(5).layoutBodies($0) } ?? gallery(5)).node }
+            func tree() -> Node { (body.map { carousel(5).layoutBodies($0) } ?? carousel(5)).node }
             _ = laid(renders, tree)
             return try XCTUnwrap(program).answered().children.map(\.body)
         }
@@ -540,18 +540,18 @@ final class GalleryViewTests: XCTestCase {
         let following = try bodies(.followsLayout(response: .milliseconds(300), damping: 0.8))
 
         XCTAssertFalse(plain.isEmpty)
-        XCTAssertTrue(plain.allSatisfy { $0 == nil }, "none of its own: the gallery's layout decides")
+        XCTAssertTrue(plain.allSatisfy { $0 == nil }, "none of its own: the carousel's layout decides")
         XCTAssertTrue(
             following.allSatisfy { $0 == .followsLayout(response: .milliseconds(300), damping: 0.8) },
             "behind its place as the hand carries it")
     }
 
-    /// THE GALLERY'S OWN BODY IS NOT ITS CARDS': `layoutBody` is how the gallery comes onto its place in the layout
-    /// holding it, `layoutBodies` how each card comes onto its place in the gallery - neither stands for the other.
+    /// THE GALLERY'S OWN BODY IS NOT ITS CARDS': `layoutBody` is how the carousel comes onto its place in the layout
+    /// holding it, `layoutBodies` how each card comes onto its place in the carousel - neither stands for the other.
     func testTheGallerysOwnBodyIsNotItsCards() throws {
         let own = LayoutBody.onChange(response: .milliseconds(160))
         let cards = LayoutBody.followsLayout(response: .milliseconds(300), damping: 0.8)
-        func said(_ tree: @escaping () -> Node) throws -> (gallery: LayoutBody?, cards: [LayoutBody?]) {
+        func said(_ tree: @escaping () -> Node) throws -> (carousel: LayoutBody?, cards: [LayoutBody?]) {
             Renderer.shared.clearInvalidation()
             Renderer.shared.clearStates()
             _ = laid(Renders(), tree)
@@ -559,21 +559,21 @@ final class GalleryViewTests: XCTestCase {
                 tree().properties[ViewContract.layoutBody.token].flatMap(LayoutBody.init(memberValue:)),
                 try XCTUnwrap(program).answered().children.map(\.body))
         }
-        let ownAlone = try said { self.gallery(5).layoutBody(own).node }
-        let cardsAlone = try said { self.gallery(5).layoutBodies(cards).node }
-        let both = try said { self.gallery(5).layoutBodies(cards).layoutBody(own).node }
+        let ownAlone = try said { self.carousel(5).layoutBody(own).node }
+        let cardsAlone = try said { self.carousel(5).layoutBodies(cards).node }
+        let both = try said { self.carousel(5).layoutBodies(cards).layoutBody(own).node }
 
-        XCTAssertEqual(ownAlone.gallery, own, "the gallery's own, for the layout holding it")
+        XCTAssertEqual(ownAlone.carousel, own, "the carousel's own, for the layout holding it")
         XCTAssertFalse(ownAlone.cards.isEmpty)
         XCTAssertTrue(ownAlone.cards.allSatisfy { $0 == nil }, "and none of its cards'")
-        XCTAssertNil(cardsAlone.gallery, "the cards' body is not the gallery's")
+        XCTAssertNil(cardsAlone.carousel, "the cards' body is not the carousel's")
         XCTAssertTrue(cardsAlone.cards.allSatisfy { $0 == cards })
-        XCTAssertEqual(both.gallery, own)
+        XCTAssertEqual(both.carousel, own)
         XCTAssertTrue(both.cards.allSatisfy { $0 == cards }, "each said where it was said")
     }
 
-    /// A CARD SAYING ITS OWN BODY IS THAT BODY, over the one its gallery gives every card, as a layout's child is -
-    /// and with the gallery giving none.
+    /// A CARD SAYING ITS OWN BODY IS THAT BODY, over the one its carousel gives every card, as a layout's child is -
+    /// and with the carousel giving none.
     func testACardsOwnBodyWinsOverItsGallerys() throws {
         let own = LayoutBody.none
         let cards = LayoutBody.followsLayout(response: .milliseconds(300), damping: 0.8)
@@ -581,17 +581,17 @@ final class GalleryViewTests: XCTestCase {
             Renderer.shared.clearInvalidation()
             Renderer.shared.clearStates()
             func tree() -> Node {
-                let gallery = GalleryView(0..<3) { number in
+                let carousel = CarouselView(0..<3) { number in
                     if number == 0 { Text("\(number)").layoutBody(own) } else { Text("\(number)") }
                 }
-                return (bodies.map { gallery.layoutBodies($0) } ?? gallery).node
+                return (bodies.map { carousel.layoutBodies($0) } ?? carousel).node
             }
             _ = laid(Renders(), tree)
             return try XCTUnwrap(program).answered().children.map(\.body)
         }
 
         XCTAssertEqual(try answered(cards), [own, cards, cards])
-        XCTAssertEqual(try answered(nil), [own, nil, nil], "a card's own, where its gallery gives none")
+        XCTAssertEqual(try answered(nil), [own, nil, nil], "a card's own, where its carousel gives none")
     }
 
     /// A RUN SENT TO A CARD NAMES NONE ON THE WAY: the position written, the
@@ -602,7 +602,7 @@ final class GalleryViewTests: XCTestCase {
         let shown = State(1)
         var heard: [Int] = []
         func tree() -> Node {
-            gallery(5).position(shown.projectedValue).onPositionChanged { heard.append($0) }.node
+            carousel(5).position(shown.projectedValue).onPositionChanged { heard.append($0) }.node
         }
         let showing = laid(renders, tree)
         let board = Renderer.shared.board
@@ -627,7 +627,7 @@ final class GalleryViewTests: XCTestCase {
     func testATapActivatesTheCardInFront() async throws {
         var heard: [Int] = []
         let renders = Renders()
-        let shown = laid(renders, { self.gallery(5).onItemActivated { heard.append($0) }.node })
+        let shown = laid(renders, { self.carousel(5).onItemActivated { heard.append($0) }.node })
         let cards = try XCTUnwrap(find(.layout, in: shown.whole)).children.compactMap { $0.events?[.tapped] }
 
         XCTAssertEqual(cards.count, 5, "every card hears a tap")
@@ -649,7 +649,7 @@ final class GalleryViewTests: XCTestCase {
         let renders = Renders()
         let position = State(0)
         func tree() -> Node {
-            gallery(5).position(position.projectedValue)
+            carousel(5).position(position.projectedValue)
                 .onItemActivated { heard.append("opened \($0) first") }
                 .onItemActivated(policy: .runConcurrently) { heard.append("opened \($0) second") }
                 .onPositionChanged { heard.append("at \($0) first") }
@@ -680,7 +680,7 @@ final class GalleryViewTests: XCTestCase {
         let position = State(0)
         var heard: [Int] = []
         func tree() -> Node {
-            GalleryView(0..<3) { Text("\($0)") }
+            CarouselView(0..<3) { Text("\($0)") }
                 .position(position.projectedValue)
                 .onPositionChanged(policy: .ignoreWhileRunning) { _ in
                     heard.append(1)
@@ -699,17 +699,17 @@ final class GalleryViewTests: XCTestCase {
         _ = await settle()
     }
 
-    /// A HANDLER OF THE POSITION NO LONGER WRITTEN ENDS ITS RUN as the gallery is built without it, with no other
+    /// A HANDLER OF THE POSITION NO LONGER WRITTEN ENDS ITS RUN as the carousel is built without it, with no other
     /// position coming, as an element's handler does.
     func testAHandlerOfThePositionNoLongerWrittenEndsItsRun() async {
         let renders = Renders()
         let (position, hears) = (State(0), State(true))
         let gate = Gate(.ignoreWhileRunning)
         func tree() -> Node {
-            let gallery = GalleryView(0..<3) { Text("\($0)") }.position(position.projectedValue)
+            let carousel = CarouselView(0..<3) { Text("\($0)") }.position(position.projectedValue)
             return (hears.wrappedValue
-                ? gallery.onPositionChanged(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
-                : gallery).node
+                ? carousel.onPositionChanged(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
+                : carousel).node
         }
         _ = renders.render(tree())
         position.wrappedValue = 1
@@ -726,19 +726,19 @@ final class GalleryViewTests: XCTestCase {
         await gate.endEveryRun()
     }
 
-    /// A gallery the user may not swipe still answers a tap on the card in front: nothing scrolls, so the
+    /// A carousel the user may not swipe still answers a tap on the card in front: nothing scrolls, so the
     /// target stands where the card does.
     func testAGalleryNobodyMaySwipeAnswersATapOnItsCardInFront() throws {
         let renders = Renders()
-        let shown = laid(renders, { self.gallery(5).isSwipeEnabled(false).onItemActivated { _ in }.node })
+        let shown = laid(renders, { self.carousel(5).isSwipeEnabled(false).onItemActivated { _ in }.node })
 
-        XCTAssertNotNil(tappable(in: shown.whole), "the gallery laid no target")
+        XCTAssertNotNil(tappable(in: shown.whole), "the carousel laid no target")
     }
 
-    /// A gallery nobody asked for a tap lays no target at all.
+    /// A carousel nobody asked for a tap lays no target at all.
     func testAGalleryNobodyAskedForATapAnswersNone() throws {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(5).node }).whole
+        let showing = laid(renders, { self.carousel(5).node }).whole
 
         XCTAssertNil(tappable(in: showing))
     }
@@ -750,7 +750,7 @@ final class GalleryViewTests: XCTestCase {
     @MainActor
     func testTheCardInFrontIsPressedWhileTheTapIsAnswered() async throws {
         let renders = Renders()
-        let view = gallery(5).onItemActivated { _ in }
+        let view = carousel(5).onItemActivated { _ in }
         let showing = laid(renders, { view.node }).whole
 
         let target = try XCTUnwrap(tappable(in: showing))
@@ -787,7 +787,7 @@ final class GalleryViewTests: XCTestCase {
         return nil
     }
 
-    /// The box a tap is answered on, if the gallery laid one.
+    /// The box a tap is answered on, if the carousel laid one.
     private func tappable(in patch: HostPatch) -> HostPatch? {
         func walk(_ node: HostPatch) -> HostPatch? {
             if node.events?[.tapped] != nil { return node }
@@ -818,11 +818,11 @@ final class GalleryViewTests: XCTestCase {
         return found
     }
 
-    /// A gallery nobody may swipe hears no hand: the user's hand is stopped,
+    /// A carousel nobody may swipe hears no hand: the user's hand is stopped,
     /// and the cards still stand where the run puts them.
     func testAGalleryNobodyMaySwipeHearsNoHand() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).isSwipeEnabled(false).node }).whole
+        let showing = laid(renders, { self.carousel(3).isSwipeEnabled(false).node }).whole
 
         XCTAssertEqual(find(.layout, in: showing)?.moved.count, 0)
         XCTAssertNotNil(find(.layout, in: showing))
@@ -832,7 +832,7 @@ final class GalleryViewTests: XCTestCase {
     func testAnEmptyGalleryShowsWhatItWasGiven() {
         let renders = Renders()
         let patch = renders.render(
-            GalleryView([Int]()) { number in Text("\(number)") }
+            CarouselView([Int]()) { number in Text("\(number)") }
                 .emptyView { Text("nothing here") }
                 .node)
 
@@ -847,7 +847,7 @@ final class GalleryViewTests: XCTestCase {
     /// the room answers where the cards go.
     func testTheCardsArePlacedByALayoutProgram() throws {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).node }).whole
+        let showing = laid(renders, { self.carousel(3).node }).whole
         let placer = board(showing)
 
         XCTAssertNotNil(program, "the layout runs a program")
@@ -865,21 +865,21 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// The shade is a NUMBER to the host, and its ABSENCE is a number too: a
-    /// gallery with no shade view answers `unshaded`, which is the one value an
+    /// carousel with no shade view answers `unshaded`, which is the one value an
     /// opacity cannot be, and one with a shade answers what the arithmetic
     /// said. Without that the host could not tell a card wearing NONE of a
     /// shade from a run that has no shade at all, both of which say nought.
     func testAGallerySaysWhetherItHasAShadeAtAll() {
-        let bare = placements(laid(Renders(), { self.gallery(3).node }).whole)
+        let bare = placements(laid(Renders(), { self.carousel(3).node }).whole)
 
         XCTAssertEqual(bare.first?.shade, Placement.unshaded, """
-            a gallery given no shade view says so on every card, whatever \
+            a carousel given no shade view says so on every card, whatever \
             the arithmetic answered
             """)
 
         let shaded = placements(
             laid(Renders(), {
-                self.gallery(3)
+                self.carousel(3)
                     .shade {
                         Rectangle()
                             .fill(.black)
@@ -892,22 +892,22 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// A CHANGE OF LAYOUT REACHES THE CARDS - end to end, through the number:
-    /// the layout is read in the gallery's body, so another layout is a change
+    /// the layout is read in the carousel's body, so another layout is a change
     /// of the description, and the program the render hands the host again
     /// puts the cards where the new layout says.
     func testAChangeOfLayoutReachesTheCards() {
         let renders = Renders()
 
-        _ = laid(renders, { self.gallery(3).node })
+        _ = laid(renders, { self.carousel(3).node })
 
-        let lined = placements(renders.render(self.gallery(3).layout(.row).node))
-        let fanned = placements(renders.render(self.gallery(3).layout(.fan).node))
+        let lined = placements(renders.render(self.carousel(3).layout(.row).node))
+        let fanned = placements(renders.render(self.carousel(3).layout(.fan).node))
 
         // THE CARD BEHIND, never the one in front: the front card stands in
         // the middle of the room whatever layout the run is in, and it is where
         // its NEIGHBORS go that the layouts disagree about.
         guard let row = lined.card(2)?.bounds, let fan = fanned.card(2)?.bounds else {
-            return XCTFail("the gallery placed no cards")
+            return XCTFail("the carousel placed no cards")
         }
 
         XCTAssertNotEqual(row, fan, "the cards stand where the layout they were last told puts them")

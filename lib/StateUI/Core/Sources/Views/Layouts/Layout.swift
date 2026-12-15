@@ -605,7 +605,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
     }
 
     /// The same layout telling `handler` each target the run names, as it names it: what a composed control
-    /// keeps a value of its own by - `GalleryView`'s position.
+    /// keeps a value of its own by - `CarouselView`'s position.
     func onNamed(_ handler: @escaping (Parameters) -> Void) -> Self {
         var copy = self
         copy.named = handler

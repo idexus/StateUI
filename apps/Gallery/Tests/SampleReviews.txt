@@ -22,6 +22,7 @@ ButtonMenuSample.swift 1455d881f5db8818
 ButtonRoleSample.swift 1920e6816dadf32d
 ButtonSample.swift cfa80015cffc29dd
 CanvasSample.swift 3e85d416b4b954a6
+CarouselViewSample.swift d890a39d7241ef0d
 ChangingDeckSample.swift b17548a6ee65e0bd
 ClipboardSample.swift d23bb53880359dd6
 ColorPickerSample.swift 74801b0646fe1789
@@ -50,7 +51,6 @@ EnvironmentSample.swift 3e4f00d83c096f1e
 FilesSample.swift 04a84d96eb6ab7ef
 FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift 082c10765b6f8526
-GalleryViewSample.swift d97018cf7c761197
 GateSample.swift 7d1055a3324e7b4c
 GeometryReaderSample.swift ec7faf4fb7b92890
 GridSample.swift b3017e650c203156
@@ -75,7 +75,7 @@ LayoutAxesSample.swift 9f4dd21e01fc4719
 LayoutDirectionSample.swift 68f4c9a080304ff0
 LayoutKeyframesSample.swift 0ca1652f3669f216
 LayoutParametersSample.swift dc4d721ef944deef
-LayoutSample.swift 762a1681bed24900
+LayoutSample.swift bc0a671b35bec888
 LifecycleSample.swift 9a34ecd86f9bb518
 LifetimeSample.swift 7c28db91d90a9eb2
 LightTableSample.swift 13f211f7b9a05270
@@ -108,7 +108,7 @@ PlatformSupportSample.swift bb86f919e5a8d199
 PointerSample.swift 93c63935c19a3e0c
 PollSample.swift dad6331997779485
 PopoverSample.swift f84ba59d947f81ad
-PositionDotsSample.swift cacacca4cee99428
+PositionDotsSample.swift 7d02bb338ba74692
 ProgressBarSample.swift 58bd44271f32e461
 PropertyReadsSample.swift 823fa1ffe18f80b6
 ReaderSample.swift a3d69fbf8a9a4817

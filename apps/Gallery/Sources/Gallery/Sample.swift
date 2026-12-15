@@ -53,7 +53,7 @@ protocol SampleContent {
 
     /// Whether an example is given the WINDOW's height rather than its own -
     /// true for an example that scrolls itself, such as a `ScrollView`,
-    /// `GalleryView`, or WebView.
+    /// `CarouselView`, or WebView.
     ///
     /// Such an example needs a bounded height, and stating one in points is the
     /// wrong way to bound it: a list of `.height(240)` shows the same

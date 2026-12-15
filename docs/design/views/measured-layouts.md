@@ -1,12 +1,12 @@
 # Measured layouts
 
 Some views place their children by arithmetic over a measurement rather than
-by a layout the host knows: a frame report, a custom layout, and the gallery
+by a layout the host knows: a frame report, a custom layout, and the carousel
 built on one. The arithmetic runs in engines on the host's frames, so a run of
 views can follow a finger with no view built.
 
 ```text
-  GalleryView
+  CarouselView
    ├── Layout: the cards, the wheel's, fan's, row's or deck's
    │     arithmetic, the phase the card in front, a scroll the hand
    │     (layout.md)
@@ -115,12 +115,12 @@ for whatever its children reach, and a placement free to sit outside the room
 then reaches further the more room it is given: the room grows the
 placements, the placements grow the room, and the layout pass never settles.
 Where the parent states a size there is nothing to watch for; where it does
-not, the answer is capped. `GalleryView` holds a card to 1.375 times its
+not, the answer is capped. `CarouselView` holds a card to 1.375 times its
 stated size for this reason.
 
-## Gallery view
+## Carousel view
 
-`GalleryView` is a `Layout` with the arithmetic of four shapes written,
+`CarouselView` is a `Layout` with the arithmetic of four shapes written,
 its phase the card in front and its snaps one a card. The run follows a
 finger, a trackpad and a wheel with no view built, nothing compared and no
 message sent; the one render is the card crossing, which tells the rest of the
@@ -135,13 +135,13 @@ run's motion set out (layout.md, where a motion set out), the card that
 goes out the way the hand goes and tucks under the next, and it is swiped a
 card at a time (layout.md, a swipe); its cards behind are shaded, never
 faded, as a faded one would show the card under it. A change of shape is read in the
-gallery's body, so it is a change of the description: the cards land where the
-new shape says. A body the gallery gives its items (`layoutBodies`) is each card
+carousel's body, so it is a change of the description: the cards land where the
+new shape says. A body the carousel gives its items (`layoutBodies`) is each card
 holder's `layoutBody`, so every card is a body as a custom layout's view is; a
 card saying its own (`layoutBody`) gives its holder that one instead
 (layout.md, bodies).
 
-- The asked position is a closure, not a read: read in the gallery's body it
+- The asked position is a closure, not a read: read in the carousel's body it
   would make that body a reader, and every card crossed would describe the
   whole deck for a picture none of them changes. The watcher is a view of its
   own beside the deck (composition.md, a watcher is a view of its own).
@@ -154,13 +154,13 @@ card saying its own (`layoutBody`) gives its holder that one instead
   takes every frame beside it. A tap is what activates a card: a composed
   view states no role a keyboard or a screen reader acts on
   ([accessibility and automation](modifiers.md#accessibility-and-automation)).
-- A gallery nobody may swipe has no scroll: an assigned position places the
+- A carousel nobody may swipe has no scroll: an assigned position places the
   cards there, and the card in front answers a tap itself.
 
 The hand carries the card in front: it turns the run by one card as it travels
 as far as that card moves for one, whatever size the room draws the run - the
 custom layout's own unit ([the hand](layout.md#the-hand)), with no
-number of the gallery's.
+number of the carousel's.
 
 The run is fitted to its room by a scale, not a rectangle. A card takes at most
 half the room's width and stands within its height, the smaller answering, so
@@ -180,13 +180,13 @@ rather than the page; a shade darkens what is there, and the card in front
 wears none of it. With a shade the fade drops to a quarter: a card that only
 darkens reads as lit differently rather than as further away, and a little fade
 is what puts it behind. A strength out of range is held to 0...1 with a
-complaint rather than refused, so a gallery still being written keeps working.
+complaint rather than refused, so a carousel still being written keeps working.
 
 The wheel's turn is drawn flat, `ViewTransform.turn`, the same picture on every
 platform (modifiers.md, turning out of the screen plane).
 
 
-The gallery's cards stand in reading order, as a stack's views do: its
+The carousel's cards stand in reading order, as a stack's views do: its
 layout mirrors right to left (`mirrorsRightToLeft(true)`, layout.md,
 right to left), the next card on the left and a swipe to the right moving the
 run on.

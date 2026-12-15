@@ -322,7 +322,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testATrackpadPushTurnsARunOfCards() throws {
         let positions = Received<Int>()
         let host = AppKitRuntime.running {
-            GalleryView(0..<7) { number in Text("\(number)") }
+            CarouselView(0..<7) { number in Text("\(number)") }
                 .onPositionChanged { positions.values.append($0) }
         }
         defer { host.finish() }
@@ -357,7 +357,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// move says whose it is.
     @MainActor
     func testAGestureAcrossTheRunIsLeftToWhatHoldsIt() throws {
-        let host = AppKitRuntime.running { GalleryView(0..<7) { number in Text("\(number)") } }
+        let host = AppKitRuntime.running { CarouselView(0..<7) { number in Text("\(number)") } }
         defer { host.finish() }
         let layout = try XCTUnwrap(Self.layout(in: host))
         func reader(_ event: NSEvent) -> Bool { Self.taken(by: layout, event) }

@@ -2,7 +2,7 @@
 
 An application builds its interface out of composed views - `View`s -
 and the library builds several of its own the same way: `GeometryReader`,
-`Layout`, `GalleryView`, the inspector. A
+`Layout`, `CarouselView`, the inspector. A
 composed view is a value that says what it is made of; the differ decides when
 that is read.
 
@@ -75,7 +75,7 @@ built again when the state moves, while everything around it is carried.
 An engine runs on the host's frames, outside any render, and a layout's
 arithmetic is asked there too: a state either reads makes nothing a reader.
 A value that decides what a view looks like must be read in the body and
-handed to the arithmetic. `GalleryView` reads its shape and whether its
+handed to the arithmetic. `CarouselView` reads its shape and whether its
 cards are animating in its body for this reason: read only inside the
 arithmetic, a change of shape would move nothing, ask nothing again, and
 leave the cards in the shape they were last placed in.
@@ -89,12 +89,12 @@ makes that whole view rebuild for every change it watches.
 
 The library's own composed views put such a watcher in a view of its own: an
 empty view beside the ones it serves, reading the value so the read is its
-own. `GalleryView`'s `Watcher` watches the asked position, and every card
+own. `CarouselView`'s `Watcher` watches the asked position, and every card
 crossed rebuilds that empty view rather than the deck. Handlers that need
 the value when they fire ask it through a closure rather than reading it at
 build.
 
-A watcher is for an action on a change - the gallery's run sent to the asked
+A watcher is for an action on a change - the carousel's run sent to the asked
 card, its report. A value an element shows of a state it was handed is read
 by the element itself as the differ describes it
 (core/invalidation.md#an-element-reads-what-it-was-handed), with no view of
@@ -105,7 +105,7 @@ its own beside it.
 The differ finds a composed view's `@State` by walking its stored properties,
 into structs, enums and collections, since a view may keep another view - and
 that view's state - in a stored property. The walk stops at any class. A
-composed view that holds data - a layout's items, a list's sections, a gallery's
+composed view that holds data - a layout's items, a list's sections, a carousel's
 cards and their face closure - keeps it behind a class (`Source`, a list's
 `ItemsSource`), so
 the walk does not visit every field of every item on every render to find

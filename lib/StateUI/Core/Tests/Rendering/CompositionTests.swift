@@ -5,7 +5,7 @@
 //
 // A `View` is what a piece of interface IS in this library, and the
 // question every one of them answers is: how does a caller configure it? The
-// library answers with MODIFIERS - `GalleryView(cards).position($x)`
+// library answers with MODIFIERS - `CarouselView(cards).position($x)`
 // - which is the same answer every control gives, because the rule is written
 // down for controls: only the value that gives a control its purpose goes in
 // the initializer.
@@ -73,7 +73,7 @@ final class CompositionTests: XCTestCase {
     }
 
     /// And the other half of the same rule: a view that takes configuration
-    /// has somewhere to put it, so every gallery view with private
+    /// has somewhere to put it, so every carousel view with private
     /// configuration offers a modifier for it.
     ///
     /// Weaker than it sounds and deliberately so - it counts modifiers rather

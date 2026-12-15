@@ -72,7 +72,7 @@ Badge()
 Write a component-specific modifier before common view modifiers. A common
 modifier such as `margin` returns StateUI's modified wrapper, whose surface is
 the shared view contract rather than the original component's custom methods.
-The library's own composed views - `ItemsView`, `GalleryView`,
+The library's own composed views - `ItemsView`, `CarouselView`,
 `Layout`, `PositionDots` - take their own modifiers and the common ones
 in any order, as a control does.
 
@@ -415,7 +415,7 @@ STATEUI_TALLY=1 stateui run --project apps/Gallery --host android --device emula
 
 ### Complaints
 
-When an application hands the library something it cannot use - a gallery's
+When an application hands the library something it cannot use - a carousel's
 fade of 1.4, a write from a run that a later event, or its element leaving,
 superseded - the library carries on
 with what it can use and says so once per process - in the host's log, where

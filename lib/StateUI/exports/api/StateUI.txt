@@ -158,6 +158,12 @@ swift.conformance Capsule: StateUI.Views
 swift.conformance Capsule: Swift.Sendable
 swift.conformance CapsuleContract: StateUI.WornContract
 swift.conformance CapsuleContract: Swift.Sendable
+swift.conformance CarouselLayout: Swift.Equatable
+swift.conformance CarouselLayout: Swift.Hashable
+swift.conformance CarouselLayout: Swift.Sendable
+swift.conformance CarouselView: StateUI.View
+swift.conformance CarouselView: StateUI.Views
+swift.conformance CarouselView: Swift.Sendable
 swift.conformance ChoiceElementContract: StateUI.Tier
 swift.conformance ChoiceElementContract: StateUI.WornContract
 swift.conformance ChoiceElementContract: Swift.Sendable
@@ -337,12 +343,6 @@ swift.conformance FormFactor: Swift.Equatable
 swift.conformance FormFactor: Swift.Hashable
 swift.conformance FormFactor: Swift.RawRepresentable
 swift.conformance FormFactor: Swift.Sendable
-swift.conformance GalleryLayout: Swift.Equatable
-swift.conformance GalleryLayout: Swift.Hashable
-swift.conformance GalleryLayout: Swift.Sendable
-swift.conformance GalleryView: StateUI.View
-swift.conformance GalleryView: StateUI.Views
-swift.conformance GalleryView: Swift.Sendable
 swift.conformance Gate: Swift.Sendable
 swift.conformance GatePolicy: Swift.Equatable
 swift.conformance GatePolicy: Swift.Sendable
@@ -1195,6 +1195,7 @@ swift.enum ButtonRole: enum ButtonRole
 swift.enum Cadence: enum Cadence
 swift.enum CanvasContract: enum CanvasContract
 swift.enum CapsuleContract: enum CapsuleContract
+swift.enum CarouselLayout: enum CarouselLayout
 swift.enum ChoiceElementContract: enum ChoiceElementContract
 swift.enum ClickElementContract: enum ClickElementContract
 swift.enum ColorPickerContract: enum ColorPickerContract
@@ -1229,7 +1230,6 @@ swift.enum FocusElementContract: enum FocusElementContract
 swift.enum FontElementContract: enum FontElementContract
 swift.enum FontWeight: enum FontWeight
 swift.enum FormFactor: enum FormFactor
-swift.enum GalleryLayout: enum GalleryLayout
 swift.enum GesturePhase: enum GesturePhase
 swift.enum Glass.Clarity: enum Clarity
 swift.enum GridContract: enum GridContract
@@ -1450,6 +1450,10 @@ swift.enum.case ButtonRole.normal: case normal
 swift.enum.case ButtonRole.primary: case primary
 swift.enum.case Cadence.always: case always
 swift.enum.case Cadence.every(_:): case every(Duration)
+swift.enum.case CarouselLayout.deck: case deck
+swift.enum.case CarouselLayout.fan: case fan
+swift.enum.case CarouselLayout.row: case row
+swift.enum.case CarouselLayout.wheel: case wheel
 swift.enum.case ContentMode.center: case center
 swift.enum.case ContentMode.fill: case fill
 swift.enum.case ContentMode.fit: case fit
@@ -1508,10 +1512,6 @@ swift.enum.case FormFactor.tablet: case tablet
 swift.enum.case FormFactor.television: case television
 swift.enum.case FormFactor.unknown: case unknown
 swift.enum.case FormFactor.watch: case watch
-swift.enum.case GalleryLayout.deck: case deck
-swift.enum.case GalleryLayout.fan: case fan
-swift.enum.case GalleryLayout.row: case row
-swift.enum.case GalleryLayout.wheel: case wheel
 swift.enum.case GesturePhase.began: case began
 swift.enum.case GesturePhase.cancelled: case cancelled
 swift.enum.case GesturePhase.changed: case changed
@@ -1743,6 +1743,8 @@ swift.init CalendarDate.init(_:): init?(_ text: String)
 swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
 swift.init Capsule.init(): @MainActor init()
+swift.init CarouselView.init(_:content:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Content : View
+swift.init CarouselView.init(_:id:content:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Content : View
 swift.init ClockTime.init(_:): init?(_ text: String)
 swift.init ClockTime.init(hour:minute:second:millisecond:): init(hour: Int, minute: Int, second: Int = 0, millisecond: Int = 0)
 swift.init Color.init(hex:opacity:): init(hex: UInt32, opacity: Double = 1)
@@ -1767,8 +1769,6 @@ swift.init FileType.init(_:extensions:): init(_ caption: String, extensions: [St
 swift.init FontFamily.init(stringLiteral:): init(stringLiteral name: String)
 swift.init ForEach.init(_:content:): @MainActor init<Items, Content>(_ items: Items, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View, Items.Element : Hashable
 swift.init ForEach.init(_:id:content:): @MainActor init<Items, ID, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, ID : Hashable, Content : View
-swift.init GalleryView.init(_:content:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Content : View
-swift.init GalleryView.init(_:id:content:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Content : View
 swift.init Gate.init(_:): @MainActor init(_ policy: GatePolicy)
 swift.init GeometryReader.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping (Rect) -> Content) where Content : Views
 swift.init GeometryReader.init(in:content:): @MainActor init<Content>(in space: CoordinateSpace, @ViewBuilder content: @escaping (Rect) -> Content) where Content : Views
@@ -3009,6 +3009,214 @@ swift.method Capsule.translationY(_:): @MainActor func translationY(_ state: Bin
 swift.method Capsule.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Capsule.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method CarouselView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method CarouselView.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method CarouselView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method CarouselView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method CarouselView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method CarouselView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method CarouselView.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method CarouselView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method CarouselView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method CarouselView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method CarouselView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method CarouselView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method CarouselView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method CarouselView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
+swift.method CarouselView.debugInfo(): @MainActor func debugInfo() -> String
+swift.method CarouselView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method CarouselView.dragValue(_:in:): @MainActor func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Self.Modified
+swift.method CarouselView.emptyView(_:): @MainActor func emptyView<Content>(@ViewBuilder _ content: () -> Content) -> CarouselView<Items, ID> where Content : View
+swift.method CarouselView.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method CarouselView.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method CarouselView.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method CarouselView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method CarouselView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method CarouselView.fade(_:): @MainActor func fade(_ amount: Double) -> CarouselView<Items, ID>
+swift.method CarouselView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method CarouselView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method CarouselView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method CarouselView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method CarouselView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method CarouselView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method CarouselView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
+swift.method CarouselView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
+swift.method CarouselView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method CarouselView.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.isSwipeEnabled(_:): @MainActor func isSwipeEnabled(_ value: Bool) -> CarouselView<Items, ID>
+swift.method CarouselView.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.itemSize(width:height:): @MainActor func itemSize(width: Double, height: Double) -> CarouselView<Items, ID>
+swift.method CarouselView.layout(_:): @MainActor func layout(_ layout: CarouselLayout) -> CarouselView<Items, ID>
+swift.method CarouselView.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> CarouselView<Items, ID>
+swift.method CarouselView.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method CarouselView.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method CarouselView.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method CarouselView.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method CarouselView.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method CarouselView.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method CarouselView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method CarouselView.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method CarouselView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method CarouselView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method CarouselView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method CarouselView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method CarouselView.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method CarouselView.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method CarouselView.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method CarouselView.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method CarouselView.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method CarouselView.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method CarouselView.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method CarouselView.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method CarouselView.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method CarouselView.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method CarouselView.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method CarouselView.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method CarouselView.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method CarouselView.onItemActivated(_:): @MainActor func onItemActivated(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> CarouselView<Items, ID>
+swift.method CarouselView.onItemActivated(gate:_:): @MainActor func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> CarouselView<Items, ID>
+swift.method CarouselView.onItemActivated(policy:_:): @MainActor func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> CarouselView<Items, ID>
+swift.method CarouselView.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method CarouselView.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method CarouselView.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method CarouselView.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method CarouselView.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method CarouselView.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method CarouselView.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method CarouselView.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method CarouselView.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method CarouselView.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method CarouselView.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method CarouselView.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method CarouselView.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method CarouselView.onPositionChanged(_:): @MainActor func onPositionChanged(_ handler: @escaping @MainActor @Sendable (Int) throws -> Void) -> CarouselView<Items, ID>
+swift.method CarouselView.onPositionChanged(gate:_:): @MainActor func onPositionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Int>) -> CarouselView<Items, ID>
+swift.method CarouselView.onPositionChanged(policy:_:): @MainActor func onPositionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Int>) -> CarouselView<Items, ID>
+swift.method CarouselView.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method CarouselView.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method CarouselView.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method CarouselView.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method CarouselView.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method CarouselView.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method CarouselView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method CarouselView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method CarouselView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
+swift.method CarouselView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method CarouselView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method CarouselView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method CarouselView.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method CarouselView.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method CarouselView.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method CarouselView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method CarouselView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method CarouselView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method CarouselView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
+swift.method CarouselView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method CarouselView.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method CarouselView.position(_:): @MainActor func position(_ state: Binding<Int>) -> CarouselView<Items, ID>
+swift.method CarouselView.release(_:): @MainActor func release(_ release: InteractionRelease) -> CarouselView<Items, ID>
+swift.method CarouselView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
+swift.method CarouselView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method CarouselView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method CarouselView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.shade(amount:_:): @MainActor func shade<Content>(amount: Double = 1, @ViewBuilder _ content: () -> Content) -> CarouselView<Items, ID> where Content : View
+swift.method CarouselView.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method CarouselView.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method CarouselView.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method CarouselView.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method CarouselView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method CarouselView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method CarouselView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method CarouselView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method CarouselView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method CarouselView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method CarouselView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method CarouselView.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method CarouselView.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method CarouselView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method CarouselView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method CarouselView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method CarouselView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ChosenFile.launch(): @discardableResult func launch() async throws -> Bool
 swift.method ChosenFile.read(): func read() async throws -> [UInt8]
 swift.method ChosenFile.read(atMost:): func read(atMost maximum: Int) async throws -> [UInt8]
@@ -4138,214 +4346,6 @@ swift.method FontElement.font(size:): @MainActor func font(size state: Binding<D
 swift.method FontElement.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
-swift.method GalleryView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
-swift.method GalleryView.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
-swift.method GalleryView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
-swift.method GalleryView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
-swift.method GalleryView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
-swift.method GalleryView.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
-swift.method GalleryView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
-swift.method GalleryView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
-swift.method GalleryView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method GalleryView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method GalleryView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method GalleryView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
-swift.method GalleryView.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
-swift.method GalleryView.debugInfo(): @MainActor func debugInfo() -> String
-swift.method GalleryView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
-swift.method GalleryView.dragValue(_:in:): @MainActor func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Self.Modified
-swift.method GalleryView.emptyView(_:): @MainActor func emptyView<Content>(@ViewBuilder _ content: () -> Content) -> GalleryView<Items, ID> where Content : View
-swift.method GalleryView.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
-swift.method GalleryView.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
-swift.method GalleryView.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
-swift.method GalleryView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
-swift.method GalleryView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method GalleryView.fade(_:): @MainActor func fade(_ amount: Double) -> GalleryView<Items, ID>
-swift.method GalleryView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
-swift.method GalleryView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method GalleryView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
-swift.method GalleryView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method GalleryView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method GalleryView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
-swift.method GalleryView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
-swift.method GalleryView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
-swift.method GalleryView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
-swift.method GalleryView.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.isSwipeEnabled(_:): @MainActor func isSwipeEnabled(_ value: Bool) -> GalleryView<Items, ID>
-swift.method GalleryView.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.itemSize(width:height:): @MainActor func itemSize(width: Double, height: Double) -> GalleryView<Items, ID>
-swift.method GalleryView.layout(_:): @MainActor func layout(_ layout: GalleryLayout) -> GalleryView<Items, ID>
-swift.method GalleryView.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> GalleryView<Items, ID>
-swift.method GalleryView.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
-swift.method GalleryView.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
-swift.method GalleryView.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
-swift.method GalleryView.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
-swift.method GalleryView.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method GalleryView.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
-swift.method GalleryView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
-swift.method GalleryView.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method GalleryView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
-swift.method GalleryView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
-swift.method GalleryView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
-swift.method GalleryView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
-swift.method GalleryView.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
-swift.method GalleryView.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
-swift.method GalleryView.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
-swift.method GalleryView.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
-swift.method GalleryView.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
-swift.method GalleryView.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
-swift.method GalleryView.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
-swift.method GalleryView.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
-swift.method GalleryView.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method GalleryView.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method GalleryView.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
-swift.method GalleryView.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
-swift.method GalleryView.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
-swift.method GalleryView.onItemActivated(_:): @MainActor func onItemActivated(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> GalleryView<Items, ID>
-swift.method GalleryView.onItemActivated(gate:_:): @MainActor func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> GalleryView<Items, ID>
-swift.method GalleryView.onItemActivated(policy:_:): @MainActor func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> GalleryView<Items, ID>
-swift.method GalleryView.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
-swift.method GalleryView.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method GalleryView.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method GalleryView.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
-swift.method GalleryView.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
-swift.method GalleryView.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
-swift.method GalleryView.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
-swift.method GalleryView.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
-swift.method GalleryView.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
-swift.method GalleryView.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method GalleryView.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method GalleryView.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method GalleryView.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method GalleryView.onPositionChanged(_:): @MainActor func onPositionChanged(_ handler: @escaping @MainActor @Sendable (Int) throws -> Void) -> GalleryView<Items, ID>
-swift.method GalleryView.onPositionChanged(gate:_:): @MainActor func onPositionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Int>) -> GalleryView<Items, ID>
-swift.method GalleryView.onPositionChanged(policy:_:): @MainActor func onPositionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Int>) -> GalleryView<Items, ID>
-swift.method GalleryView.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
-swift.method GalleryView.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
-swift.method GalleryView.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
-swift.method GalleryView.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
-swift.method GalleryView.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
-swift.method GalleryView.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
-swift.method GalleryView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method GalleryView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method GalleryView.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
-swift.method GalleryView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
-swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
-swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
-swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
-swift.method GalleryView.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
-swift.method GalleryView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
-swift.method GalleryView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
-swift.method GalleryView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
-swift.method GalleryView.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
-swift.method GalleryView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
-swift.method GalleryView.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method GalleryView.position(_:): @MainActor func position(_ state: Binding<Int>) -> GalleryView<Items, ID>
-swift.method GalleryView.release(_:): @MainActor func release(_ release: InteractionRelease) -> GalleryView<Items, ID>
-swift.method GalleryView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
-swift.method GalleryView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
-swift.method GalleryView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
-swift.method GalleryView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.shade(amount:_:): @MainActor func shade<Content>(amount: Double = 1, @ViewBuilder _ content: () -> Content) -> GalleryView<Items, ID> where Content : View
-swift.method GalleryView.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
-swift.method GalleryView.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method GalleryView.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
-swift.method GalleryView.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
-swift.method GalleryView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
-swift.method GalleryView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
-swift.method GalleryView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
-swift.method GalleryView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method GalleryView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method GalleryView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method GalleryView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
-swift.method GalleryView.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
-swift.method GalleryView.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
-swift.method GalleryView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
-swift.method GalleryView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method GalleryView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
-swift.method GalleryView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method GeometryReader.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method GeometryReader.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method GeometryReader.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -14111,6 +14111,7 @@ swift.property CalendarDate.text: var text: String { get }
 swift.property CalendarDate.year: var year: Int
 swift.property Canvas.body: @MainActor var body: Never { get }
 swift.property Capsule.body: @MainActor var body: Never { get }
+swift.property CarouselView.body: @MainActor var body: some View { get }
 swift.property ChosenFile.name: let name: String
 swift.property ClockTime.hour: var hour: Int
 swift.property ClockTime.millisecond: var millisecond: Int
@@ -14172,7 +14173,6 @@ swift.property Font.role: var role: TextRole? { get }
 swift.property Font.size: var size: Double? { get }
 swift.property Font.weight: var weight: FontWeight? { get }
 swift.property FontFamily.description: var description: String { get }
-swift.property GalleryView.body: @MainActor var body: some View { get }
 swift.property Gate.isBusy: @MainActor var isBusy: Bool { get }
 swift.property Gate.policy: nonisolated let policy: GatePolicy
 swift.property GeometryReader.body: @MainActor var body: some View { get }
@@ -14489,6 +14489,7 @@ swift.struct Button: @MainActor struct Button
 swift.struct CalendarDate: struct CalendarDate
 swift.struct Canvas: @MainActor struct Canvas
 swift.struct Capsule: @MainActor struct Capsule
+swift.struct CarouselView: @MainActor struct CarouselView<Items, ID> where Items : RandomAccessCollection, ID : Hashable
 swift.struct ChosenFile: struct ChosenFile
 swift.struct Clipboard: @MainActor struct Clipboard
 swift.struct ClockTime: struct ClockTime
@@ -14511,7 +14512,6 @@ swift.struct Font: struct Font
 swift.struct FontAttributes: struct FontAttributes
 swift.struct FontFamily: struct FontFamily
 swift.struct ForEach: @MainActor struct ForEach
-swift.struct GalleryView: @MainActor struct GalleryView<Items, ID> where Items : RandomAccessCollection, ID : Hashable
 swift.struct GatePolicy: struct GatePolicy
 swift.struct GeometryReader: @MainActor struct GeometryReader
 swift.struct Glass: struct Glass
@@ -15524,9 +15524,9 @@ swift.type.property ZStackContract.name: static var name: String { get }
 swift.typealias @SwiftDouble.Velocity: typealias Velocity = Double
 swift.typealias @SwiftNever.Body: typealias Body = Never
 swift.typealias @SwiftNever.Modified: typealias Modified = Never
+swift.typealias CarouselView.Modified: typealias Modified = CarouselView<Items, ID>
 swift.typealias Either.Modified: typealias Modified = ModifiedContent<Either<First, Second>> in extension where First : View, Second : View
 swift.typealias EventHandler: typealias EventHandler = @MainActor @Sendable () async throws -> Void
-swift.typealias GalleryView.Modified: typealias Modified = GalleryView<Items, ID>
 swift.typealias Insets.Velocity: typealias Velocity = Insets
 swift.typealias ItemsView.Modified: typealias Modified = ItemsView<ID>
 swift.typealias Label.Modified: typealias Modified = Label

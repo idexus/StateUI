@@ -3,13 +3,13 @@
 
 // A run of cards the user swipes through, in a shape one word chooses: a custom layout with the arithmetic of a
 // wheel, a fan, a row and a deck, its phase the card in front.
-// Design: docs/design/views/measured-layouts.md#gallery-view
+// Design: docs/design/views/measured-layouts.md#carousel-view
 
 /// One card at a time, swiped through, in a shape one word chooses.
 ///
 ///     @State private var shown = 0
 ///
-///     GalleryView(albums, id: \.title) { album in
+///     CarouselView(albums, id: \.title) { album in
 ///         AlbumFace(album)
 ///     }
 ///     .layout(.wheel)
@@ -17,15 +17,16 @@
 ///     .onItemActivated { title in open(title) }
 ///
 /// The initializer is the card's face, one card per item; where a card goes
-/// and which way it faces is the arrangement's. Give the gallery a bounded
+/// and which way it faces is the arrangement's. Give the carousel a bounded
 /// size, as it has none of its own - a `.height`, or a `.fill` row of a Grid -
 /// and the cards are fitted to it.
 ///
 /// A swipe settles on a card, and `.position(_:)` says which; assigning it
-/// moves the run. A tap on the card in front activates it, and
+/// moves the run. The run stops at the first and the last card: it does not
+/// wrap around from one end to the other. A tap on the card in front activates it, and
 /// `.onItemActivated` hears its identity. No
 /// view is rebuilt while the run moves: the one render is the card changing.
-public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
+public struct CarouselView<Items: RandomAccessCollection, ID: Hashable>: View {
     // State first: boxes are adopted by path, and the card faces stored below
     // may carry boxes of their own.
     // Design: docs/design/views/composition.md#state-declared-first
@@ -33,7 +34,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// Which card is in the middle, where no binding was lent.
     @State private var shown = 0
 
-    /// Which card is held down, by its identity: the gallery shows the press on
+    /// Which card is held down, by its identity: the carousel shows the press on
     /// the card's face, beneath the placement the run writes every frame.
     @State private var dipping: ID?
 
@@ -41,10 +42,10 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// walks - a position written travels there through it.
     @State private var turn = 0.0
 
-    /// The runs of what `onPositionChanged` asked for, each handler's its own, ended with the gallery.
+    /// The runs of what `onPositionChanged` asked for, each handler's its own, ended with the carousel.
     @State private var positionRuns = EventHandlers([])
 
-    /// The runs of what `onItemActivated` asked for, each handler's its own, ended with the gallery.
+    /// The runs of what `onItemActivated` asked for, each handler's its own, ended with the carousel.
     @State private var activationRuns = EventHandlers([])
 
     /// The items and their card face, behind a class so the state walk stops.
@@ -60,7 +61,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     private var activated: [GatedValueHandler<ID>] = []
 
     /// Which shape the cards stand in.
-    private var layout = GalleryLayout.wheel
+    private var layout = CarouselLayout.wheel
 
     /// How wide a card is, in device units.
     private var cardWidth = 176.0
@@ -86,7 +87,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// How far the fade goes, where the author said. See `fade`.
     private var fades: Double?
 
-    /// How each card moves as a body of the gallery's world, where the author said. See `layoutBodies`.
+    /// How each card moves as a body of the carousel's world, where the author said. See `layoutBodies`.
     private var cardBody: LayoutBody?
 
     /// What every view's modifiers wrote on it.
@@ -94,12 +95,12 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// One card per item, the item its identity.
     ///
-    ///     GalleryView(covers) { cover in
+    ///     CarouselView(covers) { cover in
     ///         Image(cover)
     ///     }
     ///
     /// - Parameters:
-    ///   - items: What the gallery shows, one card each.
+    ///   - items: What the carousel shows, one card each.
     ///   - content: The card's face, run for every item.
     public init<Content: View>(
         _ items: Items,
@@ -111,12 +112,12 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// The same, for items identified by the part `id` names - for items that
     /// are not `Hashable` whole or that repeat.
     ///
-    ///     GalleryView(chapters, id: \.number) { chapter in
+    ///     CarouselView(chapters, id: \.number) { chapter in
     ///         ChapterFace(chapter)
     ///     }
     ///
     /// - Parameters:
-    ///   - items: What the gallery shows, one card each.
+    ///   - items: What the carousel shows, one card each.
     ///   - id: Which part of an item is its identity - distinct across the
     ///     items, and stable while the item means the same card.
     ///   - content: The card's face, run for every item.
@@ -130,11 +131,11 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// Which shape the cards stand in - a wheel unless said.
     ///
-    ///     GalleryView(albums) { … }.layout(.fan)
+    ///     CarouselView(albums) { … }.layout(.fan)
     ///
     /// - Parameter layout: the shape.
-    /// - Returns: the gallery, in that shape.
-    public func layout(_ layout: GalleryLayout) -> Self {
+    /// - Returns: the carousel, in that shape.
+    public func layout(_ layout: CarouselLayout) -> Self {
         var copy = self
         copy.layout = layout
         return copy
@@ -145,14 +146,14 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///
     ///     @State private var shown = 0
     ///
-    ///     GalleryView(albums) { … }.position($shown)
+    ///     CarouselView(albums) { … }.position($shown)
     ///     Text(albums[shown].title)
     ///
-    /// Assigning it moves the run. A gallery nobody lends a binding to keeps
+    /// Assigning it moves the run. A carousel nobody lends a binding to keeps
     /// the card itself and still settles on one.
     ///
     /// - Parameter state: where the middle card is written and read.
-    /// - Returns: the gallery, keeping its card there.
+    /// - Returns: the carousel, keeping its card there.
     public func position(_ state: Binding<Int>) -> Self {
         var copy = self
         copy.pin = state
@@ -163,7 +164,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// its index.
     ///
     /// - Parameter handler: what to run, given the card's index.
-    /// - Returns: the gallery, telling that handler.
+    /// - Returns: the carousel, telling that handler.
     public func onPositionChanged(_ handler: @escaping @MainActor (Int) throws -> Void) -> Self {
         var copy = self
         copy.moved.append(GatedValueHandler(step: handler))
@@ -187,7 +188,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// Hears the user open the card in front, handed its identity.
     ///
-    ///     GalleryView(groups, id: \.route) { … }
+    ///     CarouselView(groups, id: \.route) { … }
     ///         .position($shown)
     ///         .onItemActivated { route in open(route) }
     ///
@@ -195,7 +196,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// user may swipe the run or not.
     ///
     /// - Parameter handler: what to run, given the card's identity.
-    /// - Returns: the gallery, answering its card's activation.
+    /// - Returns: the carousel, answering its card's activation.
     public func onItemActivated(_ handler: @escaping @MainActor (ID) throws -> Void) -> Self {
         var copy = self
         copy.activated.append(GatedValueHandler(step: handler))
@@ -227,7 +228,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// - Parameters:
     ///   - width: how wide a card is, against its height.
     ///   - height: how tall.
-    /// - Returns: the gallery, with cards that shape.
+    /// - Returns: the carousel, with cards that shape.
     public func itemSize(width: Double, height: Double) -> Self {
         var copy = self
         copy.cardWidth = max(1, width)
@@ -245,42 +246,42 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///   slows; a spring settles as springs do - `.nearest(_:)` onto the
     ///   nearest card, `.stay` where the hand left it. Thrown on, slowing
     ///   over four tenths of a second, unless said.
-    /// - Returns: the gallery, let go that way.
+    /// - Returns: the carousel, let go that way.
     public func release(_ release: InteractionRelease) -> Self {
         var copy = self
         copy.released = release
         return copy
     }
 
-    /// How each card moves as a body of the gallery's world: a body following its place lags behind it as the
-    /// gallery turns, and settles back onto it - every card's, unless the card says its own (`layoutBody(_:)`), as
-    /// `layoutBodies(_:)` gives every child of a layout; `layoutBody(_:)` on the gallery is the gallery's own.
+    /// How each card moves as a body of the carousel's world: a body following its place lags behind it as the
+    /// carousel turns, and settles back onto it - every card's, unless the card says its own (`layoutBody(_:)`), as
+    /// `layoutBodies(_:)` gives every child of a layout; `layoutBody(_:)` on the carousel is the carousel's own.
     ///
     ///     .layoutBodies(.followsLayout(response: .milliseconds(300), damping: 0.8))
     ///
     /// - Parameter body: the body every card is.
-    /// - Returns: the gallery, its cards moving so.
+    /// - Returns: the carousel, its cards moving so.
     public func layoutBodies(_ body: LayoutBody) -> Self {
         var copy = self
         copy.cardBody = body
         return copy
     }
 
-    /// Whether the user may swipe at all. A gallery that says no still moves
+    /// Whether the user may swipe at all. A carousel that says no still moves
     /// when its position is assigned.
     ///
     /// - Parameter value: whether a finger, a trackpad or a wheel moves it.
-    /// - Returns: the gallery, hearing the user or not.
+    /// - Returns: the carousel, hearing the user or not.
     public func isSwipeEnabled(_ value: Bool) -> Self {
         var copy = self
         copy.swipes = value
         return copy
     }
 
-    /// What the gallery shows while it has no items at all.
+    /// What the carousel shows while it has no items at all.
     ///
     /// - Parameter content: what stands in for the cards.
-    /// - Returns: the gallery, showing that instead of nothing.
+    /// - Returns: the carousel, showing that instead of nothing.
     public func emptyView<Content: View>(@ViewBuilder _ content: () -> Content) -> Self {
         var copy = self
         copy.empty = content()
@@ -289,7 +290,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// What to draw over a card to send it into the background, and how far.
     ///
-    ///     GalleryView(covers, id: \.name) { face($0) }
+    ///     CarouselView(covers, id: \.name) { face($0) }
     ///         .shade {
     ///             Rectangle()
     ///                 .fill(Color(hex: 0x000000))
@@ -305,7 +306,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///   - amount: how dark the furthest card goes, from 0 (not at all) to 1
     ///     (as far as the shape says). The whole of it, unless said.
     ///   - content: what to draw over each card.
-    /// - Returns: the gallery, darkening its far cards.
+    /// - Returns: the carousel, darkening its far cards.
     public func shade<Content: View>(amount: Double = 1, @ViewBuilder _ content: () -> Content) -> Self {
         var copy = self
         copy.mask = content()
@@ -317,7 +318,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// (as far as the shape says): all of it unless a `shade(amount:_:)` is
     /// given, and then a quarter.
     ///
-    ///     GalleryView(covers, id: \.name) { face($0) }
+    ///     CarouselView(covers, id: \.name) { face($0) }
     ///         .shade {
     ///             Rectangle()
     ///                 .fill(Color(hex: 0x000000))
@@ -326,7 +327,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///         .fade(0)
     ///
     /// - Parameter amount: how far a far card fades.
-    /// - Returns: the gallery, fading that much.
+    /// - Returns: the carousel, fading that much.
     public func fade(_ amount: Double) -> Self {
         var copy = self
         copy.fades = Self.fraction(amount, "fade(_:)")
@@ -334,10 +335,10 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     }
 
     /// A strength held between 0 and 1, saying so where it had to be: held
-    /// rather than refused, so a gallery still being written keeps working.
+    /// rather than refused, so a carousel still being written keeps working.
     private static func fraction(_ amount: Double, _ modifier: String) -> Double {
         guard amount.isFinite else {
-            complain("GalleryView.\(modifier) was given a number that is not one. Using 1.")
+            complain("CarouselView.\(modifier) was given a number that is not one. Using 1.")
             return 1
         }
 
@@ -345,7 +346,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
         if held != amount {
             complain("""
-                GalleryView.\(modifier) takes a strength from 0 to 1, and was \
+                CarouselView.\(modifier) takes a strength from 0 to 1, and was \
                 given \(amount). Using \(held).
                 """)
         }
@@ -376,7 +377,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         let positionRuns = positionRuns
         let path = source.path
         let make = source.card
-        let galleryLayout = self.layout
+        let carouselLayout = self.layout
         let (width, height) = (cardWidth, cardHeight)
         let body = cardBody
 
@@ -388,7 +389,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         var layout = Layout(items, id: path, parameters: turns.projectedValue) { item in
             // The face in a holder of its own, so the press on it is not overwritten by the placement written on
             // the holder every frame. The holder is the card's size: a card the run has not placed yet would fill
-            // the room. A card's own body is its holder's, over the gallery's: the holder is what the run places.
+            // the room. A card's own body is its holder's, over the carousel's: the holder is what the run places.
             var face = make(item)
             let own = face.properties.removeValue(forKey: ViewContract.layoutBody.token)
                 .flatMap(LayoutBody.init(memberValue:))
@@ -403,7 +404,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
             if let chosen = own ?? body { card.layoutBody(chosen) } else { card }
         } placements: { context, parameters, segmentStart in
             (0..<count).map {
-                place(Double($0) - parameters, setOut: Double($0) == segmentStart, count, context.bounds, galleryLayout)
+                place(Double($0) - parameters, setOut: Double($0) == segmentStart, count, context.bounds, carouselLayout)
             }
         }
         // The cards stand in reading order, as a stack's views do.
@@ -425,7 +426,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
         // The hand carries the card in front, however big the room draws it; a deck is swiped a card at a time.
         if swipes {
-            let gesture: InteractionGesture = galleryLayout == .deck
+            let gesture: InteractionGesture = carouselLayout == .deck
                 ? .swipe(.horizontal, unit: .frontItem) : .translation(.horizontal, unit: .frontItem)
             layout = layout.interaction(
                 .value(turns.projectedValue, gesture: gesture)
@@ -475,7 +476,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
             guard let channel = turns.projectedValue.motionChannel else { return turns.wrappedValue = at }
             try channel.move(to: at, .none)
         }
-        // What the position and the activation asked for ends with the gallery.
+        // What the position and the activation asked for ends with the carousel.
         .onDestroying {
             positionRuns.orphan()
             activationRuns.orphan()
@@ -501,7 +502,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// How big the cards are drawn in this room, as a multiple of their stated
     /// size: the smaller of half the room's width and its height, up to
     /// `largest`.
-    /// Design: docs/design/views/measured-layouts.md#gallery-view
+    /// Design: docs/design/views/measured-layouts.md#carousel-view
     private func fit(in room: Rect) -> Double {
         min(
             Self.largest,
@@ -525,7 +526,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ layout: GalleryLayout
+        _ layout: CarouselLayout
     ) -> Placement {
         var placement = placed(step, setOut: setOut, count, room, layout)
 
@@ -542,7 +543,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ layout: GalleryLayout
+        _ layout: CarouselLayout
     ) -> Placement {
         let fit = fit(in: room)
 
@@ -613,7 +614,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// peeking out either side, smaller and turned the farther they are. The
     /// card the run set out from goes out the way it goes, over the others,
     /// until it stands beside the deck, then tucks under the next.
-    /// Design: docs/design/views/measured-layouts.md#gallery-view
+    /// Design: docs/design/views/measured-layouts.md#carousel-view
     private func deck(_ step: Double, setOut: Bool, _ room: Rect, _ fit: Double) -> Placement {
         let side: Double = step < 0 ? -1 : 1
         let behind = min(abs(step), 4)
@@ -647,7 +648,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// The items and their card face, behind a class.
     private final class Source {
-        /// What the gallery shows.
+        /// What the carousel shows.
         let items: Items
 
         /// Which part of an item is its identity.
@@ -669,8 +670,8 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     }
 }
 
-extension GalleryView {
-    /// What every view's modifiers give back: the gallery itself, so its own modifiers come after any of theirs.
+extension CarouselView {
+    /// What every view's modifiers give back: the carousel itself, so its own modifiers come after any of theirs.
     public typealias Modified = Self
 
     /// The placeholder its body is built under, with what every view's modifiers wrote on it. Assigning to it does

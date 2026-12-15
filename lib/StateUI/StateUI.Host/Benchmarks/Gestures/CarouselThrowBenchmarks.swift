@@ -5,10 +5,10 @@ import XCTest
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A gallery of twelve cards thrown by the hand, frame by frame until it rests.
+/// A carousel of twelve cards thrown by the hand, frame by frame until it rests.
 /// Design: docs/design/host/benchmarks.md#the-gestures
 @MainActor
-final class GalleryThrowBenchmarks: XCTestCase {
+final class CarouselThrowBenchmarks: XCTestCase {
     /// A THROW RUNS ON THE FRAMES, rebuilding no card: each frame places the run, and the one render is the card in
     /// the middle changing.
     func testACardRunThrownUntilItRests() throws {
@@ -21,7 +21,7 @@ final class GalleryThrowBenchmarks: XCTestCase {
             bench.hand(.changed, on: run, moved: Point(x: -40, y: 0))
         }
         bench.hand(.ended, on: run, velocity: Point(x: -2_400, y: 0))
-        let work = bench.measure("gallery, a run of cards thrown, a frame", steps: 30) { _ in
+        let work = bench.measure("carousel, a run of cards thrown, a frame", steps: 30) { _ in
             bench.frame()
         }
 
@@ -42,7 +42,7 @@ private struct CardsPage: View {
     @State private var shown = 0
 
     var body: some View {
-        GalleryView((0..<12).map { "Card \($0)" }) { name in
+        CarouselView((0..<12).map { "Card \($0)" }) { name in
             ZStack {
                 Rectangle()
                     .fill(Color(hex: 0x0D9488))

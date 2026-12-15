@@ -225,7 +225,7 @@ leaves, a farewell, with no runs of its own: it goes to its end.
 
 A subscription to a host event is an owner, and `cancel()` supersedes its
 runs. A control the library composes that hears an author's handler inside its
-own run - `GalleryView`'s position - starts that handler under an owner of its
+own run - `CarouselView`'s position - starts that handler under an owner of its
 own, through the author's gate.
 
 ## An element hears the host

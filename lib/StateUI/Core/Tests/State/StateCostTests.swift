@@ -165,14 +165,14 @@ final class StateCostTests: XCTestCase {
             _ items: Items,
             _ name: KeyPath<Items.Element, String>
         ) -> Int {
-            stateParts(in: GalleryView(items, id: name) { item in
+            stateParts(in: CarouselView(items, id: name) { item in
                 Text(item[keyPath: name])
             }).boxes.count
         }
 
         XCTAssertEqual(
             run(carrying, \Carrying.name), run(plain, \Plain.name),
-            "GalleryView holds its items behind a reference")
+            "CarouselView holds its items behind a reference")
     }
 
     /// A binding reads through to the same storage, so borrowing state is one

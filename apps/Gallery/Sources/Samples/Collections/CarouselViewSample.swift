@@ -1,13 +1,13 @@
 import StateUI
 
 /// A run of cards swiped through, in a shape one word chooses.
-struct GalleryViewSample: SampleContent, ExampleContent {
-    static let id = "galleryView"
-    static let title = "GalleryView"
+struct CarouselViewSample: SampleContent, ExampleContent {
+    static let id = "carouselView"
+    static let title = "CarouselView"
     static let summary = "A run of cards the user swipes through - a wheel, a fan, a row or a deck, set by .layout."
 
-    // listing: GalleryViewSample
-    /// Every card the gallery can hold - the gallery's groups, each its name
+    // listing: CarouselViewSample
+    /// Every card the carousel can hold - the carousel's groups, each its name
     /// and its picture as the home page shows it - dealt in this order.
     static let all: [Card] = [
         Card(name: "Fundamentals", art: "cat_fundamentals.png"),
@@ -34,7 +34,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     enum Shape: CaseIterable, Hashable {
         case wheel, fan, row, deck
 
-        var layout: GalleryLayout {
+        var layout: CarouselLayout {
             switch self {
             case .wheel: .wheel
             case .fan: .fan
@@ -67,14 +67,14 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     // heard about one.
     static let scrolls = false
 
-    // And it takes the whole cell: a gallery wants the room, and the cards are
+    // And it takes the whole cell: a carousel wants the room, and the cards are
     // placed in whatever it is given.
     static let fills = true
 
-    // listing: GalleryViewSample
+    // listing: CarouselViewSample
     var body: some View {
         // A GRID rather than a stack: the board takes whatever room is left
-        // over, which a stack cannot give a child - and a gallery wants it all.
+        // over, which a stack cannot give a child - and a carousel wants it all.
         Grid {
             Grid {
                 Rectangle()
@@ -83,7 +83,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
 
                 // THE WHOLE CONTROL: the run made below - one card per item, each
                 // named by its name - and one word for the shape they stand in.
-                gallery
+                carousel
                     .layout(shape.layout)
                     .position($shown)
                     .onItemActivated { name in opened = "opened \(name)" }
@@ -172,7 +172,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
         .rowSpacing(8)
     }
 
-    /// The next card not in the gallery, if any is left.
+    /// The next card not in the carousel, if any is left.
     private var next: Card? {
         Self.all.first { !cards.contains($0) }
     }
@@ -192,8 +192,8 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     /// The shade wears the card's own corners, and that is why it is the
     /// application's to give: nothing in the library knows what shape a card
     /// has.
-    private var gallery: GalleryView<[Card], String> {
-        let run = GalleryView(cards, id: \.name) { card in
+    private var carousel: CarouselView<[Card], String> {
+        let run = CarouselView(cards, id: \.name) { card in
             // A picture and its name. Where the card stands and which way
             // it faces is the SHAPE's, and this knows nothing about it.
             face(card)
@@ -215,7 +215,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     }
 
     /// One card's face - a picture and its name, and nothing at all about where
-    /// the card is or which way it faces. That is the gallery's, and keeping
+    /// the card is or which way it faces. That is the carousel's, and keeping
     /// the two apart is what lets one run of cards wear four shapes.
     private func face(_ card: Card) -> some View {
         ZStack {
@@ -241,7 +241,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("`GalleryView` is a run of cards the user swipes through, with "
+            Text("`CarouselView` is a run of cards the user swipes through, with "
                 + "`.layout` choosing the shape they stand in - `.wheel` a "
                 + "wheel, `.fan` a hand of cards, `.row` a strip, `.deck` a pile swiped a "
                 + "card at a time. The cards TRAVEL between the shapes; a card added or "

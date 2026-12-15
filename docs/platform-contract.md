@@ -192,7 +192,7 @@ platform's collection comes near it. Its host adapters map to `NSCollectionView`
 `GtkGridView`, and a semantic DOM list/grid; each member's mark is its case's
 verdict on that host, as for every element.
 
-`ForEach`, `GeometryReader` and `GalleryView` are StateUI compositions or
+`ForEach`, `GeometryReader` and `CarouselView` are StateUI compositions or
 readers rather than additional platform controls. The core implements them
 once; their platform behavior depends only on the rows they use.
 `Layout` is an element of StateUI's own - its arithmetic, its parameters

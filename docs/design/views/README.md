@@ -25,7 +25,7 @@ hangs off them, `Styles` the styles and `Inspector` the inspector.
 | [controls.md](controls.md) | the shape of a control, closed vocabularies, and each control's own rules |
 | [pages.md](pages.md) | application, scenes, windows, pages, the arrangements and their keys |
 | [styles.md](styles.md) | styles resolved before the patch, control states, the sheet |
-| [measured-layouts.md](measured-layouts.md) | frame reports, bounded arithmetic and the gallery |
+| [measured-layouts.md](measured-layouts.md) | frame reports, bounded arithmetic and the carousel |
 | [layout.md](layout.md) | the custom layout: its element, its run of placements, its parameters and the hand that moves them |
 | [interaction.md](interaction.md) | what the hand moves on a view: the one declaration, its input, unit and release, and how a custom layout reads it |
 | [transitions.md](transitions.md) | how a view comes as the tree gains it: an effect's steps and their fold, a transition and what it moves under |

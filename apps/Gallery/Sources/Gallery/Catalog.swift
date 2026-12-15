@@ -352,7 +352,7 @@ final class Catalog {
                 Sample(LoadingItemsSample()),
                 Sample(RefreshSample()),
                 Sample(ItemActionsSample()),
-                Sample(GalleryViewSample()),
+                Sample(CarouselViewSample()),
                 Sample(PositionDotsSample()),
             ])
     }

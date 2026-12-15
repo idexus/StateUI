@@ -379,7 +379,7 @@ private final class Renders {
     /// two ways that both move: a type declared `private` in a file carries
     /// the file's ADDRESS - `GalleryUI.(unknown context at $11132db3c).Caption`
     /// - and a GENERIC one carries its arguments, dots and all
-    /// - `StateUI.GalleryView<Swift.Array<GalleryUI.SampleGroup>, Swift.String>`,
+    /// - `StateUI.CarouselView<Swift.Array<GalleryUI.SampleGroup>, Swift.String>`,
     /// whose last dotted part is `String>`. So the arguments are cut off first
     /// and the last part of what is left is the name.
     var builds: [String: Int] {
@@ -1516,13 +1516,13 @@ final class CatalogTests: XCTestCase {
         // green test about nothing, and how this one first passed.
         XCTAssertNotNil(before["HomePage"])
         XCTAssertNotNil(before["Caption"])
-        XCTAssertNotNil(before["GalleryView"])
+        XCTAssertNotNil(before["CarouselView"])
 
         XCTAssertEqual(
             after["Caption"], (before["Caption"] ?? 0) + 1,
             "the caption reads the position, so it is the view built again")
         XCTAssertEqual(
-            after["GalleryView"], before["GalleryView"],
+            after["CarouselView"], before["CarouselView"],
             """
             The run of cards was described for a card crossed. It holds its \
             items behind a class and takes closures, so it can never be \
@@ -1617,7 +1617,7 @@ final class CatalogTests: XCTestCase {
     /// And the home page's groups answer the gallery's, one a card; the banner
     /// over them is one link, holding StateUI's home as its address.
     ///
-    /// A `GalleryView` is swiped to choose and tapped to open: the hand and a
+    /// A `CarouselView` is swiped to choose and tapped to open: the hand and a
     /// tap both land on the card itself.
     func testTheHomePagesGalleryAnswersATap() throws {
         let (shown, nav) = (catalog(), Place().nav)

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Which shape a `GalleryView` stands its cards in; the cards animate from
+/// Which shape a `CarouselView` stands its cards in; the cards animate from
 /// one shape to the next.
-public enum GalleryLayout: Sendable, Equatable {
+public enum CarouselLayout: Sendable, Equatable {
     /// The cards stand on a wheel: the one in the middle faces the user and
     /// the rest turn away, shrink and fade behind it.
     case wheel

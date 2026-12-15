@@ -196,7 +196,7 @@ struct HomePage: View {
                 // gallery's arithmetic follows the scroller on the host's own
                 // frames, and the one render is the card CHANGING - which is
                 // what the words below are written from.
-                GalleryView(groups, id: \.route) { group in
+                CarouselView(groups, id: \.route) { group in
                     GroupFace(title: group.title, summary: group.summary, picture: group.card)
                 }
                 .position($chosen)

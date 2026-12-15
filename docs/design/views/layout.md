@@ -4,8 +4,8 @@
 places them on the host's frames: standing still, measured and adapted to the
 room it is given, or worked out from parameters with the hand that moves them.
 A bar whose buttons take a second row, fields that become a column, a ring, a
-fan, a wheel of cards, a timeline and a gallery are one layout with different
-arithmetic; `GalleryView` is one with the arithmetic of four shapes written.
+fan, a wheel of cards, a timeline and a carousel are one layout with different
+arithmetic; `CarouselView` is one with the arithmetic of four shapes written.
 Its run is arithmetic of the application's, asked by the host frame by
 frame, and its bodies are the host layer's: a movement beside the three
 owners every other moving value has
@@ -59,7 +59,7 @@ says so (`mirrorsRightToLeft(true)`, `LayoutContract.mirrorsRightToLeft`):
 laid out right to left, the host layer turns its run about the room's middle
 and tells it the hand the mirror's way, by the rule every layout follows
 (host/layout.md, right to left), so the arithmetic is written left to right
-once. `GalleryView` is such a layout, StateUI's composition saying what an
+once. `CarouselView` is such a layout, StateUI's composition saying what an
 author's own carousel says.
 
 ## The run
@@ -595,7 +595,7 @@ run.
 ## A target named
 
 A composed control keeping a value of its own by the parameters - a
-gallery's position - is told where they are going as that changes
+carousel's position - is told where they are going as that changes
 (`onNamed`, `Run.tellNamed`): the hand naming a snap, in the frame that
 names it, or the program writing them. It is told the destination alone,
 once a change, and nothing of the way there; the first frame learns where
