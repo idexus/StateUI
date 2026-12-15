@@ -147,6 +147,23 @@ The trap is taking the size from where the views stand. That is the room
 the arithmetic was worked out in, read back: `measure` reads what the views
 measure, never where a run put them.
 
+## One plan for both
+
+The arithmetic and `measure` are handed one shape, `LayoutContext`: the
+room offered (`proposal`) and the views (`subviews`). An application's
+layout often works out where its views go and how large that makes it in
+one pass - a bar wrapping its buttons, fields becoming a column - so one
+plan of its own, `plan(_ context: some LayoutContext<ID>)`, serves both,
+and the two answers cannot drift apart.
+
+Measured, the context offers what the host offers: a side is nil where
+the layout is asked how large it is by itself. Placed, the room is known,
+so its `proposal` is the room whole, both sides - the same room as
+`bounds`, worked out from it. The trap is a plan that reads a side
+measured as nil and placed as known as two different rooms: a plan
+measuring in `proposal.width` and taking `proposal.height` only as a bound
+gives the same places at the size it measured.
+
 ## An answer made to fit
 
 The placements are the application's arithmetic, and the run takes what it

@@ -1032,8 +1032,10 @@ arithmetic is handed a `LayoutPlacementContext` - the room as
 `context.subviews`, each of which says how large it is - and answers one
 `Placement` per view, in the items' order: its bounds from the layout's top
 left, and a transform, an opacity, a shade and a `zIndex`. `.measure` says
-the layout's own size from the same arithmetic. Here a bar stands its buttons
-in a row while the room holds them and takes the next row where it does not:
+the layout's own size. Both are handed a `LayoutContext` - the room offered
+as `context.proposal`, and the views - so one plan of the application's
+answers both. Here a bar stands its buttons in a row while the room holds
+them and takes the next row where it does not:
 
 ```swift
 struct ToolBar: View {
@@ -1043,22 +1045,22 @@ struct ToolBar: View {
         PlacementLayout(tools) { tool in
             Button(tool) { use(tool) }
         } placements: { context in
-            Self.rows(context.bounds.width, context.subviews).placements
+            plan(context).placements
         }
         .measure { context in
-            Self.rows(context.proposal.width, context.subviews).size
+            plan(context).size
         }
     }
 
     func use(_ tool: String) {}
 
     /// The buttons at their own sizes, a row at a time.
-    @MainActor
-    static func rows(_ width: Double?, _ buttons: LayoutSubviews<String>) -> (size: Size, placements: [Placement]) {
+    func plan(_ context: some LayoutContext<String>) -> (size: Size, placements: [Placement]) {
         let gap = 8.0
+        let width = context.proposal.width
         var placements: [Placement] = []
         var (x, y, line, widest) = (0.0, 0.0, 0.0, 0.0)
-        for button in buttons {
+        for button in context.subviews {
             let size = button.sizeThatFits()
             if let width, x > 0, x + size.width > width {
                 (x, y, line) = (0, y + line + gap, 0)
@@ -1841,9 +1843,12 @@ the size the view is drawn at.
 closure is handed a `LayoutMeasurementContext` - the room offered as
 `context.proposal`, a `LayoutProposal`, and `context.subviews` - with the
 parameters where the layout has any, and
-answers a `Size`. Here two fields stand side by side while their own
-widths fit, one under the other where they do not, and the layout is as
-tall as that makes it:
+answers a `Size`. The arithmetic's `LayoutPlacementContext` says
+`context.proposal` too, the room the layout stands in, both sides known;
+both are a `LayoutContext`, so one plan, `plan(_ context: some
+LayoutContext<Int>)`, places the views and says the size. Here two fields
+stand side by side while their own widths fit, one under the other where
+they do not, and the layout is as tall as that makes it:
 
 ```swift
 struct Fields: View {
@@ -1854,20 +1859,19 @@ struct Fields: View {
         PlacementLayout([0, 1]) { index in
             TextField(index == 0 ? $name : $city)
         } placements: { context in
-            Self.plan(LayoutProposal(width: context.bounds.width), context.subviews).placements
+            Self.plan(context).placements
         }
         .measure { context in
-            Self.plan(context.proposal, context.subviews).size
+            Self.plan(context).size
         }
     }
 
     @MainActor
-    static func plan(
-        _ proposal: LayoutProposal, _ fields: LayoutSubviews<Int>
-    ) -> (size: Size, placements: [Placement]) {
+    static func plan(_ context: some LayoutContext<Int>) -> (size: Size, placements: [Placement]) {
+        let fields = context.subviews
         let own = fields.map { $0.sizeThatFits() }
         let row = own.reduce(0) { $0 + $1.width } + 12 * Double(max(own.count - 1, 0))
-        let width = proposal.width ?? row
+        let width = context.proposal.width ?? row
         let sideBySide = row <= width
 
         var placements: [Placement] = []
@@ -1911,9 +1915,11 @@ the room the tree states, the same on every platform:
 | `proposal.height` | the layout states its `height`; it stands in the whole room of a `ZStack` whose height is known, less its own margin and no more than its `maximumHeight` | its toolkit decides it: a column's share, a row's line, the axis a scroller scrolls, a page's own room, a part of a `ZStack` named by `area`, a view another layout's arithmetic places |
 | `proposal.width` | the width its toolkit offers; on the Web, the width the browser laid the layout out to | a row asking how wide the layout is by itself; on the Web, the first ask, before the page is laid out |
 
-So `proposal.height ?? 48` is the whole known room where one is known: a
+A side is `nil` only as the layout is measured: placed, its
+`proposal` is the room it stands in, both sides known. So
+`proposal.height ?? 48` is the whole known room where one is known: a
 layout that wants forty-eight points and no more than its room writes
-`min(48, context.proposal.height ?? 48)`. A known height written - the
+`min(48, context.proposal.height ?? 48)`, measured and placed alike. A known height written - the
 layout's own, its `ZStack`'s - has the layout measured again. In a test's
 window with no toolkit every view measures nought
 ([Testing an application](testing.md)).

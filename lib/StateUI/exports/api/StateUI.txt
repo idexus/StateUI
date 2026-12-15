@@ -1,5 +1,6 @@
 swift.associatedtype Application.Body: associatedtype Body : Scene
 swift.associatedtype LanguageCatalog.CatalogLanguage: associatedtype CatalogLanguage : CaseIterable, Hashable, RawRepresentable, Sendable where Self.CatalogLanguage.RawValue == LanguageTag
+swift.associatedtype LayoutContext.ID: associatedtype ID : Hashable
 swift.associatedtype LocalizedResources.Catalog: associatedtype Catalog : LanguageCatalog
 swift.associatedtype ParameterizedLayout.Parameters: associatedtype Parameters : LayoutParameters
 swift.associatedtype PropertyContainer.Modified: associatedtype Modified = Self
@@ -482,9 +483,11 @@ swift.conformance LayoutDirection: Swift.Hashable
 swift.conformance LayoutDirection: Swift.RawRepresentable
 swift.conformance LayoutDirection: Swift.Sendable
 swift.conformance LayoutInterpolation: Swift.Sendable
+swift.conformance LayoutMeasurementContext: StateUI.LayoutContext where ID : Hashable
 swift.conformance LayoutParameters: StateUI.LayoutAxes
 swift.conformance LayoutParameters: Swift.Equatable
 swift.conformance LayoutParameters: Swift.Sendable
+swift.conformance LayoutPlacementContext: StateUI.LayoutContext where ID : Hashable
 swift.conformance LayoutProposal: Swift.Equatable
 swift.conformance LayoutProposal: Swift.Hashable
 swift.conformance LayoutProposal: Swift.Sendable
@@ -14206,11 +14209,14 @@ swift.property LanguageTag.likelyScript: var likelyScript: String { get }
 swift.property LanguageTag.region: let region: String?
 swift.property LanguageTag.script: let script: String?
 swift.property LanguageTag.writingDirection: var writingDirection: WritingDirection { get }
+swift.property LayoutContext.proposal: var proposal: LayoutProposal { get }
+swift.property LayoutContext.subviews: var subviews: LayoutSubviews<Self.ID> { get }
 swift.property LayoutCurve.reach: var reach: Int { get }
 swift.property LayoutInterpolation.reach: var reach: Int { get }
 swift.property LayoutMeasurementContext.proposal: let proposal: LayoutProposal
 swift.property LayoutMeasurementContext.subviews: let subviews: LayoutSubviews<ID>
 swift.property LayoutPlacementContext.bounds: let bounds: Rect
+swift.property LayoutPlacementContext.proposal: var proposal: LayoutProposal { get }
 swift.property LayoutPlacementContext.subviews: let subviews: LayoutSubviews<ID>
 swift.property LayoutProposal.height: let height: Double?
 swift.property LayoutProposal.width: let width: Double?
@@ -14447,6 +14453,7 @@ swift.protocol FilledShape: @MainActor protocol FilledShape : FilledShapePropert
 swift.protocol LanguageCatalog: protocol LanguageCatalog
 swift.protocol Layout: @MainActor protocol Layout : BorderElement, ElementView, KeyboardElement, LayoutProperties, PaddingElement
 swift.protocol LayoutAxes: protocol LayoutAxes : Equatable, Sendable
+swift.protocol LayoutContext: protocol LayoutContext<ID>
 swift.protocol LayoutInterpolation: protocol LayoutInterpolation : Sendable
 swift.protocol LayoutParameters: protocol LayoutParameters : ChannelValue, LayoutAxes
 swift.protocol LocalizedResources: @MainActor protocol LocalizedResources

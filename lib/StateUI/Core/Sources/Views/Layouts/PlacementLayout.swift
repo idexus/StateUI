@@ -11,15 +11,16 @@
 ///     PlacementLayout(tools) { tool in
 ///         Button(tool) { use(tool) }
 ///     } placements: { context in
-///         rows(context.bounds.width, context.subviews).placements
+///         plan(context).placements
 ///     }
 ///     .measure { context in
-///         rows(context.proposal.width, context.subviews).size
+///         plan(context).size
 ///     }
 ///
 /// Lent no parameters, as here, the arithmetic is handed the room and the views, which it measures
 /// (`sizeThatFits`), and runs again when the room changes or a view measures otherwise: a bar whose buttons go onto
-/// a second row where one runs out. `measure(_:)` says the layout's own size from the same arithmetic.
+/// a second row where one runs out. `measure(_:)` says the layout's own size, and both are handed a `LayoutContext`,
+/// so one `plan` of yours answers both.
 ///
 /// Lent parameters, the arithmetic is worked out from them too:
 ///
@@ -886,7 +887,7 @@ extension PlacementLayout {
     /// or the program moves.
     ///
     ///     PlacementLayout(fields, id: \.name) { field in TextField(field.text) } placements: { context in
-    ///         plan(context.bounds.width, context.subviews)
+    ///         plan(context).placements
     ///     }
     ///
     /// The arithmetic runs again when the room changes, a view measures otherwise, or a state named in
@@ -929,9 +930,10 @@ extension PlacementLayout {
 
     /// The layout's own size, worked out of the room offered and its views.
     ///
-    ///     .measure { context in plan(context.proposal, context.subviews).size }
+    ///     .measure { context in plan(context).size }
     ///
-    /// Without it the layout takes the room it is given. The closure measures and answers: it writes no state.
+    /// Without it the layout takes the room it is given. The closure measures and answers: it writes no state. Its
+    /// context is a `LayoutContext`, as the arithmetic's is, so one plan of yours answers both.
     ///
     /// - Parameter measure: the size, given the room offered and the views.
     /// - Returns: the layout, with a size of its own.

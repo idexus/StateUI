@@ -154,6 +154,58 @@ final class LayoutMeasurementTests: XCTestCase {
         XCTAssertEqual(measure(90, nil), Size(width: 90, height: 20), "the width offered")
     }
 
+    /// What the plan below was handed, a class so the closures that write it are not walked for state.
+    private final class Handed {
+        var proposals: [LayoutProposal] = []
+    }
+
+    /// The views in a row at their own sizes, as wide as the room offered or as the row; noting the room it is handed.
+    private static func row(
+        _ context: some LayoutContext<String>, noting handed: Handed
+    ) -> (size: Size, placements: [Placement]) {
+        handed.proposals.append(context.proposal)
+        var placements: [Placement] = []
+        var across = 0.0
+        for view in context.subviews {
+            let size = view.sizeThatFits()
+            placements.append(Placement(Rect(x: across, y: 0, width: size.width, height: size.height)))
+            across += size.width
+        }
+        return (Size(width: context.proposal.width ?? across, height: 20), placements)
+    }
+
+    /// ONE PLAN OF THE AUTHOR'S PLACES THE VIEWS AND SAYS THE SIZE: the arithmetic and `measure` are both handed a
+    /// `LayoutContext`, the room offered and the views. Measured, a side is nil where nothing is offered; placed, the
+    /// room the layout stands in is offered whole, both sides known.
+    func testOnePlanPlacesTheViewsAndSaysTheLayoutsSize() throws {
+        let asked = Asked()
+        let handed = Handed()
+        _ = bench.laid(Renders(), {
+            PlacementLayout(["a", "b"]) { Text($0) } placements: { context in
+                Self.row(context, noting: handed).placements
+            }
+            .measure { context in
+                Self.row(context, noting: handed).size
+            }
+            .node
+        })
+        let measure = try XCTUnwrap(bench.program?.measure)
+        bench.program?.measuredBy(self.measure(noting: asked))
+        handed.proposals = []
+
+        XCTAssertEqual(measure(nil, nil), Size(width: 30, height: 20), "the row's own width")
+        XCTAssertEqual(measure(90, nil), Size(width: 90, height: 20), "the width offered")
+        XCTAssertEqual(handed.proposals, [LayoutProposal(), LayoutProposal(width: 90)], "measured: what was offered")
+
+        handed.proposals = []
+        bench.room(30, 20)
+        bench.cycle()
+
+        XCTAssertEqual(bench.placed.map(\.bounds), [Rect(x: 0, y: 0, width: 10, height: 20), Rect(x: 10, y: 0, width: 20, height: 20)])
+        XCTAssertFalse(handed.proposals.isEmpty)
+        XCTAssertEqual(Set(handed.proposals.map { [$0.width, $0.height] }), [[30, 20]], "placed: the room, both sides")
+    }
+
     /// A SIZE MEASURED BEFORE ITS VIEWS COULD BE IS MEASURED ANEW ONCE THE HOST ASKS THE PLACES, WHATEVER THE
     /// ROOM: a layout as tall as its views stands in a room of no height while they measure nought, and nothing
     /// it measured then outlives that asking.

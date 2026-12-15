@@ -49,10 +49,10 @@ struct DeskHeader: View {
             PlacementLayout(parts) { part in
                 slot(part)
             } placements: { context in
-                Self.plan(parts, views: context.subviews, width: context.bounds.width, narrow: narrow).placements
+                Self.plan(parts, context, narrow: narrow).placements
             }
             .measure { context in
-                Self.plan(parts, views: context.subviews, width: context.proposal.width, narrow: narrow).size
+                Self.plan(parts, context, narrow: narrow).size
             }
             .mirrorsRightToLeft(true)
         }
@@ -89,8 +89,9 @@ struct DeskHeader: View {
         }
     }
 
-    private static func plan(_ parts: [HeaderPart], views: LayoutSubviews<HeaderPart>, width: Double?, narrow: Bool)
+    private static func plan(_ parts: [HeaderPart], _ context: some LayoutContext<HeaderPart>, narrow: Bool)
         -> (size: Size, placements: [Placement]) {
+        let (views, width) = (context.subviews, context.proposal.width)
         let sizes = Dictionary(uniqueKeysWithValues: views.map { ($0.id, $0.sizeThatFits()) })
         let widths = sizes.mapValues(\.width)
         var room = HeaderRoom(measured: widths)

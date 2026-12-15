@@ -44,7 +44,7 @@ public protocol LayoutAxes: Equatable, Sendable {
 /// placements: { context in … }` is placed by.
 ///
 ///     PlacementLayout(fields) { field in TextField(field.text) } placements: { context in
-///         plan(context.bounds.width, context.subviews)
+///         plan(context).placements
 ///     }
 ///
 /// It is no `LayoutParameters`: such a layout has no `\.parameters` to read

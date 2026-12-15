@@ -30,13 +30,13 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier(index == 0 ? "adaptive.name" : "adaptive.city")
                     .minimumWidth(140)
             } placements: { context in
-                // THE ROOM'S WIDTH IS WHAT THE VIEWS ARE OFFERED.
-                Self.plan(LayoutProposal(width: context.bounds.width), context.subviews).placements
+                // ONE PLAN places the fields in the room they stand in...
+                Self.plan(context).placements
             }
-            // THE LAYOUT'S OWN SIZE, from the same arithmetic: as tall as
-            // one field in a row, as both in a column.
+            // ...and says the layout's own size in the room offered: as
+            // tall as one field in a row, as both in a column.
             .measure { context in
-                Self.plan(context.proposal, context.subviews).size
+                Self.plan(context).size
             }
             .maximumWidth($room)
             .background(Palette.well)
@@ -54,12 +54,13 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
     /// The fields in the width offered: side by side, sharing it, where
     /// their own widths fit - else each the whole width, one under the other.
     @MainActor
-    static func plan(_ proposal: LayoutProposal, _ fields: LayoutSubviews<Int>) -> Plan {
+    static func plan(_ context: some LayoutContext<Int>) -> Plan {
+        let fields = context.subviews
         let gap = 12.0
         // WHAT EACH FIELD TAKES BY ITSELF: nothing offered.
         let own = fields.map { $0.sizeThatFits() }
         let row = own.reduce(0) { $0 + $1.width } + gap * Double(max(own.count - 1, 0))
-        let width = proposal.width ?? row
+        let width = context.proposal.width ?? row
         let sideBySide = row <= width
 
         var plan = Plan()

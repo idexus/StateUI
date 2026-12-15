@@ -860,6 +860,12 @@ stand and some that passed in silence fail.
 
 ### New
 
+- **One plan places a layout's views and says its size.** The arithmetic and `.measure` of a `PlacementLayout` are
+  both handed a `LayoutContext` - the room offered as `proposal`, and the views - so a function of the
+  application's, `plan(_ context: some LayoutContext<ID>)`, answers both: `placements: { context in
+  plan(context).placements }`, `.measure { context in plan(context).size }`. Placed, `proposal` is the room the
+  layout stands in, both sides known; measured, a side is `nil` where none is offered.
+  [Layout](docs/interface/layout.md#a-placement-layout)
 - **A page stands its title at the bar's start.** `.pageTitlePosition(.start)` on the view a page shows - or from a
   state, `$position` - stands the title right after the way back and the sidebar's toggle, the actions at the
   other edge, on every platform; `.automatic` leaves it where the platform stands it: at the bar's start on a
