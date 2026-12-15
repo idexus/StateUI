@@ -34,6 +34,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
 
     /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box
     /// as the box stands - the box travels its own width and cuts them - and stands them itself once it lands.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         var now = 0.0
@@ -48,7 +49,10 @@ final class AppKitLayoutMotionTests: XCTestCase {
             var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var label = HostPatch(id: .named("caption"), type: .text)
-            label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
+            label.properties = [
+                .text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue),
+                .background: .color(red: 255, green: 0, blue: 0, alpha: 255),
+            ]
             stack.children = .arranged([label])
             return stack
         }
@@ -289,13 +293,14 @@ final class AppKitLayoutMotionTests: XCTestCase {
 
     /// A text whose column widens while its words turn to the middle keeps them in their frame the whole way: their
     /// anchor travels from the start to the middle as the box grows - never jumping there on the way's first frames.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     @MainActor
     func testAWideningTextsWordsTravelToTheMiddleInTheirFrame() throws {
         var time = 0.0
         let wide = State(wrappedValue: false)
         let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
             Grid {
-                Text("Words that move to the middle")
+                Text("Words that move to the middle").background(.red)
                     .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
                     .gridColumn(0)
                     .id("words")

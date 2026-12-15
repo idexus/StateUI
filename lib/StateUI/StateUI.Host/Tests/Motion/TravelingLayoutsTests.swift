@@ -162,6 +162,44 @@ final class TravelingLayoutsTests: XCTestCase {
         }
     }
 
+    /// A TEXT DRAWING NO BOX STANDS ITS WORDS WHOLE ON THE WAY: its box travels as any, and the view stands at the
+    /// frame its words are laid out in - by their anchor in the box - so nothing cuts them; a box that is drawn - a
+    /// button's, a text's ground - still cuts its words.
+    func testATextDrawingNoBoxStandsItsWordsWholeOnTheWay() {
+        let layout = HandWoundLayout()
+        let (start, middle, cut) = (Placed(takingWordsFrame: true), Placed(takingWordsFrame: true), Placed(takingWordsFrame: true))
+        let anchors: [UInt64: WordsOnTheWay.Anchor] = [2: .middle]
+        func arrange(_ width: Double) {
+            layout.arrange([
+                (start, 1, Rect(x: 10, y: 0, width: width, height: 21)),
+                (middle, 2, Rect(x: 10, y: 40, width: width, height: 21)),
+                (cut, 3, Rect(x: 10, y: 80, width: width, height: 21)),
+            ], measured: [1, 2, 3], words: [1: Size(width: width, height: 21), 2: Size(width: width, height: 21),
+                                             3: Size(width: width, height: 21)], uncut: [1, 2], anchors: anchors)
+        }
+        arrange(60)
+        arrange(100)
+        XCTAssertEqual(start.placedFrame, Rect(x: 10, y: 0, width: 100, height: 21), "at its words' frame, from the start")
+        XCTAssertEqual(middle.placedFrame, Rect(x: -10, y: 40, width: 100, height: 21), "centered on its box")
+        XCTAssertNil(start.wordsFrame, "nothing to cut")
+        XCTAssertEqual(cut.placedFrame.width, 60, "a drawn box travels its own size")
+        XCTAssertEqual(cut.wordsFrame, Rect(x: 0, y: 0, width: 100, height: 21), "and cuts its words")
+        XCTAssertEqual(layout.travelingLayouts.travel(of: 1)?.standing.width, 60, "its box is still on its way")
+
+        layout.frame(at: 100)
+        XCTAssertEqual(middle.placedFrame.x, 0, accuracy: 1e-9, "following its box's middle")
+        XCTAssertEqual(middle.placedFrame.width, 100, "whole")
+        XCTAssertEqual(cut.placedFrame.width, 80, accuracy: 1e-9)
+
+        layout.frame(at: 200)
+        XCTAssertEqual(start.placedFrame, Rect(x: 10, y: 0, width: 100, height: 21), "landed")
+        XCTAssertEqual(middle.placedFrame, Rect(x: 10, y: 40, width: 100, height: 21))
+        XCTAssertNil(middle.wordsFrame)
+
+        arrange(60)
+        XCTAssertEqual(middle.placedFrame, Rect(x: 30, y: 40, width: 60, height: 21), "shrinking, its new words whole")
+    }
+
     /// A child laying out words whose box only moves - its size and its words' anchor standing - stands them itself
     /// the whole way: they are measured not, and it is told of no frame.
     func testWordsOfABoxThatOnlyMovesStandAsTheyStand() {
@@ -724,6 +762,7 @@ private final class HandWoundLayout {
         measured: Set<UInt64> = [],
         words: [UInt64: Size] = [:],
         boxed: Set<UInt64> = [],
+        uncut: Set<UInt64> = [],
         anchors: [UInt64: WordsOnTheWay.Anchor] = [:],
         bodies: [UInt64: LayoutBody] = [:],
         underHand: Bool = false
@@ -736,6 +775,7 @@ private final class HandWoundLayout {
             values.height = heights[child.mount]
             values.words = words[child.mount] == nil ? .none : boxed.contains(child.mount) ? .boxed : .bare
             values.wordsAnchor = anchors[child.mount] ?? WordsOnTheWay.Anchor(across: 0, down: 0)
+            values.cutsWords = !uncut.contains(child.mount)
             values.body = bodies[child.mount]
             places.place(
                 child.view, mount: child.mount, at: child.place, values: values,

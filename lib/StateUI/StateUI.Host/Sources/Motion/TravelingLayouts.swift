@@ -81,6 +81,8 @@ extension PlacedView {
         /// Whether the child stands its words in the frame it is given (`PlacedView.wordsFrame`): its box travels
         /// its own size, and its anchor travels as two lanes of its place's animation.
         var framesWords = false
+        /// Whether its box cuts its words on the way; else the view stands at its words' frame, whole.
+        var cutsWords = true
         /// Where its words stand in its box, as last asked, and as they stand on the way.
         var anchor: WordsOnTheWay.Anchor?
         var standingAnchor: WordsOnTheWay.Anchor?
@@ -271,6 +273,7 @@ extension PlacedView {
         stated: MotionLanes,
         words: LaidOutWords,
         anchor: WordsOnTheWay.Anchor = WordsOnTheWay.Anchor(across: 0, down: 0),
+        cutsWords: Bool = true,
         natural: (Double) -> Size,
         enter: ((LayoutEntry) -> Void)?,
         in arrangement: ArrangementMotion,
@@ -298,7 +301,7 @@ extension PlacedView {
         guard let seat = seats[mount] else {
             var seat = Seat(view: view)
             (seat.placed, seat.room) = (target, room)
-            (seat.framesWords, seat.anchor) = (framesWords, framesWords ? anchor : nil)
+            (seat.framesWords, seat.anchor, seat.cutsWords) = (framesWords, framesWords ? anchor : nil, cutsWords)
             seats[mount] = seat
             Self.stand(view, wordsIn: nil)
             view.placedFrame = target
@@ -312,6 +315,7 @@ extension PlacedView {
         let formerAnchor = seat.framesWords ? seat.standingAnchor ?? seat.anchor ?? anchor : anchor
         seats[mount]?.framesWords = framesWords
         seats[mount]?.anchor = framesWords ? anchor : nil
+        seats[mount]?.cutsWords = cutsWords
         if underHand || seat.hidden {
             seats[mount]?.hidden = false
             arrive(view, at: target, mount: mount)
@@ -325,8 +329,8 @@ extension PlacedView {
         // The same place asked for again keeps its animation rather than starting it over.
         if transfer == nil, let running, running.destination == destination {
             if let standing = seat.standing {
-                view.placedFrame = standing
-                Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor))
+                Self.show(view, at: standing, words: seats[mount]?.wordsFrame(standing, anchor: seat.standingAnchor),
+                          cutting: cutsWords)
             }
             return
         }
@@ -387,8 +391,7 @@ extension PlacedView {
         seats[mount]?.destination = target
         seats[mount]?.words = measured
         view.travels(to: target)
-        view.placedFrame = standing
-        Self.stand(view, wordsIn: seats[mount]?.wordsFrame(standing, anchor: startAnchor))
+        Self.show(view, at: standing, words: seats[mount]?.wordsFrame(standing, anchor: startAnchor), cutting: cutsWords)
         onStart()
     }
 
@@ -428,8 +431,8 @@ extension PlacedView {
         seats[mount]?.destination = target
         seats[mount]?.standing = target
         seats[mount]?.standingAnchor = Self.anchor(animation.position(at: now()).value)
-        view.placedFrame = target
-        Self.stand(view, wordsIn: seats[mount]?.wordsFrame(target, anchor: seats[mount]?.standingAnchor))
+        Self.show(view, at: target, words: seats[mount]?.wordsFrame(target, anchor: seats[mount]?.standingAnchor),
+                  cutting: seats[mount]?.cutsWords ?? true)
     }
 
     /// Stands each animating child where the animator put it.
@@ -445,9 +448,9 @@ extension PlacedView {
                 seats[mount]?.words = nil
                 seats[mount]?.view?.travels(to: nil)
             }
-            seats[mount]?.view?.placedFrame = standing
             if let view = seats[mount]?.view {
-                Self.stand(view, wordsIn: step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor))
+                let words = step.rested ? nil : seats[mount]?.wordsFrame(standing, anchor: seats[mount]?.standingAnchor)
+                Self.show(view, at: standing, words: words, cutting: seats[mount]?.cutsWords ?? true)
             }
         }
     }
@@ -491,6 +494,19 @@ extension PlacedView {
         seats[mount] = nil
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }
         animator.halt(.placed(mount))
+    }
+
+    /// Stands `view` at `box` on its way, its words in `frame` - or, where its box cuts nothing, the view itself at its
+    /// words' frame, so they stand whole.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    private static func show(_ view: any PlacedView, at box: Rect, words frame: Rect?, cutting: Bool) {
+        guard !cutting, let frame else {
+            view.placedFrame = box
+            stand(view, wordsIn: frame)
+            return
+        }
+        stand(view, wordsIn: nil)
+        view.placedFrame = Rect(x: box.x + frame.x, y: box.y + frame.y, width: frame.width, height: frame.height)
     }
 
     /// Hands `view` its words' frame: with each place of its box on the way, as the frame's reach follows the box,

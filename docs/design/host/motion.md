@@ -410,7 +410,10 @@ that frame by their anchor (`WordsOnTheWay`) - 0 at the box's start, a half
 in its middle, 1 at its end, across and down; a text's by its alignment, the
 start its reading's, a button's in the middle. New words show at once, laid
 out where the box is bound. The box travels its own size, never widened for
-its words, and cuts what stands past it - but a size within half a point of
+its words. A box that is drawn - a button's, a text's ground - cuts what
+stands past it; a text drawing no box stands its view at its words' frame
+instead (`LayoutValues.cutsWords`), so its words stand whole while its box,
+the place a layout reads, travels on. A size within half a point of
 where it is bound takes it at once: one digit for another moves a text's box
 less, and a box a hair short of its words, or a spring overshooting a
 narrower one, would leave them standing in the box itself, where a toolkit

@@ -16,7 +16,7 @@ private struct LengtheningPage: View {
 
     var body: some View {
         VStack {
-            Text(long ? "Text & typing" : "Text").horizontalAlignment(.start).padding(Insets(padding))
+            Text(long ? "Text & typing" : "Text").horizontalAlignment(.start).padding(Insets(padding)).background(.red)
             Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
@@ -173,13 +173,14 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     /// A wrapping text turning to the middle while its grid column widens stands its words, on the way, on the lines
     /// they take at its box's width - measured out of their frame, never at the frame's last width.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testATurningTextsWordsTakeTheLinesOfEachNewBox() throws {
         try onUIThread {
             let clock = DriverClock()
             let wide = State(wrappedValue: false)
             let host = GTKRuntime.running(clock: clock) {
                 Grid {
-                    Text("Words enough to break onto more than one line in a narrow column of a grid")
+                    Text("Words enough to break onto more than one line in a narrow column of a grid").background(.red)
                         .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
                         .gridColumn(0)
                         .id("words")
@@ -237,6 +238,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     /// A label whose words lengthen has them laid out once, at the width its box is bound for, standing in the box as
     /// it travels - the box growing its own width and cutting them on the way - and stands them itself once it lands.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onUIThread {
             let clock = DriverClock()
@@ -266,6 +268,7 @@ final class GTKLayoutMotionTests: XCTestCase {
 
     /// A text with padding whose words lengthen stands them inside its padding while framed on the way, as it stands
     /// them at rest - the frame given in its box, its words in its content.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testATextsFramedWordsStandInsideItsPadding() throws {
         try onUIThread {
             let clock = DriverClock()

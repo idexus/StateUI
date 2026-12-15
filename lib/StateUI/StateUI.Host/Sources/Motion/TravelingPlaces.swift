@@ -75,7 +75,8 @@
             travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
         travelingLayouts.place(
-            view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor, natural: natural,
+            view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor,
+            cutsWords: values.cutsWords, natural: natural,
             enter: enter, in: arrangement, room: room, underHand: underHand)
     }
 

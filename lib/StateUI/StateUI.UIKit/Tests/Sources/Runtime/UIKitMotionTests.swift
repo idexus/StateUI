@@ -14,13 +14,14 @@ import XCTest
 final class UIKitMotionTests: XCTestCase {
     /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box as
     /// the box stands - the box travels its own width and cuts them - and stands them itself once it lands.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         let clock = DriverClock()
         let long = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
-                Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption")
+                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)

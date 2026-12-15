@@ -71,6 +71,11 @@
     /// How the child lays out words (`NodeType.laidOutWords`): its place travels no narrower than they need.
     public var words = LaidOutWords.none
 
+    /// Whether the child's box cuts its words while its place travels: a button's, and a text's that draws a ground;
+    /// a text drawing no box stands its words whole.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    public var cutsWords = true
+
     /// Where its words stand in its box while the box travels (`WordsOnTheWay`): by their alignment.
     public var wordsAnchor = WordsOnTheWay.Anchor(across: 0, down: 0)
 

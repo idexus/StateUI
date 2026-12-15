@@ -1270,6 +1270,10 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **A text's words stand whole as its place moves.** A text whose words change while its box travels - a count going
+  from "9 builds" to "10 builds" - shows its new words whole from the first frame, laid out where the box is bound,
+  where the growing box cut their start for a few frames; a button's box, and a text's ground, still cut what stands
+  past them.
 - **A button's wrapped words stand centered on an iPhone and an iPad.** A button whose words wrap onto several lines
   stands each of them in its middle, as on a Mac and the Web, where every line stood at the button's start; a link's
   words keep the reading's start.

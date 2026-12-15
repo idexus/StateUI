@@ -36,12 +36,13 @@ final class WebWordsOnTheWayTests: XCTestCase {
 
     /// A text whose words lengthen has them laid out once, at the width its box is bound for, standing in the box as
     /// it travels - the box growing its own width and cutting them on the way - and stands them itself once it lands.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         let clock = DriverClock()
         let long = State(wrappedValue: false)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption")
+                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
@@ -372,12 +373,13 @@ final class WebWordsOnTheWayTests: XCTestCase {
 
     /// A text whose grid column widens while its words turn to the middle keeps them in their frame the whole way,
     /// their offset in the box growing - never jumping to the middle on the way's first frames.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testAWideningTextsWordsTravelToTheMiddleInTheirFrame() throws {
         let clock = DriverClock()
         let wide = State(wrappedValue: false)
         let host = WebRuntime.running(clock: clock) {
             Grid {
-                Text("Words that move to the middle")
+                Text("Words that move to the middle").background(.red)
                     .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
                     .gridColumn(0)
                     .id("words")

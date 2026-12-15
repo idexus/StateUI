@@ -119,8 +119,9 @@ child, the view asks the layout that placed it to arrange again
 and the layout's arrangement gives the child the place it keeps.
 
 A label or a button whose place travels is arranged at the frame the host
-layer gives it, its words laid out where the box is bound and cut by the box
-on the way ([words on the
+layer gives it, its words laid out where the box is bound - a button's cut
+by the box on the way, a label drawing no ground arranged at its words'
+frame, whole ([words on the
 way](../../host/motion.md#words-on-the-way)). WinUI would keep a text's
 words on one line anyway - it arranges nothing smaller than it measured -
 but it cuts an element to the place it is arranged in, so the words' ends

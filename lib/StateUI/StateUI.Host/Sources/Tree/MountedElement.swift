@@ -1263,6 +1263,7 @@
         // A control standing content in place of its words lays out none: its place travels as its content asks.
         values.words = showsContent ? .none : NodeType.laidOutWords[type] ?? .none
         values.wordsAnchor = wordsAnchor
+        values.cutsWords = values.words != .bare || value(.background).map { $0 != .nothing } == true
         // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.
         if parent?.parent?.type != .motionLayout {

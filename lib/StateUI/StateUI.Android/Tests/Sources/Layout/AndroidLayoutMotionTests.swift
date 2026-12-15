@@ -113,12 +113,13 @@ final class AndroidLayoutMotionTests: XCTestCase {
     /// A label whose width travels has its words laid out once, at the width it is bound for, standing in its box as
     /// the box stands - the box travels its own width and cuts them - measured as it stands with no frame, and stands
     /// them itself once it lands.
+    /// Its ground is drawn, so its box cuts its words on the way; a text drawing none stands them whole.
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         try onMainActor {
             let clock = DriverClock()
             let long = State(wrappedValue: false)
             let host = AndroidRuntime.running(clock: clock) {
-                VStack { Text(long.wrappedValue ? "Text & typing" : "Text").horizontalAlignment(.start).id("caption") }
+                VStack { Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption") }
                     .motionLaw(.eased(.milliseconds(200), curve: .linear))
                     .width(300)
                     .horizontalAlignment(.start)
