@@ -10,6 +10,9 @@ private struct LoadingList: ExampleContent {
 
     var body: some View {
         Grid {
+            DebugInfoLabel()
+                .gridRow(0)
+
             HStack {
                 Button("Start over", action: startOver)
                     .isEnabled(first > 0 || count > 30)
@@ -22,10 +25,7 @@ private struct LoadingList: ExampleContent {
                     .verticalAlignment(.center)
             }
             .spacing(12)
-            .gridRow(0)
-
-            DebugInfoLabel()
-                .gridRow(0)
+            .gridRow(1)
 
             ItemsView(first..<first + count) { number in
                 Text("Item \(number + 1)")
@@ -44,9 +44,9 @@ private struct LoadingList: ExampleContent {
                 count += 30
                 loading = false
             }
-            .gridRow(1)
+            .gridRow(2)
         }
-        .rows(.automatic, .fill)
+        .rows(.automatic, .automatic, .fill)
         .rowSpacing(10)
     }
 
