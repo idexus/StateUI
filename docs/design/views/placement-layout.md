@@ -1,8 +1,9 @@
 # Placement layout
 
-`PlacementLayout` is the center of a layout's motion: a run of views, the
-application's arithmetic that places them on the host's frames, the parameters the
-arithmetic is worked out from, and the hand that moves the parameters. A ring, a
+`PlacementLayout` is a run of views and the application's arithmetic that
+places them on the host's frames: standing still, measured and adapted to the
+room it is given, or worked out from parameters with the hand that moves them.
+A bar whose buttons take a second row, fields that become a column, a ring, a
 fan, a wheel of cards, a timeline and a gallery are one layout with different
 arithmetic; `GalleryView` is one with the arithmetic of four shapes written.
 Its run is arithmetic of the application's, asked by the host frame by

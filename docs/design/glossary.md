@@ -159,7 +159,7 @@ and this table maps the two.
 | arrangement (layout) | layout pass | a layout placing its children |
 | placement | frame | the rectangle a layout gives a child |
 | shade, rank | dimming overlay, z-order | what a placement run draws over a child, and its order among siblings |
-| placement layout (`PlacementLayout`) | custom layout driven by a value | views placed by the application's own arithmetic on the host's frames, worked out from the room and the layout's parameters |
+| placement layout (`PlacementLayout`) | custom layout: static, adaptive, animated or interactive | views placed by the application's own arithmetic on the host's frames: measured and adapted to the room, and worked out from the layout's parameters where it is lent any |
 | layout parameters (`LayoutParameters`) | animatable layout parameters | the state a placement layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
 | no parameters (`NoLayoutParameters`) | a static custom layout | what a placement layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |
 | room | layout boundary | a container its place sizes, which lays out a change inside itself; in a view's own text, the space it is given |

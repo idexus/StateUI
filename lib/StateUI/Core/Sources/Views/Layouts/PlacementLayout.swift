@@ -1,11 +1,27 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The center of a layout's motion: the views, the arithmetic that places them on the host's frames, the parameters it
-// is worked out from, and the hand that moves the parameters.
+// The center of a placement layout: the views, the arithmetic that places them on the host's frames, the parameters it
+// is worked out from where it is lent any, and the hand that moves them.
 // Design: docs/design/views/placement-layout.md
 
-/// Views placed by arithmetic of your own, worked out from parameters the user's hand or the program moves.
+/// Views placed by arithmetic of your own: standing still, measured and adapted to the room they are given, or moved
+/// by parameters the program or the user's hand moves.
+///
+///     PlacementLayout(tools) { tool in
+///         Button(tool) { use(tool) }
+///     } placements: { context in
+///         rows(context.bounds.width, context.subviews).placements
+///     }
+///     .measure { context in
+///         rows(context.proposal.width, context.subviews).size
+///     }
+///
+/// Lent no parameters, as here, the arithmetic is handed the room and the views, which it measures
+/// (`sizeThatFits`), and runs again when the room changes or a view measures otherwise: a bar whose buttons go onto
+/// a second row where one runs out. `measure(_:)` says the layout's own size from the same arithmetic.
+///
+/// Lent parameters, the arithmetic is worked out from them too:
 ///
 ///     @State private var turn = 0.0
 ///

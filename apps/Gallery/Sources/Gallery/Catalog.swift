@@ -276,16 +276,16 @@ final class Catalog {
         SampleGroup(
             route: "placementLayout",
             title: "Placement Layout",
-            summary: "Views placed by arithmetic of your own, worked out from parameters the hand or the "
-                + "program moves: a ring, a deck, pages of icons, a table panned, pinched and turned.",
+            summary: "Views placed by arithmetic of your own: fields that measure themselves and adapt to the "
+                + "room, a ring, a deck, pages of icons, a table panned, pinched and turned.",
             icon: "nav_placementlayout.png",
             card: "cat_placementlayout.png",
             samples: [
+                Sample(AdaptiveFieldsSample()),
                 Sample(PlacementLayoutSample()),
                 Sample(LayoutParametersSample()),
                 Sample(LayoutAxesSample()),
                 Sample(LayoutKeyframesSample()),
-                Sample(AdaptiveFieldsSample()),
                 Sample(ChangingDeckSample()),
                 Sample(HomeScreenSample()),
                 Sample(AppSwitcherSample()),

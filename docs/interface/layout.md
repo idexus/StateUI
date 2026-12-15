@@ -1023,17 +1023,64 @@ swipe to the right moving the run on.
 
 ### A placement layout
 
-`PlacementLayout` places its views by arithmetic of the application's own,
-worked out from the room and parameters - a state of the application's, lent
-with `parameters:`. The arithmetic is handed a `LayoutPlacementContext` - the room as
+`PlacementLayout` places its views by arithmetic of the application's own. One
+type serves every layout an application writes itself: one that stands still,
+one that measures its views and adapts their places to the room it is given,
+and one worked out from parameters the program and the user's hand move. The
+arithmetic is handed a `LayoutPlacementContext` - the room as
 `context.bounds`, from the layout's own top left, and the views as
-`context.subviews` - and answers one `Placement`
-per view, in the items' order - its bounds from the layout's top left, and a
-transform, an opacity, a shade and a `zIndex` - and runs on the host's frames
-whenever the room or the parameters move, with no view built again. The layout
-takes the room its own layout gives it, whatever
-its views need, so give it one - a `.height`, or a `.fill` row of a `Grid` -
-or have it [measure its own size](#a-layout-that-measures):
+`context.subviews`, each of which says how large it is - and answers one
+`Placement` per view, in the items' order: its bounds from the layout's top
+left, and a transform, an opacity, a shade and a `zIndex`. `.measure` says
+the layout's own size from the same arithmetic. Here a bar stands its buttons
+in a row while the room holds them and takes the next row where it does not:
+
+```swift
+struct ToolBar: View {
+    let tools = ["Cut", "Copy", "Paste", "Find", "Replace"]
+
+    var body: some View {
+        PlacementLayout(tools) { tool in
+            Button(tool) { use(tool) }
+        } placements: { context in
+            Self.rows(context.bounds.width, context.subviews).placements
+        }
+        .measure { context in
+            Self.rows(context.proposal.width, context.subviews).size
+        }
+    }
+
+    func use(_ tool: String) {}
+
+    /// The buttons at their own sizes, a row at a time.
+    @MainActor
+    static func rows(_ width: Double?, _ buttons: LayoutSubviews<String>) -> (size: Size, placements: [Placement]) {
+        let gap = 8.0
+        var placements: [Placement] = []
+        var (x, y, line, widest) = (0.0, 0.0, 0.0, 0.0)
+        for button in buttons {
+            let size = button.sizeThatFits()
+            if let width, x > 0, x + size.width > width {
+                (x, y, line) = (0, y + line + gap, 0)
+            }
+            placements.append(Placement(Rect(x: x, y: y, width: size.width, height: size.height)))
+            widest = max(widest, x + size.width)
+            x += size.width + gap
+            line = max(line, size.height)
+        }
+        return (Size(width: width ?? widest, height: y + line), placements)
+    }
+}
+```
+
+Lent no parameters, as here, the layout is worked out again when its room
+changes or a view measures otherwise, and nothing else moves it
+([a layout that measures](#a-layout-that-measures)). Lent parameters - a state
+of the application's, with `parameters:` - the arithmetic is worked out from
+them too, and runs on the host's frames whenever the room or the parameters
+move, with no view built again. A layout with no `.measure` takes the room its
+own layout gives it, whatever its views need, so give it one - a `.height`, or
+a `.fill` row of a `Grid`:
 
 ```swift
 struct Shelf: View {
