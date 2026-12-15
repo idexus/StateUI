@@ -860,6 +860,10 @@ stand and some that passed in silence fail.
 
 ### New
 
+- **A grid's tracks come as a list too.** `.rows(_:)` and `.columns(_:)` take any collection of `GridTracks` beside
+  the runs written one by one, so a list worked out as the program runs needs no spelling out:
+  `.columns(fields.map { .fixed($0.width) })`. An empty list says what `.columns()` says.
+  [Grid](docs/interface/layout.md#grid)
 - **One plan places a layout's views and says its size.** The arithmetic and `.measure` of a `Layout` are
   both handed a `LayoutContext` - the room offered as `proposal`, and the views - so a function of the
   application's, `plan(_ context: some LayoutContext<ID>)`, answers both: `placements: { context in

@@ -4763,8 +4763,10 @@ swift.method Grid.width(_:): @MainActor func width(_ state: Binding<Double>) -> 
 swift.method Grid.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method GridProperties.columnSpacing(_:): @MainActor func columnSpacing(_ value: Double) -> Self.Modified
 swift.method GridProperties.columns(_:): @MainActor func columns(_ runs: GridTracks...) -> Self.Modified
+swift.method GridProperties.columns(_:): @MainActor func columns(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method GridProperties.rowSpacing(_:): @MainActor func rowSpacing(_ value: Double) -> Self.Modified
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
+swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method HTTPResponse.header(_:): func header(_ name: String) -> String?
 swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
 swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
@@ -11124,6 +11126,7 @@ swift.method Styling.choosesOpacity(_:): @MainActor func choosesOpacity(_ value:
 swift.method Styling.clipsContent(_:): @MainActor func clipsContent(_ value: Bool) -> Self.Modified
 swift.method Styling.columnSpacing(_:): @MainActor func columnSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.columns(_:): @MainActor func columns(_ runs: GridTracks...) -> Self.Modified
+swift.method Styling.columns(_:): @MainActor func columns(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method Styling.contentMode(_:): @MainActor func contentMode(_ value: ContentMode) -> Self.Modified
 swift.method Styling.controlState(_:): @MainActor func controlState(_ state: ControlState<Target>) -> Styling<Target, Scope>.Modified in extension where Scope == StyleScope.Whole
 swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> in extension where Scope == StyleScope.Whole
@@ -11212,6 +11215,7 @@ swift.method Styling.rotationX(_:): @MainActor func rotationX(_ value: Double) -
 swift.method Styling.rotationY(_:): @MainActor func rotationY(_ value: Double) -> Self.Modified
 swift.method Styling.rowSpacing(_:): @MainActor func rowSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
+swift.method Styling.rows(_:): @MainActor func rows(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method Styling.scale(_:): @MainActor func scale(_ value: Double) -> Self.Modified
 swift.method Styling.scaleX(_:): @MainActor func scaleX(_ value: Double) -> Self.Modified
 swift.method Styling.scaleY(_:): @MainActor func scaleY(_ value: Double) -> Self.Modified

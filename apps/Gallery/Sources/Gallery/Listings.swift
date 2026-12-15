@@ -2619,6 +2619,42 @@ enum Listings {
             .spacing(12)
         }
         """#,
+        "ColumnsFromData": #"""
+        // Sources/Samples/Layout/GridSample.swift
+        @State private var showsEmail = false
+
+        /// The fields the table shows, in order: the list the columns are read from.
+        var fields: [(title: String, value: String, width: Double)] {
+            [("Name", "Ada", 110), ("City", "Kraków", 90)] + (showsEmail ? [("Email", "ada@example.com", 150)] : [])
+        }
+
+        var body: some View {
+            VStack {
+                Grid {
+                    // The titles in the first row, the values under them.
+                    ForEach(Array(fields.enumerated()), id: \.element.title) { column, field in
+                        Text(field.title)
+                            .font(.size(12).weight(.bold))
+                            .gridColumn(column)
+                    }
+                    ForEach(Array(fields.enumerated()), id: \.element.value) { column, field in
+                        Text(field.value)
+                            .font(.size(12))
+                            .gridRow(1)
+                            .gridColumn(column)
+                    }
+                }
+                .columns(fields.map { .fixed($0.width) })
+                .rowSpacing(6)
+                .columnSpacing(10)
+                .horizontalAlignment(.center)
+
+                SwitchRow("Email column", $showsEmail)
+                    .horizontalAlignment(.center)
+            }
+            .spacing(12)
+        }
+        """#,
         "CommonBoardSample": #"""
         // Sources/Samples/CustomLayout/CommonBoardSample.swift
         /// One card: its name, which is its identity, and its color.

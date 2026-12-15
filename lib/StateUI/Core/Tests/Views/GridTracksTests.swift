@@ -20,6 +20,41 @@ final class GridTracksTests: XCTestCase {
         XCTAssertEqual(node.properties[GridContract.columns.token], columns.memberValue)
     }
 
+    func testATrackListKnownOnlyAtRunTimeReachesTheHostAsTheSameRunsWritten() {
+        let widths: [Double] = [40, 80, 120]
+        let listed = Grid {}.columns(widths.map { .fixed($0) }).node
+        let written = Grid {}.columns(.fixed(40), .fixed(80), .fixed(120)).node
+
+        XCTAssertEqual(listed.properties[GridContract.columns.token], written.properties[GridContract.columns.token])
+        XCTAssertEqual(
+            Grid {}.rows([.fill, .automatic(count: 2)]).node.properties[GridContract.rows.token],
+            Grid {}.rows(.fill, .automatic(count: 2)).node.properties[GridContract.rows.token])
+    }
+
+    func testAnyCollectionOfRunsIsTaken() {
+        let runs: [GridTracks] = [.fill, .automatic(count: 2), .fixed(80)]
+
+        XCTAssertEqual(
+            Grid {}.rows(runs[1...]).node.properties[GridContract.rows.token],
+            Grid {}.rows(.automatic(count: 2), .fixed(80)).node.properties[GridContract.rows.token])
+    }
+
+    /// An empty list is a declaration like any other: the last one says, as `.rows()` says.
+    func testAnEmptyListSaysWhatNoRunsSay() {
+        let none = Grid {}.rows().node.properties[GridContract.rows.token]
+
+        XCTAssertEqual(Grid {}.rows([]).node.properties[GridContract.rows.token], none)
+        XCTAssertEqual(Grid {}.rows(.fill).rows([GridTracks]()).node.properties[GridContract.rows.token], none)
+    }
+
+    func testAStyleTakesAListToo() {
+        let style = Style(StyleKey<Grid>("Columns")).columns([.fill(count: 3)])
+
+        XCTAssertEqual(
+            style.node.properties[GridContract.columns.token],
+            ([GridLength](repeating: .fill, count: 3)).memberValue)
+    }
+
     func testACountBelowOneWritesNone() {
         let node = Grid {}.rows(.fill(count: 0), .automatic, .fixed(10, count: -2)).node
 

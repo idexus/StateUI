@@ -7,7 +7,7 @@ struct GridSample: SampleContent {
     static let summary = "Rows and columns, with each child's place written on the child."
 
     var examples: [Example] {
-        [Example(GridPlacement()), Example(ButtonRow())]
+        [Example(GridPlacement()), Example(ButtonRow()), Example(ColumnsFromData())]
     }
 }
 
@@ -128,6 +128,52 @@ private struct ButtonRow: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the second button off: the first spans both columns at a button's height.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}
+
+/// A column for each field a record shows, each as wide as its field says -
+/// a list the program works out, handed to `.columns` whole.
+private struct ColumnsFromData: ExampleContent {
+    // listing: ColumnsFromData
+    @State private var showsEmail = false
+
+    /// The fields the table shows, in order: the list the columns are read from.
+    var fields: [(title: String, value: String, width: Double)] {
+        [("Name", "Ada", 110), ("City", "Kraków", 90)] + (showsEmail ? [("Email", "ada@example.com", 150)] : [])
+    }
+
+    var body: some View {
+        VStack {
+            Grid {
+                // The titles in the first row, the values under them.
+                ForEach(Array(fields.enumerated()), id: \.element.title) { column, field in
+                    Text(field.title)
+                        .font(.size(12).weight(.bold))
+                        .gridColumn(column)
+                }
+                ForEach(Array(fields.enumerated()), id: \.element.value) { column, field in
+                    Text(field.value)
+                        .font(.size(12))
+                        .gridRow(1)
+                        .gridColumn(column)
+                }
+            }
+            .columns(fields.map { .fixed($0.width) })
+            .rowSpacing(6)
+            .columnSpacing(10)
+            .horizontalAlignment(.center)
+
+            SwitchRow("Email column", $showsEmail)
+                .horizontalAlignment(.center)
+        }
+        .spacing(12)
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("Turn the email column on: the list of fields grows by one, and so do the columns.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

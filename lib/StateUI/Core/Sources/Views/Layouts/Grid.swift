@@ -17,6 +17,14 @@ extension GridProperties {
         setValue(GridContract.rows, GridTracks.lengths(runs))
     }
 
+    /// The rows from a list worked out as the program runs, a row for each
+    /// record, say. An empty list says what `.rows()` says.
+    ///
+    ///     .rows(records.map { _ in .automatic })
+    public func rows(_ runs: some Collection<GridTracks>) -> Modified {
+        setValue(GridContract.rows, GridTracks.lengths(Array(runs)))
+    }
+
     /// How wide each column is - one length per column, or a run of columns
     /// alike with a count, so together they say how many columns there are.
     ///
@@ -25,6 +33,14 @@ extension GridProperties {
     /// The same kinds of length as `rows`.
     public func columns(_ runs: GridTracks...) -> Modified {
         setValue(GridContract.columns, GridTracks.lengths(runs))
+    }
+
+    /// The columns from a list worked out as the program runs, a width for
+    /// each field of a record, say. An empty list says what `.columns()` says.
+    ///
+    ///     .columns(widths.map { .fixed($0) })
+    public func columns(_ runs: some Collection<GridTracks>) -> Modified {
+        setValue(GridContract.columns, GridTracks.lengths(Array(runs)))
     }
 
     /// The gap between one row and the next, in device units - between the rows

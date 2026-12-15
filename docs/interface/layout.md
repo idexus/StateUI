@@ -607,6 +607,10 @@ Rows or columns alike are written once, with their count:
 `.columns(.fill(count: 4))` four equal columns. Each spelling takes `count:`,
 and each is a `GridTracks`: a run of tracks as long as one `GridLength` says.
 
+Tracks worked out as the program runs - a column for each field a record
+shows - come as a list: `.columns(fields.map { .fixed($0.width) })`. Any
+collection of `GridTracks` is taken; an empty one says what `.columns()` says.
+
 A grid's own width, where its room does not decide it, is the least at which
 every child fits its cell - a child spanning several tracks asks its room of
 all of them - with each proportional track at its share: shares stand as
