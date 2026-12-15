@@ -158,7 +158,7 @@ ToolbarViewSample.swift f1f481fa3b104d12
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift 8248826ac480b6cb
 TransformSample.swift 28f5e9b8c8ed90c1
-TransitionSample.swift 7bb823679848d7cb
+TransitionSample.swift 570bed73e5ade3f2
 TwoFingersSample.swift 8515f9ab0ab75819
 TwoLayersSample.swift 3029cc9799db58e1
 UserLocaleSample.swift 4516c9ad7f2ca36d

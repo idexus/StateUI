@@ -16899,8 +16899,11 @@ enum Listings {
                 }
                 .spacing(6)
 
-                Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
-                    .accessibilityIdentifier("transition.way")
+                HStack {
+                    Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
+                        .accessibilityIdentifier("transition.way")
+                    Spacer()
+                }
 
                 HStack {
                     Button("Add", action: add)
