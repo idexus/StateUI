@@ -5,7 +5,7 @@
 // how long the run the user swipes is, and what the hand on it does to the
 // position.
 //
-// A GalleryView is a PlacementLayout whose placements are the four layouts'
+// A GalleryView is a Layout whose placements are the four layouts'
 // arithmetic, and whose interaction moves the position under the hand - so
 // there is nothing in a host to check it against and everything worth pinning
 // is here.
@@ -149,7 +149,7 @@ final class GalleryViewTests: XCTestCase {
 
     /// The layout the cards are placed in.
     private func board(_ patch: HostPatch) -> HostPatch {
-        find(.placementLayout, in: patch) ?? patch
+        find(.layout, in: patch) ?? patch
     }
 
     /// The placements the gallery's layout program answers, asked the way the
@@ -271,7 +271,7 @@ final class GalleryViewTests: XCTestCase {
     func testTheCardsStandInReadingOrder() throws {
         let patch = Renders().render(gallery(3).node)
 
-        XCTAssertEqual(try XCTUnwrap(patch.first(.placementLayout)).properties[.mirrorsRightToLeft], .bool(true))
+        XCTAssertEqual(try XCTUnwrap(patch.first(.layout)).properties[.mirrorsRightToLeft], .bool(true))
     }
 
     /// The card the run is ON stands in the middle of the room, at the size it
@@ -612,7 +612,7 @@ final class GalleryViewTests: XCTestCase {
         _ = await settle()
 
         // The host animates the phase from card 1 towards card 3: a frame of the way.
-        let phase = try XCTUnwrap(find(.placementLayout, in: showing.whole)?.driven?[.parameters]?.state)
+        let phase = try XCTUnwrap(find(.layout, in: showing.whole)?.driven?[.parameters]?.state)
         moved(phase, to: 1.4)
         turned += 16
         _ = board.cycle(now: turned, reducesMotion: false)
@@ -628,7 +628,7 @@ final class GalleryViewTests: XCTestCase {
         var heard: [Int] = []
         let renders = Renders()
         let shown = laid(renders, { self.gallery(5).onItemActivated { heard.append($0) }.node })
-        let cards = try XCTUnwrap(find(.placementLayout, in: shown.whole)).children.compactMap { $0.events?[.tapped] }
+        let cards = try XCTUnwrap(find(.layout, in: shown.whole)).children.compactMap { $0.events?[.tapped] }
 
         XCTAssertEqual(cards.count, 5, "every card hears a tap")
 
@@ -657,7 +657,7 @@ final class GalleryViewTests: XCTestCase {
                 .node
         }
         let shown = laid(renders, tree)
-        let cards = try XCTUnwrap(find(.placementLayout, in: shown.whole)).children.compactMap { $0.events?[.tapped] }
+        let cards = try XCTUnwrap(find(.layout, in: shown.whole)).children.compactMap { $0.events?[.tapped] }
 
         XCTAssertTrue(renders.fire(cards[0]))
         for _ in 0..<100 {
@@ -824,8 +824,8 @@ final class GalleryViewTests: XCTestCase {
         let renders = Renders()
         let showing = laid(renders, { self.gallery(3).isSwipeEnabled(false).node }).whole
 
-        XCTAssertEqual(find(.placementLayout, in: showing)?.moved.count, 0)
-        XCTAssertNotNil(find(.placementLayout, in: showing))
+        XCTAssertEqual(find(.layout, in: showing)?.moved.count, 0)
+        XCTAssertNotNil(find(.layout, in: showing))
     }
 
     /// And one with nothing to show shows what it was given instead.

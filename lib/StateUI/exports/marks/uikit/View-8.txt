@@ -48,6 +48,12 @@ Image.transition: ✅
 ItemsView.splitLength: ✅
 ItemsView.tapped: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.transition: ✅
+Layout.horizontalAlignment: ✅
+Layout.interaction: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.layoutFrameChanged: ✅
+Layout.localDragScope: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.transitionID: ✅
+Layout.verticalAlignment: ✅
 Line.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Line.panUpdated: ✓ pan on Line: the view's listening handed the recognizer's states, no touch sent
 Line.pointerMoved: ✓ hover on Line: the view's listening handed the recognizer's states, no touch sent
@@ -70,12 +76,6 @@ Picker.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions'
 Picker.interaction: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.layoutFrameChanged: ✅
 Picker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-PlacementLayout.horizontalAlignment: ✅
-PlacementLayout.interaction: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.localDragScope: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.transitionID: ✅
-PlacementLayout.verticalAlignment: ✅
 Polygon.dragEnded: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
 Polygon.dragStarting: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
 Polygon.dragText: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session

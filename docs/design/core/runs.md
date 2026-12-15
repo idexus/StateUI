@@ -19,7 +19,7 @@ the policy, what an event that comes while one is under way does.
 slot for its turn, or is let go - so a run that never starts still ends and
 nothing keeps its handler.
 
-A composed view's own event - a placement layout's rest and dismissal, a
+A composed view's own event - a custom layout's rest and dismissal, a
 gallery's position and activation - keeps an `EventHandlers` of its own in
 a state, so
 each of its handlers given a policy alone has a gate of its own too, as an

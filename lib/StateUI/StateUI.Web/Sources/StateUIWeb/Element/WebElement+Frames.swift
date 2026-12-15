@@ -23,9 +23,9 @@ extension WebElement: ViewFrameReporter {
     func reportFrame() {
         guard let view, let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
-        // A placement layout laid out to another width says another height of its own, written before the page draws:
+        // A custom layout laid out to another width says another height of its own, written before the page draws:
         // once a width, so a frame that moved nothing across asks no program.
-        if element.type == .placementLayout, numbers.count >= 4, numbers[2] != programWidthWritten {
+        if element.type == .layout, numbers.count >= 4, numbers[2] != programWidthWritten {
             programWidthWritten = numbers[2]
             writeProgramSize()
         }

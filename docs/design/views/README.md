@@ -26,8 +26,8 @@ hangs off them, `Styles` the styles and `Inspector` the inspector.
 | [pages.md](pages.md) | application, scenes, windows, pages, the arrangements and their keys |
 | [styles.md](styles.md) | styles resolved before the patch, control states, the sheet |
 | [measured-layouts.md](measured-layouts.md) | frame reports, bounded arithmetic and the gallery |
-| [placement-layout.md](placement-layout.md) | the placement layout: its element, its run of placements, its parameters and the hand that moves them |
-| [interaction.md](interaction.md) | what the hand moves on a view: the one declaration, its input, unit and release, and how a placement layout reads it |
+| [layout.md](layout.md) | the custom layout: its element, its run of placements, its parameters and the hand that moves them |
+| [interaction.md](interaction.md) | what the hand moves on a view: the one declaration, its input, unit and release, and how a custom layout reads it |
 | [transitions.md](transitions.md) | how a view comes as the tree gains it: an effect's steps and their fold, a transition and what it moves under |
 | [items.md](items.md) | the items view: identities in order, entries built when a cell asks, a source a build, the empty view |
 | [inspector.md](inspector.md) | the in-app inspector of renders |

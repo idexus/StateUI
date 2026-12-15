@@ -175,13 +175,30 @@ tiers offer.
 What several controls share has one too: `ViewProperties`,
 `VisualElementProperties`, `LayoutProperties`, `StackProperties`,
 `ShapeProperties`, `FilledShapeProperties`, `CorneredShapeProperties` and
-`TextInputProperties`. A tier stands on two sides. On the element side a
-bare name says what an element is - `View`, `Layout`, `StackElement`, `Shape`,
-`TextInput` - and its `…Properties` protocol is the half a style wears too.
-A mixin's name ends in `Element` and says what an element has: one a style
-wears too stands on the property side, `FontElement` or `PaddingElement`, and
-one only an element wears on the element side, `FocusElement` or
-`KeyboardElement`. The control dictionary's tier pages name each one.
+`TextInputProperties`. A tier has two sides. Protocols such as `View`,
+`LayoutElement`, `StackElement`, `Shape`, and `TextInput` describe the
+element. The corresponding `…Properties` protocol describes the properties
+that a style can also set. A mixin adds a capability to either side, such
+as `FontElement` or `PaddingElement` for properties, and `FocusElement`
+or `KeyboardElement` for the element itself.
+
+Use `LayoutElement` to share behavior across containers such as `Stack`,
+`Grid`, `ZStack`, and `SplitView`. For example, a function can observe
+focus entering or leaving any of them.
+
+```swift
+import StateUI
+
+@MainActor
+func trackPanel(_ panel: some LayoutElement, active: Binding<Bool>) -> some View {
+    panel.onFocusWithinChanged { inside in active.wrappedValue = inside }
+}
+```
+
+To supply your own placement algorithm, construct a
+[custom `Layout`](layout.md#custom-layout). It is a composed `View`.
+The [control dictionary](../controls/README.md) lists the capabilities
+of each tier.
 
 ### A property read by its key
 

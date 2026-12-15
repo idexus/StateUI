@@ -93,7 +93,7 @@ public enum ViewContract: Tier {
     public static let margin = ElementProperty<Self, Insets>("margin", layer: .native, moves: .spacing)
 
     /// How the view comes onto the place its layout gives it; where it says none, as the layout says for every
-    /// child (`LayoutContract.layoutBodies`).
+    /// child (`LayoutElementContract.layoutBodies`).
     public static let layoutBody = ElementProperty<Self, LayoutBody>("layoutBody", layer: .stateUI, travels: false)
 
     /// How the view stands on the page now: its layout's rectangle, the drawn one, and how it is drawn.

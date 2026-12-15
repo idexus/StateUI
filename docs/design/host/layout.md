@@ -453,9 +453,9 @@ natural size is the room its neediest child needs at its natural size: a
 rectangle in points to its far corner, a fraction as much as leaves the child
 its natural size in its share, and anything else its size and margins.
 
-## A placement layout
+## Custom layout
 
-A placement layout takes no size from where its children stand: its views
+A custom layout takes no size from where its children stand: its views
 stand where arithmetic of its room puts them, so a size taken from them, as
 a ZStack takes its children's, would feed the very room the arithmetic is
 worked out from - a scroller's content is the room plus how far the run
@@ -465,7 +465,7 @@ its layout gives it, as a shape does; the size its `measure` answers, in the
 width offered within the padding and the height the tree knows
 ([a known height](#a-known-height)), where it says one. Each host stands the
 layout on its ZStack and measures it by
-`ZStackArithmetic.size(of:padding:width:placementLayout:program:)`; on the Web
+`ZStackArithmetic.size(of:padding:width:height:isCustomLayout:program:)`; on the Web
 CSS's size containment says the layout has no size from its content, and
 the program's size is written as the size a contained box has
 (`contain-intrinsic-size`, [a size written on the view](#a-size-written-on-the-view)).
@@ -477,7 +477,7 @@ come since, answers otherwise (`measuredAgainWhereItsSizeMoved`).
 
 ## A known height
 
-A placement layout's own measure is handed a height, and never the one its
+A custom layout's own measure is handed a height, and never the one its
 toolkit's pass offers. Through the one call a host's view is measured by
 come three things the view cannot tell apart:
 
@@ -603,7 +603,7 @@ of their numbers, and their channel shows them where they are going - it
 is where they stand. While something does it stands, until an axis passes
 one of the marks its program names (`HostLayoutAxis.passed`): then the
 motion sets out from that mark, either way
-([where a motion set out](../views/placement-layout.md#where-a-motion-set-out)).
+([where a motion set out](../views/layout.md#where-a-motion-set-out)).
 
 A change of the layout is measured as the element asks (`LayoutProgramRequest`).
 It keeps what it last asked - the build, the samples, the place set out
@@ -678,7 +678,7 @@ The comparison is what lets a host say it from every pass. A program asked
 again places its views, the toolkit lays the layout out for that, and the
 host says so once more - where every view answers as it just did, and the
 round ends. A native host says it at the end of the pass of the view a
-placement layout stands on; the Web, whose browser runs no pass a host hears,
+custom layout stands on; the Web, whose browser runs no pass a host hears,
 says it where a picture tells it has loaded.
 
 The trap is remembering the size instead of asking: a view asked in
@@ -705,7 +705,7 @@ shade; the drawing order is the place's at once. A body (`LayoutBodies`)
 is a shift and how fast each lane goes, pulled onto nought on its spring.
 
 - A child is the body it says itself (`HostLayoutChild.body`), else its
-  layout's for every child (`LayoutContract.layoutBodies`, read off the
+  layout's for every child (`LayoutElementContract.layoutBodies`, read off the
   element), else a spring answering a change.
 - A change the element has not set out yet (`LayoutProgramChange.number`) sets
   each child it names out: its shift is where the element showed it against
@@ -748,7 +748,7 @@ program sees all of that (`MountedElement.cameToRest`):
 After each frame is presented the tree asks every layout whether that
 changed since it was last asked (`MountedTree.takeRestedLayouts`). One
 that came to rest is told once, with the numbers its parameters rest at
-(`PlacementLayoutContract.settled`), through the handler its layout wrote
+(`LayoutContract.settled`), through the handler its layout wrote
 where something listens (`onSettled`); one set moving tells nothing, and
 one laid out at rest was at rest already. Whatever moved it - the
 program's write, the hand's throw, a change, a view let go - the rest is
@@ -770,7 +770,7 @@ the same on both axes, which is what a run draws.
 
 ## Drawing order
 
-A grid's, a ZStack's and a placement layout's children can overlap, so their
+A grid's, a ZStack's and a custom layout's children can overlap, so their
 order is the order they are drawn in: by `zIndex`, lower first, and children of the same
 `zIndex` in the order the view wrote them. The mounted element keeps
 `children` in that order and remembers the order written, so a sparse change
@@ -1113,8 +1113,8 @@ start goes as its leading side. The safe area's edges a layout lets its
 content under take their start and end by the content's direction too
 (`SafeAreaArithmetic.room`).
 
-A placement layout's placements are written left to right and stand as written,
-unless the layout mirrors (`PlacementLayoutContract.mirrorsRightToLeft`): then,
+A custom layout's placements are written left to right and stand as written,
+unless the layout mirrors (`LayoutContract.mirrorsRightToLeft`): then,
 laid out right to left, they stand turned by the same rule - each place about
 the room's middle, its move along and its turn the other way
 (`HostPlacements.place(of:in:)`, `drawing(of:)`, the placements carrying their

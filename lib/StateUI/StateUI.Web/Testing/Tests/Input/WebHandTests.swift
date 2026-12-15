@@ -19,7 +19,7 @@ final class WebHandTests: XCTestCase {
     func testATouchTheLayoutTookIsKeptFromThePage() throws {
         let turn = State(wrappedValue: 0.0)
         let host = WebRuntime.running {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { context, phase in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { context, phase in
                 (0..<3).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height)) }
             }
             .interaction(
@@ -42,7 +42,7 @@ final class WebHandTests: XCTestCase {
     func testAHandTheLayoutTookStartsNoDragOfTheBrowsersOwn() throws {
         let turn = State(wrappedValue: 0.0)
         let host = WebRuntime.running {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) {
+            Layout([0, 1, 2], parameters: turn.projectedValue) {
                 Text("\($0)").interaction(.drag(.all, begins: .longPress))
             } placements: { context, phase in
                 (0..<3).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height)) }
@@ -111,7 +111,7 @@ final class WebHandTests: XCTestCase {
     func testAnAltDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
         let host = WebRuntime.running {
-            PlacementLayout([0, 1, 2], parameters: zoom.projectedValue) { Text("\($0)") } placements: { context, at in
+            Layout([0, 1, 2], parameters: zoom.projectedValue) { Text("\($0)") } placements: { context, at in
                 (0..<3).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 100 * at, height: context.bounds.height)) }
             }
             .interaction(

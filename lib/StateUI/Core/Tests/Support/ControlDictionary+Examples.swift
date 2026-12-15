@@ -703,10 +703,10 @@ extension ControlDictionary {
             }
             """#),
 
-        (PlacementLayoutContract.self, #"""
+        (LayoutContract.self, #"""
             @State var turn = 0.0
 
-            PlacementLayout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
+            Layout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
                 Text(name)
             } placements: { context, phase in
                 (0..<3).map { index in
@@ -759,7 +759,7 @@ extension ControlDictionary {
                 .onTapped { taps += 1 }
             """#),
 
-        (LayoutContract.self, #"""
+        (LayoutElementContract.self, #"""
             VStack {
                 Text("Edge to edge")
             }

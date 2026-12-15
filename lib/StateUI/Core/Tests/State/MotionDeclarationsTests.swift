@@ -242,7 +242,7 @@ final class MotionDeclarationsTests: XCTestCase {
         let pair = State(wrappedValue: Pair())
         let said = SaidOnce.shared.everySaid.count
         renders.render(stack([
-            PlacementLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .engine(animating: pair.projectedValue) { _, _ in .wait }
                 .motionLaw(slow, for: pair.projectedValue.a)
                 .node,
@@ -278,7 +278,7 @@ final class MotionDeclarationsTests: XCTestCase {
         let pair = State(wrappedValue: Pair())
         func page(shown: Bool) -> Node {
             let laws = VStack {}.motionLaw(slow, for: pair.projectedValue.a).motionLaw(quick, for: pair.projectedValue.b)
-            let layout = PlacementLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            let layout = Layout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
             return stack(shown ? [laws.node, layout.node] : [laws.node], id: "page")
         }
         renders.render(page(shown: false))
@@ -315,7 +315,7 @@ final class MotionDeclarationsTests: XCTestCase {
     func testTheLastWritesLawCrosses() throws {
         let pair = State(wrappedValue: Pair())
         renders.render(stack([
-            PlacementLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .motionLaw(.none, for: pair.projectedValue.a)
                 .motionLaw(slow, for: pair.projectedValue.b)
                 .node,
@@ -333,7 +333,7 @@ final class MotionDeclarationsTests: XCTestCase {
 
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
     private func table(_ orbit: State<Orbit>, _ declaring: (Stack) -> Stack) -> Node {
-        let layout = PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
+        let layout = Layout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         return declaring(VStack { layout }).id("table").node
@@ -358,12 +358,12 @@ final class MotionDeclarationsTests: XCTestCase {
         XCTAssertEqual(lanes.law, quick)
     }
 
-    /// A LAW WRITTEN ON A COMPOSED VIEW IS DECLARED: a placement layout folds what is written on it onto the view its
+    /// A LAW WRITTEN ON A COMPOSED VIEW IS DECLARED: a custom layout folds what is written on it onto the view its
     /// body builds - the law among it - and the state travels under it.
     func testALawWrittenOnAComposedViewIsDeclared() throws {
         let phase = State(wrappedValue: 0.0)
         renders.render(stack([
-            PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 [Placement(Rect(x: at, y: 0, width: 10, height: 10))]
             }
             .motionLaw(slow, for: phase.projectedValue)
@@ -394,7 +394,7 @@ final class MotionDeclarationsTests: XCTestCase {
     func testEachAxisRestsUnderItsOwnLaw() throws {
         let pair = State(wrappedValue: Pair())
         renders.render(stack([
-            PlacementLayout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([0], parameters: pair.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .motionLaw(slow, for: pair.projectedValue.a)
                 .motionLaw(.spring(), for: pair.projectedValue.b)
                 .node,

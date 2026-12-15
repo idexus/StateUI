@@ -37,7 +37,7 @@ final class ConformanceRunTests: XCTestCase {
     /// leaves the host's declaration in the run that proves the change, whichever families it takes.
     func testEveryRunOfFamiliesHoldsWhatItsHostDeclares() {
         for host in [HostFamily.appkit, .uikit, .android, .winui, .gtk] {
-            for families in [nil, ["View"], ["PlacementLayout", "View"]] as [[String]?] {
+            for families in [nil, ["View"], ["Layout", "View"]] as [[String]?] {
                 XCTAssertTrue(
                     ConformanceRun.filter(for: host, families: families).contains("\(host.folder)DeclarationExportTests"),
                     "\(host.folder) run of \(families?.joined(separator: ", ") ?? "every family")")

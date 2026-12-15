@@ -8,11 +8,11 @@ Ellipse.language: ✅
 Grid.language: ✅
 Image.language: ✅
 ItemsView.language: ✅
+Layout.language: ✅
 Line.language: ✅
 Map.language: 🧩
 Path.language: ✅
 Picker.language: ✅
-PlacementLayout.language: ✅
 Polygon.language: ✅
 Polyline.language: ✅
 ProgressBar.language: ✅

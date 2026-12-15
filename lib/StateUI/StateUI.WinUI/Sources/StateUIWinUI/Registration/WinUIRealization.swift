@@ -48,7 +48,8 @@ enum WinUIRealization {
         + "ScrollView it does not pull."
 
     /// Every record, the tiers' first.
-    static let records: [HostRecord] = tierRecords + entryRecords + pageRecords + HostRecord.placementLayout + HostRecord.layoutBodies
+    static let records: [HostRecord] = tierRecords + entryRecords + pageRecords
+        + HostRecord.layout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A bar's commands stand in WinUI's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "WinUI's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
@@ -62,7 +63,7 @@ enum WinUIRealization {
         .notPlanned(RefreshElementContract.isRefreshEnabled, on: ItemsViewContract.self, reason: Self.noListPull),
         .notPlanned(RefreshElementContract.isRefreshing, on: ItemsViewContract.self, reason: Self.noListPull),
         .notPlanned(RefreshElementContract.refreshRequested, on: ItemsViewContract.self, reason: Self.noListPull),
-        .complete(LayoutContract.ignoresSafeArea),
+        .complete(LayoutElementContract.ignoresSafeArea),
         .notPlanned(VisualElementContract.accessibilityActionPerformed,
             reason: "UI Automation offers no action of an application's own words."),
         .notPlanned(VisualElementContract.accessibilityActions,
@@ -194,9 +195,9 @@ enum WinUIRealization {
         .partial(ViewContract.interaction,
             missing: "A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, "
             + "its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch."),
-        .complete(PlacementLayoutContract.itemDismissed),
-        .complete(PlacementLayoutContract.itemDragUpdated),
-        .complete(PlacementLayoutContract.settled),
+        .complete(LayoutContract.itemDismissed),
+        .complete(LayoutContract.itemDragUpdated),
+        .complete(LayoutContract.settled),
         .complete(EnabledElementContract.isEnabled, on: MenuContract.self),
         .complete(TextElementContract.text, on: MenuContract.self),
         .complete(IconElementContract.icon, on: MenuContract.self),

@@ -22,6 +22,8 @@ Image.height: ✅
 Image.width: ✅
 ItemsView.layoutFrame: ✅
 ItemsView.rotation: ✅
+Layout.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+Layout.translationY: ✅
 Line.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Map.accessibilityPresence: 🧩
 Map.height: 🧩
@@ -29,8 +31,6 @@ Map.width: 🧩
 Path.accessibilityPresence: ✅
 Path.scaleX: ✅
 Picker.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-PlacementLayout.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-PlacementLayout.translationY: ✅
 Polygon.accessibilityHeading: ✅
 Polygon.isVisible: ✅
 Polyline.maximumHeight: ✅

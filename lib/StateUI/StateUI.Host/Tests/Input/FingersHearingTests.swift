@@ -13,7 +13,7 @@ final class FingersHearingTests: XCTestCase {
     /// - goes on moving the run; let go, each rests on its target.
     func testTheHandAndTwoFingersMoveAtOnce() throws {
         let (runtime, clock) = running()
-        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         XCTAssertTrue(dial.hearing.contains(.hand))
         XCTAssertTrue(dial.hearing.contains(.pinches))
         XCTAssertFalse(dial.hearing.contains(.rotations), "no rotation asked for")
@@ -41,7 +41,7 @@ final class FingersHearingTests: XCTestCase {
     /// still: the axis comes onto its target with no lift told.
     func testAWheelTurnedAsAPinchSpreadsTheMagnification() throws {
         let (runtime, clock) = running()
-        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
 
         for _ in 0..<8 { dial.hear(.wheelPinch(scale: WheelPinch.notch, at: Point(x: 0.5, y: 0.5)), in: runtime) }
         frames(runtime, clock, until: 48)
@@ -58,7 +58,7 @@ final class FingersHearingTests: XCTestCase {
     /// middle, they spread the magnification - and the hand stays where it was; let go, the axis rests.
     func testAnAltDragIsTwoFingersMirroredAboutTheMiddle() throws {
         let (runtime, clock) = running()
-        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         XCTAssertTrue(dial.hearsMirroredFingers)
 
         let middle = Point(x: 150, y: 100)
@@ -88,7 +88,7 @@ final class FingersHearingTests: XCTestCase {
     /// How far two fingers turning 45 degrees clockwise move a layout laid out right to left from where it stood.
     private func turned(mirrors: Bool) throws -> Double {
         let (runtime, clock) = running(TurnedApplication(mirrors: mirrors))
-        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let dial = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         XCTAssertTrue(dial.hearing.contains(.rotations))
         XCTAssertEqual(dial.placementDirection, mirrors ? .rightToLeft : .leftToRight)
 
@@ -114,7 +114,7 @@ final class FingersHearingTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        try? XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        try? XCTUnwrap(runtime.tree.root?.first(type: .layout))
             .reportFrame([0, 0, 300, 200, 0, 0, 0, 0], in: runtime)
         frames(runtime, clock, until: 16)
         return (runtime, clock)
@@ -145,7 +145,7 @@ private struct FingersPage: View {
     @State private var dial = Dial()
 
     var body: some View {
-        PlacementLayout([0, 1, 2, 3, 4], parameters: $dial) { Text("\($0)") } placements: { _, dial in
+        Layout([0, 1, 2, 3, 4], parameters: $dial) { Text("\($0)") } placements: { _, dial in
             handed.append(dial)
             return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
@@ -170,7 +170,7 @@ private struct TurnedPage: View {
     @State private var dial = Dial()
 
     var body: some View {
-        PlacementLayout([0, 1, 2, 3, 4], parameters: $dial) { Text("\($0)") } placements: { _, dial in
+        Layout([0, 1, 2, 3, 4], parameters: $dial) { Text("\($0)") } placements: { _, dial in
             handed.append(dial)
             return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }

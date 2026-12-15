@@ -22,6 +22,10 @@ Image.panTouchCount: ✓ pan on Image: the relay's report of the press dragged h
 Image.panUpdated: ✓ pan on Image: the relay's report of the press dragged handed to the host, no pointer sent
 Image.transition: ✅
 ItemsView.dismissed: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the relay's drop report told the driver's files, no drag WinUI began
+Layout.filesDropped: ✓ dropFiles on Layout: the relay's drop report told the driver's files, no drag WinUI began
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.splitLength: ✅
 Line.panTouchCount: ✓ pan on Line: the relay's report of the press dragged handed to the host, no pointer sent
 Line.panUpdated: ✓ pan on Line: the relay's report of the press dragged handed to the host, no pointer sent
 Line.transition: ✅
@@ -32,10 +36,6 @@ Path.splitLength: ✅
 Picker.panTouchCount: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.panUpdated: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.transition: ✅
-PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the relay's drop report told the driver's files, no drag WinUI began
-PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the relay's drop report told the driver's files, no drag WinUI began
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.splitLength: ✅
 Polygon.dismissed: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
 Polyline.presentationSample: ✅
 Polyline.rotationUpdated: ✓ rotate on Polyline: the relay's report of the manipulation handed to the host, no touch sent

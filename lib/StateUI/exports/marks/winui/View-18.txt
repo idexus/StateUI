@@ -24,6 +24,8 @@ Image.splitLength: ✅
 ItemsView.panTouchCount: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 ItemsView.panUpdated: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 ItemsView.transition: ✅
+Layout.presentationSample: ✅
+Layout.rotationUpdated: ✓ rotate on Layout: the relay's report of the manipulation handed to the host, no touch sent
 Line.droppedFileTypes: ✓ dropFiles on Line: the relay's drop report told the driver's files, no drag WinUI began
 Line.filesDropped: ✓ dropFiles on Line: the relay's drop report told the driver's files, no drag WinUI began
 Line.splitLength: ✅
@@ -35,8 +37,6 @@ Path.rotationUpdated: ✓ rotate on Path: the relay's report of the manipulation
 Picker.droppedFileTypes: ✓ dropFiles on Picker: the relay's drop report told the driver's files, no drag WinUI began
 Picker.filesDropped: ✓ dropFiles on Picker: the relay's drop report told the driver's files, no drag WinUI began
 Picker.splitLength: ✅
-PlacementLayout.presentationSample: ✅
-PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: the relay's report of the manipulation handed to the host, no touch sent
 Polygon.panTouchCount: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.panUpdated: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.transition: ✅

@@ -119,7 +119,7 @@ final class LocalDragTests: XCTestCase {
     /// coming onto its place as `bodies` says.
     private func row(_ turn: State<Double>, bodies: LayoutBody) -> () -> Node {
         {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(.drag(.vertical))
             } placements: { _, turn in
                 (0..<3).map { Placement(Rect(x: Double($0) * 120 - turn * 50, y: 40, width: 100, height: 40)) }
@@ -175,7 +175,7 @@ final class LocalDragTests: XCTestCase {
         final class Told { var drags: [ItemDragUpdate<Int>] = [] }
         let (turn, told) = (State(wrappedValue: 0.0), Told())
         bench.laid {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(.drag(.vertical))
             } placements: { _, _ in
                 (0..<3).map { Placement(Rect(x: Double($0) * 120, y: 40, width: 100, height: 40)) }

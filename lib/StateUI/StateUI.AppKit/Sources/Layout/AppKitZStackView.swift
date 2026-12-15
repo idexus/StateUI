@@ -6,7 +6,7 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A ZStack: its children one over another, each in its area, or where a placement layout's placements put it.
+/// A ZStack: its children one over another, each in its area, or where a custom layout's placements put it.
 @MainActor
 class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
@@ -15,7 +15,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         didSet { if !takingRun { needsLayout = true } }
     }
 
-    /// The run a placement layout's program stands its children by in a room, asked in the pass that lays out a child
+    /// The run a custom layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
@@ -26,13 +26,13 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    /// Whether the ZStack stands a placement layout, whose children's sizes are no size of its own.
-    var placementLayout = false
+    /// Whether the ZStack stands a custom layout, whose children's sizes are no size of its own.
+    var isCustomLayout = false
 
-    /// The size a placement layout's program says for it in a width offered; nil where it says none.
+    /// The size a custom layout's program says for it in a width offered; nil where it says none.
     var programSize: (@MainActor (Double?) -> Size?)?
 
-    /// Told the toolkit laid the layout out: where a view in it was sized anew, a placement layout's program measures
+    /// Told the toolkit laid the layout out: where a view in it was sized anew, a custom layout's program measures
     /// its views again.
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     var onLaidOut: (@MainActor () -> Void)?
@@ -97,8 +97,9 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     }
 
     private func measuredContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
-        NSSize(ZStackArithmetic.size(of: items, padding: padding, width: width.map(Double.init), height: height.map(Double.init), placementLayout: placementLayout,
-            program: programSize))
+        NSSize(ZStackArithmetic.size(
+            of: items, padding: padding, width: width.map(Double.init), height: height.map(Double.init),
+            isCustomLayout: isCustomLayout, program: programSize))
     }
 
     override func layout() {

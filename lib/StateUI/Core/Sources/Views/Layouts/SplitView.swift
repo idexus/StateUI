@@ -11,7 +11,7 @@
 ///
 /// The orientation describes the order of the panels: side by side in reading order, or top to bottom.
 /// Panels share the available room equally unless their `splitLength(_:)` gives them another length.
-public struct SplitView: Layout, DividedElement {
+public struct SplitView: LayoutElement, DividedElement {
     /// The node this layout describes.
     public var node: Node
 

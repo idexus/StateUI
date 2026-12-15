@@ -48,6 +48,12 @@ ItemsView.gridColumnSpan: ✅
 ItemsView.gridRowSpan: ✅
 ItemsView.layoutBody: ✅
 ItemsView.layoutFrameChanged: ✅
+Layout.dragEnded: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
+Layout.dragStarting: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
+Layout.dragText: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
+Layout.interaction: ✓ notch on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.isDraggable: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
+Layout.presentationSample: ✅
 Line.layoutFrameChanged: ✅
 Line.longPressDuration: ✅
 Line.margin: ✅
@@ -69,12 +75,6 @@ Picker.interaction: ✓ pressDown on Picker: handed to the host's recognizer or 
 Picker.layoutFrameChanged: ✅
 Picker.localDragScope: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.verticalAlignment: ✅
-PlacementLayout.dragEnded: ✓ dragAndDrop on PlacementLayout: the drag source and the window's drop routing told by the driver, no dragging session
-PlacementLayout.dragStarting: ✓ dragAndDrop on PlacementLayout: the drag source and the window's drop routing told by the driver, no dragging session
-PlacementLayout.dragText: ✓ dragAndDrop on PlacementLayout: the drag source and the window's drop routing told by the driver, no dragging session
-PlacementLayout.interaction: ✓ notch on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.isDraggable: ✓ dragAndDrop on PlacementLayout: the drag source and the window's drop routing told by the driver, no dragging session
-PlacementLayout.presentationSample: ✅
 Polygon.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Polygon.panUpdated: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.pointerMoved: ✓ hover on Polygon: handed to the host's recognizer or handler, no NSEvent sent

@@ -51,6 +51,15 @@ ItemsView.gridColumn: ✅
 ItemsView.gridRow: ✅
 ItemsView.heldChanged: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.layoutFrameChanged: ✅
+Layout.interaction: ✓ sweep on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Layout.panUpdated: ✓ pan on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pointerMoved: ✓ hover on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pointerPressed: ✓ hover on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pointerReleased: ✓ hover on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.presentationFrameChanged: ✅
+Layout.transitionID: ✅
+Layout.transitionScope: ✅
 Line.longPressed: ✓ longPress on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.pinchUpdated: ✓ pinch on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.transition: ✅
@@ -71,15 +80,6 @@ Picker.dragText: ✓ dragAndDrop on Picker: the drag source and the window's dro
 Picker.interaction: ✓ sweep on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.isDraggable: ✓ dragAndDrop on Picker: the drag source and the window's drop routing told by the driver, no dragging session
 Picker.presentationSample: ✅
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-PlacementLayout.panUpdated: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pointerMoved: ✓ hover on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pointerPressed: ✓ hover on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pointerReleased: ✓ hover on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.presentationFrameChanged: ✅
-PlacementLayout.transitionID: ✅
-PlacementLayout.transitionScope: ✅
 Polygon.layoutFrameChanged: ✅
 Polygon.longPressDuration: ✅
 Polygon.margin: ✅

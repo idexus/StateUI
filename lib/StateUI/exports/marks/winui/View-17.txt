@@ -33,6 +33,8 @@ Image.layoutFrameChanged: ✅
 Image.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 ItemsView.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 ItemsView.transition: ✅
+Layout.pinchUpdated: ✓ pinch on Layout: the relay's report of the manipulation handed to the host, no touch sent
+Layout.presentationFrameChanged: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Line.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
@@ -51,8 +53,6 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutFrameChanged: ✅
 Picker.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: the relay's report of the manipulation handed to the host, no touch sent
-PlacementLayout.presentationFrameChanged: ✅
 Polygon.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Polygon.transition: ✅
 Polyline.heldChanged: ✓ pressDown on Polyline: the relay's report of the press handed to the host, no pointer sent

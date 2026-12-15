@@ -789,7 +789,7 @@ private struct Drifter: View {
 
     var body: some View {
         handle.duo = $duo
-        return PlacementLayout([0], parameters: $duo) { Text("\($0)") } placements: { _, _ in [] }
+        return Layout([0], parameters: $duo) { Text("\($0)") } placements: { _, _ in [] }
             .engine(animating: $duo) { _, motion in
                 var value = motion.value
                 let left = motion.destination.x - value.x

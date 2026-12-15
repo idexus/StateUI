@@ -20,6 +20,8 @@ Grid.scaleY: ✅
 Image.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 ItemsView.accessibilityHeading: ✅
 ItemsView.isVisible: ✅
+Layout.presentationFrame: ✅
+Layout.rotationX: ✓ read rotationX of Layout: the host's own tip, checked against the projection it laid on the element
 Line.accessibilityPresence: ✅
 Line.scaleX: ✅
 Map.accessibilityValue: 🧩
@@ -28,8 +30,6 @@ Path.maximumWidth: ✅
 Path.pivotX: ✅
 Picker.rotationY: ✓ read rotationY of Picker: the host's own tip, checked against the projection it laid on the element
 Picker.zIndex: ✅
-PlacementLayout.presentationFrame: ✅
-PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own tip, checked against the projection it laid on the element
 Polygon.accessibilityHint: ✅
 Polygon.translationX: ✅
 Polyline.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

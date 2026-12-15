@@ -204,15 +204,15 @@ enum WebRealization {
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
         .partial(BackgroundElementContract.background, on: SpacerContract.self,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .partial(BackgroundElementContract.background, on: PlacementLayoutContract.self,
+        .partial(BackgroundElementContract.background, on: LayoutContract.self,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
         .partial(ViewContract.interaction,
             missing: "Chrome and Firefox tell no trackpad's rotation: two fingers turn "
             + "a layout on a touch screen, and on a trackpad in Safari."),
-        .complete(LayoutContract.ignoresSafeArea),
-        .complete(PlacementLayoutContract.itemDismissed),
-        .complete(PlacementLayoutContract.itemDragUpdated),
-        .complete(PlacementLayoutContract.settled),
+        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(LayoutContract.itemDismissed),
+        .complete(LayoutContract.itemDragUpdated),
+        .complete(LayoutContract.settled),
         .partial(BackgroundElementContract.background, on: WindowContract.self,
             missing: "A page draws its window opaque: a blur or glass shows its color."),
         .notPlanned(WindowContract.maximumHeight, reason: "A page bounds no browser window: the user sizes it."),
@@ -228,7 +228,7 @@ enum WebRealization {
             missing: "A page's fetch refuses the methods CONNECT, TRACE and TRACK: a request with one fails with that reason."),
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
-    ] + pickerOpening + dayFields + HostRecord.placementLayout + HostRecord.layoutBodies + HostRecord.barItemLook
+    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.barItemLook
         + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

@@ -23,7 +23,7 @@ final class ProgramFrameReadersTests: XCTestCase {
     func testAFrameOfTheParametersWayTellsWhoeverReadsAFrame() throws {
         let phase = State(wrappedValue: 0.0)
         func tree() -> Node {
-            PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .layoutBodies(LayoutBody.none)

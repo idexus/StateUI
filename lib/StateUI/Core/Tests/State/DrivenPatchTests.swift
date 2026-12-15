@@ -323,15 +323,15 @@ final class DrivenPatchTests: XCTestCase {
     /// The wrapper around each face is the library's own and is always there,
     /// shaded or not - which is what keeps the host's writes off the author's
     /// view. A shaded run wraps two, the shade second.
-    func testAPlacementLayoutRegistersOnTheLayoutAlone() throws {
+    func testALayoutRegistersOnTheLayoutAlone() throws {
         let page = try page(
-            PlacementLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
+            Layout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
                 .shade {
                     Rectangle()
                         .fill(.black)
                 }
                 .node)
-        let layout = try XCTUnwrap(page.subtree.first { $0.type == .placementLayout })
+        let layout = try XCTUnwrap(page.subtree.first { $0.type == .layout })
         let ties = layout.driven?.attachments ?? [:]
 
         XCTAssertNotNil(layout.program, "the run and its room go through the layout's program")

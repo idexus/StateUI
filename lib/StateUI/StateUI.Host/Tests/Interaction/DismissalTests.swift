@@ -249,7 +249,7 @@ final class DismissalTests: XCTestCase {
         final class Items { var dismissed: [Int] = [] }
         let (turn, told) = (State(wrappedValue: 0.0), Items())
         bench.laid {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(.drag(.vertical).dismissal(directions: .up, threshold: 20))
             } placements: { _, _ in
                 (0..<3).map { Placement(Rect(x: Double($0) * 120, y: 40, width: 100, height: 40)) }

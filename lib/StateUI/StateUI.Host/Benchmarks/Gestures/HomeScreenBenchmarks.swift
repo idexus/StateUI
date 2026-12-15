@@ -14,7 +14,7 @@ final class HomeScreenBenchmarks: XCTestCase {
     func testAHeldIconMovedAcrossTheBoard() throws {
         let bench = Bench(HomeApplication())
         // The hand takes the first icon, which says its own drag in its body: its holder stays carried.
-        let icon = try XCTUnwrap(bench.element(.placementLayout).children.first?.children.first)
+        let icon = try XCTUnwrap(bench.element(.layout).children.first?.children.first)
         let cell = Point(x: (bench.room.width - 16) / 4, y: (bench.room.height - 16) / 5)
 
         bench.hand(.began, on: icon, at: Point(x: cell.x / 2, y: cell.y / 2))
@@ -46,7 +46,7 @@ private struct HomeBoard: View {
 
     var body: some View {
         let count = icons.count
-        return PlacementLayout(icons, parameters: $board) { icon in
+        return Layout(icons, parameters: $board) { icon in
             HomeTile(name: icon)
         } placements: { context, board in
             (0..<count).map { Self.place($0, board, context.bounds) }

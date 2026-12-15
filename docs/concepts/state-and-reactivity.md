@@ -832,7 +832,7 @@ offers after `\.` exactly what the view can be read by:
 | placed by a layout | `\.margin` |
 | a range - `Slider`, `Stepper` | `\.value` |
 | a scroller | `\.scrollOffset` |
-| a `PlacementLayout` | `\.parameters`, in the layout's own parameters type |
+| a `Layout` | `\.parameters`, in the layout's own parameters type |
 | a shape | `\.stroke`, `\.lineWidth`; filled, `\.fill`; a `Rectangle`, `\.cornerRadius` |
 | text | `\.fontSize`, `\.lineHeight`, `\.letterSpacing`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
 | a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing` and `\.lineSpacing`; a grid, `\.rowSpacing` and `\.columnSpacing`; a `Spacer`, `\.preferredWidth` and `\.preferredHeight` |

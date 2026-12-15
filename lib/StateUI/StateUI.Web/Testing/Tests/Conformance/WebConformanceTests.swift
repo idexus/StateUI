@@ -18,7 +18,7 @@ final class WebConformanceTests: XCTestCase {
     func testCanvas() { conform(CanvasFamily.self) }
     func testCapsule() { conform(CapsuleFamily.self) }
     func testSurface() { conform(SurfaceFamily.self) }
-    func testPlacementLayout() { conform(PlacementLayoutFamily.self) }
+    func testLayout() { conform(LayoutFamily.self) }
     func testColorPicker() { conform(ColorPickerFamily.self) }
     func testSpacer() { conform(SpacerFamily.self) }
     func testDatePicker() { conform(DatePickerFamily.self) }
@@ -85,7 +85,7 @@ final class WebConformanceTests: XCTestCase {
     func testAutomationElement() { conform(AutomationElementFamily.self) }
     func testVisualElement() { conform(VisualElementFamily.self) }
     func testView() { conform(ViewFamily.self) }
-    func testLayout() { conform(LayoutFamily.self) }
+    func testLayoutElement() { conform(LayoutElementFamily.self) }
     func testStackElement() { conform(StackElementFamily.self) }
     func testTextInput() { conform(TextInputFamily.self) }
     func testShape() { conform(ShapeFamily.self) }

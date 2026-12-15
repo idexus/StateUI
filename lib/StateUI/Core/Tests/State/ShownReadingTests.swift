@@ -207,7 +207,7 @@ final class ShownReadingTests: XCTestCase {
     /// A LAYOUT'S PARAMETERS ARE READ IN THEIR OWN TYPE: the numbers the host shows, an axis each, come back as
     /// the layout's parameters.
     func testALayoutsParametersAreReadInTheirOwnType() throws {
-        try shown([2.0, 0.5].memberValue, of: PlacementLayoutContract.parameters.token, on: "board", at: 16)
+        try shown([2.0, 0.5].memberValue, of: LayoutContract.parameters.token, on: "board", at: 16)
 
         XCTAssertEqual(model.orbits, [Orbit(turn: 2, zoom: 0.5)])
     }
@@ -338,7 +338,7 @@ private struct ReadPage: View {
             Slider(model.$level)
                 .samples(\.value, into: model.swapped ? model.$late : model.$early)
                 .id("swapped")
-            PlacementLayout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in [] }
                 .samples(\.parameters) { model.orbits.append($0) }
                 .id("board")
             Slider(model.$first.progress)

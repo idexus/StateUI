@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// A placement layout tells every `onSettled` where its parameters stand once its host says it came to rest - each
+/// A custom layout tells every `onSettled` where its parameters stand once its host says it came to rest - each
 /// handler through its own gate, in the order written. When a layout rests is its host's to say.
 @MainActor
 final class LayoutSettleTests: XCTestCase {
@@ -25,7 +25,7 @@ final class LayoutSettleTests: XCTestCase {
     /// Views a hundred apart a unit of the phase, telling `told` each rest.
     private func tree(_ phase: State<Double>, _ items: State<[Int]>, _ told: Told) -> Node {
         let count = items.wrappedValue.count
-        return PlacementLayout(items.wrappedValue, parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+        return Layout(items.wrappedValue, parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             (0..<count).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .layoutBodies(.onChange(response: .milliseconds(160)))
@@ -40,7 +40,7 @@ final class LayoutSettleTests: XCTestCase {
         let (phase, renders) = (State(wrappedValue: 0.0), Renders())
         var heard: [Int] = []
         func built() -> Node {
-            PlacementLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .onSettled(policy: .ignoreWhileRunning) { _ in
@@ -66,7 +66,7 @@ final class LayoutSettleTests: XCTestCase {
         let (phase, hears, renders) = (State(wrappedValue: 0.0), State(true), Renders())
         let gate = Gate(.ignoreWhileRunning)
         func built() -> Node {
-            let layout = PlacementLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            let layout = Layout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             return (hears.wrappedValue
@@ -92,7 +92,7 @@ final class LayoutSettleTests: XCTestCase {
     func testEveryHandlerOfTheRestRunsInWritingOrder() async {
         let (phase, told, renders) = (State(wrappedValue: 0.0), Told(), Renders())
         func built() -> Node {
-            PlacementLayout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1, 2, 3], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .onSettled { told.phases.append($0) }
@@ -112,7 +112,7 @@ final class LayoutSettleTests: XCTestCase {
     func testALayoutNobodyAsksHearsNoRest() {
         let (phase, renders) = (State(wrappedValue: 0.0), Renders())
         func plain() -> Node {
-            PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in
+            Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(.zero), Placement(.zero)]
             }
             .node

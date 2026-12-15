@@ -8,11 +8,11 @@ Ellipse.style: ✅
 Grid.style: ✅
 Image.style: ✅
 ItemsView.style: ✅
+Layout.style: ✅
 Line.style: ✅
 Map.style: ✅
 Path.style: ✅
 Picker.style: ✅
-PlacementLayout.style: ✅
 Polygon.style: ✅
 Polyline.style: ✅
 ProgressBar.style: ✅

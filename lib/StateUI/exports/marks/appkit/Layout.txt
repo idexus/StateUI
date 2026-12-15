@@ -1,26 +1,8 @@
-# revision 20.1
-Grid.clipsContent: ✅
-Grid.focusWithinChanged: ✅
-Grid.ignoresSafeArea: ✅
-Grid.layoutBodies: ✅
-Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - AppKit's driver has no path for it yet
-PlacementLayout.clipsContent: ✅
-PlacementLayout.focusWithinChanged: ✅
-PlacementLayout.ignoresSafeArea: ✅
-PlacementLayout.layoutBodies: ✅
-PlacementLayout.letsInputThrough: ◐ cannot read letsInputThrough of PlacementLayout - AppKit's driver has no path for it yet
-SplitView.clipsContent: ✅
-SplitView.focusWithinChanged: ✅
-SplitView.ignoresSafeArea: ✅
-SplitView.layoutBodies: ✅
-SplitView.letsInputThrough: ◐ cannot read letsInputThrough of SplitView - AppKit's driver has no path for it yet
-Stack.clipsContent: ✅
-Stack.focusWithinChanged: ✅
-Stack.ignoresSafeArea: ✅
-Stack.layoutBodies: ✅
-Stack.letsInputThrough: ◐ cannot read letsInputThrough of Stack - AppKit's driver has no path for it yet
-ZStack.clipsContent: ✅
-ZStack.focusWithinChanged: ✅
-ZStack.ignoresSafeArea: ✅
-ZStack.layoutBodies: ✅
-ZStack.letsInputThrough: ◐ cannot read letsInputThrough of ZStack - AppKit's driver has no path for it yet
+# revision 31.2
+Layout: ✅
+Layout.itemDismissed: ✅
+Layout.itemDragUpdated: ✅
+Layout.layout: ✅
+Layout.mirrorsRightToLeft: ✅
+Layout.parameters: ✅
+Layout.settled: ✅

@@ -395,6 +395,50 @@ ItemsView.transition: ✅
 ItemsView.transitionID: ✅
 ItemsView.transitionScope: ✅
 ItemsView.verticalAlignment: ✅
+Layout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.area: ✅
+Layout.dismissed: ✅
+Layout.dragEnded: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragStarting: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragText: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the drop target's signal told the driver's files, no drag GTK began
+Layout.filesDropped: ✓ dropFiles on Layout: the drop target's signal told the driver's files, no drag GTK began
+Layout.gridColumn: ✅
+Layout.gridColumnSpan: ✅
+Layout.gridRow: ✅
+Layout.gridRowSpan: ✅
+Layout.heldChanged: ✅
+Layout.horizontalAlignment: ✅
+Layout.interaction: ✅
+Layout.isDraggable: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.layoutBody: ✅
+Layout.layoutFrameChanged: ✅
+Layout.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Layout.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Layout.longPressed: ✅
+Layout.margin: ✅
+Layout.panTouchCount: ✅
+Layout.panUpdated: ✅
+Layout.pinchUpdated: ✓ pinch on Layout: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Layout.pointerMoved: ✅
+Layout.pointerPressed: ✅
+Layout.pointerReleased: ✅
+Layout.presentationFrameChanged: ✅
+Layout.presentationSample: ✅
+Layout.rotationUpdated: ✓ rotate on Layout: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Layout.splitLength: ✅
+Layout.swipeDirections: ✅
+Layout.swipeThreshold: ✅
+Layout.swiped: ✅
+Layout.tapCount: ✅
+Layout.tapped: ✅
+Layout.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.transition: ✅
+Layout.transitionID: ✅
+Layout.transitionScope: ✅
+Layout.verticalAlignment: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.area: ✅
 Line.dismissed: ✅
@@ -571,50 +615,6 @@ Picker.transition: ✅
 Picker.transitionID: ✅
 Picker.transitionScope: ✅
 Picker.verticalAlignment: ✅
-PlacementLayout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.area: ✅
-PlacementLayout.dismissed: ✅
-PlacementLayout.dragEnded: ✓ dragAndDrop on PlacementLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.dragStarting: ✓ dragAndDrop on PlacementLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.dragText: ✓ dragAndDrop on PlacementLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the drop target's signal told the driver's files, no drag GTK began
-PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the drop target's signal told the driver's files, no drag GTK began
-PlacementLayout.gridColumn: ✅
-PlacementLayout.gridColumnSpan: ✅
-PlacementLayout.gridRow: ✅
-PlacementLayout.gridRowSpan: ✅
-PlacementLayout.heldChanged: ✅
-PlacementLayout.horizontalAlignment: ✅
-PlacementLayout.interaction: ✅
-PlacementLayout.isDraggable: ✓ dragAndDrop on PlacementLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.layoutBody: ✅
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
-PlacementLayout.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-PlacementLayout.longPressed: ✅
-PlacementLayout.margin: ✅
-PlacementLayout.panTouchCount: ✅
-PlacementLayout.panUpdated: ✅
-PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-PlacementLayout.pointerMoved: ✅
-PlacementLayout.pointerPressed: ✅
-PlacementLayout.pointerReleased: ✅
-PlacementLayout.presentationFrameChanged: ✅
-PlacementLayout.presentationSample: ✅
-PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-PlacementLayout.splitLength: ✅
-PlacementLayout.swipeDirections: ✅
-PlacementLayout.swipeThreshold: ✅
-PlacementLayout.swiped: ✅
-PlacementLayout.tapCount: ✅
-PlacementLayout.tapped: ✅
-PlacementLayout.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-PlacementLayout.transition: ✅
-PlacementLayout.transitionID: ✅
-PlacementLayout.transitionScope: ✅
-PlacementLayout.verticalAlignment: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.area: ✅
 Polygon.dismissed: ✅

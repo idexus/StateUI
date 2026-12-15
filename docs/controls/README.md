@@ -38,11 +38,11 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Grid](Grid.md) | 101 | 59 ✅ · 2 ☑️ · 38 ✓ · 1 – | 56 ✅ · 3 ☑️ · 40 ✓ · 1 – | 81 ✅ · 5 ☑️ · 13 ✓ · 2 – | 63 ✅ · 3 ☑️ · 29 ✓ · 4 – | 66 ✅ · 2 ☑️ · 25 ✓ · 7 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](Image.md) | 88 | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 46 ✅ · 3 ☑️ · 38 ✓ · 1 – | 68 ✅ · 5 ☑️ · 11 ✓ · 2 – | 48 ✅ · 2 ☑️ · 31 ✓ · 7 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [ItemsView](ItemsView.md) | 102 | 52 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 44 ✓ · 5 – | 79 ✅ · 5 ☑️ · 14 ✓ · 3 – | 61 ✅ · 3 ☑️ · 29 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [Layout](Layout.md) | 101 | 55 ✅ · 2 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 77 ✅ · 5 ☑️ · 13 ✓ · 3 – | 60 ✅ · 3 ☑️ · 29 ✓ · 7 – | 61 ✅ · 2 ☑️ · 25 ✓ · 8 – | 73 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [Line](Line.md) | 93 | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 74 ✅ · 5 ☑️ · 11 ✓ · 2 – | 53 ✅ · 2 ☑️ · 31 ✓ · 7 – | 60 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](Map.md) | 92 | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 🧩 | 92 🧩 | 92 🧩 | 92 🧩 |
 | [Path](Path.md) | 95 | 53 ✅ · 3 ☑️ · 38 ✓ · 1 – | 52 ✅ · 4 ☑️ · 38 ✓ · 1 – | 75 ✅ · 6 ☑️ · 11 ✓ · 2 – | 54 ✅ · 3 ☑️ · 31 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Picker](Picker.md) | 106 | 58 ✅ · 3 ☑️ · 39 ✓ · 3 – | 50 ✅ · 4 ☑️ · 44 ✓ · 5 – | 77 ✅ · 6 ☑️ · 13 ✓ · 5 – | 68 ✅ · 3 ☑️ · 29 ✓ · 6 – | 65 ✅ · 3 ☑️ · 25 ✓ · 13 – | 59 ✅ · 1 ☑️ · 21 ✓ · 16 – |
-| [PlacementLayout](PlacementLayout.md) | 101 | 55 ✅ · 2 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 77 ✅ · 5 ☑️ · 13 ✓ · 3 – | 60 ✅ · 3 ☑️ · 29 ✓ · 7 – | 61 ✅ · 2 ☑️ · 25 ✓ · 8 – | 73 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [Polygon](Polygon.md) | 96 | 54 ✅ · 3 ☑️ · 38 ✓ · 1 – | 53 ✅ · 4 ☑️ · 38 ✓ · 1 – | 76 ✅ · 6 ☑️ · 11 ✓ · 2 – | 55 ✅ · 3 ☑️ · 31 ✓ · 7 – | 62 ✅ · 4 ☑️ · 23 ✓ · 7 – | 68 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](Polyline.md) | 96 | 54 ✅ · 3 ☑️ · 38 ✓ · 1 – | 53 ✅ · 4 ☑️ · 38 ✓ · 1 – | 76 ✅ · 6 ☑️ · 11 ✓ · 2 – | 55 ✅ · 3 ☑️ · 31 ✓ · 7 – | 62 ✅ · 4 ☑️ · 23 ✓ · 7 – | 68 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](ProgressBar.md) | 86 | 42 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 48 ✅ · 2 ☑️ · 29 ✓ · 7 – | 52 ✅ · 3 ☑️ · 24 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -129,7 +129,7 @@ Members many elements share, declared once.
 - [AutomationElement](tiers/AutomationElement.md) - What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
 - [VisualElement](tiers/VisualElement.md) - What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
 - [View](tiers/View.md) - What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
-- [Layout](tiers/Layout.md) - What every layout has: the edges it runs under what stands over its page on, whether its children are clipped or let input through, and how its children come onto the places it gives them.
+- [LayoutElement](tiers/LayoutElement.md) - The layout tier for safe areas, clipping, input, focus and child motion.
 - [StackElement](tiers/StackElement.md) - Placement along a stack's axis and across its wrapped lines.
 - [TextInput](tiers/TextInput.md) - What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
 - [Shape](tiers/Shape.md) - What every drawn shape has: the line along it, how it fits its room, and a transform of its own drawing.

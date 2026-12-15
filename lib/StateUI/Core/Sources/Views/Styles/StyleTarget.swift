@@ -176,7 +176,7 @@ extension ItemsView: StyleTarget {
     /// A list's node type, whatever its identities are.
     public static var nodeType: NodeType { ItemsViewContract.nodeType }
 }
-extension PlacementLayout: StyleTarget {
-    /// A placement layout's node type, whatever its items and parameters are.
-    public static var nodeType: NodeType { PlacementLayoutContract.nodeType }
+extension Layout: StyleTarget {
+    /// A custom layout's node type, whatever its items and parameters are.
+    public static var nodeType: NodeType { LayoutContract.nodeType }
 }

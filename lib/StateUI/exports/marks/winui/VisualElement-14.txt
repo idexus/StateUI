@@ -21,6 +21,8 @@ Image.accessibilityAdjusted: – UI Automation steps a range by its numbers, whi
 ItemsView.accessibilityPresence: ✅
 ItemsView.height: ✅
 ItemsView.width: ✅
+Layout.accessibilityHeading: ✅
+Layout.scale: ✅
 Line.accessibilityHint: ✅
 Line.translationX: ✅
 Map.accessibilityAdjusted: 🧩
@@ -28,8 +30,6 @@ Path.layoutFrame: ✅
 Path.rotation: ✅
 Picker.accessibilityPresence: ✅
 Picker.scaleX: ✅
-PlacementLayout.accessibilityHeading: ✅
-PlacementLayout.scale: ✅
 Polygon.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Polyline.accessibilityHeading: ✅
 Polyline.isVisible: ✅

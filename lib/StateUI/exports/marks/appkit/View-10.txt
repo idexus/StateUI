@@ -48,6 +48,13 @@ ItemsView.swipeThreshold: ✓ pan on ItemsView: handed to the host's recognizer 
 ItemsView.swiped: ✓ pan on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.tapped: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.transition: ✅
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the window's drop routing told the driver's files, no dragging session
+Layout.filesDropped: ✓ dropFiles on Layout: the window's drop routing told the driver's files, no dragging session
+Layout.gridColumn: ✅
+Layout.gridRow: ✅
+Layout.heldChanged: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.interaction: ✓ sweep on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.layoutFrameChanged: ✅
 Line.horizontalAlignment: ✅
 Line.interaction: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.layoutFrameChanged: ✅
@@ -69,13 +76,6 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutBody: ✅
 Picker.layoutFrameChanged: ✅
-PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the window's drop routing told the driver's files, no dragging session
-PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the window's drop routing told the driver's files, no dragging session
-PlacementLayout.gridColumn: ✅
-PlacementLayout.gridRow: ✅
-PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.layoutFrameChanged: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Polygon.area: ✅
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session

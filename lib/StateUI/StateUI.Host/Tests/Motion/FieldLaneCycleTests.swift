@@ -23,7 +23,7 @@ final class FieldLaneCycleTests: XCTestCase {
         wholeLaw: MotionLaw? = nil
     ) -> () -> Node {
         {
-            let layout = PlacementLayout([1], parameters: orbit.projectedValue) {
+            let layout = Layout([1], parameters: orbit.projectedValue) {
                 Text("\($0)")
             } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]

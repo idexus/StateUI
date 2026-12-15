@@ -26,7 +26,7 @@ final class LayoutHandSetOutTests: XCTestCase {
 
     /// One view whose arithmetic notes what it is handed, moved by the hand a hundred points a unit.
     private func tree(_ phase: State<Double>, _ handed: Handed, law: MotionLaw = .inherited) -> Node {
-        PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, from in
+        Layout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, from in
             handed.phases.append(at)
             handed.froms.append(from)
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
@@ -126,7 +126,9 @@ final class LayoutHandSetOutTests: XCTestCase {
     func testANewSetOutIsAChange() throws {
         let phase = State(wrappedValue: 1.0)
         func tree() -> Node {
-            PlacementLayout([0], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _, from in [Placement(Rect(x: from * 100, y: 0, width: 10, height: 10))] }
+            Layout([0], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _, from in
+                [Placement(Rect(x: from * 100, y: 0, width: 10, height: 10))]
+            }
                 .axis(range: 0...3, segments: .every(1))
                 .interaction(
                     .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...3).snaps(.every(1))
@@ -160,11 +162,11 @@ final class LayoutHandSetOutTests: XCTestCase {
             let (phase, handed) = (State(wrappedValue: 0.0), Handed())
             func built() -> Node {
                 let layout = readsFrom
-                    ? PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, _ in
+                    ? Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, _ in
                         handed.phases.append(at)
                         return poses(at)
                     }
-                    : PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+                    : Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                         handed.phases.append(at)
                         return poses(at)
                     }

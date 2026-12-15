@@ -778,8 +778,8 @@ final class StyleTests: XCTestCase {
             (ZStack.nodeType, ZStack().node.type),
             (ToolbarGroup.nodeType, ToolbarGroup { ToolbarButton("Add") }.node.type), (Rectangle.nodeType, Rectangle().node.type),
             (ItemsView<String>.nodeType, Renders().render(ItemsView(["one"]) { Text($0) }.node).type),
-            (PlacementLayout<[Int], Int, Double>.nodeType, Renders().render(
-                PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() }
+            (Layout<[Int], Int, Double>.nodeType, Renders().render(
+                Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() }
                     placements: { _, _ in [] }.node).type),
         ]
         for (named, made) in named { XCTAssertEqual(named, made) }
@@ -891,9 +891,9 @@ final class StyleTests: XCTestCase {
             "Button.role": "what the button stands for in its window",
             "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",
             "ItemsView.layout": "structure", "ItemsView.isRefreshEnabled": "behavior",
-            "PlacementLayout.axis": "structure", "PlacementLayout.interaction": "behavior",
-            "PlacementLayout.interpolation": "structure", "PlacementLayout.layoutBodies": "structure",
-            "PlacementLayout.mirrorsRightToLeft": "structure",
+            "Layout.axis": "structure", "Layout.interaction": "behavior",
+            "Layout.interpolation": "structure", "Layout.layoutBodies": "structure",
+            "Layout.mirrorsRightToLeft": "structure",
             "ToolbarGroup.hidesWithSidebar": "placement", "ToolbarLabel.hidesWithSidebar": "placement",
         ]
         let styled = try SourceTree.text(in: "StyleTarget.swift").occurrences(between: "\nextension ", and: ": StyleTarget")

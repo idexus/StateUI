@@ -53,6 +53,12 @@ ItemsView.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactio
 ItemsView.interaction: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.layoutFrameChanged: ✅
 ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.interaction: ✓ sweep on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.layoutFrameChanged: ✅
+Layout.longPressDuration: ✅
+Layout.margin: ✅
+Layout.rotationUpdated: ✓ rotate on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.transitionID: ✅
 Line.swipeDirections: ✓ pan on Line: the view's listening handed the recognizer's states, no touch sent
 Line.swipeThreshold: ✓ pan on Line: the view's listening handed the recognizer's states, no touch sent
 Line.swiped: ✓ pan on Line: the view's listening handed the recognizer's states, no touch sent
@@ -73,12 +79,6 @@ Picker.pointerPressed: ✓ hover on Picker: the view's listening handed the reco
 Picker.pointerReleased: ✓ hover on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.presentationFrameChanged: ✅
 Picker.transitionScope: ✅
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.longPressDuration: ✅
-PlacementLayout.margin: ✅
-PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.transitionID: ✅
 Polygon.longPressed: ✓ longPress on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.pinchUpdated: ✓ pinch on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.transition: ✅

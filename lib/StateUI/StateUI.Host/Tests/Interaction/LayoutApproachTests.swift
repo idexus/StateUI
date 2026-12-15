@@ -28,7 +28,7 @@ final class LayoutApproachTests: XCTestCase {
     private func tree(_ phase: State<Double>, _ handed: Handed, _ law: MotionLaw = .eased(.milliseconds(320), curve: .linear))
         -> Node
     {
-        PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+        Layout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             handed.phases.append(at)
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
@@ -54,7 +54,7 @@ final class LayoutApproachTests: XCTestCase {
             let spread = State(wrappedValue: Spread(x: 1, y: 1))
             let slow = MotionLaw.eased(.milliseconds(1000), curve: .linear)
             func built() -> Node {
-                let layout = PlacementLayout([1], parameters: spread.projectedValue) { Text("\($0)") } placements: { _, _ in
+                let layout = Layout([1], parameters: spread.projectedValue) { Text("\($0)") } placements: { _, _ in
                     [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                 }
                 .interaction(.simultaneous([

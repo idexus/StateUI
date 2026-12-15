@@ -13,7 +13,7 @@ extension GTKRegistrations {
                 view.invalidateMeasurements()
             }
             split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
+            split.property(LayoutElementContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
         registry.add(SplitDividerContract.self, create: { _ in GTKSplitDividerView() }) { divider in
@@ -29,7 +29,7 @@ extension GTKRegistrations {
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)
             }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
         registry.add(GridContract.self, create: { _ in GTKGridView() }) { grid in
@@ -44,7 +44,7 @@ extension GTKRegistrations {
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)
             }
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            grid.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
         // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
@@ -61,7 +61,7 @@ extension GTKRegistrations {
             layout.declares(ZStackContract.localDropUpdated)
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
         // A surface is a box of its own that holds nothing, drawn as a layout's box.
@@ -70,14 +70,14 @@ extension GTKRegistrations {
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A placement layout stands on the ZStack: its children where its run of placements puts them.
-        registry.add(PlacementLayoutContract.self, create: { _ in
+        // A custom layout stands on the ZStack: its children where its run of placements puts them.
+        registry.add(LayoutContract.self, create: { _ in
             let layout = GTKZStackView()
-            layout.placementLayout = true
+            layout.isCustomLayout = true
             return layout
         }) { layout in
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
         // Where the user moves it is reported by the element, on the display's frames.
@@ -117,7 +117,7 @@ extension GTKRegistrations {
             stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
             shape: values[BorderElementContract.shape]?.memberValue,
-            clips: values[LayoutContract.clipsContent] ?? false)
+            clips: values[LayoutElementContract.clipsContent] ?? false)
     }
 
 }

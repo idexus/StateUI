@@ -2,9 +2,11 @@
 
 A split view arranges ordinary views along one axis and lets the user adjust
 the divider between neighbors. Each panel can contain another split view.
-See [Split views](layout.md#split-views) for behavior and a complete editor
-with a local toolbar and a preview. [Studio](../../apps/Studio) builds its
-own tab groups and docking commands from these public elements.
+See [Split views](layout.md#split-views) for divider behavior,
+[Review desk](layout.md#review-desk) for a complete editor and preview,
+and [Identity across layouts](layout.md#identity-across-layouts) to move
+an editor between panels. [Studio](../../apps/Studio) builds its own tab
+groups and docking commands from these public elements.
 
 ## SplitView
 
@@ -12,7 +14,7 @@ own tab groups and docking commands from these public elements.
 | --- | --- |
 | `SplitView(_:)` | An empty split along an `Orientation`: `.horizontal` side by side in reading order, `.vertical` one above the next. |
 | `SplitView(_:content:)` | A split of the views the builder describes, in their logical order; the sizes the user gives are its own. |
-| `SplitView(_:_:content:)` | The same, showing the sizes a `SplitViewLayout` state holds and writing into it those the user gives. |
+| `SplitView(_:layout:content:)` | A split that reads panel sizes from a `SplitViewLayout` binding and writes changes back as the user resizes the panels. |
 | `.splitLength(_:)` | A panel's declared length - `.fill`, `.proportional(n)`, `.automatic`, `.fixed(points)` - or a state of one. A panel takes one share unless told otherwise. |
 | `.dividerThickness(_:)` | The room each divider takes, or a state the host follows as it moves, describing no panel again. |
 | `.dividerStyle(_:)` | A standard look of every divider, a `SplitDividerStyle`. |

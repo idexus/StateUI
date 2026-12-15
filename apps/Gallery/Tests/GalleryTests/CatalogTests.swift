@@ -1603,7 +1603,7 @@ final class CatalogTests: XCTestCase {
         // is arithmetic over. The gallery's goes to its layout's program, which
         // its cards are placed by.
         XCTAssertEqual(rooms, ["Grid"], "the page is measured onto a number")
-        XCTAssertEqual(programs, ["PlacementLayout"], "the run is told its room by its program")
+        XCTAssertEqual(programs, ["Layout"], "the run is told its room by its program")
 
         // And the entrance is the third number - so the page waits for its room
         // to settle and then comes in, with nothing built for either.
@@ -1855,7 +1855,7 @@ final class CatalogTests: XCTestCase {
 
         let first = renders.render(tree())
         func layout(in patch: HostPatch) -> HostPatch? {
-            patch.type == .placementLayout ? patch : patch.children.lazy.compactMap(layout).first
+            patch.type == .layout ? patch : patch.children.lazy.compactMap(layout).first
         }
         let engine = try XCTUnwrap(layout(in: first))
         guard case .replace(let program)? = engine.layout else {

@@ -29,6 +29,8 @@ ItemsView.pointerMoved: ✓ hover on ItemsView: the relay's report of the pointe
 ItemsView.pointerPressed: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
 ItemsView.pointerReleased: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
 ItemsView.verticalAlignment: ✅
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.transitionID: ✅
 Line.tapped: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
 Map.horizontalAlignment: 🧩
 Map.layoutFrameChanged: 🧩
@@ -39,8 +41,6 @@ Map.verticalAlignment: 🧩
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Path.transitionID: ✅
 Picker.tapped: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.transitionID: ✅
 Polygon.horizontalAlignment: ✅
 Polygon.layoutFrameChanged: ✅
 Polygon.pointerMoved: ✓ hover on Polygon: the relay's report of the pointer handed to the host, no pointer sent

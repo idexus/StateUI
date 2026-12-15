@@ -38,7 +38,7 @@
         case .spacer:
             return spacerProperties.contains(property) || layoutBoxProperties.contains(property)
 
-        case .placementLayout, .surface:
+        case .layout, .surface:
             return layoutBoxProperties.contains(property)
 
         case .scrollView:
@@ -98,7 +98,7 @@
         .grid, .stack, .image, .itemsView, .text, .line,
         .path, .picker, .polygon, .polyline, .progressBar,
         .rectangle, .scrollView, .searchField, .slider,
-        .stepper, .toggle, .timePicker, .zStack, .placementLayout, .surface, .spacer,
+        .stepper, .toggle, .timePicker, .zStack, .layout, .surface, .spacer,
     ]
 
     private static let shapeTypes: Set<NodeType> = [

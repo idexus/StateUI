@@ -12,6 +12,7 @@ Grid.pivotX: ✓ read pivotX of Grid: the host's own transform, checked against 
 Image.accessibilityRole: ✅
 ItemsView.ignoresInput: ✅
 ItemsView.scaleY: ✓ read scaleY of ItemsView: the host's own transform, checked against the layer it composed itself
+Layout.accessibilityHint: ✅
 Line.maximumHeight: ✅
 Line.maximumWidth: ✅
 Line.minimumHeight: ✅
@@ -24,7 +25,6 @@ Path.minimumHeight: ✅
 Path.minimumWidth: ✅
 Path.scale: ✓ read scale of Path: the host's own transform, checked against the layer it composed itself
 Picker.accessibilityPresence: ✅
-PlacementLayout.accessibilityHint: ✅
 Polygon.accessibilityLabel: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅

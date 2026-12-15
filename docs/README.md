@@ -61,8 +61,12 @@ matrix, the control dictionary and the design notes beside them.
 - [Navigation and presentation](interface/navigation-and-presentation.md)
   covers stacks, tabs, sidebar views, modal pages, toolbars, menu bars, and
   context menus.
-- [Layout](interface/layout.md) covers stacks, resizable split views, grids, layers, scrolling,
-  frame readings, sizing, and the boundary for StateUI-authored layouts.
+- [Choose a layout](interface/layout.md) for a row, column, overlay, grid, or resizable split.
+  The chapter also covers sizing, scrolling, and frame readings.
+  - [Identity across layouts](interface/layout.md#identity-across-layouts) shows how to move
+    a view between parents while keeping its local state.
+  - [Custom layout](interface/layout.md#custom-layout) shows how to place children with
+    `Layout`, measure them, and adapt their positions to available space or a gesture.
 - [Split view API](interface/split-view-api.md) covers panel lengths, divider appearance
   and editing saved sizes. [Studio](../apps/Studio) uses these primitives for a document workspace.
 - [Controls and input](interface/controls-and-input.md) explains control

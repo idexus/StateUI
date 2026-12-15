@@ -30,6 +30,12 @@ Image.tapped: ✓ pressDown on Image: the relay's report of the press handed to 
 Image.transition: ✅
 ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ItemsView.transitionScope: ✅
+Layout.area: ✅
+Layout.dragEnded: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
+Layout.dragStarting: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
+Layout.dragText: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
+Layout.isDraggable: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
+Layout.layoutFrameChanged: ✅
 Line.tapped: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
 Line.transition: ✅
 Map.interaction: 🧩
@@ -42,12 +48,6 @@ Path.isDraggable: ✓ dragAndDrop on Path: the relay's drag reports told by the 
 Path.layoutFrameChanged: ✅
 Picker.tapped: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
 Picker.transition: ✅
-PlacementLayout.area: ✅
-PlacementLayout.dragEnded: ✓ dragAndDrop on PlacementLayout: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.dragStarting: ✓ dragAndDrop on PlacementLayout: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.dragText: ✓ dragAndDrop on PlacementLayout: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.isDraggable: ✓ dragAndDrop on PlacementLayout: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.layoutFrameChanged: ✅
 Polygon.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Polygon.transitionScope: ✅
 Polyline.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.

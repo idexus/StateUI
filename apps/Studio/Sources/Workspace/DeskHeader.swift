@@ -46,7 +46,7 @@ struct DeskHeader: View {
         let narrow = session.narrow
         let parts: [HeaderPart] = (narrow ? [.panels] : []) + [.tabs, .picker, .toolbar, .menu]
         return ZStack {
-            PlacementLayout(parts) { part in
+            Layout(parts) { part in
                 slot(part)
             } placements: { context in
                 Self.plan(parts, context, narrow: narrow).placements

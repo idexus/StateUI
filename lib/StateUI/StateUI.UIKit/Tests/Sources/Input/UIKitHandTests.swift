@@ -91,7 +91,7 @@ final class UIKitHandTests: XCTestCase {
     func testAFirstMoveLeftToThePageIsNoLongPress() throws {
         let (clock, told, turn) = (DriverClock(), Told(), State(wrappedValue: 0.0))
         let host = UIKitRuntime.running(clock: clock) {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
                     .interaction(.drag(.all, begins: .longPress))
@@ -127,7 +127,7 @@ final class UIKitHandTests: XCTestCase {
     func testAViewHeldByItsLongPressKeepsTheFirstMoveFromItsLayout() throws {
         let (clock, told, turn) = (DriverClock(), Told(), State(wrappedValue: 0.0))
         let host = UIKitRuntime.running(clock: clock) {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { _ in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
                     .interaction(.drag(.all, begins: .longPress))

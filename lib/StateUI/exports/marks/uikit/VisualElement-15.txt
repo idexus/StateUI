@@ -13,13 +13,13 @@ Grid.accessibilityValue: ✅
 Image.ignoresInput: ✅
 Image.scaleY: ✓ read scaleY of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.layoutDirection: ✅
+Layout.maximumHeight: ✅
+Layout.maximumWidth: ✅
+Layout.scaleX: ✓ read scaleX of Layout: the host's own transform, checked against the layer it composed itself
 Line.accessibilityPresence: ✅
 Map.accessibilityLabel: ✅
 Path.accessibilityPresence: ✅
 Picker.accessibilityLabel: ✅
-PlacementLayout.maximumHeight: ✅
-PlacementLayout.maximumWidth: ✅
-PlacementLayout.scaleX: ✓ read scaleX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.maximumHeight: ✅
 Polygon.maximumWidth: ✅
 Polygon.minimumHeight: ✅

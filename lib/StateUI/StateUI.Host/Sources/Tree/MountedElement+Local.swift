@@ -12,7 +12,7 @@ extension MountedElement {
 
     /// The layout program that places the view, by the element running it, and the view's place among its
     /// children: the element's own parent - or, the element standing first in a holder that lets input through,
-    /// the holder's, as a placement layout stands each of its views.
+    /// the holder's, as a custom layout stands each of its views.
     /// Design: docs/design/host/interaction.md#a-layouts-view-in-the-hand
     var programPlacing: (layout: MountedElement, place: Int)? {
         guard let parent else { return nil }
@@ -79,7 +79,7 @@ extension MountedElement {
     /// itself, else its layout's for every child; nil for a view that is at its place at once.
     var bodyOfItsOwn: HostLayoutBody? {
         let own = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(memberValue:))
-        let layouts = parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
+        let layouts = parent?.value(LayoutElementContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
         return (own ?? layouts)?.host
     }
 

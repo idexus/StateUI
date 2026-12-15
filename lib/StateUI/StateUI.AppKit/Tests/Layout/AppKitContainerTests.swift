@@ -558,7 +558,7 @@ final class AppKitContainerTests: XCTestCase {
         XCTAssertEqual(children.map(\.moves), standing, "and none taken out to get there")
     }
 
-    /// A blur behind a placement layout's children stays under them through a run turning their order.
+    /// A blur behind a custom layout's children stays under them through a run turning their order.
     @MainActor
     func testARunKeepsTheBlurBehindItsChildren() {
         func placements(_ ranks: [Int]) -> HostPlacements {

@@ -52,6 +52,11 @@ ItemsView.dragText: ✓ dragAndDrop on ItemsView: the drag source and the window
 ItemsView.interaction: ✓ sweep on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag source and the window's drop routing told by the driver, no dragging session
 ItemsView.presentationSample: ✅
+Layout.swipeDirections: ✓ pan on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.swipeThreshold: ✓ pan on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.swiped: ✓ pan on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.tapped: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.transition: ✅
 Line.splitLength: ✅
 Line.tapped: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.transition: ✅
@@ -71,11 +76,6 @@ Path.transitionScope: ✅
 Picker.longPressed: ✓ longPress on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.pinchUpdated: ✓ pinch on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transition: ✅
-PlacementLayout.swipeDirections: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.swipeThreshold: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.swiped: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.tapped: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.transition: ✅
 Polygon.interaction: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.layoutFrameChanged: ✅
 Polygon.tapCount: ✓ tap on Polygon: handed to the host's recognizer or handler, no NSEvent sent

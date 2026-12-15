@@ -22,6 +22,8 @@ ItemsView.maximumHeight: ✅
 ItemsView.maximumWidth: ✅
 ItemsView.minimumHeight: ✅
 ItemsView.minimumWidth: ✅
+Layout.accessibilityPresence: ✅
+Layout.scaleX: ✅
 Line.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Line.translationY: ✅
 Map.tooltip: 🧩
@@ -29,8 +31,6 @@ Path.presentationFrame: ✅
 Path.rotationX: ✓ read rotationX of Path: the host's own tip, checked against the projection it laid on the element
 Picker.accessibilityLabel: ✅
 Picker.scaleY: ✅
-PlacementLayout.accessibilityPresence: ✅
-PlacementLayout.scaleX: ✅
 Polygon.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Polygon.accessibilityActions: – UI Automation offers no action of an application's own words.
 Polyline.accessibilityPresence: ✅

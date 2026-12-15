@@ -24,6 +24,11 @@ Grid.localDragScope: ✓ pressDown on Grid: the relay's report of the press hand
 Image.layoutFrameChanged: ✅
 Image.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.gridColumn: ✅
+Layout.gridRow: ✅
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.layoutFrameChanged: ✅
+Layout.localDragScope: ✓ pressDown on Layout: the relay's report of the press handed to the host, no pointer sent
 Line.layoutFrameChanged: ✅
 Line.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Map.interaction: 🧩
@@ -33,11 +38,6 @@ Path.layoutFrameChanged: ✅
 Path.localDragScope: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
 Picker.layoutFrameChanged: ✅
 Picker.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
-PlacementLayout.gridColumn: ✅
-PlacementLayout.gridRow: ✅
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.localDragScope: ✓ pressDown on PlacementLayout: the relay's report of the press handed to the host, no pointer sent
 Polygon.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Polyline.layoutFrameChanged: ✅
 Polyline.margin: ✅

@@ -17,6 +17,8 @@ Image.pointerEntered: ✅
 Image.pointerExited: ✅
 ItemsView.pointerEntered: ✅
 ItemsView.pointerExited: ✅
+Layout.pointerEntered: ✅
+Layout.pointerExited: ✅
 Line.pointerEntered: ✅
 Line.pointerExited: ✅
 Map.pointerEntered: 🧩
@@ -25,8 +27,6 @@ Path.pointerEntered: ✅
 Path.pointerExited: ✅
 Picker.pointerEntered: waits on Picker.pointerReleased
 Picker.pointerExited: waits on Picker.pointerReleased
-PlacementLayout.pointerEntered: ✅
-PlacementLayout.pointerExited: ✅
 Polygon.pointerEntered: ✅
 Polygon.pointerExited: ✅
 Polyline.pointerEntered: ✅

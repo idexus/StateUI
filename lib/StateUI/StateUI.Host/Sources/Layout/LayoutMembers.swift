@@ -20,7 +20,7 @@
     public static let boxMembers = PropertyList(
         BackgroundElementContract.background,
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape,
-        LayoutContract.clipsContent)
+        LayoutElementContract.clipsContent)
 
     /// The axis, spacing, wrapping, line alignment and padding a stack takes together.
     public static let stackMembers = PropertyList(

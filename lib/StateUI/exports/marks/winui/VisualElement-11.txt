@@ -18,6 +18,8 @@ Grid.scaleX: ✅
 Image.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Image.translationY: ✅
 ItemsView.tooltip: ✅
+Layout.layoutFrame: ✅
+Layout.rotation: ✅
 Line.accessibilityHeading: ✅
 Line.scale: ✅
 Map.accessibilityRole: 🧩
@@ -29,8 +31,6 @@ Path.minimumHeight: ✅
 Path.minimumWidth: ✅
 Picker.presentationFrame: ✅
 Picker.rotationX: ✓ read rotationX of Picker: the host's own tip, checked against the projection it laid on the element
-PlacementLayout.layoutFrame: ✅
-PlacementLayout.rotation: ✅
 Polygon.accessibilityLabel: ✅
 Polygon.scaleY: ✅
 Polyline.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.

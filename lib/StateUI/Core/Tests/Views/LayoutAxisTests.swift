@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A placement layout's axis declared whole: its range, where it rests, whether it comes round, and the input that moves
+// A custom layout's axis declared whole: its range, where it rests, whether it comes round, and the input that moves
 // it - one an axis, one input to several.
 
 import XCTest
@@ -37,11 +37,11 @@ final class LayoutAxisTests: XCTestCase {
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
         _ table: State<Table>, _ handed: Handed, law: MotionLaw = .eased(.milliseconds(160), curve: .linear),
-        _ declared: @escaping (PlacementLayout<[Int], Int, Table>) -> PlacementLayout<[Int], Int, Table>
+        _ declared: @escaping (Layout<[Int], Int, Table>) -> Layout<[Int], Int, Table>
     ) -> () -> Node {
         {
             declared(
-                PlacementLayout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
+                Layout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
                     handed.tables.append(table)
                     return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }
@@ -79,7 +79,7 @@ final class LayoutAxisTests: XCTestCase {
             $0.interaction(.value(table.projectedValue.note, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1).release(.projected(.eased(.milliseconds(400)))))
         }())
 
-        XCTAssertTrue(try XCTUnwrap(patch.first(.placementLayout)).moved.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
         XCTAssertTrue(hasComplained("a number its state's `axes` do not list"))
     }
 
@@ -97,7 +97,7 @@ final class LayoutAxisTests: XCTestCase {
         let hand = InteractionGesture.translation(.horizontal, unit: .points(100))
         func heard(_ interaction: Interaction) throws -> Bool {
             let patch = Renders().render(tree(table, handed) { $0.interaction(interaction) }())
-            return try !XCTUnwrap(patch.first(.placementLayout)).moved.isEmpty
+            return try !XCTUnwrap(patch.first(.layout)).moved.isEmpty
         }
 
         XCTAssertFalse(try heard(.value(table.projectedValue.x, gesture: hand).periodic(true)))
@@ -118,7 +118,7 @@ final class LayoutAxisTests: XCTestCase {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let patch = Renders().render(tree(table, handed) { $0.interaction(.value(table.projectedValue.zoom, gesture: .magnification).range(0...2).release(.projected(.eased(.milliseconds(400))))) }())
 
-        XCTAssertTrue(try XCTUnwrap(patch.first(.placementLayout)).moved.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
         XCTAssertTrue(hasComplained("a range reaching nought"))
     }
 
@@ -130,7 +130,7 @@ final class LayoutAxisTests: XCTestCase {
                 .value(table.projectedValue.x, gesture: .swipe(.horizontal, unit: .points(100))).range(0...3))
         }())
 
-        XCTAssertTrue(try XCTUnwrap(patch.first(.placementLayout)).moved.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
         XCTAssertTrue(hasComplained("was given no snaps"))
     }
 
@@ -143,7 +143,7 @@ final class LayoutAxisTests: XCTestCase {
         let hand = InteractionGesture.translation(.horizontal, unit: .points(100))
         func snaps(_ interaction: Interaction) throws -> HostInteractionSnaps? {
             let patch = Renders().render(tree(table, handed) { $0.interaction(interaction) }())
-            return try XCTUnwrap(XCTUnwrap(patch.first(.placementLayout)).moved.first).snaps
+            return try XCTUnwrap(XCTUnwrap(patch.first(.layout)).moved.first).snaps
         }
 
         XCTAssertEqual(try snaps(.value(table.projectedValue.x, gesture: hand).snaps(.every(0.5))), .every(0.5))
@@ -167,7 +167,7 @@ final class LayoutAxisTests: XCTestCase {
                     .range(0...4).periodic(true),
             ]).release(release).programWrites(.deferLatest))
         }())
-        let layout = try XCTUnwrap(patch.first(.placementLayout))
+        let layout = try XCTUnwrap(patch.first(.layout))
         let state = try XCTUnwrap(layout.driven?[.parameters]?.state)
 
         XCTAssertEqual(layout.moved, [
@@ -190,19 +190,19 @@ final class LayoutAxisTests: XCTestCase {
             $0.interaction(moves ? .value(table.projectedValue.x, gesture: hand).range(range) : nil)
         }
 
-        XCTAssertFalse(try XCTUnwrap(renders.render(built()).first(.placementLayout)).moved.isEmpty)
-        XCTAssertNil(renders.render(built()).first(.placementLayout)?.interaction, "alike: nothing to tell")
+        XCTAssertFalse(try XCTUnwrap(renders.render(built()).first(.layout)).moved.isEmpty)
+        XCTAssertNil(renders.render(built()).first(.layout)?.interaction, "alike: nothing to tell")
 
         range = 0...5
-        XCTAssertEqual(renders.render(built()).first(.placementLayout)?.moved.first?.high, 5)
+        XCTAssertEqual(renders.render(built()).first(.layout)?.moved.first?.high, 5)
 
         moves = false
-        XCTAssertEqual(renders.render(built()).first(.placementLayout)?.interaction, .clear)
+        XCTAssertEqual(renders.render(built()).first(.layout)?.interaction, .clear)
     }
 
     /// One layout of one view, moved as `interaction` says.
-    private func moved(_ dial: State<Table>, _ interaction: Interaction) -> PlacementLayout<[Int], Int, Table> {
-        PlacementLayout([0], parameters: dial.projectedValue) { Text("\($0)") } placements: { _, _ in
+    private func moved(_ dial: State<Table>, _ interaction: Interaction) -> Layout<[Int], Int, Table> {
+        Layout([0], parameters: dial.projectedValue) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
         }
         .interaction(interaction)
@@ -215,7 +215,7 @@ final class LayoutAxisTests: XCTestCase {
             dial, .value(dial.projectedValue.zoom, gesture: .translation(.horizontal, unit: .frontItem)).range(1...2))
             .interaction(.value(dial.projectedValue.zoom, gesture: .magnification).range(1...2))
 
-        let element = try XCTUnwrap(Renders().settled(layout.node).first(.placementLayout))
+        let element = try XCTUnwrap(Renders().settled(layout.node).first(.layout))
         XCTAssertEqual(element.moved.map(\.gesture), [.magnification], "the hand's place taken")
     }
 
@@ -228,7 +228,7 @@ final class LayoutAxisTests: XCTestCase {
             .value(dial.projectedValue.turn, gesture: .rotation()).range(0...1),
         ]))
 
-        let element = try XCTUnwrap(Renders().settled(layout.node).first(.placementLayout))
+        let element = try XCTUnwrap(Renders().settled(layout.node).first(.layout))
         XCTAssertEqual(element.moved.map(\.gesture), [.rotation(degreesPerUnit: 360)], "the number moved once stands")
         XCTAssertTrue(hasComplained("An interaction moves one number twice"))
     }
@@ -243,7 +243,7 @@ final class LayoutAxisTests: XCTestCase {
                 .value(other.projectedValue, gesture: .translation(.vertical)),
             ]))
         }())
-        let layout = try XCTUnwrap(patch.first(.placementLayout))
+        let layout = try XCTUnwrap(patch.first(.layout))
         let parameters = try XCTUnwrap(layout.driven?[.parameters]?.state)
 
         XCTAssertEqual(layout.moved.map(\.state), [parameters, try XCTUnwrap(other.storage.image?.number)])

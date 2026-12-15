@@ -13,9 +13,9 @@ Swift protocols behind them refine each other.
   |-- VisualElement  (+ EnabledElement, BackgroundElement, StyledElement)
   |   |                                  size, visibility, transform, input, accessibility
   |   |-- View  (+ HoverElement)         place in a layout, margin, gestures, drag and drop, frame
-  |   |   |-- Layout  (+ PaddingElement, BorderElement, KeyboardElement)
+  |   |   |-- LayoutElement  (+ PaddingElement, BorderElement, KeyboardElement)
   |   |   |   |                          safe area, clipping, own box, input through empty space
-  |   |   |   '-- Stack                  spacing between children
+  |   |   |   '-- StackElement           spacing between children
   |   |   |-- TextInput  (+ FocusElement, PlaceholderElement)
   |   |   |                              text limits, caret, keyboard
   |   |   '-- Shape  (+ ContentModeElement)
@@ -76,8 +76,8 @@ Swift protocols behind them refine each other.
                        Image, ItemsView, Link, Map, Picker, ProgressBar,
                        ScrollView, Separator, Slider, Spacer, Spinner,
                        Stepper, Text, TimePicker, Toggle, WebView,
-                       every Layout, every Shape, every TextInput
-  Layout               Grid, PlacementLayout, ZStack, every Stack
+                       every LayoutElement, every Shape, every TextInput
+  LayoutElement        Grid, Layout, SplitView, ZStack, every StackElement
   StackElement         Stack
   TextInput            SearchField, TextEditor, TextField
   Shape                Line, every CorneredShape, every FilledShape
@@ -103,10 +103,10 @@ Swift protocols behind them refine each other.
   TextDecorationsElement Text, TextSpan
   PlaceholderElement   Picker, every TextInput
   PaddingElement       Button, ScrollView, Text, ToolbarButton,
-                       ToolbarGroup, ToolbarToggle, every Layout
+                       ToolbarGroup, ToolbarToggle, every LayoutElement
   BorderElement        Button, Surface, ScrollView, SearchField, Spacer,
                        TextEditor, TextField, ToolbarButton, ToolbarGroup,
-                       ToolbarToggle, every Layout
+                       ToolbarToggle, every LayoutElement
   DividedElement       SplitView
   BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,
                        Window, every PageElement, every VisualElement
@@ -132,7 +132,7 @@ Swift protocols behind them refine each other.
   SubmitElement        SearchField, TextField
   ButtonMenuElement    Button, ToolbarButton
   RefreshElement       ItemsView, ScrollView
-  KeyboardElement      every FocusElement, every Layout
+  KeyboardElement      every FocusElement, every LayoutElement
   FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
                        Picker, ScrollView, Slider, Stepper, TimePicker,
                        Toggle, WebView, every TextInput

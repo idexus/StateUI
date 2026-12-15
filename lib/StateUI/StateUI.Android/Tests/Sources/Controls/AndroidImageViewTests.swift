@@ -32,7 +32,7 @@ final class AndroidImageViewTests: XCTestCase {
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                PlacementLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                Layout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                     if index == 0 { Image("nowhere.png") } else { Text("after") }
                 } placements: { context, _ in
                     var across = 0.0
@@ -45,7 +45,7 @@ final class AndroidImageViewTests: XCTestCase {
             }
             defer { host.finish() }
             let picture = try XCTUnwrap(host.views(AndroidImageView.self).first)
-            let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .placementLayout))
+            let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .layout))
             // Where the layout's program puts the words: after the picture, as wide as it measured.
             let words = { layout.placements?.places.last?.bounds.x ?? -1 }
             host.settle {

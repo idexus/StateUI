@@ -203,7 +203,7 @@ control's property, and a state only a body reads is never animated at all.
 Two movements are worked out beside the state instead: a state an
 `.engine(animating:)` is mounted for, whose every frame that engine of the
 application writes ([Custom engines](#custom-engines)), and a
-[placement layout](../interface/layout.md#a-placement-layout), whose places its own
+[custom layout](../interface/layout.md#custom-layout), whose places its own
 arithmetic answers as the host asks it frame by frame, where the parameters
 stand, and whose views the host brings onto those places.
 

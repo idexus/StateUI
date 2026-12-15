@@ -49,6 +49,14 @@ ItemsView.interaction: ✓ pressDown on ItemsView: the view's listening handed t
 ItemsView.layoutFrameChanged: ✅
 ItemsView.tapCount: ✓ tap on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.tapped: ✓ tap on ItemsView: the view's listening handed the recognizer's states, no touch sent
+Layout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.area: ✅
+Layout.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.interaction: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.layoutFrameChanged: ✅
+Layout.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.transitionID: ✅
 Line.dragEnded: ✓ dragAndDrop on Line: the drag and drop interactions' handlers called, no drag session
 Line.dragStarting: ✓ dragAndDrop on Line: the drag and drop interactions' handlers called, no drag session
 Line.dragText: ✓ dragAndDrop on Line: the drag and drop interactions' handlers called, no drag session
@@ -69,14 +77,6 @@ Picker.gridColumn: ✅
 Picker.gridRow: ✅
 Picker.heldChanged: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.layoutFrameChanged: ✅
-PlacementLayout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-PlacementLayout.area: ✅
-PlacementLayout.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-PlacementLayout.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-PlacementLayout.interaction: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-PlacementLayout.transitionID: ✅
 Polygon.horizontalAlignment: ✅
 Polygon.interaction: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.layoutFrameChanged: ✅

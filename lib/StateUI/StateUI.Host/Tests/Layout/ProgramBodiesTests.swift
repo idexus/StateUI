@@ -6,10 +6,10 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A change of a placement layout where its parameters stand, seen whole: the layout answers where each view goes, and
+/// A change of a custom layout where its parameters stand, seen whole: the layout answers where each view goes, and
 /// the host brings each from where it was shown - a view leaving and the others closing up, one joining, a new
 /// order, a value read in the body, a change on its way changed again - while the parameters keep their own move.
-/// Design: docs/design/views/placement-layout.md#a-change-where-the-parameters-stand
+/// Design: docs/design/views/layout.md#a-change-where-the-parameters-stand
 @MainActor
 final class ProgramBodiesTests: XCTestCase {
     private let quick = Duration.milliseconds(160)
@@ -28,7 +28,7 @@ final class ProgramBodiesTests: XCTestCase {
             let (shown, apart, own, settled) = (items.wrappedValue, gap.wrappedValue, own, settled)
             let first = shown.first
 
-            return PlacementLayout(shown, parameters: phase) { item in
+            return Layout(shown, parameters: phase) { item in
                 if let own, item == first {
                     Text("\(item)").layoutBody(own)
                 } else {
@@ -79,7 +79,7 @@ final class ProgramBodiesTests: XCTestCase {
             runtime = HostRuntime(clock: clock, reducesMotion: { reducesMotion }, makeNative: { _ in NoView() }, log: { _ in })
             runtime.connectWindow()
             runtime.pump.turn()
-            layout = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+            layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
             layout.reportFrame([0, 0, 300, 200, 0, 0, 0, 0], in: runtime)
             frames(2)
         }

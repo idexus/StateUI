@@ -48,6 +48,12 @@ Image.transitionScope: ✅
 ItemsView.longPressed: ✓ longPress on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.pinchUpdated: ✓ pinch on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.transition: ✅
+Layout.dismissed: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.gridColumnSpan: ✅
+Layout.gridRowSpan: ✅
+Layout.interaction: ✓ pinch on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.layoutBody: ✅
+Layout.layoutFrameChanged: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Line.area: ✅
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
@@ -69,12 +75,6 @@ Path.transition: ✅
 Picker.splitLength: ✅
 Picker.tapped: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transition: ✅
-PlacementLayout.dismissed: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.gridColumnSpan: ✅
-PlacementLayout.gridRowSpan: ✅
-PlacementLayout.interaction: ✓ pinch on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.layoutBody: ✅
-PlacementLayout.layoutFrameChanged: ✅
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the window's drop routing told the driver's files, no dragging session
 Polygon.filesDropped: ✓ dropFiles on Polygon: the window's drop routing told the driver's files, no dragging session
 Polygon.gridColumn: ✅

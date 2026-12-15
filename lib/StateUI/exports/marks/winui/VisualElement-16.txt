@@ -22,6 +22,8 @@ Image.isVisible: ✅
 ItemsView.maximumHeight: ✅
 ItemsView.maximumWidth: ✅
 ItemsView.pivotX: ✅
+Layout.accessibilityLabel: ✅
+Layout.scaleY: ✅
 Line.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Map.accessibilityHeading: 🧩
 Map.isVisible: 🧩
@@ -29,8 +31,6 @@ Path.rotationY: ✓ read rotationY of Path: the host's own tip, checked against 
 Path.zIndex: ✅
 Picker.accessibilityHint: ✅
 Picker.translationX: ✅
-PlacementLayout.accessibilityLabel: ✅
-PlacementLayout.scaleY: ✅
 Polygon.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Polyline.accessibilityPresence: ✅
 Polyline.height: ✅

@@ -16,6 +16,8 @@ Grid.accessibilityPresence: ✅
 Image.opacity: ✅
 Image.rotationX: ✓ read rotationX of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.tooltip: ✅
+Layout.isVisible: ✅
+Layout.rotation: ✓ read rotation of Layout: the host's own transform, checked against the layer it composed itself
 Line.accessibilityActionPerformed: ✅
 Line.accessibilityActions: ✅
 Map.presentationFrame: ✅
@@ -24,8 +26,6 @@ Path.accessibilityActionPerformed: ✅
 Path.accessibilityActions: ✅
 Picker.presentationFrame: ✅
 Picker.translationY: ✓ read translationY of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.isVisible: ✅
-PlacementLayout.rotation: ✓ read rotation of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.pivotY: ✓ read pivotY of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.accessibilityActionPerformed: ✅
 Polyline.accessibilityActions: ✅

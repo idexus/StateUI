@@ -7,7 +7,7 @@ public enum StackElementContract: Tier {
     public static let name = "StackElement"
 
     /// A stack is a layout.
-    public static let tiers: [any Tier.Type] = [LayoutContract.self]
+    public static let tiers: [any Tier.Type] = [LayoutElementContract.self]
 
     /// The space between adjacent children, also used between lines unless overridden.
     public static let spacing = ElementProperty<Self, Double>("spacing", layer: .native, moves: .spacing)

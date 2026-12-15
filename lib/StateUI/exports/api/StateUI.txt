@@ -361,7 +361,6 @@ swift.conformance Glass: Swift.Equatable
 swift.conformance Glass: Swift.Sendable
 swift.conformance GradientStop: Swift.Equatable
 swift.conformance GradientStop: Swift.Sendable
-swift.conformance Grid: StateUI.Layout
 swift.conformance Grid: StateUI.View
 swift.conformance Grid: StateUI.Views
 swift.conformance Grid: Swift.Sendable
@@ -466,13 +465,14 @@ swift.conformance LanguageTag: Swift.ExpressibleByStringLiteral
 swift.conformance LanguageTag: Swift.ExpressibleByUnicodeScalarLiteral
 swift.conformance LanguageTag: Swift.Hashable
 swift.conformance LanguageTag: Swift.Sendable
+swift.conformance Layout: StateUI.ParameterizedLayout where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutParameters
 swift.conformance Layout: StateUI.View
 swift.conformance Layout: StateUI.Views
+swift.conformance Layout: Swift.Sendable
 swift.conformance LayoutAxes: Swift.Equatable
 swift.conformance LayoutAxes: Swift.Sendable
 swift.conformance LayoutBody: Swift.Equatable
 swift.conformance LayoutBody: Swift.Sendable
-swift.conformance LayoutContract: StateUI.Tier
 swift.conformance LayoutContract: StateUI.WornContract
 swift.conformance LayoutContract: Swift.Sendable
 swift.conformance LayoutCurve: StateUI.LayoutInterpolation
@@ -482,6 +482,11 @@ swift.conformance LayoutDirection: Swift.Equatable
 swift.conformance LayoutDirection: Swift.Hashable
 swift.conformance LayoutDirection: Swift.RawRepresentable
 swift.conformance LayoutDirection: Swift.Sendable
+swift.conformance LayoutElement: StateUI.View
+swift.conformance LayoutElement: StateUI.Views
+swift.conformance LayoutElementContract: StateUI.Tier
+swift.conformance LayoutElementContract: StateUI.WornContract
+swift.conformance LayoutElementContract: Swift.Sendable
 swift.conformance LayoutInterpolation: Swift.Sendable
 swift.conformance LayoutMeasurementContext: StateUI.LayoutContext where ID : Hashable
 swift.conformance LayoutParameters: StateUI.LayoutAxes
@@ -670,12 +675,6 @@ swift.conformance PlaceholderElementContract: StateUI.WornContract
 swift.conformance PlaceholderElementContract: Swift.Sendable
 swift.conformance Placement: Swift.Equatable
 swift.conformance Placement: Swift.Sendable
-swift.conformance PlacementLayout: StateUI.ParameterizedLayout where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutParameters
-swift.conformance PlacementLayout: StateUI.View
-swift.conformance PlacementLayout: StateUI.Views
-swift.conformance PlacementLayout: Swift.Sendable
-swift.conformance PlacementLayoutContract: StateUI.WornContract
-swift.conformance PlacementLayoutContract: Swift.Sendable
 swift.conformance Point: Swift.Equatable
 swift.conformance Point: Swift.Sendable
 swift.conformance PointsShapeContract: StateUI.Tier
@@ -876,7 +875,6 @@ swift.conformance SplitPanelKey: Swift.Encodable
 swift.conformance SplitPanelKey: Swift.Equatable
 swift.conformance SplitPanelKey: Swift.Hashable
 swift.conformance SplitPanelKey: Swift.Sendable
-swift.conformance SplitView: StateUI.Layout
 swift.conformance SplitView: StateUI.View
 swift.conformance SplitView: StateUI.Views
 swift.conformance SplitView: Swift.Sendable
@@ -887,13 +885,11 @@ swift.conformance SplitViewLayout: Swift.Decodable
 swift.conformance SplitViewLayout: Swift.Encodable
 swift.conformance SplitViewLayout: Swift.Equatable
 swift.conformance SplitViewLayout: Swift.Sendable
-swift.conformance Stack: StateUI.Layout
 swift.conformance Stack: StateUI.View
 swift.conformance Stack: StateUI.Views
 swift.conformance Stack: Swift.Sendable
 swift.conformance StackContract: StateUI.WornContract
 swift.conformance StackContract: Swift.Sendable
-swift.conformance StackElement: StateUI.Layout
 swift.conformance StackElement: StateUI.View
 swift.conformance StackElement: StateUI.Views
 swift.conformance StackElementContract: StateUI.Tier
@@ -1165,7 +1161,6 @@ swift.conformance WritingDirection: Swift.Equatable
 swift.conformance WritingDirection: Swift.Hashable
 swift.conformance WritingDirection: Swift.RawRepresentable
 swift.conformance WritingDirection: Swift.Sendable
-swift.conformance ZStack: StateUI.Layout
 swift.conformance ZStack: StateUI.View
 swift.conformance ZStack: StateUI.Views
 swift.conformance ZStack: Swift.Sendable
@@ -1254,6 +1249,7 @@ swift.enum KeyboardElementContract: enum KeyboardElementContract
 swift.enum LanguageElementContract: enum LanguageElementContract
 swift.enum LayoutContract: enum LayoutContract
 swift.enum LayoutDirection: enum LayoutDirection
+swift.enum LayoutElementContract: enum LayoutElementContract
 swift.enum LetterSpacingElementContract: enum LetterSpacingElementContract
 swift.enum LineBreak: enum LineBreak
 swift.enum LineBreakElementContract: enum LineBreakElementContract
@@ -1292,7 +1288,6 @@ swift.enum PathContract: enum PathContract
 swift.enum PickerContract: enum PickerContract
 swift.enum PickerKind: enum PickerKind
 swift.enum PlaceholderElementContract: enum PlaceholderElementContract
-swift.enum PlacementLayoutContract: enum PlacementLayoutContract
 swift.enum PointsShapeContract: enum PointsShapeContract
 swift.enum PolygonContract: enum PolygonContract
 swift.enum PolylineContract: enum PolylineContract
@@ -1802,6 +1797,12 @@ swift.init Label.init(_:icon:): @MainActor init(_ text: Binding<String>, icon: I
 swift.init Label.init(_:icon:): @MainActor init(_ text: String, icon: ImageSource)
 swift.init LanguageTag.init(_:): init(_ text: String)
 swift.init LanguageTag.init(stringLiteral:): init(stringLiteral value: String)
+swift.init Layout.init(_:content:placements:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>) -> [Placement]) where ID == Items.Element, Parameters == NoLayoutParameters, Content : View
+swift.init Layout.init(_:id:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>) -> [Placement]) where Parameters == NoLayoutParameters, Content : View
+swift.init Layout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
+swift.init Layout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
+swift.init Layout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
+swift.init Layout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
 swift.init LayoutAxes.init(): init()
 swift.init LayoutProposal.init(width:height:): init(width: Double? = nil, height: Double? = nil)
 swift.init Line.init(from:to:): @MainActor init(from start: Binding<Point>, to end: Binding<Point>)
@@ -1833,12 +1834,6 @@ swift.init PersistentKey.init(_:): init(_ name: String)
 swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
 swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
 swift.init Placement.init(_:transform:opacity:shade:zIndex:): init(_ bounds: Rect, transform: ViewTransform = .identity, opacity: Double = 1, shade: Double = 0, zIndex: Int = 0)
-swift.init PlacementLayout.init(_:content:placements:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>) -> [Placement]) where ID == Items.Element, Parameters == NoLayoutParameters, Content : View
-swift.init PlacementLayout.init(_:id:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>) -> [Placement]) where Parameters == NoLayoutParameters, Content : View
-swift.init PlacementLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
-swift.init PlacementLayout.init(_:id:parameters:content:placements:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]) where Parameters : LayoutParameters, Content : View
-swift.init PlacementLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
-swift.init PlacementLayout.init(_:parameters:content:placements:): @MainActor init<Content>(_ items: Items, parameters: Binding<Parameters>, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]) where ID == Items.Element, Parameters : LayoutParameters, Content : View
 swift.init Point.init(x:y:): init(x: Double, y: Double)
 swift.init Polygon.init(_:): @MainActor init(_ points: [Point])
 swift.init Polyline.init(_:): @MainActor init(_ points: [Point])
@@ -5435,13 +5430,234 @@ swift.method Label.translationY(_:): @MainActor func translationY(_ state: Bindi
 swift.method Label.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Label.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method Layout.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
-swift.method Layout.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
-swift.method Layout.letsInputThrough(_:): @MainActor func letsInputThrough(_ state: Binding<Bool>) -> Self.Modified
-swift.method Layout.onFocusWithinChanged(_:): @MainActor func onFocusWithinChanged(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified
-swift.method Layout.onFocusWithinChanged(gate:_:): @MainActor func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
-swift.method Layout.onFocusWithinChanged(policy:_:): @MainActor func onFocusWithinChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
+swift.method Layout.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method Layout.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method Layout.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method Layout.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method Layout.axis(_:range:keyframes:segments:periodic:): @MainActor func axis(_ axis: WritableKeyPath<Parameters, Double>, range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method Layout.axis(range:keyframes:segments:periodic:): @MainActor func axis(range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> Layout<Items, ID, Parameters> where Parameters == Double
+swift.method Layout.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method Layout.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method Layout.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method Layout.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method Layout.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method Layout.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Layout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Layout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Layout.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method Layout.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
+swift.method Layout.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method Layout.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
+swift.method Layout.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
+swift.method Layout.debugInfo(): @MainActor func debugInfo() -> String
+swift.method Layout.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method Layout.dragValue(_:in:): @MainActor func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Self.Modified
+swift.method Layout.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method Layout.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method Layout.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method Layout.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method Layout.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Layout.following(_:): @MainActor func following<each Value>(_ states: repeat Binding<each Value>) -> Layout<Items, ID, Parameters>
+swift.method Layout.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method Layout.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Layout.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method Layout.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Layout.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Layout.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Layout.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
+swift.method Layout.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Layout<Items, ID, Parameters>
+swift.method Layout.interpolation(_:): @MainActor func interpolation(_ curve: some LayoutInterpolation) -> Layout<Items, ID, Parameters>
+swift.method Layout.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method Layout.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Layout<Items, ID, Parameters>
+swift.method Layout.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method Layout.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Layout.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method Layout.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Layout.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method Layout.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>) -> Size) -> Layout<Items, ID, Parameters> where Parameters == NoLayoutParameters
+swift.method Layout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>, Parameters) -> Size) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method Layout.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method Layout.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.mirrorsRightToLeft(_:): @MainActor func mirrorsRightToLeft(_ mirrors: Bool) -> Layout<Items, ID, Parameters>
+swift.method Layout.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method Layout.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Layout.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method Layout.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method Layout.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Layout.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Layout.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Layout.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Layout.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Layout.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Layout.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Layout.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Layout.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method Layout.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method Layout.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method Layout.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method Layout.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Layout.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Layout.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Layout.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method Layout.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Layout.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Layout.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Layout.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Layout.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method Layout.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Layout.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Layout.onItemActivated(_:): @MainActor func onItemActivated(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemActivated(gate:_:): @MainActor func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemActivated(policy:_:): @MainActor func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDismissed(_:): @MainActor func onItemDismissed(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDismissed(gate:_:): @MainActor func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDismissed(policy:_:): @MainActor func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDragUpdated(_:): @MainActor func onItemDragUpdated(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDragUpdated(gate:_:): @MainActor func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onItemDragUpdated(policy:_:): @MainActor func onItemDragUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Layout.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Layout.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Layout.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method Layout.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Layout.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Layout.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method Layout.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Layout.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Layout.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Layout.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Layout.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Layout.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Layout.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method Layout.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Layout.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Layout.onSettled(_:): @MainActor func onSettled(_ handler: @escaping @MainActor @Sendable (Parameters) throws -> Void) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method Layout.onSettled(gate:_:): @MainActor func onSettled(gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method Layout.onSettled(policy:_:): @MainActor func onSettled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
+swift.method Layout.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method Layout.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Layout.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Layout.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Layout.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Layout.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
+swift.method Layout.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method Layout.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method Layout.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method Layout.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method Layout.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method Layout.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method Layout.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method Layout.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Layout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
+swift.method Layout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
+swift.method Layout.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Layout.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Layout.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
+swift.method Layout.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Layout.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method Layout.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.shade(_:): @MainActor func shade<Content>(@ViewBuilder _ content: () -> Content) -> Layout<Items, ID, Parameters> where Content : View
+swift.method Layout.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Layout.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Layout.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method Layout.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method Layout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method Layout.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Layout.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Layout.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method Layout.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Layout.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method Layout.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method Layout.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method Layout.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method Layout.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method Layout.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Layout.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method Layout.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method LayoutCurve.value(at:segment:knots:values:): func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double
+swift.method LayoutElement.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
+swift.method LayoutElement.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
+swift.method LayoutElement.letsInputThrough(_:): @MainActor func letsInputThrough(_ state: Binding<Bool>) -> Self.Modified
+swift.method LayoutElement.onFocusWithinChanged(_:): @MainActor func onFocusWithinChanged(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified
+swift.method LayoutElement.onFocusWithinChanged(gate:_:): @MainActor func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
+swift.method LayoutElement.onFocusWithinChanged(policy:_:): @MainActor func onFocusWithinChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
 swift.method LayoutInterpolation.value(at:segment:knots:values:): func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double
 swift.method LayoutProperties.clipsContent(_:): @MainActor func clipsContent(_ value: Bool) -> Self.Modified
 swift.method LayoutProperties.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
@@ -7619,227 +7835,6 @@ swift.method PlacedToggle.width(_:): @MainActor func width(_ state: Binding<Doub
 swift.method PlacedToggle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ value: String) -> Self.Modified
-swift.method PlacementLayout.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
-swift.method PlacementLayout.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
-swift.method PlacementLayout.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
-swift.method PlacementLayout.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method PlacementLayout.axis(_:range:keyframes:segments:periodic:): @MainActor func axis(_ axis: WritableKeyPath<Parameters, Double>, range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> PlacementLayout<Items, ID, Parameters> where Parameters : LayoutParameters
-swift.method PlacementLayout.axis(range:keyframes:segments:periodic:): @MainActor func axis(range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> PlacementLayout<Items, ID, Parameters> where Parameters == Double
-swift.method PlacementLayout.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
-swift.method PlacementLayout.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
-swift.method PlacementLayout.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
-swift.method PlacementLayout.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
-swift.method PlacementLayout.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
-swift.method PlacementLayout.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method PlacementLayout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method PlacementLayout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method PlacementLayout.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
-swift.method PlacementLayout.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
-swift.method PlacementLayout.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method PlacementLayout.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method PlacementLayout.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
-swift.method PlacementLayout.debugInfo(): @MainActor func debugInfo() -> String
-swift.method PlacementLayout.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
-swift.method PlacementLayout.dragValue(_:in:): @MainActor func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Self.Modified
-swift.method PlacementLayout.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
-swift.method PlacementLayout.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
-swift.method PlacementLayout.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
-swift.method PlacementLayout.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
-swift.method PlacementLayout.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
-swift.method PlacementLayout.following(_:): @MainActor func following<each Value>(_ states: repeat Binding<each Value>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
-swift.method PlacementLayout.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method PlacementLayout.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
-swift.method PlacementLayout.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method PlacementLayout.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method PlacementLayout.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
-swift.method PlacementLayout.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
-swift.method PlacementLayout.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.interpolation(_:): @MainActor func interpolation(_ curve: some LayoutInterpolation) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
-swift.method PlacementLayout.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
-swift.method PlacementLayout.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
-swift.method PlacementLayout.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
-swift.method PlacementLayout.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
-swift.method PlacementLayout.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method PlacementLayout.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>) -> Size) -> PlacementLayout<Items, ID, Parameters> where Parameters == NoLayoutParameters
-swift.method PlacementLayout.measure(_:): @MainActor func measure(_ measure: @escaping @MainActor @Sendable (LayoutMeasurementContext<ID>, Parameters) -> Size) -> PlacementLayout<Items, ID, Parameters> where Parameters : LayoutParameters
-swift.method PlacementLayout.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
-swift.method PlacementLayout.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.mirrorsRightToLeft(_:): @MainActor func mirrorsRightToLeft(_ mirrors: Bool) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
-swift.method PlacementLayout.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
-swift.method PlacementLayout.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
-swift.method PlacementLayout.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
-swift.method PlacementLayout.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
-swift.method PlacementLayout.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
-swift.method PlacementLayout.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method PlacementLayout.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method PlacementLayout.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
-swift.method PlacementLayout.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
-swift.method PlacementLayout.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
-swift.method PlacementLayout.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
-swift.method PlacementLayout.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method PlacementLayout.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method PlacementLayout.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
-swift.method PlacementLayout.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
-swift.method PlacementLayout.onItemActivated(_:): @MainActor func onItemActivated(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemActivated(gate:_:): @MainActor func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemActivated(policy:_:): @MainActor func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDismissed(_:): @MainActor func onItemDismissed(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDismissed(gate:_:): @MainActor func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDismissed(policy:_:): @MainActor func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDragUpdated(_:): @MainActor func onItemDragUpdated(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDragUpdated(gate:_:): @MainActor func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onItemDragUpdated(policy:_:): @MainActor func onItemDragUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> PlacementLayout<Items, ID, Parameters>
-swift.method PlacementLayout.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method PlacementLayout.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method PlacementLayout.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
-swift.method PlacementLayout.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
-swift.method PlacementLayout.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
-swift.method PlacementLayout.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
-swift.method PlacementLayout.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
-swift.method PlacementLayout.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
-swift.method PlacementLayout.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
-swift.method PlacementLayout.onSettled(_:): @MainActor func onSettled(_ handler: @escaping @MainActor @Sendable (Parameters) throws -> Void) -> PlacementLayout<Items, ID, Parameters> where Parameters : LayoutParameters
-swift.method PlacementLayout.onSettled(gate:_:): @MainActor func onSettled(gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>) -> PlacementLayout<Items, ID, Parameters> where Parameters : LayoutParameters
-swift.method PlacementLayout.onSettled(policy:_:): @MainActor func onSettled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>) -> PlacementLayout<Items, ID, Parameters> where Parameters : LayoutParameters
-swift.method PlacementLayout.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
-swift.method PlacementLayout.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
-swift.method PlacementLayout.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method PlacementLayout.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method PlacementLayout.onWindowCloseRequested(_:): @MainActor func onWindowCloseRequested(_ decide: @escaping @MainActor @Sendable () async throws -> Bool) -> Self.Modified
-swift.method PlacementLayout.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
-swift.method PlacementLayout.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
-swift.method PlacementLayout.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
-swift.method PlacementLayout.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
-swift.method PlacementLayout.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
-swift.method PlacementLayout.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
-swift.method PlacementLayout.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
-swift.method PlacementLayout.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
-swift.method PlacementLayout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ state: Binding<TitlePosition>) -> Self.Modified
-swift.method PlacementLayout.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
-swift.method PlacementLayout.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
-swift.method PlacementLayout.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method PlacementLayout.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
-swift.method PlacementLayout.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
-swift.method PlacementLayout.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
-swift.method PlacementLayout.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.shade(_:): @MainActor func shade<Content>(@ViewBuilder _ content: () -> Content) -> PlacementLayout<Items, ID, Parameters> where Content : View
-swift.method PlacementLayout.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
-swift.method PlacementLayout.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method PlacementLayout.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
-swift.method PlacementLayout.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
-swift.method PlacementLayout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
-swift.method PlacementLayout.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
-swift.method PlacementLayout.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
-swift.method PlacementLayout.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method PlacementLayout.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method PlacementLayout.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
-swift.method PlacementLayout.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method PlacementLayout.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
-swift.method PlacementLayout.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
-swift.method PlacementLayout.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
-swift.method PlacementLayout.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
-swift.method PlacementLayout.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
-swift.method PlacementLayout.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method PlacementLayout.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
-swift.method PlacementLayout.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PointsShape.fillRule(_:): @MainActor func fillRule(_ state: Binding<FillRule>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method PointsShape.fillRule(_:): @MainActor func fillRule(_ value: FillRule) -> Self.Modified
 swift.method Polygon.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -14209,6 +14204,7 @@ swift.property LanguageTag.likelyScript: var likelyScript: String { get }
 swift.property LanguageTag.region: let region: String?
 swift.property LanguageTag.script: let script: String?
 swift.property LanguageTag.writingDirection: var writingDirection: WritingDirection { get }
+swift.property Layout.body: @MainActor var body: some View { get }
 swift.property LayoutContext.proposal: var proposal: LayoutProposal { get }
 swift.property LayoutContext.subviews: var subviews: LayoutSubviews<Self.ID> { get }
 swift.property LayoutCurve.reach: var reach: Int { get }
@@ -14267,7 +14263,6 @@ swift.property Placement.opacity: var opacity: Double
 swift.property Placement.shade: var shade: Double
 swift.property Placement.transform: var transform: ViewTransform
 swift.property Placement.zIndex: var zIndex: Int
-swift.property PlacementLayout.body: @MainActor var body: some View { get }
 swift.property Point.x: var x: Double
 swift.property Point.y: var y: Double
 swift.property Polygon.body: @MainActor var body: Never { get }
@@ -14451,7 +14446,6 @@ swift.protocol Application: @MainActor protocol Application
 swift.protocol CorneredShape: @MainActor protocol CorneredShape : CorneredShapeProperties, Shape
 swift.protocol FilledShape: @MainActor protocol FilledShape : FilledShapeProperties, Shape
 swift.protocol LanguageCatalog: protocol LanguageCatalog
-swift.protocol Layout: @MainActor protocol Layout : BorderElement, ElementView, KeyboardElement, LayoutProperties, PaddingElement
 swift.protocol LayoutAxes: protocol LayoutAxes : Equatable, Sendable
 swift.protocol LayoutContext: protocol LayoutContext<ID>
 swift.protocol LayoutInterpolation: protocol LayoutInterpolation : Sendable
@@ -14524,6 +14518,7 @@ swift.struct KeyModifiers: struct KeyModifiers
 swift.struct KeyPress: struct KeyPress
 swift.struct Label: @MainActor struct Label
 swift.struct LanguageTag: struct LanguageTag
+swift.struct Layout: @MainActor struct Layout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutAxes
 swift.struct LayoutBody: struct LayoutBody
 swift.struct LayoutCurve: struct LayoutCurve
 swift.struct LayoutMeasurementContext: struct LayoutMeasurementContext<ID> where ID : Hashable
@@ -14561,7 +14556,6 @@ swift.struct PlacedLink: @MainActor struct PlacedLink
 swift.struct PlacedMenu: @MainActor struct PlacedMenu
 swift.struct PlacedToggle: @MainActor struct PlacedToggle
 swift.struct Placement: struct Placement
-swift.struct PlacementLayout: @MainActor struct PlacementLayout<Items, ID, Parameters> where Items : RandomAccessCollection, ID : Hashable, Parameters : LayoutAxes
 swift.struct Point: struct Point
 swift.struct Polygon: @MainActor struct Polygon
 swift.struct Polyline: @MainActor struct Polyline
@@ -15112,15 +15106,22 @@ swift.type.property LanguageElementContract.language: static let language: Eleme
 swift.type.property LanguageElementContract.name: static let name: String
 swift.type.property LayoutAxes.axes: static var axes: [WritableKeyPath<Self, Double>] { get }
 swift.type.property LayoutBody.none: static let none: LayoutBody
-swift.type.property LayoutContract.clipsContent: static let clipsContent: ElementProperty<LayoutContract, Bool>
-swift.type.property LayoutContract.focusWithinChanged: static let focusWithinChanged: ElementEvent<LayoutContract, Bool>
-swift.type.property LayoutContract.ignoresSafeArea: static let ignoresSafeArea: ElementProperty<LayoutContract, SafeAreaEdges>
-swift.type.property LayoutContract.layoutBodies: static let layoutBodies: ElementProperty<LayoutContract, LayoutBody>
-swift.type.property LayoutContract.letsInputThrough: static let letsInputThrough: ElementProperty<LayoutContract, Bool>
-swift.type.property LayoutContract.name: static let name: String
+swift.type.property LayoutContract.itemDismissed: static let itemDismissed: ElementEvent<LayoutContract, (Int, ScreenDirection, Point)>
+swift.type.property LayoutContract.itemDragUpdated: static let itemDragUpdated: ElementEvent<LayoutContract, (GesturePhase, Point, Point, Double, Int)>
+swift.type.property LayoutContract.layout: static let layout: ElementProgram<LayoutContract, LayoutProgram>
+swift.type.property LayoutContract.mirrorsRightToLeft: static let mirrorsRightToLeft: ElementProperty<LayoutContract, Bool>
+swift.type.property LayoutContract.name: static var name: String { get }
+swift.type.property LayoutContract.parameters: static let parameters: ElementProperty<LayoutContract, [Double]>
+swift.type.property LayoutContract.settled: static let settled: ElementEvent<LayoutContract, [Double]>
 swift.type.property LayoutCurve.catmullRom: static var catmullRom: LayoutCurve { get }
 swift.type.property LayoutCurve.linear: static var linear: LayoutCurve { get }
 swift.type.property LayoutCurve.monotone: static var monotone: LayoutCurve { get }
+swift.type.property LayoutElementContract.clipsContent: static let clipsContent: ElementProperty<LayoutElementContract, Bool>
+swift.type.property LayoutElementContract.focusWithinChanged: static let focusWithinChanged: ElementEvent<LayoutElementContract, Bool>
+swift.type.property LayoutElementContract.ignoresSafeArea: static let ignoresSafeArea: ElementProperty<LayoutElementContract, SafeAreaEdges>
+swift.type.property LayoutElementContract.layoutBodies: static let layoutBodies: ElementProperty<LayoutElementContract, LayoutBody>
+swift.type.property LayoutElementContract.letsInputThrough: static let letsInputThrough: ElementProperty<LayoutElementContract, Bool>
+swift.type.property LayoutElementContract.name: static let name: String
 swift.type.property LayoutInterpolation.catmullRom: static var catmullRom: LayoutCurve { get } in extension where Self == LayoutCurve
 swift.type.property LayoutInterpolation.linear: static var linear: LayoutCurve { get } in extension where Self == LayoutCurve
 swift.type.property LayoutInterpolation.monotone: static var monotone: LayoutCurve { get } in extension where Self == LayoutCurve
@@ -15202,13 +15203,6 @@ swift.type.property PickerContract.kind: static let kind: ElementProperty<Picker
 swift.type.property PickerContract.name: static var name: String { get }
 swift.type.property PlaceholderElementContract.name: static let name: String
 swift.type.property PlaceholderElementContract.placeholder: static let placeholder: ElementProperty<PlaceholderElementContract, String>
-swift.type.property PlacementLayoutContract.itemDismissed: static let itemDismissed: ElementEvent<PlacementLayoutContract, (Int, ScreenDirection, Point)>
-swift.type.property PlacementLayoutContract.itemDragUpdated: static let itemDragUpdated: ElementEvent<PlacementLayoutContract, (GesturePhase, Point, Point, Double, Int)>
-swift.type.property PlacementLayoutContract.layout: static let layout: ElementProgram<PlacementLayoutContract, LayoutProgram>
-swift.type.property PlacementLayoutContract.mirrorsRightToLeft: static let mirrorsRightToLeft: ElementProperty<PlacementLayoutContract, Bool>
-swift.type.property PlacementLayoutContract.name: static var name: String { get }
-swift.type.property PlacementLayoutContract.parameters: static let parameters: ElementProperty<PlacementLayoutContract, [Double]>
-swift.type.property PlacementLayoutContract.settled: static let settled: ElementEvent<PlacementLayoutContract, [Double]>
 swift.type.property Point.zero: static let zero: Point
 swift.type.property PointsShapeContract.fillRule: static let fillRule: ElementProperty<PointsShapeContract, FillRule>
 swift.type.property PointsShapeContract.name: static let name: String
@@ -15520,9 +15514,9 @@ swift.typealias GalleryView.Modified: typealias Modified = GalleryView<Items, ID
 swift.typealias Insets.Velocity: typealias Velocity = Insets
 swift.typealias ItemsView.Modified: typealias Modified = ItemsView<ID>
 swift.typealias Label.Modified: typealias Modified = Label
+swift.typealias Layout.Modified: typealias Modified = Layout<Items, ID, Parameters>
 swift.typealias LayoutSubviews.Element: typealias Element = LayoutSubview<ID>
 swift.typealias LayoutSubviews.Index: typealias Index = Int
-swift.typealias PlacementLayout.Modified: typealias Modified = PlacementLayout<Items, ID, Parameters>
 swift.typealias Point.Velocity: typealias Velocity = Point
 swift.typealias PositionDots.Modified: typealias Modified = PositionDots
 swift.typealias Rect.Velocity: typealias Velocity = Rect

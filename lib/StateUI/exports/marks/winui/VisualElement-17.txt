@@ -19,6 +19,8 @@ Image.accessibilityPresence: ✅
 Image.opacity: ✅
 ItemsView.ignoresInput: ✅
 ItemsView.pivotY: ✅
+Layout.accessibilityHint: ✅
+Layout.translationX: ✅
 Line.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Line.accessibilityActions: – UI Automation offers no action of an application's own words.
 Map.accessibilityPresence: 🧩
@@ -27,8 +29,6 @@ Path.accessibilityHeading: ✅
 Path.scale: ✅
 Picker.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Picker.translationY: ✅
-PlacementLayout.accessibilityHint: ✅
-PlacementLayout.translationX: ✅
 Polygon.tooltip: ✅
 Polyline.layoutDirection: ✓ read layoutDirection of Polyline: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Polyline.maximumHeight: ✅

@@ -296,6 +296,39 @@ ItemsView.translationX: ✓ read translationX of ItemsView: the host's own trans
 ItemsView.translationY: ✓ read translationY of ItemsView: the host's own transform: GTK reads back no part of one
 ItemsView.width: ✅
 ItemsView.zIndex: ✅
+Layout.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Layout.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Layout.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Layout.accessibilityHeading: ✅
+Layout.accessibilityHint: ✅
+Layout.accessibilityLabel: ✅
+Layout.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Layout.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Layout.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Layout.height: ✅
+Layout.ignoresInput: ✅
+Layout.isVisible: ✅
+Layout.layoutDirection: ✅
+Layout.layoutFrame: ✅
+Layout.maximumHeight: ✅
+Layout.maximumWidth: ✅
+Layout.minimumHeight: ✅
+Layout.minimumWidth: ✅
+Layout.opacity: ✅
+Layout.pivotX: ✓ read pivotX of Layout: the host's own transform: GTK reads back no part of one
+Layout.pivotY: ✓ read pivotY of Layout: the host's own transform: GTK reads back no part of one
+Layout.presentationFrame: ✅
+Layout.rotation: ✓ read rotation of Layout: the host's own transform: GTK reads back no part of one
+Layout.rotationX: ✓ read rotationX of Layout: the host's own transform: GTK reads back no part of one
+Layout.rotationY: ✓ read rotationY of Layout: the host's own transform: GTK reads back no part of one
+Layout.scale: ✓ read scale of Layout: the host's own transform: GTK reads back no part of one
+Layout.scaleX: ✓ read scaleX of Layout: the host's own transform: GTK reads back no part of one
+Layout.scaleY: ✓ read scaleY of Layout: the host's own transform: GTK reads back no part of one
+Layout.tooltip: ✅
+Layout.translationX: ✓ read translationX of Layout: the host's own transform: GTK reads back no part of one
+Layout.translationY: ✓ read translationY of Layout: the host's own transform: GTK reads back no part of one
+Layout.width: ✅
+Layout.zIndex: ✅
 Line.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Line.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Line.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -428,39 +461,6 @@ Picker.translationX: ✓ read translationX of Picker: the host's own transform: 
 Picker.translationY: ✓ read translationY of Picker: the host's own transform: GTK reads back no part of one
 Picker.width: ✅
 Picker.zIndex: ✅
-PlacementLayout.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-PlacementLayout.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-PlacementLayout.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-PlacementLayout.accessibilityHeading: ✅
-PlacementLayout.accessibilityHint: ✅
-PlacementLayout.accessibilityLabel: ✅
-PlacementLayout.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-PlacementLayout.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-PlacementLayout.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-PlacementLayout.height: ✅
-PlacementLayout.ignoresInput: ✅
-PlacementLayout.isVisible: ✅
-PlacementLayout.layoutDirection: ✅
-PlacementLayout.layoutFrame: ✅
-PlacementLayout.maximumHeight: ✅
-PlacementLayout.maximumWidth: ✅
-PlacementLayout.minimumHeight: ✅
-PlacementLayout.minimumWidth: ✅
-PlacementLayout.opacity: ✅
-PlacementLayout.pivotX: ✓ read pivotX of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.pivotY: ✓ read pivotY of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.presentationFrame: ✅
-PlacementLayout.rotation: ✓ read rotation of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.rotationY: ✓ read rotationY of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.scale: ✓ read scale of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.scaleX: ✓ read scaleX of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.scaleY: ✓ read scaleY of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.tooltip: ✅
-PlacementLayout.translationX: ✓ read translationX of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.translationY: ✓ read translationY of PlacementLayout: the host's own transform: GTK reads back no part of one
-PlacementLayout.width: ✅
-PlacementLayout.zIndex: ✅
 Polygon.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Polygon.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Polygon.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

@@ -123,7 +123,7 @@ extension Registry {
     public func everyElementTakesItsKeys() {
         everyElementRealizes(KeyboardElementContract.keysTaken)
         everyElementRaises(KeyboardElementContract.keyPressed)
-        everyElementRaises(LayoutContract.focusWithinChanged)
+        everyElementRaises(LayoutElementContract.focusWithinChanged)
     }
 
     /// Every element's view is dragged between views and takes what is dropped on it, by the host layer's rules

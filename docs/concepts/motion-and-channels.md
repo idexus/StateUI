@@ -429,7 +429,7 @@ state; a motion named at the call is that movement's alone.
 
 A control's own value is commanded through the state the control was handed:
 `Slider($level)`, `.scrollOffset($offset)` of a scroll view, and the
-parameters of a `PlacementLayout`, sent whole in the layout's own type -
+parameters of a `Layout`, sent whole in the layout's own type -
 `try $table.motionChannel?.move(to: Table(x: 2, zoom: 1))`.
 
 | Where | `move` answers |
@@ -787,9 +787,9 @@ struct Tiles: View {
 ```
 
 One view leaving and one coming under a transition id, in one window and on
-one page, are one - a view coming with the `PlacementLayout` that places it too: the card
+one page, are one - a view coming with the `Layout` that places it too: the card
 coming back from its detail travels into its deck. Anything else - two views
-of one id leaving, a partner on another page, a view whose `PlacementLayout` is
+of one id leaving, a partner on another page, a view whose `Layout` is
 laid out in a room of nothing, which places nothing - is not: each view then
 goes by its own `.transition(_:)`.
 
@@ -847,7 +847,7 @@ A change watches the properties its writes move under a view's own
 `.motionLaw(_:)`, the places a layout carries its views to, the entry of a
 view the writes bring and the exit of one they drop - on the handle's view and
 every view in it - and the states its writes send somewhere, where the
-handle's view or a view in it shows them. A placement layout such a state runs is
+handle's view or a view in it shows them. A custom layout such a state runs is
 waited for until it rests, its views at their places. It stops
 nothing and owns nothing: a movement started later is no part of it, so a
 new animation never prolongs an old wait, and a task cancelled while it

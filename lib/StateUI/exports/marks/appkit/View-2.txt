@@ -53,6 +53,10 @@ ItemsView.pointerPressed: ✓ hover on ItemsView: handed to the host's recognize
 ItemsView.pointerReleased: ✓ hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.presentationFrameChanged: ✅
 ItemsView.transitionScope: ✅
+Layout.interaction: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.layoutFrameChanged: ✅
+Layout.tapCount: ✓ tap on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.tapped: ✓ tap on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Line.dismissed: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.gridColumnSpan: ✅
 Line.gridRowSpan: ✅
@@ -75,10 +79,6 @@ Picker.swipeThreshold: ✓ pan on Picker: handed to the host's recognizer or han
 Picker.swiped: ✓ pan on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.tapped: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transition: ✅
-PlacementLayout.interaction: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.tapCount: ✓ tap on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.tapped: ✓ tap on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.splitLength: ✅
 Polygon.tapped: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.transition: ✅

@@ -27,8 +27,8 @@
         case "Grid": return dressing.dress(Grid())
         case "Image": return dressing.dress(Bare(contract: ImageContract.self))
         case "ItemsView": return dressing.dress(ItemsView(0..<20) { Text("Item \($0)") }.width(240).height(160))
-        case "PlacementLayout":
-            return dressing.dress(AnyView(PlacementLayout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] }))
+        case "Layout":
+            return dressing.dress(AnyView(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] }))
         case "Text": return dressing.dress(Text())
         case "Toolbar": return dressing.dress(Toolbar { Button("Item") {} })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
@@ -105,15 +105,15 @@
         case "SplitView": dressing.dress(SplitView(.horizontal) { child })
         case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
-        case "PlacementLayout": dressing.dress(AnyView(Specimens.placementLayout(holding: child)))
+        case "Layout": dressing.dress(AnyView(Specimens.layout(holding: child)))
         default: Text("no layout \(layout) holding a child")
         }
         return AnyView(view)
     }
 
-    /// A placement layout holding `child` across its whole room, as a ZStack holds a child naming no area.
-    public static func placementLayout(holding child: some View) -> some View {
-        PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in child } placements: { context, _ in [Placement(context.bounds)] }
+    /// A custom layout holding `child` across its whole room, as a ZStack holds a child naming no area.
+    public static func layout(holding child: some View) -> some View {
+        Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in child } placements: { context, _ in [Placement(context.bounds)] }
     }
 
     /// A page holding `element`'s specimen wearing `worn` where an application puts one, `beside` it on the page. A

@@ -26,7 +26,7 @@ private struct BoardPage: View {
                         .id("card")
                 }
             }
-            PlacementLayout([0, 1], parameters: BoardBench.dealt.projectedValue) { Text("item \($0)") } placements: {
+            Layout([0, 1], parameters: BoardBench.dealt.projectedValue) { Text("item \($0)") } placements: {
                 room, _ in
                 [0, 1].map { Placement(Rect(x: Double($0) * room.bounds.width / 2, y: 0, width: 10, height: 10)) }
             }
@@ -121,7 +121,7 @@ final class BoardBench {
     /// The line, the scope holding it, and the row with where its views are shown across.
     var line: MountedElement? { runtime?.tree.root?.first(type: .rectangle) }
     var holder: MountedElement? { line?.parent }
-    var row: MountedElement? { runtime?.tree.root?.first(type: .placementLayout) }
+    var row: MountedElement? { runtime?.tree.root?.first(type: .layout) }
     var dealt: [Double] { row?.placements?.places.map(\.bounds.x) ?? [] }
 
     /// The hand over the line as the sessions hear it, and the frame after it.

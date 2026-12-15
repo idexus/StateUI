@@ -10,8 +10,8 @@
 /// a pan carrying its states and ending as a swipe, a pinch, the pointer coming, moving, pressing and going, a drag
 /// and a drop; each case made for every element wearing the tier. And
 /// where a view stands in its window as a scroller's or a list's scroll moves it, and from the safe area at its page's
-/// corner; how a view of a placement layout moves as a body following its place; and what a hand does to a number a
-/// placement layout's interaction names; and how a view joining a standing layout says where it stands and comes by
+/// corner; how a view of a custom layout moves as a body following its place; and what a hand does to a number a
+/// custom layout's interaction names; and how a view joining a standing layout says where it stands and comes by
 /// its transition, one dropped from it goes by it, and one that comes back as it leaves goes on from where it left.
 @_spi(Host) public enum ViewFamily: ConformanceFamily {
     public static let name = "View"
@@ -23,7 +23,7 @@
                 tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
                 dragged(element), carriesLocalValue(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
             ]
-        } + Specimens.wearing(LayoutContract.self).flatMap { element in
+        } + Specimens.wearing(LayoutElementContract.self).flatMap { element in
             [sharedIn(element)] + (SettingOut.kinds.contains(element) ? [drawnInFront(element)] : [])
                 + (SettingOut.keeping.contains(element)
                     ? [keptForItsPartner(element), eachKeyOwn(element), closedAsItOpens(element), drawnAsOne(element)]
@@ -279,20 +279,20 @@
         }
     }
 
-    /// A view of a placement layout following its place as a body lags behind it as the phase moves it, passes it on a
+    /// A view of a custom layout following its place as a body lags behind it as the phase moves it, passes it on a
     /// spring damped below 1, and settles onto it.
     @MainActor
     static func bodied(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aBodyFollowingItsPlaceLagsAndSettles", proves: [
             VerdictSubject(ViewContract.layoutBody, on: element),
-        ], needs: [VerdictSubject(PlacementLayoutContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+        ], needs: [VerdictSubject(LayoutContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let clock = DriverClock()
             let phase = State(wrappedValue: 0.0)
             let laid = Received<Double>()
             let body = LayoutBody.followsLayout(response: .milliseconds(400), damping: 0.5)
             s.start(clock: clock) {
                 VStack {
-                    PlacementLayout([0], parameters: phase.projectedValue) { _ in
+                    Layout([0], parameters: phase.projectedValue) { _ in
                         Specimens.view(element, [
                             Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
                             Write(ViewContract.layoutBody, body),

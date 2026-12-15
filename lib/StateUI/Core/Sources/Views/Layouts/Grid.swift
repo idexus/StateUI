@@ -61,7 +61,7 @@ extension GridProperties {
 ///
 /// A child that says nothing sits in row 0, column 0 - which is how two
 /// children end up on top of one another if that was not intended.
-public struct Grid: Layout, GridProperties {
+public struct Grid: LayoutElement, GridProperties {
     /// The node this control describes.
     public var node: Node
 

@@ -88,7 +88,7 @@ final class WebPlacements {
     }
 
     private func place(_ layouts: [WebLayoutView]) {
-        // A placement layout takes its program's run in the room the browser gave it before any child's place is read:
+        // A custom layout takes its program's run in the room the browser gave it before any child's place is read:
         // each child's first place is the program's. Design: docs/design/host/layout.md#placed-from-the-first-pass
         let asking = layouts.filter { $0.placementInRoom != nil }
         for (layout, room) in zip(asking, WebRelay.places(asking.map { ($0.node, $0.node) })) {

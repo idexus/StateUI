@@ -14,7 +14,7 @@ Stack(.horizontal) {
 .spacing(8)
 ```
 
-Wears: [Layout](Layout.md)
+Wears: [LayoutElement](LayoutElement.md)
 
 Worn by: [Stack](../Stack.md)
 

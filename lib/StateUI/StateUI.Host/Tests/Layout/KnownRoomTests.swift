@@ -6,7 +6,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// The height a placement layout's own measure is handed is the one the tree states - its own, or the room of the
+/// The height a custom layout's own measure is handed is the one the tree states - its own, or the room of the
 /// ZStacks it stands in - and none where a toolkit decides it; one width has one answer, and a stated height
 /// written is measured again.
 /// Design: docs/design/host/layout.md#a-known-height
@@ -66,10 +66,10 @@ final class KnownRoomTests: XCTestCase {
         XCTAssertEqual(stated.programSize(200), stated.programSize(200))
         XCTAssertEqual(
             ZStackArithmetic.size(
-                of: [Nothing](), padding: Insets(4), width: 208, height: 999, placementLayout: true,
+                of: [Nothing](), padding: Insets(4), width: 208, height: 999, isCustomLayout: true,
                 program: stated.programSize),
             ZStackArithmetic.size(
-                of: [Nothing](), padding: Insets(4), width: 208, height: nil, placementLayout: true,
+                of: [Nothing](), padding: Insets(4), width: 208, height: nil, isCustomLayout: true,
                 program: stated.programSize))
     }
 
@@ -191,9 +191,9 @@ private struct ProbePage: View {
             ZStack { Probe(tag: "bounded", handed: handed).id("bounded").maximumHeight(50) }.height(70)
             ZStack { Probe(tag: "carried", handed: handed).id("carried") }.height($moving)
             Probe(tag: "wrapping", handed: handed).id("wrapping")
-            PlacementLayout([0]) { _ in Rectangle().fill(.blue) } placements: { context in [Placement(context.bounds)] }
+            Layout([0]) { _ in Rectangle().fill(.blue) } placements: { context in [Placement(context.bounds)] }
                 .id("nothing")
-            PlacementLayout([0]) { _ in Probe(tag: "placed", handed: handed).id("placed") } placements: { context in
+            Layout([0]) { _ in Probe(tag: "placed", handed: handed).id("placed") } placements: { context in
                 [Placement(context.bounds)]
             }
             .height(90)
@@ -212,7 +212,7 @@ private struct Probe: View, Equatable {
     var body: some View {
         let (tag, handed) = (tag, handed)
         handed.built += 1
-        return PlacementLayout([0]) { _ in
+        return Layout([0]) { _ in
             Rectangle().fill(.red)
         } placements: { context in
             [Placement(context.bounds)]
@@ -230,7 +230,7 @@ private struct Probe: View, Equatable {
     }
 }
 
-/// No child: a placement layout's size is its program's.
+/// No child: a custom layout's size is its program's.
 private struct Nothing: LayoutChild {
     var values = LayoutValues()
     var isShown: Bool { true }

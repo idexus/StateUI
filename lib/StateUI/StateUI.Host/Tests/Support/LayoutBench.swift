@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A placement layout on a runtime with nothing native behind it: mounted as a window's page, told its room as a
+/// A custom layout on a runtime with nothing native behind it: mounted as a window's page, told its room as a
 /// toolkit tells it, and moved by the hand as the host layer's sessions hear it - each report followed by a display
 /// frame on a clock the bench winds.
 @MainActor
@@ -59,11 +59,11 @@ final class LayoutBench {
     /// The layout's element, as the tree mounted it: the first, where the tree holds several.
     var layout: MountedElement? { layouts.first }
 
-    /// Every placement layout the tree mounted, in the tree's order.
+    /// Every custom layout the tree mounted, in the tree's order.
     var layouts: [MountedElement] {
         var found: [MountedElement] = []
         func walk(_ element: MountedElement) {
-            if element.type == .placementLayout { found.append(element) }
+            if element.type == .layout { found.append(element) }
             element.children.forEach(walk)
         }
         runtime?.tree.root.map(walk)

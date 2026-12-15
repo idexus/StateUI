@@ -51,6 +51,10 @@ ItemsView.interaction: ✓ pressDown on ItemsView: handed to the host's recogniz
 ItemsView.layoutFrameChanged: ✅
 ItemsView.localDragScope: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.verticalAlignment: ✅
+Layout.interaction: ✓ sweep on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.longPressed: ✓ longPress on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pinchUpdated: ✓ pinch on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.transition: ✅
 Line.interaction: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.layoutFrameChanged: ✅
 Line.tapCount: ✓ tap on Line: handed to the host's recognizer or handler, no NSEvent sent
@@ -71,10 +75,6 @@ Picker.longPressDuration: ✅
 Picker.margin: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transitionID: ✅
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.longPressed: ✓ longPress on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.transition: ✅
 Polygon.swipeDirections: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.swipeThreshold: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.swiped: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent

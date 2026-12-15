@@ -16,7 +16,7 @@ the contracts' own members, so the compiler refuses a member of the wrong
 type, and a member of a tier the element does not wear is refused as it is
 registered, and said once - the advantage of declaring shared machinery this
 way rather than as a list of names, which would pass both quietly. Each reaches exactly the elements wearing
-the contract that declares it, so `Layout`'s members go to the layouts alone.
+the contract that declares it, so `LayoutElement`'s members go to the layouts alone.
 
 What every host realizes by the host layer's rules is declared by the layer's
 groups ([what every element realizes](../../host/tree.md#what-every-element-realizes)):

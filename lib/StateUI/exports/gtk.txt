@@ -94,6 +94,12 @@ ItemsView
   itemActivated()
   itemsReachChanged()
   selectedItemsChanged()
+Layout
+  clipsContent
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Line
   contentMode
   dash
@@ -127,12 +133,6 @@ Picker
   textColor
   textRole
   selectedIndexChanged()
-PlacementLayout
-  clipsContent
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Polygon
   contentMode
   dash

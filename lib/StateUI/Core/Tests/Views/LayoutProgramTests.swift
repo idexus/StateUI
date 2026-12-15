@@ -25,7 +25,7 @@ final class LayoutProgramTests: XCTestCase {
 
     /// One layout of `count` views, described anew at every call.
     private func layout(_ runs: Runs, measures: Bool = false, count: Int = 2) -> Node {
-        PlacementLayout(Array(0..<count), parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { context, _ in
+        Layout(Array(0..<count), parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { context, _ in
             runs.count += 1
             runs.rooms.append(context.bounds)
             return context.subviews.map { view in
@@ -40,10 +40,10 @@ final class LayoutProgramTests: XCTestCase {
     func testTheProgramCrossesInThePatch() throws {
         let renders = Renders()
         let patch = renders.render(layout(Runs()))
-        let program = try XCTUnwrap(patch.first(.placementLayout)?.program)
+        let program = try XCTUnwrap(patch.first(.layout)?.program)
 
         XCTAssertGreaterThan(program.slot, 0)
-        XCTAssertEqual(PlacementLayoutContract.layout.name, "layout")
+        XCTAssertEqual(LayoutContract.layout.name, "layout")
         XCTAssertNil(program.measure, "a layout that measures nothing says no size of its own")
     }
 
@@ -53,7 +53,7 @@ final class LayoutProgramTests: XCTestCase {
     func testTheProgramAnswersThePlacesAtAnyParametersWithNothingWritten() throws {
         let (renders, bench, turn) = (Renders(), LayoutBench(), State(wrappedValue: 0.0))
         func tree() -> Node {
-            PlacementLayout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 100, height: 50)) }
             }
             .node
@@ -76,7 +76,7 @@ final class LayoutProgramTests: XCTestCase {
     func testTheArithmeticIsHandedWhereTheHostSaysTheMotionSetOut() throws {
         let (renders, bench, turn) = (Renders(), LayoutBench(), State(wrappedValue: 2.0))
         func tree() -> Node {
-            PlacementLayout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at, from in
+            Layout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at, from in
                 [Placement(Rect(x: from * 100, y: at * 10, width: 10, height: 10))]
             }
             .axis(range: 0...6, segments: .every(1))
@@ -97,7 +97,7 @@ final class LayoutProgramTests: XCTestCase {
     func testTheProgramSaysItsAxesMarksAndTheLastPassed() throws {
         let (renders, bench, turn) = (Renders(), LayoutBench(), State(wrappedValue: 0.0))
         func tree() -> Node {
-            PlacementLayout([0, 1, 2, 3], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1, 2, 3], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 100, height: 50)) }
             }
             .axis(range: 0...3, segments: .every(1))
@@ -121,8 +121,8 @@ final class LayoutProgramTests: XCTestCase {
     func testTheSlotStandsAndTheRevisionMoves() throws {
         let renders = Renders()
         let runs = Runs()
-        let first = try XCTUnwrap(renders.render(layout(runs)).first(.placementLayout)?.program)
-        let second = try XCTUnwrap(renders.render(layout(runs, count: 3)).first(.placementLayout)?.program)
+        let first = try XCTUnwrap(renders.render(layout(runs)).first(.layout)?.program)
+        let second = try XCTUnwrap(renders.render(layout(runs, count: 3)).first(.layout)?.program)
 
         XCTAssertEqual(second.slot, first.slot, "the same layout")
         XCTAssertNotEqual(second.revision, first.revision, "another description of it")
@@ -192,7 +192,7 @@ final class LayoutProgramTests: XCTestCase {
                 stands.wrappedValue = sample.value
                 return .wait
             }
-            PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+            Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 read.views += 1
                 return Text("card")
             } placements: { _, _ in

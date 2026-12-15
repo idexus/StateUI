@@ -5,14 +5,14 @@
 @_spi(Host) import StateUIHost
 
 extension ViewFamily {
-    /// What a hand does to a number its view's interaction names, on a placement layout: it rests on a snap, a throw
+    /// What a hand does to a number its view's interaction names, on a custom layout: it rests on a snap, a throw
     /// carries it on, a wheel's notch steps it, a program's write takes it, a hand across its way leaves it, and two
     /// fingers spread and turn it.
     @MainActor
     static var layoutUnderTheHand: [ConformanceCase] {
         [
-            ConformanceCase("PlacementLayout.theHandMovesTheRunAndRestsItOnTheNearestTarget", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.theHandMovesTheRunAndRestsItOnTheNearestTarget", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
@@ -23,8 +23,8 @@ extension ViewFamily {
 
                 s.expect(phase.wrappedValue, 1, "the target nearest where the hand let it go")
             },
-            ConformanceCase("PlacementLayout.aThrowGoesOnToTheTargetNearestWhereItWouldEnd", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aThrowGoesOnToTheTargetNearestWhereItWouldEnd", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
@@ -35,8 +35,8 @@ extension ViewFamily {
 
                 s.expect(phase.wrappedValue, 3, "not the nearest to where the hand let go, but to where the throw ends")
             },
-            ConformanceCase("PlacementLayout.aThrowGoesOnAsThePhasesMovement", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aThrowGoesOnAsThePhasesMovement", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase, sampled) = (DriverClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
@@ -57,8 +57,8 @@ extension ViewFamily {
                 s.expect(sampled.values.last?.value, 3, "on its target")
                 s.expect(sampled.values.last?.velocity, 0, "at rest")
             },
-            ConformanceCase("PlacementLayout.aWheelsNotchStepsTheRunToTheNextTarget", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aWheelsNotchStepsTheRunToTheNextTarget", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
@@ -72,8 +72,8 @@ extension ViewFamily {
                 s.frames(of: clock, until: 1_600)
                 s.expect(phase.wrappedValue, 3, "a target a notch")
             },
-            ConformanceCase("PlacementLayout.aProgramsWriteTakesTheRunFromTheHand", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aProgramsWriteTakesTheRunFromTheHand", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase, sampled) = (DriverClock(), State(wrappedValue: 0.0), Received<MotionSample<Double>>())
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
@@ -95,8 +95,8 @@ extension ViewFamily {
                 s.expect(phase.wrappedValue, 4, "where the program sent it")
                 s.expect(sampled.values.last?.value, 4, "and standing there")
             },
-            ConformanceCase("PlacementLayout.aHandAcrossItsAxisLeavesTheRun", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aHandAcrossItsAxisLeavesTheRun", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase)
@@ -106,8 +106,8 @@ extension ViewFamily {
 
                 s.expect(phase.wrappedValue, 0, "a hand moving down is not the run's, which moves across")
             },
-            ConformanceCase("PlacementLayout.aPanMovesTheRunEveryWayAndRestsOnTheNearestSquare", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.aPanMovesTheRunEveryWayAndRestsOnTheNearestSquare", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, square) = (DriverClock(), State(wrappedValue: HandLayouts.Square()))
                 let layout = try HandLayouts.pan(s, clock: clock, square: square)
@@ -117,8 +117,8 @@ extension ViewFamily {
                 s.frames(of: clock, until: clock.now + 1_600)
                 s.expect(square.wrappedValue, HandLayouts.Square(x: 1, y: 1), "both axes on the square nearest")
             },
-            ConformanceCase("PlacementLayout.twoFingersSpreadTheMagnification", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.twoFingersSpreadTheMagnification", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 1.0))
                 let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, gesture: .magnification)
@@ -132,8 +132,8 @@ extension ViewFamily {
                 s.frames(of: clock, until: clock.now + 1_000)
                 s.expect(phase.wrappedValue, 0.5, "and pinched in to a quarter: the smallest")
             },
-            ConformanceCase("PlacementLayout.twoFingersTurnTheRotation", proves: [
-                VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self),
+            ConformanceCase("Layout.twoFingersTurnTheRotation", proves: [
+                VerdictSubject(ViewContract.interaction, on: LayoutContract.self),
             ]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 1.0))
                 let layout = try HandLayouts.fingers(s, clock: clock, phase: phase, gesture: .rotation(degreesPerUnit: 90))

@@ -8,6 +8,7 @@ Ellipse.accessibilityIdentifier: ✅
 Grid.accessibilityIdentifier: ✅
 Image.accessibilityIdentifier: ✅
 ItemsView.accessibilityIdentifier: ✅
+Layout.accessibilityIdentifier: ✅
 Line.accessibilityIdentifier: ✅
 Map.accessibilityIdentifier: 🧩
 MenuItem.accessibilityIdentifier: – An Android menu entry holds no identifier: automation finds it by its title.
@@ -16,7 +17,6 @@ MenuToggle.accessibilityIdentifier: – An Android menu entry holds no identifie
 NavigationStack.accessibilityIdentifier: ✅
 Path.accessibilityIdentifier: ✅
 Picker.accessibilityIdentifier: ✅
-PlacementLayout.accessibilityIdentifier: ✅
 Polygon.accessibilityIdentifier: ✅
 Polyline.accessibilityIdentifier: ✅
 ProgressBar.accessibilityIdentifier: ✅

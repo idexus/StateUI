@@ -34,6 +34,6 @@ extension MountedElement {
 
     /// Whether the element draws nothing it holds beyond its rectangle: a clipping layout, a scroller, a page.
     private var cutsWhatItHolds: Bool {
-        type == .scrollView || type == .page || value(LayoutContract.clipsContent.token)?.bool == true
+        type == .scrollView || type == .page || value(LayoutElementContract.clipsContent.token)?.bool == true
     }
 }

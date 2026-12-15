@@ -24,6 +24,35 @@ final class ScopedIdentityTests: XCTestCase {
         }
     }
 
+    func testMovingBetweenAStackAndAGridPreservesLocalStateInBothDirections() async throws {
+        let inGrid = State(wrappedValue: false)
+        let life = Lifetime()
+        let window = try await TestWindow(motionLaw: .none) {
+            HStack {
+                VStack {
+                    if !inGrid.wrappedValue { Editor(life: life).id("note") }
+                }
+                Grid {
+                    if inGrid.wrappedValue { Editor(life: life).id("note") }
+                }
+            }
+            .identityScope(keeping: ["note"])
+        }
+        let editor = try window.element("edit")
+        let generation = try editor.presentation().generation
+        for count in 1...2 {
+            try await editor.perform(.activate)
+            inGrid.wrappedValue.toggle()
+            try await window.flush()
+            XCTAssertEqual(try editor.presentation().generation, generation)
+            XCTAssertEqual(try editor.value(TextElementContract.text), "Edit \(count)")
+        }
+        XCTAssertEqual(life.created, 1)
+        XCTAssertEqual(life.destroyed, 0)
+        try await window.close()
+        XCTAssertEqual(life.destroyed, 1)
+    }
+
     func testSeparateScopesMayUseTheSameKeyAndAnEntirePanelMayLeave() async throws {
         let moving = State(wrappedValue: false)
         let life = Lifetime()

@@ -29,8 +29,8 @@ allowed can be written" a compiler rule rather than a convention.
   │       ├── ShapeProperties                      └── View           gestures, pan, frame,
   │       │   ├── FilledShapeProperties                │              context menu, handle
   │       │   └── CorneredShapeProperties              └── ElementView
-  │       └── TextInputProperties                          ├── Layout
-  └── the mixins, one file each:                           │   └── Stack
+  │       └── TextInputProperties                          ├── LayoutElement
+  └── the mixins, one file each:                           │   └── StackElement
       TextColorElement  TextualElement  FontElement        ├── Shape
       TextAlignmentElement  LetterSpacingElement           │   ├── FilledShape
       LineHeightElement  LineBreakElement                  │   └── CorneredShape
@@ -48,7 +48,7 @@ allowed can be written" a compiler rule rather than a convention.
 ```
 
 A control conforms on the element side - `ElementView` (a view that is its own
-node), or `Layout`, `Shape`, `TextInput`, which refine it - which brings the
+node), or `LayoutElement`, `Shape`, `TextInput`, which refine it - which brings the
 matching property side with it, plus the mixins it carries and its own
 `…Properties` protocol. A `Style<Target>` conforms to the property side alone,
 one conditional conformance per tier its target wears, so a style offers
@@ -132,7 +132,7 @@ are written once and serve the control and the style alike.
 
 `TextInputProperties` is a `ViewProperties`: it stands for a kind of control, a
 positioned view the user types into. `TextInput` is its element half, as
-`Layout` and `Shape` are theirs, and the element half is what a style is told
+`LayoutElement` and `Shape` are theirs, and the element half is what a style is told
 apart by: the conditional conformances in `Styling+Properties.swift` name the
 element protocol, so a tier with only a property half could not be given to a
 style without also giving it the modifiers of `View`.

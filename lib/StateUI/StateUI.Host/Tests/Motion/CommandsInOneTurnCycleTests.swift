@@ -17,7 +17,7 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
     /// program's write of a number it holds.
     private func layout(_ table: State<Table>) -> some View {
         let moved = table.projectedValue
-        return PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+        return Layout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(

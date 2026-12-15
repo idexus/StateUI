@@ -232,7 +232,7 @@ otherwise. Two fingers move a value by `.magnification` or
 `.rotation(degreesPerUnit:)`, and several values moved at once are
 `Interaction.simultaneous(_:)`. A write of the program to a value the hand
 holds takes it from the hand, unless the interaction says
-`.programWrites(.deferLatest)`. [A placement layout](layout.md#a-placement-layout)
+`.programWrites(.deferLatest)`. A [custom `Layout`](layout.md#custom-layout)
 takes the same declaration for its parameters, and measures the view in front
 for the hand's unit (`.frontItem`).
 
@@ -348,9 +348,9 @@ struct Reminders: View {
 ```
 
 A press, a drag and values stand together in one
-`Interaction.simultaneous(_:)`. In [a placement layout](layout.md#a-placement-layout)
-a view taken by its drag is what `.onItemDragUpdated` tells of, and one thrown
-away what `.onItemDismissed` does.
+`Interaction.simultaneous(_:)`. In a [custom `Layout`](layout.md#custom-layout),
+`.onItemDragUpdated` reports a drag of an individual view and
+`.onItemDismissed` reports an item thrown out of the layout.
 
 ### A gesture taken away
 

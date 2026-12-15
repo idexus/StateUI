@@ -26,7 +26,7 @@ final class LayoutBodyTests: XCTestCase {
     ) -> Node {
         let shown = items.wrappedValue
         let first = shown.first
-        return PlacementLayout(shown, parameters: phase.projectedValue) { item in
+        return Layout(shown, parameters: phase.projectedValue) { item in
             if let own, item == first {
                 Text("\(item)").layoutBody(own)
             } else {
@@ -82,13 +82,13 @@ final class LayoutBodyTests: XCTestCase {
         let renders = Renders()
 
         let said = renders.render(row(items, phase: phase, bodies: .onChange(response: quick)))
-        let layout = try XCTUnwrap(said.first(.placementLayout))
+        let layout = try XCTUnwrap(said.first(.layout))
         XCTAssertEqual(
-            layout.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)), .onChange(response: quick))
+            layout.properties[LayoutElementContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)), .onChange(response: quick))
 
         let stack = renders.renderFromScratch(VStack { Text("row") }.layoutBodies(.none).node)
         XCTAssertEqual(
-            stack.first(.stack)?.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)),
+            stack.first(.stack)?.properties[LayoutElementContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)),
             LayoutBody.none)
     }
 }

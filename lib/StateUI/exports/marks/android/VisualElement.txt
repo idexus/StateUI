@@ -296,6 +296,39 @@ ItemsView.translationX: ✅
 ItemsView.translationY: ✅
 ItemsView.width: ✅
 ItemsView.zIndex: ✅
+Layout.accessibilityActionPerformed: ✅
+Layout.accessibilityActions: ✅
+Layout.accessibilityAdjusted: ✅
+Layout.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Layout.accessibilityHint: ✅
+Layout.accessibilityLabel: ✅
+Layout.accessibilityPresence: ✅
+Layout.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Layout.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Layout.height: ✅
+Layout.ignoresInput: ✅
+Layout.isVisible: ✅
+Layout.layoutDirection: ✅
+Layout.layoutFrame: ✅
+Layout.maximumHeight: ✅
+Layout.maximumWidth: ✅
+Layout.minimumHeight: ✅
+Layout.minimumWidth: ✅
+Layout.opacity: ✅
+Layout.pivotX: ✅
+Layout.pivotY: ✅
+Layout.presentationFrame: ✅
+Layout.rotation: ✅
+Layout.rotationX: ✅
+Layout.rotationY: ✅
+Layout.scale: ✅
+Layout.scaleX: ✅
+Layout.scaleY: ✅
+Layout.tooltip: ✅
+Layout.translationX: ✅
+Layout.translationY: ✅
+Layout.width: ✅
+Layout.zIndex: ✅
 Line.accessibilityActionPerformed: ✅
 Line.accessibilityActions: ✅
 Line.accessibilityAdjusted: ✅
@@ -428,39 +461,6 @@ Picker.translationX: ✅
 Picker.translationY: ✅
 Picker.width: ✅
 Picker.zIndex: ✅
-PlacementLayout.accessibilityActionPerformed: ✅
-PlacementLayout.accessibilityActions: ✅
-PlacementLayout.accessibilityAdjusted: ✅
-PlacementLayout.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-PlacementLayout.accessibilityHint: ✅
-PlacementLayout.accessibilityLabel: ✅
-PlacementLayout.accessibilityPresence: ✅
-PlacementLayout.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-PlacementLayout.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-PlacementLayout.height: ✅
-PlacementLayout.ignoresInput: ✅
-PlacementLayout.isVisible: ✅
-PlacementLayout.layoutDirection: ✅
-PlacementLayout.layoutFrame: ✅
-PlacementLayout.maximumHeight: ✅
-PlacementLayout.maximumWidth: ✅
-PlacementLayout.minimumHeight: ✅
-PlacementLayout.minimumWidth: ✅
-PlacementLayout.opacity: ✅
-PlacementLayout.pivotX: ✅
-PlacementLayout.pivotY: ✅
-PlacementLayout.presentationFrame: ✅
-PlacementLayout.rotation: ✅
-PlacementLayout.rotationX: ✅
-PlacementLayout.rotationY: ✅
-PlacementLayout.scale: ✅
-PlacementLayout.scaleX: ✅
-PlacementLayout.scaleY: ✅
-PlacementLayout.tooltip: ✅
-PlacementLayout.translationX: ✅
-PlacementLayout.translationY: ✅
-PlacementLayout.width: ✅
-PlacementLayout.zIndex: ✅
 Polygon.accessibilityActionPerformed: ✅
 Polygon.accessibilityActions: ✅
 Polygon.accessibilityAdjusted: ✅

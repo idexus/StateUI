@@ -14,7 +14,7 @@ extension AndroidRegistrations {
             }
             split.applies(boxMembers) { view, values in applyBox(view, values) }
             split.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
+            split.property(LayoutElementContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
         registry.add(SplitDividerContract.self, create: { _ in AndroidSplitDividerView() }) { divider in
@@ -31,7 +31,9 @@ extension AndroidRegistrations {
             }
             stack.applies(boxMembers) { view, values in applyBox(view, values) }
             stack.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
@@ -57,7 +59,9 @@ extension AndroidRegistrations {
             }
             grid.applies(boxMembers) { view, values in applyBox(view, values) }
             grid.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            grid.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         registry.add(ZStackContract.self, create: { _ in AndroidZStackView() }) { layout in
@@ -66,7 +70,9 @@ extension AndroidRegistrations {
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(boxMembers) { view, values in applyBox(view, values) }
             layout.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         // A surface is a box of its own that holds nothing, drawn as a layout's box.
@@ -76,15 +82,17 @@ extension AndroidRegistrations {
             fill.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
         }
 
-        // A placement layout stands on the ZStack: its children where its run of placements puts them.
-        registry.add(PlacementLayoutContract.self, create: { _ in
+        // A custom layout stands on the ZStack: its children where its run of placements puts them.
+        registry.add(LayoutContract.self, create: { _ in
             let layout = AndroidZStackView()
-            layout.placementLayout = true
+            layout.isCustomLayout = true
             return layout
         }) { layout in
             layout.applies(boxMembers) { view, values in applyBox(view, values) }
             layout.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         // Where the user moves it is reported by the element, on the display's frames.
@@ -126,14 +134,14 @@ extension AndroidRegistrations {
     /// What every layout takes of its own box: its outline, its shape and its cut.
     private static let boxMembers = PropertyList(
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape,
-        LayoutContract.clipsContent)
+        LayoutElementContract.clipsContent)
 
     private static func applyBox<Realized: ElementContract>(_ view: AndroidLayoutView, _ values: ElementValues<Realized>) {
         view.setOutline(AndroidLayoutView.Box(
             stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
             shape: values[BorderElementContract.shape]?.memberValue,
-            clips: values[LayoutContract.clipsContent] ?? false))
+            clips: values[LayoutElementContract.clipsContent] ?? false))
     }
 
 }

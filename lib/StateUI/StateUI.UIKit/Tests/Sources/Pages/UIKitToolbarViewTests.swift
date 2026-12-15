@@ -99,7 +99,7 @@ final class UIKitToolbarViewTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             Grid { Text("Note") }
                 .safeAreaInset(.top) {
-                    PlacementLayout([0]) { _ in
+                    Layout([0]) { _ in
                         ZStack {
                             Toolbar {
                                 Button("Save") {}.icon(.save)

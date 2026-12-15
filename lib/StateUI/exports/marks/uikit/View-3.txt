@@ -52,6 +52,11 @@ ItemsView.dragText: ✓ dragAndDrop on ItemsView: the drag and drop interactions
 ItemsView.interaction: ✓ sweep on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag and drop interactions' handlers called, no drag session
 ItemsView.presentationSample: ✅
+Layout.swipeDirections: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.swipeThreshold: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.swiped: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.tapped: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.transition: ✅
 Line.splitLength: ✅
 Line.tapped: ✓ pressDown on Line: the view's listening handed the recognizer's states, no touch sent
 Line.transition: ✅
@@ -71,11 +76,6 @@ Path.transitionScope: ✅
 Picker.longPressed: ✓ longPress on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.pinchUpdated: ✓ pinch on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transition: ✅
-PlacementLayout.swipeDirections: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.swipeThreshold: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.swiped: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.tapped: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.transition: ✅
 Polygon.interaction: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.layoutFrameChanged: ✅
 Polygon.tapCount: ✓ tap on Polygon: the view's listening handed the recognizer's states, no touch sent

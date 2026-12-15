@@ -31,6 +31,14 @@ Grid.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by
 Image.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Image.transition: ✅
 ItemsView.heldChanged: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
+Layout.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Layout.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Layout.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Layout.gridColumnSpan: ✅
+Layout.gridRowSpan: ✅
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.layoutFrameChanged: ✅
+Layout.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Line.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Line.transition: ✅
 Map.heldChanged: 🧩
@@ -43,14 +51,6 @@ Path.layoutFrameChanged: ✅
 Path.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Picker.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Picker.transition: ✅
-PlacementLayout.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-PlacementLayout.gridColumnSpan: ✅
-PlacementLayout.gridRowSpan: ✅
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.heldChanged: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
 Polyline.pinchUpdated: ✓ pinch on Polyline: the relay's report of the manipulation handed to the host, no touch sent
 Polyline.presentationFrameChanged: ✅

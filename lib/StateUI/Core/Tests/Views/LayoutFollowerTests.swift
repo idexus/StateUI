@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// A view of a placement layout following its place as a body: the layout answers the host which views follow, on
+/// A view of a custom layout following its place as a body: the layout answers the host which views follow, on
 /// which spring, as each view's own closure says now. The lag itself is the host's (`LayoutProgramPresentationTests`).
 @MainActor
 final class LayoutFollowerTests: XCTestCase {
@@ -18,7 +18,7 @@ final class LayoutFollowerTests: XCTestCase {
 
     /// Two views a hundred apart a unit of the phase: the first following its place, the second the world's own.
     private func tree(_ phase: State<Double>) -> Node {
-        PlacementLayout([0, 1], parameters: phase.projectedValue) { index in
+        Layout([0, 1], parameters: phase.projectedValue) { index in
             if index == 0 {
                 Text("\(index)").layoutBody(.followsLayout(response: .milliseconds(400), damping: 0.5))
             } else {
@@ -56,7 +56,7 @@ final class LayoutFollowerTests: XCTestCase {
         let (phase, sways) = (State(wrappedValue: 0.0), State(wrappedValue: false))
         let renders = Renders()
         func built() -> Node {
-            let layout = PlacementLayout([0], parameters: phase.projectedValue) { index in
+            let layout = Layout([0], parameters: phase.projectedValue) { index in
                 if sways.wrappedValue {
                     Text("\(index)").layoutBody(.followsLayout(response: .milliseconds(400), damping: 0.5))
                 } else {
@@ -67,7 +67,7 @@ final class LayoutFollowerTests: XCTestCase {
             }
             return (shaded ? layout.shade { Rectangle() } : layout).motionLaw(.none, for: phase.projectedValue).node
         }
-        let layout = try XCTUnwrap(bench.laid(renders, built).patch.first(.placementLayout))
+        let layout = try XCTUnwrap(bench.laid(renders, built).patch.first(.layout))
         let worn = try XCTUnwrap(layout.driven?[.parameters]?.state)
         // Read off the answer as the host does, no tree described again: a new description would read the bodies
         // anew.

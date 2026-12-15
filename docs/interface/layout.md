@@ -1,16 +1,24 @@
 # Layout
 
-StateUI describes layout intent and keeps the resulting tree identities. A
-native host measures and arranges native controls. Swift owns the semantic
-rules that must stay identical across hosts; the host owns integration with its
-toolkit's measurement and display cycle.
+Start with the relationship between the children. StateUI applies the same
+layout rules across platforms, using the native size of each control.
 
-The declared primitive vocabulary is deliberately small: vertical and
-horizontal stacks, `Grid`, `ZStack`, `ScrollView`, and ordinary view
-sizing and alignment. More specialized arrangements are composed
-from these or implemented once as StateUI-authored layout. A primitive is
-usable on a platform only when its row and required members are checked in the
-platform matrix.
+| I want to… | Start with | Typical use |
+| --- | --- | --- |
+| Arrange views horizontally | [`HStack`](#stacks) | A row of actions. Add `.wraps(true)` to continue on another line. |
+| Arrange views vertically | [`VStack`](#stacks) | A form or a title above a list. |
+| Layer views | [`ZStack`](#layers) | A badge over a picture or a preview over a panel. |
+| Align views across rows and columns | [`Grid`](#grid) | A set of labels and fields sharing column widths. |
+| Let the user resize adjacent panels | [`SplitView`](#split-views) | An editor beside its preview. |
+| Decide where each child goes | [`Layout`](#custom-layout) | A custom arrangement based on the available space, measured children, or a gesture. |
+
+Combine these views as needed. If only the axis changes, use one
+[`Stack`](#stacks) with a changing orientation. To move a live view between
+different parents, see [Identity across layouts](#identity-across-layouts).
+For content larger than the available space, choose [scrolling](#scrolling)
+or a [collection](#repeated-content-and-collections). Check the
+[platform contract](../platform-contract.md) for each view and the
+specific features you need.
 
 ## Size, margin, padding, and alignment
 
@@ -64,9 +72,10 @@ left to right: a row fills from the right, a view aligned to `.start` stands
 at the right, a grid's first column is the rightmost, a `GalleryView`'s cards
 stand in the mirror, and padding and margins swap sides. A view left at
 `.inherited`, the default, takes its parent's direction, and the top of the
-tree the direction the user's language is written in. A transform, a drawing
-and a `PlacementLayout` keep the shape they are written in, unless the layout
-says `.mirrorsRightToLeft(true)` ([a placement layout](#a-placement-layout)). `zIndex` orders the overlapping children of a `Grid` or a
+tree the direction the user's language is written in. Transforms and drawings
+keep their original shape. A [custom `Layout`](#custom-layout) mirrors its
+placements only when you set `.mirrorsRightToLeft(true)`.
+`zIndex` orders the overlapping children of a `Grid` or a
 `ZStack` without changing their places: a higher one is drawn over a lower
 one, and children of the same `zIndex` in the order they are written.
 
@@ -324,12 +333,14 @@ child lags behind its place and settles onto it; `.none` stands the child at
 its place at once. A body takes a spring and no other motion: following a
 place that keeps moving is what a spring does, and an eased length has no
 way to say when it began. Under less motion every child stands at its
-place. A [placement layout](#a-placement-layout)'s views are bodies by the same
-two modifiers.
+place. The same two modifiers apply to children of a
+[custom `Layout`](#custom-layout).
 
 ## Split views
 
 [Review desk](#review-desk) shows an editor with its own tools beside a preview.
+To move the editor between panels, see
+[Identity across layouts](#identity-across-layouts).
 
 [Split view API](split-view-api.md) covers panel lengths, dividers and editing
 saved sizes. [Studio](../../apps/Studio) builds a tabbed document workspace
@@ -471,11 +482,56 @@ active. On a device with a docked on-screen keyboard, a view can read
 `isOnScreenKeyboardVisible` from its window session before changing the layout
 in response to a shorter viewport.
 
+## Identity across layouts
+
+An `.id` normally identifies a view among the children of one parent.
+To move a view to a different parent and keep its local `@State`, give both
+locations the same ID and reserve it once with `.identityScope(keeping:)`
+on a common ancestor that stays in the tree. Any `View` can own the scope.
+
+Press the counter a few times, then move it between the stack and the grid.
+The count belongs to `Counter` itself. The parent only decides where it goes.
+
+```swift
+import StateUI
+
+struct Counter: View {
+    @State private var count = 0
+
+    var body: some View {
+        Button("Count \(count)") { count += 1 }
+    }
+}
+
+struct MovingCounter: View {
+    @State private var onRight = false
+
+    var body: some View {
+        VStack {
+            Toggle("Move to grid", isOn: $onRight)
+            HStack {
+                VStack {
+                    if !onRight { Counter().id("counter") }
+                }
+                Grid {
+                    if onRight { Counter().id("counter") }
+                }
+            }
+            .identityScope(keeping: ["counter"])
+        }
+    }
+}
+```
+
+Keep the view type and ID stable. Show the ID in at most one place at a
+time. A second visible occurrence in the same scope reports a diagnostic.
+The nearest scope controls lookup. Giving the stack and the grid separate
+scopes would give each its own counter, even with the same ID.
+
 ### Moving an editor between panels
 
-Give the editor an ID and reserve that ID on the layout that contains both
-panels. When `show` changes, the same editor appears in the other panel. Its
-local state and its lifetime follow the ID across the two branches.
+Use the same rule for nested splits. The outer split owns the scope, so
+the editor can move even if its old panel disappears in the same update.
 
 ```swift
 import StateUI
@@ -507,10 +563,12 @@ struct MovingEditor: View {
 }
 ```
 
-A key can appear in one branch at a time. In a tabbed editor, pass the IDs
-of **all open tabs** to `keeping:`. A visited tab that has no visible branch
-keeps its editor until it is shown again. Closing a tab removes its ID and
-its view. Each window can give its own editor the same ID in its own scope.
+For tabs, pass the IDs of **all open tabs** to `keeping:`. A tab first
+creates its editor when shown. While its ID remains reserved, a hidden
+editor stays alive with input disabled. Close the tab by removing both
+the editor and its ID from the scope. Each window can reuse the same IDs
+in its own scope. See [State follows identity](composition-and-identity.md#state-follows-identity)
+for the lifetime of a view outside a scope.
 
 ## Grid
 
@@ -663,10 +721,9 @@ page continues moving under vertical input.
 
 `ScrollView` is eager. It is not a virtualized data collection.
 
-A layout whose views the hand moves without moving its content - a run of
-cards turned by a finger, a wheel or a trackpad, endless if need be - is a
-[placement layout](#a-placement-layout) whose parameters the hand moves:
-`.interaction(_:)` with `.translation(_:unit:)`.
+For a gesture that moves cards along a path, use a
+[custom `Layout`](#custom-layout) with `.interaction(_:)` and
+`.translation(_:unit:)`. Each gesture changes the layout's parameters.
 
 ## Repeated content and collections
 
@@ -960,13 +1017,11 @@ The [platform contract](../platform-contract.md) says where each is realized.
 
 ## StateUI-authored layouts
 
-`PlacementLayout` and `GalleryView` are StateUI's own layouts: the core
-implements them once - a `GalleryView` is a `PlacementLayout` with the
-arithmetic of four shapes written - and the Gallery exercises both on every
-host.
-
-`GalleryView` shows one card at a time, swiped through, in a shape one word
-chooses:
+Use `GalleryView` for a swipeable collection with one current card.
+It uses [`Layout`](#custom-layout) to implement four arrangements,
+so you can pick a shape without writing placement code. See the
+[platform contract](../platform-contract.md) for support for `Layout`
+and the frame reporting that `GalleryView` uses.
 
 ```swift
 struct Album {
@@ -997,135 +1052,227 @@ struct AlbumsPage: View {
 }
 ```
 
-The initializer builds a card's face, one card per item, identified by `id:`
-or by the item itself where it is `Hashable`. Where a card stands and which
-way it faces is its `GalleryLayout`, set by `.layout(_:)` - `.wheel`, the
-one it stands in unless said otherwise, `.fan`, `.row` or
-`.deck`, a pile swiped a card at a time, the card in front going out the way
-the hand goes and under the next - and changing it animates every card to the
-new shape. `.position($shown)` is
-the card in the middle, counted from 0 and two-way: a swipe writes the card it
-settled on, and a write moves the run. `.onItemActivated` hears the card in
-front opened - a tap on it - with its identity, as a list's item is, and
-`.onPositionChanged` another card coming to
-the middle; a swipe carries the card in front with it, however big the room
-draws the cards, and `.release(_:)` says how one let go goes on, as a
-[placement layout's](#a-placement-layout) interaction does. `.layoutBodies(_:)` makes every card a
-body of the gallery's world, as `.layoutBody(_:)` makes one view of a placement
-layout - `.layoutBodies(.followsLayout(response: .milliseconds(300),
-damping: 0.8))` and each card lags a breath behind the turn and settles back
-onto its place - and `.itemSize(width:height:)`, `.isSwipeEnabled`,
-`.emptyView`, `.shade` and `.fade` say the rest. Give it a
-bounded size - a `.height`, or a `.fill` row of a `Grid`.
-No view is built again while the run moves. Laid out right to left, the cards
-stand in reading order, as a row's views do: the next one on the left, a
-swipe to the right moving the run on.
+Each item supplies one card. Pass `id:` when the item itself does not
+provide a stable, unique ID. Pass a `GalleryLayout` to `.layout(_:)`.
+Choose `.wheel` (the default), `.fan`, `.row`, or `.deck`. Changing the shape animates the
+existing cards. In a deck, swiping the top card puts it under the next.
 
-### A placement layout
+`.position($shown)` binds the index of the current card, counting from
+zero. A swipe updates the index and writing it brings another card into
+view. `.onPositionChanged` reports a change of position.
+`.onItemActivated` reports the identity of the card the user activates.
+Cards follow reading order in right-to-left layouts.
 
-`PlacementLayout` places its views by arithmetic of the application's own. One
-type serves every layout an application writes itself: one that stands still,
-one that measures its views and adapts their places to the room it is given,
-and one worked out from parameters the program and the user's hand move. The
-arithmetic is handed a `LayoutPlacementContext` - the room as
-`context.bounds`, from the layout's own top left, and the views as
-`context.subviews`, each of which says how large it is - and answers one
-`Placement` per view, in the items' order: its bounds from the layout's top
-left, and a transform, an opacity, a shade and a `zIndex`. `.measure` says
-the layout's own size. Both are handed a `LayoutContext` - the room offered
-as `context.proposal`, and the views - so one plan of the application's
-answers both. Here a bar stands its buttons in a row while the room holds
-them and takes the next row where it does not:
+Give the gallery a bounded height or a `.fill` row in a `Grid`.
+`.itemSize(width:height:)` controls card size. Use `.emptyView` for an
+empty collection, `.shade` and `.fade` for depth, and `.isSwipeEnabled`
+to control swiping. `.release(_:)` sets how the gallery settles after a
+gesture, as in a [custom layout](#drive-placement-with-state).
+`.layoutBodies(.followsLayout(response: .milliseconds(300), damping: 0.8))`
+lets cards follow their places on a spring. The gallery can move the cards
+without rebuilding their views.
+
+## Custom layout
+
+Use `Layout` when your application needs its own rule for placing children.
+For example, to wrap actions onto a second line, start with
+[`HStack` and `.wraps(true)`](#stacks). To switch an entire form from
+equal columns to full-width rows based on the widest field, use one
+[`Layout` that measures its children](#a-layout-that-measures).
+
+| Name | Role | When to use it |
+| --- | --- | --- |
+| `Layout` | A composed view that places the views you build for a collection. | Start here for a custom arrangement. |
+| `Placement` | One child's rectangle, optionally with a transform, opacity, shade, or `zIndex`. | Return one for every item, in item order. |
+| `LayoutContext` | The proposal and child views available during both measurement and placement. | Share one calculation between `.measure` and `placements:`. |
+| `LayoutProposal` | The width and height offered to the layout. | Read `context.proposal` when deciding what fits. Either dimension can be `nil` during measurement. |
+| `LayoutParameters` | Numeric axes that drive the arrangement. | Pass `parameters:` when state or a gesture moves the children. A `Double` provides one axis. |
+| `LayoutElement` | A protocol for elements such as `Stack`, `Grid`, `ZStack`, and `SplitView`. | Constrain a [helper for several containers](extending.md#properties-a-style-wears-too) to `some LayoutElement`. |
+
+Create a `Layout` directly in `body`. The [element it builds](../controls/Layout.md)
+uses the layout tier internally. The Swift view you create is a composed
+`View` with its own modifiers. Use `some View` for a helper that accepts
+both a custom `Layout` and a `Grid`. Only the `Grid` in this pair conforms
+to `LayoutElement`.
+
+### Place the children
+
+1. Give `Layout` the items in display order. Distinct, stable `Hashable`
+   values can serve as their own IDs. Otherwise, pass `id:` with a stable
+   key path such as `\.id`.
+2. Build the view for one item in the first closure.
+3. In `placements:`, use `context.bounds` to place every child relative to
+   the layout's top left. The first `Placement` corresponds to the first
+   item, independent of where it appears on screen.
+
+This podium puts the winner in the center. The parent supplies the width
+and the example sets a height, so the layout has all the space it needs
+without a measurement closure.
 
 ```swift
-struct ToolBar: View {
-    let tools = ["Cut", "Copy", "Paste", "Find", "Replace"]
+import StateUI
+
+struct Podium: View {
+    var body: some View {
+        Layout(["Gold", "Silver", "Bronze"]) { medal in
+            Text(medal)
+        } placements: { context in
+            let width = context.bounds.width / 3
+            let step = context.bounds.height / 3
+            return [
+                Placement(Rect(x: width, y: 0, width: width, height: step)),
+                Placement(Rect(x: 0, y: step, width: width, height: step)),
+                Placement(Rect(x: 2 * width, y: 2 * step, width: width, height: step))
+            ]
+        }
+        .height(120)
+    }
+}
+```
+
+Without `.measure`, `Layout` uses the space its parent assigns. Give it
+a bounded area, for example a `.fill` row in a `Grid`. If the parent
+needs to know the layout's natural size, add `.measure`. If a gesture
+should drive placement, add [parameters](#drive-placement-with-state).
+
+### A layout that measures
+
+Let the fields decide whether the form fits on one line. Measure each
+field first, then compare the space needed for two equal columns and
+their gap with the proposed width. When the columns no longer fit, give
+each field the full width and place the second below the first.
+
+The parent can ask for a size before assigning a rectangle. Both
+closures use the same `plan` function so that the requested height and
+the final field positions follow the same rule.
+
+```swift
+import StateUI
+
+struct Fields: View {
+    @State private var name = "Ada"
+    @State private var city = "London"
 
     var body: some View {
-        PlacementLayout(tools) { tool in
-            Button(tool) { use(tool) }
+        Layout([0, 1]) { index in
+            TextField(index == 0 ? $name : $city)
+                .minimumWidth(140)
         } placements: { context in
-            plan(context).placements
+            Self.plan(context).placements
         }
         .measure { context in
-            plan(context).size
+            Self.plan(context).size
         }
     }
 
-    func use(_ tool: String) {}
+    @MainActor
+    static func plan(_ context: some LayoutContext<Int>) -> (size: Size, placements: [Placement]) {
+        let fields = context.subviews
+        let gap = 12.0
+        let widest = fields.map { $0.sizeThatFits().width }.max() ?? 0
+        let rowWidth = 2 * widest + gap
+        let width = context.proposal.width ?? rowWidth
+        let sideBySide = rowWidth <= width
+        let fieldWidth = sideBySide ? (width - gap) / 2 : width
 
-    /// The buttons at their own sizes, a row at a time.
-    func plan(_ context: some LayoutContext<String>) -> (size: Size, placements: [Placement]) {
-        let gap = 8.0
-        let width = context.proposal.width
         var placements: [Placement] = []
-        var (x, y, line, widest) = (0.0, 0.0, 0.0, 0.0)
-        for button in context.subviews {
-            let size = button.sizeThatFits()
-            if let width, x > 0, x + size.width > width {
-                (x, y, line) = (0, y + line + gap, 0)
+        var x = 0.0
+        var y = 0.0
+        var height = 0.0
+        for field in fields {
+            let fieldHeight = field.sizeThatFits(width: fieldWidth).height
+            let rect = Rect(x: x, y: y, width: fieldWidth, height: fieldHeight)
+            placements.append(Placement(rect))
+            height = max(height, y + fieldHeight)
+            if sideBySide {
+                x += fieldWidth + gap
+            } else {
+                y += fieldHeight + gap
             }
-            placements.append(Placement(Rect(x: x, y: y, width: size.width, height: size.height)))
-            widest = max(widest, x + size.width)
-            x += size.width + gap
-            line = max(line, size.height)
         }
-        return (Size(width: width ?? widest, height: y + line), placements)
+        return (Size(width: width, height: height), placements)
     }
 }
 ```
 
-Lent no parameters, as here, the layout is worked out again when its room
-changes or a view measures otherwise, and nothing else moves it
-([a layout that measures](#a-layout-that-measures)). Lent parameters - a state
-of the application's, with `parameters:` - the arithmetic is worked out from
-them too, and runs on the host's frames whenever the room or the parameters
-move, with no view built again. A layout with no `.measure` takes the room its
-own layout gives it, whatever its views need, so give it one - a `.height`, or
-a `.fill` row of a `Grid`:
+Try **Custom Layout → Adaptive fields** in the Gallery. Type in a field,
+then narrow the available width. Both fields keep their identities as
+they move, so the active field keeps its text and focus. The same parent
+still owns both fields. You only need an [identity scope](#identity-across-layouts)
+to move a view across parents or keep it alive while hidden.
 
-```swift
-struct Shelf: View {
-    @State private var turn = 0.0
+### Read the available space
 
-    let names = ["Mural", "Nebula", "Ridge"]
+Both contexts conform to `LayoutContext<ID>` and expose `subviews` in
+item order. Here `ID` is `Int` because the items are `[0, 1]`.
 
-    var body: some View {
-        PlacementLayout(names, parameters: $turn) { name in
-            Text(name)
-        } placements: { context, _ in
-            names.indices.map { index in
-                let width = context.bounds.width / Double(names.count)
+| Closure | Context | Input and result |
+| --- | --- | --- |
+| `.measure` | `LayoutMeasurementContext<ID>` | Read `proposal` and return the `Size` your layout needs. |
+| `placements:` | `LayoutPlacementContext<ID>` | Read the assigned `bounds` and return `[Placement]`. Both dimensions of `proposal` now match those bounds. |
 
-                return Placement(Rect(x: Double(index) * width, y: 0, width: width, height: context.bounds.height))
-            }
-        }
-        .height(60)
-    }
-}
-```
+A missing dimension means the layout can choose its natural size along
+that axis. A proposed width of zero is a known width. In the example,
+`context.proposal.width ?? rowWidth` chooses the two-column width only
+when no width was proposed. The final rectangle may differ from the
+requested size, so compute the plan for each call.
 
-The parameters are where the run rests or is going: the program moves the run by
-writing it; say an `.interaction(_:)` of it and the hand moves it too - a
-finger or a pointer dragged, a trackpad's two fingers, a wheel - on its own,
-with no scroller under it, carrying the view in front with it across its
-range and coming to rest on the nearest of its snaps. An `Interaction` names
-the state it moves, the number of it, and the gesture; its methods say the
-rest:
+| Dimension | When the measurement proposal includes it | When it can be `nil` |
+| --- | --- | --- |
+| `proposal.width` | The platform offers a width. On Web, the browser has laid out the view. | A row asks for the natural width. On Web, the first measurement precedes page layout. |
+| `proposal.height` | The layout sets a height, or fills a `ZStack` of known height, less its own margin and capped by `maximumHeight`. | The height depends on a column's share, a row's line, a scrolling axis, the page, a `ZStack` area, or placement by another custom layout. |
 
-| Method | What it says |
+Use `min(48, context.proposal.height ?? 48)` to request at most 48 points
+when the parent may offer less. An explicit width or height on the layout
+still constrains the result of `.measure`.
+
+Each entry in `LayoutSubviews` is a `LayoutSubview`. Read a child by
+position or by ID, for example `context.subviews[id: 1]`.
+`sizeThatFits()` returns its natural size. `sizeThatFits(width: 200)` asks
+how large it would be at that width, including any text wrapping.
+`firstBaseline(width:height:)` gives its first baseline. Native child
+measurement uses the offered width and ignores the offered height. The
+child's final rectangle comes from its `Placement`.
+
+Keep the calculation free of state writes. A previous frame can be stale.
+The layout reuses a measurement for the same child and proposal during
+one calculation and measures again when the available space or a child's
+size changes. In a [test window](testing.md) without a native toolkit,
+children measure as zero.
+
+### Drive placement with state
+
+Omit `parameters:` when the available space and children determine the
+arrangement. Swift infers `NoLayoutParameters`, with no axis to animate
+and no `\.parameters` to sample. You can still ask the layout to
+recalculate when another state changes with `.following(_:)`.
+
+For one moving axis, pass a binding to a `Double` with `parameters:`.
+The placement closure receives the current value after the context. If
+you supply `.measure`, it receives the parameter too. Writing the state
+sets its destination. The host can recalculate placements on each frame
+without rebuilding the views. Use [multiple axes](#move-several-axes)
+when a gesture or the program must change several values independently.
+
+Add `.interaction(_:)` to let a drag, wheel, or trackpad move the same
+state. Choose the gesture and its units, then set any limits and resting
+positions.
+
+| Method | What it controls |
 | --- | --- |
-| `.range(_:)` | how far the hand may take the value; no end unless said |
-| `.snaps(_:)` | where it may rest - `.every(1)`, `[1, 2]`, `.endpoints`; anywhere unless said |
-| `.periodic(_:)` | whether it comes round, its range one turn |
-| `.reversed(_:)` | which way it grows: to the right or down unless reversed |
-| `.release(_:)` | how it goes on let go: `.projected(_:)`, `.nearest(_:)`, `.stay` |
-| `.programWrites(_:)` | what a write of the program does to it under the hand: `.interrupt` unless said, `.deferLatest` |
+| `.range(_:)` | Limits on the value. The default is unbounded. |
+| `.snaps(_:)` | Resting positions such as `.every(1)`, `[1, 2]`, or `.endpoints`. By default the value can rest anywhere. |
+| `.periodic(_:)` | Whether the range repeats after each turn. |
+| `.reversed(_:)` | Which direction increases the value. |
+| `.release(_:)` | Behavior on release. Choose `.projected(_:)`, `.nearest(_:)`, or `.stay`. |
+| `.programWrites(_:)` | How a program write affects a gesture in progress. The default is `.interrupt`. Use `.deferLatest` to wait for release. |
 
-A value grows as the hand moves right or down. A row of cards whose growing
-number moves them left - most carousels - says `.reversed(true)`:
+A value grows as the hand moves right or down. Here dragging left brings
+the next card to the center, so the example uses `.reversed(true)`.
 
 ```swift
+import StateUI
+
 struct Carousel: View {
     @State private var turn = 0.0
 
@@ -1133,7 +1280,7 @@ struct Carousel: View {
 
     var body: some View {
         VStack {
-            PlacementLayout(names, parameters: $turn) { name in
+            Layout(names, parameters: $turn) { name in
                 Text(name)
             } placements: { context, turn in
                 names.indices.map { index in
@@ -1169,7 +1316,7 @@ drawn on top, and `.onItemActivated` is handed its item's identity, as a
 list's and a gallery's activation is; `.shade(_:)` darkens a far view by
 the `shade` its placement answers.
 
-Laid out right to left, a placement layout keeps the shape its arithmetic writes:
+By default, `Layout` keeps the same coordinates in right-to-left languages.
 a dial, a clock or a table of photos reads alike in every language. A layout
 in reading order says `.mirrorsRightToLeft(true)`: each view's place turns
 about the middle of the room, with its move along and its turn, and the hand
@@ -1191,7 +1338,7 @@ struct Drawer: View {
     @State private var open = 0.0
 
     var body: some View {
-        PlacementLayout(["Notes"], parameters: $open) { name in
+        Layout(["Notes"], parameters: $open) { name in
             Text(name)
         } placements: { context, open in
             [Placement(Rect(x: 0, y: context.bounds.height - 60 - open * 200, width: context.bounds.width, height: 260))]
@@ -1253,7 +1400,7 @@ struct TurningCards: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $turn) { name in
+        Layout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn in
             names.indices.map { index in
@@ -1275,6 +1422,8 @@ struct TurningCards: View {
     }
 }
 ```
+
+### Animate changes to the children
 
 A change of the layout where its parameters stand travels too. A view
 joining fades in where the arithmetic puts it; one leaving goes at once and
@@ -1299,7 +1448,7 @@ struct Hand: View {
         let gap = fanned ? 140.0 : 12.0
 
         VStack {
-            PlacementLayout(names, parameters: $turn) { name in
+            Layout(names, parameters: $turn) { name in
                 Text(name)
             } placements: { context, _ in
                 names.indices.map { index in
@@ -1341,7 +1490,7 @@ struct Swaying: View {
     @State private var turn = 0.0
 
     var body: some View {
-        PlacementLayout(["Mural", "Nebula", "Ridge", "Bloom"], parameters: $turn) { name in
+        Layout(["Mural", "Nebula", "Ridge", "Bloom"], parameters: $turn) { name in
             Text(name)
                 .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.55))
         } placements: { context, turn in
@@ -1375,7 +1524,7 @@ struct Pile: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $turn) { name in
+        Layout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn, segmentStart in
             names.indices.map { index in
@@ -1425,7 +1574,7 @@ struct Boards: View {
 
     var body: some View {
         VStack {
-            PlacementLayout(names, parameters: $board) { name in
+            Layout(names, parameters: $board) { name in
                 Text(name)
             } placements: { context, board in
                 names.indices.map { index in
@@ -1442,7 +1591,7 @@ struct Boards: View {
                     .reversed(true).range(0...1).snaps(.every(1)))
             .height(80)
 
-            PlacementLayout([0, 1], parameters: $board) { _ in
+            Layout([0, 1], parameters: $board) { _ in
                 Rectangle()
                     .fill(.gray)
                     .cornerRadius(4)
@@ -1458,6 +1607,8 @@ struct Boards: View {
     }
 }
 ```
+
+### Drag one child
 
 The hand can also take one view by itself, where the view says so:
 `.interaction(.drag(.all, begins: .longPress))` on a view gives it to a
@@ -1484,7 +1635,7 @@ struct Board: View {
     @State private var turn = 0.0
 
     var body: some View {
-        PlacementLayout(names, parameters: $turn) { name in
+        Layout(names, parameters: $turn) { name in
             Text(name).interaction(.drag(.all, begins: .longPress))
         } placements: { context, _ in
             names.indices.map { index in
@@ -1515,6 +1666,8 @@ a policy, as an event's does -
 the view staying out of sight until it has ended; what it runs ends with
 the layout. Written more than once, each runs, in the order written.
 
+### Repeat a range
+
 A run with no ends comes round: `periodic: true` makes one turn of the range
 bring the layout back where it was - its upper end is its lower one a turn
 on, its snaps repeated each turn - so the hand and the program both move it
@@ -1527,7 +1680,7 @@ struct Ring: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom", "Dune"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $turn) { name in
+        Layout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn in
             names.indices.map { index in
@@ -1547,13 +1700,18 @@ struct Ring: View {
 }
 ```
 
-Parameters of several axes are a `LayoutParameters` of your own: a struct of numbers
-listing its axes. Each axis moves on its own - one under the hand, another
-written by the program - and travels under the one motion of the state that
-holds them. Every stored property is an axis; a number worked out of the axes
-is a computed one:
+### Move several axes
+
+For multiple axes, define a `LayoutParameters` value and list all its stored
+`Double` properties in `axes`. Use computed properties for derived values.
+Each axis can move independently under the motion law for the state.
+For example, a gesture can turn the planets while the program changes
+their zoom. The underlying `LayoutAxes` protocol also covers the case of
+zero axes, `NoLayoutParameters`.
 
 ```swift
+import StateUI
+
 struct Orbit: LayoutParameters {
     var turn = 0.0
     var zoom = 1.0
@@ -1568,7 +1726,7 @@ struct Planets: View {
 
     var body: some View {
         VStack {
-            PlacementLayout(names, parameters: $orbit) { name in
+            Layout(names, parameters: $orbit) { name in
                 Text(name)
             } placements: { context, orbit in
                 names.indices.map { index in
@@ -1633,7 +1791,7 @@ struct Compass: View {
     let names = ["North", "East", "South", "West"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $dial) { name in
+        Layout(names, parameters: $dial) { name in
             Text(name)
         } placements: { context, dial in
             names.indices.map { index in
@@ -1688,7 +1846,7 @@ struct Contacts: View {
     let names = ["Ada", "Ben", "Cy", "Di"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $sheet) { name in
+        Layout(names, parameters: $sheet) { name in
             Text(name)
         } placements: { context, sheet in
             names.indices.map { index in
@@ -1715,6 +1873,8 @@ struct Contacts: View {
 }
 ```
 
+### Interpolate between keyframes
+
 Given keyframes, an axis has its arithmetic asked only there - at them and at
 its range's ends - and every view goes from its pose at one
 keyframe to its pose at the next along `.interpolation(_:)`, a
@@ -1730,7 +1890,7 @@ struct Arrangements: View {
     let names = ["Ada", "Ben", "Cy", "Di", "Eve"]
 
     var body: some View {
-        PlacementLayout(names, parameters: $arrangement) { name in
+        Layout(names, parameters: $arrangement) { name in
             Text(name)
         } placements: { context, arrangement in
             // Asked at 0, 1 and 2 alone: a row, a column, a pile.
@@ -1777,7 +1937,7 @@ struct Rearranged: View {
 
     var body: some View {
         VStack {
-            PlacementLayout(names, parameters: $arrangement) { name in
+            Layout(names, parameters: $arrangement) { name in
                 Text(name)
             } placements: { context, arrangement in
                 names.indices.map { index in
@@ -1825,109 +1985,6 @@ follows, and the arithmetic runs with it on that same frame
 On an axis nothing bounds - inside a scroller - keep the answer bounded:
 placements that grow with the room grow the room, and the layout never
 settles.
-
-#### A layout that measures
-
-Each of `context.subviews`, a `LayoutSubviews`, is a `LayoutSubview`: a
-handle to one view, in the items' order, found by its place or by its
-item's identity (`context.subviews[id: 1]`).
-`sizeThatFits(width:height:)` asks how large the view is in a room offered:
-`sizeThatFits()` offers nothing and answers the size the view takes by
-itself, `sizeThatFits(width: 200)` the size its words take wrapped to 200
-points. `firstBaseline(width:height:)` answers where its first line of words
-rests. The answer is a `Size` with the view's stated sizes and
-bounds in it; measuring writes nothing, and a placement's own bounds stay
-the size the view is drawn at.
-
-`.measure(_:)` gives the layout a size of its own from the same views: its
-closure is handed a `LayoutMeasurementContext` - the room offered as
-`context.proposal`, a `LayoutProposal`, and `context.subviews` - with the
-parameters where the layout has any, and
-answers a `Size`. The arithmetic's `LayoutPlacementContext` says
-`context.proposal` too, the room the layout stands in, both sides known;
-both are a `LayoutContext`, so one plan, `plan(_ context: some
-LayoutContext<Int>)`, places the views and says the size. Here two fields
-stand side by side while their own widths fit, one under the other where
-they do not, and the layout is as tall as that makes it:
-
-```swift
-struct Fields: View {
-    @State private var name = ""
-    @State private var city = ""
-
-    var body: some View {
-        PlacementLayout([0, 1]) { index in
-            TextField(index == 0 ? $name : $city)
-        } placements: { context in
-            Self.plan(context).placements
-        }
-        .measure { context in
-            Self.plan(context).size
-        }
-    }
-
-    @MainActor
-    static func plan(_ context: some LayoutContext<Int>) -> (size: Size, placements: [Placement]) {
-        let fields = context.subviews
-        let own = fields.map { $0.sizeThatFits() }
-        let row = own.reduce(0) { $0 + $1.width } + 12 * Double(max(own.count - 1, 0))
-        let width = context.proposal.width ?? row
-        let sideBySide = row <= width
-
-        var placements: [Placement] = []
-        var (across, down, height) = (0.0, 0.0, 0.0)
-        for (field, own) in zip(fields, own) {
-            let size = sideBySide ? own : field.sizeThatFits(width: width)
-            placements.append(Placement(Rect(x: across, y: down, width: size.width, height: size.height)))
-            height = max(height, down + size.height)
-            if sideBySide { across += size.width + 12 } else { down += size.height + 12 }
-        }
-        return (Size(width: width, height: height), placements)
-    }
-}
-```
-
-This layout is placed by no parameters: `PlacementLayout(items) { … }
-placements: { context in … }` is lent none, and its arithmetic and its
-`measure` are handed the room and the views alone. Its type says so - a
-`PlacementLayout<[Int], Int, NoLayoutParameters>` - where one placed by parameters
-names their type, a `LayoutParameters`; both are `LayoutAxes`, what any
-placement layout is placed by. It has no state of its own
-- nothing the hand or the program moves, so no `\.parameters` to read and no
-axis to map - and is worked out again when its room changes, a view measures
-otherwise, or a state it names with `.following(_:)` is written.
-
-Both arrangements are one layout of the same two views, so a field keeps
-what was typed in it and the keyboard as the row becomes a column. A view
-is asked once for a room in each working-out of the layout, however often
-the arithmetic asks, and a layout that measures is worked out again when a
-view of it is sized anew - its words changed, its stated width moved. Read
-what the views measure, never where they were last drawn: the room is no
-result of the measuring. A stated `width` or `height` on the layout still
-bounds what `.measure` answers.
-
-Every platform measures a view in the width offered, as its own layouts do,
-so a height offered changes no answer. The layout's own `.measure` is handed
-the room the tree states, the same on every platform:
-
-| Side | Known where | `nil` where |
-|---|---|---|
-| `proposal.height` | the layout states its `height`; it stands in the whole room of a `ZStack` whose height is known, less its own margin and no more than its `maximumHeight` | its toolkit decides it: a column's share, a row's line, the axis a scroller scrolls, a page's own room, a part of a `ZStack` named by `area`, a view another layout's arithmetic places |
-| `proposal.width` | the width its toolkit offers; on the Web, the width the browser laid the layout out to | a row asking how wide the layout is by itself; on the Web, the first ask, before the page is laid out |
-
-A side is `nil` only as the layout is measured: placed, its
-`proposal` is the room it stands in, both sides known. So
-`proposal.height ?? 48` is the whole known room where one is known: a
-layout that wants forty-eight points and no more than its room writes
-`min(48, context.proposal.height ?? 48)`, measured and placed alike. A known height written - the
-layout's own, its `ZStack`'s - has the layout measured again. In a test's
-window with no toolkit every view measures nought
-([Testing an application](testing.md)).
-
-`PlacementLayout` has its own row in the
-[Platform contract](../platform-contract.md); `GalleryView` behaves as far as
-the rows it uses - the placement layout and frame reporting - are checked
-there.
 
 ## Review desk
 

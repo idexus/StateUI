@@ -21,13 +21,13 @@ Grid.minimumWidth: ✅
 Grid.scale: ✓ read scale of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 ItemsView.accessibilityPresence: ✅
+Layout.tooltip: ✅
 Line.zIndex: ✅
 Map.isVisible: ✅
 Map.rotation: ✓ read rotation of Map: the host's own transform, checked against the layer it composed itself
 Path.zIndex: ✅
 Picker.isVisible: ✅
 Picker.rotation: ✓ read rotation of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.tooltip: ✅
 Polygon.accessibilityAdjusted: ✅
 Polyline.zIndex: ✅
 ProgressBar.isVisible: ✅

@@ -20,7 +20,7 @@ extension MountedElement {
     /// Where the layout's motion set out, its parameters standing at `samples`: there, where nothing moves them -
     /// no hand holds one, and they stand where they are going - and kept while something does, until an axis
     /// passes one of its marks: the motion sets out from the last it passed, either way.
-    /// Design: docs/design/views/placement-layout.md#where-a-motion-set-out
+    /// Design: docs/design/views/layout.md#where-a-motion-set-out
     func programSetOut(at samples: [Double], axes: [HostLayoutAxis]) -> [Double] {
         var from = programRequest.from.flatMap { $0.count == samples.count ? $0 : nil } ?? samples
         if programRests(at: samples) {

@@ -143,7 +143,7 @@ turns the nodes into the patch.
   [navigation and presentation](../interface/navigation-and-presentation.md))
 - **The tier protocols** (`Tiers/`) - `PropertyContainer`,
   `ModifiableElement`, `ElementView` (a view that is an element, with no
-  `body`), and `VisualElement`, `View`, `Layout`, `StackElement`, `Shape` and
+  `body`), and `VisualElement`, `View`, `LayoutElement`, `StackElement`, `Shape` and
   `TextInput`, each with the `…Properties` half a style wears - and **the
   mixin tiers** (`Mixins/`), `TextualElement`, `FontElement`, `TintElement` and
   their kin, offer the modifiers; a protocol's modifiers write the members of
@@ -173,7 +173,7 @@ turns the nodes into the patch.
   and `MapMarker` have none - `Stack` has `StackProperties` for spacing and wrapping. *Application.*
   ([Controls](../design/views/controls.md);
   [controls and input](../interface/controls-and-input.md), [layout](../interface/layout.md))
-- **The composed layouts** - `GeometryReader` and `PlacementLayout` (`Layouts/`),
+- **The composed layouts** - `GeometryReader` and `Layout` (`Layouts/`),
   `GalleryView` and `PositionDots` (`Collections/`) - are StateUI's
   composition over measurement, placement and scrolling, which no host builds
   again. *Application.*
@@ -204,7 +204,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | Folder | What it holds | Reasons |
 | --- | --- | --- |
 | `Geometry/` | `Point`, `Rect`, `Insets`, `CornerRadius`, `ViewTransform` | [runs of numbers](../design/types/values.md#runs-of-numbers), [transforms](../design/types/transforms.md) |
-| `Layout/` | `Alignment`, `Area`, `GridLength`, `LayoutDirection`, `SafeAreaEdges`, `Placement` | [placement](../design/types/placement.md), [placement layout](../design/views/placement-layout.md) |
+| `Layout/` | `Alignment`, `Area`, `GridLength`, `LayoutDirection`, `SafeAreaEdges`, `Placement` | [placement](../design/types/placement.md), [custom layout](../design/views/layout.md) |
 | `Color/` | `Color`, `GradientStop`, `Brush`, `Material`, `Blur`, `Glass` | [color and theme](../design/types/color-and-theme.md), [brushes](../design/types/brushes.md); [styles and drawing](../interface/styles-and-drawing.md) |
 | `Drawing/` | `ImageSource`, `BoxShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
 | `Text/` | `Name`, `FontAttributes`, `LineBreak`, `TextAlignment`, `TextCase`, `TextDecorations`, `InputPurpose`, `SubmitLabel`, `AccessibilityHeadingLevel` | [text and names](../design/types/values.md#text-and-names), [closed vocabularies](../design/types/vocabularies.md) |
@@ -478,8 +478,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   [a binding's channel](../design/core/channels.md#a-bindings-channel))
 - **`ElementProgram`** is the fourth kind, the library's own: code the host
   runs for an element, handed over typed and never a value.
-  `PlacementLayoutContract.layout` is one, its definition a
-  **`LayoutProgram`** a `PlacementLayout` makes from its arithmetic;
+  `LayoutContract.layout` is one, its definition a
+  **`LayoutProgram`** a `Layout` makes from its arithmetic;
   `HostLayoutProgram` is what the host is handed. *Internal* to declare;
   `HostLayoutProgram` is the host's.
   ([A program](../design/core/contracts.md#a-program),
@@ -671,7 +671,7 @@ never against a stored copy
 | `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
 | `Localization/` | language tags, messages and their plural forms, the formats each language writes, a localization's choices |
 | `Realization/` | what a host's registration reads of an element's values (`ControlValues`) |
-| `Types/` | a placement layout's curves between keyframes and the shift of a layout's run |
+| `Types/` | a custom layout's curves between keyframes and the shift of a layout's run |
 | `Project/` | the guards below |
 | `Support/` | what the tests share: a differ to talk to, a patch printed readably, the dictionary's rendering, the applications' sources as files |
 

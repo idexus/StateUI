@@ -159,10 +159,11 @@ and this table maps the two.
 | arrangement (layout) | layout pass | a layout placing its children |
 | placement | frame | the rectangle a layout gives a child |
 | shade, rank | dimming overlay, z-order | what a placement run draws over a child, and its order among siblings |
-| placement layout (`PlacementLayout`) | custom layout: static, adaptive, animated or interactive | views placed by the application's own arithmetic on the host's frames: measured and adapted to the room, and worked out from the layout's parameters where it is lent any |
-| layout parameters (`LayoutParameters`) | animatable layout parameters | the state a placement layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
-| layout context (`LayoutContext`) | layout context | what a placement layout's arithmetic and its `measure` are both handed: the room offered and the views, so one plan of the application's answers both |
-| no parameters (`NoLayoutParameters`) | a static custom layout | what a placement layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |
+| custom layout (`Layout`) | static, adaptive, animated or interactive layout | the application returns one `Placement` per child and can use the same plan to measure the container |
+| layout element (`LayoutElement`) | a container that arranges children | the protocol shared by stack, grid and split elements, with common modifiers such as `clipsContent` |
+| layout parameters (`LayoutParameters`) | animatable layout parameters | the state a custom layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
+| layout context (`LayoutContext`) | layout context | what a custom layout's arithmetic and its `measure` are both handed: the room offered and the views, so one plan of the application's answers both |
+| no parameters (`NoLayoutParameters`) | a static custom layout | what a custom layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |
 | room | layout boundary | a container its place sizes, which lays out a change inside itself; in a view's own text, the space it is given |
 | seat | layout position | a child's place in a layout while it animates |
 | section (`ItemsSection`) | list section, group | a run of a list's items under its own header and footer, known by its `.id`: `ItemsView(sections:)` |

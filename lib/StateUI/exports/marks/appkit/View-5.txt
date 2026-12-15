@@ -53,6 +53,12 @@ ItemsView.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the wind
 ItemsView.interaction: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.layoutFrameChanged: ✅
 ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+Layout.interaction: ✓ sweep on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.layoutFrameChanged: ✅
+Layout.longPressDuration: ✅
+Layout.margin: ✅
+Layout.rotationUpdated: ✓ rotate on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.transitionID: ✅
 Line.swipeDirections: ✓ pan on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.swipeThreshold: ✓ pan on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.swiped: ✓ pan on Line: handed to the host's recognizer or handler, no NSEvent sent
@@ -73,12 +79,6 @@ Picker.pointerPressed: ✓ hover on Picker: handed to the host's recognizer or h
 Picker.pointerReleased: ✓ hover on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.presentationFrameChanged: ✅
 Picker.transitionScope: ✅
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.longPressDuration: ✅
-PlacementLayout.margin: ✅
-PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.transitionID: ✅
 Polygon.longPressed: ✓ longPress on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.pinchUpdated: ✓ pinch on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.transition: ✅

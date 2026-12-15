@@ -28,6 +28,9 @@ ItemsView.margin: ✅
 ItemsView.swipeDirections: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 ItemsView.swipeThreshold: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 ItemsView.swiped: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.layoutFrameChanged: ✅
+Layout.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Line.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Map.layoutFrameChanged: 🧩
 Map.margin: 🧩
@@ -37,9 +40,6 @@ Map.swiped: 🧩
 Path.layoutFrameChanged: ✅
 Path.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Picker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.layoutFrameChanged: ✅
-PlacementLayout.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Polygon.layoutFrameChanged: ✅
 Polygon.margin: ✅
 Polygon.swipeDirections: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent

@@ -23,12 +23,12 @@ Image.height: ✅
 Image.rotationY: ✓ read rotationY of Image: the host's own transform, checked against the layer it composed itself
 Image.width: ✅
 ItemsView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Layout.opacity: ✅
+Layout.rotationX: ✓ read rotationX of Layout: the host's own transform, checked against the layer it composed itself
 Line.accessibilityAdjusted: ✅
 Map.zIndex: ✅
 Path.accessibilityAdjusted: ✅
 Picker.zIndex: ✅
-PlacementLayout.opacity: ✅
-PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.isVisible: ✅
 Polygon.rotation: ✓ read rotation of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.accessibilityAdjusted: ✅

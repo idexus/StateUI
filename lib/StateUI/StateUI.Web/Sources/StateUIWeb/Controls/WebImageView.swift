@@ -100,7 +100,7 @@ final class WebImageView: WebDOMView {
         onSized?()
     }
 
-    /// Told the picture arrived and the view measures by it: where a placement layout's program measured the view, it
+    /// Told the picture arrived and the view measures by it: where a custom layout's program measured the view, it
     /// measures its views again.
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     var onSized: (@MainActor () -> Void)?

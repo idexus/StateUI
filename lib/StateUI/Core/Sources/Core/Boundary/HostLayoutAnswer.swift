@@ -24,7 +24,7 @@
     public var target: HostPlacement
 
     /// How the child says it comes onto its place; nil for a child that says nothing, which its layout's bodies
-    /// decide (`LayoutContract.layoutBodies`).
+    /// decide (`LayoutElementContract.layoutBodies`).
     public var body: LayoutBody?
 
     /// The child `key` at `target`.

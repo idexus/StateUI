@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A placement layout's arithmetic asked at an axis's keyframes alone - its ends and the keyframes given, never the
+// A custom layout's arithmetic asked at an axis's keyframes alone - its ends and the keyframes given, never the
 // interaction's snaps - the poses between them blended by identity, each asked once while what it was worked out with stands.
 
 import XCTest
@@ -41,10 +41,10 @@ final class LayoutKeyframeTests: XCTestCase {
     /// The two views over `phase`, its axis declared as the test says.
     private func tree(
         _ phase: State<Double>, _ asked: Asked, gap: State<Double>? = nil,
-        _ declared: @escaping (PlacementLayout<[Int], Int, Double>) -> PlacementLayout<[Int], Int, Double>
+        _ declared: @escaping (Layout<[Int], Int, Double>) -> Layout<[Int], Int, Double>
     ) -> () -> Node {
         {
-            let layout = PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            let layout = Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.phases.append(at)
                 return Self.poses(at, gap: gap?.wrappedValue ?? 10)
             }
@@ -61,7 +61,7 @@ final class LayoutKeyframeTests: XCTestCase {
     }
 
     private func worn(_ patch: HostPatch) throws -> Int32 {
-        try XCTUnwrap(patch.first(.placementLayout)?.driven?[.parameters]?.state)
+        try XCTUnwrap(patch.first(.layout)?.driven?[.parameters]?.state)
     }
 
     // MARK: - Asked at the keyframes
@@ -89,7 +89,7 @@ final class LayoutKeyframeTests: XCTestCase {
         let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)) }
         let laid = bench.laid(renders, built).patch
         let worn = try worn(laid)
-        let layout = try XCTUnwrap(laid.first(.placementLayout))
+        let layout = try XCTUnwrap(laid.first(.layout))
 
         for value in [0.25, 0.5, 1.5, 1.75] { stand(worn, at: value) }
         XCTAssertEqual(Set(asked.phases), [0, 1, 2])
@@ -245,7 +245,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testTwoAxesWithKeyframesAreALattice() throws {
         let (square, asked, renders) = (State(wrappedValue: Square()), Asked(), Renders())
         func built() -> Node {
-            PlacementLayout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.squares.append(at)
                 return [Placement(Rect(x: 100 * (at.x * at.x + at.y * at.y), y: 0, width: 10, height: 10))]
             }
@@ -271,7 +271,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAnAxisWithoutKeyframesStaysLive() throws {
         let (square, asked, renders) = (State(wrappedValue: Square()), Asked(), Renders())
         func built() -> Node {
-            PlacementLayout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.squares.append(at)
                 return [Placement(Rect(x: 100 * at.x, y: 100 * at.y, width: 10, height: 10))]
             }

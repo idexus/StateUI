@@ -96,7 +96,7 @@ extension WinUIElement {
         if let layers = view as? WinUIZStackView {
             layers.placements = element.placements
             layers.programSize = element.programSize
-            if layers.onLaidOut == nil, element.type == .placementLayout {
+            if layers.onLaidOut == nil, element.type == .layout {
                 layers.placementInRoom = element.placementInRoom
                 layers.onLaidOut = { [weak self] in
                     guard let self, let host else { return }

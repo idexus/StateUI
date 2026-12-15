@@ -17,6 +17,8 @@ Image.pointerEntered: ✓ hover on Image: handed to the host's recognizer or han
 Image.pointerExited: ✓ hover on Image: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.pointerEntered: ✓ hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.pointerExited: ✓ hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pointerEntered: ✓ hover on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.pointerExited: ✓ hover on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Line.pointerEntered: ✓ hover on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.pointerExited: ✓ hover on Line: handed to the host's recognizer or handler, no NSEvent sent
 Map.pointerEntered: ✓ hover on Map: handed to the host's recognizer or handler, no NSEvent sent
@@ -25,8 +27,6 @@ Path.pointerEntered: ✓ hover on Path: handed to the host's recognizer or handl
 Path.pointerExited: ✓ hover on Path: handed to the host's recognizer or handler, no NSEvent sent
 Picker.pointerEntered: ✓ hover on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.pointerExited: ✓ hover on Picker: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pointerEntered: ✓ hover on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.pointerExited: ✓ hover on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.pointerEntered: ✓ hover on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.pointerExited: ✓ hover on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polyline.pointerEntered: ✓ hover on Polyline: handed to the host's recognizer or handler, no NSEvent sent

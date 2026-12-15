@@ -18,7 +18,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testCanvas() { conform(CanvasFamily.self) }
     @MainActor func testCapsule() { conform(CapsuleFamily.self) }
     @MainActor func testSurface() { conform(SurfaceFamily.self) }
-    @MainActor func testPlacementLayout() { conform(PlacementLayoutFamily.self) }
+    @MainActor func testLayout() { conform(LayoutFamily.self) }
     @MainActor func testColorPicker() { conform(ColorPickerFamily.self) }
     @MainActor func testSpacer() { conform(SpacerFamily.self) }
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }
@@ -118,7 +118,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testView9() { conform(ViewFamily.self, part: Conformance.Part(9, of: 11)) }
     @MainActor func testView10() { conform(ViewFamily.self, part: Conformance.Part(10, of: 11)) }
     @MainActor func testView11() { conform(ViewFamily.self, part: Conformance.Part(11, of: 11)) }
-    @MainActor func testLayout() { conform(LayoutFamily.self) }
+    @MainActor func testLayoutElement() { conform(LayoutElementFamily.self) }
     @MainActor func testStackElement() { conform(StackElementFamily.self) }
     @MainActor func testTextInput() { conform(TextInputFamily.self) }
     @MainActor func testShape1() { conform(ShapeFamily.self, part: Conformance.Part(1, of: 3)) }

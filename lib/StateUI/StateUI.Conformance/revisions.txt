@@ -76,8 +76,8 @@ TintElement 7
 ContextMenu 7
 winui VisualElement 5
 gtk VisualElement 3
-winui Layout 3
-gtk Layout 3
+winui LayoutElement 3
+gtk LayoutElement 3
 gtk TextInput 2
 gtk Application 2
 TextField 8
@@ -92,9 +92,9 @@ SearchField 6
 Polyline 4
 FilledShape 4
 AutomationElement 22
-Layout 20
+LayoutElement 20
 PaddingElement 11
-PlacementLayout 31
+Layout 31
 FocusElement 15
 ScrollView 9
 Slider 5
@@ -121,9 +121,9 @@ Popover 6
 TextualElement 8
 TextAndIconElement 9
 BottomView 9
-appkit PlacementLayout 2
-gtk PlacementLayout 2
-web PlacementLayout 2
+appkit Layout 2
+gtk Layout 2
+web Layout 2
 MapMarker 4
 MenuToggle 5
 Sheet 2
@@ -140,7 +140,7 @@ Anchor 2
 CorneredShape 2
 winui TextEditor 2
 winui Map 2
-winui PlacementLayout 2
+winui Layout 2
 winui Anchor 2
 winui NavigationStack 2
 winui Page 2

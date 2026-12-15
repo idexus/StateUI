@@ -57,11 +57,11 @@ extension AppKitElement {
                 host?.runtime.reducesMotion() ?? false
             })
 
-        case .zStack, .placementLayout:
+        case .zStack, .layout:
             let layers = AppKitZStackView()
-            layers.placementLayout = type == .placementLayout
+            layers.isCustomLayout = type == .layout
             layers.programSize = element.programSize
-            if type == .placementLayout {
+            if type == .layout {
                 layers.placementInRoom = element.placementInRoom
                 layers.onLaidOut = { [weak self] in
                     guard let self, let host else { return }

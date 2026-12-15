@@ -17,6 +17,8 @@ Image.pointerEntered: ✓ hover on Image: the relay's report of the pointer hand
 Image.pointerExited: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
 ItemsView.pointerEntered: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
 ItemsView.pointerExited: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
+Layout.pointerEntered: ✓ hover on Layout: the relay's report of the pointer handed to the host, no pointer sent
+Layout.pointerExited: ✓ hover on Layout: the relay's report of the pointer handed to the host, no pointer sent
 Line.pointerEntered: ✓ hover on Line: the relay's report of the pointer handed to the host, no pointer sent
 Line.pointerExited: ✓ hover on Line: the relay's report of the pointer handed to the host, no pointer sent
 Map.pointerEntered: 🧩
@@ -25,8 +27,6 @@ Path.pointerEntered: ✓ hover on Path: the relay's report of the pointer handed
 Path.pointerExited: ✓ hover on Path: the relay's report of the pointer handed to the host, no pointer sent
 Picker.pointerEntered: ✓ hover on Picker: the relay's report of the pointer handed to the host, no pointer sent
 Picker.pointerExited: ✓ hover on Picker: the relay's report of the pointer handed to the host, no pointer sent
-PlacementLayout.pointerEntered: ✓ hover on PlacementLayout: the relay's report of the pointer handed to the host, no pointer sent
-PlacementLayout.pointerExited: ✓ hover on PlacementLayout: the relay's report of the pointer handed to the host, no pointer sent
 Polygon.pointerEntered: ✓ hover on Polygon: the relay's report of the pointer handed to the host, no pointer sent
 Polygon.pointerExited: ✓ hover on Polygon: the relay's report of the pointer handed to the host, no pointer sent
 Polyline.pointerEntered: ✓ hover on Polyline: the relay's report of the pointer handed to the host, no pointer sent

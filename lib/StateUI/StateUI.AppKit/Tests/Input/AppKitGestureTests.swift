@@ -164,7 +164,7 @@ final class AppKitGestureTests: XCTestCase {
     func testAnOptionDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
         let host = AppKitRuntime.running {
-            PlacementLayout([0, 1], parameters: zoom.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0, 1], parameters: zoom.projectedValue) { Text("\($0)") } placements: { _, at in
                 [Placement(Rect(x: 0, y: 0, width: 10 * at, height: 10)), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
             .interaction(
@@ -221,7 +221,7 @@ final class AppKitGestureTests: XCTestCase {
         let turn = State(wrappedValue: 0.0)
         let host = AppKitRuntime.running {
             VStack {
-                PlacementLayout([0, 1], parameters: turn.projectedValue) { _ in
+                Layout([0, 1], parameters: turn.projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                         .interaction(.drag(.vertical, begins: .directional))
@@ -234,7 +234,7 @@ final class AppKitGestureTests: XCTestCase {
         }
         defer { host.finish() }
         let root = try XCTUnwrap(host.runtime.tree.root)
-        let layout = try XCTUnwrap((root.first(type: .placementLayout)?.native as? AppKitElement)?.handReader)
+        let layout = try XCTUnwrap((root.first(type: .layout)?.native as? AppKitElement)?.handReader)
         let card = try XCTUnwrap((root.first(type: .rectangle)?.native as? AppKitElement)?.handReader)
         for reader in [card, layout] { reader.dragging.pressed(at: Point(x: 10, y: 10)) }
 

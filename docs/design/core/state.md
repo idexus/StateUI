@@ -274,12 +274,12 @@ is no axis keeps its own source and its own channel: a field the axes do not
 name, a field of a record the host animates no lanes of, a position, a field of
 a conversion's result.
 
-A layout may be placed by one such field - `PlacementLayout(…, parameters:
+A layout may be placed by one such field - `Layout(…, parameters:
 $pair.zoom)` - and then that lane is the layout's one axis: registered on the
 owner's image with the lane as any property is, asked by the host at that
 lane's number (`MountedElement.programSamples`), resting by that lane alone,
 and moved by a hand's value of the same state and lane
-(`PlacementLayout.owned`). A sibling field is no axis of that layout.
+(`Layout.owned`). A sibling field is no axis of that layout.
 A mapped axis measures the front view along the
 translation direction the host requests, including for a hand on a wrapper.
 A layout placed by a computed field outside `axes` uses the field's own

@@ -8,7 +8,7 @@ public enum SplitViewContract: ElementContract {
     /// StateUI determines panel and divider geometry.
     public static let layer: ElementLayer = .stateUI
     /// A split view is a layout whose dividers take their room.
-    public static let tiers: [any Tier.Type] = [LayoutContract.self, DividedElementContract.self]
+    public static let tiers: [any Tier.Type] = [LayoutElementContract.self, DividedElementContract.self]
     /// The logical thickness of a divider when the author gives none.
     @_spi(Host) public static let defaultDividerThickness = 6.0
     /// The axis along which the panels are arranged.

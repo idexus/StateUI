@@ -296,6 +296,39 @@ ItemsView.translationX: ✓ read translationX of ItemsView: the host's own trans
 ItemsView.translationY: ✓ read translationY of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ItemsView.width: ✅
 ItemsView.zIndex: ✅
+Layout.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Layout.accessibilityActions: – ARIA offers no action of an application's own words.
+Layout.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Layout.accessibilityHeading: ✅
+Layout.accessibilityHint: ✅
+Layout.accessibilityLabel: ✅
+Layout.accessibilityPresence: ✅
+Layout.accessibilityRole: ✅
+Layout.accessibilityValue: ✅
+Layout.height: ✅
+Layout.ignoresInput: ✅
+Layout.isVisible: ✅
+Layout.layoutDirection: ✅
+Layout.layoutFrame: ✅
+Layout.maximumHeight: ✅
+Layout.maximumWidth: ✅
+Layout.minimumHeight: ✅
+Layout.minimumWidth: ✅
+Layout.opacity: ✅
+Layout.pivotX: ✓ read pivotX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.pivotY: ✓ read pivotY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.presentationFrame: ✅
+Layout.rotation: ✓ read rotation of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.rotationX: ✓ read rotationX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.rotationY: ✓ read rotationY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scale: ✓ read scale of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scaleX: ✓ read scaleX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scaleY: ✓ read scaleY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.tooltip: ✅
+Layout.translationX: ✓ read translationX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.translationY: ✓ read translationY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.width: ✅
+Layout.zIndex: ✅
 Line.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Line.accessibilityActions: – ARIA offers no action of an application's own words.
 Line.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -428,39 +461,6 @@ Picker.translationX: ✓ read translationX of Picker: the host's own transform: 
 Picker.translationY: ✓ read translationY of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Picker.width: ✅
 Picker.zIndex: ✅
-PlacementLayout.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-PlacementLayout.accessibilityActions: – ARIA offers no action of an application's own words.
-PlacementLayout.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-PlacementLayout.accessibilityHeading: ✅
-PlacementLayout.accessibilityHint: ✅
-PlacementLayout.accessibilityLabel: ✅
-PlacementLayout.accessibilityPresence: ✅
-PlacementLayout.accessibilityRole: ✅
-PlacementLayout.accessibilityValue: ✅
-PlacementLayout.height: ✅
-PlacementLayout.ignoresInput: ✅
-PlacementLayout.isVisible: ✅
-PlacementLayout.layoutDirection: ✅
-PlacementLayout.layoutFrame: ✅
-PlacementLayout.maximumHeight: ✅
-PlacementLayout.maximumWidth: ✅
-PlacementLayout.minimumHeight: ✅
-PlacementLayout.minimumWidth: ✅
-PlacementLayout.opacity: ✅
-PlacementLayout.pivotX: ✓ read pivotX of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.pivotY: ✓ read pivotY of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.presentationFrame: ✅
-PlacementLayout.rotation: ✓ read rotation of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.rotationY: ✓ read rotationY of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.scale: ✓ read scale of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.scaleX: ✓ read scaleX of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.scaleY: ✓ read scaleY of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.tooltip: ✅
-PlacementLayout.translationX: ✓ read translationX of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.translationY: ✓ read translationY of PlacementLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-PlacementLayout.width: ✅
-PlacementLayout.zIndex: ✅
 Polygon.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Polygon.accessibilityActions: – ARIA offers no action of an application's own words.
 Polygon.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

@@ -67,6 +67,6 @@
         ] + (VisualElementFamily.written + ItemElementCases.written + MenuFamily.written + MenuPickerFamily.written
             + ToolbarGroupFamily.written + ToolbarSearchFieldFamily.written)
             .proving(EnabledElementContract.self)
-            + Specimens.wearing(LayoutContract.self).map(VisualElementFamily.disablingItsBranch)
+            + Specimens.wearing(LayoutElementContract.self).map(VisualElementFamily.disablingItsBranch)
     }
 }

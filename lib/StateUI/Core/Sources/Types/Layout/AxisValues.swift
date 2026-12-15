@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Places on a number, beside the ends of its range, which are always among them: where a value may come to rest
-/// under the user's hand (`Interaction.snaps(_:)`), where a placement layout's arithmetic is asked (`keyframes:`) and
+/// under the user's hand (`Interaction.snaps(_:)`), where a custom layout's arithmetic is asked (`keyframes:`) and
 /// where its segments begin (`segments:`). This library's own.
 ///
 ///     .value($x, gesture: hand).range(0...3).snaps([1, 2])      // 0, 1, 2, 3
@@ -10,7 +10,7 @@
 ///     .value($x, gesture: hand).range(0...3).snaps(.every(1))   // 0, 1, 2, 3
 ///
 /// A value given no snaps rests wherever its throw ends inside its range.
-/// Design: docs/design/views/placement-layout.md#an-axis
+/// Design: docs/design/views/layout.md#an-axis
 public struct AxisValues: Equatable, Sendable, ExpressibleByArrayLiteral {
     /// The places listed, or a step from the lower end.
     private enum Places: Equatable, Sendable {

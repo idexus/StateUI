@@ -21,7 +21,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testCanvas() { conform(CanvasFamily.self) }
     func testCapsule() { conform(CapsuleFamily.self) }
     func testSurface() { conform(SurfaceFamily.self) }
-    func testPlacementLayout() { conform(PlacementLayoutFamily.self) }
+    func testLayout() { conform(LayoutFamily.self) }
     func testColorPicker() { conform(ColorPickerFamily.self) }
     func testSpacer() { conform(SpacerFamily.self) }
     func testDatePicker() { conform(DatePickerFamily.self) }
@@ -124,7 +124,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testView18() { conform(ViewFamily.self, part: Conformance.Part(18, of: 20)) }
     func testView19() { conform(ViewFamily.self, part: Conformance.Part(19, of: 20)) }
     func testView20() { conform(ViewFamily.self, part: Conformance.Part(20, of: 20)) }
-    func testLayout() { conform(LayoutFamily.self) }
+    func testLayoutElement() { conform(LayoutElementFamily.self) }
     func testStackElement() { conform(StackElementFamily.self) }
     func testTextInput() { conform(TextInputFamily.self) }
     func testShape1() { conform(ShapeFamily.self, part: Conformance.Part(1, of: 2)) }

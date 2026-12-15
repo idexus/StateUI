@@ -222,7 +222,7 @@ final class LocalPressTests: XCTestCase {
     private func pressedLayout(_ body: LayoutBody) -> () -> Node {
         let still = State(wrappedValue: 0.0)
         return {
-            PlacementLayout([1], parameters: still.projectedValue) { _ in
+            Layout([1], parameters: still.projectedValue) { _ in
                 Rectangle().interaction(Self.pulled(8)).layoutBody(body)
             } placements: { _, _ in
                 [Placement(Rect(x: 20, y: 30, width: 100, height: 40))]

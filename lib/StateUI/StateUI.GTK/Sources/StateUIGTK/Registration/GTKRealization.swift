@@ -63,7 +63,7 @@ enum GTKRealization {
         .notPlanned(RefreshElementContract.isRefreshEnabled, reason: Self.noPull),
         .notPlanned(RefreshElementContract.isRefreshing, reason: Self.noPull),
         .notPlanned(RefreshElementContract.refreshRequested, reason: Self.noPull),
-        .complete(LayoutContract.ignoresSafeArea),
+        .complete(LayoutElementContract.ignoresSafeArea),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, reason: "GTK 4 tells assistive technology no "
             + "identifier before 4.22, and from 4.22 only a GtkBuilder file's id, which no public call sets on a widget "
             + "made in code."),
@@ -161,10 +161,10 @@ enum GTKRealization {
         .complete(BackgroundElementContract.background, on: ZStackContract.self),
         .complete(BackgroundElementContract.background, on: SurfaceContract.self),
         .complete(BackgroundElementContract.background, on: SpacerContract.self),
-        .complete(BackgroundElementContract.background, on: PlacementLayoutContract.self),
-        .complete(PlacementLayoutContract.itemDismissed),
-        .complete(PlacementLayoutContract.itemDragUpdated),
-        .complete(PlacementLayoutContract.settled),
+        .complete(BackgroundElementContract.background, on: LayoutContract.self),
+        .complete(LayoutContract.itemDismissed),
+        .complete(LayoutContract.itemDragUpdated),
+        .complete(LayoutContract.settled),
         .partial(DatePickerContract.format,
             missing: "GTK writes the long and the short day in the user's own way, and the medium as the short."),
         .partial(DatePickerContract.maximum,
@@ -299,7 +299,7 @@ enum GTKRealization {
         .complete(WindowContract.windowValue),
         .notPlanned(WindowContract.x, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
-    ] + HostRecord.placementLayout + HostRecord.layoutBodies
+    ] + HostRecord.layout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A bar's buttons stand in libadwaita's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

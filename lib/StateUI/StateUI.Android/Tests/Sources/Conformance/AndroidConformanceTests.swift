@@ -18,7 +18,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testCanvas", testCanvas),
             ("testCapsule", testCapsule),
             ("testSurface", testSurface),
-            ("testPlacementLayout", testPlacementLayout),
+            ("testLayout", testLayout),
             ("testColorPicker", testColorPicker),
             ("testDatePicker", testDatePicker),
             ("testEllipse", testEllipse),
@@ -85,7 +85,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testAutomationElement", testAutomationElement),
             ("testVisualElement", testVisualElement),
             ("testView", testView),
-            ("testLayout", testLayout),
+            ("testLayoutElement", testLayoutElement),
             ("testStackElement", testStackElement),
             ("testTextInput", testTextInput),
             ("testShape", testShape),
@@ -146,7 +146,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testCanvas() throws { try conform(CanvasFamily.self) }
     func testCapsule() throws { try conform(CapsuleFamily.self) }
     func testSurface() throws { try conform(SurfaceFamily.self) }
-    func testPlacementLayout() throws { try conform(PlacementLayoutFamily.self) }
+    func testLayout() throws { try conform(LayoutFamily.self) }
     func testColorPicker() throws { try conform(ColorPickerFamily.self) }
     func testSpacer() throws { try conform(SpacerFamily.self) }
     func testDatePicker() throws { try conform(DatePickerFamily.self) }
@@ -213,7 +213,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testAutomationElement() throws { try conform(AutomationElementFamily.self) }
     func testVisualElement() throws { try conform(VisualElementFamily.self) }
     func testView() throws { try conform(ViewFamily.self) }
-    func testLayout() throws { try conform(LayoutFamily.self) }
+    func testLayoutElement() throws { try conform(LayoutElementFamily.self) }
     func testStackElement() throws { try conform(StackElementFamily.self) }
     func testTextInput() throws { try conform(TextInputFamily.self) }
     func testShape() throws { try conform(ShapeFamily.self) }

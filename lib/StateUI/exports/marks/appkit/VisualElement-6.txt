@@ -12,6 +12,7 @@ Grid.ignoresInput: ✅
 Grid.scaleY: ✓ read scaleY of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityPresence: ✅
 ItemsView.accessibilityHint: ✅
+Layout.accessibilityPresence: ✅
 Line.accessibilityPresence: ✅
 Map.height: ✅
 Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
@@ -20,7 +21,6 @@ Path.accessibilityPresence: ✅
 Picker.height: ✅
 Picker.rotationY: ✓ read rotationY of Picker: the host's own transform, checked against the layer it composed itself
 Picker.width: ✅
-PlacementLayout.accessibilityPresence: ✅
 Polygon.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Polyline.accessibilityPresence: ✅
 ProgressBar.height: ✅

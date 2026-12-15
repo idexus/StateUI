@@ -21,6 +21,10 @@ Grid.transitionID: ✅
 Image.dismissed: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
 ItemsView.presentationSample: ✅
 ItemsView.rotationUpdated: ✓ rotate on ItemsView: the relay's report of the manipulation handed to the host, no touch sent
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Layout.panTouchCount: ✓ pan on Layout: the relay's report of the press dragged handed to the host, no pointer sent
+Layout.panUpdated: ✓ pan on Layout: the relay's report of the press dragged handed to the host, no pointer sent
+Layout.transition: ✅
 Line.dismissed: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
 Map.presentationSample: 🧩
 Map.rotationUpdated: 🧩
@@ -28,10 +32,6 @@ Path.panTouchCount: ✓ pan on Path: the relay's report of the press dragged han
 Path.panUpdated: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
 Path.transition: ✅
 Picker.dismissed: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-PlacementLayout.panTouchCount: ✓ pan on PlacementLayout: the relay's report of the press dragged handed to the host, no pointer sent
-PlacementLayout.panUpdated: ✓ pan on PlacementLayout: the relay's report of the press dragged handed to the host, no pointer sent
-PlacementLayout.transition: ✅
 Polygon.presentationSample: ✅
 Polygon.rotationUpdated: ✓ rotate on Polygon: the relay's report of the manipulation handed to the host, no touch sent
 Polyline.droppedFileTypes: ✓ dropFiles on Polyline: the relay's drop report told the driver's files, no drag WinUI began

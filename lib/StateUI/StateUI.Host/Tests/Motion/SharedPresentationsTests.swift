@@ -12,14 +12,14 @@ import XCTest
 /// Whether the one item of the deck below shows its large view, else its small one.
 @MainActor private let itemDetailed = State(wrappedValue: false)
 
-/// A deck of two cards a placement layout places, and the detail of the first outside it: under one scope, tied by a key.
+/// A deck of two cards a custom layout places, and the detail of the first outside it: under one scope, tied by a key.
 private struct CardBoard: View {
     var body: some View {
         VStack {
             if detailShown.wrappedValue {
                 Text("detail").id(5).transitionID(5)
             } else {
-                PlacementLayout([5, 6], parameters: State(wrappedValue: 0.0).projectedValue) { card in
+                Layout([5, 6], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                     Text("card \(card)").id(card).transitionID(card)
                 } placements: { _, _ in
                     [Placement(Rect(x: 40, y: 40, width: 40, height: 40)), Placement(Rect(x: 90, y: 40, width: 40, height: 40))]
@@ -38,7 +38,7 @@ private struct CardBoardApplication: Application {
 private struct SwappingDeck: View {
     var body: some View {
         VStack {
-            PlacementLayout([5], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+            Layout([5], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 if itemDetailed.wrappedValue {
                     Rectangle().id(5).transitionID(5)
                 } else {
@@ -58,12 +58,12 @@ private struct SwappingDeckApplication: Application {
 /// Whether the deck below stands.
 @MainActor private let fadingDeckShown = State(wrappedValue: true)
 
-/// A deck of two cards a placement layout places, the second drawn at half its size, fading as it leaves.
+/// A deck of two cards a custom layout places, the second drawn at half its size, fading as it leaves.
 private struct FadingDeck: View {
     var body: some View {
         VStack {
             if fadingDeckShown.wrappedValue {
-                PlacementLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
+                Layout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                     Text("card \(card)")
                 } placements: { _, _ in
                     [Placement(Rect(x: 40, y: 40, width: 40, height: 40)),
@@ -82,11 +82,11 @@ private struct FadingDeckApplication: Application {
 /// The cards of the deck below.
 @MainActor private let growingDeckCards = State(wrappedValue: [1])
 
-/// A deck a placement layout places a hundred points apart, as many cards as it is given.
+/// A deck a custom layout places a hundred points apart, as many cards as it is given.
 private struct GrowingDeck: View {
     var body: some View {
         VStack {
-            PlacementLayout(growingDeckCards.wrappedValue, parameters: State(wrappedValue: 0.0).projectedValue) { card in
+            Layout(growingDeckCards.wrappedValue, parameters: State(wrappedValue: 0.0).projectedValue) { card in
                 Text("card \(card)")
             } placements: { context, _ in
                 (0..<growingDeckCards.wrappedValue.count).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 80, height: 80)) }
@@ -858,10 +858,10 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertNotNil(within.drawn(.scaleX, of: "detail"), "one page: the two are one")
     }
 
-    /// A CARD A PLACEMENT LAYOUT PLACES OPENS INTO A DETAIL OUTSIDE THE LAYOUT, under a scope around both - the core
+    /// A CARD A CUSTOM LAYOUT PLACES OPENS INTO A DETAIL OUTSIDE THE LAYOUT, under a scope around both - the core
     /// and the host layer together: the layout dropped with its cards in their holders, the detail made, in one
     /// patch, and the detail enters from where the card was drawn.
-    func testACardOfAPlacementLayoutOpensIntoADetailOutsideIt() throws {
+    func testACardOfACustomLayoutOpensIntoADetailOutsideIt() throws {
         detailShown.wrappedValue = false
         CardBoardApplication.register()
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
@@ -877,7 +877,7 @@ final class SharedPresentationsTests: XCTestCase {
             return find(root)
         }
         let card = try XCTUnwrap(element("card 5"))
-        XCTAssertEqual(card.parent?.parent?.type, .placementLayout, "the card stands in its holder in the layout")
+        XCTAssertEqual(card.parent?.parent?.type, .layout, "the card stands in its holder in the layout")
         let board = try XCTUnwrap(card.parent?.parent?.parent)
         XCTAssertEqual(board.type, .stack, "the board holding the deck and its detail")
         (board.native as? NoView)?.frame = [0, 0, 300, 400, 10, 20, 10, 20]
@@ -940,7 +940,7 @@ final class SharedPresentationsTests: XCTestCase {
         let second = try XCTUnwrap(find("card 2"))
         let holder = try XCTUnwrap(second.parent)
         let deck = try XCTUnwrap(holder.parent)
-        XCTAssertEqual(deck.type, .placementLayout)
+        XCTAssertEqual(deck.type, .layout)
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         frames(runtime, from: 16, to: 64)
         let shown = try XCTUnwrap(deck.placements)
@@ -1076,7 +1076,7 @@ final class SharedPresentationsTests: XCTestCase {
         let small = try XCTUnwrap(find("small"))
         let holder = try XCTUnwrap(small.parent)
         let layout = try XCTUnwrap(holder.parent)
-        XCTAssertEqual(layout.type, .placementLayout)
+        XCTAssertEqual(layout.type, .layout)
         (layout.native as? NoView)?.frame = [0, 0, 300, 200, 10, 20, 10, 20]
         layout.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         frames(runtime, from: 16, to: 64)

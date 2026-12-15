@@ -14,7 +14,9 @@ extension WebRegistrations {
                 view.arrange()
             }
             split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            split.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            split.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
             split.declares(SplitViewContract.resized)
         }
         registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in
@@ -28,7 +30,9 @@ extension WebRegistrations {
                 view.setPadding(values[PaddingElementContract.padding])
             }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         // A spacer is a box of its own its stack's flexbox grows, drawn as a layout's box; a separator in a stack is
@@ -54,7 +58,9 @@ extension WebRegistrations {
                 view.setPadding(values[PaddingElementContract.padding])
             }
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            grid.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
         registry.add(ZStackContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { layers in
@@ -62,7 +68,9 @@ extension WebRegistrations {
             layers.declares(ZStackContract.localDropUpdated)
             layers.property(PaddingElementContract.padding) { view, padding in view.setPadding(padding) }
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layers.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layers.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
         // A surface is a box of its own that holds nothing, drawn as a layout's box.
         // Design: docs/design/host/layout.md#a-surface
@@ -70,16 +78,18 @@ extension WebRegistrations {
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A placement layout stands on the layers: its children where its run of placements puts them. It has no size
+        // A custom layout stands on the layers: its children where its run of placements puts them. It has no size
         // of its own, which CSS's size containment says.
-        // Design: docs/design/host/layout.md#a-placement-layout
-        registry.add(PlacementLayoutContract.self, create: { _ in
+        // Design: docs/design/host/layout.md#custom-layout
+        registry.add(LayoutContract.self, create: { _ in
             let layers = WebLayoutView(arrangement: .layers)
             layers.style("contain", "size")
             return layers
         }) { layers in
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layers.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layers.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
         // Where the user moves it is reported by the element, on the display's frames.
         // Design: docs/design/platforms/web/layout.md#scrolling
@@ -121,7 +131,7 @@ extension WebRegistrations {
             stroke: values[BorderElementContract.stroke]?.memberValue,
             lineWidth: values[BorderElementContract.lineWidth],
             shape: values[BorderElementContract.shape]?.memberValue,
-            clips: values[LayoutContract.clipsContent] ?? false)
+            clips: values[LayoutElementContract.clipsContent] ?? false)
     }
 
 }

@@ -14,6 +14,7 @@ Grid.presentationFrame: ✅
 Grid.translationY: ✓ read translationY of Grid: the host's own transform, checked against the layer it composed itself
 Image.pivotX: ✓ read pivotX of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.accessibilityValue: ✅
+Layout.layoutDirection: ✅
 Line.accessibilityHint: ✅
 Map.maximumHeight: ✅
 Map.maximumWidth: ✅
@@ -22,7 +23,6 @@ Path.accessibilityHint: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.scaleX: ✓ read scaleX of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.layoutDirection: ✅
 Polygon.accessibilityPresence: ✅
 Polyline.accessibilityHint: ✅
 ProgressBar.maximumHeight: ✅

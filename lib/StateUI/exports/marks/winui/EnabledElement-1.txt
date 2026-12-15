@@ -6,12 +6,12 @@ DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✓ tap on Ellipse: the relay's report of the tap handed to the host, no pointer sent
 Grid.isEnabled: ✓ tap on Grid: the relay's report of the tap handed to the host, no pointer sent
 Image.isEnabled: ✓ tap on Image: the relay's report of the tap handed to the host, no pointer sent
+Layout.isEnabled: ✅
 Line.isEnabled: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
 Menu.isEnabled: ✅
 MenuItem.isEnabled: ✅
 MenuToggle.isEnabled: ✅
 Path.isEnabled: ✓ tap on Path: the relay's report of the tap handed to the host, no pointer sent
-PlacementLayout.isEnabled: ✅
 Polygon.isEnabled: does not apply - read isEnabled of Polygon - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Polyline.isEnabled: does not apply - read isEnabled of Polyline - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 ProgressBar.isEnabled: ✅

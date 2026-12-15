@@ -67,8 +67,8 @@ contract its view does not wear.
 
 A fourth kind of member stands beside a property, an event and an act: a
 program, `ElementProgram<Owner, Definition>` - a definition holding code the
-host runs for the element, as a placement layout's arithmetic is
-(`PlacementLayoutContract.layout`, [a layout's program](layout-program.md)). A
+host runs for the element, as a custom layout's arithmetic is
+(`LayoutContract.layout`, [a layout's program](layout-program.md)). A
 contract lists it among its members, so the dictionary shows it, a host
 records whether it realizes it and a conformance case proves it, like any
 member.

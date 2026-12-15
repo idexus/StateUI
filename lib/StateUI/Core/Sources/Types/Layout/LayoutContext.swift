@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a layout's arithmetic and its `measure` are both handed - the room offered and the views - so one plan of
-/// yours places the views and says the layout's size.
+/// The proposed size and ordered children shared by measurement and placement.
+/// Use this protocol to compute the layout's size and child placements with one function.
 ///
-///     PlacementLayout(parts) { part in
+///     Layout(parts) { part in
 ///         Text(part)
 ///     } placements: { context in
 ///         plan(context).placements
@@ -15,9 +15,9 @@
 ///
 ///     func plan(_ context: some LayoutContext<String>) -> (size: Size, placements: [Placement]) { … }
 ///
-/// Measured, a side of `proposal` is nil where the layout is offered none; placed, the room it stands in is offered
-/// whole, both sides known.
-/// Design: docs/design/views/placement-layout.md#one-plan-for-both
+/// During measurement either dimension of `proposal` can be nil.
+/// During placement both dimensions match the actual bounds.
+/// Design: docs/design/views/layout.md#one-plan-for-both
 public protocol LayoutContext<ID> {
     /// What makes a view of the layout itself.
     associatedtype ID: Hashable

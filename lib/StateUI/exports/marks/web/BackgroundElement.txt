@@ -8,13 +8,13 @@ Ellipse.background: ☑️ A brush fills the view with its first color alone; a 
 Grid.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Image.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 ItemsView.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
+Layout.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Line.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Map.background: 🧩
 NavigationStack.background: ✅
 Page.background: ✅
 Path.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Picker.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
-PlacementLayout.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Polygon.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Polyline.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 ProgressBar.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.

@@ -20,6 +20,8 @@ Image.rotationUpdated: ✓ rotate on Image: the relay's report of the manipulati
 ItemsView.droppedFileTypes: ✓ dropFiles on ItemsView: the relay's drop report told the driver's files, no drag WinUI began
 ItemsView.filesDropped: ✓ dropFiles on ItemsView: the relay's drop report told the driver's files, no drag WinUI began
 ItemsView.splitLength: ✅
+Layout.dismissed: ✓ pressDown on Layout: the relay's report of the press handed to the host, no pointer sent
+Layout.transitionID: ✅
 Line.presentationSample: ✅
 Line.rotationUpdated: ✓ rotate on Line: the relay's report of the manipulation handed to the host, no touch sent
 Map.droppedFileTypes: 🧩
@@ -28,8 +30,6 @@ Map.splitLength: 🧩
 Path.dismissed: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
 Picker.presentationSample: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the relay's report of the manipulation handed to the host, no touch sent
-PlacementLayout.dismissed: ✓ pressDown on PlacementLayout: the relay's report of the press handed to the host, no pointer sent
-PlacementLayout.transitionID: ✅
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the relay's drop report told the driver's files, no drag WinUI began
 Polygon.filesDropped: ✓ dropFiles on Polygon: the relay's drop report told the driver's files, no drag WinUI began
 Polygon.splitLength: ✅

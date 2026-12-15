@@ -48,6 +48,13 @@ ItemsView.swipeThreshold: ✓ pan on ItemsView: the view's listening handed the 
 ItemsView.swiped: ✓ pan on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.tapped: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.transition: ✅
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the drop interaction's handler told the driver's files, no drag session
+Layout.filesDropped: ✓ dropFiles on Layout: the drop interaction's handler told the driver's files, no drag session
+Layout.gridColumn: ✅
+Layout.gridRow: ✅
+Layout.heldChanged: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.interaction: ✓ sweep on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.layoutFrameChanged: ✅
 Line.horizontalAlignment: ✅
 Line.interaction: ✓ pressDown on Line: the view's listening handed the recognizer's states, no touch sent
 Line.layoutFrameChanged: ✅
@@ -69,13 +76,6 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutBody: ✅
 Picker.layoutFrameChanged: ✅
-PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the drop interaction's handler told the driver's files, no drag session
-PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the drop interaction's handler told the driver's files, no drag session
-PlacementLayout.gridColumn: ✅
-PlacementLayout.gridRow: ✅
-PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.interaction: ✓ sweep on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.layoutFrameChanged: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Polygon.area: ✅
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session

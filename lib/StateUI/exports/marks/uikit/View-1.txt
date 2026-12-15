@@ -48,6 +48,10 @@ ItemsView.longPressDuration: ✅
 ItemsView.margin: ✅
 ItemsView.rotationUpdated: ✓ rotate on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.transitionID: ✅
+Layout.interaction: ✓ rotate on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.splitLength: ✅
+Layout.tapped: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.transition: ✅
 Line.droppedFileTypes: ✓ dropFiles on Line: the drop interaction's handler told the driver's files, no drag session
 Line.filesDropped: ✓ dropFiles on Line: the drop interaction's handler told the driver's files, no drag session
 Line.gridColumn: ✅
@@ -66,10 +70,6 @@ Picker.interaction: ✓ pressDown on Picker: the view's listening handed the rec
 Picker.layoutFrameChanged: ✅
 Picker.tapCount: ✓ tap on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.tapped: ✓ tap on Picker: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.interaction: ✓ rotate on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.splitLength: ✅
-PlacementLayout.tapped: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.transition: ✅
 Polygon.dismissed: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.gridColumnSpan: ✅
 Polygon.gridRowSpan: ✅

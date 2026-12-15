@@ -211,7 +211,7 @@ extension ScrolledFrameCycleTests {
     /// A DRAG THAT CHANGES A LAYOUT'S DESCRIPTION presents the held item and the new place of its neighbor together.
     func testAHandMoveAndTheLayoutItChangesPresentOneFrame() throws {
         let (runtime, model) = try mounted(.drags)
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         let tile = try XCTUnwrap(layout.children.first?.children.first)
         layout.reportFrame([0, 0, 300, 200, 0, 0, 0, 0], in: runtime)
         frame(runtime)
@@ -384,7 +384,7 @@ private struct ScrolledPage: View {
         VStack {
             if model.saying == .drags {
                 let neighbor = 100 + model.draggedTo
-                PlacementLayout([0, 1]) { _ in
+                Layout([0, 1]) { _ in
                     Rectangle().interaction(.drag(.horizontal))
                 } placements: { _ in
                     [0.0, neighbor].map { Placement(Rect(x: $0, y: 0, width: 40, height: 40)) }

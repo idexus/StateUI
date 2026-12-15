@@ -73,7 +73,7 @@ Write a component-specific modifier before common view modifiers. A common
 modifier such as `margin` returns StateUI's modified wrapper, whose surface is
 the shared view contract rather than the original component's custom methods.
 The library's own composed views - `ItemsView`, `GalleryView`,
-`PlacementLayout`, `PositionDots` - take their own modifiers and the common ones
+`Layout`, `PositionDots` - take their own modifiers and the common ones
 in any order, as a control does.
 
 ## What makes a composed view rebuild
@@ -113,12 +113,14 @@ StateUI resolves identity in this order:
 3. The stable path recorded by `ViewBuilder`, including conditional branches.
 4. Position among siblings when no stronger identity exists.
 
-An explicit id must be unique among siblings and stable while the element means
-the same thing. It is compared as its value: two identities that describe
-themselves alike are two elements, and one id written under two parents is
-two elements, each with its own handle and automation identifier. Identify a
-class instance by a stable property it owns rather than by the class value
-itself. Siblings sharing one identity are said once, naming which it is.
+An explicit ID must be unique among siblings and stable while the element
+means the same thing. Equality uses the ID's value, so two different IDs can
+have the same printed description. Identify a class instance by a stable
+property it owns. A duplicate ID among siblings produces a diagnostic.
+
+By default, the same ID under two parents identifies two elements. To move
+one view between parents, reserve its ID on a common ancestor with
+[`.identityScope(keeping:)`](layout.md#identity-across-layouts).
 
 ```swift
 struct FileRow: View {
@@ -161,9 +163,9 @@ The `TextField` remains the second statement in the builder even while its
 flattened array position changes. Its native focus and caret do not belong to
 the temporary array index.
 
-The `if` and `else` branches are distinct identities even when both create the
-same control type. Switching branches replaces the element because the
-application described a different logical place.
+An `if` and its `else` have distinct builder paths. Without an explicit
+identity, switching branches replaces the element even when both branches
+create the same control type.
 
 A view whose type a value chooses - one of several kept together, or one held
 as `any View` - goes in as an `AnyView`:
@@ -205,9 +207,10 @@ the previous element's state storage before building its new value. The rule is
 simple: same identity and same composed-view type means the same owned state.
 A different identity or view type starts from the declaration's initial value.
 
-Moving an identified row preserves its state. Removing it ends that state.
-Reintroducing the same textual id later creates a new element; ids match
-between adjacent descriptions and are not a global object registry.
+Moving an identified row preserves its state. Removing the row normally
+ends that state, so reintroducing its ID later creates a new element.
+An [identity scope](layout.md#identity-across-layouts) lets you keep a
+previously shown view alive while none of its branches are visible.
 
 ## Element lifetime
 

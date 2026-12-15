@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The room a layout is offered as it measures itself: a width, a height, either or neither.
+/// The width and height offered to a layout. An unspecified dimension is
+/// `nil`, so the layout can choose its natural size along that axis.
 ///
 ///     .measure { context, _ in
 ///         Size(width: context.proposal.width ?? 320, height: 48)
 ///     }
 ///
-/// A side left out offers nothing: what is measured answers the size it takes by itself along it.
-/// Design: docs/design/views/placement-layout.md#measuring-a-view
+/// Design: docs/design/views/layout.md#measuring-a-view
 public struct LayoutProposal: Hashable, Sendable {
     /// The width offered; nil for none.
     public let width: Double?

@@ -278,7 +278,7 @@ private struct ChannelsPage: View {
             Rectangle().width(width).id("bar")
             Rectangle().width(span).id("rod")
             Rectangle().width(total).id("clock")
-            PlacementLayout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in
+            Layout([1], parameters: model.$orbit) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .id("board")

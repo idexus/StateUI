@@ -19,13 +19,13 @@ Image.minimumHeight: ✅
 Image.minimumWidth: ✅
 Image.scale: ✓ read scale of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.accessibilityPresence: ✅
+Layout.height: ✅
+Layout.rotationY: ✓ read rotationY of Layout: the host's own transform, checked against the layer it composed itself
+Layout.width: ✅
 Line.tooltip: ✅
 Map.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Path.tooltip: ✅
 Picker.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-PlacementLayout.height: ✅
-PlacementLayout.rotationY: ✓ read rotationY of PlacementLayout: the host's own transform, checked against the layer it composed itself
-PlacementLayout.width: ✅
 Polygon.opacity: ✅
 Polygon.rotationX: ✓ read rotationX of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.tooltip: ✅

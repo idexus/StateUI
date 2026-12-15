@@ -185,7 +185,7 @@ final class HandHearingTests: XCTestCase {
 
     /// The page's layout, where the tree mounted it.
     private func ring(in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        try XCTUnwrap(runtime.tree.root?.first(type: .layout))
     }
 }
 
@@ -211,7 +211,7 @@ private struct HandPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        PlacementLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
+        Layout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
             handed.append(phase)
             return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
@@ -231,7 +231,7 @@ private struct TappedHandPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        PlacementLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)").onTapped { tapped += 1 } } placements: { _, _ in
+        Layout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)").onTapped { tapped += 1 } } placements: { _, _ in
             (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
         .interaction(
@@ -251,7 +251,7 @@ private struct RightToLeftPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        PlacementLayout([0, 1, 2, 3, 4], parameters: $turn) {
+        Layout([0, 1, 2, 3, 4], parameters: $turn) {
             Text("\($0)").interaction(.drag(.vertical, begins: .directional))
         } placements: { _, phase in
             handed.append(phase)

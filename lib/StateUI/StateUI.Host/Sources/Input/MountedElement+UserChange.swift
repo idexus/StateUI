@@ -53,7 +53,7 @@ extension MountedElement {
     }
 
     private func reportFocusWithin(holds: (MountedElement) -> Bool?) {
-        guard let handler = handler(LayoutContract.focusWithinChanged.token), let inside = holds(self),
+        guard let handler = handler(LayoutElementContract.focusWithinChanged.token), let inside = holds(self),
               inside != reportedFocusWithin else { return }
         reportedFocusWithin = inside
         tree?.raise(handler, [.bool(inside)])

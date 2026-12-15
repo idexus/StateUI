@@ -68,7 +68,7 @@ extension WebElement {
         if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
         if element.changesAccessibility(changed) { view.setAccessibility(element.accessibilityDescription) }
         if let layers = view as? WebLayoutView, layers.arrangement == .layers {
-            if layers.placementInRoom == nil, element.type == .placementLayout {
+            if layers.placementInRoom == nil, element.type == .layout {
                 layers.placementInRoom = element.placementInRoom
             }
             layers.setPlacement(element.placements)

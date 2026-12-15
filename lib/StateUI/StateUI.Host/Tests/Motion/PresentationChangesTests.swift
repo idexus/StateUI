@@ -410,7 +410,7 @@ final class PresentationChangesTests: XCTestCase {
         var rested = 0
         bench.laid {
             VStack {
-                PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+                Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                     (0..<2).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
                 }
                 // A body that lags behind a place the parameters move, and settles onto it after they arrived.

@@ -32,6 +32,7 @@ ItemsView.gridColumn: ✅
 ItemsView.gridRow: ✅
 ItemsView.layoutFrameChanged: ✅
 ItemsView.localDragScope: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
+Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Line.layoutFrameChanged: ✅
 Line.margin: ✅
 Line.swipeDirections: ✓ pan on Line: the relay's report of the press dragged handed to the host, no pointer sent
@@ -47,7 +48,6 @@ Picker.margin: ✅
 Picker.swipeDirections: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.swipeThreshold: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.swiped: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
-PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Polygon.gridColumn: ✅
 Polygon.gridRow: ✅
 Polygon.layoutFrameChanged: ✅

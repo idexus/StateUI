@@ -6,7 +6,7 @@
 
 /// Children placed: each child's view in its layout, with its place written as CSS.
 extension WebElement {
-    /// The browser measures a layout again itself; the host writes again the size a placement layout's program says,
+    /// The browser measures a layout again itself; the host writes again the size a custom layout's program says,
     /// and a text bound while the sidebar beside it slides the box it is bound to.
     func invalidateMeasurements() {
         (view as? WebSplitView)?.arrange()
@@ -30,11 +30,11 @@ extension WebElement {
         view.wordsFrame = layouts.boundWordsFrame(of: element.mount, box: bound, anchor: element.layoutValues.wordsAnchor)
     }
 
-    /// Writes the size a placement layout's program says as the size CSS takes a contained box to have: as wide as it
+    /// Writes the size a custom layout's program says as the size CSS takes a contained box to have: as wide as it
     /// says by itself, as tall as it says in the width the browser last gave the box.
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     func writeProgramSize() {
-        guard element.type == .placementLayout, let view else { return }
+        guard element.type == .layout, let view else { return }
         let said = element.writtenProgramSize()
         view.style("contain-intrinsic-size", said.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
     }

@@ -853,7 +853,7 @@ enum SourceTree {
     static let sharedTier = [
         "PropertyContainer.swift", "ModifiableElement.swift", "VisualElement.swift",
         "VisualElement+Properties.swift", "VisualElement+Accessibility.swift", "View.swift",
-        "View+Placement.swift", "View+Gestures.swift", "Layout.swift", "StackElement.swift",
+        "View+Placement.swift", "View+Gestures.swift", "LayoutElement.swift", "StackElement.swift",
         "Shape.swift", "FilledShape.swift", "CorneredShape.swift", "TextInput.swift",
     ]
 

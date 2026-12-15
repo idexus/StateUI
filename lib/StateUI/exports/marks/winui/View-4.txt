@@ -23,6 +23,10 @@ Grid.tapped: ✓ tap on Grid: the relay's report of the tap handed to the host, 
 Image.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Image.transitionID: ✅
 ItemsView.tapped: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
+Layout.interaction: does not apply - notch on Layout - A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch
+Layout.layoutBody: ✅
+Layout.tapCount: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
+Layout.tapped: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
 Line.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Line.transitionID: ✅
 Map.tapped: 🧩
@@ -31,10 +35,6 @@ Path.tapCount: ✓ tap on Path: the relay's report of the tap handed to the host
 Path.tapped: ✓ tap on Path: the relay's report of the tap handed to the host, no pointer sent
 Picker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.transitionID: ✅
-PlacementLayout.interaction: does not apply - notch on PlacementLayout - A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch
-PlacementLayout.layoutBody: ✅
-PlacementLayout.tapCount: ✓ tap on PlacementLayout: the relay's report of the tap handed to the host, no pointer sent
-PlacementLayout.tapped: ✓ tap on PlacementLayout: the relay's report of the tap handed to the host, no pointer sent
 Polygon.tapped: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
 Polyline.horizontalAlignment: ✅
 Polyline.layoutFrameChanged: ✅

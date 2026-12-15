@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A placement layout's parameters of many axes under the hand: the hand moves the axis it drives and no other, and each
+// A custom layout's parameters of many axes under the hand: the hand moves the axis it drives and no other, and each
 // axis comes to rest on its own snaps.
 
 import XCTest
@@ -160,7 +160,7 @@ final class LayoutHandParametersTests: XCTestCase {
         _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1)
     ) -> () -> Node {
         {
-            PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
+            Layout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
                 handed?.phases.append(phase)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }

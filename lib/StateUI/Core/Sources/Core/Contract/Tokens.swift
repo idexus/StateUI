@@ -31,7 +31,7 @@ extension NodeType {
     static let textEditor = TextEditorContract.nodeType
     static let ellipse = EllipseContract.nodeType
     static let capsule = CapsuleContract.nodeType
-    static let placementLayout = PlacementLayoutContract.nodeType
+    static let layout = LayoutContract.nodeType
     static let textField = TextFieldContract.nodeType
     static let sidebarView = SidebarViewContract.nodeType
     static let textSpans = TextSpansContract.nodeType
@@ -116,7 +116,7 @@ extension NodeType {
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
     static let hidesWhenInactive = WindowContract.hidesWhenInactive.token
     static let safeAreaInset = GridContract.safeAreaInset.token
-    static let ignoresSafeArea = LayoutContract.ignoresSafeArea.token
+    static let ignoresSafeArea = LayoutElementContract.ignoresSafeArea.token
     static let accessibilityPresence = VisualElementContract.accessibilityPresence.token
     static let items = ItemsViewContract.items.token
     static let itemsLayout = ItemsViewContract.itemsLayout.token
@@ -157,8 +157,8 @@ extension NodeType {
     static let floatsOnTop = WindowContract.floatsOnTop.token
     static let layoutDirection = VisualElementContract.layoutDirection.token
     static let language = LanguageElementContract.language.token
-    static let letsInputThrough = LayoutContract.letsInputThrough.token
-    static let layoutBodies = LayoutContract.layoutBodies.token
+    static let letsInputThrough = LayoutElementContract.letsInputThrough.token
+    static let layoutBodies = LayoutElementContract.layoutBodies.token
     static let fontAttributes = FontElementContract.fontAttributes.token
     static let fontWeight = FontElementContract.fontWeight.token
     static let isSelectable = TextContract.isSelectable.token
@@ -173,7 +173,7 @@ extension NodeType {
     static let gridColumnSpan = ViewContract.gridColumnSpan.token
     static let gridRow = ViewContract.gridRow.token
     static let gridRowSpan = ViewContract.gridRowSpan.token
-    static let mirrorsRightToLeft = PlacementLayoutContract.mirrorsRightToLeft.token
+    static let mirrorsRightToLeft = LayoutContract.mirrorsRightToLeft.token
     static let horizontalAlignment = ViewContract.horizontalAlignment.token
     static let horizontalScrollIndicator = ScrollViewContract.horizontalScrollIndicator.token
     static let horizontalTextAlignment = TextAlignmentElementContract.horizontalTextAlignment.token
@@ -182,7 +182,7 @@ extension NodeType {
     static let step = StepperContract.step.token
     static let ignoresInput = VisualElementContract.ignoresInput.token
     static let isOn = ToggleElementContract.isOn.token
-    static let clipsContent = LayoutContract.clipsContent.token
+    static let clipsContent = LayoutElementContract.clipsContent.token
     static let isEnabled = EnabledElementContract.isEnabled.token
     static let isMaximizable = WindowContract.isMaximizable.token
     static let isMinimizable = WindowContract.isMinimizable.token
@@ -242,7 +242,7 @@ extension NodeType {
     static let transition = ViewContract.transition.token
     static let transitionID = ViewContract.transitionID.token
     static let transitionScope = ViewContract.transitionScope.token
-    static let parameters = PlacementLayoutContract.parameters.token
+    static let parameters = LayoutContract.parameters.token
     static let placeholder = PlaceholderElementContract.placeholder.token
     static let placeholderColor = TextInputContract.placeholderColor.token
     static let points = PointsShapeContract.points.token
@@ -329,15 +329,15 @@ extension NodeType {
     static let dragEnded = ViewContract.dragEnded.token
     static let layoutFrameChanged = ViewContract.layoutFrameChanged.token
     static let presentationFrameChanged = ViewContract.presentationFrameChanged.token
-    static let focusWithinChanged = LayoutContract.focusWithinChanged.token
+    static let focusWithinChanged = LayoutElementContract.focusWithinChanged.token
     static let keyboardVisibilityChanged = WindowContract.keyboardVisibilityChanged.token
     static let insetCoveredChanged = GridContract.insetCoveredChanged.token
     static let localDropUpdated = ZStackContract.localDropUpdated.token
     static let isFocusedChanged = FocusElementContract.isFocusedChanged.token
     static let isPresentedChanged = PresentedElementContract.isPresentedChanged.token
-    static let itemDismissed = PlacementLayoutContract.itemDismissed.token
-    static let settled = PlacementLayoutContract.settled.token
-    static let itemDragUpdated = PlacementLayoutContract.itemDragUpdated.token
+    static let itemDismissed = LayoutContract.itemDismissed.token
+    static let settled = LayoutContract.settled.token
+    static let itemDragUpdated = LayoutContract.itemDragUpdated.token
     static let keyPressed = KeyboardElementContract.keyPressed.token
     static let linkOpened = OpenedLinkElementContract.linkOpened.token
     static let windowCloseRequested = WindowCloseElementContract.windowCloseRequested.token

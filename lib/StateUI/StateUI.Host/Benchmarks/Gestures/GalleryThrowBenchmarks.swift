@@ -13,7 +13,7 @@ final class GalleryThrowBenchmarks: XCTestCase {
     /// the middle changing.
     func testACardRunThrownUntilItRests() throws {
         let bench = Bench(GalleryApplication())
-        let run = try bench.element(.placementLayout)
+        let run = try bench.element(.layout)
 
         bench.hand(.began, on: run, at: Point(x: 195, y: 350))
         for _ in 0..<5 {

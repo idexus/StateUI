@@ -20,7 +20,7 @@
 /// `verticalAlignment`, as in any layout, and fills it unless it says
 /// otherwise. A later child is drawn over an earlier one; `zIndex` reorders
 /// them without moving anything.
-public struct ZStack: Layout {
+public struct ZStack: LayoutElement {
     /// The node this control describes.
     public var node: Node
 

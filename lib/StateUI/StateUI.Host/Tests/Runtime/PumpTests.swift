@@ -153,7 +153,7 @@ final class PumpTests: XCTestCase {
     func testARunStandsWithTheViewsTheRenderDealt() throws {
         let runtime = TurnRuntime(DealingApplication())
         runtime.pump.turn()
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         // The room as a host's frame report says it: kept by the element, and told the program.
         layout.laidOutRoom = (300, 200)
         try XCTUnwrap(layout.layoutProgram).layOut(300, 200)
@@ -206,7 +206,7 @@ final class PumpTests: XCTestCase {
     func testADealtViewTravelsInOnTheFramesAlone() throws {
         let runtime = TurnRuntime(DealingApplication())
         runtime.pump.turn()
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         // The room as a host's frame report says it: kept by the element, and told the program.
         layout.laidOutRoom = (300, 200)
         try XCTUnwrap(layout.layoutProgram).layOut(300, 200)
@@ -284,7 +284,7 @@ private struct DealingPage: View {
 
         return VStack {
             Button("Deal") { cards.append(cards.count) }
-            PlacementLayout(cards, parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
+            Layout(cards, parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 dealtRuns += 1
                 return (0..<count).map { Placement(Rect(x: Double($0) * 20, y: 0, width: 10, height: 10)) }
             }

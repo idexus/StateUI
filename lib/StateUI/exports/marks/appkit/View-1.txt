@@ -48,6 +48,10 @@ ItemsView.longPressDuration: ✅
 ItemsView.margin: ✅
 ItemsView.rotationUpdated: ✓ rotate on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.transitionID: ✅
+Layout.interaction: ✓ rotate on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.splitLength: ✅
+Layout.tapped: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.transition: ✅
 Line.droppedFileTypes: ✓ dropFiles on Line: the window's drop routing told the driver's files, no dragging session
 Line.filesDropped: ✓ dropFiles on Line: the window's drop routing told the driver's files, no dragging session
 Line.gridColumn: ✅
@@ -66,10 +70,6 @@ Picker.interaction: ✓ pressDown on Picker: handed to the host's recognizer or 
 Picker.layoutFrameChanged: ✅
 Picker.tapCount: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.tapped: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.interaction: ✓ rotate on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.splitLength: ✅
-PlacementLayout.tapped: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
-PlacementLayout.transition: ✅
 Polygon.dismissed: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.gridColumnSpan: ✅
 Polygon.gridRowSpan: ✅

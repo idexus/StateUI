@@ -8,6 +8,7 @@ Ellipse.isEnabled: ✅
 Grid.isEnabled: ✅
 Image.isEnabled: ✅
 ItemsView.isEnabled: ✅
+Layout.isEnabled: ✅
 Line.isEnabled: ✅
 Map.isEnabled: 🧩
 Menu.isEnabled: ✅
@@ -16,7 +17,6 @@ MenuPicker.isEnabled: ✅
 MenuToggle.isEnabled: ✅
 Path.isEnabled: ✅
 Picker.isEnabled: ✅
-PlacementLayout.isEnabled: ✅
 Polygon.isEnabled: ✅
 Polyline.isEnabled: ✅
 ProgressBar.isEnabled: ✅

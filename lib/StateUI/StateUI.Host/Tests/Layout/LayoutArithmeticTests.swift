@@ -781,16 +781,20 @@ final class LayoutArithmeticTests: XCTestCase {
             Size(width: 60, height: 40), "half of the room holds the child only in twice its size")
     }
 
-    /// A placement layout has no size of its own: whatever its views need, it takes only its padding and the room its
+    /// A custom layout has no size of its own: whatever its views need, it takes only its padding and the room its
     /// layout gives it.
     @MainActor
-    func testAPlacementLayoutHasNoSizeOfItsOwn() {
+    func testACustomLayoutHasNoSizeOfItsOwn() {
         var badge = Child(width: 20, height: 10)
         badge.values.area = .absolute(Rect(x: 10, y: 5, width: 40, height: 30))
         let views = [Child(width: 30, height: 20), badge]
 
-        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(0), width: 100, placementLayout: true), Size(width: 0, height: 0))
-        XCTAssertEqual(ZStackArithmetic.size(of: views, padding: Insets(2), width: nil, placementLayout: true), Size(width: 4, height: 4))
+        XCTAssertEqual(
+            ZStackArithmetic.size(of: views, padding: Insets(0), width: 100, isCustomLayout: true),
+            Size(width: 0, height: 0))
+        XCTAssertEqual(
+            ZStackArithmetic.size(of: views, padding: Insets(2), width: nil, isCustomLayout: true),
+            Size(width: 4, height: 4))
     }
 
     /// A child that fills both ways takes the room within its margin, whatever it would measure.

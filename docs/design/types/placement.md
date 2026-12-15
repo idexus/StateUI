@@ -1,6 +1,6 @@
 # Placement
 
-A `PlacementLayout` puts each of its views where an application's arithmetic
+A `Layout` puts each of its views where an application's arithmetic
 says. A `Placement` is that answer for one view, and a `Placements` the
 answer for the whole run, which the host is handed typed.
 
@@ -15,7 +15,7 @@ it was drawn, so a layout that only positions its views says
 ## Written onto the placed view
 
 Each field is drawn onto the container the layout wraps the view in, over
-what the view's own properties say. A view inside a `PlacementLayout` is turned,
+what the view's own properties say. A view inside a `Layout` is turned,
 scaled and faded by its placement, and what the closure that builds it writes
 stays its own: the placement composes with it and never overwrites it.
 

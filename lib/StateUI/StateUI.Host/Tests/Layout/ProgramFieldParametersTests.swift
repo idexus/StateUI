@@ -28,11 +28,11 @@ final class ProgramFieldParametersTests: XCTestCase {
             let pair = State(wrappedValue: Pair())
             let binding = pair.projectedValue[dynamicMember: field]
             let placed = bench.laid({
-                PlacementLayout([0], parameters: binding) { Text("\($0)") } placements: { _, number in
+                Layout([0], parameters: binding) { Text("\($0)") } placements: { _, number in
                     [Placement(Rect(x: number * 10, y: 0, width: 10, height: 10))]
                 }.node
             }, room: Rect(x: 0, y: 0, width: 400, height: 100))
-            let layout = try XCTUnwrap(bench.element(.placementLayout))
+            let layout = try XCTUnwrap(bench.element(.layout))
 
             XCTAssertEqual(placed.map(\.bounds.x), [stands * 10], "placed by another number of its state")
             XCTAssertEqual(layout.programSamples, [stands], "its samples are its own number")

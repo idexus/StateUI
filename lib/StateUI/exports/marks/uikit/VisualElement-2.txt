@@ -12,14 +12,14 @@ Grid.opacity: ✅
 Grid.rotationX: ✓ read rotationX of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityAdjusted: ✅
 ItemsView.zIndex: ✅
+Layout.accessibilityActionPerformed: ✅
+Layout.accessibilityActions: ✅
 Line.layoutFrame: ✅
 Line.translationX: ✓ read translationX of Line: the host's own transform, checked against the layer it composed itself
 Map.pivotX: ✓ read pivotX of Map: the host's own transform, checked against the layer it composed itself
 Path.layoutFrame: ✅
 Path.translationX: ✓ read translationX of Path: the host's own transform, checked against the layer it composed itself
 Picker.pivotX: ✓ read pivotX of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.accessibilityActionPerformed: ✅
-PlacementLayout.accessibilityActions: ✅
 Polygon.accessibilityValue: ✅
 Polyline.layoutFrame: ✅
 Polyline.translationX: ✓ read translationX of Polyline: the host's own transform, checked against the layer it composed itself

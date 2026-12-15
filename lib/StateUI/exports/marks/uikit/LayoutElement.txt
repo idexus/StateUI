@@ -1,0 +1,26 @@
+# revision 20.1
+Grid.clipsContent: ✅
+Grid.focusWithinChanged: ✅
+Grid.ignoresSafeArea: ✅
+Grid.layoutBodies: ✅
+Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - UIKit's driver has no path for it yet
+Layout.clipsContent: ✅
+Layout.focusWithinChanged: ✅
+Layout.ignoresSafeArea: ✅
+Layout.layoutBodies: ✅
+Layout.letsInputThrough: ◐ cannot read letsInputThrough of Layout - UIKit's driver has no path for it yet
+SplitView.clipsContent: ✅
+SplitView.focusWithinChanged: ✅
+SplitView.ignoresSafeArea: ✅
+SplitView.layoutBodies: ✅
+SplitView.letsInputThrough: ◐ cannot read letsInputThrough of SplitView - UIKit's driver has no path for it yet
+Stack.clipsContent: ✅
+Stack.focusWithinChanged: ✅
+Stack.ignoresSafeArea: ✅
+Stack.layoutBodies: ✅
+Stack.letsInputThrough: ◐ cannot read letsInputThrough of Stack - UIKit's driver has no path for it yet
+ZStack.clipsContent: ✅
+ZStack.focusWithinChanged: ✅
+ZStack.ignoresSafeArea: ✅
+ZStack.layoutBodies: ✅
+ZStack.letsInputThrough: ◐ cannot read letsInputThrough of ZStack - UIKit's driver has no path for it yet

@@ -79,7 +79,7 @@ writes a report back into it (core/state.md#a-parts-source).
 
 ## Element side only
 
-The twins sit on the element-side tiers - `VisualElement`, `View`, `Layout`,
+The twins sit on the element-side tiers - `VisualElement`, `View`, `LayoutElement`,
 `Stack`, `Shape`, `TextInput`, and the control itself where the property is
 one control's own - and never on the `…Properties` protocols the value forms
 sit on. A `Styling` wears every property protocol there is, so a twin written

@@ -94,6 +94,13 @@ ItemsView
   itemsReachChanged()
   refreshRequested()
   selectedItemsChanged()
+Layout
+  clipsContent
+  ignoresInput
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Line
   contentMode
   dash
@@ -133,13 +140,6 @@ Picker
   closed()
   opened()
   selectedIndexChanged()
-PlacementLayout
-  clipsContent
-  ignoresInput
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Polygon
   contentMode
   dash

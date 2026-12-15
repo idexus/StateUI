@@ -21,6 +21,8 @@ Image.rotationY: ✓ read rotationY of Image: the host's own tip, checked agains
 Image.zIndex: ✅
 ItemsView.accessibilityHint: ✅
 ItemsView.translationX: ✅
+Layout.accessibilityPresence: ✅
+Layout.opacity: ✅
 Line.maximumHeight: ✅
 Line.maximumWidth: ✅
 Line.pivotX: ✅
@@ -30,8 +32,6 @@ Path.accessibilityAdjusted: – UI Automation steps a range by its numbers, whic
 Picker.accessibilityPresence: ✅
 Picker.height: ✅
 Picker.width: ✅
-PlacementLayout.accessibilityPresence: ✅
-PlacementLayout.opacity: ✅
 Polygon.layoutFrame: ✅
 Polygon.rotation: ✅
 Polyline.accessibilityPresence: ✅

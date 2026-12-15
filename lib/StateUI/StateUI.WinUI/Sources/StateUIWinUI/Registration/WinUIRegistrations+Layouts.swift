@@ -66,10 +66,10 @@ extension WinUIRegistrations {
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A placement layout stands on the ZStack: its children where its run of placements puts them.
-        registry.add(PlacementLayoutContract.self, create: { _ in
+        // A custom layout stands on the ZStack: its children where its run of placements puts them.
+        registry.add(LayoutContract.self, create: { _ in
             let layout = WinUIZStackView()
-            layout.placementLayout = true
+            layout.isCustomLayout = true
             return layout
         }) { layout in
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
@@ -116,7 +116,7 @@ extension WinUIRegistrations {
             stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
             shape: values[BorderElementContract.shape]?.memberValue,
-            clips: values[LayoutContract.clipsContent] ?? false)
+            clips: values[LayoutElementContract.clipsContent] ?? false)
     }
 
 }

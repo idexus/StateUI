@@ -371,7 +371,7 @@ final class ItemsViewTests: XCTestCase {
     }
 
     /// Two items that describe alike but are not equal keep their own identities across a reorder - an item is known
-    /// by its value, as ForEach and PlacementLayout know theirs - and nothing is said of them.
+    /// by its value, as ForEach and Layout know theirs - and nothing is said of them.
     func testTwoValuesThatDescribeAlikeKeepTheirIdentitiesAcrossAReorder() throws {
         let order = State(wrappedValue: [Alike(raw: 1), Alike(raw: 2)])
         let renders = Renders()

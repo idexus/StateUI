@@ -17,13 +17,13 @@ ItemsView.maximumWidth: ✅
 ItemsView.minimumHeight: ✅
 ItemsView.minimumWidth: ✅
 ItemsView.scale: ✓ read scale of ItemsView: the host's own transform, checked against the layer it composed itself
+Layout.accessibilityPresence: ✅
 Line.opacity: ✅
 Line.rotationX: ✓ read rotationX of Line: the host's own transform, checked against the layer it composed itself
 Map.tooltip: ✅
 Path.opacity: ✅
 Path.rotationX: ✓ read rotationX of Path: the host's own transform, checked against the layer it composed itself
 Picker.tooltip: ✅
-PlacementLayout.accessibilityPresence: ✅
 Polygon.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Polyline.opacity: ✅
 Polyline.rotationX: ✓ read rotationX of Polyline: the host's own transform, checked against the layer it composed itself

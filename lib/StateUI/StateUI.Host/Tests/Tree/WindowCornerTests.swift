@@ -5,11 +5,11 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A deck of two cards a placement layout places, the second drawn at half its size.
+/// A deck of two cards a custom layout places, the second drawn at half its size.
 private struct HalvedDeck: View {
     var body: some View {
         VStack {
-            PlacementLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
+            Layout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                 Text("card \(card)")
             } placements: { _, _ in
                 [Placement(Rect(x: 40, y: 40, width: 40, height: 40)),
@@ -34,7 +34,7 @@ final class WindowCornerTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let deck = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let deck = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         for time in stride(from: 16.0, through: 64, by: 16) {
             clock.time = time
@@ -60,7 +60,7 @@ final class WindowCornerTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let deck = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
+        let deck = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
         deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
         clock.time = 16
         runtime.displayCycle.frame(now: 16)

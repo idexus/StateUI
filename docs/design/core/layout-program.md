@@ -1,17 +1,17 @@
 # A layout's program
 
-A layout that places its children by arithmetic - a placement layout - hands
+A layout that places its children by arithmetic - a custom layout - hands
 the host a program: the typed way the room reaches the arithmetic and the
 children's places reach the host. No state carries either. This note says
 what the program is and what works it out again; what the arithmetic does
-is [the placement layout's own note](../views/placement-layout.md), and what a
+is [the custom layout's own note](../views/layout.md), and what a
 host does with the answer [the host layer's](../host/layout.md#a-layout-program).
 
 ## The program
 
 The layout's contract declares the program as a member,
-`PlacementLayoutContract.layout` ([a program](contracts.md#a-program)), and a
-`PlacementLayout` writes its definition onto its element
+`LayoutContract.layout` ([a program](contracts.md#a-program)), and a
+`Layout` writes its definition onto its element
 (`LayoutProgram`). The differ takes the `HostLayoutProgram` out of
 it, which crosses in the patch as it is, in one process, with nothing
 serialized:
@@ -40,7 +40,7 @@ the cycle and the program an element holds always come of the same build,
 and the slot numbers each (`LayoutProgramSlot.program`). A view built again
 alone, in the holder its layout keeps it in, is no build of the layout: the
 program stands, and reads that view's body anew
-([bodies](../views/placement-layout.md#bodies)).
+([bodies](../views/layout.md#bodies)).
 
 The slot is the layout's own object (`LayoutProgramSlot`), kept in its
 state, so it stands while the layout does: it holds the room the host said
@@ -62,7 +62,7 @@ and a measure said again to a layout that measured - the parameters'
 state, and every state named in `following(_:)` - what an engine sampling a
 state on its way wrote, where the arithmetic needs where it stands
 ([an engine's samples](channels.md#an-engines-samples)). A run of the entry tells a named target
-([a target named](../views/placement-layout.md#a-target-named)) and names the
+([a target named](../views/layout.md#a-target-named)) and names the
 slot in the cycle's answer (`HostCycleResult.stirred`); it never answers
 `.again`.
 

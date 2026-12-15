@@ -254,11 +254,11 @@ enum AndroidRealization {
             reason: "Any Android window may be put away: an activity keeps none from it."),
         .partial(BackgroundElementContract.background, on: WindowContract.self,
             missing: "An activity is opaque by the theme it starts in: a blur or glass shows its color."),
-        .complete(LayoutContract.ignoresSafeArea),
-        .complete(PlacementLayoutContract.itemDismissed),
-        .complete(PlacementLayoutContract.itemDragUpdated),
-        .complete(PlacementLayoutContract.settled),
-    ] + windowRoom + wordsInTheirLanguage + HostRecord.placementLayout + HostRecord.layoutBodies
+        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(LayoutContract.itemDismissed),
+        .complete(LayoutContract.itemDragUpdated),
+        .complete(LayoutContract.settled),
+    ] + windowRoom + wordsInTheirLanguage + HostRecord.layout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A toolbar's actions stand in Android's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

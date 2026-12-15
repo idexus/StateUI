@@ -30,7 +30,7 @@ final class AppKitTransformedDrawingTests: XCTestCase {
     func testAViewUnderATransformDrawsWhole() throws {
         let host = AppKitRuntime.running {
             ZStack {
-                PlacementLayout(["turned", "straight"], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                Layout(["turned", "straight"], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                 } placements: { context, _ in

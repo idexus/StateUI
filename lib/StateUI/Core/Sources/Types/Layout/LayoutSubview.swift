@@ -13,7 +13,7 @@
 ///     }
 ///
 /// It is a handle: it holds no view, and measuring writes nothing.
-/// Design: docs/design/views/placement-layout.md#measuring-a-view
+/// Design: docs/design/views/layout.md#measuring-a-view
 public struct LayoutSubview<ID: Hashable> {
     /// The identity of the item the view shows.
     public let id: ID

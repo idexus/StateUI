@@ -105,7 +105,7 @@ How far the hand travels for one unit of a number is the input's
 The length is read at each move, never kept, so a window grown under the
 hand keeps a page a screen. The front view is asked of the element's layout
 program, whose arithmetic alone knows it
-([views/placement-layout.md](../views/placement-layout.md#the-hand)); an element
+([views/layout.md](../views/layout.md#the-hand)); an element
 running none has no such unit, and neither does a room not measured yet -
 the hand moves nothing of it then, and throws nothing.
 
@@ -420,7 +420,7 @@ the first move that decides whose the hand is.
 
 ## A layout's view in the hand
 
-A placement layout stands each of its views in a holder, which its program
+A custom layout stands each of its views in a holder, which its program
 places and which lets input through to the view. The view is what the user
 presses and what says the press and the drag, so the host reads the two as
 one: an element standing first in such a holder is placed by the holder's
@@ -476,7 +476,7 @@ lifted still, the view goes back.
 
 Out, the element raises `ViewContract.dismissed` - the way it went and the
 hand's speed - and a layout's view also tells its layout
-(`PlacementLayoutContract.itemDismissed`, with its place among the layout's
+(`LayoutContract.itemDismissed`, with its place among the layout's
 views). Each is dispatched with `ended:`
 ([an event that says when its runs ended](../core/runs.md#an-event-that-says-when-its-runs-ended)),
 and the element waits for both: it hears nothing meanwhile and asks no

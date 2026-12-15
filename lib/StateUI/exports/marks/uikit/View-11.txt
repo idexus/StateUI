@@ -48,6 +48,12 @@ Image.transitionScope: ✅
 ItemsView.longPressed: ✓ longPress on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.pinchUpdated: ✓ pinch on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.transition: ✅
+Layout.dismissed: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.gridColumnSpan: ✅
+Layout.gridRowSpan: ✅
+Layout.interaction: ✓ pinch on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.layoutBody: ✅
+Layout.layoutFrameChanged: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Line.area: ✅
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -69,12 +75,6 @@ Path.transition: ✅
 Picker.splitLength: ✅
 Picker.tapped: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transition: ✅
-PlacementLayout.dismissed: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.gridColumnSpan: ✅
-PlacementLayout.gridRowSpan: ✅
-PlacementLayout.interaction: ✓ pinch on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
-PlacementLayout.layoutBody: ✅
-PlacementLayout.layoutFrameChanged: ✅
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the drop interaction's handler told the driver's files, no drag session
 Polygon.filesDropped: ✓ dropFiles on Polygon: the drop interaction's handler told the driver's files, no drag session
 Polygon.gridColumn: ✅

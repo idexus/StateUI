@@ -1,0 +1,26 @@
+# revision 20.1
+Grid.clipsContent: ✅
+Grid.focusWithinChanged: ✅
+Grid.ignoresSafeArea: ✅
+Grid.layoutBodies: ✅
+Grid.letsInputThrough: ✅
+Layout.clipsContent: ✅
+Layout.focusWithinChanged: ✅
+Layout.ignoresSafeArea: ✅
+Layout.layoutBodies: ✅
+Layout.letsInputThrough: ✅
+SplitView.clipsContent: ✅
+SplitView.focusWithinChanged: ✅
+SplitView.ignoresSafeArea: ✅
+SplitView.layoutBodies: ✅
+SplitView.letsInputThrough: ✅
+Stack.clipsContent: ✅
+Stack.focusWithinChanged: ✅
+Stack.ignoresSafeArea: ✅
+Stack.layoutBodies: ✅
+Stack.letsInputThrough: ✅
+ZStack.clipsContent: ✅
+ZStack.focusWithinChanged: ✅
+ZStack.ignoresSafeArea: ✅
+ZStack.layoutBodies: ✅
+ZStack.letsInputThrough: ✅

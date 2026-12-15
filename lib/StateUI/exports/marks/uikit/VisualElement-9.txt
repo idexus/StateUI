@@ -14,13 +14,13 @@ Grid.zIndex: ✅
 Image.pivotY: ✓ read pivotY of Image: the host's own transform, checked against the layer it composed itself
 ItemsView.accessibilityActionPerformed: ✅
 ItemsView.accessibilityActions: ✅
+Layout.pivotX: ✓ read pivotX of Layout: the host's own transform, checked against the layer it composed itself
 Line.accessibilityRole: ✅
 Map.ignoresInput: ✅
 Map.scaleY: ✓ read scaleY of Map: the host's own transform, checked against the layer it composed itself
 Path.accessibilityRole: ✅
 Picker.ignoresInput: ✅
 Picker.scaleY: ✓ read scaleY of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.pivotX: ✓ read pivotX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.layoutDirection: ✅
 Polyline.accessibilityRole: ✅
 ProgressBar.ignoresInput: ✅

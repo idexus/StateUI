@@ -602,7 +602,7 @@ half-made frame.
 
 ## What a run reads
 
-A placement layout's run reads two things of the channel its parameters travel
+A custom layout's run reads two things of the channel its parameters travel
 on (`ChannelBinding.swift`, which nothing outside the library reaches): where
 the host's channel shows them (`shown`) - the lanes' own value, under the
 hand where a hand holds them - and where they are going (`going`), the

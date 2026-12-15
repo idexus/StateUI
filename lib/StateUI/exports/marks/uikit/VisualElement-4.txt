@@ -21,13 +21,13 @@ Grid.minimumWidth: ✅
 Grid.scale: ✓ read scale of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 ItemsView.accessibilityPresence: ✅
+Layout.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Line.zIndex: ✅
 Map.isVisible: ✅
 Map.rotation: ✓ read rotation of Map: the host's own transform, checked against the layer it composed itself
 Path.zIndex: ✅
 Picker.isVisible: ✅
 Picker.rotation: ✓ read rotation of Picker: the host's own transform, checked against the layer it composed itself
-PlacementLayout.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Polygon.accessibilityAdjusted: ✅
 Polyline.zIndex: ✅
 ProgressBar.isVisible: ✅

@@ -4,8 +4,8 @@
 // Where one view of a placed layout goes, as its author says it: a `Placement`.
 // Design: docs/design/types/placement.md#where-one-view-goes
 
-/// Where one view goes and how it is turned: what a `PlacementLayout`'s
-/// arithmetic answers for each of its views.
+/// The bounds and appearance of one child in a custom `Layout`.
+/// Return one placement for each item in the same order as the items.
 ///
 ///     Placement(Rect(x: x, y: 0, width: 120, height: 170), transform: .turn(40).scale(0.8), zIndex: 2)
 ///

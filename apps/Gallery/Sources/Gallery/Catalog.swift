@@ -43,7 +43,7 @@ final class Catalog {
             Self.basicInputGroup(nav: nav, style: style, bar: bar, log: log),
             Self.textGroup(nav: nav, style: style, bar: bar, log: log),
             Self.layoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.placementLayoutGroup(nav: nav, style: style, bar: bar, log: log),
+            Self.customLayoutGroup(nav: nav, style: style, bar: bar, log: log),
             Self.stylesGroup(nav: nav, style: style, bar: bar, log: log),
             Self.shapesGroup(nav: nav, style: style, bar: bar, log: log),
             Self.collectionsGroup(nav: nav, style: style, bar: bar, log: log),
@@ -269,20 +269,20 @@ final class Catalog {
             ])
     }
 
-    /// The group at `placementLayout`.
-    private static func placementLayoutGroup(
+    /// The group at `customLayout`.
+    private static func customLayoutGroup(
         nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
-            route: "placementLayout",
-            title: "Placement Layout",
-            summary: "Views placed by arithmetic of your own: fields that measure themselves and adapt to the "
-                + "room, a ring, a deck, pages of icons, a table panned, pinched and turned.",
-            icon: "nav_placementlayout.png",
-            card: "cat_placementlayout.png",
+            route: "customLayout",
+            title: "Custom Layout",
+            summary: "Use Layout to place each view yourself. Start with two fields that adapt to the available "
+                + "width, then add motion and gestures to cards, icons and photos.",
+            icon: "nav_customlayout.png",
+            card: "cat_customlayout.png",
             samples: [
                 Sample(AdaptiveFieldsSample()),
-                Sample(PlacementLayoutSample()),
+                Sample(LayoutSample()),
                 Sample(LayoutParametersSample()),
                 Sample(LayoutAxesSample()),
                 Sample(LayoutKeyframesSample()),

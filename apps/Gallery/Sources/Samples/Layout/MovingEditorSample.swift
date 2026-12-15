@@ -30,11 +30,13 @@ struct MovingEditorSample: SampleContent, ExampleContent {
     }
 
     private var editor: some View {
-        TextEditor($draft).accessibilityIdentifier("movingEditor.draft")
+        TextEditor($draft)
+            .height(120)
+            .accessibilityIdentifier("movingEditor.draft")
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Both panels reserve the same editor in the surrounding split’s identity scope.")
+        Text("The parent reserves one ID for both panels. Only one panel shows the editor at a time.")
     }
 }

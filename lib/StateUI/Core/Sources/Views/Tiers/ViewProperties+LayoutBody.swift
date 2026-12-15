@@ -9,6 +9,6 @@ extension ViewProperties {
     ///
     ///     CardFace(card).layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.6))
     ///
-    /// It is the view's as a child of a stack, a grid, a ZStack or a placement layout.
+    /// It is the view's as a child of a stack, a grid, a ZStack or a custom layout.
     public func layoutBody(_ body: LayoutBody) -> Modified { setValue(ViewContract.layoutBody, body) }
 }

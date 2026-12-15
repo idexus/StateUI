@@ -52,7 +52,7 @@ final class FrameArithmeticTests: XCTestCase {
             Button("go") {
                 do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
             }
-            PlacementLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+            Layout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
                 if let handler = clicked {
                     clicked = nil
                     _ = renders.fire(handler)
@@ -79,7 +79,7 @@ final class FrameArithmeticTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(VStack {
             Rectangle().opacity(shade.projectedValue)
-            PlacementLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+            Layout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
                 do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
@@ -106,7 +106,7 @@ final class FrameArithmeticTests: XCTestCase {
         let (renders, other) = (Renders(), Renders())
         let patch = renders.render(VStack {
             Rectangle().opacity(shade.projectedValue)
-            PlacementLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
+            Layout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in
                 if renderNow {
                     renderNow = false
                     other.render(Text("made").onCreated {
@@ -133,7 +133,7 @@ final class FrameArithmeticTests: XCTestCase {
         let (phase, shade) = (State(wrappedValue: 0.5), State(wrappedValue: 0.0))
         let bench = LayoutBench()
         let renders = Renders()
-        let layout = PlacementLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
+        let layout = Layout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
             [Placement(Rect(x: phase * 10, y: 0, width: 10, height: 10))]
         }
         let patch = renders.render(VStack {
@@ -160,7 +160,7 @@ final class FrameArithmeticTests: XCTestCase {
         let (phase, shade) = (State(wrappedValue: 1.0), State(wrappedValue: 0.0))
         let bench = LayoutBench()
         let renders = Renders()
-        let layout = PlacementLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
+        let layout = Layout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, phase in
             [Placement(Rect(x: phase * 10, y: 0, width: 10, height: 10))]
         }
         let patch = renders.render(VStack {

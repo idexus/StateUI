@@ -5,7 +5,7 @@
 public protocol StackProperties: LayoutProperties {}
 
 /// A layout that places consecutive children along one axis.
-public protocol StackElement: Layout, StackProperties {}
+public protocol StackElement: LayoutElement, StackProperties {}
 
 extension StackProperties {
     /// The gap between children. Wrapped lines use this gap too unless `lineSpacing` gives them their own.

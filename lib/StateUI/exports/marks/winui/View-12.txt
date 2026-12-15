@@ -31,6 +31,8 @@ ItemsView.gridColumnSpan: ✅
 ItemsView.gridRowSpan: ✅
 ItemsView.layoutFrameChanged: ✅
 ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+Layout.heldChanged: ✓ pressDown on Layout: the relay's report of the press handed to the host, no pointer sent
+Layout.transitionID: ✅
 Line.pinchUpdated: ✓ pinch on Line: the relay's report of the manipulation handed to the host, no touch sent
 Line.presentationFrameChanged: ✅
 Map.allowsDrop: 🧩
@@ -43,8 +45,6 @@ Map.textDropped: 🧩
 Path.heldChanged: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
 Picker.pinchUpdated: ✓ pinch on Picker: the relay's report of the manipulation handed to the host, no touch sent
 Picker.presentationFrameChanged: ✅
-PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: the relay's report of the press handed to the host, no pointer sent
-PlacementLayout.transitionID: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began

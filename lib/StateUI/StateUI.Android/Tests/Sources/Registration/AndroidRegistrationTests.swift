@@ -23,7 +23,7 @@ final class AndroidRegistrationTests: XCTestCase {
                 [
                     "Spinner", "Button", "Canvas", "Capsule", "DatePicker", "Separator", "Ellipse",
                     "Surface",
-                    "Grid", "Stack", "Image", "ItemsView", "PlacementLayout", "Text", "Line", "Path", "Polygon",
+                    "Grid", "Stack", "Image", "ItemsView", "Layout", "Text", "Line", "Path", "Polygon",
                     "Polyline",
                     "Rectangle",
                     "Picker", "ProgressBar", "ScrollView", "SearchField", "Slider", "Spacer",

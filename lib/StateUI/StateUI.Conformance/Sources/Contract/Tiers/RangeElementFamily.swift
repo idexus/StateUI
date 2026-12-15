@@ -238,14 +238,14 @@
             ConformanceCase("Slider.aThumbOnAnAxisOfParametersIsThatAxis", proves: [
                 VerdictSubject(RangeElementContract.value, on: SliderContract.self), VerdictSubject(RangeElementContract.valueChanged, on: SliderContract.self),
             ], needs: [
-                VerdictSubject(PlacementLayoutContract.parameters), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+                VerdictSubject(LayoutContract.parameters), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
                 let clock = DriverClock()
                 let lens = State(wrappedValue: Lens(turn: 1, zoom: 2))
                 let moves = Received<Double>()
                 s.start(clock: clock) {
                     VStack {
-                        PlacementLayout([1], parameters: lens.projectedValue) { Text("\($0)") } placements: { _, _ in
+                        Layout([1], parameters: lens.projectedValue) { Text("\($0)") } placements: { _, _ in
                             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                         }
                         .width(100).height(60)

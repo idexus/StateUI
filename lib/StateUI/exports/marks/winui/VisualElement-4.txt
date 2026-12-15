@@ -22,6 +22,7 @@ Image.layoutFrame: ✅
 Image.rotation: ✅
 ItemsView.accessibilityPresence: ✅
 ItemsView.scaleX: ✅
+Layout.tooltip: ✅
 Line.accessibilityPresence: ✅
 Line.height: ✅
 Line.width: ✅
@@ -30,7 +31,6 @@ Map.rotation: 🧩
 Path.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Picker.accessibilityHeading: ✅
 Picker.isVisible: ✅
-PlacementLayout.tooltip: ✅
 Polygon.maximumHeight: ✅
 Polygon.maximumWidth: ✅
 Polygon.pivotX: ✅

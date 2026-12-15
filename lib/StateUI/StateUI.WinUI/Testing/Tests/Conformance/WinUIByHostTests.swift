@@ -20,7 +20,7 @@ final class WinUIByHostTests: XCTestCase {
         ("pressDown", "Rectangle"), ("drag", "Rectangle"), ("lift", "Rectangle"), ("cancelPress", "Rectangle"),
         ("hover", "Rectangle"),
         ("leave", "Rectangle"), ("tap", "Rectangle"), ("longPress", "Rectangle"), ("pan", "Rectangle"),
-        ("sweep", "PlacementLayout"), ("pinch", "Rectangle"), ("rotate", "Rectangle"), ("answerShare", "Window"),
+        ("sweep", "Layout"), ("pinch", "Rectangle"), ("rotate", "Rectangle"), ("answerShare", "Window"),
     ]
 
     /// Every act the table names is the host's own to the driver.
