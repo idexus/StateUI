@@ -267,6 +267,29 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(heard, [8])
     }
 
+    /// THE LAYOUT TAKES WHAT EVERY LAYOUT ELEMENT TAKES, by the same modifiers and in its style, and nothing of it
+    /// is said to be worn by nothing.
+    func testTheLayoutTakesTheLayoutElementsMembersByTheirModifiers() throws {
+        let clips = State(wrappedValue: true)
+        let renders = Renders()
+        let patch = renders.render(
+            Layout([0, 1]) { Text("\($0)") } placements: { _ in [] }
+                .clipsContent(clips.projectedValue)
+                .letsInputThrough(true)
+                .ignoresSafeArea(.all)
+                .onFocusWithinChanged { _ in }
+                .node)
+        let layout = try XCTUnwrap(patch.first(.layout))
+        let style = Style(StyleKey<Layout<[Int], Int, NoLayoutParameters>>("Room")).clipsContent(true)
+
+        XCTAssertEqual(layout.driven?.attachments[LayoutElementContract.clipsContent.token]?.door, .plain, "the state's twin")
+        XCTAssertEqual(layout.properties[LayoutElementContract.letsInputThrough.token], true.memberValue)
+        XCTAssertNotNil(layout.properties[LayoutElementContract.ignoresSafeArea.token])
+        XCTAssertNotNil(layout.events?[LayoutElementContract.focusWithinChanged.token])
+        XCTAssertEqual(style.node.properties[LayoutElementContract.clipsContent.token], true.memberValue)
+        XCTAssertFalse(hasComplained("was handed `LayoutElement."))
+    }
+
     /// EVERY HANDLER OF A TAP RUNS, in the order written.
     func testEveryHandlerOfATapRunsInWritingOrder() async throws {
         var heard: [String] = []

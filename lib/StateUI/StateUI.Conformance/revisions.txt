@@ -92,8 +92,8 @@ SearchField 6
 Polyline 4
 FilledShape 4
 AutomationElement 22
-LayoutElement 20
-PaddingElement 11
+LayoutElement 21
+PaddingElement 12
 Layout 31
 FocusElement 15
 ScrollView 9

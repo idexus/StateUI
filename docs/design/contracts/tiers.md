@@ -13,7 +13,7 @@ Swift protocols behind them refine each other.
   |-- VisualElement  (+ EnabledElement, BackgroundElement, StyledElement)
   |   |                                  size, visibility, transform, input, accessibility
   |   |-- View  (+ HoverElement)         place in a layout, margin, gestures, drag and drop, frame
-  |   |   |-- LayoutElement  (+ PaddingElement, BorderElement, KeyboardElement)
+  |   |   |-- LayoutElement  (+ BorderElement, KeyboardElement)
   |   |   |   |                          safe area, clipping, own box, input through empty space
   |   |   |   '-- StackElement           spacing between children
   |   |   |-- TextInput  (+ FocusElement, PlaceholderElement)
@@ -102,8 +102,8 @@ Swift protocols behind them refine each other.
   LetterSpacingElement  Button, Text, TextSpan
   TextDecorationsElement Text, TextSpan
   PlaceholderElement   Picker, every TextInput
-  PaddingElement       Button, ScrollView, Text, ToolbarButton,
-                       ToolbarGroup, ToolbarToggle, every LayoutElement
+  PaddingElement       Button, Grid, ScrollView, SplitView, Stack, Text,
+                       ToolbarButton, ToolbarGroup, ToolbarToggle, ZStack
   BorderElement        Button, Surface, ScrollView, SearchField, Spacer,
                        TextEditor, TextField, ToolbarButton, ToolbarGroup,
                        ToolbarToggle, every LayoutElement

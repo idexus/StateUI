@@ -465,7 +465,11 @@ swift.conformance LaneValue: Swift.Sendable
 swift.conformance LanguageElementContract: StateUI.Contract
 swift.conformance LanguageTag: StateUI.HostRepresentable
 swift.conformance Layout: StateUI.AutomationElement
+swift.conformance Layout: StateUI.BorderElement
 swift.conformance Layout: StateUI.Element
+swift.conformance Layout: StateUI.KeyboardElement
+swift.conformance Layout: StateUI.LayoutElement
+swift.conformance Layout: StateUI.LayoutProperties
 swift.conformance Layout: StateUI.ModifiableElement
 swift.conformance Layout: StateUI.PropertyContainer
 swift.conformance Layout: StateUI.PropertyContainer where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
@@ -483,11 +487,9 @@ swift.conformance LayoutDirection: StateUI.StateChoice
 swift.conformance LayoutElement: StateUI.AutomationElement
 swift.conformance LayoutElement: StateUI.BorderElement
 swift.conformance LayoutElement: StateUI.Element
-swift.conformance LayoutElement: StateUI.ElementView
 swift.conformance LayoutElement: StateUI.KeyboardElement
 swift.conformance LayoutElement: StateUI.LayoutProperties
 swift.conformance LayoutElement: StateUI.ModifiableElement
-swift.conformance LayoutElement: StateUI.PaddingElement
 swift.conformance LayoutElement: StateUI.PropertyContainer
 swift.conformance LayoutElement: StateUI.ViewProperties
 swift.conformance LayoutElement: StateUI.VisualElement
@@ -1078,12 +1080,10 @@ swift.conformance StackContract: StateUI.ElementContract
 swift.conformance StackElement: StateUI.AutomationElement
 swift.conformance StackElement: StateUI.BorderElement
 swift.conformance StackElement: StateUI.Element
-swift.conformance StackElement: StateUI.ElementView
 swift.conformance StackElement: StateUI.KeyboardElement
 swift.conformance StackElement: StateUI.LayoutElement
 swift.conformance StackElement: StateUI.LayoutProperties
 swift.conformance StackElement: StateUI.ModifiableElement
-swift.conformance StackElement: StateUI.PaddingElement
 swift.conformance StackElement: StateUI.PropertyContainer
 swift.conformance StackElement: StateUI.StackProperties
 swift.conformance StackElement: StateUI.ViewProperties
@@ -2862,7 +2862,7 @@ swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyCo
 swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
 swift.protocol LaneValue: protocol LaneValue : CarriedValue
-swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, ElementView, KeyboardElement, LayoutProperties, PaddingElement
+swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, KeyboardElement, LayoutProperties where Self == Self.Modified
 swift.protocol LayoutProperties: @MainActor protocol LayoutProperties : ViewProperties
 swift.protocol LetterSpacingElement: @MainActor protocol LetterSpacingElement : PropertyContainer
 swift.protocol LineBreakElement: @MainActor protocol LineBreakElement : PropertyContainer

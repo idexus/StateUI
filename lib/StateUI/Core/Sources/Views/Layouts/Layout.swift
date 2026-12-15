@@ -54,7 +54,7 @@
 /// `LayoutParameters` value for several independent axes. The host can run
 /// the placement rule as the bounds, parameters or states in `following(_:)`
 /// change without rebuilding the child views.
-public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutAxes>: View {
+public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutAxes>: LayoutElement {
     // State first: boxes are adopted by path, and the views stored below may carry boxes of their own.
     // Design: docs/design/views/composition.md#state-declared-first
 
@@ -461,19 +461,6 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
         var copy = self
         copy.mask = mask
         return copy
-    }
-
-    /// How every view of the layout comes onto the place the arithmetic gives it, unless the view says its own
-    /// (`layoutBody(_:)`): a view a change moves - joining, the run arranged anew, let go by the hand - comes onto
-    /// its new place as this body says.
-    ///
-    ///     .layoutBodies(.onChange(response: .milliseconds(420), damping: 0.8))
-    ///
-    /// - Parameter body: the views' body; `.onChange()` unless said, `.none` for views standing at their places at
-    ///   once - the parameters still travel under their state's motion.
-    /// - Returns: the layout, its views moving as that body.
-    public func layoutBodies(_ body: LayoutBody) -> Self {
-        setValue(LayoutElementContract.layoutBodies, body)
     }
 
     /// Whether the layout follows the direction its language is read in, as a stack does: laid out right to left,

@@ -877,6 +877,29 @@ final class ContractRoadsTests: XCTestCase {
                 try $draft.progress.motionChannel?.stop()
                 """),
         Road(
+            name: "a padding on a custom layout, which stands its views from its own top left",
+            closed: """
+                _ = Layout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .padding(8)
+                """,
+            open: """
+                @State var clips = true
+                _ = Layout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                    .clipsContent(true)
+                    .clipsContent($clips)
+                    .letsInputThrough(true)
+                    .ignoresSafeArea(.all)
+                    .onFocusWithinChanged { _ in }
+                """),
+        Road(
+            name: "a padding in a custom layout's style",
+            closed: """
+                _ = Style(StyleKey<Layout<[Int], Int, NoLayoutParameters>>("Room")).padding(8)
+                """,
+            open: """
+                _ = Style(StyleKey<Layout<[Int], Int, NoLayoutParameters>>("Room")).clipsContent(true)
+                """),
+        Road(
             name: "the parameters of a layout placed by none, read",
             closed: """
                 _ = Layout([0, 1]) { Text("\\($0)") } placements: { _ in [] }

@@ -28,9 +28,9 @@ allowed can be written" a compiler rule rather than a convention.
   │       │   └── StackProperties                  ├── StyleTarget    style
   │       ├── ShapeProperties                      └── View           gestures, pan, frame,
   │       │   ├── FilledShapeProperties                │              context menu, handle
-  │       │   └── CorneredShapeProperties              └── ElementView
-  │       └── TextInputProperties                          ├── LayoutElement
-  └── the mixins, one file each:                           │   └── StackElement
+  │       │   └── CorneredShapeProperties              ├── LayoutElement  a composed Layout too
+  │       └── TextInputProperties                      │   └── StackElement
+  └── the mixins, one file each:                       └── ElementView
       TextColorElement  TextualElement  FontElement        ├── Shape
       TextAlignmentElement  LetterSpacingElement           │   ├── FilledShape
       LineHeightElement  LineBreakElement                  │   └── CorneredShape
@@ -48,7 +48,9 @@ allowed can be written" a compiler rule rather than a convention.
 ```
 
 A control conforms on the element side - `ElementView` (a view that is its own
-node), or `LayoutElement`, `Shape`, `TextInput`, which refine it - which brings the
+node), or `Shape`, `TextInput`, which refine it, or `LayoutElement`, which asks
+only that a view's modifiers give the view back, so a composed custom `Layout`
+wears it and the library's layouts wear it beside `ElementView` - which brings the
 matching property side with it, plus the mixins it carries and its own
 `…Properties` protocol. A `Style<Target>` conforms to the property side alone,
 one conditional conformance per tier its target wears, so a style offers

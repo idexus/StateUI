@@ -10,7 +10,7 @@ public enum ZStackContract: ElementContract {
     public static let layer: ElementLayer = .native
 
     /// It is a layout; the area each child stands in is the child's own.
-    public static let tiers: [any Tier.Type] = [LayoutElementContract.self]
+    public static let tiers: [any Tier.Type] = [LayoutElementContract.self, PaddingElementContract.self]
 
     /// The number of the private drag area this surface takes values from.
     public static let localDropScope = ElementProperty<Self, Int>("localDropScope", layer: .structure, travels: false)

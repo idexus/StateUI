@@ -5,16 +5,12 @@
 
 extension HostRecord {
     /// What every host records alike of a custom layout: its parameters animated by the host layer's channel, which
-    /// every host runs; and its views standing where its arithmetic says, from its own top left, so no host gives it
-    /// a padding. What the hand moves of it each host records itself, by what its toolkit tells of the hand.
+    /// every host runs. What the hand moves of it each host records itself, by what its toolkit tells of the hand.
     /// Design: docs/design/views/layout.md#the-element
     public static let layout: [HostRecord] = [
         .complete(LayoutContract.parameters),
         .complete(LayoutContract.layout),
         .complete(LayoutContract.mirrorsRightToLeft),
-        .notPlanned(PaddingElementContract.padding, on: LayoutContract.self,
-            reason: "A custom layout stands its views where its arithmetic says, from its own top left: it takes no "
-                + "padding."),
     ]
 
     /// What every host records alike of a layout's bodies: the host layer places every layout's children, and

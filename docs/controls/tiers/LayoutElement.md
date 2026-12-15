@@ -13,7 +13,7 @@ VStack {
 .clipsContent(true)
 ```
 
-Wears: [View](View.md) · [PaddingElement](PaddingElement.md) · [BorderElement](BorderElement.md) · [KeyboardElement](KeyboardElement.md)
+Wears: [View](View.md) · [BorderElement](BorderElement.md) · [KeyboardElement](KeyboardElement.md)
 
 Worn by: [Grid](../Grid.md) · [Layout](../Layout.md) · [SplitView](../SplitView.md) · [Stack](../Stack.md) · [ZStack](../ZStack.md)
 

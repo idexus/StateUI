@@ -8933,11 +8933,10 @@ enum Listings {
 
         var body: some View {
             Grid {
-                Grid {
-                    photosOnTheTable
-                }
-                .gridRow(0)
-                .clipsContent(true)
+                // THE TABLE CUTS ITS PHOTOS AT ITS EDGE, as every layout can.
+                photosOnTheTable
+                    .clipsContent(true)
+                    .gridRow(0)
 
                 // SNAPS ARE THE HAND'S: switched on, the table stays where it
                 // stands - a finger on it holds on - and the next move or throw
@@ -8969,7 +8968,7 @@ enum Listings {
         }
 
         /// The photos, placed from every axis of the table.
-        private var photosOnTheTable: some View {
+        private var photosOnTheTable: some LayoutElement {
             Layout(Self.photos, parameters: $table) { photo in
                 ZStack { Image(photo).contentMode(.fill) }
                     .shape(.roundedRectangle(12))

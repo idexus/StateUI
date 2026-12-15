@@ -5454,6 +5454,7 @@ swift.method Layout.background(_:): @MainActor func background(_ value: Color) -
 swift.method Layout.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
 swift.method Layout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Layout.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Layout.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
 swift.method Layout.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method Layout.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Layout.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
@@ -5478,15 +5479,18 @@ swift.method Layout.horizontalAlignment(_:): @MainActor func horizontalAlignment
 swift.method Layout.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Layout.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Layout.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method Layout.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Layout<Items, ID, Parameters>
 swift.method Layout.interpolation(_:): @MainActor func interpolation(_ curve: some LayoutInterpolation) -> Layout<Items, ID, Parameters>
 swift.method Layout.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
 swift.method Layout.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
 swift.method Layout.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method Layout.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
-swift.method Layout.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Layout<Items, ID, Parameters>
+swift.method Layout.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Self.Modified
 swift.method Layout.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method Layout.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Layout.letsInputThrough(_:): @MainActor func letsInputThrough(_ state: Binding<Bool>) -> Self.Modified
+swift.method Layout.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method Layout.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
 swift.method Layout.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method Layout.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
@@ -5542,6 +5546,9 @@ swift.method Layout.onDropped(files:gate:_:): @MainActor func onDropped(files ty
 swift.method Layout.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
 swift.method Layout.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method Layout.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Layout.onFocusWithinChanged(_:): @MainActor func onFocusWithinChanged(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified
+swift.method Layout.onFocusWithinChanged(gate:_:): @MainActor func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
+swift.method Layout.onFocusWithinChanged(policy:_:): @MainActor func onFocusWithinChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
 swift.method Layout.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
 swift.method Layout.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
 swift.method Layout.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
@@ -5554,6 +5561,9 @@ swift.method Layout.onItemDismissed(policy:_:): @MainActor func onItemDismissed(
 swift.method Layout.onItemDragUpdated(_:): @MainActor func onItemDragUpdated(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> Layout<Items, ID, Parameters>
 swift.method Layout.onItemDragUpdated(gate:_:): @MainActor func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Layout<Items, ID, Parameters>
 swift.method Layout.onItemDragUpdated(policy:_:): @MainActor func onItemDragUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Layout<Items, ID, Parameters>
+swift.method Layout.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
+swift.method Layout.onKeyPressed(_:gate:_:): @MainActor func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
+swift.method Layout.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
 swift.method Layout.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method Layout.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method Layout.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
@@ -5629,6 +5639,7 @@ swift.method Layout.scale(_:): @MainActor func scale(_ state: Binding<Double>) -
 swift.method Layout.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method Layout.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method Layout.shade(_:): @MainActor func shade<Content>(@ViewBuilder _ content: () -> Content) -> Layout<Items, ID, Parameters> where Content : View
+swift.method Layout.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Layout.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Layout.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Layout.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -5640,6 +5651,7 @@ swift.method Layout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Layout.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Layout.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Layout.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Layout.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Layout.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Layout.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Layout.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified

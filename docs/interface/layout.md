@@ -1091,13 +1091,16 @@ equal columns to full-width rows based on the widest field, use one
 | `LayoutContext` | The proposal and child views available during both measurement and placement. | Share one calculation between `.measure` and `placements:`. |
 | `LayoutProposal` | The width and height offered to the layout. | Read `context.proposal` when deciding what fits. Either dimension can be `nil` during measurement. |
 | `LayoutParameters` | Numeric axes that drive the arrangement. | Pass `parameters:` when state or a gesture moves the children. A `Double` provides one axis. |
-| `LayoutElement` | A protocol for elements such as `Stack`, `Grid`, `ZStack`, and `SplitView`. | Constrain a [helper for several containers](extending.md#properties-a-style-wears-too) to `some LayoutElement`. |
+| `LayoutElement` | A protocol for elements such as `Stack`, `Grid`, `ZStack`, `SplitView`, and `Layout`. | Constrain a [helper for several containers](extending.md#properties-a-style-wears-too) to `some LayoutElement`. |
 
-Create a `Layout` directly in `body`. The [element it builds](../controls/Layout.md)
-uses the layout tier internally. The Swift view you create is a composed
-`View` with its own modifiers. Use `some View` for a helper that accepts
-both a custom `Layout` and a `Grid`. Only the `Grid` in this pair conforms
-to `LayoutElement`.
+Create a `Layout` directly in `body`; you do not conform a type to it. The
+Swift view you create is a composed `View` that is also a `LayoutElement`:
+it takes what every layout takes - `clipsContent`, `letsInputThrough`,
+`ignoresSafeArea`, `onFocusWithinChanged` - and a style of its own, but no
+padding: it stands its views from its own top left, so leave the room in
+`placements:` instead. A helper constrained to `some LayoutElement` accepts
+both a custom `Layout` and a `Grid`. The [element it builds](../controls/Layout.md)
+lists what each platform does with these.
 
 ### Place the children
 

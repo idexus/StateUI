@@ -892,7 +892,7 @@ final class StyleTests: XCTestCase {
             "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",
             "ItemsView.layout": "structure", "ItemsView.isRefreshEnabled": "behavior",
             "Layout.axis": "structure", "Layout.interaction": "behavior",
-            "Layout.interpolation": "structure", "Layout.layoutBodies": "structure",
+            "Layout.interpolation": "structure",
             "Layout.mirrorsRightToLeft": "structure",
             "ToolbarGroup.hidesWithSidebar": "placement", "ToolbarLabel.hidesWithSidebar": "placement",
         ]

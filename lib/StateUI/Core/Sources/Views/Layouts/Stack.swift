@@ -12,7 +12,7 @@
 ///
 /// A stack takes the room its children need. With `.wraps(true)` it starts another line where
 /// the room along its axis ends. Use a `Grid` for rows and columns with shared tracks.
-public struct Stack: StackElement {
+public struct Stack: StackElement, ElementView, PaddingElement {
     /// The node this layout describes.
     public var node: Node
 

@@ -160,7 +160,7 @@ and this table maps the two.
 | placement | frame | the rectangle a layout gives a child |
 | shade, rank | dimming overlay, z-order | what a placement run draws over a child, and its order among siblings |
 | custom layout (`Layout`) | static, adaptive, animated or interactive layout | the application returns one `Placement` per child and can use the same plan to measure the container |
-| layout element (`LayoutElement`) | a container that arranges children | the protocol shared by stack, grid and split elements, with common modifiers such as `clipsContent` |
+| layout element (`LayoutElement`) | a container that arranges children | the protocol shared by stack, grid, split and custom layouts, with common modifiers such as `clipsContent` |
 | layout parameters (`LayoutParameters`) | animatable layout parameters | the state a custom layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
 | layout context (`LayoutContext`) | layout context | what a custom layout's arithmetic and its `measure` are both handed: the room offered and the views, so one plan of the application's answers both |
 | no parameters (`NoLayoutParameters`) | a static custom layout | what a custom layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |

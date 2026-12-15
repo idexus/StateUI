@@ -28,7 +28,7 @@
         case "Image": return dressing.dress(Bare(contract: ImageContract.self))
         case "ItemsView": return dressing.dress(ItemsView(0..<20) { Text("Item \($0)") }.width(240).height(160))
         case "Layout":
-            return dressing.dress(AnyView(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] }))
+            return dressing.dress(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] })
         case "Text": return dressing.dress(Text())
         case "Toolbar": return dressing.dress(Toolbar { Button("Item") {} })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
@@ -105,14 +105,14 @@
         case "SplitView": dressing.dress(SplitView(.horizontal) { child })
         case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
-        case "Layout": dressing.dress(AnyView(Specimens.layout(holding: child)))
+        case "Layout": dressing.dress(Specimens.layout(holding: child))
         default: Text("no layout \(layout) holding a child")
         }
         return AnyView(view)
     }
 
     /// A custom layout holding `child` across its whole room, as a ZStack holds a child naming no area.
-    public static func layout(holding child: some View) -> some View {
+    public static func layout(holding child: some View) -> Layout<[Int], Int, Double> {
         Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in child } placements: { context, _ in [Placement(context.bounds)] }
     }
 

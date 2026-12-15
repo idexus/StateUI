@@ -78,7 +78,7 @@ LayoutParametersSample.swift dc4d721ef944deef
 LayoutSample.swift 762a1681bed24900
 LifecycleSample.swift 9a34ecd86f9bb518
 LifetimeSample.swift 7c28db91d90a9eb2
-LightTableSample.swift f2ec257d3006f207
+LightTableSample.swift 13f211f7b9a05270
 LinkSample.swift bb51261120371278
 LinksSample.swift 8b4bf2f515e467c8
 LivingLayoutSample.swift e43335e528c99ec8

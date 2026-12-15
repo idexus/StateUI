@@ -11,7 +11,7 @@ public enum StackContract: ElementContract {
     public static let layer: ElementLayer = .native
 
     /// The tier that defines stack placement.
-    public static let tiers: [any Tier.Type] = [StackElementContract.self]
+    public static let tiers: [any Tier.Type] = [StackElementContract.self, PaddingElementContract.self]
 
     /// The axis along which consecutive children are placed.
     public static let orientation = ElementProperty<Self, Orientation>("orientation", layer: .native)

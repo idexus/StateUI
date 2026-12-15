@@ -183,8 +183,10 @@ as `FontElement` or `PaddingElement` for properties, and `FocusElement`
 or `KeyboardElement` for the element itself.
 
 Use `LayoutElement` to share behavior across containers such as `Stack`,
-`Grid`, `ZStack`, and `SplitView`. For example, a function can observe
-focus entering or leaving any of them.
+`Grid`, `ZStack`, `SplitView`, and a custom `Layout`. For example, a function
+can observe focus entering or leaving any of them. An element of your own that
+arranges children names `ElementView` beside `LayoutElement`, and
+`PaddingElement` where it takes a padding.
 
 ```swift
 import StateUI
@@ -196,7 +198,8 @@ func trackPanel(_ panel: some LayoutElement, active: Binding<Bool>) -> some View
 ```
 
 To supply your own placement algorithm, construct a
-[custom `Layout`](layout.md#custom-layout). It is a composed `View`.
+[custom `Layout`](layout.md#custom-layout). It is a composed `View` and a
+`LayoutElement`, with no padding.
 The [control dictionary](../controls/README.md) lists the capabilities
 of each tier.
 

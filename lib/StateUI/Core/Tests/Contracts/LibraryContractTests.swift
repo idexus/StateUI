@@ -232,8 +232,31 @@ final class LibraryContractTests: XCTestCase {
         ])
         XCTAssertEqual(StackElementContract.worn.map { $0.name }, [
             "StackElement", "LayoutElement", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
-            "StyledElement", "LanguageElement", "HoverElement", "PaddingElement", "BorderElement", "KeyboardElement",
+            "StyledElement", "LanguageElement", "HoverElement", "BorderElement", "KeyboardElement",
         ])
+    }
+
+    /// Every element of the library wearing LayoutElement is one in Swift - a custom layout, composed, too - and
+    /// wears a padding exactly where its view takes one: a custom layout stands its views from its own top left.
+    func testEveryLayoutElementIsOneInSwiftAndTakesThePaddingItWears() {
+        let views: [(contract: any ElementContract.Type, view: any View)] = [
+            (StackContract.self, HStack {}),
+            (ZStackContract.self, ZStack {}),
+            (GridContract.self, Grid {}),
+            (SplitViewContract.self, SplitView(.horizontal) { Text("a") }),
+            (LayoutContract.self, Layout([0]) { Text("\($0)") } placements: { _ in [] }),
+        ]
+        let wearing = LibraryContracts.elements
+            .filter { element in element.worn.contains { $0 == LayoutElementContract.self } }
+            .map { $0.nodeType.name }
+        XCTAssertEqual(Set(views.map { $0.contract.nodeType.name }), Set(wearing), "a view of every layout element")
+        for (contract, view) in views {
+            let name = contract.nodeType.name
+            XCTAssertTrue(view is any LayoutElement, "\(name) is no LayoutElement")
+            XCTAssertEqual(
+                view is any PaddingElement, contract.worn.contains { $0 == PaddingElementContract.self },
+                "\(name) takes the padding it wears")
+        }
     }
 
     // MARK: - Support
