@@ -222,6 +222,51 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual(selected.wrappedValue, [1, 2, 8])
     }
 
+    /// A selection reported with an item twice keeps each item once; where one item is selected, the first reported.
+    func testASelectionReportedTwiceKeepsEachItemOnce() throws {
+        let selected = State<Set<Int>>(wrappedValue: [])
+        let renders = Renders()
+        let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
+            .selection(selected.projectedValue).node))
+        let ids = try itemIdentities(in: list)
+        let event = try XCTUnwrap(list.events?[.selectedItemsChanged])
+
+        renders.fire(event, with: [.strings([3, 3, 7, 5, 7, 3].map { ids[$0] })])
+        XCTAssertEqual(selected.wrappedValue, [3, 5, 7])
+
+        renders.fire(event, with: [.strings(["not an item", ids[2], "nor this"])])
+        XCTAssertEqual(selected.wrappedValue, [2])
+
+        renders.fire(event, with: [.strings([])])
+        XCTAssertEqual(selected.wrappedValue, [])
+
+        let one = State<Int?>(wrappedValue: nil)
+        let singleRenders = Renders()
+        let single = try self.list(in: singleRenders.render(ItemsView(0..<10) { Text("\($0)") }
+            .selection(one.projectedValue).node))
+        let singleIDs = try itemIdentities(in: single)
+        singleRenders.fire(
+            try XCTUnwrap(single.events?[.selectedItemsChanged]), with: [.strings([7, 3, 7].map { singleIDs[$0] })])
+        XCTAssertEqual(one.wrappedValue, 7)
+    }
+
+    /// Taking a reported selection compares identities a bounded number of times an item, however many are selected.
+    func testTakingAReportedSelectionComparesIdentitiesLinearly() throws {
+        let count = 2000
+        let selected = State<Set<Counted>>(wrappedValue: [])
+        let renders = Renders()
+        let list = try list(in: renders.render(ItemsView((0..<count).map(Counted.init), id: \.self) { Text("\($0.value)") }
+            .selection(selected.projectedValue).node))
+        let ids = try itemIdentities(in: list)
+        let event = try XCTUnwrap(list.events?[.selectedItemsChanged])
+
+        Counted.equalities = 0
+        renders.fire(event, with: [.strings(ids + ids)])
+
+        XCTAssertEqual(selected.wrappedValue.count, count)
+        XCTAssertLessThan(Counted.equalities, 8 * count, "comparisons for \(count) items")
+    }
+
     /// A list given its selection as a state reports it too, after writing it.
     func testASelectionGivenAsAStateIsReportedAfterItIsWritten() throws {
         let selected = State<Int?>(wrappedValue: nil)
@@ -659,3 +704,17 @@ private struct CountingTwins: View {
         ItemsView(order.wrappedValue) { CounterRow(name: "\($0.raw)") }
     }
 }
+
+/// An item's identity that counts how often two are compared.
+private struct Counted: Hashable {
+    nonisolated(unsafe) static var equalities = 0
+    let value: Int
+
+    static func == (lhs: Counted, rhs: Counted) -> Bool {
+        equalities += 1
+        return lhs.value == rhs.value
+    }
+
+    func hash(into hasher: inout Hasher) { hasher.combine(value) }
+}
+

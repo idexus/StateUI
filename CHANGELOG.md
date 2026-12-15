@@ -1286,6 +1286,9 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **A selection of thousands of items is taken at once.** Taking the user's selection of a list compared each item
+  with every one taken before it; it now takes each item once, so selecting all of ten thousand items costs as much
+  as reading them.
 - **A text's words stand whole as its place moves.** A text whose words change while its box travels - a count going
   from "9 builds" to "10 builds" - shows its new words whole from the first frame, laid out where the box is bound,
   where the growing box cut their start for a few frames; a button's box, and a text's ground, still cut what stands

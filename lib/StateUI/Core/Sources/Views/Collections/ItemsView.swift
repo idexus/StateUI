@@ -109,7 +109,8 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
                 else { return }
 
                 var ids: [ID] = []
-                for id in identities.compactMap({ source.id(for: $0) }) where !ids.contains(id) {
+                var seen = Set<ID>()
+                for id in identities.compactMap({ source.id(for: $0) }) where seen.insert(id).inserted {
                     ids.append(id)
                 }
                 selectionBinding.write(ids)
