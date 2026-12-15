@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout under the hand: the run moves with it and is bound for the snap nearest, lets go onto it or is
+// A placement layout under the hand: the run moves with it and is bound for the snap nearest, lets go onto it or is
 // thrown on, gives less and less past an end, comes round, and steps a wheel's notch.
 
 import XCTest
@@ -56,7 +56,7 @@ final class LayoutHandTests: XCTestCase {
         let phase = State(wrappedValue: 0.0)
         let handed = Handed()
         func tree() -> Node {
-            MotionLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { context, at in
+            PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { context, at in
                 handed.phases.append(at)
                 // The view in front moves half the room's width a unit; the one behind it, a tenth as far.
                 return [
@@ -83,7 +83,7 @@ final class LayoutHandTests: XCTestCase {
     func testAHandOverARoomNotYetMeasuredMovesNothing() throws {
         let phase = State(wrappedValue: 0.0)
         func tree() -> Node {
-            MotionLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { context, at in
+            PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { context, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * context.bounds.width / 2, y: 0, width: 10, height: 10)) }
             }
             .interaction(
@@ -182,7 +182,7 @@ final class LayoutHandTests: XCTestCase {
             Renderer.shared.clearStates()
             let phase = State(wrappedValue: 0.0)
             func tree() -> Node {
-                MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
+                PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                     .interaction(
                         .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...6).snaps(.every(1))
                             .release(.projected(throwing)))
@@ -203,7 +203,7 @@ final class LayoutHandTests: XCTestCase {
     func testAThrowOfARingMeasuredByItsFrontViewCarriesByTheHandsSpeed() throws {
         let phase = State(wrappedValue: 0.0)
         func tree() -> Node {
-            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 [Placement(Rect(x: 500 - 100 * at, y: 0, width: 10, height: 10))]
             }
             .interaction(
@@ -275,7 +275,7 @@ final class LayoutHandTests: XCTestCase {
         let phase = State(wrappedValue: 6.0)
         let handed = Handed()
         func tree() -> Node {
-            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 handed.phases.append(at)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
@@ -301,7 +301,7 @@ final class LayoutHandTests: XCTestCase {
         _ phase: State<Double>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues? = .every(1),
         law: MotionLaw = .inherited
     ) -> Node {
-        MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+        PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             handed?.phases.append(at)
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
@@ -340,7 +340,7 @@ final class LayoutHandTests: XCTestCase {
     func testANotchStepsARunThatComesRoundATurnOn() throws {
         let phase = State(wrappedValue: 3.0)
         func tree() -> Node {
-            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
+            PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .interaction(
                     .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1)).periodic(true)
                         .release(.projected(.eased(.milliseconds(400)))))

@@ -15,7 +15,7 @@ final class ProgramNoLayoutParametersTests: XCTestCase {
 
     /// Two views side by side while the room holds both, else one under the other.
     private func tree() -> Node {
-        MotionLayout([0, 1]) { Text("\($0)") } placements: { context in
+        PlacementLayout([0, 1]) { Text("\($0)") } placements: { context in
             let stacked = context.bounds.width < 200
             return (0..<2).map { index in
                 let step = Double(index) * 100
@@ -29,7 +29,7 @@ final class ProgramNoLayoutParametersTests: XCTestCase {
     func testItIsPlacedFromItsRoomWithNoStateAndNoChannel() throws {
         let placed = bench.laid({ self.tree() }, room: Rect(x: 0, y: 0, width: 400, height: 100))
         let runtime = try XCTUnwrap(bench.runtime)
-        let layout = try XCTUnwrap(bench.element(.motionLayout))
+        let layout = try XCTUnwrap(bench.element(.placementLayout))
 
         XCTAssertEqual(placed.map(\.bounds.x), [0, 100], "side by side in the wider room")
         XCTAssertNil(layout.driven[.parameters], "no state is tied to its parameters")

@@ -43,7 +43,7 @@ final class Catalog {
             Self.basicInputGroup(nav: nav, style: style, bar: bar, log: log),
             Self.textGroup(nav: nav, style: style, bar: bar, log: log),
             Self.layoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.motionLayoutGroup(nav: nav, style: style, bar: bar, log: log),
+            Self.placementLayoutGroup(nav: nav, style: style, bar: bar, log: log),
             Self.stylesGroup(nav: nav, style: style, bar: bar, log: log),
             Self.shapesGroup(nav: nav, style: style, bar: bar, log: log),
             Self.collectionsGroup(nav: nav, style: style, bar: bar, log: log),
@@ -269,19 +269,19 @@ final class Catalog {
             ])
     }
 
-    /// The group at `motionLayout`.
-    private static func motionLayoutGroup(
+    /// The group at `placementLayout`.
+    private static func placementLayoutGroup(
         nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
-            route: "motionLayout",
-            title: "Motion Layout",
+            route: "placementLayout",
+            title: "Placement Layout",
             summary: "Views placed by arithmetic of your own, worked out from parameters the hand or the "
                 + "program moves: a ring, a deck, pages of icons, a table panned, pinched and turned.",
-            icon: "nav_motionlayout.png",
-            card: "cat_motionlayout.png",
+            icon: "nav_placementlayout.png",
+            card: "cat_placementlayout.png",
             samples: [
-                Sample(MotionLayoutSample()),
+                Sample(PlacementLayoutSample()),
                 Sample(LayoutParametersSample()),
                 Sample(LayoutAxesSample()),
                 Sample(LayoutKeyframesSample()),

@@ -61,12 +61,6 @@ Line.transition: ✅
 Map.splitLength: ✅
 Map.tapped: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.layoutFrameChanged: ✅
-MotionLayout.longPressDuration: ✅
-MotionLayout.margin: ✅
-MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.transitionID: ✅
 Path.horizontalAlignment: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrameChanged: ✅
@@ -79,6 +73,12 @@ Picker.pointerPressed: ✓ hover on Picker: the view's listening handed the reco
 Picker.pointerReleased: ✓ hover on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.presentationFrameChanged: ✅
 Picker.transitionScope: ✅
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.layoutFrameChanged: ✅
+PlacementLayout.longPressDuration: ✅
+PlacementLayout.margin: ✅
+PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.transitionID: ✅
 Polygon.longPressed: ✓ longPress on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.pinchUpdated: ✓ pinch on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.transition: ✅

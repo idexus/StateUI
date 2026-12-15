@@ -10,7 +10,7 @@
 extension BorderElementFamily {
     /// The layouts, a spacer and a surface, whose box StateUI draws, and a button in either form - a toggle's too.
     static let drawnBoxes: Set<String> = buttons.union([
-        "Surface", "Grid", "Stack", "MotionLayout", "ScrollView", "Spacer", "ZStack",
+        "Surface", "Grid", "Stack", "PlacementLayout", "ScrollView", "Spacer", "ZStack",
     ])
 
     /// The buttons among them, whose own face may stand inside their outline: a button by its name and in each of

@@ -200,7 +200,7 @@ keep its room until the exit ended, and the stack would jump as it did.
 ## A child turned in place
 
 A ZStack whose run turns its drawing order - two cards swapping ranks as a
-motion layout's run passes halfway between them - sets its `subviews` in the
+placement layout's run passes halfway between them - sets its `subviews` in the
 new order (`DrawingOrderArithmetic`), which moves each child it keeps
 without taking it out. A child taken out and added again leaves the window
 for a moment, and AppKit cancels a gesture under way on it: a pointer drag of

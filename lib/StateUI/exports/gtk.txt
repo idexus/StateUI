@@ -104,12 +104,6 @@ Line
   lineWidth
   stroke
   to
-MotionLayout
-  clipsContent
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Path
   contentMode
   dash
@@ -133,6 +127,12 @@ Picker
   textColor
   textRole
   selectedIndexChanged()
+PlacementLayout
+  clipsContent
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Polygon
   contentMode
   dash

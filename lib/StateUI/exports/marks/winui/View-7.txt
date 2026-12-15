@@ -25,12 +25,12 @@ ItemsView.presentationFrameChanged: ✅
 Line.heldChanged: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
 Map.pinchUpdated: 🧩
 Map.presentationFrameChanged: 🧩
-MotionLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-MotionLayout.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
-MotionLayout.transition: ✅
 Path.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Path.transition: ✅
 Picker.heldChanged: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
+PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+PlacementLayout.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+PlacementLayout.transition: ✅
 Polygon.pinchUpdated: ✓ pinch on Polygon: the relay's report of the manipulation handed to the host, no touch sent
 Polygon.presentationFrameChanged: ✅
 Polyline.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began

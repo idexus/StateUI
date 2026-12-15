@@ -18,11 +18,11 @@ Line.accessibilityHint: ✅
 Map.maximumHeight: ✅
 Map.maximumWidth: ✅
 Map.scaleX: ✓ read scaleX of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.layoutDirection: ✅
 Path.accessibilityHint: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.scaleX: ✓ read scaleX of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.layoutDirection: ✅
 Polygon.accessibilityPresence: ✅
 Polyline.accessibilityHint: ✅
 ProgressBar.maximumHeight: ✅

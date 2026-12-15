@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout panned - two axes scrolled, one across and one down: the hand moves both whichever way it goes,
+// A placement layout panned - two axes scrolled, one across and one down: the hand moves both whichever way it goes,
 // and let go they rest together - beside two fingers spreading another axis at once.
 
 import XCTest
@@ -41,7 +41,7 @@ final class LayoutPanTests: XCTestCase {
         let down = Interaction.value(moved.y, gesture: .translation(.vertical, unit: .points(100)))
             .reversed(true).range(0...2).snaps(.every(1))
         let zoom = Interaction.value(moved.zoom, gesture: .magnification).range(1...2).snaps(.endpoints)
-        return MotionLayout([0, 1], parameters: moved) { Text("\($0)") } placements: { _, board in
+        return PlacementLayout([0, 1], parameters: moved) { Text("\($0)") } placements: { _, board in
             handed.boards.append(board)
             return [Placement(Rect(x: -board.x * 100, y: -board.y * 100, width: 40, height: 40)), Placement(.zero)]
         }
@@ -175,8 +175,8 @@ final class LayoutPanTests: XCTestCase {
     /// AXES SCROLLED ACROSS AND DOWN ARE A PAN, heard every way; scrolled one way alone, a hand along the layout.
     func testAxesScrolledAcrossAndDownAreAPan() throws {
         let (board, handed) = (State(wrappedValue: Board()), Handed())
-        func layout(down: Orientation) -> MotionLayout<[Int], Int, Board> {
-            MotionLayout([0], parameters: board.projectedValue) { Text("\($0)") } placements: { _, board in
+        func layout(down: Orientation) -> PlacementLayout<[Int], Int, Board> {
+            PlacementLayout([0], parameters: board.projectedValue) { Text("\($0)") } placements: { _, board in
                 handed.boards.append(board)
                 return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
             }

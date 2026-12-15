@@ -17,11 +17,11 @@ ItemsView.rotationX: ✓ read rotationX of ItemsView: the host's own transform, 
 Line.pivotY: ✓ read pivotY of Line: the host's own transform, checked against the layer it composed itself
 Map.accessibilityActionPerformed: ✅
 Map.accessibilityActions: ✅
-MotionLayout.layoutDirection: ✅
-MotionLayout.zIndex: ✅
 Path.pivotY: ✓ read pivotY of Path: the host's own transform, checked against the layer it composed itself
 Picker.accessibilityActionPerformed: ✅
 Picker.accessibilityActions: ✅
+PlacementLayout.layoutDirection: ✅
+PlacementLayout.zIndex: ✅
 Polygon.presentationFrame: ✅
 Polygon.translationY: ✓ read translationY of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.pivotY: ✓ read pivotY of Polyline: the host's own transform, checked against the layer it composed itself

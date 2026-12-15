@@ -40,11 +40,11 @@ Map.gridColumnSpan: 🧩
 Map.gridRowSpan: 🧩
 Map.layoutFrameChanged: 🧩
 Map.textDropped: 🧩
-MotionLayout.heldChanged: ✓ pressDown on MotionLayout: the relay's report of the press handed to the host, no pointer sent
-MotionLayout.transitionID: ✅
 Path.heldChanged: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
 Picker.pinchUpdated: ✓ pinch on Picker: the relay's report of the manipulation handed to the host, no touch sent
 Picker.presentationFrameChanged: ✅
+PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: the relay's report of the press handed to the host, no pointer sent
+PlacementLayout.transitionID: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began

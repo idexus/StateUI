@@ -54,7 +54,7 @@ mid-way stood cut flat at the leaving layout's bottom for three frames.
 
 ## A placed child
 
-A motion layout's placement run stands each child of a ZStack at a
+A placement layout's placement run stands each child of a ZStack at a
 rectangle of its own and draws it moved, turned, scaled and faded about its
 center, over whatever the child's own properties say. Android keeps one
 translation, rotation and scale per view, so the host layer composes the two

@@ -23,13 +23,13 @@ ItemsView.isVisible: ✅
 Line.accessibilityPresence: ✅
 Line.scaleX: ✅
 Map.accessibilityValue: 🧩
-MotionLayout.presentationFrame: ✅
-MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own tip, checked against the projection it laid on the element
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.pivotX: ✅
 Picker.rotationY: ✓ read rotationY of Picker: the host's own tip, checked against the projection it laid on the element
 Picker.zIndex: ✅
+PlacementLayout.presentationFrame: ✅
+PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own tip, checked against the projection it laid on the element
 Polygon.accessibilityHint: ✅
 Polygon.translationX: ✅
 Polyline.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

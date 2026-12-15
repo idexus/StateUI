@@ -30,13 +30,13 @@ Line.splitLength: ✅
 Map.panTouchCount: 🧩
 Map.panUpdated: 🧩
 Map.transition: 🧩
-MotionLayout.presentationSample: ✅
-MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: the relay's report of the manipulation handed to the host, no touch sent
 Path.presentationSample: ✅
 Path.rotationUpdated: ✓ rotate on Path: the relay's report of the manipulation handed to the host, no touch sent
 Picker.droppedFileTypes: ✓ dropFiles on Picker: the relay's drop report told the driver's files, no drag WinUI began
 Picker.filesDropped: ✓ dropFiles on Picker: the relay's drop report told the driver's files, no drag WinUI began
 Picker.splitLength: ✅
+PlacementLayout.presentationSample: ✅
+PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: the relay's report of the manipulation handed to the host, no touch sent
 Polygon.panTouchCount: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.panUpdated: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.transition: ✅

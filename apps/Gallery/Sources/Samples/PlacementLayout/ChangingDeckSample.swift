@@ -142,7 +142,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
         let fanned = spread
         let count = cards.count
 
-        return MotionLayout(cards, id: \.name, parameters: $turn) { card in
+        return PlacementLayout(cards, id: \.name, parameters: $turn) { card in
             face(card, large: !fanned)
         } placements: { context, turn, segmentStart in
             (0..<count).map { fanned ? fan($0, turn, context.bounds) : pile($0, turn, segmentStart, context.bounds) }

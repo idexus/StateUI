@@ -60,10 +60,6 @@ Map.gridColumnSpan: ✅
 Map.gridRowSpan: ✅
 Map.layoutBody: ✅
 Map.layoutFrameChanged: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.longPressed: ✓ longPress on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.transition: ✅
 Path.dragEnded: ✓ dragAndDrop on Path: the drag and drop interactions' handlers called, no drag session
 Path.dragStarting: ✓ dragAndDrop on Path: the drag and drop interactions' handlers called, no drag session
 Path.dragText: ✓ dragAndDrop on Path: the drag and drop interactions' handlers called, no drag session
@@ -75,6 +71,10 @@ Picker.longPressDuration: ✅
 Picker.margin: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transitionID: ✅
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.longPressed: ✓ longPress on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.transition: ✅
 Polygon.swipeDirections: ✓ pan on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.swipeThreshold: ✓ pan on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.swiped: ✓ pan on Polygon: the view's listening handed the recognizer's states, no touch sent

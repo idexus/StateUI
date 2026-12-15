@@ -428,16 +428,16 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertNil(layout.layoutValues.body, "a layout's bodies are its children's, not its own")
     }
 
-    /// A MOTION LAYOUT'S VIEW IS A BODY OF THAT LAYOUT ALONE: the holder its program places gives it the holder's
+    /// A PLACEMENT LAYOUT'S VIEW IS A BODY OF THAT LAYOUT ALONE: the holder its program places gives it the holder's
     /// own room, so the view is no body a second time inside it.
     @MainActor
-    func testAMotionLayoutsViewIsNoBodyInItsHolder() {
+    func testAPlacementLayoutsViewIsNoBodyInItsHolder() {
         let (tree, _) = Self.tree(viewless: [])
         var view = HostPatch(id: .named("view"), type: .text)
         view.properties[ViewContract.layoutBody.token] = LayoutBody.followsLayout().memberValue
         var holder = HostPatch(id: .named("holder"), type: .grid)
         holder.children = .arranged([view])
-        var layout = HostPatch(id: .named("layout"), type: .motionLayout)
+        var layout = HostPatch(id: .named("layout"), type: .placementLayout)
         layout.children = .arranged([holder])
         tree.apply(layout, complete: true)
 
@@ -484,7 +484,7 @@ final class MountedTreeTests: XCTestCase {
         let locale = StandardEnvironment.locale
         defer { locale.writingDirection = .leftToRight }
         func layout(_ name: String, mirrors: Bool) -> HostPatch {
-            var layout = HostPatch(id: .named(name), type: .motionLayout)
+            var layout = HostPatch(id: .named(name), type: .placementLayout)
             layout.layout = .replace(HostLayoutProgram(
                 slot: name == "mirrored" ? 901 : 902, revision: 1, layOut: { _, _ in }, placed: { [] }))
             if mirrors { layout.properties[.mirrorsRightToLeft] = .bool(true) }

@@ -130,10 +130,10 @@ enum UIKitRealization {
         .partial(BackgroundElementContract.background, on: ZStackContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: SurfaceContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: SpacerContract.self, missing: Self.ovalGlass),
-        .partial(BackgroundElementContract.background, on: MotionLayoutContract.self, missing: Self.ovalGlass),
-        .complete(MotionLayoutContract.itemDismissed),
-        .complete(MotionLayoutContract.itemDragUpdated),
-        .complete(MotionLayoutContract.settled),
+        .partial(BackgroundElementContract.background, on: PlacementLayoutContract.self, missing: Self.ovalGlass),
+        .complete(PlacementLayoutContract.itemDismissed),
+        .complete(PlacementLayoutContract.itemDragUpdated),
+        .complete(PlacementLayoutContract.settled),
         .partial(EnabledElementContract.isEnabled, on: MenuContract.self, missing: "UIKit holds no menu out of reach itself: each of its entries is."),
         .complete(LayoutContract.ignoresSafeArea),
         .partial(ViewContract.panTouchCount,
@@ -245,7 +245,7 @@ enum UIKitRealization {
         .notPlanned(WindowContract.width, reason: Self.sizedBySystem),
         .notPlanned(WindowContract.x, reason: Self.placedBySystem),
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
-    ] + pickerWords + HostRecord.motionLayout + HostRecord.layoutBodies
+    ] + pickerWords + HostRecord.placementLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A bar's items stand in the system's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

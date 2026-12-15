@@ -645,7 +645,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         XCTAssertEqual(drawn, [thumbnails, picture], "the picture in front")
     }
 
-    /// A CARD COMING BACK FROM ITS DETAIL INTO THE DECK A MOTION LAYOUT PLACES SETS OUT FROM THE DETAIL: the deck's
+    /// A CARD COMING BACK FROM ITS DETAIL INTO THE DECK A PLACEMENT LAYOUT PLACES SETS OUT FROM THE DETAIL: the deck's
     /// first pass asks its program, so the card is first placed in its holder - sixty by eighty - never across the
     /// deck's room, and is drawn as large as the detail as it sets out.
     @MainActor
@@ -657,7 +657,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 if opened.wrappedValue {
                     Rectangle().id(5).transitionID(5).height(200).motionLaw(way)
                 } else {
-                    MotionLayout([5, 6], parameters: State(wrappedValue: 0.0).projectedValue) { card in
+                    PlacementLayout([5, 6], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                         Rectangle().id(card).transitionID(card).motionLaw(way)
                     } placements: { _, _ in
                         [Placement(Rect(x: 40, y: 40, width: 60, height: 80)),
@@ -677,7 +677,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         opened.wrappedValue = false
         host.runtime.pump.turn()
         content.layoutSubtreeIfNeeded()
-        let deck = try XCTUnwrap(host.runtime.tree.root?.first(type: .motionLayout))
+        let deck = try XCTUnwrap(host.runtime.tree.root?.first(type: .placementLayout))
         let card = try XCTUnwrap(deck.children.first?.children.first)
         let view = try XCTUnwrap((card.native as? AppKitElement)?.view)
         XCTAssertEqual(view.frame.size, NSSize(width: 60, height: 80), "first placed in its holder")

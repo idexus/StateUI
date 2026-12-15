@@ -148,7 +148,7 @@ lives, each by tests of its own:
   one way onto a         A place has one animation (AnimationTarget.placed):
   place                  a body's spring is that animation, and an element
                          running a layout program moves its children by its
-                         own presentation alone - a motion layout's view is
+                         own presentation alone - a placement layout's view is
                          no body a second time inside its holder
                          (TravelingLayoutsTests, ProgramBodiesTests,
                          MountedTreeTests)
@@ -163,10 +163,10 @@ lives, each by tests of its own:
 Two movements are worked out by the application's own code. A state an
 `engine(animating:)` is mounted for is animated by that engine of the
 application, which writes each frame's value and speed, and the host wears
-them as they come ([channels](core/channels.md#who-animates-it)). A motion
+them as they come ([channels](core/channels.md#who-animates-it)). A placement
 layout's places are its arithmetic's, which the host layer asks in its own
 frame, where the parameters' channel shows them
-([motion layout](views/motion-layout.md#the-run),
+([placement layout](views/placement-layout.md#the-run),
 [asked in the host's frame](host/layout.md#asked-in-the-hosts-frame)); how
 its views come onto the places it answers is the host layer's
 ([bodies](host/layout.md#bodies)).

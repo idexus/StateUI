@@ -61,12 +61,6 @@ Map.dragText: ✓ dragAndDrop on Map: the drag and drop interactions' handlers c
 Map.interaction: ✓ sweep on Map: the view's listening handed the recognizer's states, no touch sent
 Map.isDraggable: ✓ dragAndDrop on Map: the drag and drop interactions' handlers called, no drag session
 Map.presentationSample: ✅
-MotionLayout.dismissed: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.gridColumnSpan: ✅
-MotionLayout.gridRowSpan: ✅
-MotionLayout.interaction: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.layoutBody: ✅
-MotionLayout.layoutFrameChanged: ✅
 Path.swipeDirections: ✓ pan on Path: the view's listening handed the recognizer's states, no touch sent
 Path.swipeThreshold: ✓ pan on Path: the view's listening handed the recognizer's states, no touch sent
 Path.swiped: ✓ pan on Path: the view's listening handed the recognizer's states, no touch sent
@@ -75,6 +69,12 @@ Path.transition: ✅
 Picker.splitLength: ✅
 Picker.tapped: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transition: ✅
+PlacementLayout.dismissed: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.gridColumnSpan: ✅
+PlacementLayout.gridRowSpan: ✅
+PlacementLayout.interaction: ✓ pinch on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.layoutBody: ✅
+PlacementLayout.layoutFrameChanged: ✅
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the drop interaction's handler told the driver's files, no drag session
 Polygon.filesDropped: ✓ dropFiles on Polygon: the drop interaction's handler told the driver's files, no drag session
 Polygon.gridColumn: ✅

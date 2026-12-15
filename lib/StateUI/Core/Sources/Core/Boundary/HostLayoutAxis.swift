@@ -3,7 +3,7 @@
 
 /// One axis of a layout's parameters as the host keeps where the layout's motion set out: its place among the
 /// parameters' numbers, and where its segments begin - round a turn where the axis comes round.
-/// Design: docs/design/views/motion-layout.md#where-a-motion-set-out
+/// Design: docs/design/views/placement-layout.md#where-a-motion-set-out
 @_spi(Host) public struct HostLayoutAxis: Equatable, Sendable {
     /// The axis's place among the parameters' numbers.
     public var lane: Int

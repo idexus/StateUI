@@ -17,10 +17,10 @@ ItemsView.translationY: ✓ read translationY of ItemsView: the host's own trans
 Line.ignoresInput: ✅
 Line.scaleY: ✓ read scaleY of Line: the host's own transform, checked against the layer it composed itself
 Map.layoutDirection: ✅
-MotionLayout.accessibilityValue: ✅
 Path.ignoresInput: ✅
 Path.scaleY: ✓ read scaleY of Path: the host's own transform, checked against the layer it composed itself
 Picker.layoutDirection: ✅
+PlacementLayout.accessibilityValue: ✅
 Polygon.accessibilityRole: ✅
 Polyline.ignoresInput: ✅
 Polyline.scaleY: ✓ read scaleY of Polyline: the host's own transform, checked against the layer it composed itself

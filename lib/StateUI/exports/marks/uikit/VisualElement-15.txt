@@ -15,11 +15,11 @@ Image.scaleY: ✓ read scaleY of Image: the host's own transform, checked agains
 ItemsView.layoutDirection: ✅
 Line.accessibilityPresence: ✅
 Map.accessibilityLabel: ✅
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.scaleX: ✓ read scaleX of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityPresence: ✅
 Picker.accessibilityLabel: ✅
+PlacementLayout.maximumHeight: ✅
+PlacementLayout.maximumWidth: ✅
+PlacementLayout.scaleX: ✓ read scaleX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.maximumHeight: ✅
 Polygon.maximumWidth: ✅
 Polygon.minimumHeight: ✅

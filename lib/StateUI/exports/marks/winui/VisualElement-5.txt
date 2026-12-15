@@ -26,12 +26,12 @@ Line.minimumHeight: ✅
 Line.minimumWidth: ✅
 Map.presentationFrame: 🧩
 Map.rotationX: 🧩
-MotionLayout.accessibilityHeading: ✅
-MotionLayout.isVisible: ✅
 Path.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Path.accessibilityActions: – UI Automation offers no action of an application's own words.
 Picker.accessibilityPresence: ✅
 Picker.opacity: ✅
+PlacementLayout.accessibilityHeading: ✅
+PlacementLayout.isVisible: ✅
 Polygon.ignoresInput: ✅
 Polygon.pivotY: ✅
 Polyline.accessibilityHeading: ✅

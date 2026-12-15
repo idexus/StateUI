@@ -10,4 +10,4 @@ public protocol ParameterizedLayout {
     associatedtype Parameters: LayoutParameters
 }
 
-extension MotionLayout: ParameterizedLayout where Parameters: LayoutParameters {}
+extension PlacementLayout: ParameterizedLayout where Parameters: LayoutParameters {}

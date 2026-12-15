@@ -255,10 +255,10 @@ enum AndroidRealization {
         .partial(BackgroundElementContract.background, on: WindowContract.self,
             missing: "An activity is opaque by the theme it starts in: a blur or glass shows its color."),
         .complete(LayoutContract.ignoresSafeArea),
-        .complete(MotionLayoutContract.itemDismissed),
-        .complete(MotionLayoutContract.itemDragUpdated),
-        .complete(MotionLayoutContract.settled),
-    ] + windowRoom + wordsInTheirLanguage + HostRecord.motionLayout + HostRecord.layoutBodies
+        .complete(PlacementLayoutContract.itemDismissed),
+        .complete(PlacementLayoutContract.itemDragUpdated),
+        .complete(PlacementLayoutContract.settled),
+    ] + windowRoom + wordsInTheirLanguage + HostRecord.placementLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "A toolbar's actions stand in Android's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

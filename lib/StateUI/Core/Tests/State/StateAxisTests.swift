@@ -94,7 +94,7 @@ extension StateAxisTests {
     /// channel of its own.
     func testAControlOnAnAxisWearsItsOwnersLane() throws {
         let orbit = State(wrappedValue: Orbit(turn: 0, zoom: 2))
-        let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let layout = PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
         let patch = Renders().render(stack([
             layout.id("layout").node, Slider(orbit.projectedValue.zoom).id("thumb").node,
         ], id: "page"))
@@ -123,7 +123,7 @@ extension StateAxisTests {
     /// A FIELD THE AXES DO NOT NAME KEEPS A STATE OF ITS OWN: the control wears the field's own source whole.
     func testAControlOnAFieldNoAxisNamesWearsTheFieldsOwnState() throws {
         let orbit = State(wrappedValue: Orbit())
-        let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let layout = PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
         let patch = Renders().render(stack([
             layout.id("layout").node, Slider(orbit.projectedValue.weight).id("thumb").node,
         ], id: "page"))

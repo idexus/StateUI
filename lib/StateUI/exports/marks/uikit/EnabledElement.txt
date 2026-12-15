@@ -14,9 +14,9 @@ Menu.isEnabled: ☑️ UIKit holds no menu out of reach itself: each of its entr
 MenuItem.isEnabled: ✅
 MenuPicker.isEnabled: ✅
 MenuToggle.isEnabled: ✅
-MotionLayout.isEnabled: ✅
 Path.isEnabled: ✅
 Picker.isEnabled: ✅
+PlacementLayout.isEnabled: ✅
 Polygon.isEnabled: ✅
 Polyline.isEnabled: ✅
 ProgressBar.isEnabled: ✅

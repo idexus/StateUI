@@ -159,9 +159,9 @@ and this table maps the two.
 | arrangement (layout) | layout pass | a layout placing its children |
 | placement | frame | the rectangle a layout gives a child |
 | shade, rank | dimming overlay, z-order | what a placement run draws over a child, and its order among siblings |
-| motion layout (`MotionLayout`) | custom layout driven by a value | views placed by the application's own arithmetic on the host's frames, worked out from the room and the layout's parameters |
-| layout parameters (`LayoutParameters`) | animatable layout parameters | the state a motion layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
-| no parameters (`NoLayoutParameters`) | a static custom layout | what a motion layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |
+| placement layout (`PlacementLayout`) | custom layout driven by a value | views placed by the application's own arithmetic on the host's frames, worked out from the room and the layout's parameters |
+| layout parameters (`LayoutParameters`) | animatable layout parameters | the state a placement layout is worked out from: one number an axis, each axis one degree of freedom, moved by the user's hand or the program |
+| no parameters (`NoLayoutParameters`) | a static custom layout | what a placement layout worked out of its room and its views alone is placed by: no axis, no state, nothing moved |
 | room | layout boundary | a container its place sizes, which lays out a change inside itself; in a view's own text, the space it is given |
 | seat | layout position | a child's place in a layout while it animates |
 | section (`ItemsSection`) | list section, group | a run of a list's items under its own header and footer, known by its `.id`: `ItemsView(sections:)` |

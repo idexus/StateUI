@@ -1,8 +1,0 @@
-# revision 31.1
-MotionLayout: ✅
-MotionLayout.itemDismissed: ✅
-MotionLayout.itemDragUpdated: ✅
-MotionLayout.layout: ✅
-MotionLayout.mirrorsRightToLeft: ✅
-MotionLayout.parameters: ✅
-MotionLayout.settled: ✅

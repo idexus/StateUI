@@ -325,9 +325,9 @@ private struct Shifting: View {
         case "SplitView": dressing.dress(SplitView(.horizontal) { held }.motionLaw(law))
         case "Stack": dressing.dress(HStack { held }.motionLaw(law))
         case "ZStack": dressing.dress(ZStack { held }.motionLaw(law))
-        case "MotionLayout":
+        case "PlacementLayout":
             dressing.dress(AnyView(
-                MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                         .id("specimen")
@@ -369,7 +369,7 @@ enum Holding {
         case "SplitView": dressing.dress(SplitView(.horizontal) { held })
         case "Stack": dressing.dress(HStack { held })
         case "ZStack": dressing.dress(ZStack { held })
-        case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: held)))
+        case "PlacementLayout": dressing.dress(AnyView(Specimens.placementLayout(holding: held)))
         default: dressing.dress(VStack { held })
         }
         return AnyView(layout)

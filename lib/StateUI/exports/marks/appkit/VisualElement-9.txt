@@ -17,10 +17,10 @@ ItemsView.accessibilityActions: ✅
 Line.accessibilityRole: ✅
 Map.ignoresInput: ✅
 Map.scaleY: ✓ read scaleY of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.pivotX: ✓ read pivotX of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityRole: ✅
 Picker.ignoresInput: ✅
 Picker.scaleY: ✓ read scaleY of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.pivotX: ✓ read pivotX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.layoutDirection: ✅
 Polyline.accessibilityRole: ✅
 ProgressBar.ignoresInput: ✅

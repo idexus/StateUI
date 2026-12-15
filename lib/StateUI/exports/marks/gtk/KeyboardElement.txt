@@ -9,10 +9,10 @@ Grid.keyPressed: ✓ pressKeys on Grid: the shortcut controller's action run, no
 Grid.keysTaken: ✓ pressKeys on Grid: the shortcut controller's action run, no key event
 ItemsView.keyPressed: ✓ pressKeys on ItemsView: the shortcut controller's action run, no key event
 ItemsView.keysTaken: ✓ pressKeys on ItemsView: the shortcut controller's action run, no key event
-MotionLayout.keyPressed: ✓ pressKeys on MotionLayout: the shortcut controller's action run, no key event
-MotionLayout.keysTaken: ✓ pressKeys on MotionLayout: the shortcut controller's action run, no key event
 Picker.keyPressed: ✓ pressKeys on Picker: the shortcut controller's action run, no key event
 Picker.keysTaken: ✓ pressKeys on Picker: the shortcut controller's action run, no key event
+PlacementLayout.keyPressed: ✓ pressKeys on PlacementLayout: the shortcut controller's action run, no key event
+PlacementLayout.keysTaken: ✓ pressKeys on PlacementLayout: the shortcut controller's action run, no key event
 ScrollView.keyPressed: ✓ pressKeys on ScrollView: the shortcut controller's action run, no key event
 ScrollView.keysTaken: ✓ pressKeys on ScrollView: the shortcut controller's action run, no key event
 SearchField.keyPressed: ✓ pressKeys on SearchField: the shortcut controller's action run, no key event

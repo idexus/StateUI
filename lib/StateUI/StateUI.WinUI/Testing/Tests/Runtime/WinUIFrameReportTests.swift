@@ -69,7 +69,7 @@ final class WinUIFrameReportTests: XCTestCase {
                 SidebarView {
                     Text("Menu").pageTitle("Menu")
                 } detail: {
-                    MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                    PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                         Rectangle()
                             .fill(.red)
                     } placements: { context, _ in

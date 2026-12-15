@@ -24,7 +24,7 @@ final class ProgramFollowsEngineTests: XCTestCase {
         let engine = Text("engine").engine(following: level.projectedValue) { _ in
             spread.wrappedValue = level.wrappedValue * 2
         }
-        let layout = MotionLayout([0], parameters: phase.projectedValue) { _ in Text("0") } placements: { _, _ in
+        let layout = PlacementLayout([0], parameters: phase.projectedValue) { _ in Text("0") } placements: { _, _ in
             asked.with.append(spread.wrappedValue)
             return [Placement(Rect(x: spread.wrappedValue, y: 0, width: 10, height: 10))]
         }

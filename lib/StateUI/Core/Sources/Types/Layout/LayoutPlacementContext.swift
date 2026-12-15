@@ -8,7 +8,7 @@
 ///             Placement(Rect(x: Double(index) * 90 - turn * 90, y: 0, width: 80, height: context.bounds.height))
 ///         }
 ///     }
-/// Design: docs/design/views/motion-layout.md#measuring-a-view
+/// Design: docs/design/views/placement-layout.md#measuring-a-view
 public struct LayoutPlacementContext<ID: Hashable> {
     /// The room the layout stands in, from its own top left, at its size.
     public let bounds: Rect
@@ -18,7 +18,7 @@ public struct LayoutPlacementContext<ID: Hashable> {
 }
 
 /// What a layout's `measure` is handed to say its own size: the room offered, and the views to measure.
-/// Design: docs/design/views/motion-layout.md#a-size-of-its-own
+/// Design: docs/design/views/placement-layout.md#a-size-of-its-own
 public struct LayoutMeasurementContext<ID: Hashable> {
     /// The room the layout is offered.
     public let proposal: LayoutProposal

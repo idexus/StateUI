@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The library's composed views - a list, a gallery, a motion layout, position dots - take their own modifiers and
+// The library's composed views - a list, a gallery, a placement layout, position dots - take their own modifiers and
 // every view's in any order, as a control does.
 
 import XCTest
@@ -26,9 +26,9 @@ final class LibraryViewModifierTests: XCTestCase {
             GalleryView([1, 2]) { Text("\($0)") }.position(shown.projectedValue).margin(8).node,
         ]
         let layouts = [
-            MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .height(200).node,
-            MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.height(200).node,
+            PlacementLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.height(200).node,
         ]
         let dots = [
             PositionDots(count: 0, position: 0).opacity(0.5).dotColor(.red).node,

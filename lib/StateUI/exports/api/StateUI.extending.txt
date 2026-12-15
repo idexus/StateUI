@@ -616,17 +616,6 @@ swift.conformance ModifiedContent: StateUI.PropertyContainer
 swift.conformance ModifiedContent: StateUI.ViewProperties
 swift.conformance ModifiedContent: StateUI.VisualElement
 swift.conformance ModifiedContent: StateUI.VisualElementProperties
-swift.conformance MotionLayout: StateUI.AutomationElement
-swift.conformance MotionLayout: StateUI.Element
-swift.conformance MotionLayout: StateUI.ModifiableElement
-swift.conformance MotionLayout: StateUI.PropertyContainer
-swift.conformance MotionLayout: StateUI.PropertyContainer where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
-swift.conformance MotionLayout: StateUI.StyleTarget where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
-swift.conformance MotionLayout: StateUI.ViewProperties
-swift.conformance MotionLayout: StateUI.VisualElement
-swift.conformance MotionLayout: StateUI.VisualElementProperties
-swift.conformance MotionLayoutContract: StateUI.Contract
-swift.conformance MotionLayoutContract: StateUI.ElementContract
 swift.conformance Name: StateUI.HostRepresentable
 swift.conformance Name: Swift.CustomStringConvertible
 swift.conformance Name: Swift.Equatable
@@ -782,6 +771,17 @@ swift.conformance PlacedToggle: StateUI.VisualElement
 swift.conformance PlacedToggle: StateUI.VisualElementProperties
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
+swift.conformance PlacementLayout: StateUI.AutomationElement
+swift.conformance PlacementLayout: StateUI.Element
+swift.conformance PlacementLayout: StateUI.ModifiableElement
+swift.conformance PlacementLayout: StateUI.PropertyContainer
+swift.conformance PlacementLayout: StateUI.PropertyContainer where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
+swift.conformance PlacementLayout: StateUI.StyleTarget where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
+swift.conformance PlacementLayout: StateUI.ViewProperties
+swift.conformance PlacementLayout: StateUI.VisualElement
+swift.conformance PlacementLayout: StateUI.VisualElementProperties
+swift.conformance PlacementLayoutContract: StateUI.Contract
+swift.conformance PlacementLayoutContract: StateUI.ElementContract
 swift.conformance Point: StateUI.CarriedValue
 swift.conformance Point: StateUI.ChannelValue
 swift.conformance Point: StateUI.HostRepresentable
@@ -2114,16 +2114,6 @@ swift.method ModifiedContent.setValue(_:on:as:): @MainActor func setValue<Owner,
 swift.method ModifiedContent.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method ModifiedContent.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method ModifiedContent.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method MotionLayout.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method MotionLayout.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method MotionLayout.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method MotionLayout.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method MotionLayout.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method MotionLayout.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method MotionLayout.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method MotionLayout.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method MotionLayout.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method NavigationStack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method NavigationStack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method NavigationStack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2202,6 +2192,16 @@ swift.method PlacedToggle.onHostEvent(_:policy:_:): @MainActor func onHostEvent<
 swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method PlacedToggle.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method PlacementLayout.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> PlacementLayout<Items, ID, Parameters>
+swift.method PlacementLayout.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacementLayout.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacementLayout.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacementLayout.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacementLayout.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacementLayout.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacementLayout.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method PlacementLayout.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method PlacementLayout.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Polygon.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Polygon.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Polygon.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2678,8 +2678,6 @@ swift.property Menu.node: @MainActor var node: Node
 swift.property Menu.nodes: @MainActor var nodes: [Node] { get }
 swift.property ModifiedContent.node: @MainActor var node: Node
 swift.property ModifiedContent.nodes: @MainActor var nodes: [Node] { get }
-swift.property MotionLayout.node: @MainActor var node: Node { get set }
-swift.property MotionLayout.nodes: @MainActor var nodes: [Node] { get }
 swift.property MotionValues.rawValue: let rawValue: Int
 swift.property Name.description: var description: String { get }
 swift.property Name.memberValue: var memberValue: MemberValue { get }
@@ -2707,6 +2705,8 @@ swift.property PlacedButton.node: @MainActor var node: Node
 swift.property PlacedLink.node: @MainActor var node: Node
 swift.property PlacedMenu.node: @MainActor var node: Node
 swift.property PlacedToggle.node: @MainActor var node: Node
+swift.property PlacementLayout.node: @MainActor var node: Node { get set }
+swift.property PlacementLayout.nodes: @MainActor var nodes: [Node] { get }
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node
@@ -3435,13 +3435,6 @@ swift.type.property MenuToggleContract.members: static let members: [any Contrac
 swift.type.property MenuToggleContract.nodeType: static let nodeType: NodeType
 swift.type.property MenuToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property MenuToggleContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property MotionLayout.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property MotionLayoutContract.layer: static let layer: ElementLayer
-swift.type.property MotionLayoutContract.layer: static var layer: ElementLayer { get }
-swift.type.property MotionLayoutContract.members: static let members: [any ContractMember]
-swift.type.property MotionLayoutContract.nodeType: static let nodeType: NodeType
-swift.type.property MotionLayoutContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property MotionLayoutContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property NavigationStackContract.layer: static let layer: ElementLayer
 swift.type.property NavigationStackContract.layer: static var layer: ElementLayer { get }
 swift.type.property NavigationStackContract.members: static let members: [any ContractMember]
@@ -3487,6 +3480,13 @@ swift.type.property PickerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property PickerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property PlaceholderElementContract.members: static let members: [any ContractMember]
 swift.type.property PlaceholderElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property PlacementLayout.nodeType: @MainActor static var nodeType: NodeType { get }
+swift.type.property PlacementLayoutContract.layer: static let layer: ElementLayer
+swift.type.property PlacementLayoutContract.layer: static var layer: ElementLayer { get }
+swift.type.property PlacementLayoutContract.members: static let members: [any ContractMember]
+swift.type.property PlacementLayoutContract.nodeType: static let nodeType: NodeType
+swift.type.property PlacementLayoutContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property PlacementLayoutContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Point.laneKind: static var laneKind: LaneKind { get }
 swift.type.property Point.lanes: static var lanes: Int { get }
 swift.type.property Point.moving: static var moving: MotionValues { get }

@@ -43,7 +43,7 @@ struct TwoFingersSample: SampleContent, ExampleContent {
         let count = Double(Self.cards.count)
 
         return Grid {
-            MotionLayout(Self.cards, parameters: $ring) { art in
+            PlacementLayout(Self.cards, parameters: $ring) { art in
                 ZStack { Image(art).contentMode(.fill) }
                     .shape(.roundedRectangle(14))
                     .clipsContent(true)

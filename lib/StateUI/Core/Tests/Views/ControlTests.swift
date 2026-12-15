@@ -370,10 +370,10 @@ final class ControlTests: XCTestCase {
                     .onRefreshRequested {}
                     .node.built),
 
-            // The motion layout as its view writes it: the views, the arithmetic, the
+            // The placement layout as its view writes it: the views, the arithmetic, the
             // phase and the hand over them. A composed view, so the case is its body built.
-            ControlCase("MotionLayout", sources: ["PlacedStack.swift", "MotionLayout.swift"],
-                MotionLayout(["one", "two"], parameters: turn.projectedValue) {
+            ControlCase("PlacementLayout", sources: ["PlacedStack.swift", "PlacementLayout.swift"],
+                PlacementLayout(["one", "two"], parameters: turn.projectedValue) {
                     Text($0)
                         .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.6))
                 } placements: { context, phase in
@@ -395,9 +395,9 @@ final class ControlTests: XCTestCase {
                 .motionLaw(.spring(response: .milliseconds(240)), for: turn.projectedValue)
                 .node.built),
 
-            // A pan and two fingers over the motion layout: a rotation and a magnification, each driving its axis.
-            ControlCase("MotionLayout", sources: ["PlacedStack.swift", "MotionLayout.swift"],
-                MotionLayout(["one", "two"], parameters: dial.projectedValue) { Text($0) } placements: { context, dial in
+            // A pan and two fingers over the placement layout: a rotation and a magnification, each driving its axis.
+            ControlCase("PlacementLayout", sources: ["PlacedStack.swift", "PlacementLayout.swift"],
+                PlacementLayout(["one", "two"], parameters: dial.projectedValue) { Text($0) } placements: { context, dial in
                     [Placement(Rect(x: dial.turn, y: 0, width: context.bounds.width / 2 * dial.size, height: context.bounds.height)), Placement(.zero)]
                 }
                 .interaction(
@@ -924,7 +924,7 @@ final class ControlTests: XCTestCase {
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|layoutBodies:LayoutBody",
             "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|layout:ItemsLayout",
-            "Views/Layouts/MotionLayout.swift|mirrorsRightToLeft:Bool",
+            "Views/Layouts/PlacementLayout.swift|mirrorsRightToLeft:Bool",
             "Views/Mixins/DividedElement.swift|dividerStyle:SplitDividerStyle",
         ]
         // A bundle of members is handed whole only as a value, and a member of it follows a state by its label:

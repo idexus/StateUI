@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// How a view of a motion layout comes onto the place its layout gives it: at once, on a spring when the layout
+/// How a view of a placement layout comes onto the place its layout gives it: at once, on a spring when the layout
 /// changes, or on a spring behind a place that keeps moving.
 ///
-///     MotionLayout(cards, id: \.name, parameters: $turn) { card in
+///     PlacementLayout(cards, id: \.name, parameters: $turn) { card in
 ///         CardFace(card).layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.6))
 ///     } placements: { context, turn in … }
 ///     .layoutBodies(.onChange(response: .milliseconds(300), damping: 0.8))
 ///
 /// `layoutBodies(_:)` says it for every view of a layout, `layoutBody(_:)` for one, which wins.
-/// Design: docs/design/views/motion-layout.md#bodies
+/// Design: docs/design/views/placement-layout.md#bodies
 public struct LayoutBody: Equatable, Sendable {
     /// What a body answers.
     enum Kind: Equatable, Sendable {

@@ -24,10 +24,10 @@ ItemsView.accessibilityPresence: ✅
 Line.zIndex: ✅
 Map.isVisible: ✅
 Map.rotation: ✓ read rotation of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.tooltip: ✅
 Path.zIndex: ✅
 Picker.isVisible: ✅
 Picker.rotation: ✓ read rotation of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.tooltip: ✅
 Polygon.accessibilityAdjusted: ✅
 Polyline.zIndex: ✅
 ProgressBar.isVisible: ✅

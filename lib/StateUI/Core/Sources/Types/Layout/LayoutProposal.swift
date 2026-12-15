@@ -8,7 +8,7 @@
 ///     }
 ///
 /// A side left out offers nothing: what is measured answers the size it takes by itself along it.
-/// Design: docs/design/views/motion-layout.md#measuring-a-view
+/// Design: docs/design/views/placement-layout.md#measuring-a-view
 public struct LayoutProposal: Hashable, Sendable {
     /// The width offered; nil for none.
     public let width: Double?

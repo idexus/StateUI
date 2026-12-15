@@ -18,13 +18,13 @@ Map.maximumWidth: ✅
 Map.minimumHeight: ✅
 Map.minimumWidth: ✅
 Map.scale: ✓ read scale of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.accessibilityPresence: ✅
 Path.accessibilityLabel: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.minimumHeight: ✅
 Picker.minimumWidth: ✅
 Picker.scale: ✓ read scale of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.accessibilityPresence: ✅
 Polygon.accessibilityPresence: ✅
 Polyline.accessibilityLabel: ✅
 ProgressBar.maximumHeight: ✅

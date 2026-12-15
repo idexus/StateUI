@@ -99,7 +99,7 @@ final class APIAccessTests: XCTestCase {
                 "a tier's member")
             for own in [
                 "everyElementRealizes(SpacerContract.preferredWidth)", "everyElementRaises(TabViewContract.selectedTabChanged)",
-                "everyElementRuns(MotionLayoutContract.layout)",
+                "everyElementRuns(PlacementLayoutContract.layout)",
             ] {
                 let refused = try check(head + "registry.\(own)\n}")
                 XCTAssertNotNil(refused, "an element's own member is handed to the shared machinery: \(own)")

@@ -329,22 +329,22 @@ enum AppKitRealization {
         .complete(BorderElementContract.stroke, on: SpacerContract.self),
         .complete(AutomationElementContract.accessibilityIdentifier, on: SpacerContract.self),
         .complete(VisualElementContract.ignoresInput, on: SpacerContract.self),
-        .complete(BackgroundElementContract.background, on: MotionLayoutContract.self),
-        .complete(BorderElementContract.shape, on: MotionLayoutContract.self),
-        .complete(BorderElementContract.lineWidth, on: MotionLayoutContract.self),
-        .complete(BorderElementContract.stroke, on: MotionLayoutContract.self),
-        .complete(AutomationElementContract.accessibilityIdentifier, on: MotionLayoutContract.self),
-        .complete(VisualElementContract.ignoresInput, on: MotionLayoutContract.self),
-        .complete(MotionLayoutContract.itemDismissed),
-        .complete(MotionLayoutContract.itemDragUpdated),
-        .complete(MotionLayoutContract.settled),
+        .complete(BackgroundElementContract.background, on: PlacementLayoutContract.self),
+        .complete(BorderElementContract.shape, on: PlacementLayoutContract.self),
+        .complete(BorderElementContract.lineWidth, on: PlacementLayoutContract.self),
+        .complete(BorderElementContract.stroke, on: PlacementLayoutContract.self),
+        .complete(AutomationElementContract.accessibilityIdentifier, on: PlacementLayoutContract.self),
+        .complete(VisualElementContract.ignoresInput, on: PlacementLayoutContract.self),
+        .complete(PlacementLayoutContract.itemDismissed),
+        .complete(PlacementLayoutContract.itemDragUpdated),
+        .complete(PlacementLayoutContract.settled),
         .notPlanned(TintElementContract.tint, on: SpinnerContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, on: ProgressBarContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
                     reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
         .notPlanned(IconPlacementElementContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
-    ] + dayPickers + HostRecord.motionLayout + HostRecord.layoutBodies
+    ] + dayPickers + HostRecord.placementLayout + HostRecord.layoutBodies
         // A Mac's button takes no gap either: the tier's record speaks for every form, in one reason.
         + HostRecord.toggleButtonsOwn(notPlanned: "A Mac's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

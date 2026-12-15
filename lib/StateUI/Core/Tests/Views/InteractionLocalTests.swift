@@ -74,11 +74,11 @@ final class InteractionLocalTests: XCTestCase {
         XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .longPress))
     }
 
-    /// A MOTION LAYOUT HANDS ON THE PRESS AND THE DRAG WRITTEN ON IT, beside the values it reads for its own run.
-    func testAMotionLayoutHandsOnItsOwnPressAndDrag() throws {
+    /// A PLACEMENT LAYOUT HANDS ON THE PRESS AND THE DRAG WRITTEN ON IT, beside the values it reads for its own run.
+    func testAPlacementLayoutHandsOnItsOwnPressAndDrag() throws {
         let turn = State(wrappedValue: 0.0)
         let patch = Renders().render(
-            MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
@@ -87,7 +87,7 @@ final class InteractionLocalTests: XCTestCase {
             .id("layout")
             .node)
 
-        let handed = try XCTUnwrap(interaction(patch, .motionLayout))
+        let handed = try XCTUnwrap(interaction(patch, .placementLayout))
         XCTAssertEqual(handed.values.count, 1)
         XCTAssertNotNil(handed.press)
         XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .immediately))

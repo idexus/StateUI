@@ -6,8 +6,8 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A ZStack: its children one over another, each in its area (`ZStackArithmetic`), or where a motion layout's placement
-/// run puts it.
+/// A ZStack: its children one over another, each in its area (`ZStackArithmetic`), or where a placement layout's
+/// placement run puts it.
 /// Design: docs/design/platforms/uikit/drawing.md#a-placed-child
 @MainActor
 class UIKitZStackView: UIKitLayoutView {
@@ -45,7 +45,7 @@ class UIKitZStackView: UIKitLayoutView {
     /// The room the run last stood its children in, where a run moving on stands them again.
     private var runRoom: Rect?
 
-    /// The run a motion layout's program stands its children by in a room, asked in the pass that lays out a child
+    /// The run a placement layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
@@ -60,19 +60,19 @@ class UIKitZStackView: UIKitLayoutView {
         }
     }
 
-    /// Whether the ZStack stands a motion layout, whose children's sizes are no size of its own.
-    var motionLayout = false
+    /// Whether the ZStack stands a placement layout, whose children's sizes are no size of its own.
+    var placementLayout = false
 
-    /// The size a motion layout's program says for it in a width offered; nil where it says none.
+    /// The size a placement layout's program says for it in a width offered; nil where it says none.
     var programSize: (@MainActor (Double?) -> Size?)?
 
-    /// Told the toolkit laid the layout out: where a view in it was sized anew, a motion layout's program measures
+    /// Told the toolkit laid the layout out: where a view in it was sized anew, a placement layout's program measures
     /// its views again.
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     var onLaidOut: (@MainActor () -> Void)?
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
-        ZStackArithmetic.size(of: items, padding: padding, width: width, height: height, motionLayout: motionLayout, program: programSize)
+        ZStackArithmetic.size(of: items, padding: padding, width: width, height: height, placementLayout: placementLayout, program: programSize)
     }
 
     override func arrange(in bounds: Rect) {

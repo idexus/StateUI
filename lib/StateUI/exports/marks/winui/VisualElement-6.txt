@@ -26,12 +26,12 @@ Line.maximumWidth: ✅
 Line.pivotX: ✅
 Map.rotationY: 🧩
 Map.zIndex: 🧩
-MotionLayout.accessibilityPresence: ✅
-MotionLayout.opacity: ✅
 Path.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Picker.accessibilityPresence: ✅
 Picker.height: ✅
 Picker.width: ✅
+PlacementLayout.accessibilityPresence: ✅
+PlacementLayout.opacity: ✅
 Polygon.layoutFrame: ✅
 Polygon.rotation: ✅
 Polyline.accessibilityPresence: ✅

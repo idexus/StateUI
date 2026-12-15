@@ -4,9 +4,9 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A motion layout placed by no parameters: worked out of its room and its views alone, it wears no state, makes
+/// A placement layout placed by no parameters: worked out of its room and its views alone, it wears no state, makes
 /// no channel and follows nothing but its room and what its arithmetic names.
-/// Design: docs/design/views/motion-layout.md#placed-by-no-parameters
+/// Design: docs/design/views/placement-layout.md#placed-by-no-parameters
 @MainActor
 final class NoLayoutParametersTests: XCTestCase {
     private let bench = LayoutBench()
@@ -22,8 +22,8 @@ final class NoLayoutParametersTests: XCTestCase {
     }
 
     /// Two views side by side while the room holds both, else one under the other.
-    private func fields(_ asked: Asked, gap: Binding<Double>? = nil) -> MotionLayout<[Int], Int, NoLayoutParameters> {
-        let layout = MotionLayout([0, 1]) { Text("\($0)") } placements: { context in
+    private func fields(_ asked: Asked, gap: Binding<Double>? = nil) -> PlacementLayout<[Int], Int, NoLayoutParameters> {
+        let layout = PlacementLayout([0, 1]) { Text("\($0)") } placements: { context in
             asked.rooms.append(context.bounds.width)
             let stacked = context.bounds.width < 200
             return (0..<2).map { index in
@@ -38,7 +38,7 @@ final class NoLayoutParametersTests: XCTestCase {
     /// and no state stands for it - and nothing is said of parameters that name no axes.
     func testItWearsNoStateAndMakesNoChannel() throws {
         let patch = Renders().render(fields(Asked()).node)
-        let layout = try XCTUnwrap(patch.first(.motionLayout))
+        let layout = try XCTUnwrap(patch.first(.placementLayout))
 
         XCTAssertNil(layout.driven?.attachments[.parameters], "no state is tied to its parameters")
         XCTAssertNil(layout.consumed, "and it consumes no channel")
@@ -106,7 +106,7 @@ final class NoLayoutParametersTests: XCTestCase {
                 .node)
 
         XCTAssertTrue(hasComplained("the layout its view runs does not move its views by"))
-        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "and the host is handed no hand for it")
+        XCTAssertEqual(patch.first(.placementLayout)?.moved.count, 0, "and the host is handed no hand for it")
     }
 
     /// THE SAME WHERE THE HAND IS WRITTEN OVER THE LAYOUT, on a view that wraps it: what stands is weighed where
@@ -118,7 +118,7 @@ final class NoLayoutParametersTests: XCTestCase {
                 .interaction(.value(pull.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
-        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "the host was handed a hand nothing measures")
+        XCTAssertEqual(patch.first(.placementLayout)?.moved.count, 0, "the host was handed a hand nothing measures")
     }
 
     /// ANOTHER STATE'S VALUE IS NOT MEASURED BY THE LAYOUT'S AXIS ON ITS LANE: a layout placed by one number, mapped,
@@ -126,14 +126,14 @@ final class NoLayoutParametersTests: XCTestCase {
     func testAnotherStatesValueIsNotMeasuredByTheLayoutsLane() throws {
         let (turn, other) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
         let patch = Renders().render(
-            MotionLayout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([0], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .axis(range: 0...3)
                 .interaction(.simultaneous([
                     .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)),
                     .value(other.projectedValue, gesture: .translation(.vertical, unit: .frontItem)),
                 ]))
                 .node)
-        let layout = try XCTUnwrap(patch.first(.motionLayout))
+        let layout = try XCTUnwrap(patch.first(.placementLayout))
 
         XCTAssertEqual(layout.moved.map(\.state), [try XCTUnwrap(layout.driven?[.parameters]?.state)])
     }
@@ -146,12 +146,12 @@ final class NoLayoutParametersTests: XCTestCase {
             let pair = State(wrappedValue: Pair())
             let binding = pair.projectedValue[dynamicMember: field]
             let patch = Renders().render(
-                MotionLayout([0], parameters: binding) { Text("\($0)") } placements: { context, number in
+                PlacementLayout([0], parameters: binding) { Text("\($0)") } placements: { context, number in
                     [Placement(Rect(x: number * 40, y: 0, width: 40, height: context.bounds.height))]
                 }
                 .interaction(.value(binding, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
-            let layout = try XCTUnwrap(patch.first(.motionLayout))
+            let layout = try XCTUnwrap(patch.first(.placementLayout))
             let program = try XCTUnwrap(bench.takes(patch))
 
             XCTAssertEqual(layout.moved.map(\.lane), [lane], "the layout's own number was refused")
@@ -166,12 +166,12 @@ final class NoLayoutParametersTests: XCTestCase {
     func testASiblingOfTheLayoutsNumberIsNotMeasuredByIt() throws {
         let pair = State(wrappedValue: Pair())
         let patch = Renders().render(
-            MotionLayout([0], parameters: pair.projectedValue.zoom) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([0], parameters: pair.projectedValue.zoom) { Text("\($0)") } placements: { _, _ in [] }
                 .axis(range: 0...3)
                 .interaction(.value(pair.projectedValue.turn, gesture: .translation(.horizontal, unit: .frontItem)))
                 .node)
 
-        XCTAssertEqual(patch.first(.motionLayout)?.moved.count, 0, "a sibling took the layout's hand")
+        XCTAssertEqual(patch.first(.placementLayout)?.moved.count, 0, "a sibling took the layout's hand")
     }
 
     /// A LAYOUT PLACED BY A COMPUTED FIELD gives the host a hand on either owner lane without claiming it as a layout axis.
@@ -179,12 +179,12 @@ final class NoLayoutParametersTests: XCTestCase {
         let pair = State(wrappedValue: Pair())
         for (lane, hand) in [pair.projectedValue.turn, pair.projectedValue.zoom].enumerated() {
             let patch = Renders().render(
-                MotionLayout([0], parameters: pair.projectedValue.sum) { Text("\($0)") } placements: { _, sum in
+                PlacementLayout([0], parameters: pair.projectedValue.sum) { Text("\($0)") } placements: { _, sum in
                     [Placement(Rect(x: sum, y: 0, width: 20, height: 20))]
                 }
                 .interaction(.value(hand, gesture: .translation(.horizontal, unit: .points(40))))
                 .node)
-            let layout = try XCTUnwrap(patch.first(.motionLayout))
+            let layout = try XCTUnwrap(patch.first(.placementLayout))
             let program = try XCTUnwrap(layout.program)
 
             XCTAssertEqual(layout.moved.map(\.lane), [lane])
@@ -196,13 +196,13 @@ final class NoLayoutParametersTests: XCTestCase {
     func testAHandOnAWrappedLayoutMeasuresTheFrontViewInItsDirection() throws {
         let pair = State(wrappedValue: Pair())
         let zoom = pair.projectedValue.zoom
-        let layout = MotionLayout([0], parameters: zoom) { Text("\($0)") } placements: { _, zoom in
+        let layout = PlacementLayout([0], parameters: zoom) { Text("\($0)") } placements: { _, zoom in
             [Placement(Rect(x: 0, y: zoom * 40, width: 20, height: 20))]
         }
         .axis(range: 0...3, segments: .every(1))
         let patch = Renders().render(
             AnyView(layout).interaction(.value(zoom, gesture: .translation(.vertical, unit: .frontItem))).node)
-        let described = try XCTUnwrap(patch.first(.motionLayout))
+        let described = try XCTUnwrap(patch.first(.placementLayout))
         let program = try XCTUnwrap(described.program)
 
         XCTAssertEqual(described.moved.map(\.lane), [1])
@@ -215,7 +215,7 @@ final class NoLayoutParametersTests: XCTestCase {
     func testParametersThatNameNoAxisAreStillSaid() {
         let still = State(wrappedValue: Axisless())
         _ = Renders().render(
-            MotionLayout([0], parameters: still.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.node)
+            PlacementLayout([0], parameters: still.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.node)
 
         XCTAssertTrue(hasComplained("parameters name no axes"))
     }

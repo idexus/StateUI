@@ -59,10 +59,6 @@ Map.interaction: ✓ pressDown on Map: handed to the host's recognizer or handle
 Map.layoutFrameChanged: ✅
 Map.localDragScope: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.verticalAlignment: ✅
-MotionLayout.interaction: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.splitLength: ✅
-MotionLayout.tapped: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.transition: ✅
 Path.longPressed: ✓ longPress on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.pinchUpdated: ✓ pinch on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.transition: ✅
@@ -70,6 +66,10 @@ Picker.interaction: ✓ pressDown on Picker: handed to the host's recognizer or 
 Picker.layoutFrameChanged: ✅
 Picker.tapCount: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.tapped: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.interaction: ✓ rotate on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.splitLength: ✅
+PlacementLayout.tapped: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.transition: ✅
 Polygon.dismissed: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.gridColumnSpan: ✅
 Polygon.gridRowSpan: ✅

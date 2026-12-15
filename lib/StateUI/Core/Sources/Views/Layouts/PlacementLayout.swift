@@ -3,13 +3,13 @@
 
 // The center of a layout's motion: the views, the arithmetic that places them on the host's frames, the parameters it
 // is worked out from, and the hand that moves the parameters.
-// Design: docs/design/views/motion-layout.md
+// Design: docs/design/views/placement-layout.md
 
 /// Views placed by arithmetic of your own, worked out from parameters the user's hand or the program moves.
 ///
 ///     @State private var turn = 0.0
 ///
-///     MotionLayout(planets, id: \.name, parameters: $turn) { planet in
+///     PlacementLayout(planets, id: \.name, parameters: $turn) { planet in
 ///         Ellipse()
 ///             .fill(planet.color)
 ///     } placements: { context, parameters in
@@ -35,7 +35,7 @@
 /// per view, in the items' order - where the view goes from the layout's top left, how it is turned, how opaque, which
 /// is drawn over which - and each lands as written: what moves smoothly are the parameters it is worked out from.
 /// Parameters of several axes are a `LayoutParameters` of your own, each axis moved by its own hand or by the program.
-public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutAxes>: View {
+public struct PlacementLayout<Items: RandomAccessCollection, ID: Hashable, Parameters: LayoutAxes>: View {
     // State first: boxes are adopted by path, and the views stored below may carry boxes of their own.
     // Design: docs/design/views/composition.md#state-declared-first
 
@@ -102,19 +102,21 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         var complaint: String? {
             let (low, high) = (range.lowerBound, range.upperBound)
             if !Parameters.axes.contains(axis) {
-                return "A MotionLayout was given an axis its parameters' `axes` do not list. Nothing maps it."
+                return "A PlacementLayout was given an axis its parameters' `axes` do not list. Nothing maps it."
             }
             if !low.isFinite || !high.isFinite {
-                return "A MotionLayout's axis was given a range with no end. Nothing maps it."
+                return "A PlacementLayout's axis was given a range with no end. Nothing maps it."
             }
             if keyframes == nil, segments == nil {
-                return "A MotionLayout's axis was given no keyframes and no segments: the declaration changes nothing."
+                return "A PlacementLayout's axis was given no keyframes and no segments: the declaration changes "
+                    + "nothing."
             }
             if periodic, high <= low {
-                return "A MotionLayout's axis was told to come round over a range of no length: it stays where it is."
+                return "A PlacementLayout's axis was told to come round over a range of no length: it stays where it "
+                    + "is."
             }
             if periodic, keyframes != nil, (knots?.count ?? 0) < 3 {
-                return "A MotionLayout's axis comes round with keyframes at its ends alone, which are one place a "
+                return "A PlacementLayout's axis comes round with keyframes at its ends alone, which are one place a "
                     + "turn apart: nothing is blended between them."
             }
             return nil
@@ -137,14 +139,15 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
 
     /// The axes as the run works on them - each the hand moves, and each mapped alone - with what is wrong with the
     /// declarations, as the author is told it.
-    /// Design: docs/design/views/interaction.md#on-a-motion-layout
+    /// Design: docs/design/views/interaction.md#on-a-placement-layout
     private var worked: (hands: [Hand], complaints: [String], moving: [Interaction.Leaf]) {
         // What an interaction is refused for on any view is said by the interaction; the layout adds its own.
         // Whether the view in front measures a value is weighed where the element's declarations are whole.
         let said = declared?.standing { _ in nil }
         var complaints = (said?.complaints ?? []) + mappings.compactMap { $0.complaint }
         if curve != nil, !mappings.contains(where: { $0.keyframes != nil }) {
-            complaints.append("A MotionLayout was given an interpolation and no axis with keyframes: nothing is blended.")
+            complaints.append(
+                "A PlacementLayout was given an interpolation and no axis with keyframes: nothing is blended.")
         }
         // Every value that stands is the hand's, as on any view; those of the layout's own parameters are axes the
         // run works on.
@@ -232,7 +235,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
 
     /// The same, for items that are their own identity.
     ///
-    ///     MotionLayout(["Mural", "Ridge"], parameters: $turn) { Text($0) } placements: { context, _ in … }
+    ///     PlacementLayout(["Mural", "Ridge"], parameters: $turn) { Text($0) } placements: { context, _ in … }
     ///
     /// - Parameters:
     ///   - items: what to place, one view each.
@@ -252,7 +255,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// stood at when the hand, a throw or a movement took it away, then each snap the run passes on an axis the hand
     /// moves.
     ///
-    ///     MotionLayout(cards, id: \.name, parameters: $turn) { card in Face(card) } placements: { context, turn, segmentStart in
+    ///     PlacementLayout(cards, id: \.name, parameters: $turn) { card in Face(card) } placements: { context, turn, segmentStart in
     ///         // The card that stood in front leaves the way the run goes - `turn` above `segmentStart` or below.
     ///     }
     ///
@@ -458,7 +461,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// it turns about its middle - each view's place, its move along and its turn - and the hand over it turns
     /// with it, so the arithmetic stays left to right.
     ///
-    ///     MotionLayout(albums, id: \.title, parameters: $shown) { AlbumFace($0) } placements: { context, shown in … }
+    ///     PlacementLayout(albums, id: \.title, parameters: $shown) { AlbumFace($0) } placements: { context, shown in … }
     ///         .mirrorsRightToLeft(true)   // the next album stands on the left in Arabic
     ///
     /// A layout places its views as written unless it says so: a dial, a clock or a table of photos keeps its
@@ -534,7 +537,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// room, and how long it has stood still - an order changed as the hand crosses a slot moves the others, the
     /// held view staying under the hand.
     ///
-    ///     MotionLayout(icons, id: \.name, parameters: $board) { icon in
+    ///     PlacementLayout(icons, id: \.name, parameters: $board) { icon in
     ///         IconView(icon).interaction(.drag(.all, begins: .longPress))
     ///     } placements: { context, board in … }
     ///     .onItemDragUpdated { drag in move(drag.id, to: slot(at: drag.at, in: drag.bounds)) }
@@ -614,7 +617,8 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
 
         // Parameters handed in a state that name no axis move nothing; a layout placed by none is written so.
         if parameters != nil, Parameters.axes.isEmpty {
-            complain("A MotionLayout's parameters name no axes: `axes` lists the numbers the hand and the program move.")
+            complain(
+                "A PlacementLayout's parameters name no axes: `axes` lists the numbers the hand and the program move.")
         }
         let worked = self.worked
         for complaint in worked.complaints { complain(complaint) }
@@ -628,19 +632,19 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             ForEach(run.slots, identify: { $0.identity }) { slot in run.wrapped(slot) }
         }
         .modified { element in
-            element.describe(MotionLayoutContract.mirrorsRightToLeft, mirrors ? true : nil)
+            element.describe(PlacementLayoutContract.mirrorsRightToLeft, mirrors ? true : nil)
             // What a dismissal asked for ends with the layout.
             element.destroying.append { run.states.dismissals.orphan() }
             element.destroying.append { run.states.settles.orphan() }
             element.destroying.append { run.states.drags.orphan() }
-            element.setProgram(MotionLayoutContract.layout, definition: program)
+            element.setProgram(PlacementLayoutContract.layout, definition: program)
             // The hand is heard on the element itself, over every view, which still answers a tap: what it moves is
             // the host's to hold, by the program every view has for it.
             element.setProgram(ViewContract.interaction, definition: moving)
             // A view the hand takes by itself is its own drag, which the host tells the layout of: heard where
             // something asks to be told of it.
             if !run.dragged.isEmpty {
-                element.addHandler(MotionLayoutContract.itemDragUpdated) { gesture, at, velocity, still, child in
+                element.addHandler(PlacementLayoutContract.itemDragUpdated) { gesture, at, velocity, still, child in
                     run.item(
                         gesture, child: child, at: at.told, velocity: velocity.told, still: still.isFinite ? still : 0)
                 }
@@ -648,11 +652,11 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             // The layout came to rest, as its host sees it - no hand, the parameters where they are going, every
             // view at its place: every `onSettled` is told where the parameters stand.
             if !run.settled.isEmpty {
-                element.addHandler(MotionLayoutContract.settled) { lanes in run.rested(at: lanes) }
+                element.addHandler(PlacementLayoutContract.settled) { lanes in run.rested(at: lanes) }
             }
             // A view thrown away and out of the room: the host waits for this run, which ends with the handlers'.
             if !run.dismissals.isEmpty {
-                element.addHandler(MotionLayoutContract.itemDismissed, policy: .runConcurrently) { child, _, _ in
+                element.addHandler(PlacementLayoutContract.itemDismissed, policy: .runConcurrently) { child, _, _ in
                     await run.dismissed(child: child)
                 }
             }
@@ -672,7 +676,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     /// The body each view says it is (`layoutBody(_:)`), by its index: read off the view the first time a frame
     /// asks, and again after the view is built again - a state the view reads, a switch turning its body on, builds
     /// it again without the layout.
-    /// Design: docs/design/views/motion-layout.md#bodies
+    /// Design: docs/design/views/placement-layout.md#bodies
     private final class Bodies {
         private let read: @MainActor (Int) -> LayoutBody?
         private var bodies: [Int: LayoutBody?] = [:]
@@ -794,11 +798,11 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
 
     /// A size the layout said for itself, held to a size: a side that is no number, or below nought, is nought,
     /// said once.
-    /// Design: docs/design/views/motion-layout.md#a-size-of-its-own
+    /// Design: docs/design/views/placement-layout.md#a-size-of-its-own
     private static func held(_ answered: Size) -> Size {
         let side = { (side: Double) in side.isFinite ? max(0, side) : 0 }
         if !answered.width.isFinite || !answered.height.isFinite || answered.width < 0 || answered.height < 0 {
-            complain("A MotionLayout's measure answered a size that is none - a side below nought, or no number: "
+            complain("A PlacementLayout's measure answered a size that is none - a side below nought, or no number: "
                 + "that side is nought.")
         }
         return Size(width: side(answered.width), height: side(answered.height))
@@ -816,7 +820,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     }
 }
 
-extension MotionLayout {
+extension PlacementLayout {
     /// What every view's modifiers give back: the layout itself, so its own modifiers come after any of theirs.
     public typealias Modified = Self
 
@@ -835,10 +839,10 @@ extension MotionLayout {
     }
 }
 
-extension MotionLayout: WalkedView {
+extension PlacementLayout: WalkedView {
     /// The parts the walk reads, as a mirror would list them, with no mirror made: a mirror of a generic type works
     /// its fields' types out at every reading, and every render of a layout walks its engine
-    /// (`MotionLayoutTests.testTheLayoutNamesEveryPartAMirrorWould` holds the list to the fields).
+    /// (`PlacementLayoutTests.testTheLayoutNamesEveryPartAMirrorWould` holds the list to the fields).
     var walkedParts: [(label: String, value: Any)] {
         [
             ("_item", _item),
@@ -861,11 +865,11 @@ private extension Point {
 
 // MARK: - Placed by no parameters
 
-extension MotionLayout {
+extension PlacementLayout {
     /// A layout worked out of its room and its views alone: no parameters, no state of its own, nothing the hand
     /// or the program moves.
     ///
-    ///     MotionLayout(fields, id: \.name) { field in TextField(field.text) } placements: { context in
+    ///     PlacementLayout(fields, id: \.name) { field in TextField(field.text) } placements: { context in
     ///         plan(context.bounds.width, context.subviews)
     ///     }
     ///
@@ -893,7 +897,7 @@ extension MotionLayout {
 
     /// The same over items that are their own identity.
     ///
-    ///     MotionLayout([0, 1]) { index in TextField(index == 0 ? $name : $city) } placements: { context in … }
+    ///     PlacementLayout([0, 1]) { index in TextField(index == 0 ? $name : $city) } placements: { context in … }
     ///
     /// - Parameters:
     ///   - items: what the layout shows, in order.
@@ -927,11 +931,11 @@ extension MotionLayout {
 extension PropertyContainer {
     /// Ties a layout's parameters to the state they stand in, as a value the host animates; a layout placed by no
     /// parameters wears nothing, so no channel is made and nothing registered.
-    /// Design: docs/design/views/motion-layout.md#the-parameters
+    /// Design: docs/design/views/placement-layout.md#the-parameters
     func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {
         guard let channel = binding as? any ChannelBinding<Parameters> else { return modified { _ in } }
 
-        return channel.tie(MotionLayoutContract.parameters.token, of: self, direction: .inOut, door: .animated)
+        return channel.tie(PlacementLayoutContract.parameters.token, of: self, direction: .inOut, door: .animated)
     }
 }
 

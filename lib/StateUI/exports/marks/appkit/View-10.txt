@@ -60,13 +60,6 @@ Map.pointerPressed: ✓ hover on Map: handed to the host's recognizer or handler
 Map.pointerReleased: ✓ hover on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.presentationFrameChanged: ✅
 Map.transitionScope: ✅
-MotionLayout.droppedFileTypes: ✓ dropFiles on MotionLayout: the window's drop routing told the driver's files, no dragging session
-MotionLayout.filesDropped: ✓ dropFiles on MotionLayout: the window's drop routing told the driver's files, no dragging session
-MotionLayout.gridColumn: ✅
-MotionLayout.gridRow: ✅
-MotionLayout.heldChanged: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.layoutFrameChanged: ✅
 Path.interaction: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.layoutFrameChanged: ✅
 Path.tapCount: ✓ tap on Path: handed to the host's recognizer or handler, no NSEvent sent
@@ -76,6 +69,13 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutBody: ✅
 Picker.layoutFrameChanged: ✅
+PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the window's drop routing told the driver's files, no dragging session
+PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the window's drop routing told the driver's files, no dragging session
+PlacementLayout.gridColumn: ✅
+PlacementLayout.gridRow: ✅
+PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.layoutFrameChanged: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Polygon.area: ✅
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session

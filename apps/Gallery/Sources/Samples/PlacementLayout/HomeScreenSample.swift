@@ -116,7 +116,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 // board is the room however wide it grows. Each board is a
                 // keyframe: the icons are placed once a board, and between
                 // two they go straight - as the arithmetic says they do.
-                MotionLayout(icons, id: \.name, parameters: $board) { icon in
+                PlacementLayout(icons, id: \.name, parameters: $board) { icon in
                     // A VIEW OF ITS OWN: a new order builds no icon again,
                     // only the one opened or closed.
                     HomeTile(icon: icon, open: opened == icon.name, opened: $opened)
@@ -157,7 +157,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
             // THE DOTS wear the same parameters - one state, so one motion: they go
             // with the hand and with every throw, no body read of it.
-            MotionLayout(Array(0..<boards), parameters: $board) { _ in
+            PlacementLayout(Array(0..<boards), parameters: $board) { _ in
                 Rectangle()
                     .fill(Palette.text)
                     .cornerRadius(4)

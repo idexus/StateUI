@@ -4,26 +4,26 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `MotionLayoutContract` on a host: each view stands where the arithmetic puts it - one made with the layout sets out
-/// from its shared partner onto that place - the arithmetic is handed the room
+/// `PlacementLayoutContract` on a host: each view stands where the arithmetic puts it - one made with the layout sets
+/// out from its shared partner onto that place - the arithmetic is handed the room
 /// the layout was given and handed it again when it changes, measures its views as they stand by themselves and again
 /// when one is sized anew, the layout takes no size from its views but the one it measures, the phase the
 /// program sends travels there and is awaited - each axis of it on its own - a view under a press goes to the hand
 /// and is dismissed let go far enough, and a layout mirrored right to left stands its views and hears the hand
 /// turned about its middle. What a hand does to the number its interaction names is the View tier's.
-@_spi(Host) public enum MotionLayoutFamily: ConformanceFamily {
-    public static let name = "MotionLayout"
+@_spi(Host) public enum PlacementLayoutFamily: ConformanceFamily {
+    public static let name = "PlacementLayout"
 
     public static var cases: [ConformanceCase] {
         [
-            MemberCases.standsAlone("MotionLayout"),
+            MemberCases.standsAlone("PlacementLayout"),
             ConformanceCase("eachViewStandsWhereItsArithmeticPutsIt", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 let (first, second) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
                     VStack {
-                        MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                        PlacementLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                             Rectangle()
                                 .fill(index == 0 ? .red : .blue)
                                 .onEvent(ViewContract.layoutFrameChanged) { (index == 0 ? first : second).values.append($0) }
@@ -49,7 +49,7 @@
                 s.expect(apart(), [30, 10], "and where the second's placement stands it from the first")
             },
             ConformanceCase("aViewMadeWithItSetsOutFromItsPartnerOntoItsPlace", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ], needs: [
                 VerdictSubject(ViewContract.transitionID, on: RectangleContract.self),
                 VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
@@ -66,7 +66,7 @@
                             if opened.wrappedValue {
                                 Rectangle().fill(.red).transitionID(1).width(100).height(60).motionLaw(way)
                             } else {
-                                MotionLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
+                                PlacementLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { card in
                                     Rectangle()
                                         .fill(.blue)
                                         .transitionID(card)
@@ -100,13 +100,13 @@
                 s.expect(drawn.values.last.map(ViewFrameReport.size), [40, 40], "and lands on the place its arithmetic gives it")
             },
             ConformanceCase("itsArithmeticIsHandedItsRoomAgainWhenItChanges", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 let rooms = Received<Rect>()
                 let width = State(wrappedValue: 60.0)
                 s.start {
                     VStack {
-                        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                        PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                         } placements: { context, _ in
@@ -126,7 +126,7 @@
                 s.settle { rooms.values.last == Rect(x: 0, y: 0, width: 90, height: 40) }
                 s.expect(rooms.values.last, Rect(x: 0, y: 0, width: 90, height: 40), "and the new room it was given")
             },
-            ConformanceCase("itHasNoSizeOfItsOwn", proves: [VerdictSubject(MotionLayoutContract.self)]) { s in
+            ConformanceCase("itHasNoSizeOfItsOwn", proves: [VerdictSubject(PlacementLayoutContract.self)]) { s in
                 let (above, below) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
                     VStack {
@@ -135,7 +135,7 @@
                             .width(20)
                             .height(10)
                             .onEvent(ViewContract.layoutFrameChanged) { above.values.append($0) }
-                        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                        PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                                 .width(40)
@@ -166,13 +166,13 @@
                 s.expect(apart(), 10, "the view below right under the one above, whatever the layout's view needs")
             },
             ConformanceCase("itsArithmeticMeasuresItsViews", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 let (first, second) = (Received<[Double]>(), Received<[Double]>())
                 let width = State(wrappedValue: 40.0)
                 s.start {
                     VStack {
-                        MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                        PlacementLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                             if index == 0 {
                                 Rectangle()
                                     .fill(.red)
@@ -220,7 +220,7 @@
                 s.expect(apart(), [76, 0], "and the second after it")
             },
             ConformanceCase("aViewMeasuresAsItStandsByItself", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ], needs: [VerdictSubject(TextContract.self)]) { s in
                 let (alone, measured) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
@@ -228,7 +228,7 @@
                         Text("Measured words")
                             .horizontalAlignment(.start)
                             .onEvent(ViewContract.layoutFrameChanged) { alone.values.append($0) }
-                        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                        PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Text("Measured words")
                                 .onEvent(ViewContract.layoutFrameChanged) { measured.values.append($0) }
                         } placements: { context, _ in
@@ -257,15 +257,15 @@
                     "words measured for a layout are as large as the same words standing alone")
             },
             ConformanceCase("itsMeasureIsHandedTheHeightTheTreeStates", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 // Each layout says what its measure was handed for a height, and answers as tall: twenty where it
                 // was handed none.
                 let handed = Received<(String, Double?)>()
                 let frames = Received<[Double]>()
                 let room = State(wrappedValue: 70.0)
-                @MainActor func probe(_ tag: String) -> MotionLayout<[Int], Int, NoLayoutParameters> {
-                    MotionLayout([0]) { _ in
+                @MainActor func probe(_ tag: String) -> PlacementLayout<[Int], Int, NoLayoutParameters> {
+                    PlacementLayout([0]) { _ in
                         Rectangle().fill(.red)
                     } placements: { context in
                         [Placement(context.bounds)]
@@ -314,7 +314,7 @@
                 s.expect(tall(), 100, "the layout measured again in the same width")
             },
             ConformanceCase("itStandsAsTallAsItMeasuresInTheWidthItIsLaidOutTo", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 // Words three hundred points long: one line twenty tall, three lines where the room is narrower
                 // than two hundred and fifty.
@@ -323,7 +323,7 @@
                 let wide = State(wrappedValue: 200.0)
                 s.start {
                     VStack {
-                        MotionLayout([0]) { _ in
+                        PlacementLayout([0]) { _ in
                             Rectangle().fill(.red)
                         } placements: { context in
                             [Placement(context.bounds)]
@@ -352,7 +352,7 @@
                 s.expect(size(), [400, 20], "the room widened, it measures in the new width")
             },
             ConformanceCase("itsOwnSizeIsTheOneItMeasures", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ]) { s in
                 let (above, below) = (Received<[Double]>(), Received<[Double]>())
                 let height = State(wrappedValue: 30.0)
@@ -363,7 +363,7 @@
                             .width(20)
                             .height(10)
                             .onEvent(ViewContract.layoutFrameChanged) { above.values.append($0) }
-                        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                        PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                                 .width(40)
@@ -407,7 +407,7 @@
                 s.expect(apart(), 60, "and under the taller layout once its view grew")
             },
             ConformanceCase("aRowTurnedColumnKeepsItsFieldsAndTheKeyboard", proves: [
-                VerdictSubject(MotionLayoutContract.self), VerdictSubject(MotionLayoutContract.layout),
+                VerdictSubject(PlacementLayoutContract.self), VerdictSubject(PlacementLayoutContract.layout),
             ], needs: [
                 VerdictSubject(FocusElementContract.focus, on: "TextField"), VerdictSubject(TextElementContract.text, on: "TextField"),
             ]) { s in
@@ -417,7 +417,7 @@
                 s.start {
                     VStack {
                         // Placed by no parameters: the row turns a column by its room alone.
-                        MotionLayout([0, 1]) { index in
+                        PlacementLayout([0, 1]) { index in
                             TextField(index == 0 ? name.projectedValue : city.projectedValue)
                                 .width(150)
                                 .id(index == 0 ? "name" : "city")
@@ -455,12 +455,12 @@
                 s.expect(try s.held(TextElementContract.text, on: after), "Ada", "and the words typed in it")
             },
             ConformanceCase("mirroredRightToLeftItsViewsStandTurnedAboutItsMiddle", proves: [
-                VerdictSubject(MotionLayoutContract.mirrorsRightToLeft),
+                VerdictSubject(PlacementLayoutContract.mirrorsRightToLeft),
             ], needs: [VerdictSubject(VisualElementContract.layoutDirection, on: "Stack")]) { s in
                 let (first, second) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
                     VStack {
-                        MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                        PlacementLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                             Rectangle()
                                 .fill(index == 0 ? .red : .blue)
                                 .onEvent(ViewContract.layoutFrameChanged) { (index == 0 ? first : second).values.append($0) }
@@ -487,14 +487,14 @@
                 s.expect(apart(), [-30, 10], "the second the mirror of where it is written from the first")
             },
             ConformanceCase("thePhaseTravelsWhereTheProgramSendsIt", proves: [
-                VerdictSubject(MotionLayoutContract.parameters),
+                VerdictSubject(PlacementLayoutContract.parameters),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = DriverClock()
                 let phase = State(wrappedValue: 0.0)
                 let (handed, arrived) = (Received<Double>(), Received<MotionResult>())
                 s.start(clock: clock) {
                     VStack {
-                        MotionLayout([0], parameters: phase.projectedValue) { _ in
+                        PlacementLayout([0], parameters: phase.projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                         } placements: { _, phase in
@@ -527,9 +527,9 @@
                 s.expect(arrived.values, [.reached(.animated)], "and a move of it awaited until it arrived")
             },
             ConformanceCase("aRunSentOnTellsItsRestOnceWhereItStands", proves: [
-                VerdictSubject(MotionLayoutContract.settled),
+                VerdictSubject(PlacementLayoutContract.settled),
             ], needs: [
-                VerdictSubject(MotionLayoutContract.parameters),
+                VerdictSubject(PlacementLayoutContract.parameters),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
                 let clock = DriverClock()
@@ -537,7 +537,7 @@
                 let rested = Received<Double>()
                 s.start(clock: clock) {
                     VStack {
-                        MotionLayout([0], parameters: phase.projectedValue) { _ in
+                        PlacementLayout([0], parameters: phase.projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                         } placements: { _, phase in
@@ -569,14 +569,14 @@
                 s.expect(rested.values, [4], "told once, where its parameters rest")
             },
             ConformanceCase("eachAxisOfThePhaseTravelsOnItsOwn", proves: [
-                VerdictSubject(MotionLayoutContract.parameters),
+                VerdictSubject(PlacementLayoutContract.parameters),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let clock = DriverClock()
                 let phase = State(wrappedValue: Orbit())
                 let (handed, arrived) = (Received<Orbit>(), Received<MotionResult>())
                 s.start(clock: clock) {
                     VStack {
-                        MotionLayout([0], parameters: phase.projectedValue) { _ in
+                        PlacementLayout([0], parameters: phase.projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                         } placements: { _, phase in
@@ -615,8 +615,8 @@
                 s.expect(handed.values.last, Orbit(turn: 4, zoom: 2), "both where they were sent")
             },
             ConformanceCase("mirroredRightToLeftTheHandMovesTheRunTheOtherWay", proves: [
-                VerdictSubject(MotionLayoutContract.mirrorsRightToLeft),
-            ], needs: [VerdictSubject(ViewContract.interaction, on: MotionLayoutContract.self), VerdictSubject(VisualElementContract.layoutDirection, on: "Stack")]) { s in
+                VerdictSubject(PlacementLayoutContract.mirrorsRightToLeft),
+            ], needs: [VerdictSubject(ViewContract.interaction, on: PlacementLayoutContract.self), VerdictSubject(VisualElementContract.layoutDirection, on: "Stack")]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, mirrored: true)
 
@@ -627,13 +627,13 @@
                 s.expect(phase.wrappedValue, 1, "on, the hand going the mirror's way")
             },
             ConformanceCase("anAxisOfKeyframesAloneLeavesTheHandAlone", proves: [
-                VerdictSubject(MotionLayoutContract.self),
+                VerdictSubject(PlacementLayoutContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let arrangement = State(wrappedValue: 0.0)
                 let (clock, handed) = (DriverClock(), Received<Double>())
                 s.start(clock: clock) {
                     VStack {
-                        MotionLayout([0], parameters: arrangement.projectedValue) { _ in
+                        PlacementLayout([0], parameters: arrangement.projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
                         } placements: { _, at in
@@ -650,7 +650,7 @@
                     .motionLaw(.eased(.milliseconds(200), curve: .linear), for: arrangement.projectedValue)
                 }
                 s.settle { handed.values.last == 0 }
-                let layout = try s.element(ofType: .motionLayout)
+                let layout = try s.element(ofType: .placementLayout)
 
                 // Declared with keyframes and no input: the hand passes it by, the program moves it.
                 try s.perform(.sweep(by: Point(x: -140, y: 0), velocity: Point(x: -600, y: 0)), on: layout)
@@ -663,7 +663,7 @@
                 s.expect(handed.values.last, 1, "the program moves it to its keyframe")
             },
             ConformanceCase("aLongPressTakesTheViewUnderItToTheHand", proves: [
-                VerdictSubject(MotionLayoutContract.itemDragUpdated),
+                VerdictSubject(PlacementLayoutContract.itemDragUpdated),
             ], needs: [VerdictSubject(ViewContract.interaction, on: RectangleContract.self)]) { s in
                 let (clock, phase, told) = (DriverClock(), State(wrappedValue: 0.0), Received<String>())
                 let view = try itemLayout(s, clock: clock, phase: phase, drag: .drag(.all, begins: .longPress), told: told)
@@ -682,7 +682,7 @@
                 s.expect(phase.wrappedValue, 0, "the run stands")
             },
             ConformanceCase("aFirstMoveAcrossTakesTheViewUnderThePress", proves: [
-                VerdictSubject(MotionLayoutContract.itemDragUpdated),
+                VerdictSubject(PlacementLayoutContract.itemDragUpdated),
             ], needs: [VerdictSubject(ViewContract.interaction, on: RectangleContract.self)]) { s in
                 let (clock, phase, told) = (DriverClock(), State(wrappedValue: 0.0), Received<String>())
                 let view = try itemLayout(
@@ -699,10 +699,10 @@
                 s.expect(phase.wrappedValue, 0, "the run stands")
             },
             ConformanceCase("aViewLetGoFarEnoughIsDismissed", proves: [
-                VerdictSubject(MotionLayoutContract.itemDismissed),
+                VerdictSubject(PlacementLayoutContract.itemDismissed),
             ], needs: [
                 VerdictSubject(ViewContract.interaction, on: RectangleContract.self),
-                VerdictSubject(MotionLayoutContract.itemDragUpdated),
+                VerdictSubject(PlacementLayoutContract.itemDragUpdated),
             ]) { s in
                 let (clock, phase, told) = (DriverClock(), State(wrappedValue: 0.0), Received<String>())
                 let view = try itemLayout(
@@ -733,7 +733,7 @@ private func itemLayout(
 ) throws -> MountedElement {
     s.start(clock: clock) {
         VStack {
-            let layout = MotionLayout([0, 1, 2], parameters: phase.projectedValue) { index in
+            let layout = PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { index in
                 Rectangle()
                     .fill(.red)
                     .interaction(drag)

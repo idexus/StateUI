@@ -1,6 +1,6 @@
-# Motion layout
+# Placement layout
 
-`MotionLayout` is the center of a layout's motion: a run of views, the
+`PlacementLayout` is the center of a layout's motion: a run of views, the
 application's arithmetic that places them on the host's frames, the parameters the
 arithmetic is worked out from, and the hand that moves the parameters. A ring, a
 fan, a wheel of cards, a timeline and a gallery are one layout with different
@@ -11,7 +11,7 @@ owners every other moving value has
 ([architecture](../architecture.md#a-moving-value-has-three-owners)).
 
 ```text
-  MotionLayout - the element, a host's ZStack, wearing the parameters   ◀── the host animates it,
+  PlacementLayout - the element, a host's ZStack, wearing the parameters   ◀── the host animates it,
    │             and saying what the hand moves of them (interaction)        and holds it under the hand
    ├── holder ── the author's view [ + the shade, second ]   ◀─┐
    └── …                                                       ├─ one run of placements,
@@ -20,19 +20,19 @@ owners every other moving value has
 
 ## The element
 
-The layout is an element of its own, `MotionLayoutContract`, which every host
+The layout is an element of its own, `PlacementLayoutContract`, which every host
 stands on its ZStack: children one over another, each where the run its
 layout program answers puts it
 ([a layout's program](../core/layout-program.md)), or in the whole room until
 a run comes. It is the element an author's modifiers reach - a background, a
 border, a clip - so the node its contract describes is the one the author
 writes on, and its row in the matrix is proven by its own family. It wears
-the parameters both ways (`MotionLayoutContract.parameters`), so the host layer
+the parameters both ways (`PlacementLayoutContract.parameters`), so the host layer
 moves them on their state's channel, under the law declared for its binding,
 and says every frame where they stand; no host draws it, and every host records it realized alike.
 
 It takes the room its layout gives it, whatever its views need
-(host/layout.md, a motion layout), unless it says a size
+(host/layout.md, a placement layout), unless it says a size
 ([a size of its own](#a-size-of-its-own)). The views stand where arithmetic
 of that room puts them, so a size taken from where they stand would feed
 the room the arithmetic is worked out from.
@@ -49,12 +49,12 @@ them keeps every host's ZStack to the one rule it already has.
 
 ## Right to left
 
-A motion layout places its views as its arithmetic writes them, laid out
+A placement layout places its views as its arithmetic writes them, laid out
 either way: its placements are the author's moves and turns, and StateUI
 turns no transform or drawing right to left - a dial, a clock, a light table
 or a body thrown about would come out the other way round. Which way the
 hand moves the run is the author's arithmetic too. A layout in reading order
-says so (`mirrorsRightToLeft(true)`, `MotionLayoutContract.mirrorsRightToLeft`):
+says so (`mirrorsRightToLeft(true)`, `PlacementLayoutContract.mirrorsRightToLeft`):
 laid out right to left, the host layer turns its run about the room's middle
 and tells it the hand the mirror's way, by the rule every layout follows
 (host/layout.md, right to left), so the arithmetic is written left to right
@@ -243,7 +243,7 @@ three:
 ```
 
 The layout says one for every view (`.layoutBodies(_:)`, the member every
-layout has, `LayoutContract.layoutBodies`; a motion layout that says none
+layout has, `LayoutContract.layoutBodies`; a placement layout that says none
 is `.onChange()` - the standard spring, 300 ms critically damped), and a
 view says its own (`.layoutBody(_:)`, `ViewContract.layoutBody`), which
 wins: a view with a body in a layout of none travels, one with none in a
@@ -300,7 +300,7 @@ body is on its way - whatever moved it: the program's movement, the hand's
 throw, a change, a view let go. The host layer sees all of it, so it is the
 one that says so ([at rest](../host/layout.md#at-rest)): coming to rest
 after it moved, the element tells the layout once
-(`MotionLayoutContract.settled`), with the numbers its parameters rest at,
+(`PlacementLayoutContract.settled`), with the numbers its parameters rest at,
 after the frame that shows it. The layout hears it only where an
 `.onSettled` is written, and tells each, its runs owned by the layout and
 orphaned as it leaves (`Run.rested`). Laid out at rest, it tells nothing.
@@ -383,7 +383,7 @@ Parameters lent that name no axes are said.
 ## Placed by no parameters
 
 A layout worked out of its room and its views alone is lent nothing:
-`MotionLayout(items) { … } placements: { context in … }`, its `measure`
+`PlacementLayout(items) { … } placements: { context in … }`, its `measure`
 handed the room offered and the views. Its parameters' type is `NoLayoutParameters`,
 which the initializer fixes.
 
@@ -396,7 +396,7 @@ which the initializer fixes.
 
 With no parameters lent the layout holds no binding, and everything that
 reaches a state is absent, not empty: its element ties nothing to
-`MotionLayoutContract.parameters`, its entry on the cycle follows its slot and
+`PlacementLayoutContract.parameters`, its entry on the cycle follows its slot and
 what `following(_:)` names, the arithmetic is handed `NoLayoutParameters()`, and no
 one is told where parameters are going. The host reads a layout no numbers
 move (`MountedElement.programSamples` is nil) and asks its program where it
@@ -435,7 +435,7 @@ axis: how far the mapping runs (`range`), where its layout is worked out
 the mapping comes round (`periodic`) - the keyframes and the segments both an
 `AxisValues`, places on the axis. It says nothing of the hand: what moves an
 axis, how far, where it rests and how it goes on let go is the layout's one
-`.interaction(_:)` ([interaction](interaction.md#on-a-motion-layout)), whose
+`.interaction(_:)` ([interaction](interaction.md#on-a-placement-layout)), whose
 range is the hand's own and may be another than the mapping's. The run works
 on one record an axis (`Hand`), made of both: an axis the interaction moves,
 mapped or not, and an axis mapped alone, which the program moves - the
@@ -548,7 +548,7 @@ cross rather than at half way.
 ## The hand
 
 What the hand moves of the parameters is declared with the layout
-(`interaction(_:)`, [interaction.md](interaction.md#on-a-motion-layout)) and
+(`interaction(_:)`, [interaction.md](interaction.md#on-a-placement-layout)) and
 handed to the host as the element's program
 (`ViewContract.interaction`, every view's); the hand itself is the host layer's -
 the hold, the move, the rest, the throw

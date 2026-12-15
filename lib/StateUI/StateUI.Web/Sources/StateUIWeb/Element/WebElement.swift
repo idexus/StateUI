@@ -25,7 +25,7 @@ final class WebElement: NativeElement {
     /// Whether the view's size changing is followed, for a frame the tree reads.
     var observesSize = false
 
-    /// The width the browser gave a motion layout's box when its program's size was last written for it.
+    /// The width the browser gave a placement layout's box when its program's size was last written for it.
     var programWidthWritten: Double?
 
     /// A page's bottom view over its foot, made once one is declared.

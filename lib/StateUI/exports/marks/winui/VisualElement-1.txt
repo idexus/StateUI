@@ -29,12 +29,12 @@ Map.maximumHeight: 🧩
 Map.maximumWidth: 🧩
 Map.minimumHeight: 🧩
 Map.minimumWidth: 🧩
-MotionLayout.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-MotionLayout.layoutDirection: ✅
 Path.accessibilityLabel: ✅
 Path.scaleY: ✅
 Picker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Picker.accessibilityActions: – UI Automation offers no action of an application's own words.
+PlacementLayout.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+PlacementLayout.layoutDirection: ✅
 Polygon.accessibilityPresence: ✅
 Polygon.opacity: ✅
 Polyline.ignoresInput: ✅

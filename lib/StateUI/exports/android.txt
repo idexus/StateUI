@@ -104,13 +104,6 @@ Line
   lineWidth
   stroke
   to
-MotionLayout
-  clipsContent
-  ignoresInput
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Path
   contentMode
   dash
@@ -140,6 +133,13 @@ Picker
   closed()
   opened()
   selectedIndexChanged()
+PlacementLayout
+  clipsContent
+  ignoresInput
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Polygon
   contentMode
   dash

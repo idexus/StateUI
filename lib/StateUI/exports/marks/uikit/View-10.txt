@@ -60,13 +60,6 @@ Map.pointerPressed: ✓ hover on Map: the view's listening handed the recognizer
 Map.pointerReleased: ✓ hover on Map: the view's listening handed the recognizer's states, no touch sent
 Map.presentationFrameChanged: ✅
 Map.transitionScope: ✅
-MotionLayout.droppedFileTypes: ✓ dropFiles on MotionLayout: the drop interaction's handler told the driver's files, no drag session
-MotionLayout.filesDropped: ✓ dropFiles on MotionLayout: the drop interaction's handler told the driver's files, no drag session
-MotionLayout.gridColumn: ✅
-MotionLayout.gridRow: ✅
-MotionLayout.heldChanged: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.layoutFrameChanged: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrameChanged: ✅
 Path.tapCount: ✓ tap on Path: the view's listening handed the recognizer's states, no touch sent
@@ -76,6 +69,13 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutBody: ✅
 Picker.layoutFrameChanged: ✅
+PlacementLayout.droppedFileTypes: ✓ dropFiles on PlacementLayout: the drop interaction's handler told the driver's files, no drag session
+PlacementLayout.filesDropped: ✓ dropFiles on PlacementLayout: the drop interaction's handler told the driver's files, no drag session
+PlacementLayout.gridColumn: ✅
+PlacementLayout.gridRow: ✅
+PlacementLayout.heldChanged: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.layoutFrameChanged: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Polygon.area: ✅
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session

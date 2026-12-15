@@ -75,8 +75,8 @@ extension MountedElement {
         return HostPlacements(places: programPlaces, direction: placementDirection)
     }
 
-    /// The direction a motion layout's placements and the hand over them stand in: right to left only where the
-    /// layout mirrors (`MotionLayoutContract.mirrorsRightToLeft`) and lays out right to left - as written otherwise.
+    /// The direction a placement layout's placements and the hand over them stand in: right to left only where the
+    /// layout mirrors (`PlacementLayoutContract.mirrorsRightToLeft`) and lays out right to left - as written otherwise.
     /// Design: docs/design/host/layout.md#right-to-left
     public var placementDirection: LayoutDirection {
         value(.mirrorsRightToLeft)?.bool == true ? layoutDirection : .leftToRight

@@ -53,7 +53,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
 
         return Grid {
             Grid {
-                MotionLayout(running, id: \.name, parameters: $turn) { app in
+                PlacementLayout(running, id: \.name, parameters: $turn) { app in
                     AppCard(app: app, index: running.firstIndex(of: app) ?? 0, turn: $turn)
                 } placements: { context, turn in
                     (0..<count).map { place($0, turn, context.bounds) }

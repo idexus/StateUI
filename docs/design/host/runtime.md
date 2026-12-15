@@ -320,7 +320,7 @@ The acts come last. During a display frame they wait for its presentation, so
 an act lands on the interface its handler just changed.
 
 The cycle a render asks for runs in the same turn, once, before anything is
-drawn: a motion layout's run of the views the render put in stands with them.
+drawn: a placement layout's run of the views the render put in stands with them.
 Left to the next frame, the toolkit would draw the new views by a run worked
 out for the old - each placed by position, so a view put in at the front
 would stand where the one now after it is, and the last in no place at all,

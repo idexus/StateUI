@@ -1,4 +1,4 @@
-// listing: MotionLayoutSample
+// listing: PlacementLayoutSample
 import StateUIFoundation
 // listing: end
 import StateUI
@@ -6,17 +6,17 @@ import StateUI
 /// A layout of the author's own: a few lines of arithmetic say where each
 /// card goes and how it is turned, and the host puts every card there on its
 /// own frames.
-struct MotionLayoutSample: SampleContent, ExampleContent {
-    static let id = "motionLayout"
-    static let title = "MotionLayout"
-    static let summary = "MotionLayout puts each view where arithmetic of yours says - here, a ring seen from above."
+struct PlacementLayoutSample: SampleContent, ExampleContent {
+    static let id = "placementLayout"
+    static let title = "PlacementLayout"
+    static let summary = "PlacementLayout puts each view where arithmetic of yours says - here, a ring seen from above."
 
-    // listing: MotionLayoutSample
+    // listing: PlacementLayoutSample
     /// The cards: the gallery's groups, each its name and its picture as the
     /// home page shows it.
     static let cards: [Card] = [
         Card(name: "Layout", art: "cat_layout.png"),
-        Card(name: "Motion Layout", art: "cat_motionlayout.png"),
+        Card(name: "Placement Layout", art: "cat_placementlayout.png"),
         Card(name: "Styles", art: "cat_styles.png"),
         Card(name: "Shapes", art: "cat_shapes.png"),
         Card(name: "Media", art: "cat_media.png"),
@@ -117,7 +117,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
 
     /// The card the ring last came to rest on - every card and the ring
     /// still - told once each rest.
-    @State private var rested = MotionLayoutSample.cards.count / 2
+    @State private var rested = PlacementLayoutSample.cards.count / 2
 
     /// WHICH CARD IS AT THE FRONT - the parameters, two-way: `Back` and `Next`
     /// write it and the ring travels there, under the motion said here; the
@@ -125,7 +125,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     /// starts on the middle card, and it has no end: a turn on, it is the same
     /// card again.
     @State private var turn =
-        Double(MotionLayoutSample.cards.count / 2)
+        Double(PlacementLayoutSample.cards.count / 2)
 
     /// The device - a phone's cards carry their names alone, smaller.
     @Environment(\.device) private var device
@@ -140,7 +140,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     // placed in whatever it is given.
     static let fills = true
 
-    // listing: MotionLayoutSample
+    // listing: PlacementLayoutSample
     var body: some View {
         // A GRID rather than a stack: the board takes whatever room is left
         // over, which a stack cannot give a child - and a ring wants it all.
@@ -221,7 +221,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
 
     /// The ring of cards and its dots, placed by the arithmetic below.
     private var ring: some View {
-        MotionLayout(Self.pieces, parameters: $turn) { piece in
+        PlacementLayout(Self.pieces, parameters: $turn) { piece in
             switch piece {
             case .card(let index):
                 // A BODY FOLLOWING ITS PLACE: carried by the ring, the card lags
@@ -432,7 +432,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("`MotionLayout` builds one view per item from its closure, and its "
+            Text("`PlacementLayout` builds one view per item from its closure, and its "
                 + "arithmetic answers a `Placement` for each - where it goes, and how it is "
                 + "turned, scaled, faded, shaded and stacked - from the room it was given and "
                 + "its parameters. That is the whole layout: the ring standing in space, seen from "

@@ -26,15 +26,15 @@ ItemsView.tapped: ✓ pressDown on ItemsView: the relay's report of the press ha
 Line.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Line.transitionID: ✅
 Map.tapped: 🧩
-MotionLayout.interaction: does not apply - notch on MotionLayout - A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch
-MotionLayout.layoutBody: ✅
-MotionLayout.tapCount: ✓ tap on MotionLayout: the relay's report of the tap handed to the host, no pointer sent
-MotionLayout.tapped: ✓ tap on MotionLayout: the relay's report of the tap handed to the host, no pointer sent
 Path.layoutBody: ✅
 Path.tapCount: ✓ tap on Path: the relay's report of the tap handed to the host, no pointer sent
 Path.tapped: ✓ tap on Path: the relay's report of the tap handed to the host, no pointer sent
 Picker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.transitionID: ✅
+PlacementLayout.interaction: does not apply - notch on PlacementLayout - A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch
+PlacementLayout.layoutBody: ✅
+PlacementLayout.tapCount: ✓ tap on PlacementLayout: the relay's report of the tap handed to the host, no pointer sent
+PlacementLayout.tapped: ✓ tap on PlacementLayout: the relay's report of the tap handed to the host, no pointer sent
 Polygon.tapped: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
 Polyline.horizontalAlignment: ✅
 Polyline.layoutFrameChanged: ✅

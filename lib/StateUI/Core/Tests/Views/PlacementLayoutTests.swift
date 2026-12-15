@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout: what its arithmetic is handed, where the run puts each child, how the program and the hand move
+// A placement layout: what its arithmetic is handed, where the run puts each child, how the program and the hand move
 // the phase, and what it says of an answer it cannot use. The gallery's tests hold the hand at full length.
 
 import XCTest
@@ -9,7 +9,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class MotionLayoutTests: XCTestCase {
+final class PlacementLayoutTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
@@ -30,7 +30,7 @@ final class MotionLayoutTests: XCTestCase {
     /// named would be an input never compared, or a state never kept.
     func testTheLayoutNamesEveryPartAMirrorWould() {
         let turn = State(wrappedValue: 0.0)
-        let layout = MotionLayout([1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let layout = PlacementLayout([1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
             .interaction(
                 .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...1))
 
@@ -40,7 +40,7 @@ final class MotionLayoutTests: XCTestCase {
     /// `.motionLaw` ON THE LAYOUT IS EVERY VIEW'S OWN, before a common modifier or after it: the parameters' law is
     /// their state's alone.
     func testMotionOnTheLayoutIsEveryViewsOwnInAnyOrder() {
-        let layout = MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+        let layout = PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
 
         let first = layout.motionLaw(.none).height(200)
         let last = layout.height(200).motionLaw(.none)
@@ -54,7 +54,7 @@ final class MotionLayoutTests: XCTestCase {
     /// stands, a new one takes a number never given, and naming one spells nothing.
     func testASlotIsItsItemsOwnIdentity() {
         let tags = [Tag(1), Tag(2)]
-        let layout = MotionLayout(tags, parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+        let layout = PlacementLayout(tags, parameters: State(wrappedValue: 0.0).projectedValue) { _ in
             Rectangle()
                 .fill(.red)
         } placements: { _, _ in [] }
@@ -90,7 +90,7 @@ final class MotionLayoutTests: XCTestCase {
         let handed = Handed()
 
         _ = bench.laid(Renders(), {
-            MotionLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { context, phase in
+            PlacementLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { context, phase in
                 handed.rooms.append(context.bounds)
                 handed.phases.append(phase)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10)), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
@@ -106,7 +106,7 @@ final class MotionLayoutTests: XCTestCase {
     func testTheRunPlacesTheViewsAlone() {
         let turn = State(wrappedValue: 0.0)
         let (_, run) = bench.laid(Renders(), {
-            MotionLayout([1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10), zIndex: 5), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
             .interaction(
@@ -123,12 +123,12 @@ final class MotionLayoutTests: XCTestCase {
     func testTheHandIsHeardOnTheElementItself() throws {
         let turn = State(wrappedValue: 0.0)
         let patch = Renders().render(
-            MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
+            PlacementLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .interaction(
                     .value(turn.projectedValue, gesture: .translation(.vertical, unit: .points(100)))
                         .reversed(true).range(0...1).snaps(.every(1)))
                 .node)
-        let layout = try XCTUnwrap(patch.first(.motionLayout))
+        let layout = try XCTUnwrap(patch.first(.placementLayout))
 
         XCTAssertEqual(layout.moved.map(\.gesture), [.translation(.vertical, unit: .points(100), swipes: false)])
         XCTAssertNil(patch.first(.scrollView), "nothing scrolls under the hand")
@@ -137,11 +137,11 @@ final class MotionLayoutTests: XCTestCase {
     /// A LAYOUT PLACES AS WRITTEN UNLESS IT MIRRORS RIGHT TO LEFT: the element says so only where the author asks.
     func testALayoutPlacesAsWrittenUnlessItMirrorsRightToLeft() throws {
         func layout(_ mirrors: Bool?) throws -> HostPatch {
-            var layout = MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
+            var layout = PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             if let mirrors { layout = layout.mirrorsRightToLeft(mirrors) }
-            return try XCTUnwrap(Renders().render(layout.node).first(.motionLayout))
+            return try XCTUnwrap(Renders().render(layout.node).first(.placementLayout))
         }
 
         XCTAssertNil(try layout(nil).properties[.mirrorsRightToLeft], "as written")
@@ -152,7 +152,7 @@ final class MotionLayoutTests: XCTestCase {
     /// AN ANSWER OF THE WRONG LENGTH IS SAID AND MADE TO FIT: one placement a view, the rest at the top left.
     func testAnAnswerOfTheWrongLengthIsSaidAndMadeToFit() {
         let (_, run) = bench.laid(Renders(), {
-            MotionLayout([1, 2, 3], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 5, y: 5, width: 10, height: 10))] }.node
+            PlacementLayout([1, 2, 3], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 5, y: 5, width: 10, height: 10))] }.node
         })
 
         XCTAssertEqual(run.prefix(3).map(\.bounds), [Rect(x: 5, y: 5, width: 10, height: 10), .zero, .zero])
@@ -166,12 +166,12 @@ final class MotionLayoutTests: XCTestCase {
         turned.opacity = .nan
         let placed = turned
         let (_, run) = bench.laid(Renders(), {
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [placed] }.node
+            PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [placed] }.node
         })
 
         XCTAssertEqual(run.first?.bounds, Rect(x: 5, y: 0, width: 0, height: 10))
         XCTAssertEqual(run.first?.opacity, 1)
-        XCTAssertTrue(hasComplained("A MotionLayout's placements answered a number that is not finite"))
+        XCTAssertTrue(hasComplained("A PlacementLayout's placements answered a number that is not finite"))
     }
 
     // MARK: - The phase
@@ -182,12 +182,12 @@ final class MotionLayoutTests: XCTestCase {
         let phase = State(wrappedValue: 0.0)
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
+            PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .node
         }
 
         let (patch, _) = bench.laid(renders, tree)
-        let worn = try XCTUnwrap(patch.first(.motionLayout)?.driven?[.parameters])
+        let worn = try XCTUnwrap(patch.first(.placementLayout)?.driven?[.parameters])
 
         XCTAssertEqual(worn.direction, .inOut)
         XCTAssertEqual(worn.door, .animated)
@@ -205,7 +205,7 @@ final class MotionLayoutTests: XCTestCase {
         let phase = State(wrappedValue: 0.0)
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, phase in
+            PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, phase in
                 handed.phases.append(phase)
                 return [Placement(Rect(x: phase * 10, y: 0, width: 10, height: 10))]
             }
@@ -213,7 +213,7 @@ final class MotionLayoutTests: XCTestCase {
         }
 
         let (patch, _) = bench.laid(renders, tree)
-        let worn = try XCTUnwrap(patch.first(.motionLayout)?.driven?[.parameters]?.state)
+        let worn = try XCTUnwrap(patch.first(.placementLayout)?.driven?[.parameters]?.state)
 
         phase.wrappedValue = 2
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
@@ -234,7 +234,7 @@ final class MotionLayoutTests: XCTestCase {
     private func handTree(
         _ phase: State<Double>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues? = .every(1)
     ) -> Node {
-        MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+        PlacementLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             handed?.phases.append(at)
             return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
@@ -252,13 +252,13 @@ final class MotionLayoutTests: XCTestCase {
         let renders = Renders()
         let turn = State(wrappedValue: 0.0)
         let patch = renders.render(
-            MotionLayout([7, 8], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([7, 8], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .interaction(
                     .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(100)))
                         .reversed(true).range(0...1).snaps(.every(1)))
                 .onItemActivated { heard.append($0) }
                 .node)
-        let layout = try XCTUnwrap(patch.first(.motionLayout))
+        let layout = try XCTUnwrap(patch.first(.placementLayout))
         let tap = try XCTUnwrap(layout.children[1].events?[.tapped])
 
         XCTAssertTrue(renders.fire(tap))
@@ -272,11 +272,11 @@ final class MotionLayoutTests: XCTestCase {
         var heard: [String] = []
         let renders = Renders()
         let patch = renders.render(
-            MotionLayout([7, 8], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([7, 8], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .onItemActivated { heard.append("\($0) first") }
                 .onItemActivated(policy: .runConcurrently) { heard.append("\($0) second") }
                 .node)
-        let tap = try XCTUnwrap(patch.first(.motionLayout)?.children[1].events?[.tapped])
+        let tap = try XCTUnwrap(patch.first(.placementLayout)?.children[1].events?[.tapped])
 
         XCTAssertTrue(renders.fire(tap))
         _ = await settle()

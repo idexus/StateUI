@@ -33,7 +33,7 @@ final class LaneLawTests: XCTestCase {
 
     private func tree(_ orbit: State<Orbit>, _ declared: Declared) -> () -> Node {
         {
-            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .motionLaw(declared.law, for: orbit.projectedValue)

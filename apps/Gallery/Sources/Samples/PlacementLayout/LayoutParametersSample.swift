@@ -77,7 +77,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
 
     /// The cards, placed from both axes of the parameters.
     private var cards: some View {
-        MotionLayout(Array(Self.cards.indices), parameters: $deal) { index in
+        PlacementLayout(Array(Self.cards.indices), parameters: $deal) { index in
             face(index)
         } placements: { context, deal in
             Self.cards.indices.map { place($0, deal, context.bounds) }

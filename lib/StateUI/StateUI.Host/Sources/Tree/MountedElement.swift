@@ -25,7 +25,7 @@
     /// The element that holds this one.
     public private(set) weak var parent: MountedElement?
 
-    /// The elements this one holds, in order - a grid's, a ZStack's and a motion layout's in the order they are
+    /// The elements this one holds, in order - a grid's, a ZStack's and a placement layout's in the order they are
     /// drawn, by `zIndex`, ties in the order written.
     public private(set) var children: [MountedElement] = []
 
@@ -852,7 +852,7 @@
     /// Design: docs/design/host/layout.md#right-to-left
     func directionTurned(arrangingItself: Bool) {
         native.directionChanged()
-        // A motion layout's run stands in its direction: presented again, it turns with it.
+        // A placement layout's run stands in its direction: presented again, it turns with it.
         if !ownPlacementProperties.isEmpty { native.presentFrame(ownPlacementProperties) }
         if arrangingItself, !children.isEmpty { native.arrangeChildren() }
         for child in children where child.inheritsDirection {
@@ -869,7 +869,7 @@
     private var zIndex: Double { number(.zIndex) ?? 0 }
 
     /// The layouts whose children can overlap, drawn in `zIndex` order.
-    static let layered: Set<NodeType> = [.grid, .zStack, .motionLayout]
+    static let layered: Set<NodeType> = [.grid, .zStack, .placementLayout]
 
     /// Every one of `previous` that is no longer a child leaves: kept as it goes where it exits by a transition
     /// and this element's view keeps one, else gone at once. `presented` is how the views stood before.
@@ -1147,7 +1147,7 @@
 
     /// Presents `changed` on a frame and says what that asks around the element, the same on every host: its own
     /// presentation; its parent's arrangement where it moved in its slot or shows no view of its own, being drawn
-    /// by its parent's; the window's chrome where the chrome shows what moved. A motion layout's phase moves its
+    /// by its parent's; the window's chrome where the chrome shows what moved. A placement layout's phase moves its
     /// children through its run's places alone.
     /// Design: docs/design/host/tree.md#a-frame-arranges-what-moved
     private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
@@ -1264,9 +1264,9 @@
         values.words = showsContent ? .none : NodeType.laidOutWords[type] ?? .none
         values.wordsAnchor = wordsAnchor
         values.cutsWords = values.words != .bare || value(.background).map { $0 != .nothing } == true
-        // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
+        // Its own body wins; else what its layout says for every child. A placement layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.
-        if parent?.parent?.type != .motionLayout {
+        if parent?.parent?.type != .placementLayout {
             values.body = value(ViewContract.layoutBody.token).flatMap(LayoutBody.init(memberValue:))
                 ?? parent?.value(LayoutContract.layoutBodies.token).flatMap(LayoutBody.init(memberValue:))
         }

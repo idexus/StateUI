@@ -10,9 +10,9 @@ Image.style: ✅
 ItemsView.style: ✅
 Line.style: ✅
 Map.style: ✅
-MotionLayout.style: ✅
 Path.style: ✅
 Picker.style: ✅
+PlacementLayout.style: ✅
 Polygon.style: ✅
 Polyline.style: ✅
 ProgressBar.style: ✅

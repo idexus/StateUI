@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Motion layouts a hand moves, as the cases of a hand over a layout stand them.
+/// Placement layouts a hand moves, as the cases of a hand over a layout stand them.
 enum HandLayouts {
     /// A layout of three views a hand moves across, a hundred points a unit, resting on 0 to 5, its run on `clock` -
     /// `mirrored`, laid out right to left and turned about its middle: the layout's element, once the room is told.
@@ -15,7 +15,7 @@ enum HandLayouts {
     ) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
-                MotionLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
+                PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                 } placements: { _, at in
@@ -42,7 +42,7 @@ enum HandLayouts {
             .motionLaw(.eased(.milliseconds(300), curve: .linear), for: phase.projectedValue)
         }
         s.frames(of: clock, until: 64)
-        return try s.element(ofType: .motionLayout)
+        return try s.element(ofType: .placementLayout)
     }
 
     /// A square of a board: across and down.
@@ -59,7 +59,7 @@ enum HandLayouts {
     static func pan(_ s: CaseHarness, clock: DriverClock, square: State<Square>) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
-                MotionLayout([0, 1, 2], parameters: square.projectedValue) { _ in
+                PlacementLayout([0, 1, 2], parameters: square.projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                 } placements: { _, at in
@@ -79,7 +79,7 @@ enum HandLayouts {
             .motionLaw(.eased(.milliseconds(300), curve: .linear), for: square.projectedValue)
         }
         s.frames(of: clock, until: 64)
-        return try s.element(ofType: .motionLayout)
+        return try s.element(ofType: .placementLayout)
     }
 
     /// A layout of three views two fingers move as `gesture` says, resting on 0.5, 1 and 2 - room for two fingers on
@@ -90,7 +90,7 @@ enum HandLayouts {
     ) throws -> MountedElement {
         s.start(clock: clock) {
             VStack {
-                MotionLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
+                PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                 } placements: { _, at in
@@ -107,6 +107,6 @@ enum HandLayouts {
             .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
         }
         s.frames(of: clock, until: 64)
-        return try s.element(ofType: .motionLayout)
+        return try s.element(ofType: .placementLayout)
     }
 }

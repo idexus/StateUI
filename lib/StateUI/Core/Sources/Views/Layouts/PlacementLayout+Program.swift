@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension MotionLayout.Run {
+extension PlacementLayout.Run {
     /// The program the host is handed for this build of the layout: it keeps the room the host says, and answers
     /// the layout's own size - where it says one - at the parameters as they stand, as its places are worked out.
     /// Design: docs/design/core/layout-program.md#the-program
@@ -38,7 +38,7 @@ extension MotionLayout.Run {
     }
 }
 
-extension MotionLayout.Run {
+extension PlacementLayout.Run {
     /// The parameters with their axes at `lanes`, in the axes' order - a lane short or no number left as the
     /// parameters stand.
     func standing(at lanes: [Double]) -> Parameters {
@@ -73,7 +73,7 @@ extension MotionLayout.Run {
     }
 }
 
-extension MotionLayout.Run {
+extension PlacementLayout.Run {
     /// How far the view drawn in front goes for one unit of the axis at `lane` standing at `value`, as the host's
     /// hand asks it: its motion having set out from `from` - or, nil, as it would rest there.
     /// Design: docs/design/views/interaction.md#the-unit

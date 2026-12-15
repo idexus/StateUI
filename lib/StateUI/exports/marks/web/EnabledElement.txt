@@ -14,9 +14,9 @@ Menu.isEnabled: ✅
 MenuItem.isEnabled: ✅
 MenuPicker.isEnabled: ✅
 MenuToggle.isEnabled: ✅
-MotionLayout.isEnabled: ✅
 Path.isEnabled: ✅
 Picker.isEnabled: ✅
+PlacementLayout.isEnabled: ✅
 Polygon.isEnabled: ✅
 Polyline.isEnabled: ✅
 ProgressBar.isEnabled: ✅

@@ -10,9 +10,9 @@ Image.language: ✅
 ItemsView.language: ✅
 Line.language: ✅
 Map.language: 🧩
-MotionLayout.language: ✅
 Path.language: ✅
 Picker.language: ✅
+PlacementLayout.language: ✅
 Polygon.language: ✅
 Polyline.language: ✅
 ProgressBar.language: ✅

@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// What a motion layout's body hands its engine and its handlers: the arithmetic run on the host's frames, where its
+// What a placement layout's body hands its engine and its handlers: the arithmetic run on the host's frames, where its
 // motion set out, and how far its front view goes for a unit - what the host's hand asks.
-// Design: docs/design/views/motion-layout.md#the-run
+// Design: docs/design/views/placement-layout.md#the-run
 
 import StateUIFoundation
 
-extension MotionLayout {
+extension PlacementLayout {
     /// One axis the run works on: its place in the parameters' `axes` and the axis; which way a hand moves it and
     /// how it goes on let go, where one does; and as the layout maps it - where the arithmetic is asked, lowest
     /// first, the ends included, nil for every frame - the mapping's own range, and where its segments begin.
-    /// Design: docs/design/views/interaction.md#on-a-motion-layout
+    /// Design: docs/design/views/interaction.md#on-a-placement-layout
     struct Hand {
         /// A mapping's range, and how far one turn takes it where it comes round.
         struct Span {
@@ -111,7 +111,7 @@ extension MotionLayout {
 
         /// The parameters as they stand this frame: where the host's channel shows them - under the hand, where a
         /// hand holds them.
-        /// Design: docs/design/views/motion-layout.md#the-parameters
+        /// Design: docs/design/views/placement-layout.md#the-parameters
         func live() -> Parameters {
             (parameters as? any ChannelBinding<Parameters>)?.shown ?? Parameters()
         }
@@ -120,7 +120,7 @@ extension MotionLayout {
 
         /// Tells whoever keeps a value of its own by the parameters where they are going, once that changed since
         /// the last frame - the hand naming a snap, or the program writing them: nothing of the way there.
-        /// Design: docs/design/views/motion-layout.md#a-target-named
+        /// Design: docs/design/views/placement-layout.md#a-target-named
         func tellNamed() {
             guard let named else { return }
 
@@ -139,7 +139,7 @@ extension MotionLayout {
         /// holder lets input through to the layout.
         func wrapped(_ slot: Slot) -> AnyView {
             // With no shade and no activation, the holder is a view of its own: a new order carries every one.
-            // Design: docs/design/views/motion-layout.md#a-view-in-its-holder
+            // Design: docs/design/views/placement-layout.md#a-view-in-its-holder
             if mask == nil, activated.isEmpty {
                 rebuilt(slot.index)
                 return AnyView(node: holder(slot.item))
@@ -170,12 +170,12 @@ extension MotionLayout {
 
         /// One placement a view, every number of it finite: a run that answered fewer or more, or a number that is
         /// not finite, is said once and made to fit.
-        /// Design: docs/design/views/motion-layout.md#an-answer-made-to-fit
+        /// Design: docs/design/views/placement-layout.md#an-answer-made-to-fit
         func fitted(_ answered: [Placement]) -> [Placement] {
             let finite = answered.map(Self.finite)
             guard finite.count != items.count else { return finite }
 
-            complain("A MotionLayout's placements answered \(answered.count) placements for \(items.count) views. "
+            complain("A PlacementLayout's placements answered \(answered.count) placements for \(items.count) views. "
                 + "One placement a view, in the items' order: the rest stand at the top left, the extra go.")
 
             let missing = max(items.count - finite.count, 0)
@@ -190,7 +190,7 @@ extension MotionLayout {
                 && turn.a.isFinite && turn.b.isFinite && turn.c.isFinite && turn.d.isFinite && turn.tx.isFinite
                 && turn.ty.isFinite && placement.opacity.isFinite && placement.shade.isFinite
             guard !isFinite else { return placement }
-            complain("A MotionLayout's placements answered a number that is not finite - a division by nothing, an "
+            complain("A PlacementLayout's placements answered a number that is not finite - a division by nothing, an "
                 + "infinity: each stands as a placement at the top left holds it.")
             let neutral = Placement(.zero)
             func held(_ number: Double, _ standIn: Double) -> Double { number.isFinite ? number : standIn }

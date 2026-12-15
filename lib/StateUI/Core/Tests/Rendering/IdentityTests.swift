@@ -78,7 +78,7 @@ final class IdentityTests: XCTestCase {
                 VStack {
                     if shown { Text("then") } else { Text("else") }
                     ForEach([Ticket(1), Ticket(2)]) { ticket in Text("\(ticket.number)") }
-                    MotionLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
+                    PlacementLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
                     Converting()
                     Text("marked").id(Restless(number: 1))
                 }

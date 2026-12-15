@@ -20,10 +20,10 @@ ItemsView.scale: ✓ read scale of ItemsView: the host's own transform, checked 
 Line.opacity: ✅
 Line.rotationX: ✓ read rotationX of Line: the host's own transform, checked against the layer it composed itself
 Map.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-MotionLayout.accessibilityPresence: ✅
 Path.opacity: ✅
 Path.rotationX: ✓ read rotationX of Path: the host's own transform, checked against the layer it composed itself
 Picker.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+PlacementLayout.accessibilityPresence: ✅
 Polygon.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Polyline.opacity: ✅
 Polyline.rotationX: ✓ read rotationX of Polyline: the host's own transform, checked against the layer it composed itself

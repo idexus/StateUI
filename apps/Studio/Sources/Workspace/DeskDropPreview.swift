@@ -41,7 +41,7 @@ struct DeskDropPreview: View {
     private func footprint(of panel: DeskNode) -> some View {
         let source = panel.selected.flatMap { session.layout.current.group(of: $0)?.id }
         let height = geometry.headers[panel.id]?.height ?? source.flatMap { geometry.headers[$0]?.height }
-        return MotionLayout([0]) { _ in
+        return PlacementLayout([0]) { _ in
             Grid {
                 HStack {
                     if panel.tabs.isEmpty {

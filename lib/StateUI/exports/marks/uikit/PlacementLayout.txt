@@ -1,0 +1,8 @@
+# revision 31.1
+PlacementLayout: ✅
+PlacementLayout.itemDismissed: ✅
+PlacementLayout.itemDragUpdated: ✅
+PlacementLayout.layout: ✅
+PlacementLayout.mirrorsRightToLeft: ✅
+PlacementLayout.parameters: ✅
+PlacementLayout.settled: ✅

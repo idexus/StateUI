@@ -4,8 +4,8 @@ Button.shape: ✅
 Button.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
-MotionLayout.shape: ✅
-MotionLayout.stroke: ✅
+PlacementLayout.shape: ✅
+PlacementLayout.stroke: ✅
 ScrollView.lineWidth: ✅
 ScrollView.shape: ✅
 SearchField.stroke: ✅

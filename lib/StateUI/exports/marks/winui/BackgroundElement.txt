@@ -10,11 +10,11 @@ Image.background: – WinUI's picture paints the picture alone, no ground around
 ItemsView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Line.background: – A WinUI shape is its figure alone: it paints no ground around it.
 Map.background: 🧩
-MotionLayout.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 NavigationStack.background: ✅
 Page.background: ✅
 Path.background: – A WinUI shape is its figure alone: it paints no ground around it.
 Picker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+PlacementLayout.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Polygon.background: – A WinUI shape is its figure alone: it paints no ground around it.
 Polyline.background: – A WinUI shape is its figure alone: it paints no ground around it.
 ProgressBar.background: – WinUI's progress bar paints its Background as its track, no ground under its frame.

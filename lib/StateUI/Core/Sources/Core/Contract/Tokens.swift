@@ -31,7 +31,7 @@ extension NodeType {
     static let textEditor = TextEditorContract.nodeType
     static let ellipse = EllipseContract.nodeType
     static let capsule = CapsuleContract.nodeType
-    static let motionLayout = MotionLayoutContract.nodeType
+    static let placementLayout = PlacementLayoutContract.nodeType
     static let textField = TextFieldContract.nodeType
     static let sidebarView = SidebarViewContract.nodeType
     static let textSpans = TextSpansContract.nodeType
@@ -173,7 +173,7 @@ extension NodeType {
     static let gridColumnSpan = ViewContract.gridColumnSpan.token
     static let gridRow = ViewContract.gridRow.token
     static let gridRowSpan = ViewContract.gridRowSpan.token
-    static let mirrorsRightToLeft = MotionLayoutContract.mirrorsRightToLeft.token
+    static let mirrorsRightToLeft = PlacementLayoutContract.mirrorsRightToLeft.token
     static let horizontalAlignment = ViewContract.horizontalAlignment.token
     static let horizontalScrollIndicator = ScrollViewContract.horizontalScrollIndicator.token
     static let horizontalTextAlignment = TextAlignmentElementContract.horizontalTextAlignment.token
@@ -242,7 +242,7 @@ extension NodeType {
     static let transition = ViewContract.transition.token
     static let transitionID = ViewContract.transitionID.token
     static let transitionScope = ViewContract.transitionScope.token
-    static let parameters = MotionLayoutContract.parameters.token
+    static let parameters = PlacementLayoutContract.parameters.token
     static let placeholder = PlaceholderElementContract.placeholder.token
     static let placeholderColor = TextInputContract.placeholderColor.token
     static let points = PointsShapeContract.points.token
@@ -335,9 +335,9 @@ extension NodeType {
     static let localDropUpdated = ZStackContract.localDropUpdated.token
     static let isFocusedChanged = FocusElementContract.isFocusedChanged.token
     static let isPresentedChanged = PresentedElementContract.isPresentedChanged.token
-    static let itemDismissed = MotionLayoutContract.itemDismissed.token
-    static let settled = MotionLayoutContract.settled.token
-    static let itemDragUpdated = MotionLayoutContract.itemDragUpdated.token
+    static let itemDismissed = PlacementLayoutContract.itemDismissed.token
+    static let settled = PlacementLayoutContract.settled.token
+    static let itemDragUpdated = PlacementLayoutContract.itemDragUpdated.token
     static let keyPressed = KeyboardElementContract.keyPressed.token
     static let linkOpened = OpenedLinkElementContract.linkOpened.token
     static let windowCloseRequested = WindowCloseElementContract.windowCloseRequested.token

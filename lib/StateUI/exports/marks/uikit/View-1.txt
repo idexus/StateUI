@@ -59,10 +59,6 @@ Map.interaction: ✓ pressDown on Map: the view's listening handed the recognize
 Map.layoutFrameChanged: ✅
 Map.localDragScope: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.verticalAlignment: ✅
-MotionLayout.interaction: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.splitLength: ✅
-MotionLayout.tapped: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.transition: ✅
 Path.longPressed: ✓ longPress on Path: the view's listening handed the recognizer's states, no touch sent
 Path.pinchUpdated: ✓ pinch on Path: the view's listening handed the recognizer's states, no touch sent
 Path.transition: ✅
@@ -70,6 +66,10 @@ Picker.interaction: ✓ pressDown on Picker: the view's listening handed the rec
 Picker.layoutFrameChanged: ✅
 Picker.tapCount: ✓ tap on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.tapped: ✓ tap on Picker: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.interaction: ✓ rotate on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.splitLength: ✅
+PlacementLayout.tapped: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.transition: ✅
 Polygon.dismissed: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.gridColumnSpan: ✅
 Polygon.gridRowSpan: ✅

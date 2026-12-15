@@ -25,11 +25,11 @@ Line.rotationUpdated: ✓ rotate on Line: the relay's report of the manipulation
 Map.droppedFileTypes: 🧩
 Map.filesDropped: 🧩
 Map.splitLength: 🧩
-MotionLayout.dismissed: ✓ pressDown on MotionLayout: the relay's report of the press handed to the host, no pointer sent
-MotionLayout.transitionID: ✅
 Path.dismissed: ✓ pressDown on Path: the relay's report of the press handed to the host, no pointer sent
 Picker.presentationSample: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the relay's report of the manipulation handed to the host, no touch sent
+PlacementLayout.dismissed: ✓ pressDown on PlacementLayout: the relay's report of the press handed to the host, no pointer sent
+PlacementLayout.transitionID: ✅
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the relay's drop report told the driver's files, no drag WinUI began
 Polygon.filesDropped: ✓ dropFiles on Polygon: the relay's drop report told the driver's files, no drag WinUI began
 Polygon.splitLength: ✅

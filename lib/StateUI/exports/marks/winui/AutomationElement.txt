@@ -13,10 +13,10 @@ Map.accessibilityIdentifier: 🧩
 MenuItem.accessibilityIdentifier: ✅
 MenuPicker.accessibilityIdentifier: – A menu holds no group of its items here: each row of the picker is an item of its own, found by its words.
 MenuToggle.accessibilityIdentifier: ✅
-MotionLayout.accessibilityIdentifier: ✅
 NavigationStack.accessibilityIdentifier: ✅
 Path.accessibilityIdentifier: ✅
 Picker.accessibilityIdentifier: ✅
+PlacementLayout.accessibilityIdentifier: ✅
 Polygon.accessibilityIdentifier: ✅
 Polyline.accessibilityIdentifier: ✅
 ProgressBar.accessibilityIdentifier: ✅

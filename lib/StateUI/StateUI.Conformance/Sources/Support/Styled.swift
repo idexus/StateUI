@@ -29,7 +29,7 @@ enum Styled {
             dimmed(Grid.self)
             dimmed(Image.self)
             dimmed(ItemsView<String>.self)
-            dimmed(MotionLayout<[Int], Int, Double>.self)
+            dimmed(PlacementLayout<[Int], Int, Double>.self)
             dimmed(Text.self)
             dimmed(Line.self)
             dimmed(Link.self)

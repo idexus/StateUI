@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One view the hand holds by itself over a motion layout, as `onItemDragUpdated` is told it: whether the hand takes
+/// One view the hand holds by itself over a placement layout, as `onItemDragUpdated` is told it: whether the hand takes
 /// it, moves it or lets it go, the identity of the item it shows, where the hand is, the bounds, how long the hand has
 /// stood still, how fast it goes, and the item whose view it is over.
 ///

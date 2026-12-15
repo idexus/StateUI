@@ -9,10 +9,10 @@ Grid.keyPressed: ✅
 Grid.keysTaken: ✅
 ItemsView.keyPressed: ✅
 ItemsView.keysTaken: ✅
-MotionLayout.keyPressed: ✅
-MotionLayout.keysTaken: ✅
 Picker.keyPressed: ✅
 Picker.keysTaken: ✅
+PlacementLayout.keyPressed: ✅
+PlacementLayout.keysTaken: ✅
 ScrollView.keyPressed: ✅
 ScrollView.keysTaken: ✅
 SearchField.keyPressed: ✅

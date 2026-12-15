@@ -16,13 +16,13 @@ Image.scaleX: ✓ read scaleX of Image: the host's own transform, checked agains
 ItemsView.accessibilityPresence: ✅
 Line.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Map.accessibilityPresence: ✅
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.minimumHeight: ✅
-MotionLayout.minimumWidth: ✅
-MotionLayout.scale: ✓ read scale of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Picker.accessibilityPresence: ✅
+PlacementLayout.maximumHeight: ✅
+PlacementLayout.maximumWidth: ✅
+PlacementLayout.minimumHeight: ✅
+PlacementLayout.minimumWidth: ✅
+PlacementLayout.scale: ✓ read scale of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.height: ✅
 Polygon.rotationY: ✓ read rotationY of Polygon: the host's own transform, checked against the layer it composed itself
 Polygon.width: ✅

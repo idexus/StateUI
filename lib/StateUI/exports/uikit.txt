@@ -113,13 +113,6 @@ MapMarker
   text
   detailsClicked()
   selected()
-MotionLayout
-  background
-  clipsContent
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Path
   contentMode
   dash
@@ -148,6 +141,13 @@ Picker
   closed()
   opened()
   selectedIndexChanged()
+PlacementLayout
+  background
+  clipsContent
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Polygon
   contentMode
   dash

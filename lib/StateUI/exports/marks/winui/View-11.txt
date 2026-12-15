@@ -41,13 +41,13 @@ Map.gridColumn: 🧩
 Map.gridRow: 🧩
 Map.layoutFrameChanged: 🧩
 Map.localDragScope: 🧩
-MotionLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.layoutFrameChanged: ✅
 Picker.margin: ✅
 Picker.swipeDirections: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.swipeThreshold: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
 Picker.swiped: ✓ pan on Picker: the relay's report of the press dragged handed to the host, no pointer sent
+PlacementLayout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Polygon.gridColumn: ✅
 Polygon.gridRow: ✅
 Polygon.layoutFrameChanged: ✅

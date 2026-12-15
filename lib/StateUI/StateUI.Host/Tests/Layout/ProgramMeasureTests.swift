@@ -158,7 +158,7 @@ final class ProgramMeasureTests: XCTestCase {
         XCTAssertEqual(layout.programSize(40), Size(width: 40, height: 20), "no wider than it is offered")
         XCTAssertEqual(
             ZStackArithmetic.size(
-                of: [NoChild](), padding: Insets(2), width: nil, motionLayout: true, program: layout.programSize),
+                of: [NoChild](), padding: Insets(2), width: nil, placementLayout: true, program: layout.programSize),
             Size(width: 80, height: 24))
 
         let plain = MeasuringBench(RowPage())
@@ -166,7 +166,7 @@ final class ProgramMeasureTests: XCTestCase {
         XCTAssertNil(filling.programSize(nil))
         XCTAssertEqual(
             ZStackArithmetic.size(
-                of: [NoChild](), padding: Insets(2), width: nil, motionLayout: true, program: filling.programSize),
+                of: [NoChild](), padding: Insets(2), width: nil, placementLayout: true, program: filling.programSize),
             Size(width: 4, height: 4))
     }
 
@@ -216,9 +216,9 @@ private struct RowPage: View {
         }
     }
 
-    private var row: MotionLayout<[Int], Int, Double> {
+    private var row: PlacementLayout<[Int], Int, Double> {
         let (measures, asksTwice, offers, wraps, words) = (measures, asksTwice, offers, wraps, words)
-        return MotionLayout(Array(words.indices), parameters: State(wrappedValue: 0.0).projectedValue) { index in
+        return PlacementLayout(Array(words.indices), parameters: State(wrappedValue: 0.0).projectedValue) { index in
             Text(words[index])
         } placements: { context, _ in
             rowRuns += 1
@@ -260,9 +260,9 @@ private final class MeasuringBench {
         runtime.pump.turn()
     }
 
-    /// The page's motion layout, told its room and worked out.
+    /// The page's placement layout, told its room and worked out.
     func laidOut(_ width: Double, _ height: Double) throws -> MountedElement {
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .placementLayout))
         layout.laidOutRoom = (width, height)
         try XCTUnwrap(layout.layoutProgram).layOut(width, height)
         settle()

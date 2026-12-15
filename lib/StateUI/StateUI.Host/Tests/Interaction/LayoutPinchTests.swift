@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Two fingers over a motion layout: a magnification multiplied by how far they spread, a rotation a unit every so
+// Two fingers over a placement layout: a magnification multiplied by how far they spread, a rotation a unit every so
 // many degrees they turn, both at once, each let go onto a target of its own.
 
 import XCTest
@@ -34,7 +34,7 @@ final class LayoutPinchTests: XCTestCase {
     /// Four views a dial turns - a unit every 90 degrees, round and round - and spreads, resting at half, whole and
     /// twice its size.
     private func tree(_ dial: State<Dial>, _ handed: Handed, itemDrag: Bool = false) -> Node {
-        let layout = MotionLayout([0, 1, 2, 3], parameters: dial.projectedValue) {
+        let layout = PlacementLayout([0, 1, 2, 3], parameters: dial.projectedValue) {
             Text("\($0)").interaction(itemDrag ? .drag(.all, begins: .longPress) : nil)
         } placements: { _, dial in
             handed.dials.append(dial)

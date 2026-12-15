@@ -137,7 +137,7 @@ final class AndroidFrameReportTests: XCTestCase {
     func testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn() {
         onMainActor {
             let host = AndroidRuntime.running {
-                MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                PlacementLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
                 } placements: { context, _ in

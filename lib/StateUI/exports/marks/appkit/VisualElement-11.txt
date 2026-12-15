@@ -20,12 +20,12 @@ Line.accessibilityActionPerformed: ✅
 Line.accessibilityActions: ✅
 Map.presentationFrame: ✅
 Map.translationY: ✓ read translationY of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.isVisible: ✅
-MotionLayout.rotation: ✓ read rotation of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityActionPerformed: ✅
 Path.accessibilityActions: ✅
 Picker.presentationFrame: ✅
 Picker.translationY: ✓ read translationY of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.isVisible: ✅
+PlacementLayout.rotation: ✓ read rotation of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.pivotY: ✓ read pivotY of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.accessibilityActionPerformed: ✅
 Polyline.accessibilityActions: ✅

@@ -21,16 +21,16 @@ Line.layoutFrame: ✅
 Line.rotation: ✅
 Map.accessibilityPresence: 🧩
 Map.scaleX: 🧩
-MotionLayout.layoutDirection: ✓ read layoutDirection of MotionLayout: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.minimumHeight: ✅
-MotionLayout.minimumWidth: ✅
 Path.accessibilityHeading: ✅
 Path.isVisible: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.pivotX: ✅
+PlacementLayout.layoutDirection: ✓ read layoutDirection of PlacementLayout: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+PlacementLayout.maximumHeight: ✅
+PlacementLayout.maximumWidth: ✅
+PlacementLayout.minimumHeight: ✅
+PlacementLayout.minimumWidth: ✅
 Polygon.rotationY: ✓ read rotationY of Polygon: the host's own tip, checked against the projection it laid on the element
 Polygon.zIndex: ✅
 Polyline.accessibilityHint: ✅

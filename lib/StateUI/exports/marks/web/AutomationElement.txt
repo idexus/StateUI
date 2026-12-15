@@ -13,10 +13,10 @@ Map.accessibilityIdentifier: 🧩
 MenuItem.accessibilityIdentifier: ✅
 MenuPicker.accessibilityIdentifier: ✅
 MenuToggle.accessibilityIdentifier: ✅
-MotionLayout.accessibilityIdentifier: ✅
 NavigationStack.accessibilityIdentifier: ✅
 Path.accessibilityIdentifier: ✅
 Picker.accessibilityIdentifier: ✅
+PlacementLayout.accessibilityIdentifier: ✅
 Polygon.accessibilityIdentifier: ✅
 Polyline.accessibilityIdentifier: ✅
 ProgressBar.accessibilityIdentifier: ✅

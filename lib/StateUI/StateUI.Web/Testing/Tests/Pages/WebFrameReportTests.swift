@@ -120,7 +120,7 @@ final class WebFrameReportTests: XCTestCase {
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
     func testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt() throws {
         let host = WebRuntime.running {
-            MotionLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+            PlacementLayout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                 if index == 0 { Image("nowhere.png") } else { Text("after") }
             } placements: { context, _ in
                 var across = 0.0
@@ -133,7 +133,7 @@ final class WebFrameReportTests: XCTestCase {
         }
         defer { host.finish() }
         let picture = try XCTUnwrap(host.views(WebImageView.self).first)
-        let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .motionLayout))
+        let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .placementLayout))
         // Where the layout's program puts the words: after the picture, as wide as it measured.
         let words = { layout.placements?.places.last?.bounds.x ?? -1 }
         host.settle { words() == 0 }

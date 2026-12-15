@@ -18,7 +18,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testCanvas() { conform(CanvasFamily.self) }
     @MainActor func testCapsule() { conform(CapsuleFamily.self) }
     @MainActor func testSurface() { conform(SurfaceFamily.self) }
-    @MainActor func testMotionLayout() { conform(MotionLayoutFamily.self) }
+    @MainActor func testPlacementLayout() { conform(PlacementLayoutFamily.self) }
     @MainActor func testColorPicker() { conform(ColorPickerFamily.self) }
     @MainActor func testSpacer() { conform(SpacerFamily.self) }
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }

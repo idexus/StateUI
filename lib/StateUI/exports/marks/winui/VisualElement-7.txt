@@ -22,15 +22,15 @@ Line.ignoresInput: ✅
 Line.pivotY: ✅
 Map.accessibilityHeading: 🧩
 Map.scale: 🧩
-MotionLayout.accessibilityPresence: ✅
-MotionLayout.height: ✅
-MotionLayout.width: ✅
 Path.tooltip: ✅
 Picker.layoutDirection: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.minimumHeight: ✅
 Picker.minimumWidth: ✅
+PlacementLayout.accessibilityPresence: ✅
+PlacementLayout.height: ✅
+PlacementLayout.width: ✅
 Polygon.presentationFrame: ✅
 Polygon.rotationX: ✓ read rotationX of Polygon: the host's own tip, checked against the projection it laid on the element
 Polyline.accessibilityLabel: ✅

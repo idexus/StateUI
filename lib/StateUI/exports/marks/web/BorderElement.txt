@@ -5,9 +5,9 @@ Button.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
-MotionLayout.lineWidth: ✅
-MotionLayout.shape: ✅
-MotionLayout.stroke: ✅
+PlacementLayout.lineWidth: ✅
+PlacementLayout.shape: ✅
+PlacementLayout.stroke: ✅
 ScrollView.lineWidth: ✅
 ScrollView.shape: ✅
 ScrollView.stroke: ✅

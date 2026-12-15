@@ -85,7 +85,7 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
 
     /// The cards: one arithmetic, asked at the keyframes alone.
     private var cards: some View {
-        MotionLayout(Self.cards, id: \.name, parameters: $arrangement) { card in
+        PlacementLayout(Self.cards, id: \.name, parameters: $arrangement) { card in
             face(card)
         } placements: { context, arrangement in
             // ASKED AT 0, 1 AND 2 ALONE, each answering a whole layout.

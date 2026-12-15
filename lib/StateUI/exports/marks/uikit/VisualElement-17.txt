@@ -14,10 +14,10 @@ Image.translationY: ✓ read translationY of Image: the host's own transform, ch
 ItemsView.pivotY: ✓ read pivotY of ItemsView: the host's own transform, checked against the layer it composed itself
 Line.layoutDirection: ✅
 Map.accessibilityRole: ✅
-MotionLayout.layoutFrame: ✅
-MotionLayout.translationX: ✓ read translationX of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.layoutDirection: ✅
 Picker.accessibilityRole: ✅
+PlacementLayout.layoutFrame: ✅
+PlacementLayout.translationX: ✓ read translationX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.ignoresInput: ✅
 Polygon.scaleY: ✓ read scaleY of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.layoutDirection: ✅

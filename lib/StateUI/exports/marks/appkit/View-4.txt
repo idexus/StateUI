@@ -60,10 +60,6 @@ Map.gridColumnSpan: ✅
 Map.gridRowSpan: ✅
 Map.layoutBody: ✅
 Map.layoutFrameChanged: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.longPressed: ✓ longPress on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.transition: ✅
 Path.dragEnded: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
 Path.dragStarting: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
 Path.dragText: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
@@ -75,6 +71,10 @@ Picker.longPressDuration: ✅
 Picker.margin: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transitionID: ✅
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.longPressed: ✓ longPress on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.transition: ✅
 Polygon.swipeDirections: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.swipeThreshold: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.swiped: ✓ pan on Polygon: handed to the host's recognizer or handler, no NSEvent sent

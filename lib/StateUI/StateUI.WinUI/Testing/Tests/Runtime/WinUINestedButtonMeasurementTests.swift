@@ -36,7 +36,7 @@ private struct FittingStrip: View {
     var clips = true
 
     var body: some View {
-        MotionLayout([0]) { _ in
+        PlacementLayout([0]) { _ in
             ZStack { ButtonStrip(name: name) }.clipsContent(clips).id(name + "holder")
         } placements: { context in
             let natural = context.subviews[0].sizeThatFits()
@@ -51,7 +51,7 @@ private struct FittingStrip: View {
 }
 
 final class WinUINestedButtonMeasurementTests: XCTestCase {
-    func testIndependentSplitAndMotionLayoutsUseTheNativeSizeOfBothCaptions() throws {
+    func testIndependentSplitAndPlacementLayoutsUseTheNativeSizeOfBothCaptions() throws {
         try onUIThread {
             let alone = MeasuredStrip(), nested = MeasuredStrip()
             let horizontal = MeasuredStrip(), vertical = MeasuredStrip(), uncut = MeasuredStrip()

@@ -22,10 +22,10 @@ ItemsView.width: ✅
 Line.isVisible: ✅
 Line.rotation: ✓ read rotation of Line: the host's own transform, checked against the layer it composed itself
 Map.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-MotionLayout.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Path.isVisible: ✅
 Path.rotation: ✓ read rotation of Path: the host's own transform, checked against the layer it composed itself
 Picker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+PlacementLayout.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Polygon.zIndex: ✅
 Polyline.isVisible: ✅
 Polyline.rotation: ✓ read rotation of Polyline: the host's own transform, checked against the layer it composed itself

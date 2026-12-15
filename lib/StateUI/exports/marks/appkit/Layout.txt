@@ -4,11 +4,11 @@ Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - AppKit's driver has no path for it yet
-MotionLayout.clipsContent: ✅
-MotionLayout.focusWithinChanged: ✅
-MotionLayout.ignoresSafeArea: ✅
-MotionLayout.layoutBodies: ✅
-MotionLayout.letsInputThrough: ◐ cannot read letsInputThrough of MotionLayout - AppKit's driver has no path for it yet
+PlacementLayout.clipsContent: ✅
+PlacementLayout.focusWithinChanged: ✅
+PlacementLayout.ignoresSafeArea: ✅
+PlacementLayout.layoutBodies: ✅
+PlacementLayout.letsInputThrough: ◐ cannot read letsInputThrough of PlacementLayout - AppKit's driver has no path for it yet
 SplitView.clipsContent: ✅
 SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: ✅

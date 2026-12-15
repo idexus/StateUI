@@ -65,7 +65,7 @@ struct LayoutAxesSample: SampleContent, ExampleContent {
         let hand = InteractionGesture.translation(.horizontal, unit: .frontItem)
 
         return Grid {
-            MotionLayout(Self.parts, parameters: $strips) { part in
+            PlacementLayout(Self.parts, parameters: $strips) { part in
                 view(part)
             } placements: { context, strips in
                 Self.parts.map { place($0, strips, context.bounds) }

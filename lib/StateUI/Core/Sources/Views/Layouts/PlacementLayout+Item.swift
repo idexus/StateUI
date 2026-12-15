@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// One view of a motion layout taken by the hand by itself: what the layout tells the application of it - the view
+// One view of a placement layout taken by the hand by itself: what the layout tells the application of it - the view
 // held, what it is over, and the view thrown away. Where the view is drawn meanwhile is its host's.
-// Design: docs/design/views/motion-layout.md#one-view-in-the-hand
+// Design: docs/design/views/placement-layout.md#one-view-in-the-hand
 
-extension MotionLayout.Run {
+extension PlacementLayout.Run {
     /// The hand holding the view at `child` among the layout's views by itself, at `point` in the room, letting go
     /// at `velocity` points a second, having stood still `still` milliseconds: told as it takes the view, moves and
     /// stands, and lets it go - back, which is its host's, or dismissed.
-    /// Design: docs/design/views/motion-layout.md#one-view-in-the-hand
+    /// Design: docs/design/views/placement-layout.md#one-view-in-the-hand
     func item(_ gesture: GesturePhase, child: Int, at point: Point, velocity: Point, still: Double) {
         switch gesture {
         case .began:
@@ -65,7 +65,7 @@ extension MotionLayout.Run {
     /// Tells the application the view `hand` holds at the parameters, having stood still `still` milliseconds, the hand
     /// going at `speed` - and the item whose place stands under it: where a view rests, not where it is drawn on its
     /// way, so a view traveling off from under the hand after it made room answers no second time.
-    /// Design: docs/design/views/motion-layout.md#one-view-in-the-hand
+    /// Design: docs/design/views/placement-layout.md#one-view-in-the-hand
     func tell(_ hand: LayoutItemHand, _ gesture: GesturePhase, still: Double, velocity: Point) {
         guard !dragged.isEmpty, let slot = slots.first(where: { $0.identity == hand.identity }) else { return }
 
@@ -91,7 +91,7 @@ extension MotionLayout.Run {
 
     /// The layout came to rest with its parameters at `lanes`, as its host says: every `onSettled` is told where
     /// they stand, each through its own gate.
-    /// Design: docs/design/views/motion-layout.md#at-rest
+    /// Design: docs/design/views/placement-layout.md#at-rest
     func rested(at lanes: [Double]) {
         _ = states.settles.started(settled.map { $0.given(standing(at: lanes)) })
     }
@@ -99,7 +99,7 @@ extension MotionLayout.Run {
     /// The view at `child` among the layout's views was thrown away and has left the room: every `onItemDismissed`
     /// is told its item, each through its own gate, and this returns once every run they started has ended - what
     /// the host waits for before it puts a view nobody removed back.
-    /// Design: docs/design/views/motion-layout.md#one-view-in-the-hand
+    /// Design: docs/design/views/placement-layout.md#one-view-in-the-hand
     func dismissed(child: Int) async {
         guard slots.indices.contains(child) else { return }
 

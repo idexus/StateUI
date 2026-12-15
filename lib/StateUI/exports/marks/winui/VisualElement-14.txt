@@ -24,12 +24,12 @@ ItemsView.width: ✅
 Line.accessibilityHint: ✅
 Line.translationX: ✅
 Map.accessibilityAdjusted: 🧩
-MotionLayout.accessibilityHeading: ✅
-MotionLayout.scale: ✅
 Path.layoutFrame: ✅
 Path.rotation: ✅
 Picker.accessibilityPresence: ✅
 Picker.scaleX: ✅
+PlacementLayout.accessibilityHeading: ✅
+PlacementLayout.scale: ✅
 Polygon.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Polyline.accessibilityHeading: ✅
 Polyline.isVisible: ✅

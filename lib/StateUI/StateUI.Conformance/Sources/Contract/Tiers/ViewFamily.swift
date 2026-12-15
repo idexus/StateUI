@@ -10,8 +10,8 @@
 /// a pan carrying its states and ending as a swipe, a pinch, the pointer coming, moving, pressing and going, a drag
 /// and a drop; each case made for every element wearing the tier. And
 /// where a view stands in its window as a scroller's or a list's scroll moves it, and from the safe area at its page's
-/// corner; how a view of a motion layout moves as a body following its place; and what a hand does to a number a
-/// motion layout's interaction names; and how a view joining a standing layout says where it stands and comes by
+/// corner; how a view of a placement layout moves as a body following its place; and what a hand does to a number a
+/// placement layout's interaction names; and how a view joining a standing layout says where it stands and comes by
 /// its transition, one dropped from it goes by it, and one that comes back as it leaves goes on from where it left.
 @_spi(Host) public enum ViewFamily: ConformanceFamily {
     public static let name = "View"
@@ -279,20 +279,20 @@
         }
     }
 
-    /// A view of a motion layout following its place as a body lags behind it as the phase moves it, passes it on a
+    /// A view of a placement layout following its place as a body lags behind it as the phase moves it, passes it on a
     /// spring damped below 1, and settles onto it.
     @MainActor
     static func bodied(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aBodyFollowingItsPlaceLagsAndSettles", proves: [
             VerdictSubject(ViewContract.layoutBody, on: element),
-        ], needs: [VerdictSubject(MotionLayoutContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+        ], needs: [VerdictSubject(PlacementLayoutContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let clock = DriverClock()
             let phase = State(wrappedValue: 0.0)
             let laid = Received<Double>()
             let body = LayoutBody.followsLayout(response: .milliseconds(400), damping: 0.5)
             s.start(clock: clock) {
                 VStack {
-                    MotionLayout([0], parameters: phase.projectedValue) { _ in
+                    PlacementLayout([0], parameters: phase.projectedValue) { _ in
                         Specimens.view(element, [
                             Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
                             Write(ViewContract.layoutBody, body),

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout's phase of many axes: how it lies on the host's lanes, which axis a hand moves, and where each
+// A placement layout's phase of many axes: how it lies on the host's lanes, which axis a hand moves, and where each
 // axis comes to rest.
 
 import XCTest
@@ -46,11 +46,11 @@ final class LayoutParametersTests: XCTestCase {
         let orbit = State(wrappedValue: Orbit())
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
+            PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in [Placement(Rect(x: 0, y: 0, width: 10, height: 10))] }
                 .node
         }
 
-        let worn = try XCTUnwrap(bench.laid(renders, tree).patch.first(.motionLayout)?.driven?[.parameters]?.state)
+        let worn = try XCTUnwrap(bench.laid(renders, tree).patch.first(.placementLayout)?.driven?[.parameters]?.state)
 
         orbit.wrappedValue.zoom = 2
         bench.cycle()
@@ -64,14 +64,14 @@ final class LayoutParametersTests: XCTestCase {
         let orbit = State(wrappedValue: Orbit())
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
+            PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
                 handed.phases.append(phase)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .node
         }
 
-        let worn = try XCTUnwrap(bench.laid(renders, tree).patch.first(.motionLayout)?.driven?[.parameters]?.state)
+        let worn = try XCTUnwrap(bench.laid(renders, tree).patch.first(.placementLayout)?.driven?[.parameters]?.state)
 
         orbit.wrappedValue = Orbit(turn: 1, zoom: 2)
         bench.cycle()
@@ -92,7 +92,7 @@ final class LayoutParametersTests: XCTestCase {
         _ orbit: State<Orbit>, handed: Handed? = nil, range: ClosedRange<Double>, snaps: AxisValues = .every(1)
     ) -> () -> Node {
         {
-            MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
+            PlacementLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, phase in
                 handed?.phases.append(phase)
                 return [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }

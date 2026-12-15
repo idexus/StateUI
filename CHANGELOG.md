@@ -86,6 +86,12 @@ stand and some that passed in silence fail.
   `TestWindow.init(motionLaw:clock:_:)`. What the library comes to offer arrives as a parameter with a default,
   so a call keeps building; a function's full name is no part of that promise.
   [Testing](docs/interface/testing.md)
+- **Views placed by arithmetic of your own are a `PlacementLayout`.** `MotionLayout` is `PlacementLayout`, with
+  the same initializers and modifiers: one type places views statically, measures them and adapts to the room it is
+  given, and moves them by parameters the program or the hand moves. For a host, `MotionLayoutContract` is
+  `PlacementLayoutContract` and its node type `"PlacementLayout"`. Move over by renaming; the compiler names every
+  place.
+  [Layout](docs/interface/layout.md#a-placement-layout)
 - **Studio owns its split workspace.** Applications compose resizable panels with
   `SplitView`, keep an editor alive across panels with `.identityScope(keeping:)`,
   and place commands in a local `Toolbar`. The library's `SplitWorkspace`, `SplitTab`
@@ -111,7 +117,7 @@ stand and some that passed in silence fail.
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
   one dot.
 - **A gallery's cards take their body as a layout's children do.** `GalleryView.itemBody(_:)` is
-  `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a motion layout;
+  `.layoutBodies(_:)`, the body every card is, as `layoutBodies(_:)` gives every child of a stack or a placement layout;
   a card saying its own `.layoutBody(_:)` keeps it, and `.layoutBody(_:)` on the gallery stays the gallery's own.
   Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
 - **Where a picture stands beside words is a tier of its own.** `ButtonContract.iconSide`, `.iconSpacing` and
@@ -439,17 +445,17 @@ stand and some that passed in silence fail.
 - **A spring's numbers are held alike wherever one runs.** A motion's and a layout body's spring take the same
   floors - a response to the millisecond and at least 1, a damping of at least 0.05 - so a layout body's damping
   below 0.05 is 0.05, as a motion's always was.
-- **A motion layout's views are bodies it names.** `LayoutDynamics` and `.dynamics(_:)` are gone:
+- **A placement layout's views are bodies it names.** `LayoutDynamics` and `.dynamics(_:)` are gone:
   `.dynamics(.spring(response:damping:))` is `.layoutBodies(.onChange(response:damping:))`, and
   `.dynamics(.none)` is `.layoutBodies(.none)`. `LayoutBody` has three values - `.none`, the view at its place at
   once; `.onChange(response:damping:)`, a spring answering a change of the layout, which every view is unless said;
   and `.followsLayout(response:damping:)`, which lags behind a moving place too - and a view's own
   `.layoutBody(_:)` wins over its
   layout's: a view saying `.followsLayout` in a layout of `.none` now moves, where it stood still before.
-- **A motion layout's parameters travel under the law declared for them.** `.parameterMotion(_:)` is gone: declare
+- **A placement layout's parameters travel under the law declared for them.** `.parameterMotion(_:)` is gone: declare
   the law for the parameters' binding, `.motionLaw(.spring(response: .milliseconds(240)), for: $turn)`, from ordinary
   state where it should change. A hand let go short of a rest comes onto it under the same law.
-- **What the hand moves is one declaration, `.interaction(_:)`.** A motion layout's `.axis(_:input:range:keyframes:
+- **What the hand moves is one declaration, `.interaction(_:)`.** A placement layout's `.axis(_:input:range:keyframes:
   snaps:periodic:)` no longer says the hand: an `Interaction` names the state and the input - for parameters of
   several axes, the field of that axis (`.value($orbit.turn, gesture: ...)`), else the state itself - and says the
   rest - `.interaction(.value($turn, gesture: .translation(.horizontal, unit: .frontItem))
@@ -472,7 +478,7 @@ stand and some that passed in silence fail.
   snaps in - name them among the keyframes where the layout should rest on the arithmetic's own answer. The
   mapping's range and the hand's are two: the hand's is the interaction's `.range(_:)`.
 - **A swipe given no snaps moves nothing,** and says so, where it swiped from end to end of its range.
-- **A value the hand holds stands under the hand.** While a hand moves a motion layout's parameters, their state's
+- **A value the hand holds stands under the hand.** While a hand moves a placement layout's parameters, their state's
   channel shows them where the hand has them: an engine sampling them is handed that place, bound for the snap the
   state itself names, and every control wearing the same state follows the hand, where it stood on the snap last
   passed. A value with no snaps is going where the hand holds it, written as the hand moves - it was written only
@@ -482,7 +488,7 @@ stand and some that passed in silence fail.
   travels where the program sent it from under the hand. Say `.programWrites(.deferLatest)` on the interaction for
   a hand that keeps the value until it lets go.
 - **What the hand moves is every view's `interaction` program.** `ViewContract.interaction` takes the place of a
-  motion layout's `translationOrientation`, `pans`, `magnifies`, `rotates`, `translationUpdated`, `wheelStepped`
+  placement layout's `translationOrientation`, `pans`, `magnifies`, `rotates`, `translationUpdated`, `wheelStepped`
   and `pinchRotationUpdated`: the hand's hold, its move and its release are the host layer's
   (`HandHolds`), on the state's own channel, and the core hears their reports. A host goes on handing
   what its toolkit tells to `MountedElement.hear` and reading `hearing` and `handWay`; the host layer registers
@@ -506,10 +512,10 @@ stand and some that passed in silence fail.
   setter. A throw is a movement of its own: a cubic-out movement sets out three times as fast as it averages, so one
   to `update.total.x + update.velocity.x * seconds / 3` over `seconds` goes on at the hand's speed and slows to rest.
 - **A placement is no value a state carries.** `Placement.carried`, `Placement.init(carried:)` and
-  `Placement.lanes` are gone, and `Placement` is no `LaneValue`: a motion layout hands the host its views' places
+  `Placement.lanes` are gone, and `Placement` is no `LaneValue`: a placement layout hands the host its views' places
   typed, so nothing reads a placement as twelve numbers any more. A `Placement` is what `placements:` answers, as
   before.
-- **A motion layout's arithmetic is handed a context.** `placements:` takes a `LayoutPlacementContext` in place of the
+- **A placement layout's arithmetic is handed a context.** `placements:` takes a `LayoutPlacementContext` in place of the
   room's `Rect`: the room is `context.bounds`, and `context.subviews` are the views, which the arithmetic may measure.
   ```swift
   // before
@@ -698,18 +704,18 @@ stand and some that passed in silence fail.
   layer: a toolkit's callback already on its way as its view left hears no input, tells no handler, writes no
   state, opens no link and moves no focus. `MountedElement.isLeaving`, a view fading out as it is hidden, is
   `isFadingOut`. A host built on `StateUIHost` renames the one method.
-- **For a host: a motion layout runs a layout program.** Its room and its views' places cross typed in
+- **For a host: a placement layout runs a layout program.** Its room and its views' places cross typed in
   `HostPatch.layout` (`HostLayoutProgram`), and `HostCycleResult.stirred` names the layouts to ask again; the host layer
   says the room, asks the places and tells the program how a view is measured. A host's `NativeElement` answers
   `measured(width:height:)` - its view's own size and first baseline in a room offered - and its ZStack hands
-  `ZStackArithmetic.size(of:padding:width:motionLayout:program:)` the element's `programSize`. `Size` is
+  `ZStackArithmetic.size(of:padding:width:placementLayout:program:)` the element's `programSize`. `Size` is
   declared in `StateUI`: a source naming it imports `StateUI` beside `StateUIHost`. The program answers where the
   layout puts each child at the parameters the host names (`place`, a `HostLayoutAnswer`: a view's key, target and
   body) and writes nothing, so the host layer asks it in its own frame, at the sample its channel reached: a frame
   of the parameters' way costs no cycle of the core, and the views stand where that frame's sample puts them. The
   host layer keeps where a motion set out, by the marks the program's axes name (`HostLayoutAxis`), measures what
   a layout built again moved, keeps each child's way and steps it on the display's frames, and tells the layout
-  once it rests (`MotionLayoutContract.settled`). A host built on `StateUIHost` changes nothing for it.
+  once it rests (`PlacementLayoutContract.settled`). A host built on `StateUIHost` changes nothing for it.
 - **For a host: the Web relay's clock reads the date and the time.** The WebAssembly import `local_time` is
   `local_date_time`, `stateui_web_local_date_time` in C, since it answers the day and the time of day together.
 - **A platform's own icon as a picture is `.platform(_:)`.** `ImageSource.icon(_:)` is `ImageSource.platform(_:)`,
@@ -721,16 +727,16 @@ stand and some that passed in silence fail.
 - **A rectangle and a point are written with their labels.** `Rect(_:_:_:_:)` and `Point(_:_:)` are gone:
   `Rect(0, 0, 120, 40)` is `Rect(x: 0, y: 0, width: 120, height: 40)` and `Point(20, 0)` is `Point(x: 20, y: 0)`,
   the one spelling each has.
-- **A view the hand takes by itself says so itself.** `MotionLayout.itemDrag(begins:)` and `ItemDragStart` are gone:
+- **A view the hand takes by itself says so itself.** `PlacementLayout.itemDrag(begins:)` and `ItemDragStart` are gone:
   the view says `.interaction(.drag(_:begins:))`. `.itemDrag(begins: .longPress)` is
   `.interaction(.drag(.all, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a layout
   that scrolls sideways is `.interaction(.drag(.vertical, begins: .directional))`; `.onItemDismissed` is told as
   before, and `.onItemDragged` is `.onItemDragUpdated`, named as its event `itemDragUpdated` and as `.onPanUpdated`
   is. Said inside the view's own body, the drag leaves the layout building no view again as its order changes. The
   event carries a fifth value, the view's place among the layout's views, so a handler written on the event itself -
-  `onEvent(MotionLayoutContract.itemDragUpdated) { phase, at, velocity, still, index in ... }` - takes five values
+  `onEvent(PlacementLayoutContract.itemDragUpdated) { phase, at, velocity, still, index in ... }` - takes five values
   where it took four; `.onItemDragUpdated` hands one `ItemDragUpdate`, which names the view by its item's `id`.
-- **A view says its own dismissal.** `MotionLayout.onItemDismissed(directions:threshold:_:)` is
+- **A view says its own dismissal.** `PlacementLayout.onItemDismissed(directions:threshold:_:)` is
   `.onItemDismissed(_:)`, with its `policy:` and `gate:` forms: which throw dismisses a view is the view's to say -
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
   A view whose item no handler removes now comes back to its place, once every handler has ended.
@@ -1052,7 +1058,7 @@ stand and some that passed in silence fail.
   shows 0.94 while pressed, where the binding's value showed and the setter was lost; the binding's channel goes on
   for every other view, a movement of it, `stop()` and a sampling engine, and the control shows the channel's value
   again as the state leaves.
-- **A motion layout placed by no parameters.** `MotionLayout(items) { … } placements: { context in … }` is a
+- **A placement layout placed by no parameters.** `PlacementLayout(items) { … } placements: { context in … }` is a
   layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
   state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,
   a view measures otherwise or a state named in `.following(_:)` is written. A layout whose parameter never moved
@@ -1127,11 +1133,11 @@ stand and some that passed in silence fail.
   title of the same card; a scope with no transition id is said. A transition id is what a view is drawn as, not who
   it is: `.id(_:)` and a `ForEach`'s items share nothing, and among the same siblings one `.id(_:)` on two views of
   one kind is one view continued. One change carries as many transition ids as it holds: a row of tiles laid out again
-  as a grid sends each tile onto its own cell, with no `MotionLayout`. Where no single partner is found - none, two of
-  one id, another window or page, a view coming with a `MotionLayout` laid out in a room of nothing, which places
+  as a grid sends each tile onto its own cell, with no `PlacementLayout`. Where no single partner is found - none, two of
+  one id, another window or page, a view coming with a `PlacementLayout` laid out in a room of nothing, which places
   nothing - each goes by its own `.transition(_:)`; a transition id standing on more than one view of the page as the
   change runs - two leaving, two coming, or one staying beside them - is said once where `Complaints.route` sends it,
-  else to the host's log, else on the standard output; a view coming with the `MotionLayout` that places it - a card
+  else to the host's log, else on the standard output; a view coming with the `PlacementLayout` that places it - a card
   coming back from its detail into its deck - is one with its partner. A host compares no value: the core hands it
   numbers. On its way the entering view is drawn in front of what it passes over - every sibling in a stack, what
   stood before it in a layout that layers its children - until it lands. Where the layout that held the leaving view
@@ -1151,7 +1157,7 @@ stand and some that passed in silence fail.
   stood after (`DrawingOrderArithmetic.of(presented:placedBy:inFront:)`) - one place on every host, where each
   drew it its own way before; a host's layout is told its kept views with their mounts. A driver's
   `drawingOrder(of:)` reads the views a layout presents, the kept ones among them.
-- **For a host: a motion layout's first pass asks its program.** A host's motion layout view stands its children
+- **For a host: a placement layout's first pass asks its program.** A host's placement layout view stands its children
   by `MountedElement.placementInRoom` in the room of the pass that lays it out - the run shown where it places
   every child the layout holds, else its program asked then - and takes that run without asking for another
   pass: each child's first place is its program's, never across the layout's room.
@@ -1162,7 +1168,7 @@ stand and some that passed in silence fail.
   later write, `.stopped`, `.detached` as a view left, `.unsupported` for an exit not drawn where the view stood,
   `.limited` for one cut short), or `.notPresented` where nothing shows the view. It watches the properties the writes
   move under a view's own `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes
-  bring, the exit of one they drop, and the states the writes send somewhere that the view shows - a motion layout
+  bring, the exit of one they drop, and the states the writes send somewhere that the view shows - a placement layout
   such a state runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host:
   nothing to write - a render carries the change beside its patch (`HostRender.changes`) and the host layer answers
   it.
@@ -1209,7 +1215,7 @@ stand and some that passed in silence fail.
   take wrapped to 200 points, as a `Size`; `firstBaseline(width:height:)` where its first line rests. A view is found by
   its place or by its item's identity (`context.subviews[id: item.id]`). A layout that measures is worked out again
   when a view of it is sized anew.
-- **A motion layout says its own size.** `.measure { context, parameters in ... }` answers the layout's `Size`
+- **A placement layout says its own size.** `.measure { context, parameters in ... }` answers the layout's `Size`
   from the room offered (`context.proposal`) and its views; without it the layout takes the room it is given, as
   before. A row that becomes a column where the room runs out is one layout of the same views, each keeping its
   state and the keyboard.
@@ -1226,7 +1232,7 @@ stand and some that passed in silence fail.
   `.translationX($offset)` and given `.interaction(.value($offset, gesture:
   .translation(.horizontal)).range(0...240).snaps([120]))` is dragged between three places with no handler and no
   view built, and a button writing `offset` sends it on the same value. A state nothing draws is carried for the
-  hand alone. `.containerLength` is the view's own length; `.frontItem` is a motion layout's, and is refused
+  hand alone. `.containerLength` is the view's own length; `.frontItem` is a placement layout's, and is refused
   elsewhere.
 - **A write of the program under the hand.** `Interaction.programWrites(_:)` takes an
   `InteractionProgramWrites`: `.interrupt`, unless said - the value written travels where the program sent it from
@@ -1239,7 +1245,7 @@ stand and some that passed in silence fail.
   where the view's layout puts it, and `.presentation` the rectangle around what is drawn of it - every step of
   its way to a new place, and its own `.scale`, `.rotation` and move. A reading names each by its key, so one view
   is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.
-- **A motion layout follows a state an engine works out.** `.following($tilt)` runs the arithmetic at a write of
+- **A placement layout follows a state an engine works out.** `.following($tilt)` runs the arithmetic at a write of
   where the state is going, as before; where it needs where a value stands on its way, an engine sampling it writes
   a state the layout follows - `.engine(sampling: $tilt) { _, tilt in leaning = tilt.value; return .wait }` with
   `.following($leaning)` - and the arithmetic runs with it on that same frame.
@@ -1461,7 +1467,7 @@ stand and some that passed in silence fail.
 - **A frame an engine writes on is worked out once.** Where an engine wrote a state a view shows, a turn taken
   between two display frames worked a frame of its own out: every animation stepped, the engine ran again and
   every moving view was set a second time. What a host answers a frame's own writes now asks for no cycle.
-- **On iOS a press on a motion layout ends when the page scrolls it away.** A finger that went down on a layout
+- **On iOS a press on a placement layout ends when the page scrolls it away.** A finger that went down on a layout
   and moved across its axis - the page's scroller taking the hand - left the press standing: its end was never
   told, and what the press held or drew stayed. It ends as taken away, once.
 - **A field of an observable model follows the model it is shown of.** A model exchanged inside its model
@@ -1488,7 +1494,7 @@ stand and some that passed in silence fail.
   state's is.
 - **Parameters that keep a stored number no axis names are said.** The host carries a layout's parameters by
   their axes: the number was lost without a word once a view showed the state.
-- **A layout placed by one number of a state of several stands at that number.** `MotionLayout(…, parameters:
+- **A layout placed by one number of a state of several stands at that number.** `PlacementLayout(…, parameters:
   $pair.zoom)` was asked for its places at the state's first number on the host's frames, whichever it was
   handed. The hand's value of that number is the layout's own axis, measured by its view in front too.
 - **A hand measured by the view in front stands on the layout's own axes alone.** `.frontItem` on a value of
@@ -1510,7 +1516,7 @@ stand and some that passed in silence fail.
   what every engine wrote, and a layout following an engine's result is asked on that frame whichever was declared
   first.
 
-- **A motion layout that leaves stands its views where its program put them.** As it faded out, or went along
+- **A placement layout that leaves stands its views where its program put them.** As it faded out, or went along
   with a card opening into its detail, every view in it was drawn across the layout's whole room, the last one
   over the rest, until it was gone.
 
@@ -1521,7 +1527,7 @@ stand and some that passed in silence fail.
   element is put in the page, and that call from the page ended by itself in the middle of the one laying the page
   out - a call made inside another is now a part of it.
 
-- **A view held by its long press over a motion layout goes with the hand, whichever way.** On Android and the Web
+- **A view held by its long press over a placement layout goes with the hand, whichever way.** On Android and the Web
   a held icon dragged along the layout's own way stood still: the layout took the hand from it and turned nothing.
   On iOS and macOS the same rule now decides which gesture begins, so the layout's pan never takes a held view's
   touch.

@@ -61,12 +61,6 @@ Line.transition: ✅
 Map.splitLength: ✅
 Map.tapped: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transition: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.layoutFrameChanged: ✅
-MotionLayout.longPressDuration: ✅
-MotionLayout.margin: ✅
-MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.transitionID: ✅
 Path.horizontalAlignment: ✅
 Path.interaction: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.layoutFrameChanged: ✅
@@ -79,6 +73,12 @@ Picker.pointerPressed: ✓ hover on Picker: handed to the host's recognizer or h
 Picker.pointerReleased: ✓ hover on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.presentationFrameChanged: ✅
 Picker.transitionScope: ✅
+PlacementLayout.interaction: ✓ sweep on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.layoutFrameChanged: ✅
+PlacementLayout.longPressDuration: ✅
+PlacementLayout.margin: ✅
+PlacementLayout.rotationUpdated: ✓ rotate on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.transitionID: ✅
 Polygon.longPressed: ✓ longPress on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.pinchUpdated: ✓ pinch on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.transition: ✅

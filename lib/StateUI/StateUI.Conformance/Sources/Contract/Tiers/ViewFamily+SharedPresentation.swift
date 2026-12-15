@@ -40,7 +40,7 @@ extension ViewFamily {
             let first = drawn.values.first.map(ViewFrameReport.size) ?? []
             s.expect(first.map { $0.rounded() }, [40, 40], "it sets out as large as its partner was drawn")
 
-            // How large the layout makes it is the layout's own: a motion layout gives it its room.
+            // How large the layout makes it is the layout's own: a placement layout gives it its room.
             s.frames(of: clock, until: 1_400)
             s.settle { drawn.values.last.map(ViewFrameReport.size) == placed.values.last.map(ViewFrameReport.size) }
             let rests = drawn.values.last.map(ViewFrameReport.size) ?? []
@@ -155,12 +155,12 @@ extension ViewFamily {
         }
     }
 
-    /// A view its layout draws smaller goes along as it is drawn: a motion layout drawing its middle card at half its
-    /// size, kept as it leaves, draws that card where the large one coming is drawn, all the way.
+    /// A view its layout draws smaller goes along as it is drawn: a placement layout drawing its middle card at half
+    /// its size, kept as it leaves, draws that card where the large one coming is drawn, all the way.
     @MainActor
     static var drawnAsOneFromAPlaceDrawnSmaller: ConformanceCase {
-        ConformanceCase("MotionLayout.aViewItDrawsSmallerGoesAlongAsItIsDrawn", proves: [
-            VerdictSubject(ViewContract.transitionID, on: "MotionLayout"),
+        ConformanceCase("PlacementLayout.aViewItDrawsSmallerGoesAlongAsItIsDrawn", proves: [
+            VerdictSubject(ViewContract.transitionID, on: "PlacementLayout"),
         ], needs: [
             VerdictSubject(ViewContract.transitionID, on: RectangleContract.self),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
@@ -336,7 +336,7 @@ enum SettingOut {
     }
 
     /// The layouts whose children are its own views, side by side or over each other.
-    static let kinds: Set<String> = ["Stack", "SplitView", "Grid", "ZStack", "MotionLayout"]
+    static let kinds: Set<String> = ["Stack", "SplitView", "Grid", "ZStack", "PlacementLayout"]
 
     /// The layouts that keep a view leaving them: a stack, a grid, a ZStack.
     static let keeping: Set<String> = ["Stack", "SplitView", "Grid", "ZStack"]
@@ -348,8 +348,8 @@ enum SettingOut {
         case "Stack": dressing.dress(HStack { box("before"); picture(detailed); box("after") })
         case "Grid": dressing.dress(Grid { box("before"); picture(detailed); box("after") })
         case "ZStack": dressing.dress(ZStack { box("before"); picture(detailed); box("after") })
-        case "MotionLayout":
-            dressing.dress(MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+        case "PlacementLayout":
+            dressing.dress(PlacementLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                 if index == 1 { picture(detailed) } else { box("box\(index)") }
             } placements: { _, _ in
                 (0..<3).map { Placement(Rect(x: Double($0) * 30, y: 0, width: 160, height: 80)) }
@@ -360,7 +360,7 @@ enum SettingOut {
         return AnyView(layout)
     }
 
-    /// Three cards a motion layout places, the middle one drawn at half its size - or, once `detailed`, the large
+    /// Three cards a placement layout places, the middle one drawn at half its size - or, once `detailed`, the large
     /// picture in a holder of its own - in a stack that keeps a view leaving it; the two pictures of one id.
     static func halved(detailed: Bool) -> AnyView {
         let dressing = Dressing([], id: "layout")
@@ -368,7 +368,7 @@ enum SettingOut {
             if detailed {
                 picture(true)
             } else {
-                MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                PlacementLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                     if index == 1 { picture(false) } else { box("box\(index)") }
                 } placements: { _, _ in
                     (0..<3).map {

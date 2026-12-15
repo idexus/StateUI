@@ -70,10 +70,10 @@ extension WebRegistrations {
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A motion layout stands on the layers: its children where its run of placements puts them. It has no size
+        // A placement layout stands on the layers: its children where its run of placements puts them. It has no size
         // of its own, which CSS's size containment says.
-        // Design: docs/design/host/layout.md#a-motion-layout
-        registry.add(MotionLayoutContract.self, create: { _ in
+        // Design: docs/design/host/layout.md#a-placement-layout
+        registry.add(PlacementLayoutContract.self, create: { _ in
             let layers = WebLayoutView(arrangement: .layers)
             layers.style("contain", "size")
             return layers

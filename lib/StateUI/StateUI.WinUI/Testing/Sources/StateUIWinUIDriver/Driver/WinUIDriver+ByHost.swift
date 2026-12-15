@@ -67,7 +67,7 @@ extension WinUIDriver {
     /// The elements whose views stand left to right in WinUI whatever their direction (`WinUIView.directionHolder`):
     /// the layouts and a stack's parts, the drawings, and a web view, whose page says its own.
     static let standsLeftToRight: Set<String> = [
-        "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Surface", "Grid", "Stack", "Image", "MotionLayout",
+        "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Surface", "Grid", "Stack", "Image", "PlacementLayout",
         "Line", "Path", "Polygon", "Polyline", "Rectangle", "ScrollView", "Spacer", "SplitView",
         "WebView", "ZStack",
     ]

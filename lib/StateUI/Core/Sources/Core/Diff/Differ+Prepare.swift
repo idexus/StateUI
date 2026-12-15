@@ -241,7 +241,7 @@ extension Differ {
         // Design: docs/design/views/interaction.md#what-the-host-is-handed
         let declared = node.program(ViewContract.interaction)
         // A value measured by the view in front stands where the element's layout moves its views by it.
-        let layout = node.program(MotionLayoutContract.layout)?.host
+        let layout = node.program(PlacementLayoutContract.layout)?.host
         let placedBy = node.driven[.parameters].map { (image: $0.state, lane: $0.lane) }
         let moved = declared.map { declared in
             declared.standing { Interaction.frontComplaint(of: $0, layout: layout, placedBy: placedBy) }
@@ -473,7 +473,7 @@ extension Differ {
             patch.consumed = .replace(followed)
         }
         // A program is told again where its description made another; one no longer written is cleared.
-        if let program = node.program(MotionLayoutContract.layout)?.host {
+        if let program = node.program(PlacementLayoutContract.layout)?.host {
             let told = previous?.layout
             if describeAll || told?.slot != program.slot || told?.revision != program.revision {
                 patch.layout = .replace(program)

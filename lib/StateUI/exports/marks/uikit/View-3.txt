@@ -61,11 +61,6 @@ Map.gridColumn: ✅
 Map.gridRow: ✅
 Map.heldChanged: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.layoutFrameChanged: ✅
-MotionLayout.swipeDirections: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.swipeThreshold: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.swiped: ✓ pan on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.tapped: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.transition: ✅
 Path.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Path.panUpdated: ✓ pan on Path: the view's listening handed the recognizer's states, no touch sent
 Path.pointerMoved: ✓ hover on Path: the view's listening handed the recognizer's states, no touch sent
@@ -76,6 +71,11 @@ Path.transitionScope: ✅
 Picker.longPressed: ✓ longPress on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.pinchUpdated: ✓ pinch on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transition: ✅
+PlacementLayout.swipeDirections: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.swipeThreshold: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.swiped: ✓ pan on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.tapped: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.transition: ✅
 Polygon.interaction: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.layoutFrameChanged: ✅
 Polygon.tapCount: ✓ tap on Polygon: the view's listening handed the recognizer's states, no touch sent

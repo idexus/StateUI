@@ -25,10 +25,10 @@ Image.width: ✅
 ItemsView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Line.accessibilityAdjusted: ✅
 Map.zIndex: ✅
-MotionLayout.opacity: ✅
-MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityAdjusted: ✅
 Picker.zIndex: ✅
+PlacementLayout.opacity: ✅
+PlacementLayout.rotationX: ✓ read rotationX of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.isVisible: ✅
 Polygon.rotation: ✓ read rotation of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.accessibilityAdjusted: ✅

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A RUN OF PLACEMENTS: where every view of a layout goes, as the layout's program hands it to the host - what the
-// tree says of a motion layout, and how a run ranks its views.
+// tree says of a placement layout, and how a run ranks its views.
 //
 // The types are in Types/Layout, Placements.swift and Placement.swift; the program is
 // Core/Boundary/HostLayoutProgram.swift.
@@ -19,14 +19,14 @@ final class PlacedRunTests: XCTestCase {
 
     // MARK: - The tree
 
-    /// A MOTION LAYOUT DESCRIBES NO PLACEMENT AT ALL: it runs a layout program
+    /// A PLACEMENT LAYOUT DESCRIBES NO PLACEMENT AT ALL: it runs a layout program
     /// the host reads the run from, no state carries a place, and not one of
     /// the twelve properties is on any child - every view wrapped.
-    func testAMotionLayoutDescribesNothingAboutWhereItsViewsGo() {
+    func testAPlacementLayoutDescribesNothingAboutWhereItsViewsGo() {
         let renders = Renders()
 
         let patch = renders.render(
-            MotionLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .id("run")
                 .node)
 
@@ -52,7 +52,7 @@ final class PlacedRunTests: XCTestCase {
         let renders = Renders()
 
         let patch = renders.render(
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .shade {
                     Rectangle()
                         .fill(.black)
@@ -69,9 +69,9 @@ final class PlacedRunTests: XCTestCase {
         XCTAssertNil(wrapper.children[1].properties[.opacity], "the shade's own fade is the number's")
     }
 
-    /// The motion layout's element in a message.
+    /// The placement layout's element in a message.
     private static func layout(_ patch: HostPatch) -> HostPatch? {
-        if patch.type == .motionLayout { return patch }
+        if patch.type == .placementLayout { return patch }
 
         for child in patch.children {
             if let found = layout(child) { return found }

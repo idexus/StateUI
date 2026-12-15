@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Stands each of its views where a motion layout's arithmetic puts it, one over another - the element a
-/// `MotionLayout` is.
-public enum MotionLayoutContract: ElementContract {
+/// Stands each of its views where a placement layout's arithmetic puts it, one over another - the element a
+/// `PlacementLayout` is.
+public enum PlacementLayoutContract: ElementContract {
     /// The node type the contract declares.
-    public static let nodeType: NodeType = "MotionLayout"
+    public static let nodeType: NodeType = "PlacementLayout"
 
     /// StateUI decides its geometry, its arrangement or its composition; a host
     /// draws what was decided.

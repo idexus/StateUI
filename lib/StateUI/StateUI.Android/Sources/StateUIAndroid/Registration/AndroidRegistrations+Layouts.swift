@@ -76,10 +76,10 @@ extension AndroidRegistrations {
             fill.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
         }
 
-        // A motion layout stands on the ZStack: its children where its run of placements puts them.
-        registry.add(MotionLayoutContract.self, create: { _ in
+        // A placement layout stands on the ZStack: its children where its run of placements puts them.
+        registry.add(PlacementLayoutContract.self, create: { _ in
             let layout = AndroidZStackView()
-            layout.motionLayout = true
+            layout.placementLayout = true
             return layout
         }) { layout in
             layout.applies(boxMembers) { view, values in applyBox(view, values) }

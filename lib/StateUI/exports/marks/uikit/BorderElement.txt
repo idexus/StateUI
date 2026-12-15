@@ -5,9 +5,9 @@ Button.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
-MotionLayout.lineWidth: ✅
-MotionLayout.shape: ◐ cannot read shape of MotionLayout - UIKit's driver has no path for it yet
-MotionLayout.stroke: ✅
+PlacementLayout.lineWidth: ✅
+PlacementLayout.shape: ◐ cannot read shape of PlacementLayout - UIKit's driver has no path for it yet
+PlacementLayout.stroke: ✅
 ScrollView.lineWidth: ✅
 ScrollView.shape: ✅
 ScrollView.stroke: ✅

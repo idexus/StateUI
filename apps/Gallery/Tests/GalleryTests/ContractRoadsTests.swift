@@ -709,19 +709,19 @@ final class ContractRoadsTests: XCTestCase {
                 _ = Text("x").engine(following: $room.width) { _ in }
                 """),
         Road(
-            name: "a field of a record followed by a motion layout",
+            name: "a field of a record followed by a placement layout",
             closed: """
                 struct Room { var width = 0.0 }
                 @State var phase = 0.0
                 @State var room = Room()
-                _ = MotionLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
                     .following(room.width)
                 """,
             open: """
                 struct Room { var width = 0.0 }
                 @State var phase = 0.0
                 @State var room = Room()
-                _ = MotionLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([1], parameters: $phase) { Text("\\($0)") } placements: { _, _ in [] }
                     .following($room.width)
                 """),
         Road(
@@ -879,45 +879,45 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "the parameters of a layout placed by none, read",
             closed: """
-                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                _ = PlacementLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
                     .samples(\\.parameters) { _ in }
                 """,
             open: """
                 @State var turn = 0.0
-                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
                     .samples(\\.parameters) { (_: Double) in }
                 """),
         Road(
             name: "an axis of a layout placed by none, mapped",
             closed: """
-                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                _ = PlacementLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
                     .axis(range: 0...1)
                 """,
             open: """
                 @State var turn = 0.0
-                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
                     .axis(range: 0...1)
                 """),
         Road(
             name: "an axis of an application's own making on a layout placed by none",
             closed: """
-                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                _ = PlacementLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
                     .axis(\\.reach, range: 0...1)
                 """,
             open: """
                 @State var turn = 0.0
-                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
                     .axis(\\.self, range: 0...1)
                 """),
         Road(
             name: "the rest of a layout placed by none, told its parameters",
             closed: """
-                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                _ = PlacementLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
                     .onSettled { _ in }
                 """,
             open: """
                 @State var turn = 0.0
-                _ = MotionLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([0, 1], parameters: $turn) { Text("\\($0)") } placements: { _, _ in [] }
                     .onSettled { _ in }
                 """),
         Road(
@@ -932,10 +932,10 @@ final class ContractRoadsTests: XCTestCase {
             name: "no parameters handed in a state",
             closed: """
                 @State var none = NoLayoutParameters()
-                _ = MotionLayout([0, 1], parameters: $none) { Text("\\($0)") } placements: { _, _ in [] }
+                _ = PlacementLayout([0, 1], parameters: $none) { Text("\\($0)") } placements: { _, _ in [] }
                 """,
             open: """
-                _ = MotionLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
+                _ = PlacementLayout([0, 1]) { Text("\\($0)") } placements: { _ in [] }
                     .measure { context in Size(width: context.proposal.width ?? 0, height: 20) }
                 """),
         Road(

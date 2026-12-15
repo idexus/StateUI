@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A motion layout's parameters: one number an axis, each moved on its own by the user's hand or the program. This
+/// A placement layout's parameters: one number an axis, each moved on its own by the user's hand or the program. This
 /// library's own; `Double` is the parameters of one axis.
 ///
 ///     struct Orbit: LayoutParameters {
@@ -13,7 +13,7 @@
 ///
 ///     @State private var orbit = Orbit()
 ///
-///     MotionLayout(planets, id: \.name, parameters: $orbit) { … } placements: { context, orbit in … }
+///     PlacementLayout(planets, id: \.name, parameters: $orbit) { … } placements: { context, orbit in … }
 ///         .interaction(
 ///             .value($orbit.turn, gesture: .translation(.horizontal, unit: .points(240)))
 ///                 .reversed(true).range(0...7).snaps(.every(1)))
@@ -23,10 +23,10 @@
 /// The axes are what the hand and the program move independently; how many dimensions the layout itself has is
 /// the arithmetic's. The host animates the parameters one lane an axis, in the order `axes` names them, and
 /// carries nothing else of them: every stored property is an axis, and any other number is worked out of them.
-/// Design: docs/design/views/motion-layout.md#parameters-of-many-axes
+/// Design: docs/design/views/placement-layout.md#parameters-of-many-axes
 public protocol LayoutParameters: LayoutAxes, ChannelValue {}
 
-/// What a motion layout's arithmetic is placed by: its axes, each a number.
+/// What a placement layout's arithmetic is placed by: its axes, each a number.
 /// `LayoutParameters` are axes a state carries, which the user's hand and the
 /// program move; a layout worked out of its room and its views alone is placed
 /// by none, `NoLayoutParameters`. A type of the application's conforms to
@@ -39,11 +39,11 @@ public protocol LayoutAxes: Equatable, Sendable {
     init()
 }
 
-/// The parameters of a motion layout placed by none: no axis, no state, and
-/// nothing the hand or the program moves - what `MotionLayout(items) { … }
+/// The parameters of a placement layout placed by none: no axis, no state, and
+/// nothing the hand or the program moves - what `PlacementLayout(items) { … }
 /// placements: { context in … }` is placed by.
 ///
-///     MotionLayout(fields) { field in TextField(field.text) } placements: { context in
+///     PlacementLayout(fields) { field in TextField(field.text) } placements: { context in
 ///         plan(context.bounds.width, context.subviews)
 ///     }
 ///

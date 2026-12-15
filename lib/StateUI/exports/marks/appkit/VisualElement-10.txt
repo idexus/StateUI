@@ -16,10 +16,10 @@ ItemsView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a 
 Line.accessibilityValue: ✅
 Map.layoutFrame: ✅
 Map.translationX: ✓ read translationX of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.pivotY: ✓ read pivotY of MotionLayout: the host's own transform, checked against the layer it composed itself
 Path.accessibilityValue: ✅
 Picker.layoutFrame: ✅
 Picker.translationX: ✓ read translationX of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.pivotY: ✓ read pivotY of PlacementLayout: the host's own transform, checked against the layer it composed itself
 Polygon.pivotX: ✓ read pivotX of Polygon: the host's own transform, checked against the layer it composed itself
 Polyline.accessibilityValue: ✅
 ProgressBar.layoutFrame: ✅

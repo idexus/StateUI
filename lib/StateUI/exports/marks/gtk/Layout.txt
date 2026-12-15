@@ -4,11 +4,11 @@ Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ✅
-MotionLayout.clipsContent: ✅
-MotionLayout.focusWithinChanged: ✅
-MotionLayout.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-MotionLayout.layoutBodies: ✅
-MotionLayout.letsInputThrough: ✅
+PlacementLayout.clipsContent: ✅
+PlacementLayout.focusWithinChanged: ✅
+PlacementLayout.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
+PlacementLayout.layoutBodies: ✅
+PlacementLayout.letsInputThrough: ✅
 SplitView.clipsContent: ✅
 SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window

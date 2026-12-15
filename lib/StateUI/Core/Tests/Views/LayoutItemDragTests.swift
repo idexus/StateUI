@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// One view of a motion layout taken by the hand by itself: the view drawn on top under the press, kept to the hand
+/// One view of a placement layout taken by the hand by itself: the view drawn on top under the press, kept to the hand
 /// over the others whatever its place becomes, let go back to its place under the layout's motion, or - past a
 /// dismissal - flown on out of the room and its item told.
 @MainActor
@@ -33,7 +33,7 @@ final class LayoutItemDragTests: XCTestCase {
             "B": Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1),
             "C": Placement(Rect(x: 200, y: 0, width: 50, height: 50), transform: .rotate(45)),
         ]
-        let layout = MotionLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+        let layout = PlacementLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
             names.enumerated().map { index, name in
                 order == nil ? places[name] ?? Placement(.zero) : Placement(Rect(x: Double(index) * 60, y: 120, width: 50, height: 50))
             }
@@ -78,7 +78,7 @@ final class LayoutItemDragTests: XCTestCase {
         let told = Told()
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+            PlacementLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
             .onItemDragUpdated { told.drags.append($0) }
@@ -107,7 +107,7 @@ final class LayoutItemDragTests: XCTestCase {
         let renders = Renders()
         var awaited: [GesturePhase] = []
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+            PlacementLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
             .onItemDragUpdated { told.drags.append($0) }
@@ -133,7 +133,7 @@ final class LayoutItemDragTests: XCTestCase {
         var heard: [Int] = []
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+            PlacementLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
             .onItemDismissed(policy: .ignoreWhileRunning) { _ in
@@ -159,7 +159,7 @@ final class LayoutItemDragTests: XCTestCase {
         let hears = State(true)
         let gate = Gate(.ignoreWhileRunning)
         func tree() -> Node {
-            let layout = MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+            let layout = PlacementLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
             return (hears.wrappedValue
@@ -243,7 +243,7 @@ final class LayoutItemDragTests: XCTestCase {
         let renders = Renders()
         func tree() -> Node {
             let names = order.wrappedValue
-            return MotionLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+            return PlacementLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 names.indices.map { Placement(Rect(x: Double($0) * 60, y: 0, width: 50, height: 50)) }
             }
             .onItemDragUpdated { drag in
@@ -269,14 +269,14 @@ final class LayoutItemDragTests: XCTestCase {
     /// THE LAYOUT HEARS A VIEW'S DRAG WHERE SOMETHING ASKS TO BE TOLD OF IT, AND A VIEW THROWN AWAY WHERE SOMETHING
     /// ASKS FOR THAT: one that asks nothing hears neither - the view is still its host's to hold and to throw.
     func testTheLayoutHearsItsViewsDragWhereSomethingAsks() {
-        let asking = Renders().render(cards(Told())).first(.motionLayout)
+        let asking = Renders().render(cards(Told())).first(.placementLayout)
         let dismissing = Renders().render(
-            MotionLayout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }
+            PlacementLayout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }
                 .onItemDismissed { _ in }
                 .node)
-            .first(.motionLayout)
-        let plain = Renders().render(MotionLayout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }.node)
-            .first(.motionLayout)
+            .first(.placementLayout)
+        let plain = Renders().render(PlacementLayout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }.node)
+            .first(.placementLayout)
 
         XCTAssertNotNil(asking?.events?[.itemDragUpdated])
         XCTAssertNil(asking?.events?[.itemDismissed])

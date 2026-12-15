@@ -16,11 +16,11 @@ Line.accessibilityPresence: ✅
 Map.height: ✅
 Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
 Map.width: ✅
-MotionLayout.accessibilityPresence: ✅
 Path.accessibilityPresence: ✅
 Picker.height: ✅
 Picker.rotationY: ✓ read rotationY of Picker: the host's own transform, checked against the layer it composed itself
 Picker.width: ✅
+PlacementLayout.accessibilityPresence: ✅
 Polygon.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Polyline.accessibilityPresence: ✅
 ProgressBar.height: ✅

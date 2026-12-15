@@ -21,7 +21,7 @@ private struct Tile: View {
     }
 }
 
-/// A change of a motion layout's description - a view joining or leaving, a new order, a value read in the body - is
+/// A change of a placement layout's description - a view joining or leaving, a new order, a value read in the body - is
 /// another program, which answers each view under its item's own key at its new place, and builds no view again.
 /// Measuring each view's way by those keys, and bringing it there, is the host's (`LayoutProgramRequestTests` and
 /// `ProgramBodiesTests` in the host layer).
@@ -41,7 +41,7 @@ final class LayoutChangeTests: XCTestCase {
     private func row(_ items: State<[Int]>, gap: State<Double>? = nil) -> Node {
         let apart = gap?.wrappedValue ?? 100
         let count = items.wrappedValue.count
-        return MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
+        return PlacementLayout(items.wrappedValue, parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
             (0..<count).map { Placement(Rect(x: (Double($0) - at) * apart, y: 0, width: 10, height: 10)) }
         }
         .node
@@ -93,7 +93,7 @@ final class LayoutChangeTests: XCTestCase {
         let (items, builds, renders) = (State(wrappedValue: [0, 1, 2]), Builds(), Renders())
         func tree() -> Node {
             let count = items.wrappedValue.count
-            return MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
+            return PlacementLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
                 (0..<count).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 10, height: 10)) }
             }
             .node
@@ -112,7 +112,7 @@ final class LayoutChangeTests: XCTestCase {
         let (items, builds, renders) = (State(wrappedValue: [0, 1, 2]), Builds(), Renders())
         func tree() -> Node {
             let count = items.wrappedValue.count
-            return MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
+            return PlacementLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
                 (0..<count).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 10, height: 10)) }
             }
             .node

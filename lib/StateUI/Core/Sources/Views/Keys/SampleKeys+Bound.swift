@@ -20,7 +20,7 @@ extension SampleKeys where Target: ScrollViewProperties & VisualElement {
 extension SampleKeys where Target: ParameterizedLayout & VisualElement {
     /// The parameters the layout places its views by.
     public var parameters: SampleKey<Target.Parameters> {
-        SampleKey(MotionLayoutContract.parameters) { numbers in
+        SampleKey(PlacementLayoutContract.parameters) { numbers in
             let axes = Target.Parameters.axes
             guard numbers.count == axes.count else { return nil }
 

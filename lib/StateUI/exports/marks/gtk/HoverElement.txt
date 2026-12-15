@@ -21,12 +21,12 @@ Line.pointerEntered: ✅
 Line.pointerExited: ✅
 Map.pointerEntered: 🧩
 Map.pointerExited: 🧩
-MotionLayout.pointerEntered: ✅
-MotionLayout.pointerExited: ✅
 Path.pointerEntered: ✅
 Path.pointerExited: ✅
 Picker.pointerEntered: ✅
 Picker.pointerExited: ✅
+PlacementLayout.pointerEntered: ✅
+PlacementLayout.pointerExited: ✅
 Polygon.pointerEntered: ✅
 Polygon.pointerExited: ✅
 Polyline.pointerEntered: ✅

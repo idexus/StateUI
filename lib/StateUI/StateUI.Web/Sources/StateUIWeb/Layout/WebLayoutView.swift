@@ -64,7 +64,7 @@ class WebLayoutView: WebDOMView {
     /// A ZStack's placing run; nil while each child stands in its own area.
     private var placements: HostPlacements?
 
-    /// The run a motion layout's program stands its children by in a room, asked as the browser first lays it out
+    /// The run a placement layout's program stands its children by in a room, asked as the browser first lays it out
     /// (`MountedElement.placementInRoom`).
     /// Design: docs/design/host/layout.md#placed-from-the-first-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?

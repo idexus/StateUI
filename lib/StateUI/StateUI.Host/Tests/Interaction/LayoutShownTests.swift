@@ -27,7 +27,7 @@ final class LayoutShownTests: XCTestCase {
     /// A run of three views moved a hundred points a unit, and beside it a view whose engine samples the phase.
     private func tree(_ phase: State<Double>, _ read: Read) -> Node {
         ZStack {
-            MotionLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            PlacementLayout([0, 1, 2], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             .interaction(

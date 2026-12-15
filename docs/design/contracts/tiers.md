@@ -77,7 +77,7 @@ Swift protocols behind them refine each other.
                        ScrollView, Separator, Slider, Spacer, Spinner,
                        Stepper, Text, TimePicker, Toggle, WebView,
                        every Layout, every Shape, every TextInput
-  Layout               Grid, MotionLayout, ZStack, every Stack
+  Layout               Grid, PlacementLayout, ZStack, every Stack
   StackElement         Stack
   TextInput            SearchField, TextEditor, TextField
   Shape                Line, every CorneredShape, every FilledShape

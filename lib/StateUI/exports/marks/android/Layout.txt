@@ -4,11 +4,11 @@ Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ✅
-MotionLayout.clipsContent: ✅
-MotionLayout.focusWithinChanged: ✅
-MotionLayout.ignoresSafeArea: ✅
-MotionLayout.layoutBodies: ✅
-MotionLayout.letsInputThrough: ✅
+PlacementLayout.clipsContent: ✅
+PlacementLayout.focusWithinChanged: ✅
+PlacementLayout.ignoresSafeArea: ✅
+PlacementLayout.layoutBodies: ✅
+PlacementLayout.letsInputThrough: ✅
 SplitView.clipsContent: ✅
 SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: ✅

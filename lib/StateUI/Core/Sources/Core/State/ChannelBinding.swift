@@ -3,7 +3,7 @@
 
 /// A binding of an animated value, of no named constraint: how a view generic over more than animated values reaches
 /// its state's channel where the value is one.
-/// Design: docs/design/views/motion-layout.md#the-parameters
+/// Design: docs/design/views/placement-layout.md#the-parameters
 @MainActor
 protocol ChannelBinding<Value> {
     associatedtype Value

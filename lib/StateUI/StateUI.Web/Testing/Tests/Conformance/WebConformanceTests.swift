@@ -18,7 +18,7 @@ final class WebConformanceTests: XCTestCase {
     func testCanvas() { conform(CanvasFamily.self) }
     func testCapsule() { conform(CapsuleFamily.self) }
     func testSurface() { conform(SurfaceFamily.self) }
-    func testMotionLayout() { conform(MotionLayoutFamily.self) }
+    func testPlacementLayout() { conform(PlacementLayoutFamily.self) }
     func testColorPicker() { conform(ColorPickerFamily.self) }
     func testSpacer() { conform(SpacerFamily.self) }
     func testDatePicker() { conform(DatePickerFamily.self) }

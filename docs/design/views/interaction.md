@@ -65,8 +65,8 @@ so many points, the room's length along the hand's way, or as far as the
 view drawn in front moves for a unit. A point is the unit unless said: a
 value moved by a hand with no layout to measure is in points.
 
-`.frontItem` is a motion layout's to measure
-([the hand](motion-layout.md#the-hand)): the host asks the layout's own
+`.frontItem` is a placement layout's to measure
+([the hand](placement-layout.md#the-hand)): the host asks the layout's own
 arithmetic how far its front view goes for a unit where the run stands.
 
 ## Letting go
@@ -125,10 +125,10 @@ field of such a state its axes do not list moves nothing, and that is said.
 own length along the hand's way, read off where it stands, so the view says
 its frame to the host as a layout does. `.frontItem` is a layout's alone.
 
-## On a motion layout
+## On a placement layout
 
-A motion layout reads the interaction as it is described
-(`MotionLayout.worked`), together with its axes' mappings, into one record an
+A placement layout reads the interaction as it is described
+(`PlacementLayout.worked`), together with its axes' mappings, into one record an
 axis the run works on (`Hand`): what moves the axis, the hand's range and
 snaps, its period, its way and its release from the interaction; the
 keyframes, the mapping's own range and the segments from `axis(_:range:…)`.
@@ -269,7 +269,7 @@ same program.
 hand's speed, a `Dismissal` - once the view is out of sight.
 Its handler removes what the view shows; a view no handler removes comes
 back, once every handler it started has ended - an awaiting one keeps the
-view out of sight while it runs. A motion layout hears the same of its
+view out of sight while it runs. A placement layout hears the same of its
 views with `onItemDismissed`, by the item. How the view leaves, is caught
 and comes back is the host layer's
 ([a view thrown away](../host/interaction.md#a-view-thrown-away)).

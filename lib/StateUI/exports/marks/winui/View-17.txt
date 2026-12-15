@@ -42,8 +42,6 @@ Line.layoutFrameChanged: ✅
 Line.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Map.longPressDuration: 🧩
 Map.transition: 🧩
-MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the relay's report of the manipulation handed to the host, no touch sent
-MotionLayout.presentationFrameChanged: ✅
 Path.pinchUpdated: ✓ pinch on Path: the relay's report of the manipulation handed to the host, no touch sent
 Path.presentationFrameChanged: ✅
 Picker.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
@@ -53,6 +51,8 @@ Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
 Picker.layoutFrameChanged: ✅
 Picker.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+PlacementLayout.pinchUpdated: ✓ pinch on PlacementLayout: the relay's report of the manipulation handed to the host, no touch sent
+PlacementLayout.presentationFrameChanged: ✅
 Polygon.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Polygon.transition: ✅
 Polyline.heldChanged: ✓ pressDown on Polyline: the relay's report of the press handed to the host, no pointer sent

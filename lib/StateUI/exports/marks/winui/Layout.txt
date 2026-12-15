@@ -4,11 +4,11 @@ Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: not realized
-MotionLayout.clipsContent: ✅
-MotionLayout.focusWithinChanged: ✅
-MotionLayout.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
-MotionLayout.layoutBodies: ✅
-MotionLayout.letsInputThrough: not realized
+PlacementLayout.clipsContent: ✅
+PlacementLayout.focusWithinChanged: ✅
+PlacementLayout.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
+PlacementLayout.layoutBodies: ✅
+PlacementLayout.letsInputThrough: not realized
 SplitView.clipsContent: ✅
 SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window

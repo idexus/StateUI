@@ -58,12 +58,6 @@ Line.transitionScope: ✅
 Map.longPressed: ✓ longPress on Map: the view's listening handed the recognizer's states, no touch sent
 Map.pinchUpdated: ✓ pinch on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transition: ✅
-MotionLayout.horizontalAlignment: ✅
-MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.layoutFrameChanged: ✅
-MotionLayout.localDragScope: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.transitionID: ✅
-MotionLayout.verticalAlignment: ✅
 Path.dismissed: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.gridColumnSpan: ✅
 Path.gridRowSpan: ✅
@@ -76,6 +70,12 @@ Picker.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions'
 Picker.interaction: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.layoutFrameChanged: ✅
 Picker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+PlacementLayout.horizontalAlignment: ✅
+PlacementLayout.interaction: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.layoutFrameChanged: ✅
+PlacementLayout.localDragScope: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.transitionID: ✅
+PlacementLayout.verticalAlignment: ✅
 Polygon.dragEnded: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
 Polygon.dragStarting: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
 Polygon.dragText: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session

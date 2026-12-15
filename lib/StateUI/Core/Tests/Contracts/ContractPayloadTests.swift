@@ -37,7 +37,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.presentationFrameChanged, [.numbers(frame)])
         check(ViewContract.panUpdated, [.enumeration(1), .numbers([3, 4]), .numbers([300, -40]), .numbers([53, 24])])
         check(
-            MotionLayoutContract.itemDragUpdated,
+            PlacementLayoutContract.itemDragUpdated,
             [.enumeration(1), .numbers([75, 40]), .numbers([0, 0]), .number(500), .number(2)])
         check(ViewContract.pinchUpdated, [.enumeration(1), .number(1.5), .numbers([10, 20]), .number(2)])
         check(HoverElementContract.pointerEntered)
@@ -49,8 +49,8 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.swiped, [.enumeration(1)])
         check(ViewContract.dismissed, [.enumeration(4), .numbers([0, -900])])
         check(ViewContract.heldChanged, [.bool(true)])
-        check(MotionLayoutContract.itemDismissed, [.number(1), .enumeration(4), .numbers([0, -900])])
-        check(MotionLayoutContract.settled, [.numbers([1.5, 0])])
+        check(PlacementLayoutContract.itemDismissed, [.number(1), .enumeration(4), .numbers([0, -900])])
+        check(PlacementLayoutContract.settled, [.numbers([1.5, 0])])
         check(KeyboardElementContract.keyPressed, [Key.escape.memberValue, KeyModifiers.shift.memberValue])
         check(VisualElementContract.accessibilityActionPerformed, [.string("Clear")])
         check(VisualElementContract.accessibilityAdjusted, [AccessibilityAdjustment.decrement.memberValue])

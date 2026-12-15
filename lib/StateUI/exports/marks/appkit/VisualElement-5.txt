@@ -18,10 +18,10 @@ ItemsView.accessibilityLabel: ✅
 Line.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Map.opacity: ✅
 Map.rotationX: ✓ read rotationX of Map: the host's own transform, checked against the layer it composed itself
-MotionLayout.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Path.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Picker.opacity: ✅
 Picker.rotationX: ✓ read rotationX of Picker: the host's own transform, checked against the layer it composed itself
+PlacementLayout.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Polygon.tooltip: ✅
 Polyline.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 ProgressBar.opacity: ✅

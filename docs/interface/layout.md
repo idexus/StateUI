@@ -65,8 +65,8 @@ at the right, a grid's first column is the rightmost, a `GalleryView`'s cards
 stand in the mirror, and padding and margins swap sides. A view left at
 `.inherited`, the default, takes its parent's direction, and the top of the
 tree the direction the user's language is written in. A transform, a drawing
-and a `MotionLayout` keep the shape they are written in, unless the layout
-says `.mirrorsRightToLeft(true)` ([a motion layout](#a-motion-layout)). `zIndex` orders the overlapping children of a `Grid` or a
+and a `PlacementLayout` keep the shape they are written in, unless the layout
+says `.mirrorsRightToLeft(true)` ([a placement layout](#a-placement-layout)). `zIndex` orders the overlapping children of a `Grid` or a
 `ZStack` without changing their places: a higher one is drawn over a lower
 one, and children of the same `zIndex` in the order they are written.
 
@@ -324,7 +324,7 @@ child lags behind its place and settles onto it; `.none` stands the child at
 its place at once. A body takes a spring and no other motion: following a
 place that keeps moving is what a spring does, and an eased length has no
 way to say when it began. Under less motion every child stands at its
-place. A [motion layout](#a-motion-layout)'s views are bodies by the same
+place. A [placement layout](#a-placement-layout)'s views are bodies by the same
 two modifiers.
 
 ## Split views
@@ -665,7 +665,7 @@ page continues moving under vertical input.
 
 A layout whose views the hand moves without moving its content - a run of
 cards turned by a finger, a wheel or a trackpad, endless if need be - is a
-[motion layout](#a-motion-layout) whose parameters the hand moves:
+[placement layout](#a-placement-layout) whose parameters the hand moves:
 `.interaction(_:)` with `.translation(_:unit:)`.
 
 ## Repeated content and collections
@@ -960,8 +960,8 @@ The [platform contract](../platform-contract.md) says where each is realized.
 
 ## StateUI-authored layouts
 
-`MotionLayout` and `GalleryView` are StateUI's own layouts: the core
-implements them once - a `GalleryView` is a `MotionLayout` with the
+`PlacementLayout` and `GalleryView` are StateUI's own layouts: the core
+implements them once - a `GalleryView` is a `PlacementLayout` with the
 arithmetic of four shapes written - and the Gallery exercises both on every
 host.
 
@@ -1010,8 +1010,8 @@ front opened - a tap on it - with its identity, as a list's item is, and
 `.onPositionChanged` another card coming to
 the middle; a swipe carries the card in front with it, however big the room
 draws the cards, and `.release(_:)` says how one let go goes on, as a
-[motion layout's](#a-motion-layout) interaction does. `.layoutBodies(_:)` makes every card a
-body of the gallery's world, as `.layoutBody(_:)` makes one view of a motion
+[placement layout's](#a-placement-layout) interaction does. `.layoutBodies(_:)` makes every card a
+body of the gallery's world, as `.layoutBody(_:)` makes one view of a placement
 layout - `.layoutBodies(.followsLayout(response: .milliseconds(300),
 damping: 0.8))` and each card lags a breath behind the turn and settles back
 onto its place - and `.itemSize(width:height:)`, `.isSwipeEnabled`,
@@ -1021,9 +1021,9 @@ No view is built again while the run moves. Laid out right to left, the cards
 stand in reading order, as a row's views do: the next one on the left, a
 swipe to the right moving the run on.
 
-### A motion layout
+### A placement layout
 
-`MotionLayout` places its views by arithmetic of the application's own,
+`PlacementLayout` places its views by arithmetic of the application's own,
 worked out from the room and parameters - a state of the application's, lent
 with `parameters:`. The arithmetic is handed a `LayoutPlacementContext` - the room as
 `context.bounds`, from the layout's own top left, and the views as
@@ -1042,7 +1042,7 @@ struct Shelf: View {
     let names = ["Mural", "Nebula", "Ridge"]
 
     var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
+        PlacementLayout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, _ in
             names.indices.map { index in
@@ -1084,7 +1084,7 @@ struct Carousel: View {
 
     var body: some View {
         VStack {
-            MotionLayout(names, parameters: $turn) { name in
+            PlacementLayout(names, parameters: $turn) { name in
                 Text(name)
             } placements: { context, turn in
                 names.indices.map { index in
@@ -1120,7 +1120,7 @@ drawn on top, and `.onItemActivated` is handed its item's identity, as a
 list's and a gallery's activation is; `.shade(_:)` darkens a far view by
 the `shade` its placement answers.
 
-Laid out right to left, a motion layout keeps the shape its arithmetic writes:
+Laid out right to left, a placement layout keeps the shape its arithmetic writes:
 a dial, a clock or a table of photos reads alike in every language. A layout
 in reading order says `.mirrorsRightToLeft(true)`: each view's place turns
 about the middle of the room, with its move along and its turn, and the hand
@@ -1142,7 +1142,7 @@ struct Drawer: View {
     @State private var open = 0.0
 
     var body: some View {
-        MotionLayout(["Notes"], parameters: $open) { name in
+        PlacementLayout(["Notes"], parameters: $open) { name in
             Text(name)
         } placements: { context, open in
             [Placement(Rect(x: 0, y: context.bounds.height - 60 - open * 200, width: context.bounds.width, height: 260))]
@@ -1204,7 +1204,7 @@ struct TurningCards: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
 
     var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
+        PlacementLayout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn in
             names.indices.map { index in
@@ -1250,7 +1250,7 @@ struct Hand: View {
         let gap = fanned ? 140.0 : 12.0
 
         VStack {
-            MotionLayout(names, parameters: $turn) { name in
+            PlacementLayout(names, parameters: $turn) { name in
                 Text(name)
             } placements: { context, _ in
                 names.indices.map { index in
@@ -1292,7 +1292,7 @@ struct Swaying: View {
     @State private var turn = 0.0
 
     var body: some View {
-        MotionLayout(["Mural", "Nebula", "Ridge", "Bloom"], parameters: $turn) { name in
+        PlacementLayout(["Mural", "Nebula", "Ridge", "Bloom"], parameters: $turn) { name in
             Text(name)
                 .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.55))
         } placements: { context, turn in
@@ -1326,7 +1326,7 @@ struct Pile: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom"]
 
     var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
+        PlacementLayout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn, segmentStart in
             names.indices.map { index in
@@ -1376,7 +1376,7 @@ struct Boards: View {
 
     var body: some View {
         VStack {
-            MotionLayout(names, parameters: $board) { name in
+            PlacementLayout(names, parameters: $board) { name in
                 Text(name)
             } placements: { context, board in
                 names.indices.map { index in
@@ -1393,7 +1393,7 @@ struct Boards: View {
                     .reversed(true).range(0...1).snaps(.every(1)))
             .height(80)
 
-            MotionLayout([0, 1], parameters: $board) { _ in
+            PlacementLayout([0, 1], parameters: $board) { _ in
                 Rectangle()
                     .fill(.gray)
                     .cornerRadius(4)
@@ -1435,7 +1435,7 @@ struct Board: View {
     @State private var turn = 0.0
 
     var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
+        PlacementLayout(names, parameters: $turn) { name in
             Text(name).interaction(.drag(.all, begins: .longPress))
         } placements: { context, _ in
             names.indices.map { index in
@@ -1478,7 +1478,7 @@ struct Ring: View {
     let names = ["Mural", "Nebula", "Ridge", "Bloom", "Dune"]
 
     var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
+        PlacementLayout(names, parameters: $turn) { name in
             Text(name)
         } placements: { context, turn in
             names.indices.map { index in
@@ -1519,7 +1519,7 @@ struct Planets: View {
 
     var body: some View {
         VStack {
-            MotionLayout(names, parameters: $orbit) { name in
+            PlacementLayout(names, parameters: $orbit) { name in
                 Text(name)
             } placements: { context, orbit in
                 names.indices.map { index in
@@ -1584,7 +1584,7 @@ struct Compass: View {
     let names = ["North", "East", "South", "West"]
 
     var body: some View {
-        MotionLayout(names, parameters: $dial) { name in
+        PlacementLayout(names, parameters: $dial) { name in
             Text(name)
         } placements: { context, dial in
             names.indices.map { index in
@@ -1639,7 +1639,7 @@ struct Contacts: View {
     let names = ["Ada", "Ben", "Cy", "Di"]
 
     var body: some View {
-        MotionLayout(names, parameters: $sheet) { name in
+        PlacementLayout(names, parameters: $sheet) { name in
             Text(name)
         } placements: { context, sheet in
             names.indices.map { index in
@@ -1681,7 +1681,7 @@ struct Arrangements: View {
     let names = ["Ada", "Ben", "Cy", "Di", "Eve"]
 
     var body: some View {
-        MotionLayout(names, parameters: $arrangement) { name in
+        PlacementLayout(names, parameters: $arrangement) { name in
             Text(name)
         } placements: { context, arrangement in
             // Asked at 0, 1 and 2 alone: a row, a column, a pile.
@@ -1728,7 +1728,7 @@ struct Rearranged: View {
 
     var body: some View {
         VStack {
-            MotionLayout(names, parameters: $arrangement) { name in
+            PlacementLayout(names, parameters: $arrangement) { name in
                 Text(name)
             } placements: { context, arrangement in
                 names.indices.map { index in
@@ -1804,7 +1804,7 @@ struct Fields: View {
     @State private var city = ""
 
     var body: some View {
-        MotionLayout([0, 1]) { index in
+        PlacementLayout([0, 1]) { index in
             TextField(index == 0 ? $name : $city)
         } placements: { context in
             Self.plan(LayoutProposal(width: context.bounds.width), context.subviews).placements
@@ -1836,12 +1836,12 @@ struct Fields: View {
 }
 ```
 
-This layout is placed by no parameters: `MotionLayout(items) { … }
+This layout is placed by no parameters: `PlacementLayout(items) { … }
 placements: { context in … }` is lent none, and its arithmetic and its
 `measure` are handed the room and the views alone. Its type says so - a
-`MotionLayout<[Int], Int, NoLayoutParameters>` - where one placed by parameters
+`PlacementLayout<[Int], Int, NoLayoutParameters>` - where one placed by parameters
 names their type, a `LayoutParameters`; both are `LayoutAxes`, what any
-motion layout is placed by. It has no state of its own
+placement layout is placed by. It has no state of its own
 - nothing the hand or the program moves, so no `\.parameters` to read and no
 axis to map - and is worked out again when its room changes, a view measures
 otherwise, or a state it names with `.following(_:)` is written.
@@ -1871,9 +1871,9 @@ layout's own, its `ZStack`'s - has the layout measured again. In a test's
 window with no toolkit every view measures nought
 ([Testing an application](testing.md)).
 
-`MotionLayout` has its own row in the
+`PlacementLayout` has its own row in the
 [Platform contract](../platform-contract.md); `GalleryView` behaves as far as
-the rows it uses - the motion layout and frame reporting - are checked
+the rows it uses - the placement layout and frame reporting - are checked
 there.
 
 ## Review desk

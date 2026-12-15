@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Where every view of a motion layout goes: one placement a view, in the views' order. It lands as written.
+/// Where every view of a placement layout goes: one placement a view, in the views' order. It lands as written.
 /// Design: docs/design/types/placement.md#a-run-lands-as-written
 struct Placements: Equatable, Sendable {
     var places: [Placement]

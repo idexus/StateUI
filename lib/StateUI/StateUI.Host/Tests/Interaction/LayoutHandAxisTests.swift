@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The numbers of a motion layout's parameters under the hand: how far it takes each, where each rests, whether it
+// The numbers of a placement layout's parameters under the hand: how far it takes each, where each rests, whether it
 // comes round - one input moving one or several.
 
 import XCTest
@@ -38,11 +38,11 @@ final class LayoutHandAxisTests: XCTestCase {
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
         _ table: State<Table>, _ handed: Handed, law: MotionLaw = .eased(.milliseconds(160), curve: .linear),
-        _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
+        _ declared: @escaping (PlacementLayout<[Int], Int, Table>) -> PlacementLayout<[Int], Int, Table>
     ) -> () -> Node {
         {
             declared(
-                MotionLayout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
+                PlacementLayout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
                     handed.tables.append(table)
                     return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }

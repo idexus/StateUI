@@ -27,11 +27,11 @@ Line.isVisible: ✅
 Map.maximumHeight: 🧩
 Map.maximumWidth: 🧩
 Map.pivotX: 🧩
-MotionLayout.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-MotionLayout.accessibilityActions: – UI Automation offers no action of an application's own words.
 Path.accessibilityHint: ✅
 Path.translationX: ✅
 Picker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+PlacementLayout.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+PlacementLayout.accessibilityActions: – UI Automation offers no action of an application's own words.
 Polygon.accessibilityPresence: ✅
 Polygon.height: ✅
 Polygon.width: ✅

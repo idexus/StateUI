@@ -16,6 +16,6 @@ public enum InteractionUnit: Equatable, Sendable {
     case containerLength
 
     /// As far as the view drawn in front moves for one unit where the value stands, so the hand carries that view
-    /// with it whatever size the room makes it. A motion layout measures it.
+    /// with it whatever size the room makes it. A placement layout measures it.
     case frontItem
 }

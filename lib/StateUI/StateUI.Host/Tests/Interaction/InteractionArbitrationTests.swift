@@ -95,7 +95,7 @@ final class InteractionArbitrationTests: XCTestCase {
     func testAViewsPressYieldsToTheHandThatTakesItsLayout() throws {
         let turn = State(wrappedValue: 0.0)
         bench.laid {
-            MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
+            PlacementLayout([0, 1], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(Self.shrinking)
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
@@ -128,7 +128,7 @@ final class InteractionArbitrationTests: XCTestCase {
         let turn = State(wrappedValue: 0.0)
         let told = Told()
         bench.laid {
-            MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
+            PlacementLayout([0, 1], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }
@@ -161,7 +161,7 @@ final class InteractionArbitrationTests: XCTestCase {
     func testTheFirstMoveIsTheHeldViewsNotItsLayouts() throws {
         let turn = State(wrappedValue: 0.0)
         bench.laid {
-            MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
+            PlacementLayout([0, 1], parameters: turn.projectedValue) { _ in
                 Rectangle().interaction(.drag(.all, begins: .longPress))
             } placements: { _, at in
                 (0..<2).map { Placement(Rect(x: (Double($0) - at) * 120, y: 0, width: 100, height: 40)) }

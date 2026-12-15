@@ -77,7 +77,7 @@ final class LayoutMeasurementTests: XCTestCase {
     func testTheArithmeticMeasuresItsViewsThroughTheHost() {
         let asked = Asked()
         let (_, _) = bench.laid(Renders(), {
-            MotionLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { context, _ in
+            PlacementLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { context, _ in
                 context.subviews.map { view in
                     let size = view.sizeThatFits(width: 120, height: 40)
                     return Placement(Rect(x: 0, y: 0, width: size.width, height: view.firstBaseline(width: 120, height: 40) ?? 0))
@@ -129,7 +129,7 @@ final class LayoutMeasurementTests: XCTestCase {
     /// it is given.
     func testALayoutSaysNoSizeUnlessItMeasures() {
         _ = bench.laid(Renders(), {
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }.node
+            PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }.node
         })
 
         XCTAssertNil(bench.program?.measure)
@@ -140,7 +140,7 @@ final class LayoutMeasurementTests: XCTestCase {
         let asked = Asked()
         let dial = State(wrappedValue: 2.0)
         _ = bench.laid(Renders(), {
-            MotionLayout(["a", "b"], parameters: dial.projectedValue) { Text($0) } placements: { _, _ in [] }
+            PlacementLayout(["a", "b"], parameters: dial.projectedValue) { Text($0) } placements: { _, _ in [] }
                 .measure { context, dial in
                     let widest = context.subviews.map { $0.sizeThatFits().width }.max() ?? 0
                     return Size(width: context.proposal.width ?? widest, height: dial * 10)
@@ -161,7 +161,7 @@ final class LayoutMeasurementTests: XCTestCase {
         final class Sized { var height = 0.0 }
         let (renders, sized) = (Renders(), Sized())
         let program = try XCTUnwrap(bench.takes(renders.render(
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(.zero)]
             }
             .measure { context, _ in context.subviews[0].sizeThatFits() }
@@ -184,12 +184,12 @@ final class LayoutMeasurementTests: XCTestCase {
     /// A SIZE THAT IS NONE IS NOUGHT ALONG THAT SIDE, and said.
     func testAMeasuredSizeThatIsNoneIsNought() throws {
         _ = bench.laid(Renders(), {
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            PlacementLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .measure { _, _ in Size(width: -3, height: .infinity) }
                 .node
         })
 
         XCTAssertEqual(try XCTUnwrap(bench.program?.measure)(nil, nil), Size(width: 0, height: 0))
-        XCTAssertTrue(hasComplained("A MotionLayout's measure answered a size that is none"))
+        XCTAssertTrue(hasComplained("A PlacementLayout's measure answered a size that is none"))
     }
 }

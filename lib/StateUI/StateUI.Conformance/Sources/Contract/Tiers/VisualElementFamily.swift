@@ -191,7 +191,7 @@
     ]
 
     /// The layouts, a spacer and a surface drawing their own box, whose background may be a blur or glass.
-    static let boxes: Set<String> = ["Surface", "Grid", "Stack", "MotionLayout", "Spacer", "ZStack"]
+    static let boxes: Set<String> = ["Surface", "Grid", "Stack", "PlacementLayout", "Spacer", "ZStack"]
 
     /// A box's background is the blur the tree gives it and then the glass it changes it to - or what stands in for
     /// the glass, the blur as clear as it is, whose color a host that blurs nothing paints.
@@ -293,7 +293,7 @@
     }
 
     /// The views holding others: their `isEnabled` is their branch's, and they lay their child out in their direction.
-    static let layouts: Set<String> = ["Grid", "Stack", "MotionLayout", "ScrollView", "ZStack"]
+    static let layouts: Set<String> = ["Grid", "Stack", "PlacementLayout", "ScrollView", "ZStack"]
 
     /// A view is shown or not as the tree says, and hides when the tree says so.
     @MainActor

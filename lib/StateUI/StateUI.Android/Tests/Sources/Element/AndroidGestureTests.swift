@@ -299,7 +299,7 @@ final class AndroidGestureTests: XCTestCase {
             let turn = State(wrappedValue: 0.0)
             let tapped = Received<Int>()
             let host = AndroidRuntime.running {
-                MotionLayout([0, 1, 2, 3], parameters: turn.projectedValue) { card in
+                PlacementLayout([0, 1, 2, 3], parameters: turn.projectedValue) { card in
                     Rectangle()
                         .fill(.red)
                         .onTapped { tapped.values.append(card) }

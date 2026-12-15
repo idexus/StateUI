@@ -24,13 +24,13 @@ Line.rotationY: ✓ read rotationY of Line: the host's own tip, checked against 
 Line.zIndex: ✅
 Map.accessibilityHint: 🧩
 Map.translationX: 🧩
-MotionLayout.ignoresInput: ✅
-MotionLayout.pivotY: ✅
 Path.accessibilityPresence: ✅
 Path.height: ✅
 Path.width: ✅
 Picker.layoutFrame: ✅
 Picker.rotation: ✅
+PlacementLayout.ignoresInput: ✅
+PlacementLayout.pivotY: ✅
 Polygon.accessibilityPresence: ✅
 Polygon.scaleX: ✅
 Polyline.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.

@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// A motion layout on a bench: rendered, told its room as the host tells it, and turned frame by frame on a display
+/// A placement layout on a bench: rendered, told its room as the host tells it, and turned frame by frame on a display
 /// clock of its own, so two turns in one test are two instants.
 @MainActor
 final class LayoutBench {
@@ -62,7 +62,7 @@ final class LayoutBench {
     /// patch describes no layout anew.
     @discardableResult
     func takes(_ patch: HostPatch) -> HostLayoutProgram? {
-        guard let described = patch.first(.motionLayout)?.program else { return nil }
+        guard let described = patch.first(.placementLayout)?.program else { return nil }
 
         program = described
         return described
@@ -133,7 +133,7 @@ final class LayoutBench {
         still: Double = 0, file: StaticString = #filePath, line: UInt = #line
     ) {
         let patch = renders.renderFromScratch(tree())
-        guard let heard = patch.first(.motionLayout)?.events?[.itemDragUpdated] else {
+        guard let heard = patch.first(.placementLayout)?.events?[.itemDragUpdated] else {
             return XCTFail("the layout hears no hand on its views", file: file, line: line)
         }
         // The host says which view the hand took: here, the one on top whose place the press stands in.
@@ -159,7 +159,7 @@ final class LayoutBench {
     @discardableResult
     func rested(_ renders: Renders, _ tree: () -> Node, at lanes: [Double]) -> Bool {
         let patch = renders.renderFromScratch(tree())
-        guard let heard = patch.first(.motionLayout)?.events?[.settled] else { return false }
+        guard let heard = patch.first(.placementLayout)?.events?[.settled] else { return false }
 
         let fired = renders.fire(heard, with: MemberValues.encode(lanes))
         cycle()
@@ -176,7 +176,7 @@ final class LayoutBench {
         ended: @escaping @MainActor () -> Void = {}
     ) -> Bool {
         let patch = renders.renderFromScratch(tree())
-        guard let heard = patch.first(.motionLayout)?.events?[.itemDismissed] else { return false }
+        guard let heard = patch.first(.placementLayout)?.events?[.itemDismissed] else { return false }
 
         let fired = renders.fire(Int(heard), with: MemberValues.encode(child, direction, velocity), ended: ended)
         cycle()
@@ -191,7 +191,7 @@ final class LayoutBench {
     ) -> (patch: HostPatch, run: [Placement]) {
         let patch = renders.render(tree())
 
-        guard let layout = patch.first(.motionLayout), let described = layout.program else {
+        guard let layout = patch.first(.placementLayout), let described = layout.program else {
             XCTFail("the layout runs no program", file: file, line: line)
             return (patch, [])
         }

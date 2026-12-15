@@ -61,11 +61,6 @@ Map.gridColumn: ✅
 Map.gridRow: ✅
 Map.heldChanged: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.layoutFrameChanged: ✅
-MotionLayout.swipeDirections: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.swipeThreshold: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.swiped: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.tapped: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.transition: ✅
 Path.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Path.panUpdated: ✓ pan on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.pointerMoved: ✓ hover on Path: handed to the host's recognizer or handler, no NSEvent sent
@@ -76,6 +71,11 @@ Path.transitionScope: ✅
 Picker.longPressed: ✓ longPress on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.pinchUpdated: ✓ pinch on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.transition: ✅
+PlacementLayout.swipeDirections: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.swipeThreshold: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.swiped: ✓ pan on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.tapped: ✓ pressDown on PlacementLayout: handed to the host's recognizer or handler, no NSEvent sent
+PlacementLayout.transition: ✅
 Polygon.interaction: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.layoutFrameChanged: ✅
 Polygon.tapCount: ✓ tap on Polygon: handed to the host's recognizer or handler, no NSEvent sent

@@ -82,7 +82,7 @@ struct LightTableSample: SampleContent, ExampleContent {
 
     /// The photos, placed from every axis of the table.
     private var photosOnTheTable: some View {
-        MotionLayout(Self.photos, parameters: $table) { photo in
+        PlacementLayout(Self.photos, parameters: $table) { photo in
             ZStack { Image(photo).contentMode(.fill) }
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)

@@ -25,7 +25,7 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
         VStack {
             // NO PARAMETERS: the arithmetic is of the room and the views
             // alone, so the layout has no state to move and none is made.
-            MotionLayout([0, 1]) { index in
+            PlacementLayout([0, 1]) { index in
                 TextField(index == 0 ? $name : $city)
                     .accessibilityIdentifier(index == 0 ? "adaptive.name" : "adaptive.city")
                     .minimumWidth(140)

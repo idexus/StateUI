@@ -12,7 +12,7 @@
         CanvasFamily.self,
         CapsuleFamily.self,
         SurfaceFamily.self,
-        MotionLayoutFamily.self,
+        PlacementLayoutFamily.self,
         ColorPickerFamily.self,
         DatePickerFamily.self,
         EllipseFamily.self,

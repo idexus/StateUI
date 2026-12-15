@@ -65,10 +65,6 @@ Map.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' ha
 Map.interaction: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.layoutFrameChanged: ✅
 Map.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.layoutFrameChanged: ✅
-MotionLayout.tapCount: ✓ tap on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.tapped: ✓ tap on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrameChanged: ✅
 Path.longPressDuration: ✅
 Path.margin: ✅
@@ -79,6 +75,10 @@ Picker.swipeThreshold: ✓ pan on Picker: the view's listening handed the recogn
 Picker.swiped: ✓ pan on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.tapped: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.transition: ✅
+PlacementLayout.interaction: ✓ pressDown on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.layoutFrameChanged: ✅
+PlacementLayout.tapCount: ✓ tap on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
+PlacementLayout.tapped: ✓ tap on PlacementLayout: the view's listening handed the recognizer's states, no touch sent
 Polygon.splitLength: ✅
 Polygon.tapped: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.transition: ✅

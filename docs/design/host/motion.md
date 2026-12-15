@@ -630,7 +630,7 @@ placed, whose corner the toolkit says - and a view a layout program places
 is one: its toolkit stands it where the program put it. Where that is not
 known yet, nothing is guessed.
 
-The trap is the first place of a view made with its motion layout. The
+The trap is the first place of a view made with its placement layout. The
 toolkit lays the new layout out before the display's frame asks its
 program, and would stand each holder across the whole room: the view would
 set out toward that room and be drawn squashed into it until the program
@@ -671,7 +671,7 @@ so the holder is decided first, by what is known before the view is placed
 way to the scope - the same rule that view's own entry asks first
 (`partner(of:key:patch:)`). A view refused all the same - its place found
 empty - leaves its holder unfaded, never faded over a view setting out. A
-motion layout made with the view is placed before its own pass asks its
+placement layout made with the view is placed before its own pass asks its
 program, so nothing in it is known to set out yet: it fades in as it joins,
 and the view kept for the partner draws the way over it meanwhile.
 
@@ -779,7 +779,7 @@ A view setting out from its partner passes over what stands around it, so
 it is drawn in front of it until it lands: in front of its siblings in each
 layout holding it, up to its scope (`MountedElement.drawInFront`). In a
 layout that does not layer its children - a stack - in front of them all;
-in one that does - a grid, a ZStack, a motion layout - in front of those
+in one that does - a grid, a ZStack, a placement layout - in front of those
 that stood before it, while what came with it keeps the layers its author
 gave them, so an app's surface stays under its own words. As the entry's
 last number lands, or the view leaves first, each layout draws its children

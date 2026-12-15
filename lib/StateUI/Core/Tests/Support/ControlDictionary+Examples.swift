@@ -703,10 +703,10 @@ extension ControlDictionary {
             }
             """#),
 
-        (MotionLayoutContract.self, #"""
+        (PlacementLayoutContract.self, #"""
             @State var turn = 0.0
 
-            MotionLayout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
+            PlacementLayout(["Mural", "Nebula", "Ridge"], parameters: $turn) { name in
                 Text(name)
             } placements: { context, phase in
                 (0..<3).map { index in

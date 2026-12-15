@@ -63,7 +63,7 @@ final class HandHoldsTests: XCTestCase {
                 Interaction.value(moved.tilt, gesture: .translation(.vertical, unit: .points(100)))
                     .range(0...4).snaps(.every(1)))
         }
-        return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+        return PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(.simultaneous(values).release(.nearest(linear)).programWrites(policy))
@@ -130,7 +130,7 @@ final class HandHoldsTests: XCTestCase {
         let orbit = State(wrappedValue: Orbit(turn: 1, tilt: 0))
         let moved = orbit.projectedValue
         bench.laid {
-            MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
@@ -165,7 +165,7 @@ final class HandHoldsTests: XCTestCase {
         let orbit = State(wrappedValue: Orbit())
         let moved = orbit.projectedValue
         bench.laid {
-            MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(.simultaneous([
@@ -217,7 +217,7 @@ final class HandHoldsTests: XCTestCase {
     /// A view the hand turns across and two fingers tilt: a light table's pan and pinch.
     private func table(_ orbit: State<Orbit>) -> some View {
         let moved = orbit.projectedValue
-        return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+        return PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }
         .interaction(.simultaneous([
@@ -322,7 +322,7 @@ final class HandHoldsTests: XCTestCase {
             let animated = Switched()
             bench.laid {
                 let moved = orbit.projectedValue
-                let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+                let layout = PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                     [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
                 }
                 .interaction(
@@ -358,7 +358,7 @@ final class HandHoldsTests: XCTestCase {
         let animated = Switched()
         bench.laid {
             let moved = orbit.projectedValue
-            let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            let layout = PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(
@@ -387,7 +387,7 @@ final class HandHoldsTests: XCTestCase {
         let lift = State(wrappedValue: 0.0)
         bench.laid {
             let moved = orbit.projectedValue
-            return MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            return PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .translationY(lift.projectedValue)
@@ -422,7 +422,7 @@ final class HandHoldsTests: XCTestCase {
         let target = State(wrappedValue: 0.0)
         let y = State(wrappedValue: 0.0)
         bench.laid {
-            MotionLayout([0], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
+            PlacementLayout([0], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .translationY(target.projectedValue)
@@ -466,7 +466,7 @@ final class HandHoldsTests: XCTestCase {
         let animated = Switched()
         bench.laid {
             let moved = orbit.projectedValue
-            let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+            let layout = PlacementLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
             }
             .interaction(

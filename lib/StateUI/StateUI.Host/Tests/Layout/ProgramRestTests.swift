@@ -20,7 +20,7 @@ final class ProgramRestTests: XCTestCase {
 
     /// Two views a hundred points apart, moved a hundred points a unit by the hand, which rests on whole units.
     private func tree(_ phase: State<Double>, _ rests: Rests, law: MotionLaw = .inherited) -> Node {
-        MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+        PlacementLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
             (0..<2).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .axis(range: 0...3, segments: .every(1))

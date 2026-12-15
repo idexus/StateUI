@@ -135,7 +135,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     /// The cards, placed as a deck around the one in front or as a grid.
     private var deck: some View {
         let (count, grid) = (cards.count, asGrid)
-        return MotionLayout(cards, id: \.name, parameters: $turn) { card in
+        return PlacementLayout(cards, id: \.name, parameters: $turn) { card in
             BoardCard(card: card) {
                 opened = card
                 said = "Opened \(card.name)"

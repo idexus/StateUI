@@ -6,7 +6,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A motion layout the hand moves tells its rest once: not while the hand holds it, however still, nor while a
+/// A placement layout the hand moves tells its rest once: not while the hand holds it, however still, nor while a
 /// throw goes on - at the snap it comes to rest on.
 @MainActor
 final class LayoutHandSettleTests: XCTestCase {
@@ -20,7 +20,7 @@ final class LayoutHandSettleTests: XCTestCase {
     /// Views a hundred apart a unit of the phase, snapping to each unit, telling `told` each rest.
     private func tree(_ phase: State<Double>, _ told: Told) -> Node {
         let moved = phase.projectedValue
-        return MotionLayout([0, 1, 2, 3], parameters: moved) { Text("\($0)") } placements: { _, at in
+        return PlacementLayout([0, 1, 2, 3], parameters: moved) { Text("\($0)") } placements: { _, at in
             (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
         }
         .interaction(
