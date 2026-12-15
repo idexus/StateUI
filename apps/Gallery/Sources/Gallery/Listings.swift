@@ -2627,7 +2627,7 @@ enum Listings {
 
         /// The fields the table shows, in order: the list the columns are read from.
         var fields: [(title: String, value: String, width: Double)] {
-            [("Name", "Ada", 110), ("City", "Kraków", 90)] + (showsEmail ? [("Email", "ada@example.com", 150)] : [])
+            [("Name", "Ada", 80), ("City", "Kraków", 70)] + (showsEmail ? [("Email", "ada@example.com", 120)] : [])
         }
 
         var body: some View {
