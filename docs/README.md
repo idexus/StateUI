@@ -17,6 +17,10 @@ matrix, the control dictionary and the design notes beside them.
 
 ## Start here
 
+- [From a request to tested Swift](authoring/README.md) helps authors and coding
+  agents find the API in the version their app uses. Try the
+  [text selection](authoring/review-desk.md) and
+  [navigation](authoring/note-reader.md) recipes with their tests.
 - [Getting started](getting-started.md) lists what a machine needs, builds the
   smallest application, and explains the application module, native host,
   resources, and registration boundary.
