@@ -5,6 +5,7 @@ extension View {
     /// Places a view along the top or bottom of this content, measuring it at the width available.
     /// Content stands clear of it by default. A layout ignoring that safe edge reaches underneath;
     /// its ScrollView or ItemsView keeps its first or last rows clear as they scroll under the inset.
+    /// Apply this to a page's content. An arrangement stays in place and reports the ignored inset.
     ///
     ///     Grid { ScrollView { Text("A long note") } }
     ///         .ignoresSafeArea(.top)
@@ -12,7 +13,9 @@ extension View {
     public func safeAreaInset<Bar: Views>(
         _ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor () -> Bar
     ) -> some View {
-        InsetContent(content: self, edge: edge, bar: bar)
+        wrappingContent("safeAreaInset") {
+            InsetContent(content: self, edge: edge, bar: bar)
+        }
     }
 }
 

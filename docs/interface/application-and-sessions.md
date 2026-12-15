@@ -749,11 +749,16 @@ on a page. Anywhere else - inside a `VStack`, inside a page's content - an
 arrangement is left out and said once. It fills where it stands, so
 it keeps only what its contract declares, and takes its own `.pageTitle` and
 `.pageIcon`, for where it is an item of something else, such as a tab, and
-`.pageBackground`, the ground of each of its pages that says none. A split
-view is the exception: nothing presents it as an item, so its title and icon
-are its panes' pages' own, and a `.pageTitle` or `.pageIcon` written on it
-says nothing, which StateUI says once
-([a sidebar view](navigation-and-presentation.md)).
+`.pageBackground`, the ground of each of its pages that says none.
+In a [sidebar view](navigation-and-presentation.md), put the title and
+icon on each pane's page. StateUI reports a title or icon on the
+`SidebarView` itself and ignores it.
+
+Apply [`.safeAreaInset`](layout.md#safe-areas-and-clipping) and
+[`.identityScope(keeping:)`](layout.md#identity-across-layouts) to the
+content of a single page. On a `NavigationStack`, `TabView`, or
+`SidebarView`, including a view whose body builds one, StateUI reports
+the misplaced modifier and keeps the arrangement in place.
 
 What has a body of its own - the page's actions, the view in its title's place
 and its menus - is declared in the view as well, with `.toolbar { }`,

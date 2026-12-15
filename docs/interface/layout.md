@@ -487,7 +487,9 @@ in response to a shorter viewport.
 An `.id` normally identifies a view among the children of one parent.
 To move a view to a different parent and keep its local `@State`, give both
 locations the same ID and reserve it once with `.identityScope(keeping:)`
-on a common ancestor that stays in the tree. Any `View` can own the scope.
+on a common ancestor that stays in the tree. Keep that ancestor inside
+one page. For example, put the scope on a `SplitView` containing both
+panels, inside the [navigation stack](application-and-sessions.md#what-a-view-says-of-its-page).
 
 Press the counter a few times, then move it between the stack and the grid.
 The count belongs to `Counter` itself. The parent only decides where it goes.
@@ -1014,6 +1016,9 @@ Words under the bars are hidden by them, so a layout that runs under them
 pads its words clear. A bar a platform stands beside the page rather than
 over it has nothing to run under, and a desktop window with nothing over its
 content has its whole room safe. A local header can reserve space with `.safeAreaInset(.top) { header }`.
+Put the inset on the page content inside a stack, tab, or sidebar pane.
+Applying it to the [arrangement](application-and-sessions.md#what-a-view-says-of-its-page)
+itself leaves the arrangement visible and reports the ignored inset.
 When a layout ignores the top safe area, its rows can scroll under the header
 and its first row stays clear at rest. `clipsContent` controls whether descendants may draw
 outside the assigned rectangle, cut to the layout's shape where it names one.

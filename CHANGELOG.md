@@ -1301,6 +1301,11 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **An ignored inset or identity scope keeps the page visible.** Applying
+  `.safeAreaInset` or `.identityScope(keeping:)` to a navigation stack, tab view,
+  or sidebar view could remove the entire arrangement. StateUI now reports the
+  modifier and skips it, including on a composed view that builds the arrangement.
+  [Page content](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
 - **A selection of thousands of items is taken at once.** Taking the user's selection of a list compared each item
   with every one taken before it; it now takes each item once, so selecting all of ten thousand items costs as much
   as reading them.

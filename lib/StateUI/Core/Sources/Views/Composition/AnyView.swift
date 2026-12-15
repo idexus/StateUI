@@ -14,12 +14,12 @@ public struct AnyView: ElementView {
     public var node: Node
 
     /// Whether the view it holds may build one root or another, told by its type as it was held.
-    private let flips: Bool
+    let flips: Bool
 
     /// Holds `view`, its type left behind.
     public init<Held: View>(_ view: Held) {
         node = view.node
-        flips = Node.flips(Held.self)
+        flips = Node.flips(of: view)
     }
 
     /// Holds a node built by hand.

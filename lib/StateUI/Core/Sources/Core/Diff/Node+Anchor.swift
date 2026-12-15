@@ -30,6 +30,10 @@ extension Node {
         return flips(Shown.Body.self)
     }
 
+    static func flips<Shown: View>(of view: Shown) -> Bool {
+        (view as? any Flipping)?.flips ?? flips(Shown.self)
+    }
+
     /// Whether anything written here outlives the branch a view shows.
     var outlivesBranches: Bool {
         !watches.isEmpty || !created.isEmpty || !destroying.isEmpty || !hostEvents.isEmpty
@@ -169,6 +173,11 @@ extension Node {
 @MainActor
 protocol Flipping {
     static var flips: Bool { get }
+    var flips: Bool { get }
+}
+
+extension Flipping {
+    var flips: Bool { Self.flips }
 }
 
 /// An `if/else` builds one branch or the other.

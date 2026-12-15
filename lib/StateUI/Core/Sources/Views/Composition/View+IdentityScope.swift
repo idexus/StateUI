@@ -8,12 +8,15 @@ extension View {
     /// appearance. Removing the key and its occurrence ends its life.
     /// A visible view moves from its current place under the destination layout’s motion.
     /// An opening that was hidden appears at its destination.
+    /// Put the scope inside a page. An arrangement stays in place and reports the ignored scope.
     public func identityScope<ID: Hashable>(keeping keys: [ID]) -> some View {
-        var scope = ZStack { self }
-        scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }
-        var hidden = ZStack().isVisible(false).isEnabled(false).accessibilityPresence(.hiddenWithContents)
-        hidden.node.parksScopedViews = true
-        scope.node.children.append(hidden.node)
-        return scope
+        wrappingContent("identityScope(keeping:)") {
+            var scope = ZStack { self }
+            scope.node.identityKeys = keys.map { AuthoredIdentity(AnyHashable($0)) }
+            var hidden = ZStack().isVisible(false).isEnabled(false).accessibilityPresence(.hiddenWithContents)
+            hidden.node.parksScopedViews = true
+            scope.node.children.append(hidden.node)
+            return scope
+        }
     }
 }

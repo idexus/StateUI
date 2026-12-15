@@ -239,6 +239,15 @@ bar, its title and icon where it declares them, its own state - and leaves
 out, said once, what a view's modifier writes on it: a width, a margin, a
 gesture.
 
+`safeAreaInset` and `identityScope(keeping:)` would put the arrangement inside
+a grid or a ZStack. `wrappingContent` checks the same root classification as
+`Node.page` before building the wrapper. An arrangement keeps its node and
+reports the ignored modifier. A wrapper around ordinary content has a stable
+root, even when the child changes branches. When no wrapper is built, the
+result preserves the original view's branch behavior. Use the instance when
+available. Two values of `AnyView` can hold a fixed tab view and a choice
+between a tab view and a stack. Only the choice needs an anchor for its lifetime.
+
 What a screen is - its title, its buttons - its view says of its page. An
 arrangement's bar belongs to the arrangement (`BarElement`) and looks the same
 whichever page it shows. An arrangement standing

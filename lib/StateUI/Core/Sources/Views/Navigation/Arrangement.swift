@@ -61,3 +61,27 @@ extension ModifiedContent: Holding {
 extension AnyView: Holding {
     static var isArrangement: Bool? { nil }
 }
+
+// A content layout cannot become the parent of an arrangement. Keep the page in its original position.
+// Design: docs/design/views/pages.md#an-arrangement-is-a-view
+extension View {
+    func wrappingContent(_ modifier: String, in layout: () -> some View) -> some View {
+        if Node.isArrangement(Self.self) ?? (node.isArrangement == true) {
+            complain("\(modifier) requires page content and was left out. Apply it inside the arrangement.")
+            return ContentLayout<Self>(node: node, flips: Node.flips(of: self))
+        }
+        return ContentLayout<Self>(node: layout().node, flips: false)
+    }
+}
+
+private struct ContentLayout<Content: View>: ElementView, Holding, Flipping {
+    var node: Node
+    let flips: Bool
+
+    static var isArrangement: Bool? { Node.isArrangement(Content.self) }
+    static var flips: Bool { isArrangement != false && Node.flips(Content.self) }
+
+    func modified(_ change: (inout Node) -> Void) -> Self {
+        Self(node: node.writing(change, flips: flips), flips: flips)
+    }
+}
