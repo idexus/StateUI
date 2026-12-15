@@ -70,7 +70,7 @@ frame.
   them: two rows on a frame, each cell leaving the top taking the next row
   below. Rows are built in batches as the cells near the end of what was
   built, and let go behind them.
-- **A run of cards thrown.** A gallery of twelve cards, five quick moves and
+- **A run of cards thrown.** A carousel of twelve cards, five quick moves and
   a lift at 2400 points a second; thirty frames are measured. The throw
   rebuilds no card: the one render is the middle card changing.
 - **Two hundred rows in a new order.** A stack of two hundred composed rows,
