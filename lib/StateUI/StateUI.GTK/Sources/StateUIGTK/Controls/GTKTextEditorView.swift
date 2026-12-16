@@ -51,6 +51,13 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         connectSignal(UnsafeMutableRawPointer(buffer), "changed", number: number) { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextEditorView)?.changed() }
         }
+        connectSelectionMark(UnsafeMutableRawPointer(buffer), number: number) { _, _, mark, data in
+            MainActor.assumeIsolated {
+                guard let editor = GTKView.find(viewNumber(data)) as? GTKTextEditorView,
+                      mark == UnsafeMutableRawPointer(gtk_text_buffer_get_selection_bound(editor.buffer)) else { return }
+                editor.selectionMoved()
+            }
+        }
         for property in ["cursor-position", "has-selection"] {
             connectNotify(UnsafeMutableRawPointer(buffer), property, number: number) { _, _, data in
                 MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextEditorView)?.selectionMoved() }

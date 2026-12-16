@@ -24,6 +24,11 @@ typealias GTKSignalHandler = @convention(c) (UnsafeMutableRawPointer?, gpointer?
 /// events - and the number of the view it belongs to.
 typealias GTKArgumentHandler = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, gpointer?) -> Void
 
+/// GtkTextBuffer's mark-set passes the new location and the moved mark.
+typealias GTKMarkHandler = @convention(c) (
+    UnsafeMutableRawPointer?, UnsafeMutablePointer<GtkTextIter>?, UnsafeMutableRawPointer?, gpointer?
+) -> Void
+
 /// An application's `open`: the files - the links - it is asked to open, how many, and a hint.
 typealias GTKOpenHandler = @convention(c) (
     UnsafeMutableRawPointer?, UnsafeMutablePointer<OpaquePointer?>?, Int32, UnsafePointer<CChar>?, gpointer?
@@ -90,6 +95,10 @@ func connectSignal(_ instance: UnsafeMutableRawPointer, _ signal: String, number
 @discardableResult
 func connectSignal(_ instance: UnsafeMutableRawPointer, _ signal: String, number: Int64, _ handler: GTKOpenHandler) -> gulong {
     connect(instance, signal, number, unsafeBitCast(handler, to: GCallback.self))
+}
+
+func connectSelectionMark(_ instance: UnsafeMutableRawPointer, number: Int64, _ handler: GTKMarkHandler) {
+    _ = connect(instance, "mark-set", number, unsafeBitCast(handler, to: GCallback.self))
 }
 
 /// Connects `handler` to the change notice of `instance`'s `property`, handing it `number`.

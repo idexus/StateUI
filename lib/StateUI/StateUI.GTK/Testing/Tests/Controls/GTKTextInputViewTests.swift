@@ -55,6 +55,40 @@ final class GTKTextInputViewTests: XCTestCase {
         }
     }
 
+    func testMovingOnlyTheSelectionBoundReportsTheNewRangeOnce() throws {
+        try onUIThread {
+            let words = State(wrappedValue: "A👩🏽‍💻BC")
+            let range = State(wrappedValue: TextSelection(start: 0))
+            let events = Received<TextSelection>()
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("First")
+                    TextEditor(words.projectedValue).selection(range.projectedValue)
+                        .onSelectionChanged { events.values.append($0) }
+                }
+            }
+            let editor = try XCTUnwrap(host.views(GTKTextEditorView.self).first)
+            let buffer = gtk_text_view_get_buffer(
+                UnsafeMutablePointer<GtkTextView>(OpaquePointer(gtk_scrolled_window_get_child(editor.widget.opaque))))
+            host.settle { gtk_widget_get_mapped(editor.widget) != 0 }
+            range.wrappedValue = TextSelection(start: 0, count: 3)
+            host.settle { gtk_text_buffer_get_has_selection(buffer) != 0 }
+            XCTAssertTrue(events.values.isEmpty)
+            let bound = gtk_text_buffer_get_selection_bound(buffer)
+            var first = GtkTextIter()
+            gtk_text_buffer_get_iter_at_offset(buffer, &first, 1)
+            gtk_text_buffer_move_mark(buffer, bound, &first)
+            var (left, right) = (GtkTextIter(), GtkTextIter())
+            XCTAssertNotEqual(gtk_text_buffer_get_selection_bounds(buffer, &left, &right), 0)
+            XCTAssertEqual(gtk_text_iter_get_offset(&left), 1)
+            XCTAssertEqual(gtk_text_iter_get_offset(&right), Int32("A👩🏽‍💻B".unicodeScalars.count))
+            let expected = TextSelection(start: 1, count: 2)
+            host.settle { range.wrappedValue == expected && !events.values.isEmpty }
+            XCTAssertEqual(range.wrappedValue, expected)
+            XCTAssertEqual(events.values, [expected])
+        }
+    }
+
     /// A caret and a selection the tree puts in characters reach GTK in the scalars it counts: an emoji of several
     /// scalars is one character, so the character after it is selected whole, in a field and an editor alike.
     func testASelectionInCharactersReachesGTKInItsScalars() throws {

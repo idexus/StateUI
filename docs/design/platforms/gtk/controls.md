@@ -303,9 +303,10 @@ and the selection's other end - each with a notice of its own
 (`notify::cursor-position`, `notify::selection-bound`); an entry and a search
 entry are heard through both, and the two notices of one move are one report,
 since the second finds the selection as told. An editor's text stands in a
-buffer, heard by `notify::cursor-position` and `notify::has-selection`: a
-selection whose other end alone moved, the caret standing, is not heard
-there. Both are read as scalars, which GTK counts in, and crossed to
+buffer. Listen to `notify::cursor-position` and `notify::has-selection`
+and to `mark-set` for the selection bound. The latter covers a change
+to the other end while the caret stays put. SelectionReports folds
+duplicate notifications. Both are read as scalars and converted to
 characters by the host layer; what the tree hears is its rule
 ([a selection told](../../host/runtime.md#a-selection-told)).
 
