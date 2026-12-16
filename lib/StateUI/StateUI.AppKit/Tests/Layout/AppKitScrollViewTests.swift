@@ -280,8 +280,8 @@ final class AppKitScrollViewTests: XCTestCase {
         let host = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
-                ScrollView { Text("Never") }.verticalScrollIndicator(.never)
-                ScrollView { Text("Always") }.verticalScrollIndicator(.visible)
+                ScrollView { Text("Never") }.scrollIndicator(vertical: .never)
+                ScrollView { Text("Always") }.scrollIndicator(vertical: .visible)
             }
         }
         defer { host.finish() }
@@ -301,10 +301,10 @@ final class AppKitScrollViewTests: XCTestCase {
                     .orientations(.horizontal)
                 ScrollView { Text("Never") }
                     .orientations(.horizontal)
-                    .horizontalScrollIndicator(.never)
+                    .scrollIndicator(horizontal: .never)
                 ScrollView { Text("Always") }
                     .orientations(.horizontal)
-                    .horizontalScrollIndicator(.visible)
+                    .scrollIndicator(horizontal: .visible)
             }
         }
         defer { host.finish() }

@@ -682,13 +682,18 @@ ScrollView {
     }
 }
 .scrollOffset($offset)
-.verticalScrollIndicator(.automatic)
+.scrollIndicator(vertical: .automatic)
 ```
 
 The `Point` binding is two-way. A program write moves the viewport; native
 scrolling reports the standing offset into the same state. `offset` is where
 the viewport is going, and `.samples(\.scrollOffset) { … }` reads where it
 stands as each frame is shown.
+
+`.scrollIndicator(horizontal:vertical:)` says whether each bar is drawn -
+`.automatic`, `.visible` or `.never` - the bar along the bottom by
+`horizontal`, the bar down the side by `vertical`. Each label takes a value or
+a state, and a label left out leaves its bar as it stands.
 
 Where a scroller comes to rest is the platform's, with the platform's own
 deceleration. `onScrollStopped` runs once a movement has ended, and a write to

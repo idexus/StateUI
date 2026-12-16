@@ -21,7 +21,7 @@ private func tileStrip() -> ScrollView {
         .spacing(20)
     }
     .orientations(.horizontal)
-    .horizontalScrollIndicator(.never)
+    .scrollIndicator(horizontal: .never)
 }
 // listing: end
 
@@ -393,10 +393,10 @@ private struct BarStrips: ExampleContent {
     // listing: BarStrips
     var body: some View {
         Grid {
-            barCase(.visible, "verticalScrollIndicator(.visible)")
+            barCase(.visible, "scrollIndicator(vertical: .visible)")
                 .gridColumn(0)
 
-            barCase(.never, "verticalScrollIndicator(.never)")
+            barCase(.never, "scrollIndicator(vertical: .never)")
                 .gridColumn(1)
         }
         .columns(.fill, .fill)
@@ -419,7 +419,7 @@ private struct BarStrips: ExampleContent {
                     }
                 }
             }
-            .verticalScrollIndicator(visibility)
+            .scrollIndicator(vertical: visibility)
             .gridRow(0)
 
             Text(caption)

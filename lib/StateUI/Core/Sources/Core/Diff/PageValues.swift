@@ -108,22 +108,11 @@ extension Node {
     }
 }
 
-/// A page's values as modifiers write them - every way a view's own property is written, kept to the page.
-struct PageValuesWriter: PropertyContainer {
-    var node: Node
-
-    func modified(_ change: (inout Node) -> Void) -> PageValuesWriter {
-        var copy = self
-        change(&copy.node)
-        return copy
-    }
-}
-
 extension View {
     /// This view, saying `change` of the page it stands on.
-    func pageSays(_ change: (PageValuesWriter) -> PageValuesWriter) -> Modified {
+    func pageSays(_ change: (NodeWriter) -> NodeWriter) -> Modified {
         modified { node in
-            let written = PageValuesWriter(node: node.pageValues?.node ?? Node(contract: PageContract.self))
+            let written = NodeWriter(node: node.pageValues?.node ?? Node(contract: PageContract.self))
             node.pageValues = PageValues(change(written).node)
         }
     }

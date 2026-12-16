@@ -30,7 +30,7 @@ struct CodeBlock: View {
             snippet
         }
         .orientations(.horizontal)
-        .verticalScrollIndicator(.never)
+        .scrollIndicator(vertical: .never)
         .background(Palette.shade)
         .stroke(Palette.edge)
         .lineWidth(1)

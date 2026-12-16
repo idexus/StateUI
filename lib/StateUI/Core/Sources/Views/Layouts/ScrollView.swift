@@ -15,17 +15,25 @@ extension ScrollViewProperties {
         setValue(ScrollViewContract.orientations, value)
     }
 
-    /// Whether the bar down the side is drawn.
+    /// Whether the bar along the bottom is drawn. The bar down the side keeps what it holds.
+    public func scrollIndicator(horizontal: ScrollIndicatorVisibility) -> Modified {
+        setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+    }
+
+    /// Whether the bar down the side is drawn. The bar along the bottom keeps what it holds.
     ///
     /// `.never` is what a scroller inside a page of cards usually wants - the
     /// bar says the same thing the content already does.
-    public func verticalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Modified {
-        setValue(ScrollViewContract.verticalScrollIndicator, value)
+    public func scrollIndicator(vertical: ScrollIndicatorVisibility) -> Modified {
+        setValue(ScrollViewContract.verticalScrollIndicator, vertical)
     }
 
-    /// The same, along the bottom.
-    public func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Modified {
-        setValue(ScrollViewContract.horizontalScrollIndicator, value)
+    /// Whether each bar is drawn: each as its own form sets it.
+    public func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Modified {
+        writing {
+            $0.setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+                .setValue(ScrollViewContract.verticalScrollIndicator, vertical)
+        }
     }
 }
 
@@ -34,7 +42,7 @@ extension ScrollViewProperties {
 ///     ScrollView {
 ///         VStack { … }
 ///     }
-///     .verticalScrollIndicator(.never)
+///     .scrollIndicator(vertical: .never)
 ///
 /// `.padding` is inside the scroller and moves with the content; `.margin` is
 /// outside it and stays put. A ScrollView describes every child it holds,
@@ -112,21 +120,51 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
 }
 
 extension ScrollView {
-    /// `horizontalScrollIndicator` from a state, `$x`: the host sets each
-    /// new value as it stands, and no view is rebuilt for it.
-    public func horizontalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> Modified {
-        twin(ScrollViewContract.horizontalScrollIndicator, by: state)
-    }
-
     /// `orientations` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func orientations(_ state: Binding<Orientations>) -> Modified {
         twin(ScrollViewContract.orientations, by: state)
     }
 
-    /// `verticalScrollIndicator` from a state, `$x`: the host sets each new
-    /// value as it stands, and no view is rebuilt for it.
-    public func verticalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> Modified {
-        twin(ScrollViewContract.verticalScrollIndicator, by: state)
+    /// `scrollIndicator(horizontal:)` from a state, `$x`: the host sets each new value as it stands, and no view
+    /// is rebuilt for it.
+    public func scrollIndicator(horizontal: Binding<ScrollIndicatorVisibility>) -> Modified {
+        twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+    }
+
+    /// `scrollIndicator(vertical:)` from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func scrollIndicator(vertical: Binding<ScrollIndicatorVisibility>) -> Modified {
+        twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+    }
+
+    /// Both bars, the bottom's from a state.
+    public func scrollIndicator(
+        horizontal: Binding<ScrollIndicatorVisibility>, vertical: ScrollIndicatorVisibility
+    ) -> Modified {
+        writing {
+            $0.twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+                .setValue(ScrollViewContract.verticalScrollIndicator, vertical)
+        }
+    }
+
+    /// Both bars, the side's from a state.
+    public func scrollIndicator(
+        horizontal: ScrollIndicatorVisibility, vertical: Binding<ScrollIndicatorVisibility>
+    ) -> Modified {
+        writing {
+            $0.setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+                .twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+        }
+    }
+
+    /// Both bars, each from a state.
+    public func scrollIndicator(
+        horizontal: Binding<ScrollIndicatorVisibility>, vertical: Binding<ScrollIndicatorVisibility>
+    ) -> Modified {
+        writing {
+            $0.twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+                .twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+        }
     }
 }

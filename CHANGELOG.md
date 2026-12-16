@@ -7,10 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first eleven entries below come first for whoever moves over. The compiler names every place for eight of them;
+The first twelve entries below come first for whoever moves over. The compiler names every place for nine of them;
 three build as they stand and change what runs.
 
-An application's sources move for a close that may be refused (`WindowError.closeRefused`), a field's caret and
+An application's sources move for a scroller's bars named by their axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
 selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise.
 
@@ -18,6 +18,12 @@ A test's sources move for an act made by its name (`UserAction`) and the test wi
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail.
 
+- **A scroller's bars are named by their axis.** `.scrollIndicator(horizontal:vertical:)` replaces
+  `.horizontalScrollIndicator(_:)` and `.verticalScrollIndicator(_:)`: write `.scrollIndicator(vertical: .never)` where
+  `.verticalScrollIndicator(.never)` stood, and both bars in one call, `.scrollIndicator(horizontal: .visible,
+  vertical: $shown)`, a value or a state for each. A label left out leaves its bar as it stands, and a style takes the
+  values alike. `ScrollIndicatorVisibility` and the members `ScrollViewContract.horizontalScrollIndicator` and
+  `.verticalScrollIndicator` stand as they were. [Scrolling](docs/interface/layout.md#scrolling)
 - **`GalleryView` is `CarouselView`.** One card at a time, swiped through, now reads as what it does beside
   `ScrollView`, `ItemsView`, `TabView`, `SplitView` and `Layout`: rename `GalleryView` to `CarouselView` and
   `GalleryLayout` to `CarouselLayout`. The initializers, `.layout(.wheel)`, `.fan`, `.row`, `.deck`,

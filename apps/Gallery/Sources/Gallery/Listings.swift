@@ -1445,10 +1445,10 @@ enum Listings {
         // Sources/Samples/Layout/ScrollViewSample.swift
         var body: some View {
             Grid {
-                barCase(.visible, "verticalScrollIndicator(.visible)")
+                barCase(.visible, "scrollIndicator(vertical: .visible)")
                     .gridColumn(0)
 
-                barCase(.never, "verticalScrollIndicator(.never)")
+                barCase(.never, "scrollIndicator(vertical: .never)")
                     .gridColumn(1)
             }
             .columns(.fill, .fill)
@@ -1471,7 +1471,7 @@ enum Listings {
                         }
                     }
                 }
-                .verticalScrollIndicator(visibility)
+                .scrollIndicator(vertical: visibility)
                 .gridRow(0)
 
                 Text(caption)
@@ -12845,7 +12845,7 @@ enum Listings {
                 .spacing(20)
             }
             .orientations(.horizontal)
-            .horizontalScrollIndicator(.never)
+            .scrollIndicator(horizontal: .never)
         }
 
         @State private var offset = Point.zero

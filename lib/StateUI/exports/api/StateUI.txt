@@ -8980,7 +8980,6 @@ swift.method ScrollView.gridRow(_:): @MainActor func gridRow(_ state: Binding<In
 swift.method ScrollView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method ScrollView.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
 swift.method ScrollView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ScrollView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ScrollView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -9135,6 +9134,12 @@ swift.method ScrollView.samples(_:into:_:): @MainActor func samples<Value>(_ key
 swift.method ScrollView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method ScrollView.scrollIndicator(horizontal:): @MainActor func scrollIndicator(horizontal: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
+swift.method ScrollView.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: Binding<ScrollIndicatorVisibility>, vertical: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
+swift.method ScrollView.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: Binding<ScrollIndicatorVisibility>, vertical: ScrollIndicatorVisibility) -> ScrollView.Modified
+swift.method ScrollView.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
+swift.method ScrollView.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Self.Modified
+swift.method ScrollView.scrollIndicator(vertical:): @MainActor func scrollIndicator(vertical: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
 swift.method ScrollView.scrollOffset(_:): @MainActor func scrollOffset(_ state: Binding<Point>) -> ScrollView.Modified
 swift.method ScrollView.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method ScrollView.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -9160,12 +9165,12 @@ swift.method ScrollView.transitionScope(_:): @MainActor func transitionScope(_ s
 swift.method ScrollView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method ScrollView.verticalScrollIndicator(_:): @MainActor func verticalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
 swift.method ScrollView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ScrollViewProperties.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
 swift.method ScrollViewProperties.orientations(_:): @MainActor func orientations(_ value: Orientations) -> Self.Modified
-swift.method ScrollViewProperties.verticalScrollIndicator(_:): @MainActor func verticalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
+swift.method ScrollViewProperties.scrollIndicator(horizontal:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility) -> Self.Modified
+swift.method ScrollViewProperties.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Self.Modified
+swift.method ScrollViewProperties.scrollIndicator(vertical:): @MainActor func scrollIndicator(vertical: ScrollIndicatorVisibility) -> Self.Modified
 swift.method SearchField.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SearchField.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SearchField.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -11164,7 +11169,6 @@ swift.method Styling.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) 
 swift.method Styling.growsWithText(_:): @MainActor func growsWithText(_ value: Bool) -> Self.Modified
 swift.method Styling.height(_:): @MainActor func height(_ value: Double) -> Self.Modified
 swift.method Styling.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
-swift.method Styling.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
 swift.method Styling.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Styling.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
@@ -11231,6 +11235,9 @@ swift.method Styling.rows(_:): @MainActor func rows(_ runs: some Collection<Grid
 swift.method Styling.scale(_:): @MainActor func scale(_ value: Double) -> Self.Modified
 swift.method Styling.scaleX(_:): @MainActor func scaleX(_ value: Double) -> Self.Modified
 swift.method Styling.scaleY(_:): @MainActor func scaleY(_ value: Double) -> Self.Modified
+swift.method Styling.scrollIndicator(horizontal:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility) -> Self.Modified
+swift.method Styling.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Self.Modified
+swift.method Styling.scrollIndicator(vertical:): @MainActor func scrollIndicator(vertical: ScrollIndicatorVisibility) -> Self.Modified
 swift.method Styling.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Styling.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method Styling.showsClearButton(_:): @MainActor func showsClearButton(_ value: Bool) -> Self.Modified
@@ -11256,7 +11263,6 @@ swift.method Styling.translationX(_:): @MainActor func translationX(_ value: Dou
 swift.method Styling.translationY(_:): @MainActor func translationY(_ value: Double) -> Self.Modified
 swift.method Styling.userAgent(_:): @MainActor func userAgent(_ value: String) -> Self.Modified
 swift.method Styling.verticalAlignment(_:): @MainActor func verticalAlignment(_ value: Alignment) -> Self.Modified
-swift.method Styling.verticalScrollIndicator(_:): @MainActor func verticalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
 swift.method Styling.verticalTextAlignment(_:): @MainActor func verticalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.width(_:): @MainActor func width(_ value: Double) -> Self.Modified
 swift.method Styling.wraps(_:): @MainActor func wraps(_ value: Bool) -> Self.Modified

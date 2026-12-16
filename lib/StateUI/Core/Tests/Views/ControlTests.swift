@@ -344,8 +344,7 @@ final class ControlTests: XCTestCase {
                     Text("content")
                 }
                 .orientations(.all)
-                .verticalScrollIndicator(.never)
-                .horizontalScrollIndicator(.visible)
+                .scrollIndicator(horizontal: .visible, vertical: .never)
                 // The offset is ONE POINT - both axes on one state - written
                 // by the host on its own frames and animated by it on a write.
                 .scrollOffset(offset.projectedValue)
