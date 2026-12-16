@@ -111,7 +111,7 @@ and x64, started with no Swift on the search path.
 
 ## A Linux machine: GTK 4, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1932, the host layer 1259, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 269); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node - in Chromium three of its browser cases differ from the Mac's marks (owed).
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1932, the host layer 1259, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 269); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node. On 2026-12-16 the Web's suite (`stateui repo test --plan native --suite host:web --device Ubuntu`): its API record and its tests in Node pass; in Chromium 158 the browser run is not proven - the page's renderer crashed in two of three runs, and the one whole run passed every case but Toolbar's `madeHoldingNothingItStandsNotShown`. The Web's column is the Mac's.
 
 | | |
 | --- | --- |
@@ -120,7 +120,7 @@ Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the porta
 | Display scale | 200% at Parallels' Retina resolution (3792x2288, GTK's scale factor 2) since 2026-12-03, where the GTK host's text and split-layout tests passed; the whole suite before ran at 100% |
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` for Ubuntu 26.04, installed by swiftly |
 | Editor | VS Code 1.141.0; the StateUI extension 0.8.5, Swift (`swiftlang.swift-vscode`) 2.18.0, LLDB DAP 0.4.1 |
-| Node.js | 22.23.3 from nodejs.org, first on the user's `PATH`, for building and testing the extension, the Web host's own suite and the conformance run's controller; Ubuntu's own is 22.22.1 |
+| Node.js | 22.22.1, Ubuntu's own (`/usr/bin/node`), for building and testing the extension, the Web host's own suite and the conformance run's controller |
 
 ### GTK 4
 
@@ -141,12 +141,12 @@ flags, and SwiftPM leaves the flag out.
 
 ### Web
 
-The host's own suite in Node and the conformance suite in a headless browser
-(then `test-web.sh --browser`); HelloWorld and the Gallery were last served and run
-here on Ubuntu 24.04, on 2026-10-05.
+The host's own suite in Node; the conformance suite and the host's browser tests in
+headless Chromium, which crashes mid-run here (above). HelloWorld and the Gallery
+were last served and run here on Ubuntu 24.04, on 2026-10-05.
 
 | | |
 | --- | --- |
 | Swift SDK | `swift-6.4.2-RELEASE_wasm` |
 | Server | Python 3.14.4 |
-| Browser | Firefox 157.0.1; Chromium 155.0.8059.39 from the snap, headless, for the conformance suite |
+| Browser | Firefox 161.0.1; Chromium 158.0.8127.88 from the snap, headless, for the conformance suite |
