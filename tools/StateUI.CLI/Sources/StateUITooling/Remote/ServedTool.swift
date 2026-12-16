@@ -29,6 +29,8 @@ public struct ServedTool: Sendable {
     /// How long after Parallels lost the program before running it the program is started again.
     var askingAgainAfter = Duration.seconds(3)
 
+    var heartbeatInterval = Duration.seconds(30)
+
     /// The stateui `executable` serves when run with `arguments`, its workspace `workspaceUri` as the served tool
     /// names it; a program Parallels lost before running it is started again `askingAgainAfter`.
     public init(executable: ProcessExecutable, arguments: [String], workspaceUri: String, askingAgainAfter: Duration = .seconds(3)) {
@@ -199,7 +201,13 @@ public struct ServedTool: Sendable {
         guard case .service(let address, let port, let remote) = road else { throw ToolingError(.internalError, "No service to reach.") }
         let socket = try StreamSocket.connect(to: address, port: port)
         let writer = SocketWriter(socket)
-        let conversation = Conversation(write: { writer.write(Data($0)) }, finish: { writer.flush() })
+        let heartbeat = ServiceHeartbeat(interval: heartbeatInterval)
+        let conversation = Conversation(
+            heartbeat: heartbeat, write: { writer.write(Data($0)) }, finish: { writer.flush() })
+        let watching = Task {
+            await heartbeat.watch(socket: socket, writer: writer)
+        }
+        defer { watching.cancel() }
         async let reading: Void = conversation.read(socket.chunks())
         defer { conversation.endEvents() }
         let result: Swift.Result<Result, any Error>
@@ -222,6 +230,10 @@ public struct ServedTool: Sendable {
         await conversation.close()
         socket.close()
         await reading
+        if heartbeat.lost {
+            let name = remote?.name ?? "\(address):\(port)"
+            throw ToolingError(.toolFailed, "The guest \(name) stopped responding. Check its service before retrying.")
+        }
         return try result.get()
     }
 
@@ -257,6 +269,7 @@ public struct ServedTool: Sendable {
 
 /// One connection to a served tool: requests matched to their answers by id, its operations' events in order.
 final class Conversation: Sendable {
+    private let heartbeat: ServiceHeartbeat?
     private let writing: @Sendable ([UInt8]) async throws -> Void
     private let finishing: @Sendable () async -> Void
     private let state = Mutex(State())
@@ -272,7 +285,11 @@ final class Conversation: Sendable {
     }
 
     /// A connection that writes its frames through `write` and ends its output through `finish`.
-    init(write: @escaping @Sendable ([UInt8]) async throws -> Void, finish: @escaping @Sendable () async -> Void) {
+    init(
+        heartbeat: ServiceHeartbeat? = nil, write: @escaping @Sendable ([UInt8]) async throws -> Void,
+        finish: @escaping @Sendable () async -> Void
+    ) {
+        self.heartbeat = heartbeat
         writing = write
         finishing = finish
         (events, stream) = AsyncStream.makeStream()
@@ -286,6 +303,7 @@ final class Conversation: Sendable {
         let answer = try await request("initialize", try JSONValue(encoding: parameters)).decode(InitializeResult.self)
         state.withLock { $0.opening = answer }
         try await send(.object(["jsonrpc": .string("2.0"), "method": .string("initialized")]))
+        heartbeat?.opened()
     }
 
     /// What the served tool answered `initialize` with.
@@ -331,6 +349,7 @@ final class Conversation: Sendable {
         var frames = FrameReader()
         do {
             for try await bytes in output {
+                heartbeat?.received()
                 for frame in try frames.take(bytes) { receive(frame) }
             }
         } catch {}

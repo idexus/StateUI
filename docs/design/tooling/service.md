@@ -31,6 +31,17 @@ as a failure of the socket - on Windows only after its retries, some seconds
 later (both tests of it take 13 s there, against milliseconds on a Mac and
 Linux).
 
+## A quiet connection
+
+For a TCP conversation, the client checks for incoming bytes every 30 seconds.
+A quiet connection gets a `server/info` query after initialization. Its string
+identifier `heartbeat` is separate from the numbered requests. Any reply,
+operation event or chunk of a large transfer shows the connection is alive.
+After four intervals without incoming bytes the client closes the socket and
+names the unresponsive guest. This wakes both a pending request and an operation
+waiting for its next event, even when no close arrived from the peer. The client
+does not repeat the operation. The guest may have completed it independently.
+
 ## The service listening
 
 `stateui service --listen <address:port>` (`ServiceListener`) accepts
