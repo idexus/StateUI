@@ -159,6 +159,10 @@ To test validation, activate the form's Save button, then check
 A disabled field declines a focus request. Calling `perform(.focus)`
 yourself would hide a missing focus request in the form.
 
+A search field on the page's top bar accepts `.type("Ada")` through
+its text binding. Use `.submit` to submit the current query. Clearing
+the binding in application code changes the field without submitting it.
+
 ## Time wound by hand
 
 A window given a `TestClock` stands at the clock's time. A movement begun

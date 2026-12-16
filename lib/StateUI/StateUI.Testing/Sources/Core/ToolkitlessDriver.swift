@@ -106,6 +106,8 @@ final class ToolkitlessDriver: HostDriver {
         case .toggle where WornMembers.element(element.type, wears: ToggleElementContract.self) != false:
             let on = element.value(.isOn)?.bool ?? false
             element.reportUserChange(.isOn, .toggled, .bool(!on), in: runtime)
+        case .type(let words) where element.type == ToolbarSearchFieldContract.nodeType:
+            element.reportUserChange(.text, nil, .string(words), in: runtime)
         case .type(let words) where WornMembers.element(element.type, wears: TextInputContract.self) != false:
             guard element.value(.isReadOnly)?.bool != true else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "it is read-only")
