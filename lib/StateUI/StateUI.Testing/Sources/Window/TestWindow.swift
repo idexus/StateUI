@@ -24,6 +24,15 @@
 public final class TestWindow {
     /// The driver the window acts and reads through.
     let driver: any HostDriver
+    let diagnostics = WindowDiagnostics()
+
+    /// Complaints raised by this window before process-wide deduplication, including its initial render.
+    public var complaints: [Complaint] { diagnostics.complaints }
+
+    /// Reports outstanding handler errors once, including after close, without waiting for services.
+    public func checkForUnhandledErrors() throws {
+        try report(diagnostics.takeFailures(since: nil), "in the window")
+    }
 
     /// The tree the page mounted; nil once the window closed.
     private var tree: MountedTree?
@@ -100,9 +109,9 @@ public final class TestWindow {
         self.driver = driver
         self.clock = clock
         Self.standing?.beginClose()
-        HostBoundary.keepHandlerFailures()
+        if !(driver is ToolkitlessDriver) { HostBoundary.keepHandlerFailures() }
         HostBoundary.application.motionLaw = law
-        tree = driver.start(clock: clock?.source, reducesMotion: false) { page() }
+        tree = diagnostics.observing { driver.start(clock: clock?.source, reducesMotion: false) { page() } }
         registration = Renderer.shared.applicationRegistration
         Self.standing = self
     }
@@ -139,7 +148,7 @@ public final class TestWindow {
             throw TestFailure(code: .windowClosed, description: "the window is closed already: there is none to ask to close")
         }
         let begun = HostBoundary.runsBegun
-        try driver.perform(.close, on: window)
+        try diagnostics.observing { try driver.perform(.close, on: window) }
         try await answered(since: begun)
         try failIfHandlersFailed(since: begun, "during the request to close the window")
         guard root?.windows.isEmpty != false else { return false }
@@ -159,7 +168,7 @@ public final class TestWindow {
                 guard ContinuousClock.now < deadline else {
                     throw TestFailure(description: "the page's answer to the request to close never came after \(Self.patience)")
                 }
-                driver.step()
+                diagnostics.observing { driver.step() }
                 await Task.yield()
             }
             return
@@ -178,7 +187,7 @@ public final class TestWindow {
         while !ending.isFinished {
             try Task.checkCancellation()
             try Self.checkCloseDeadline(deadline)
-            driver.step()
+            diagnostics.observing { driver.step() }
             await Task.yield()
         }
     }
@@ -189,7 +198,7 @@ public final class TestWindow {
         let deadline = ContinuousClock.now + Self.patience
         while !ending.isFinished {
             try Self.checkCloseDeadline(deadline)
-            driver.step()
+            diagnostics.observing { driver.step() }
         }
     }
 
@@ -199,7 +208,7 @@ public final class TestWindow {
     private func beginClose() -> HostTeardown {
         if let closing { return closing }
         tree = nil
-        let ending = Renderer.shared.clearApplication(expected: registration)
+        let ending = diagnostics.observing { Renderer.shared.clearApplication(expected: registration) }
         closing = ending
         if Renderer.shared.applicationRegistration == registration { driver.close() }
         if Self.standing === self { Self.standing = nil }
@@ -260,7 +269,7 @@ public final class TestWindow {
                 throw TestFailure(description: "the page's work never came to rest at one time: \(rounds) turns ran")
             }
             let waited = HostBoundary.wantsTurn || HostBoundary.resumesWaiting
-            driver.turn()
+            diagnostics.observing { driver.turn() }
             await Task.yield()
             quiet = waited || HostBoundary.wantsTurn || HostBoundary.resumesWaiting ? 0 : quiet + 1
             rounds += 1
@@ -272,7 +281,12 @@ public final class TestWindow {
     /// raised and what they began, the runs its wait is for - saying each error once, `when` it was heard.
     /// Design: docs/design/host/testing.md#a-handler-that-throws
     func failIfHandlersFailed(since mark: Int, _ when: String) throws {
-        let reasons = HostBoundary.takeHandlerFailures(since: mark)
+        let reasons = driver is ToolkitlessDriver
+            ? diagnostics.takeFailures(since: mark) : HostBoundary.takeHandlerFailures(since: mark)
+        try report(reasons, when)
+    }
+
+    private func report(_ reasons: [String], _ when: String) throws {
         guard !reasons.isEmpty else { return }
         throw TestFailure(code: .handlerFailed, description: "a handler failed \(when): \(reasons.joined(separator: "; "))")
     }
@@ -281,7 +295,7 @@ public final class TestWindow {
     func frame() async throws {
         try await flush()
         guard isOpen else { return }
-        driver.frame()
+        diagnostics.observing { driver.frame() }
         try await flush()
     }
 
@@ -297,7 +311,7 @@ public final class TestWindow {
         let deadline = ContinuousClock.now + Self.patience
         while frames < Self.turns {
             if try Self.waiting(since: mark, until: deadline) { frames = 0 }
-            driver.step()
+            diagnostics.observing { driver.step() }
             frames += 1
             await Task.yield()
         }
@@ -309,7 +323,7 @@ public final class TestWindow {
         let deadline = ContinuousClock.now + Self.patience
         while frames < Self.turns {
             if try Self.waiting(since: mark, until: deadline) { frames = 0 }
-            driver.step()
+            diagnostics.observing { driver.step() }
             frames += 1
         }
     }

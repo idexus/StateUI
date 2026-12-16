@@ -10,6 +10,38 @@ import XCTest
 /// appearing, a service, its farewell - is no act's, and fails none.
 @MainActor
 final class HandlerFailureTests: XCTestCase {
+    func testDiagnosticsBelongToTheirWindowBeforeDeduplication() async throws {
+        for _ in 1...2 {
+            let window = try await TestWindow(motionLaw: .none) {
+                Toolbar { SearchField("") }
+            }
+            XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext })
+            try await window.close()
+        }
+        let clean = try await TestWindow { Text("Clean") }
+        XCTAssertFalse(clean.complaints.contains { $0.code == .unsupportedContext })
+        try await clean.close()
+    }
+
+    func testPageFailuresSurviveASeparateActionAndClosing() async throws {
+        let window = try await TestWindow(motionLaw: .none) {
+            Button("Fail") { throw Refused() }.accessibilityIdentifier("fail")
+                .onAppearing { throw Refused() }
+                .onDestroying { throw Refused() }
+        }
+        await assertFails("the draft could not be saved") { try await window.element("fail").perform(.activate) }
+        XCTAssertThrowsError(try window.checkForUnhandledErrors()) {
+            XCTAssertEqual(($0 as? TestFailure)?.code, .handlerFailed)
+        }
+        try window.checkForUnhandledErrors()
+        try await window.close()
+        let next = try await TestWindow { Text("Clean") }
+        try next.checkForUnhandledErrors()
+        XCTAssertThrowsError(try window.checkForUnhandledErrors())
+        try window.checkForUnhandledErrors()
+        try await next.close()
+    }
+
     func testAnActionThatThrowsFailsTheAct() async throws {
         let window = try await TestWindow(motionLaw: .none) { SavePage(heard: Heard()) }
 
@@ -116,6 +148,8 @@ final class HandlerFailureTests: XCTestCase {
         try await window.element("count").perform(.activate)
 
         XCTAssertTrue(latch.passed, "the service threw while the act waited")
+        XCTAssertThrowsError(try window.checkForUnhandledErrors())
+        try window.checkForUnhandledErrors()
         XCTAssertEqual(heard.counted, 1)
         try await window.close()
     }

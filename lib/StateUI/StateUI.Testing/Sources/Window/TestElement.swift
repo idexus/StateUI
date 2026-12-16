@@ -73,7 +73,7 @@ public struct TestElement {
             throw TestFailure(code: .inactive, description: "\(self) cannot \(action): \(why)")
         }
         do {
-            try window.driver.perform(action.driven(on: element, pressedAt: window.pressedAt), on: element)
+            try window.diagnostics.observing { try window.driver.perform(action.driven(on: element, pressedAt: window.pressedAt), on: element) }
             switch action.kind {
             case .pressDown(let point), .drag(let point): window.pressedAt = point
             case .lift, .cancelPress: window.pressedAt = nil

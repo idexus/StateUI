@@ -24,6 +24,7 @@ public enum Complaints {
 /// not one it could use; the caller carries on with what it used instead. `code` names the complaint where it has
 /// a code.
 func complain(_ message: String, code: Complaint.Code? = nil) {
+    WindowDiagnostics.current?.record(Complaint(code: code, message: message))
     SaidOnce.shared.say(message, code: code)
 }
 

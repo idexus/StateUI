@@ -27,7 +27,7 @@ extension TestWindow {
             throw TestFailure(code: .windowClosed, description: "no window to receive \(press)")
         }
         let shortcut = KeyboardShortcut(press.key, modifiers: press.modifiers)
-        do { try driver.perform(.pressKeys(shortcut), on: window) }
+        do { try diagnostics.observing { try driver.perform(.pressKeys(shortcut), on: window) } }
         catch let failure as DriverCannot {
             throw TestFailure(code: .unsupportedAction,
                               description: "cannot press \(shortcut): \(failure.because ?? failure.ability)")

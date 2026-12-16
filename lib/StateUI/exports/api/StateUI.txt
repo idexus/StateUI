@@ -15177,6 +15177,7 @@ swift.type.property ColorPickerContract.name: static var name: String { get }
 swift.type.property Complaint.Code.elementGone: static let elementGone: Complaint.Code
 swift.type.property Complaint.Code.repeatedIdentity: static let repeatedIdentity: Complaint.Code
 swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code
+swift.type.property Complaint.Code.unsupportedContext: static let unsupportedContext: Complaint.Code
 swift.type.property ContentModeElementContract.contentMode: static let contentMode: ElementProperty<ContentModeElementContract, ContentMode>
 swift.type.property ContentModeElementContract.name: static let name: String
 swift.type.property ContextMenuContract.name: static var name: String { get }

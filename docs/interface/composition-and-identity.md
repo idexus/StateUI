@@ -451,6 +451,7 @@ library comes to name more:
 
 | Code | Said when | What to do |
 |---|---|---|
+| `UNSUPPORTED_CONTEXT` | A search field was omitted from a standalone toolbar or bottom bar | Use the page’s top bar or put the field beside the toolbar |
 | `REPEATED_IDENTITY` | Two siblings were given one identity | Give each its own, `id:` |
 | `SUPERSEDED_RUN` | A change came from a run that a later event, its task's cancellation or its element leaving superseded | Give work that must outlive its element a task of its own |
 | `ELEMENT_GONE` | A part of a state named an element its collection no longer has | Hand on the element's identity, not its index |

@@ -50,7 +50,7 @@ extension ToolbarContent {
             // A page's search stands on its top bar alone.
             let searching = groups.count
             groups.removeAll { $0.children.contains { $0.type == .toolbarSearchField } }
-            if groups.count < searching { complain(searchLeftOut) }
+            if groups.count < searching { complain(searchLeftOut, code: .unsupportedContext) }
             for index in groups.indices {
                 groups[index].write(ToolbarGroupContract.barEdge, edge)
                 // A lone item's group is who its item is on this bar, apart from the same id on the view's other bar.

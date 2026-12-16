@@ -8,6 +8,16 @@ import XCTest
 /// What the library says when an application hands it something it cannot use.
 @MainActor
 final class ComplaintsTests: XCTestCase {
+    func testWindowCaptureIsBoundedAndIndependentOfRouting() {
+        let captured = WindowDiagnostics()
+        captured.observing {
+            for _ in 0..<1010 { complain("Repeated window complaint") }
+        }
+        XCTAssertEqual(captured.complaints.count, 1001)
+        XCTAssertTrue(captured.complaints.last?.message.contains("dropped") == true)
+        XCTAssertTrue(WindowDiagnostics().complaints.isEmpty)
+    }
+
     /// An application routes the complaints where it wants them - each said once - and nil sends them back to the
     /// host's log, else the standard output.
     func testAComplaintGoesWhereTheApplicationRoutesIt() {

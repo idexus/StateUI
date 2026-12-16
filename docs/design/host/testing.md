@@ -142,12 +142,18 @@ act:
 So an action that throws fails its act, as does a handler the action's write
 raised; a question a test's window answers nobody - `confirm`, an alert -
 throws in the action asking it, and fails the act the same way, the refusal
-naming the act asked for. Each error is said once, and what a run begun
-before the mark threw is forgotten with it. The page's own work - its
+naming the act asked for. Each error is said once, and the native driver’s global record drops earlier failures when read. The page's own work - its
 appearing, a service it began, its farewell - descends from no act: its
 error fails no opening, no act and no closing, and a later window hears
 nothing of an earlier one's. A host's window (`TestWindow(driver:)`) keeps
 the rule through `performNow(_:)`.
+
+The toolkitless driver runs inside its window’s `WindowDiagnostics` task
+local. Its handlers inherit that record, including teardown work. Taking
+the failures since a step’s mark leaves earlier errors available to
+`checkForUnhandledErrors()`. The complaint buffer sees each report before
+global logging removes duplicates. Detached work outside the window’s
+tasks has no window to report to.
 
 ## A clock wound by hand
 

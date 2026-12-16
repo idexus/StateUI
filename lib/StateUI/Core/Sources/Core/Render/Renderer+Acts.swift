@@ -164,6 +164,7 @@ extension Renderer {
     /// what it said with the run it threw in, for a test's window.
     func report(_ error: Error) {
         let reason = String(describing: error)
+        WindowDiagnostics.current?.failed(reason, origin: HandlerRun.current?.origin)
         handlerFailures.heard(reason, from: HandlerRun.current?.origin)
         guard HostTeardown.current == nil else { return complain(reason) }
         send(ApplicationContract.handlerFailed, reason)

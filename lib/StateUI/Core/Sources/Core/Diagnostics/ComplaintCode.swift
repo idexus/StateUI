@@ -18,6 +18,9 @@ extension Complaint {
         /// The code as a log, the handbook and the tool write it: `REPEATED_IDENTITY`.
         public var description: String { written }
 
+        /// A container cannot show an element in the context in which it was declared.
+        public static let unsupportedContext = Code("UNSUPPORTED_CONTEXT")
+
         /// Two siblings were given one identity: the second is told apart by where it stands.
         public static let repeatedIdentity = Code("REPEATED_IDENTITY")
 

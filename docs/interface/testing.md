@@ -168,6 +168,17 @@ The active layer receives it. An ordinary character shortcut gives way to typing
 Use `.type` to enter text. An unhandled key fails the step. With a manual clock,
 use `try window.send(KeyPress(.escape))` followed by `try await window.flush()`.
 
+Use `window.complaints` to check diagnostics from the window and work
+it started, including initial rendering. They are collected before the
+process log suppresses repeats. The first 1,000 are kept, followed by a
+notice if more arrived. For example, check for `.unsupportedContext` when a
+search field is left out of a standalone toolbar.
+
+Use `try window.checkForUnhandledErrors()` after an action or after
+`try await window.close()` to fail on uncaught errors from the page itself.
+It reports outstanding errors once and does not wait for an ongoing service.
+An error already reported by a step is not reported again.
+
 ## Time wound by hand
 
 A window given a `TestClock` stands at the clock's time. A movement begun

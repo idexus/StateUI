@@ -28,6 +28,7 @@ swift.method TestElement.perform(_:): @MainActor func perform(_ action: UserActi
 swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation
 swift.method TestElement.send(_:): @MainActor func send(_ action: UserAction) throws
 swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member: ElementProperty<Owner, Value>) throws -> Value? where Owner : WornContract, Value : HostRepresentable
+swift.method TestWindow.checkForUnhandledErrors(): @MainActor func checkForUnhandledErrors() throws
 swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
@@ -50,6 +51,7 @@ swift.property TestPresentation.scaleX: let scaleX: Double
 swift.property TestPresentation.scaleY: let scaleY: Double
 swift.property TestPresentation.takesInput: let takesInput: Bool
 swift.property TestPresentation.translation: let translation: Point
+swift.property TestWindow.complaints: @MainActor var complaints: [Complaint] { get }
 swift.property UserAction.description: var description: String { get }
 swift.struct TestElement: @MainActor struct TestElement
 swift.struct TestFailure.Code: struct Code
