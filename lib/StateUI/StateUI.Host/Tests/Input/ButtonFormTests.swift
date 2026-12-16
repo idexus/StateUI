@@ -119,13 +119,13 @@ final class ButtonFormTests: XCTestCase {
         let buttons = mounted(runtime, [
             [link: ButtonKind.link.memberValue],
             [:],
-            [link: ButtonKind.link.memberValue, .horizontalAlignment: Alignment.end.memberValue],
+            [link: ButtonKind.link.memberValue, .horizontalAlignment: HorizontalAlignment.end.memberValue],
         ])
 
         XCTAssertEqual(ButtonForm.of(buttons[0]), .link)
         XCTAssertEqual(ButtonForm.of(buttons[1]), .button)
         XCTAssertEqual(buttons[0].layoutValues.horizontal, 0, "at the start")
         XCTAssertEqual(buttons[1].layoutValues.horizontal, 3, "filling its slot")
-        XCTAssertEqual(buttons[2].layoutValues.horizontal, Alignment.end.rawValue, "what it says")
+        XCTAssertEqual(buttons[2].layoutValues.horizontal, HorizontalAlignment.end.rawValue, "what it says")
     }
 }

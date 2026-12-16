@@ -69,8 +69,7 @@ final class UIKitShapeMaterialTests: XCTestCase {
                 .width(120)
                 .height(120)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         var turns = 0
         host.settle { turns += 1; return turns > 30 }

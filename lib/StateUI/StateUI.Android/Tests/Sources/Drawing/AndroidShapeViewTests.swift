@@ -29,12 +29,12 @@ final class AndroidShapeViewTests: XCTestCase {
                         .fill(.red)
                         .width(20)
                         .height(20)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     Ellipse()
                         .fill(.red)
                         .width(20)
                         .height(20)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -51,7 +51,7 @@ final class AndroidShapeViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 Polygon([Point(x: 0, y: 10), Point(x: 5, y: 0), Point(x: 10, y: 10)]).fill(.red)
-                    .width(40).height(20).horizontalAlignment(.start)
+                    .width(40).height(20).alignment(horizontal: .start)
             }
             host.layOut()
             let triangle = try XCTUnwrap(host.views(AndroidShapeView.self).first)
@@ -65,7 +65,7 @@ final class AndroidShapeViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 Path("M 0 10 A 10 10 0 0 1 20 10 Z").fill(.red).contentMode(.center)
-                    .width(20).height(20).horizontalAlignment(.start)
+                    .width(20).height(20).alignment(horizontal: .start)
             }
             host.layOut()
             let arc = try XCTUnwrap(host.views(AndroidShapeView.self).first)
@@ -82,7 +82,7 @@ final class AndroidShapeViewTests: XCTestCase {
                 VStack {
                     Rectangle()
                         .fill(.red)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -102,8 +102,7 @@ final class AndroidShapeViewTests: XCTestCase {
                     .background(Color(hex: 0x00FF00))
                     .width(100)
                     .height(100)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -125,8 +124,7 @@ final class AndroidShapeViewTests: XCTestCase {
                     .background(Color(hex: 0x00FF00))
                     .width(200)
                     .height(40)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 

@@ -32,10 +32,9 @@
                         }
                         .spacing(0)
                         .width(200)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 // A hairline is a pixel thick, a third of a point on a dense screen: read unrounded.
                 s.settle { (line.values.last?[3] ?? 0) > 0 && !below.values.isEmpty }

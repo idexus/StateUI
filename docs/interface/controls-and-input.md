@@ -920,7 +920,7 @@ nothing either; the click is heard still. Given a binding, the link takes its
 words, its address, or both from their states as they change, with no render. A link stands at its
 words' size at the start of its slot - read and clicked on its words, as
 every platform's own link is - where another view fills it; it fills or
-centers as any view does when told, `.horizontalAlignment(.center)`.
+centers as any view does when told, `.alignment(horizontal: .center)`.
 
 A link is a button holding an address, so it takes what a button's words and
 box take - `font`, a picture beside its words with `.icon`, `padding`, a
@@ -973,7 +973,7 @@ struct Account: View {
                 .font(.weight(.semibold))
             Button("Forgot password?") { resets += 1 }
                 .style(.wordsAlone)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
         }
     }
 }

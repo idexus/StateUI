@@ -86,7 +86,7 @@ public enum ViewContract: Tier {
         "longPressDuration", layer: .structure, travels: false, cleared: false)
 
     /// How the view uses the width its layout offers.
-    public static let horizontalAlignment = ElementProperty<Self, Alignment>(
+    public static let horizontalAlignment = ElementProperty<Self, HorizontalAlignment>(
         "horizontalAlignment", layer: .native)
 
     /// The space kept outside the view, between it and its neighbors.
@@ -165,7 +165,7 @@ public enum ViewContract: Tier {
     public static let tapped = ElementEvent<Self, Void>("tapped", layer: .native)
 
     /// How the view uses the height its layout offers.
-    public static let verticalAlignment = ElementProperty<Self, Alignment>(
+    public static let verticalAlignment = ElementProperty<Self, VerticalAlignment>(
         "verticalAlignment", layer: .native)
 
     /// The room this child asks of its split view along the split's axis; one share when absent.

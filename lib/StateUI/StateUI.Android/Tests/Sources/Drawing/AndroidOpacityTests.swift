@@ -48,7 +48,7 @@ final class AndroidOpacityTests: XCTestCase {
             }
             .width(200)
             .height(200)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         defer { host.finish() }
         host.layOut()

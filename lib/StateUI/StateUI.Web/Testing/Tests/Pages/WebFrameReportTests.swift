@@ -46,8 +46,7 @@ final class WebFrameReportTests: XCTestCase {
                 Image("test_dot.png").contentMode(.fill).width(60).height(40)
                     .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.settle { !frames.values.isEmpty }
 
@@ -70,7 +69,7 @@ final class WebFrameReportTests: XCTestCase {
                 .width(wide.wrappedValue ? 160 : 80)
                 Button("Wider") { wide.wrappedValue = true }
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         host.settle { frames.values.last.map(ViewFrameReport.size)?.first == 80 }
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -98,14 +97,13 @@ final class WebFrameReportTests: XCTestCase {
                         .fill(.red)
                         .width(20)
                         .height(20)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                 }
                 .padding(wide.wrappedValue ? Insets(start: 20, top: 12, end: 0, bottom: 0) : Insets(start: 10, top: 6, end: 0, bottom: 0))
                 Button("Wider") { wide.wrappedValue = true }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.settle { frames.values.last.map(ViewFrameReport.place)?.prefix(2) == [10, 6] }
 

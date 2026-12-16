@@ -21,7 +21,7 @@ struct SameInputsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Button("Count \(counter)") { counter += 1 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // CARRIED: built with a constant, reading nothing.
             Block(caption: "a constant", value: "fixed", tint: Palette.accent)

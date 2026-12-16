@@ -38,7 +38,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             .background(Palette.accent)
             .shape(.roundedRectangle(8))
             .lineWidth(0)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
             // The two readings, off ONE sample the engine is handed:
             // `destination` is where the host is taking the value and `value`
@@ -70,7 +70,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             .background(Palette.subtle)
             .shape(.roundedRectangle(5))
             .lineWidth(0)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
             HStack {
                 // A command goes to the width's channel, which is there

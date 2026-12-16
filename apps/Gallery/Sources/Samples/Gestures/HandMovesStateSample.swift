@@ -29,7 +29,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
                     .cornerRadius(12)
                     .width(100)
                     .height(80)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     // WHAT SHOWS THE STATE: the panel stands where the value is.
                     .translationX($offset)
                     // WHAT GIVES IT TO THE HAND: dragged, the value follows the hand a point a point, less and
@@ -43,7 +43,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
             }
             .width(340)
             .height(80)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
@@ -54,7 +54,7 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
                 Button("End") { offset = 240 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(16)
         // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.

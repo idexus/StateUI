@@ -40,7 +40,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
             // One write for the whole application: every value without a
             // motion of its own takes it.
             Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // No `.motionLaw` here: the panel takes the application's.
             Rectangle()
@@ -48,10 +48,10 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
                 .width(wide ? 300 : 120)
                 .height(60)
                 .cornerRadius(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Button("Change") { wide.toggle() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

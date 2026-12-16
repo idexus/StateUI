@@ -302,7 +302,7 @@ final class AndroidRuntimeTests: XCTestCase {
     func testAPictureStandsAtItsOwnSizeAfterTheDensityChanges() throws {
         try onMainActor {
             let first = AndroidRuntime.running {
-                VStack { Image("test_wide.png").id("picture") }.horizontalAlignment(.start).verticalAlignment(.start)
+                VStack { Image("test_wide.png").id("picture") }.alignment(horizontal: .start, vertical: .top)
             }
             first.layOut()
             let density = AndroidEnvironment.density(of: TestContext.context.reference)

@@ -333,7 +333,7 @@ class WebLayoutView: WebDOMView {
             view.style("flex", nil)
             view.style("justify-self", across)
             // A first baseline is a row's: anywhere else, the near edge.
-            view.style("align-self", values.vertical == Alignment.firstBaseline.rawValue ? "start" : down)
+            view.style("align-self", values.vertical == VerticalAlignment.firstBaseline.rawValue ? "start" : down)
         }
         switch arrangement {
         case .grid:

@@ -27,7 +27,7 @@ struct HiddenPage: View {
                     .textColor(Palette.subtle)
 
                 Button("Back to the Navigation samples") { nav.openGroup("navigation") }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
             .padding(24)

@@ -27,7 +27,7 @@
     static var room: [any Worn] {
         [
             Write(VisualElementContract.width, 60), Write(VisualElementContract.height, 40),
-            Write(ViewContract.horizontalAlignment, Alignment.start),
+            Write(ViewContract.horizontalAlignment, HorizontalAlignment.start),
         ]
     }
 

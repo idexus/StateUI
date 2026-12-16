@@ -50,7 +50,7 @@ final class WebPointerTests: XCTestCase {
                     .controlState(.pressed) { $0.background(.green) }
                     .id("row")
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         host.step()
         let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)

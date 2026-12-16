@@ -42,8 +42,8 @@ final class AndroidStackViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Text("A").width(100).height(40).horizontalAlignment(.start)
-                    Text("B").width(80).height(60).horizontalAlignment(.end)
+                    Text("A").width(100).height(40).alignment(horizontal: .start)
+                    Text("B").width(80).height(60).alignment(horizontal: .end)
                 }
                 .spacing(10)
                 .padding(20)
@@ -64,7 +64,7 @@ final class AndroidStackViewTests: XCTestCase {
                 VStack {
                     Text("A").width(100).height(40)
                 }
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
 
             host.layOut(width: 1080, height: 1920)
@@ -84,8 +84,7 @@ final class AndroidStackViewTests: XCTestCase {
                     VStack { Text(words).width(400) }.width(200)
                     VStack { Text(words).width(200) }.width(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut(width: 1080, height: 1920)
 
@@ -114,7 +113,7 @@ final class AndroidStackViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button(count.wrappedValue == 0 ? "Go" : "Gone a long way") { count.wrappedValue += 1 }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
             }
             host.layOut()

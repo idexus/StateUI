@@ -102,12 +102,12 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Home").overlays {
-                            Text("Inner").width(80).height(40).horizontalAlignment(.start).verticalAlignment(.start)
+                            Text("Inner").width(80).height(40).alignment(horizontal: .start, vertical: .top)
                                 .id("inner")
                         }
                     } destination: { _ in Text("Pushed") }
                     .overlays {
-                        Text("Outer").width(80).height(40).horizontalAlignment(.start).verticalAlignment(.start)
+                        Text("Outer").width(80).height(40).alignment(horizontal: .start, vertical: .top)
                             .id("outer")
                     }
                 }
@@ -123,7 +123,7 @@
 
 /// A notice in the middle of what it is laid over.
 @MainActor private func notice() -> some View {
-    Text("Notice").width(80).height(40).horizontalAlignment(.center).verticalAlignment(.center).id("notice")
+    Text("Notice").width(80).height(40).alignment(horizontal: .center, vertical: .center).id("notice")
 }
 
 /// A page that declares a notice over its window while a state says so.
@@ -140,12 +140,11 @@ struct OverlaidPage: View {
                 Button("Show") { notice.wrappedValue = true }.id("show")
                 Button("Hide") { notice.wrappedValue = false }.id("hide")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         .overlays {
             if notice.wrappedValue {
-                Text("Offline").width(80).height(20).horizontalAlignment(.center).verticalAlignment(.center).id("notice")
+                Text("Offline").width(80).height(20).alignment(horizontal: .center, vertical: .center).id("notice")
             }
         }
     }

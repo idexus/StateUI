@@ -55,8 +55,7 @@ struct PanSample: SampleContent, ExampleContent {
                     .cornerRadius(10)
                     .width(64)
                     .height(64)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                     // DRIVEN, both of them: the host reads the translation off
                     // the state every frame, and no report renders anything.
                     .translationX($liveX)
@@ -125,7 +124,7 @@ struct PanSample: SampleContent, ExampleContent {
                 .kind(.segmented)
 
             Button("Put it back", action: putItBack)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             // A SETPOINT, so the box TRAVELS home from wherever it was
             // left - the same two states, written the other way.
         }

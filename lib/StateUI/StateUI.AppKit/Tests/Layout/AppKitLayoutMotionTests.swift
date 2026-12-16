@@ -50,7 +50,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [
-                .text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue),
+                .text: .string(text), .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
                 .background: .color(red: 255, green: 0, blue: 0, alpha: 255),
             ]
             stack.children = .arranged([label])
@@ -96,7 +96,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
             var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var button = HostPatch(id: .named("details"), type: .button)
-            let alignment = filling ? Alignment.fill : Alignment.center
+            let alignment = filling ? HorizontalAlignment.fill : HorizontalAlignment.center
             button.properties = [.text: .string("Details"), .horizontalAlignment: .enumeration(alignment.rawValue)]
             stack.children = .arranged([button])
             return stack
@@ -138,7 +138,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
             var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var button = HostPatch(id: .named("toggle"), type: .button)
-            button.properties = [.text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue)]
+            button.properties = [.text: .string(words), .horizontalAlignment: .enumeration(HorizontalAlignment.center.rawValue)]
             stack.children = .arranged([button])
             return stack
         }
@@ -189,7 +189,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 .text: .string("Words enough to stand on more than one line"),
                 .lineBreak: .enumeration((wraps ? LineBreak.wordWrap : .tailTruncation).rawValue),
                 VisualElementContract.width.token: .number(180),
-                .horizontalAlignment: .enumeration(Alignment.center.rawValue),
+                .horizontalAlignment: .enumeration(HorizontalAlignment.center.rawValue),
             ]
             stack.children = .arranged([button])
             return stack
@@ -241,7 +241,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
                                             Button("Words enough to stand on more than one line")
                                                 .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
                                                 .width(180)
-                                                .horizontalAlignment(.center)
+                                                .alignment(horizontal: .center)
                                                 .id("long")
                                         }
                                         .spacing(12)
@@ -354,7 +354,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
             var outer = HostPatch(id: .named("outer"), type: .stack)
             outer.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var stack = HostPatch(id: .named("stack"), type: .stack)
-            stack.properties = [.horizontalAlignment: .enumeration(Alignment.start.rawValue)]
+            stack.properties = [.horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue)]
             var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [.text: .string(text)]
             stack.children = .arranged([label])
@@ -434,7 +434,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[VisualElementContract.width.token] = .number(50)
         box.properties[VisualElementContract.height.token] = .number(50)
-        box.properties[.horizontalAlignment] = .enumeration(Alignment.end.rawValue)
+        box.properties[.horizontalAlignment] = .enumeration(HorizontalAlignment.end.rawValue)
         layout.children = .arranged([box])
 
         host.applyForTesting(layout)
@@ -608,8 +608,8 @@ final class AppKitLayoutMotionTests: XCTestCase {
         }
         var row = HostPatch(id: .named("row"), type: .stack)
         row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
-        row.properties[.horizontalAlignment] = .enumeration(Alignment.start.rawValue)
-        row.properties[.verticalAlignment] = .enumeration(Alignment.start.rawValue)
+        row.properties[.horizontalAlignment] = .enumeration(HorizontalAlignment.start.rawValue)
+        row.properties[.verticalAlignment] = .enumeration(VerticalAlignment.top.rawValue)
         row.children = .arranged((0..<3).map { keyed("thumbnail\($0)", $0, width: 56, height: 40) })
 
         host.applyForTesting(scope([keyed("picture", 1, width: nil, height: 150)]))

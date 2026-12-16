@@ -24,8 +24,7 @@ final class UIKitFrameReportTests: XCTestCase {
                     .height(60)
                     .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.settle { !heard.values.isEmpty }
@@ -50,8 +49,7 @@ final class UIKitFrameReportTests: XCTestCase {
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         shown.wrappedValue = true
@@ -79,8 +77,7 @@ final class UIKitFrameReportTests: XCTestCase {
                         ])
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             defer { host.finish() }
             shown.wrappedValue = true
@@ -106,8 +103,7 @@ final class UIKitFrameReportTests: XCTestCase {
                         .height(60)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
                 .pageTitle("Top")
             } destination: { _ in Text("Below") }
         }
@@ -137,7 +133,7 @@ final class UIKitFrameReportTests: XCTestCase {
                         .width(120)
                         .height(3000)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
         }
         defer { host.finish() }
@@ -170,8 +166,7 @@ final class UIKitFrameReportTests: XCTestCase {
                 }
                 .width(200).height(300)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.settle { !heard.values.isEmpty }

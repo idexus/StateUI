@@ -189,8 +189,10 @@ enum PatchDump {
     static func spelling(of member: Int32, under key: String, in element: NodeType? = nil) -> String? {
         switch key {
         // The view tiers and the text mixins.
-        case PropertyKey.horizontalAlignment.name, PropertyKey.verticalAlignment.name:
-            return spelled(member, as: Alignment.self)
+        case PropertyKey.horizontalAlignment.name:
+            return spelled(member, as: HorizontalAlignment.self)
+        case PropertyKey.verticalAlignment.name:
+            return spelled(member, as: VerticalAlignment.self)
         case PropertyKey.horizontalTextAlignment.name, PropertyKey.verticalTextAlignment.name:
             return spelled(member, as: TextAlignment.self)
         case PropertyKey.lineBreak.name:

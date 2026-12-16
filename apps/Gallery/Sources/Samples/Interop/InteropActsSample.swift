@@ -72,7 +72,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
             RatingBar()
                 .maximum(tenStars ? 10 : 5)
                 .rating(4)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .control(stars)
 
             SwitchRow("Ten stars", $tenStars)

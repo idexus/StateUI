@@ -39,7 +39,7 @@ struct PollSample: SampleContent, ExampleContent {
                 .height(28)
 
             Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
         .onCreated {

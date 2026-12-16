@@ -16,7 +16,7 @@ private struct LongList: ExampleContent {
                 Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(0)
 
             // One view per item, the item its identity - built as the
@@ -26,12 +26,12 @@ private struct LongList: ExampleContent {
                     Text("\(number)")
                         .font(.size(14))
                         .width(90)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Text("\(number * number)")
                         .font(.size(13))
                         .textColor(Palette.subtle)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
                 .padding(horizontal: 14, vertical: 10)
@@ -217,7 +217,7 @@ private struct GroupedList: ExampleContent {
 
             DebugInfoLabel()
                 .gridRow(2)
-                .horizontalAlignment(.end)
+                .alignment(horizontal: .end)
         }
         .rows(.automatic, .fill, .automatic)
         .rowSpacing(10)

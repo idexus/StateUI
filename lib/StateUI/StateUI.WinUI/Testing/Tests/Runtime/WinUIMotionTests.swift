@@ -20,13 +20,12 @@ private struct CutPage: View {
                 .height(40)
                 .background(Color(hex: 0xFF0000))
                 .clipsContent(true)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .translationX(moved ? 50 : 0)
             Button("Move") { moved = true }
         }
         .width(100)
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -43,7 +42,7 @@ final class WinUIMotionTests: XCTestCase {
                         .fill(wide.wrappedValue ? Color(red: 255, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 255))
                         .width(wide.wrappedValue ? 300 : 100)
                         .height(60)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .motionLaw(.eased(.milliseconds(1000), curve: .linear))
                         .id("box")
                 }

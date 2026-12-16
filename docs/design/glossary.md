@@ -167,7 +167,7 @@ and this table maps the two.
 | room | layout boundary | a container its place sizes, which lays out a change inside itself; in a view's own text, the space it is given |
 | seat | layout position | a child's place in a layout while it animates |
 | section (`ItemsSection`) | list section, group | a run of a list's items under its own header and footer, known by its `.id`: `ItemsView(sections:)` |
-| fill (`Alignment.fill`) | stretch | a child taking its whole slot across or down, where it would stand at its own size |
+| fill (`HorizontalAlignment.fill`, `VerticalAlignment.fill`) | stretch | a child taking its whole slot across or down, where it would stand at its own size |
 | fill (`.fill(_:)` on a shape) | fill paint | the brush a shape's inside is painted with, beside its outline's `stroke` |
 | fill (`GridLength.fill`) | star sizing, fractional track | a grid track or split panel taking one share of the room the fixed and automatic lengths leave. `GridTracks.fill(count:)` defines several such grid tracks |
 | surface (`Surface`) | filler view, background view | a view holding nothing that takes the room it is offered, made of its background's material |

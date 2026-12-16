@@ -28,8 +28,7 @@ Every eligible view can state requested, minimum, and maximum dimensions:
 Text("Summary")
     .width(240)
     .minimumHeight(44)
-    .horizontalAlignment(.center)
-    .verticalAlignment(.start)
+    .alignment(horizontal: .center, vertical: .top)
     .margin(horizontal: 16, vertical: 8)
 ```
 
@@ -39,9 +38,11 @@ still decides the final rectangle.
 
 `margin` is outside a view. `padding` is inside controls and containers that
 own content padding. `Insets` can be supplied as one value, horizontal and
-vertical values, or four edges. `horizontalAlignment` and `verticalAlignment`
-express start, center, end, or fill behavior in the slot assigned by the
-parent.
+vertical values, or four edges. `.alignment(horizontal:vertical:)` places a
+view in the slot its parent assigns: across it at the start, center or end,
+which follow the writing direction, down it at the top, center or bottom, or
+filling it. Each label takes a value or a state, and an axis left out keeps
+where it sits.
 
 An explicit size wins over `.fill`: a view with a `width` keeps that width,
 held within its own minimum and maximum and the room its slot has, even in a
@@ -52,17 +53,17 @@ Without either, `.fill` takes the whole slot.
 Down a row, `.firstBaseline` rests a view's first line of words on one line
 with the row's other views aligned so - a label and a value of other sizes
 read as one line; a view with no words rests its foot there, and a stack its
-first child's line. Anywhere else - across a column, and as a
-`horizontalAlignment` - it is the near edge, as `.start`:
+first child's line. Anywhere else - in a column - it is the top, as `.top`.
+`.firstBaseline` is a vertical value only:
 
 ```swift
 HStack {
     Text("Total")
         .font(.size(13))
-        .verticalAlignment(.firstBaseline)
+        .alignment(vertical: .firstBaseline)
     Text("€120")
         .font(.size(34))
-        .verticalAlignment(.firstBaseline)
+        .alignment(vertical: .firstBaseline)
 }
 .spacing(8)
 ```
@@ -251,7 +252,7 @@ HStack {
     Spacer().preferredWidth(24)
     Button("Send") {}
 }
-.horizontalAlignment(.start)
+.alignment(horizontal: .start)
 ```
 
 In more room every spacer grows from the length it asks by the same amount;
@@ -638,8 +639,7 @@ ZStack {
         .fill(.cornflowerBlue)
 
     Text("Bottom right")
-        .horizontalAlignment(.end)
-        .verticalAlignment(.end)
+        .alignment(horizontal: .end, vertical: .bottom)
 
     Rectangle()
         .fill(.orange)

@@ -16,13 +16,12 @@ private struct LengtheningPage: View {
 
     var body: some View {
         VStack {
-            Text(long ? "Text & typing" : "Text").horizontalAlignment(.start).padding(Insets(padding)).background(.red)
+            Text(long ? "Text & typing" : "Text").alignment(horizontal: .start).padding(Insets(padding)).background(.red)
             Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -32,11 +31,11 @@ private struct SwitchedPage: View {
 
     var body: some View {
         VStack {
-            Button(on.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center)
+            Button(on.wrappedValue ? "On" : "Switched off").alignment(horizontal: .center)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -49,11 +48,11 @@ private struct WrappingPage: View {
             Button("Words enough to stand on more than one line") {}
                 .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
                 .width(180)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -67,17 +66,17 @@ private struct LengtheningButtonPage: View {
         VStack {
             switch form {
             case "picture":
-                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).horizontalAlignment(.center)
+                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).alignment(horizontal: .center)
             case "split":
                 Button(long.wrappedValue ? "Export the file" : "Export") {}.menu { Button("As PDF") {} }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             default:
-                Menu(long.wrappedValue ? "Share the file" : "Share") { Button("Mail") {} }.horizontalAlignment(.center)
+                Menu(long.wrappedValue ? "Share the file" : "Share") { Button("Mail") {} }.alignment(horizontal: .center)
             }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -90,11 +89,11 @@ private struct SaidPage: View {
             VStack {
                 Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
             .id("stack")
         }
         .motionLaw(.eased(.milliseconds(400), curve: .linear))
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 

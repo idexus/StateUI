@@ -21,16 +21,16 @@ struct SidebarViewSample: SampleContent, ExampleContent {
                 .font(.size(14))
 
             SwitchRow("Menu open", nav.$menuOpen)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SwitchRow("Menu button", nav.$showsMenuButton)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Where the platform places the menu for the room, as the split
             // view writes it.
             Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
                 .font(.size(14))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
                 Toggle(nav.$listsHiddenRow).kind(.switch)
@@ -41,12 +41,12 @@ struct SidebarViewSample: SampleContent, ExampleContent {
                     ? "The menu lists \"Not in the list\""
                     : "The menu does not list it")
                     .font(.size(14))
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(10)
 
             Button("Go there anyway") { nav.open(.hidden) }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

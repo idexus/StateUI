@@ -88,14 +88,14 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .width(150)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
                 .font(.size(15))
                 .horizontalTextAlignment(.center)
 
             SwitchRow("Describe the second button", $described)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("A heading is what this says it is")
 
@@ -115,7 +115,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .spacing(4)
 
             SwitchRow("Read the first as a heading", $largeIsHeading)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("One thing made of parts")
 
@@ -131,7 +131,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(4)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .accessibilityIdentifier("semantics.rating")
             .accessibilityLabel("Rating")
             .accessibilityRole(.adjustable)
@@ -153,7 +153,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // view can hold.
             Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
                 .accessibilityIdentifier("semantics.announce")
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Shown as well as said: with no screen reader running there is
             // nothing to see otherwise, and what was said is the point.
@@ -199,7 +199,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .accessibilityPresence(.hiddenWithContents)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // A rule is decoration: a stop that would waste the user's time.
             Surface(Palette.outline)
@@ -216,10 +216,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     .accessibilityPresence(homeLeftOut ? .hidden : .element)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SwitchRow("Leave the Home picture out", $homeLeftOut)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

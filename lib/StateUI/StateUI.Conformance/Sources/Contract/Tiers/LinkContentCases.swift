@@ -27,7 +27,7 @@ private struct LinkRow: View {
                     .onClicked { heard.values.append("opened") }
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -59,7 +59,7 @@ enum LinkContentCases {
                     }
                     .id("row")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, part) = (try s.element("row"), try s.element("part"))
             try s.settle { try s.place(of: part).width > 0 }

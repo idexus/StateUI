@@ -34,8 +34,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
                     Text("A property, carried")
                         .font(size: $look.fontSize)
                         .textColor($look.textColor)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .background(AppColors.violetLight)
             }
@@ -71,7 +70,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 button("Text size") {
@@ -96,7 +95,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
     }

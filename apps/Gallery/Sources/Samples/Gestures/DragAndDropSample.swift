@@ -106,7 +106,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("drag.swaps")
 
             Button("Empty it") { basket = [] }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .isEnabled(!basket.isEmpty)
         }
         .spacing(12)

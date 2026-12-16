@@ -19,7 +19,7 @@ private struct RefreshingList: ExampleContent {
                 Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
                     .font(.size(13))
                     .textColor(Palette.accent)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
             .gridRow(0)

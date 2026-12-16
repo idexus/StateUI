@@ -17,11 +17,11 @@ private struct SaidPage: View {
             VStack {
                 Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
             .id("stack")
         }
         .motionLaw(.eased(.milliseconds(400), curve: .linear))
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -370,11 +370,11 @@ private struct SwitchedPage: View {
 
     var body: some View {
         VStack {
-            Button(on.wrappedValue ? "On" : "Switched off for the night").horizontalAlignment(.center)
+            Button(on.wrappedValue ? "On" : "Switched off for the night").alignment(horizontal: .center)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
         .background(Color(hex: 0x00FF00))
     }
 }
@@ -388,11 +388,11 @@ private struct WrappingPage: View {
             Button("Words enough to stand on more than one line")
                 .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
                 .width(180)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -403,12 +403,11 @@ private struct LengtheningPage: View {
     var body: some View {
         VStack {
             Text(long ? "Text & typing" : "Text").horizontalTextAlignment(.center).background(.red)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }

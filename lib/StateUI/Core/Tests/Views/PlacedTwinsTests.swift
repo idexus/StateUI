@@ -46,6 +46,9 @@ final class PlacedTwinsTests: XCTestCase {
     /// of its own and a part's look in its control's state - which a button or a menu keeps before its place, and
     /// which keeps it off a bar or is left out there.
     private let viewsAlone: Set<String> = [
+        "alignment(horizontal:)",
+        "alignment(horizontal:vertical:)",
+        "alignment(vertical:)",
         "area(_:)",
         "backButtonTitle(_:)",
         "bottomView(scrollEdge:_:)",
@@ -59,7 +62,6 @@ final class PlacedTwinsTests: XCTestCase {
         "gridColumnSpan(_:)",
         "gridRow(_:)",
         "gridRowSpan(_:)",
-        "horizontalAlignment(_:)",
         "interaction(_:)",
         "isDraggable(_:)",
         "isFocused(into:)",
@@ -170,7 +172,6 @@ final class PlacedTwinsTests: XCTestCase {
         "transition(_:)",
         "transitionID(_:)",
         "transitionScope(_:)",
-        "verticalAlignment(_:)",
     ]
 
     func testAPlacedButtonTakesWhatTheButtonTook() throws {

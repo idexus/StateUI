@@ -18,7 +18,7 @@ final class GTKCanvasViewTests: XCTestCase {
                     Draw.textColor(.red)
                     Draw.text("ممممم", x: 0, y: 0, width: 200, height: 20)
                 }
-                .width(200).height(20).horizontalAlignment(.start)
+                .width(200).height(20).alignment(horizontal: .start)
             }
             let canvas = try XCTUnwrap(host.views(GTKCanvasView.self).first)
             @MainActor func inked(from left: Double) -> Bool {

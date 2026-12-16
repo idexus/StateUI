@@ -357,9 +357,9 @@ final class AndroidTextInputViewTests: XCTestCase {
             let draft = State(wrappedValue: "one\ntwo\nthree")
             let host = AndroidRuntime.running {
                 VStack {
-                    TextEditor(draft.projectedValue).horizontalAlignment(.start)
-                    TextEditor(draft.projectedValue).growsWithText(true).horizontalAlignment(.start)
-                    TextEditor(draft.projectedValue).height(100).horizontalAlignment(.start)
+                    TextEditor(draft.projectedValue).alignment(horizontal: .start)
+                    TextEditor(draft.projectedValue).growsWithText(true).alignment(horizontal: .start)
+                    TextEditor(draft.projectedValue).height(100).alignment(horizontal: .start)
                 }
             }
             host.layOut()

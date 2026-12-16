@@ -93,9 +93,9 @@ struct MaterialsSample: SampleContent, ExampleContent {
             SwitchRow("Clear glass", $clear)
             SwitchRow("Glass answers the touch", $interactive)
             Button("Change the color") { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             Button("Blur, color, none") { ground = (ground + 1) % 3 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("materials.ground")
         }
         .spacing(10)
@@ -114,8 +114,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
         ZStack {
             Text(name)
                 .font(.size(13).weight(.bold))
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
     }
     // listing: end

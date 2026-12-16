@@ -378,8 +378,7 @@ final class AppKitImageViewTests: XCTestCase {
                 Image(.share).width(24).height(24)
                 Text("Share")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()

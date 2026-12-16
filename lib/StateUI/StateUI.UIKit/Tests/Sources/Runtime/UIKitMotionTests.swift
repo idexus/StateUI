@@ -21,12 +21,11 @@ final class UIKitMotionTests: XCTestCase {
         let long = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
-                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption")
+                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).alignment(horizontal: .start).id("caption")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         let label = try XCTUnwrap(Self.view(of: "caption", in: host) as? UIKitTextView)
@@ -58,11 +57,11 @@ final class UIKitMotionTests: XCTestCase {
         let enabled = State(wrappedValue: true)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
-                Button(enabled.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center).id("button")
+                Button(enabled.wrappedValue ? "On" : "Switched off").alignment(horizontal: .center).id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         defer { host.finish() }
         let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIKitButtonView)
@@ -102,7 +101,7 @@ final class UIKitMotionTests: XCTestCase {
     @MainActor
     func testAButtonsFramedWordsHaveTheRoomTheyWereLaidOutFor() throws {
         let host = UIKitRuntime.running {
-            VStack { Button("Media") {}.icon(.home).id("button") }.verticalAlignment(.start)
+            VStack { Button("Media") {}.icon(.home).id("button") }.alignment(vertical: .top)
         }
         defer { host.finish() }
         let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIKitButtonView)
@@ -129,11 +128,11 @@ final class UIKitMotionTests: XCTestCase {
         let filling = State(wrappedValue: false)
         let host = UIKitRuntime.running(clock: clock) {
             VStack {
-                Button("Details").horizontalAlignment(filling.wrappedValue ? .fill : .center).id("button")
+                Button("Details").alignment(horizontal: filling.wrappedValue ? .fill : .center).id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         defer { host.finish() }
         let button = try XCTUnwrap(Self.view(of: "button", in: host))
@@ -166,7 +165,7 @@ final class UIKitMotionTests: XCTestCase {
                     .fill(wide.wrappedValue ? Color(red: 255, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 255))
                     .width(wide.wrappedValue ? 300 : 100)
                     .height(60)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .motionLaw(.eased(.milliseconds(1000), curve: .linear))
                     .id("box")
             }
@@ -391,8 +390,7 @@ final class UIKitMotionTests: XCTestCase {
             VStack {
                 Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         let said = try XCTUnwrap(Self.view(of: "said", in: host))

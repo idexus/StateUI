@@ -64,10 +64,10 @@ struct LevelPage: View {
                 .horizontalTextAlignment(.center)
 
             Button("Deeper") { path.append(.level(level + 1)) }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Button("Back") { path.removeLast() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SwitchRow("Bar", $showsBar)
             SwitchRow("Way back", $offersBack)

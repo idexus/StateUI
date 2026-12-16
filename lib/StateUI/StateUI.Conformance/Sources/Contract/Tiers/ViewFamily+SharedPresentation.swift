@@ -30,8 +30,7 @@ extension ViewFamily {
                     Specimens.holding(
                         element, Swapped(detailed: detailed.projectedValue, drawn: drawn, placed: placed), [])
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -66,8 +65,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -107,8 +105,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -148,8 +145,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             try drawnAsOne(s, clock)
         }
@@ -172,8 +168,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.halved(detailed: detailed.wrappedValue)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             try drawnAsOne(s, clock)
         }
@@ -223,8 +218,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -268,8 +262,7 @@ extension ViewFamily {
                     Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.pairs(element, detailed: detailed.wrappedValue, first: first, second: second)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -317,8 +310,7 @@ private struct Swapped: View {
                     .transitionID("picture")
             }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -408,7 +400,7 @@ enum SettingOut {
                     .onEvent(ViewContract.presentationFrameChanged) { second.values.append($0) }
                     .motionLaw(.eased(.milliseconds(600), curve: .linear))
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         } else {
             HStack {
                 Rectangle().fill(.red).width(40).height(40).transitionID("a")

@@ -78,7 +78,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                 Button("Remove") { try remove(cards[front].name) }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(1)
 
             HStack {
@@ -88,7 +88,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                 SwitchRow("Spread", $spread)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(2)
 
             // Each switch changes one motion: the turn between cards, or the
@@ -98,7 +98,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                 SwitchRow("Bouncy cards", $bouncy)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(3)
         }
         .rows(.fill, .automatic, .automatic, .automatic)
@@ -229,20 +229,19 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
                     Image(card.icon)
                         .width(disc * 0.55)
                         .height(disc * 0.55)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(disc)
                 .height(disc)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text(card.name)
                     .font(.size(large ? 21 : 18).weight(.bold))
                     .textColor(Palette.onBrand)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(10)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
         }
         // THE HAND TAKES THE CARD ITSELF where its first move goes up or down;
         // a first move sideways turns the deck. Thrown 120 points up, the

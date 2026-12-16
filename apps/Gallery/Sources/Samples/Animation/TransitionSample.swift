@@ -41,7 +41,7 @@ struct TransitionSample: SampleContent, ExampleContent {
                     ZStack {
                         Text("Note \(number)")
                             .font(.size(15))
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                     .style(.card)
                     .padding(horizontal: 12, vertical: 8)
@@ -202,8 +202,7 @@ struct SharedPictures: ExampleContent {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
         }
         .height(150)

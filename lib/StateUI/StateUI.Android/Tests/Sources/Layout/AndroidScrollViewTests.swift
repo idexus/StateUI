@@ -175,8 +175,7 @@ final class AndroidScrollViewTests: XCTestCase {
                 .lineWidth(2)
                 .width(100)
                 .height(80)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 

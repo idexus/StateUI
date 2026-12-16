@@ -18,8 +18,7 @@ private struct OverlaidPage: View {
     var body: some View {
         let (menus, windows, window) = (self.menus, self.windows, self.window)
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .menuBar {
                 if menus.wrappedValue { Menu("File") { Button("New") } }
             }

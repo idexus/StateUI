@@ -290,20 +290,19 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                             Image(icon.glyph)
                                 .width(48)
                                 .height(48)
-                                .horizontalAlignment(.center)
-                                .verticalAlignment(.center)
+                                .alignment(horizontal: .center, vertical: .center)
                         }
                         .width(96)
                         .height(96)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                         Text(icon.name)
                             .font(.size(24).weight(.semibold))
                             .textColor(.white)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     }
                     .spacing(12)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
                     .transition(HomeScreenSample.landing)
                     .motionLaw(HomeScreenSample.late)
 
@@ -316,11 +315,10 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                             .opacity(0.7)
                             .width(120)
                             .height(6)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .height(40)
-                    .verticalAlignment(.end)
+                    .alignment(vertical: .bottom)
                     .transition(HomeScreenSample.landing)
                     .motionLaw(HomeScreenSample.late)
                     .onPanUpdated { pan in try pulled(pan) }
@@ -384,7 +382,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                     Spacer()
                         .width(60)
                         .height(60)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 } else {
                     ZStack {
                         Rectangle()
@@ -393,20 +391,18 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                             .opacity(0.3)
                             .width(42)
                             .height(42)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
 
                         Image(icon.glyph)
                             .width(26)
                             .height(26)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .background(icon.color)
                     .shape(.roundedRectangle(14))
                     .width(60)
                     .height(60)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     // ONE TRANSITION ID WITH ITS APP, the icon's name: the app
                     // grows out of the square and closes onto it, the two
                     // crossing over near the square.
@@ -416,10 +412,10 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
                 Text(icon.name)
                     .font(.size(12))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(6)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
             // icon's own state, on a spring that goes a little past and back.
             .controlState(.dragging) { $0.scale(1.18) }

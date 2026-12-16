@@ -24,7 +24,7 @@ private struct StackInASheet: ExampleContent {
 
             Button("Present the stack") { presented = true }
                 .accessibilityIdentifier("sheets.stack")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presented) {
                     DraftSheet(said: $said)
                 }
@@ -132,7 +132,7 @@ private struct TabsInASheet: ExampleContent {
 
             Button("Present the tabs") { presented = true }
                 .accessibilityIdentifier("sheets.tabs")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presented) {
                     MailSheet(said: $said, bound: bound)
                 }

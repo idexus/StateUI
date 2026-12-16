@@ -28,8 +28,7 @@
                         .orientations(.vertical)
                         .width(200).height(100)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.size) == [200, 2000] }
@@ -51,8 +50,7 @@
                         .orientations(.horizontal)
                         .width(200).height(100)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.size)?.first == 3000 }
@@ -74,8 +72,7 @@
                             .scrollOffset(offset.projectedValue)
                             .width(200).height(500).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let scroller = try s.element("scroller")
 
@@ -105,8 +102,7 @@
                             .samples(\.scrollOffset, into: shown.projectedValue)
                             .width(200).height(500).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { shown.wrappedValue == Point(x: 0, y: 0) }
@@ -139,8 +135,7 @@
                             .scrollOffset(offset.projectedValue)
                             .width(200).height(300).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let scroller = try s.element("scroller")
 
@@ -174,8 +169,7 @@
                             .onScrollStopped { rests.values.append(1) }
                             .width(200).height(500).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let scroller = try s.element("scroller")
 
@@ -203,8 +197,7 @@
                             .scrollOffset(offset.projectedValue)
                             .width(200).height(100).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let scroller = try s.element("scroller")
 
@@ -231,8 +224,7 @@
                             .onScrollStopped { atRest.values.append(shown.values.last ?? Point(x: -1, y: -1)) }
                             .width(200).height(500).id("scroller")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let scroller = try s.element("scroller")
 

@@ -51,8 +51,7 @@ struct OutlineSample: SampleContent, ExampleContent {
             ZStack {
                 Text("An ellipse")
                     .font(.size(15))
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
             .padding(24)
             .stroke(Palette.accent)

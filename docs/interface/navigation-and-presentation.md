@@ -471,8 +471,7 @@ struct OfflineNotice: View {
             Button("Dismiss") { shown = false }
         }
         .spacing(12)
-        .horizontalAlignment(.center)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .center, vertical: .top)
     }
 }
 

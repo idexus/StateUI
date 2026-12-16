@@ -29,7 +29,7 @@ struct FontsPage: View {
 
             // The window closes itself, through its own session.
             Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
-                .horizontalAlignment(.end)
+                .alignment(horizontal: .end)
         }
         .spacing(10)
         .padding(16)

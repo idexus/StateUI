@@ -95,7 +95,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
                         if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                     }
                     Button("Send", action: send)
-                        .verticalAlignment(.end)
+                        .alignment(vertical: .bottom)
                         .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
@@ -127,7 +127,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
         // height - and round corners on more.
         .shape(.roundedRectangle(20))
         .maximumWidth(300)
-        .horizontalAlignment(message.mine ? .end : .start)
+        .alignment(horizontal: message.mine ? .end : .start)
     }
     // listing: end
 

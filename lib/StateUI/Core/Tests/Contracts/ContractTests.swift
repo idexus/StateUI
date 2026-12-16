@@ -218,7 +218,7 @@ final class ContractTests: XCTestCase {
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
             Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)),
             Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)), ScreenDirections.all,
-            Alignment(rawValue: 1)!, TextAlignment.center, LineBreak(rawValue: 1)!, TextCase.uppercase,
+            HorizontalAlignment(rawValue: 1)!, VerticalAlignment.bottom, TextAlignment.center, LineBreak(rawValue: 1)!, TextCase.uppercase,
             InputPurpose(rawValue: 1)!, SubmitLabel(rawValue: 1)!, Orientations.horizontal,
             MapMarkerMeaning(rawValue: 1)!, ContentMode(rawValue: 1)!, LayoutDirection(rawValue: 1)!,
             AccessibilityHeadingLevel(rawValue: 1)!, AccessibilityRole.adjustable, AccessibilityPresence.hiddenWithContents,

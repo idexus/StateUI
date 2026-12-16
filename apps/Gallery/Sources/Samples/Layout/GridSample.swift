@@ -48,7 +48,7 @@ private struct GridPlacement: ExampleContent {
             // Changing a definition patches the grid in place: the cells keep
             // their controls and only the column widths move.
             SwitchRow("Second column twice as wide", $wideSecondColumn)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -120,7 +120,7 @@ private struct ButtonRow: ExampleContent {
             .columnSpacing(10)
 
             SwitchRow("Second button", $second)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -163,10 +163,10 @@ private struct ColumnsFromData: ExampleContent {
             .columns(fields.map { .fixed($0.width) })
             .rowSpacing(6)
             .columnSpacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SwitchRow("Email column", $showsEmail)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

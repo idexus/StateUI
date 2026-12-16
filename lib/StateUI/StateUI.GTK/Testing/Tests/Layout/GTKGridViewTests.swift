@@ -35,9 +35,9 @@ final class GTKGridViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 Grid {
-                    Text("A").width(50).height(20).horizontalAlignment(.start)
+                    Text("A").width(50).height(20).alignment(horizontal: .start)
                     Text("B").height(20).gridColumn(1)
-                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).horizontalAlignment(.end)
+                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).alignment(horizontal: .end)
                 }
                 .columns(.fixed(100), .fill)
                 .rows(.automatic, .automatic)
@@ -64,7 +64,7 @@ final class GTKGridViewTests: XCTestCase {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let labels = host.views(GTKTextView.self)
             XCTAssertEqual(labels.count, 2)

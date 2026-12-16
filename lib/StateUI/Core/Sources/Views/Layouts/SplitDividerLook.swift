@@ -20,19 +20,19 @@ extension SplitDividerStyle {
             // Along the divider's whole length, centered across it.
             let line = Rectangle().fill(.accent)
             return [across
-                ? line.width(2).horizontalAlignment(.center).verticalAlignment(.fill).node
-                : line.height(2).horizontalAlignment(.fill).verticalAlignment(.center).node]
+                ? line.width(2).alignment(horizontal: .center, vertical: .fill).node
+                : line.height(2).alignment(horizontal: .fill, vertical: .center).node]
         case .capsule:
             let scale = DividedElementContract.lookScale
             let length = 24 * scale, breadth = 3 * scale
             return [Capsule().fill(color).width(across ? breadth : length).height(across ? length : breadth).opacity(opacity)
-                .horizontalAlignment(.center).verticalAlignment(.center).node]
+                .alignment(horizontal: .center, vertical: .center).node]
         case .dots:
             let size = 2 * DividedElementContract.lookScale
             let dots = (0..<3).map { _ in Ellipse().fill(color).width(size).height(size).node }
             var stack = across ? VStack().spacing(size) : HStack().spacing(size)
             stack.node.children = dots
-            return [stack.opacity(opacity).horizontalAlignment(.center).verticalAlignment(.center).node]
+            return [stack.opacity(opacity).alignment(horizontal: .center, vertical: .center).node]
         }
     }
 }

@@ -32,7 +32,7 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 .minimum(0)
                 .maximum(steps)
                 .step(1)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("What is left")
 

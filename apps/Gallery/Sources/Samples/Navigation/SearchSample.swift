@@ -45,7 +45,7 @@ struct SearchSample: SampleContent, ExampleContent {
 
             Button("Clear the box") { query = "" }
                 .isEnabled(!query.isEmpty)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
         // The box goes in the page's title slot. It is an ordinary view in the
@@ -57,7 +57,7 @@ struct SearchSample: SampleContent, ExampleContent {
                 .placeholder("Search the list")
                 .textColor(Palette.text)
                 .placeholderColor(Palette.subtle)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
         }
     }
     // listing: end

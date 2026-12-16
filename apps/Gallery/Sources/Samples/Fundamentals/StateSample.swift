@@ -41,7 +41,7 @@ struct StateSample: SampleContent, ExampleContent {
                         .isEnabled(counter != 0)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 ZStack {
                     VStack {

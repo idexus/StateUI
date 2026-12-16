@@ -30,7 +30,7 @@
                         }
                     }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, words, detail) = (try s.element("row"), try s.element("words"), try s.element("detail"))
             try s.settle { try s.place(of: detail).width > 0 }
@@ -61,7 +61,7 @@
                         }
                     }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, words, end) = (try s.element("row"), try s.element("words"), try s.element("end"))
             try s.settle { try s.place(of: end).width > 0 }
@@ -83,11 +83,11 @@
             s.start {
                 VStack {
                     form.control("Account", id: "row", lettered: true) {
-                        VStack { Text("Manage your profile").id("inside").horizontalAlignment(.start) }
+                        VStack { Text("Manage your profile").id("inside").alignment(horizontal: .start) }
                     }
-                    Text("Manage your profile").id("outside").horizontalAlignment(.start)
+                    Text("Manage your profile").id("outside").alignment(horizontal: .start)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (inside, outside) = (try s.element("inside"), try s.element("outside"))
             try s.settle { try s.place(of: inside).width > 0 && s.place(of: outside).width > 0 }
@@ -113,7 +113,7 @@
                         pressed: { heard.values.append("pressed") }, entry: { heard.values.append("entry") }
                     ) { Text("My account").id("words") }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, words) = (try s.element("row"), try s.element("words"))
             try s.settle { try s.place(of: words).width > 0 }

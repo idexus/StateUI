@@ -37,8 +37,8 @@ struct SplitDivider: View {
                 .ignoresInput(true)
                 .accessibilityPresence(.hiddenWithContents)
             var clipped = direction == .vertical
-                ? decoration.width(thickness).horizontalAlignment(.center)
-                : decoration.height(thickness).verticalAlignment(.center)
+                ? decoration.width(thickness).alignment(horizontal: .center)
+                : decoration.height(thickness).alignment(vertical: .center)
             if let drivenThickness {
                 clipped.node.driven[direction == .vertical ? VisualElementContract.width.token : VisualElementContract.height.token] = drivenThickness
             }

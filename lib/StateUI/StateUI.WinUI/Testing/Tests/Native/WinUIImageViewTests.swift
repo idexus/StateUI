@@ -89,8 +89,7 @@ final class WinUIImageViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack { HStack { Image("test_dot.png") } }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let row = try XCTUnwrap(host.views(WinUIStackView.self).last)
             host.settle { row.frame.width == 6 }
@@ -129,8 +128,7 @@ final class WinUIImageViewTests: XCTestCase {
             try Self.withCard { name in
                 let host = WinUIRuntime.running {
                     VStack { Image("\(name)").width(30).height(20) }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
                 host.settle { Self.pixelsAcross(image) > 0 }
@@ -155,8 +153,7 @@ final class WinUIImageViewTests: XCTestCase {
             try Self.withCard { name in
                 let host = WinUIRuntime.running {
                     VStack { Image("\(name)").accessibilityIdentifier("card").width(30).height(20) }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
                 host.settle { Self.pixelsAcross(image) > 0 }
@@ -214,8 +211,7 @@ final class WinUIImageViewTests: XCTestCase {
             for picture in pictures {
                 let host = WinUIRuntime.running {
                     VStack { HStack { Image("\(picture.name)") } }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let row = try XCTUnwrap(host.views(WinUIStackView.self).last)
                 host.settle { row.frame.width == picture.width }
@@ -336,8 +332,7 @@ extension WinUIImageViewTests {
                         let icon = Image(.add)
                         (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
                 // Asked once the application stands: a new application starts in the platform's own theme.

@@ -38,7 +38,7 @@ struct InteropControlSample: SampleContent, ExampleContent {
             // The light reads the state itself; a lamp tapped lands on it.
             TrafficLight()
                 .signal($signal)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("signal: \(signal)")
                 .font(.size(17))

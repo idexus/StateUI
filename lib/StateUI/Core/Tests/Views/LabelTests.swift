@@ -37,7 +37,7 @@ final class LabelTests: XCTestCase {
     func testItsPictureAndItsWordsStandInTheRowsMiddle() throws {
         let row = row(Label("Home", icon: .home))
         for child in row.children {
-            XCTAssertEqual(child.properties[ViewContract.verticalAlignment.token], Alignment.center.memberValue,
+            XCTAssertEqual(child.properties[ViewContract.verticalAlignment.token], VerticalAlignment.center.memberValue,
                            "\(child.type)")
         }
     }

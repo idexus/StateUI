@@ -35,8 +35,7 @@ extension StackElementFamily {
                         .width(150)
                         Button("Next") { step.wrappedValue += 1 }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let place = { third.values.last.map(ViewFrameReport.place) }
                 s.settle { place() == [0, 26, 60, 20] }
@@ -77,8 +76,7 @@ extension StackElementFamily {
                         .width(150)
                         Button("End") { alignment.wrappedValue = .end }.id("end")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let place = { third.values.last.map(ViewFrameReport.place) }
                 s.settle { place() == [45, 26, 60, 20] }
@@ -128,8 +126,7 @@ extension StackElementFamily {
                     Button("Widen lines") { lines.wrappedValue = 12 }.id("widen")
                     Button("Inherit") { overridesLines.wrappedValue = false }.id("inherit")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             @MainActor func expectThirdView(at x: Double, _ reason: String) {
                 let expected = [x, 0, 40, 12]

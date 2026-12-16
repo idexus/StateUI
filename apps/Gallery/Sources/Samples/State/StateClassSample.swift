@@ -85,7 +85,7 @@ struct StateClassSample: SampleContent, ExampleContent {
                     .isEnabled(!basket.items.isEmpty)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             NoteRow(basket: $basket)
 

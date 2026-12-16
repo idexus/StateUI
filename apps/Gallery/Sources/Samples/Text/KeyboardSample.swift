@@ -51,10 +51,10 @@ struct KeyboardSample: SampleContent, ExampleContent {
 
             HStack {
                 Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
-                    .horizontalAlignment(.fill)
+                    .alignment(horizontal: .fill)
 
                 Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
-                    .horizontalAlignment(.fill)
+                    .alignment(horizontal: .fill)
             }
             .spacing(8)
 

@@ -16,8 +16,7 @@ final class WinUISwitchViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.switch) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let toggle = try XCTUnwrap(host.views(WinUISwitchView.self).first)
             host.settle { toggle.frame.width > 0 }

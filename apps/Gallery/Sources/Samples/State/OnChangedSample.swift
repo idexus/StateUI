@@ -25,7 +25,7 @@ struct OnChangedSample: SampleContent, ExampleContent {
 
             Text("\(Int(celsius)) °C")
                 .font(.size(34).weight(.bold))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Slider($celsius)
                 .accessibilityIdentifier("onChanged.celsius")
@@ -97,7 +97,7 @@ private struct ChangesAcrossBranches: ExampleContent {
                     Button("Sign in") { signedIn = true }
                 }
             }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .onChanged(signedIn) { changes += 1 }
 
             Text("Changed \(changes) times")

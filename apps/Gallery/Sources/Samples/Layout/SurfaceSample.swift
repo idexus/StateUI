@@ -73,8 +73,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
             // Clear, only outlined, it still hears a tap anywhere on it.
             ZStack {
                 Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                 Surface()
                     .shape(.roundedRectangle(14))
                     .stroke(Palette.outline)
@@ -96,8 +95,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
                 .margin(12)
             Text(name)
                 .font(.size(12).weight(.bold))
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
     }
     // listing: end

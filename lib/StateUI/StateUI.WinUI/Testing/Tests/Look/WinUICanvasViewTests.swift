@@ -22,14 +22,13 @@ private struct PressPage: View {
                 }
                 .width(wide ? 200 : 100)
                 .height(20)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             Button("Widen") { wide = true }
             Button("Hide") { shown = false }
         }
         .width(300)
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -49,8 +48,7 @@ private struct ShowingPage: View {
             }
             Button("Show") { shown = true }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -204,12 +202,11 @@ final class WinUICanvasViewTests: XCTestCase {
                     Canvas(drawing: drawing)
                         .width(width)
                         .height(height)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
                 .width(width + 40)
                 .height(height + 40)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
             XCTAssertEqual(host.views(WinUICanvasView.self).count, 1, "one canvas")

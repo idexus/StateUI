@@ -55,7 +55,7 @@ public struct Label: View {
     public var body: some View {
         let row = HStack {
             picture
-            words.verticalAlignment(.center)
+            words.alignment(vertical: .center)
         }
         switch iconSpacing {
         case nil: return row.spacing(Self.spacing)
@@ -66,7 +66,7 @@ public struct Label: View {
 
     /// Its picture, which a screen reader leaves to its words, in its square where one is written.
     private var picture: Image {
-        let picture = tinted(Image(icon).accessibilityPresence(.hidden).verticalAlignment(.center))
+        let picture = tinted(Image(icon).accessibilityPresence(.hidden).alignment(vertical: .center))
         switch iconSize {
         case nil: return picture
         case .value(let side)?: return picture.contentMode(.fit).width(side).height(side)

@@ -40,7 +40,7 @@ struct SliderSample: SampleContent, ExampleContent {
             Toggle("Sound", isOn: $soundOn).kind(.switch)
                 .accessibilityIdentifier("slider.sound")
                 .tint(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

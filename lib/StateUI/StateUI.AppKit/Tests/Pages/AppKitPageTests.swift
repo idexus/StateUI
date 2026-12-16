@@ -1731,7 +1731,7 @@ final class AppKitPageTests: XCTestCase {
                                     .id("caption")
                             }
                             .spacing(2)
-                            .horizontalAlignment(.fill)
+                            .alignment(horizontal: .fill)
                         }
                         .columns(.fill)
                         .padding(horizontal: 16, vertical: 11)
@@ -1796,7 +1796,7 @@ final class AppKitPageTests: XCTestCase {
                                     .id("caption")
                             }
                             .spacing(2)
-                            .horizontalAlignment(.fill)
+                            .alignment(horizontal: .fill)
                         }
                         .columns(.fill)
                         .padding(horizontal: 16, vertical: 11)

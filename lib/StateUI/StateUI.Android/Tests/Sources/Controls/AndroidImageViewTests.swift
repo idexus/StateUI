@@ -73,9 +73,9 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Image("test_wide.png").horizontalAlignment(.start)
-                    Image("test_dot.png").horizontalAlignment(.start)
-                    Image("nowhere.png").horizontalAlignment(.start)
+                    Image("test_wide.png").alignment(horizontal: .start)
+                    Image("test_dot.png").alignment(horizontal: .start)
+                    Image("nowhere.png").alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -94,8 +94,8 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Image("test_wide.png").contentMode(.fill).width(20).height(20).horizontalAlignment(.start)
-                    Image("test_wide.png").contentMode(.fit).width(20).height(20).horizontalAlignment(.start)
+                    Image("test_wide.png").contentMode(.fill).width(20).height(20).alignment(horizontal: .start)
+                    Image("test_wide.png").contentMode(.fit).width(20).height(20).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -112,8 +112,8 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Image("test_wide.png").contentMode(.fill).width(20).height(10).horizontalAlignment(.start)
-                    Image("test_wide.png").horizontalAlignment(.start)
+                    Image("test_wide.png").contentMode(.fill).width(20).height(10).alignment(horizontal: .start)
+                    Image("test_wide.png").alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -132,7 +132,7 @@ final class AndroidImageViewTests: XCTestCase {
         onMainActor {
             let bytes = Java.frame { Java.bytesOf(Java.callStaticObject(TestJava.testPictures, TestJava.square, .int(96))) }
             let host = AndroidRuntime.running {
-                Image(.bytes(bytes)).width(24).height(24).horizontalAlignment(.start).verticalAlignment(.start)
+                Image(.bytes(bytes)).width(24).height(24).alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -267,8 +267,7 @@ final class AndroidImageViewTests: XCTestCase {
                     tinted.wrappedValue ? icon.tint(Color(red: 255, green: 0, blue: 0)) : icon
                     Text("Add")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let image = try XCTUnwrap(host.views(AndroidImageView.self).first)
@@ -316,8 +315,7 @@ final class AndroidImageViewTests: XCTestCase {
                     Image(.add)
                     Text("Add")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -347,20 +345,19 @@ final class AndroidImageViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
-                        .horizontalAlignment(.start)
-                    Image(.info).width(14).height(14).horizontalAlignment(.start)
-                    Image(.info).width(14).horizontalAlignment(.start)
-                    Image(.info).horizontalAlignment(.start)
-                    Image(.info).style(iconStyle).horizontalAlignment(.start)
-                    Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                    Image(.info).width(14).height(14).alignment(horizontal: .start)
+                    Image(.info).width(14).alignment(horizontal: .start)
+                    Image(.info).alignment(horizontal: .start)
+                    Image(.info).style(iconStyle).alignment(horizontal: .start)
+                    Image(.info).width(side.projectedValue).height(side.projectedValue).alignment(horizontal: .start)
                     if sized.wrappedValue {
-                        Image(.info).width(14).height(14).horizontalAlignment(.start).id("changing")
+                        Image(.info).width(14).height(14).alignment(horizontal: .start).id("changing")
                     } else {
-                        Image(.info).horizontalAlignment(.start).id("changing")
+                        Image(.info).alignment(horizontal: .start).id("changing")
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             HostBoundary.application.styles = StyleSheet { Style<Image>(iconStyle).width(16).height(16) }
             host.runtime.pump.turn()
@@ -395,8 +392,7 @@ final class AndroidImageViewTests: XCTestCase {
                 VStack {
                     ZStack { Image(.warning).width(40).height(40) }.width(80).height(80)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let image = try XCTUnwrap(host.views(AndroidImageView.self).first)

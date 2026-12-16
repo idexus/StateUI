@@ -35,8 +35,7 @@ final class AppKitFrameTests: XCTestCase {
                     .height(60)
                     .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         settle(host) { !heard.values.isEmpty }
@@ -61,8 +60,7 @@ final class AppKitFrameTests: XCTestCase {
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         shown.wrappedValue = true
@@ -86,8 +84,7 @@ final class AppKitFrameTests: XCTestCase {
                         .height(60)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
         }
         defer { host.finish() }
@@ -115,8 +112,7 @@ final class AppKitFrameTests: XCTestCase {
                 }
                 .width(200).height(300)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         settle(host) { !heard.values.isEmpty }

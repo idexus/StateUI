@@ -29,7 +29,7 @@ private struct EditorPage: View {
         }
         .spacing(10)
         .width(400)
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 

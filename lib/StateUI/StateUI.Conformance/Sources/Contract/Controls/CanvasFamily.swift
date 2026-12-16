@@ -25,8 +25,7 @@
                         }
                         .width(100).height(40).id("canvas")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let canvas = try s.element("canvas")
 
@@ -47,8 +46,7 @@
                         }
                         .width(90).height(40).id("canvas")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let canvas = try s.element("canvas")
 
@@ -71,8 +69,7 @@
                         .width(40).height(40).id("canvas")
                         Button("Blue") { blue.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let canvas = try s.element("canvas")
                 try s.settle { try s.shows(.red, on: canvas, at: Point(x: 20, y: 20)) }
@@ -96,8 +93,7 @@
                         .width(40).height(40).id("canvas")
                         Button("Clear") { drawn.wrappedValue = false }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let canvas = try s.element("canvas")
                 try s.settle { try s.shows(.red, on: canvas, at: Point(x: 20, y: 20)) }

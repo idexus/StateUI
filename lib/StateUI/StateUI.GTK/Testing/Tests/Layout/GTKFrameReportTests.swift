@@ -30,8 +30,7 @@ private struct FramesPage: View {
                 .height(20)
             Button("Widen") { wide = true }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -80,8 +79,7 @@ final class GTKFrameReportTests: XCTestCase {
                         .motionLaw(.none)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0[2]) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { heard.values.last == 120 }
             let window = host.window ?? GTKTestHost.window
@@ -125,8 +123,7 @@ final class GTKFrameReportTests: XCTestCase {
                         .height(60)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { !heard.values.isEmpty }
 

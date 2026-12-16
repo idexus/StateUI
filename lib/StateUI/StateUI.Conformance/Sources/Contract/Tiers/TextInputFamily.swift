@@ -58,7 +58,7 @@
                             Write(TextElementContract.text, words ?? String(repeating: "0", count: 20)),
                         ], id: "measure") }
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
 
                 s.settle { (field.values.last.map(ViewFrameReport.size)?.first ?? 0) > 0 && !measure.values.isEmpty }

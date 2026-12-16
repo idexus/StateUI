@@ -32,7 +32,7 @@ struct PropertyReadsSample: SampleContent, ExampleContent {
             VStack {
                 Button("Another visit") { profile.visits += 1 }
                     .accessibilityIdentifier("propertyReads.visit")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
 
             VStack {

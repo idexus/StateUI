@@ -28,8 +28,7 @@ final class WinUIIndicatorViewTests: XCTestCase {
                     ProgressBar(0.5).tint(Color(hex: 0xFF0000)).width(200).height(8)
                     ProgressBar(1.5).width(200).height(8)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let bars = host.views(WinUIProgressBarView.self)
             host.settle { bars[0].pixels(at: [(20, 4)]) == [0xFFFF_0000] }

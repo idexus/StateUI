@@ -38,7 +38,7 @@ struct ReaderSample: SampleContent, ExampleContent {
                 button("Pulse") { pulses += 1 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // 1. A STATE BY BINDING: the child's engine follows `pulses` through
             //    the binding it was handed. Pulse wakes the engine, which writes

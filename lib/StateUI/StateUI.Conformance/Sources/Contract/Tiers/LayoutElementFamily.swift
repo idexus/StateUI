@@ -64,16 +64,14 @@
                                 .fill(.red)
                                 .width(20)
                                 .height(20)
-                                .horizontalAlignment(.start)
-                                .verticalAlignment(.start)
+                                .alignment(horizontal: .start, vertical: .top)
                                 .translationX(30).translationY(30)
                         }
                     }
                     .width(100).height(100).id("room")
                     Button("Clip") { clips.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let room = try s.element("room")
             try s.settle { try s.shows(.red, on: room, at: Point(x: 45, y: 45)) }
@@ -104,15 +102,13 @@
                                 .fill(.red)
                                 .width(20)
                                 .height(20)
-                                .horizontalAlignment(.start)
-                                .verticalAlignment(.start)
+                                .alignment(horizontal: .start, vertical: .top)
                         }
                     }
                     .width(100).height(100)
                     Button("Through") { through.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let beneath = try s.element("beneath")
             s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), false, "the layout over it takes the press")
@@ -231,8 +227,7 @@ extension LayoutElementFamily {
                     Shifting(element: element, bodies: bodies, law: .none, far: far.projectedValue)
                     Button("Move") { far.wrappedValue = true }.id("move")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             while clock.now < 200 {
                 clock.now += 16
@@ -274,8 +269,7 @@ extension LayoutElementFamily {
                         far: far.projectedValue)
                     Button("Move") { far.wrappedValue = true }.id("move")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             while clock.now < 200 {
                 clock.now += 16
@@ -306,18 +300,18 @@ private struct Shifting: View {
 
     var body: some View {
         let far = far.wrappedValue
-        let edge: Alignment = far ? .end : .start
+        let across: HorizontalAlignment = far ? .end : .start
+        let down: VerticalAlignment = far ? .bottom : .top
         let dressing = Dressing([
             Write(LayoutElementContract.layoutBodies, bodies), Write(VisualElementContract.width, 200),
-            Write(VisualElementContract.height, 200), Write(ViewContract.horizontalAlignment, Alignment.start),
-            Write(ViewContract.verticalAlignment, Alignment.start),
+            Write(VisualElementContract.height, 200), Write(ViewContract.horizontalAlignment, HorizontalAlignment.start),
+            Write(ViewContract.verticalAlignment, VerticalAlignment.top),
         ], id: "layout")
         let held = Rectangle()
             .fill(.red)
             .width(40)
             .height(40)
-            .horizontalAlignment(edge)
-            .verticalAlignment(edge)
+            .alignment(horizontal: across, vertical: down)
             .id("specimen")
 
         let layout: any View = switch element {
@@ -358,10 +352,10 @@ enum Holding {
         if let focus { worn.append(Hear(LayoutElementContract.focusWithinChanged, focus)) }
         if let heard { worn.append(Hear(ViewContract.layoutFrameChanged, heard)) }
         if let width {
-            worn += [Write(VisualElementContract.width, width), Write(ViewContract.horizontalAlignment, Alignment.start)]
+            worn += [Write(VisualElementContract.width, width), Write(ViewContract.horizontalAlignment, HorizontalAlignment.start)]
         }
         if let height {
-            worn += [Write(VisualElementContract.height, height), Write(ViewContract.verticalAlignment, Alignment.start)]
+            worn += [Write(VisualElementContract.height, height), Write(ViewContract.verticalAlignment, VerticalAlignment.top)]
         }
         let dressing = Dressing(worn, id: "layout")
         let layout: any View = switch element {

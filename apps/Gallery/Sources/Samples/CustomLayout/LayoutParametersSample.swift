@@ -66,7 +66,7 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                     // under way goes on as it was.
                     deal.spread = fanning ? 1 : 0
                 }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(1)
         }
         .rows(.fill, .automatic)
@@ -130,20 +130,19 @@ struct LayoutParametersSample: SampleContent, ExampleContent {
                     Image(card.icon)
                         .width(31)
                         .height(31)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(56)
                 .height(56)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text(card.name)
                     .font(.size(18).weight(.bold))
                     .textColor(Palette.onBrand)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(10)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
         }
     }
     // listing: end

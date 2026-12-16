@@ -21,7 +21,7 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
                 .width(32)
                 .height(32)
                 .translationX($offset)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
                 Button("Left") { offset = -120 }
@@ -29,7 +29,7 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
                 Button("Right") { offset = 120 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(16)
         // THE ENGINE THAT ANIMATES THE STATE, while this view stands.

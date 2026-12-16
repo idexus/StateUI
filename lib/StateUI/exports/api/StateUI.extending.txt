@@ -41,10 +41,6 @@ swift.conformance ActionElement: StateUI.ClickElement
 swift.conformance ActionElement: StateUI.PropertyContainer
 swift.conformance ActionElementContract: StateUI.Contract
 swift.conformance ActionRole: StateUI.HostRepresentable
-swift.conformance Alignment: StateUI.CarriedValue
-swift.conformance Alignment: StateUI.HostRepresentable
-swift.conformance Alignment: StateUI.LaneValue
-swift.conformance Alignment: StateUI.StateChoice
 swift.conformance AnchorContract: StateUI.Contract
 swift.conformance AnchorContract: StateUI.ElementContract
 swift.conformance AnyView: StateUI.AutomationElement
@@ -376,6 +372,10 @@ swift.conformance GridContract: StateUI.Contract
 swift.conformance GridContract: StateUI.ElementContract
 swift.conformance GridLength: StateUI.HostRepresentable
 swift.conformance GridProperties: StateUI.PropertyContainer
+swift.conformance HorizontalAlignment: StateUI.CarriedValue
+swift.conformance HorizontalAlignment: StateUI.HostRepresentable
+swift.conformance HorizontalAlignment: StateUI.LaneValue
+swift.conformance HorizontalAlignment: StateUI.StateChoice
 swift.conformance HostEventSubscription: Swift.Sendable
 swift.conformance HostEvents: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Contract
@@ -1525,6 +1525,10 @@ swift.conformance ToolbarToggle: StateUI.ToggleElement
 swift.conformance ToolbarToggleContract: StateUI.Contract
 swift.conformance ToolbarToggleContract: StateUI.ElementContract
 swift.conformance Transition: StateUI.HostRepresentable
+swift.conformance VerticalAlignment: StateUI.CarriedValue
+swift.conformance VerticalAlignment: StateUI.HostRepresentable
+swift.conformance VerticalAlignment: StateUI.LaneValue
+swift.conformance VerticalAlignment: StateUI.StateChoice
 swift.conformance View: StateUI.AutomationElement
 swift.conformance View: StateUI.Element
 swift.conformance View: StateUI.ModifiableElement
@@ -1666,9 +1670,6 @@ swift.init AccessibilityRole.init(memberValue:): init?(memberValue: MemberValue)
 swift.init AccessibilityRole.init(rawValue:): init?(rawValue: Int32)
 swift.init ActionRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ActionRole.init(rawValue:): init?(rawValue: Int32)
-swift.init Alignment.init(carried:): init?(carried: CarriedForm)
-swift.init Alignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init Alignment.init(rawValue:): init?(rawValue: Int32)
 swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
 swift.init BarButtonStyle.init(carried:): init?(carried: CarriedForm)
 swift.init BarButtonStyle.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -1726,6 +1727,9 @@ swift.init GesturePhase.init(rawValue:): init?(rawValue: Int32)
 swift.init Glass.Clarity.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Glass.Clarity.init(rawValue:): init?(rawValue: Int32)
 swift.init GridLength.init(memberValue:): init?(memberValue: MemberValue)
+swift.init HorizontalAlignment.init(carried:): init?(carried: CarriedForm)
+swift.init HorizontalAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init HorizontalAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue)
 swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init IconSide.init(carried:): init?(carried: CarriedForm)
@@ -1859,6 +1863,9 @@ swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ToolbarPosition.init(rawValue:): init?(rawValue: Int32)
 swift.init Transition.init(memberValue:): init?(memberValue: MemberValue)
+swift.init VerticalAlignment.init(carried:): init?(carried: CarriedForm)
+swift.init VerticalAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init VerticalAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init ViewTransform.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2537,8 +2544,6 @@ swift.property AccessibilityPresence.memberValue: var memberValue: MemberValue {
 swift.property AccessibilityRole.carried: var carried: CarriedForm { get }
 swift.property AccessibilityRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ActionRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.property Alignment.carried: var carried: CarriedForm { get }
-swift.property Alignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property AnyView.node: @MainActor var node: Node
 swift.property AnyView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Area.memberValue: var memberValue: MemberValue { get }
@@ -2609,6 +2614,8 @@ swift.property Glass.Clarity.memberValue: var memberValue: MemberValue { get } i
 swift.property Grid.node: @MainActor var node: Node
 swift.property Grid.nodes: @MainActor var nodes: [Node] { get }
 swift.property GridLength.memberValue: var memberValue: MemberValue { get }
+swift.property HorizontalAlignment.carried: var carried: CarriedForm { get }
+swift.property HorizontalAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get }
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property IconSide.carried: var carried: CarriedForm { get }
@@ -2814,6 +2821,8 @@ swift.property ToolbarLabel.node: @MainActor var node: Node
 swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarToggle.node: @MainActor var node: Node
 swift.property Transition.memberValue: var memberValue: MemberValue { get }
+swift.property VerticalAlignment.carried: var carried: CarriedForm { get }
+swift.property VerticalAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property View.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property View.nodes: @MainActor var nodes: [Node] { get }
 swift.property ViewScope.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
@@ -2953,8 +2962,6 @@ swift.type.method AccessibilityRole.list(from:): static func list(from value: Me
 swift.type.method AccessibilityRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ActionRole.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ActionRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method Alignment.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method Alignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Area.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Area.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method BarButtonStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3009,6 +3016,8 @@ swift.type.method Glass.Clarity.list(from:): static func list(from value: Member
 swift.type.method Glass.Clarity.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method GridLength.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method GridLength.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method HorizontalAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method HorizontalAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method HostEvents.on(_:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
 swift.type.method HostEvents.on(_:gate:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
 swift.type.method HostEvents.on(_:policy:_:): @MainActor static func on<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> HostEventSubscription where Owner : ApplicationTier, repeat each Value : HostRepresentable
@@ -3126,6 +3135,8 @@ swift.type.method ToolbarPosition.list(from:): static func list(from value: Memb
 swift.type.method ToolbarPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Transition.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Transition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method VerticalAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method VerticalAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ViewTransform.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ViewTransform.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method WebNavigationKind.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3163,9 +3174,6 @@ swift.type.property AccessibilityRole.moving: static var moving: MotionValues { 
 swift.type.property ActionElementContract.members: static let members: [any ContractMember]
 swift.type.property ActionElementContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ActionElementContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property Alignment.laneKind: static var laneKind: LaneKind { get }
-swift.type.property Alignment.lanes: static var lanes: Int { get }
-swift.type.property Alignment.moving: static var moving: MotionValues { get }
 swift.type.property AnchorContract.layer: static let layer: ElementLayer
 swift.type.property AnchorContract.layer: static var layer: ElementLayer { get }
 swift.type.property AnchorContract.members: static let members: [any ContractMember]
@@ -3318,6 +3326,9 @@ swift.type.property GridContract.members: static let members: [any ContractMembe
 swift.type.property GridContract.nodeType: static let nodeType: NodeType
 swift.type.property GridContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property GridContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property HorizontalAlignment.laneKind: static var laneKind: LaneKind { get }
+swift.type.property HorizontalAlignment.lanes: static var lanes: Int { get }
+swift.type.property HorizontalAlignment.moving: static var moving: MotionValues { get }
 swift.type.property HoverElementContract.members: static let members: [any ContractMember]
 swift.type.property HoverElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property IconElementContract.members: static let members: [any ContractMember]
@@ -3825,6 +3836,9 @@ swift.type.property ToolbarToggleContract.members: static let members: [any Cont
 swift.type.property ToolbarToggleContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarToggleContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property VerticalAlignment.laneKind: static var laneKind: LaneKind { get }
+swift.type.property VerticalAlignment.lanes: static var lanes: Int { get }
+swift.type.property VerticalAlignment.moving: static var moving: MotionValues { get }
 swift.type.property ViewContract.members: static let members: [any ContractMember]
 swift.type.property ViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ViewContract.tiers: static var tiers: [any Tier.Type] { get }

@@ -8,7 +8,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var showsWords = true
     @State private var boldWords = false
     @State private var form = ToggleKind.automatic
-    @State private var alignment = Alignment.fill
+    @State private var alignment = HorizontalAlignment.fill
     @State private var said = "not flipped yet"
     @State private var extras = [false, false, false]
     @State private var locked = false
@@ -17,7 +17,7 @@ struct ToggleSample: SampleContent, ExampleContent {
     @State private var fillsWhileOn = false
 
     static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
-    static let alignments: [Alignment] = [.fill, .start, .center, .end]
+    static let alignments: [HorizontalAlignment] = [.fill, .start, .center, .end]
     // listing: end
 
     static let id = "toggle"
@@ -48,7 +48,7 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .onToggled { on in said = on ? "flipped on" : "flipped off" }
                 // Filling its row, a switch's words stand at the start and
                 // the switch at the end; aligned, it is as wide as the two.
-                .horizontalAlignment($alignment)
+                .alignment(horizontal: $alignment)
 
             Toggle("Words beside it", isOn: $showsWords)
                 .accessibilityIdentifier("toggle.words")

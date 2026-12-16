@@ -34,7 +34,7 @@ struct WindowOverlaySample: SampleContent, ExampleContent {
         .overlays {
             if onThisPage {
                 WindowNotice(words: "Over this page", shown: $onThisPage)
-                    .verticalAlignment(.end)
+                    .alignment(vertical: .bottom)
             }
         }
         .sheet(isPresented: $sheetShown) {
@@ -58,8 +58,7 @@ struct NoticedSheet: View {
     var body: some View {
         Toggle("Over this sheet", isOn: $noticed).kind(.switch)
             .accessibilityIdentifier("window.overlay.sheet.notice")
-            .horizontalAlignment(.center)
-            .verticalAlignment(.center)
+            .alignment(horizontal: .center, vertical: .center)
             .overlays {
                 if noticed {
                     WindowNotice(words: "Over this sheet", shown: $noticed)
@@ -79,7 +78,7 @@ struct WindowNotice: View {
         HStack {
             Text(words)
                 .textColor(.white)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             Button("Dismiss") { shown = false }
                 .accessibilityIdentifier("window.overlay.dismiss")
         }
@@ -88,8 +87,7 @@ struct WindowNotice: View {
         .background(Palette.accent)
         .shape(.roundedRectangle(10))
         .margin(12)
-        .horizontalAlignment(.center)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .center, vertical: .top)
     }
 }
 // listing: end

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Where a control's text sits inside the control - not where the control
-/// sits in its parent, which is `horizontalAlignment` and `verticalAlignment`.
+/// sits in its parent, which is `alignment(horizontal:vertical:)`.
 public protocol TextAlignmentElement: VisualElementProperties {}
 
 extension TextAlignmentElement {

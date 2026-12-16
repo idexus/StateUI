@@ -50,8 +50,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { fixed.values.append($0) }.id("fixed")
                         Button("More") { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { !growing.values.isEmpty && !fixed.values.isEmpty }
                 let before = (growing.values.last?[3] ?? 0, fixed.values.last?[3] ?? 0)
@@ -72,8 +71,7 @@
                         TextEditor(State(wrappedValue: "one\ntwo\nthree").projectedValue).width(200)
                             .onEvent(ViewContract.layoutFrameChanged) { editor.values.append($0) }.id("editor")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let (tall, oneLine) = ({ editor.values.last?[3] ?? 0 }, { line.values.last?[3] ?? 0 })
                 s.settle { oneLine() > 0 && tall() >= oneLine() - 0.5 }

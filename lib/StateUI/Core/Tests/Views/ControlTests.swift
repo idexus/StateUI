@@ -329,8 +329,7 @@ final class ControlTests: XCTestCase {
                         .area(.proportional(Rect(x: 0, y: 0, width: 1, height: 0.5)))
 
                     Text("Bottom right")
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.end)
+                        .alignment(horizontal: .end, vertical: .bottom)
                 }
                 .onLocalDrop(in: carry) { _ in }
                 .stroke(.lightGray)
@@ -608,8 +607,7 @@ final class ControlTests: XCTestCase {
                 .style(.card)
                 .padding(start: 24, top: 16, end: 24, bottom: 16)
                 .margin(start: 4, top: 8, end: 4, bottom: 8)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.fill)
+                .alignment(horizontal: .center, vertical: .fill)
                 .isVisible(true)
                 .isEnabled(false)
                 .ignoresInput(false)
@@ -831,7 +829,7 @@ final class ControlTests: XCTestCase {
 
     /// EVERY PROPERTY CAN BE HANDED A BINDING: for every value modifier -
     /// `opacity(_ value: Double)`, `isVisible(_ value: Bool)`,
-    /// `horizontalAlignment(_ value: Alignment)` - there is a twin taking
+    /// `alignment(horizontal: HorizontalAlignment)` - there is a twin taking
     /// `Binding<T>`, so a property whose value is decided somewhere else is
     /// never a reason to build the view again. Each twin stands beside its
     /// value form, and this is what keeps the two together: a value modifier

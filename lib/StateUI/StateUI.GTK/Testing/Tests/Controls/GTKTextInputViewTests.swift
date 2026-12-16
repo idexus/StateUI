@@ -132,7 +132,7 @@ final class GTKTextInputViewTests: XCTestCase {
                 ScrollView {
                     HStack {
                         TextEditor(State(wrappedValue: "Words").projectedValue).width(3_000_000_000)
-                            .verticalAlignment(.firstBaseline)
+                            .alignment(vertical: .firstBaseline)
                     }
                 }
                 .orientations(.horizontal)
@@ -264,8 +264,7 @@ final class GTKTextInputViewTests: XCTestCase {
                     TextField("MMM").textColor(Color(hex: 0x0000FF)).font(.size(40).weight(.bold)).width(200)
                     TextField("MMM").width(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let fields = host.views(GTKTextFieldView.self)
             host.settle { fields[0].shows(0xFFFF_0000) }
@@ -286,8 +285,7 @@ final class GTKTextInputViewTests: XCTestCase {
                     TextField("iiii").font(.system).width(200)
                     TextField("iiii").width(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let fields = host.views(GTKTextFieldView.self)
             let family = { (field: GTKTextFieldView) -> String? in
@@ -346,8 +344,7 @@ final class GTKTextInputViewTests: XCTestCase {
                     TextEditor(words.projectedValue).width(200)
                     Button("More") { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let editors = host.views(GTKTextEditorView.self)
             let before = editors.map(\.frame.height)

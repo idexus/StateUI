@@ -35,8 +35,7 @@ enum HandLayouts {
                     }
                 }
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
             .layoutDirection(mirrored ? .rightToLeft : .inherited)
             // The parameters travel under the law declared for them.
             .motionLaw(.eased(.milliseconds(300), curve: .linear), for: phase.projectedValue)
@@ -73,8 +72,7 @@ enum HandLayouts {
                         .release(.projected(.eased(.milliseconds(400)))))
                 .width(200).height(160)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
             // The parameters travel under the law declared for them.
             .motionLaw(.eased(.milliseconds(300), curve: .linear), for: square.projectedValue)
         }
@@ -101,8 +99,7 @@ enum HandLayouts {
                         .release(.projected(.eased(.milliseconds(400)))))
                 .width(300).height(240)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
             // The parameters travel under the law declared for them.
             .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
         }

@@ -29,8 +29,7 @@ private struct TapsPage: View {
                 .height(40)
             Button("Hide") { shown = false }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -46,8 +45,7 @@ private struct TwoRowsPage: View {
             HStack { Text("second") }.width(200).height(40).onTapped { taps += 10 }
             Button("Hide") { first = false }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -64,8 +62,7 @@ private struct PinchPage: View {
                 .height(100)
                 .onPinchUpdated { pinch in said += "pinch \(pinch.scale); " }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 

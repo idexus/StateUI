@@ -88,8 +88,7 @@ final class WebHandTests: XCTestCase {
                 .height(20)
                 .interaction(.drag(.all))
                 .id("chip")
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         let chip = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("chip")))
         let view = try XCTUnwrap((chip.native as? WebElement)?.view)

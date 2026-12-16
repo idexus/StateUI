@@ -7,7 +7,7 @@
 /// Where text sits inside the space its own control was given.
 ///
 /// What `.horizontalTextAlignment` and `.verticalTextAlignment` take. NOT
-/// `.horizontalAlignment`, which moves the whole control inside its layout: a
+/// `.alignment(horizontal:)`, which moves the whole control inside its layout: a
 /// label centered with this one still occupies the same box.
 public enum TextAlignment: Int32, Sendable {
     /// Against the near edge - the left in a left-to-right language.

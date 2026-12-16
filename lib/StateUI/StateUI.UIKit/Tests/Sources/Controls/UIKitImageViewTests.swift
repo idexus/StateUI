@@ -51,9 +51,9 @@ final class UIKitImageViewTests: XCTestCase {
     func testAPictureIsMeasuredAtItsOwnSizeInPoints() {
         let host = UIKitRuntime.running {
             VStack {
-                Image("test_wide.png").horizontalAlignment(.start)
-                Image("test_dot.png").horizontalAlignment(.start)
-                Image("nowhere.png").horizontalAlignment(.start)
+                Image("test_wide.png").alignment(horizontal: .start)
+                Image("test_dot.png").alignment(horizontal: .start)
+                Image("nowhere.png").alignment(horizontal: .start)
             }
         }
         defer { host.finish() }

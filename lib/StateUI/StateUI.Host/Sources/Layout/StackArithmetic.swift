@@ -230,7 +230,7 @@
     }
 
     /// What a child's vertical alignment says where it rests on a row's first baseline.
-    static let firstBaseline = Alignment.firstBaseline.rawValue
+    static let firstBaseline = VerticalAlignment.firstBaseline.rawValue
 
     /// How far below a stack's top its first line of words rests, laid out in `bounds`: its first shown child's
     /// with one - in a row, on the line its first-baseline children rest on; nil where no child has words.

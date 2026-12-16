@@ -44,11 +44,11 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                                 .translationY(bar.element)
                                 .width(14)
                                 .height(46)
-                                .verticalAlignment(.end)
+                                .alignment(vertical: .bottom)
                         }
                     }
                     .spacing(10)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .height(92)
 
                     Text("in concert")
@@ -103,7 +103,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 .isEnabled(playing)
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .onDestroying {
             playing = false

@@ -9,8 +9,7 @@ extension View {
     ///         .overlays {
     ///             if !connection.isOnline {
     ///                 OfflineBanner()
-    ///                     .horizontalAlignment(.center)
-    ///                     .verticalAlignment(.start)
+    ///                     .alignment(horizontal: .center, vertical: .top)
     ///             }
     ///         }
     ///

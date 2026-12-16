@@ -21,7 +21,7 @@
                         .width(100)
                         .height(60)
                         .id("shape")
-                }.horizontalAlignment(.start) }
+                }.alignment(horizontal: .start) }
                 let shape = try s.element("shape")
 
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }
@@ -42,7 +42,7 @@
                             .id("shape")
                         Button("Square") { square.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }
@@ -66,7 +66,7 @@
                             .id("shape")
                         Button("Blue") { color.wrappedValue = .blue }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }
@@ -104,7 +104,7 @@
                         }
                         .id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }
@@ -141,7 +141,7 @@
                             .id("shape")
                         Button("Square") { square.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 30)) }

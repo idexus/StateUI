@@ -23,8 +23,7 @@ final class WebDriverColorTests: XCTestCase {
             VStack {
                 Ellipse().fill(red).stroke(blue).lineWidth(3).width(21).height(13).id("shape")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { driver.runtime?.finish() }
         driver.step()
@@ -80,8 +79,7 @@ final class WebDriverColorTests: XCTestCase {
         let driver = WebDriver()
         let tree = driver.start(clock: nil, reducesMotion: false) {
             VStack { Rectangle().fill(Self.red).width(20).height(12).translationX(moved.x).translationY(moved.y).id("shape") }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         defer { driver.runtime?.finish() }
         driver.step()

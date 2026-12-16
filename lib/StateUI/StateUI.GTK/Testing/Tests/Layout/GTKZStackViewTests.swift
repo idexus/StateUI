@@ -33,7 +33,7 @@ struct LayeredBoxes: View {
             }
             .width(40)
             .height(40)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
             Button("Blue") { blueInFront = true }
             Button("Green") { green = 5 }
@@ -166,7 +166,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .width(100)
                         .height(40)
                         .rotationY(60)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
@@ -201,7 +201,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -209,7 +209,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .shape(.roundedRectangle(20))
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -218,7 +218,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
 

@@ -29,7 +29,7 @@ struct InspectorStrip: View {
                         .margin(horizontal: 8, vertical: 4)
                 }
             }
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridColumn(0)
 
             HStack {
@@ -40,7 +40,7 @@ struct InspectorStrip: View {
                     }
                 }
             }
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridColumn(1)
         }
         .columns(.fill, .automatic)

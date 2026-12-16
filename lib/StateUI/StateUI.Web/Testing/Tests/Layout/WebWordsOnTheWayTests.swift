@@ -19,7 +19,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
     func testAPlaceIsReadAtItsOwnFractionalSize() throws {
         let host = WebRuntime.running {
             VStack {
-                Rectangle().width(82.3).height(10.6).horizontalAlignment(.start).id("box")
+                Rectangle().width(82.3).height(10.6).alignment(horizontal: .start).id("box")
             }
             .id("stack")
         }
@@ -42,12 +42,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let long = State(wrappedValue: false)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption")
+                Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).alignment(horizontal: .start).id("caption")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("caption"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }
@@ -82,12 +81,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let said = State(wrappedValue: "Text")
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Text(said.wrappedValue).horizontalAlignment(.end).id("caption")
+                Text(said.wrappedValue).alignment(horizontal: .end).id("caption")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(400)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("caption"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }
@@ -125,12 +123,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let count = State(wrappedValue: 1)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Text("\(count.wrappedValue) builds, for counter").font(.size(12)).horizontalAlignment(.end).id("count")
+                Text("\(count.wrappedValue) builds, for counter").font(.size(12)).alignment(horizontal: .end).id("count")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("count"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }
@@ -168,11 +165,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let on = State(wrappedValue: true)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Button(on.wrappedValue ? "On" : "Switched off").horizontalAlignment(.center).id("button")
+                Button(on.wrappedValue ? "On" : "Switched off").alignment(horizontal: .center).id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }
@@ -229,15 +226,15 @@ final class WebWordsOnTheWayTests: XCTestCase {
                 VStack {
                     if form == "split" {
                         Button(long.wrappedValue ? "Export the file" : "Export") {}.menu { Button("As PDF") {} }
-                            .horizontalAlignment(.center).id("button")
+                            .alignment(horizontal: .center).id("button")
                     } else {
                         Menu(long.wrappedValue ? "Share the file" : "Share") { Button("Mail") {} }
-                            .horizontalAlignment(.center).id("button")
+                            .alignment(horizontal: .center).id("button")
                     }
                 }
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .width(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
             host.settle { node() != nil }
@@ -295,11 +292,11 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let long = State(wrappedValue: false)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).horizontalAlignment(.center).id("button")
+                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).alignment(horizontal: .center).id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }
@@ -341,12 +338,12 @@ final class WebWordsOnTheWayTests: XCTestCase {
                 Button("Words enough to stand on more than one line") {}
                     .lineBreak(wraps.wrappedValue ? .wordWrap : .tailTruncation)
                     .width(180)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
         }
         let node = { (host.runtime.tree.root?.first(id: .named("button"))?.native as? WebElement)?.view?.node }
         host.settle { node() != nil }

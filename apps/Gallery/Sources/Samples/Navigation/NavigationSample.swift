@@ -23,7 +23,7 @@ struct NavigationSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Button("Push a page") { nav.push(.level(1)) }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // No act, no await, no question asked of the host: the answer is
             // the state this page is reading.
@@ -33,14 +33,14 @@ struct NavigationSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             Button("Go home, and count the visit", action: goHome)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("Arrived home \(arrivals) time(s)")
                 .font(.size(13))
                 .horizontalTextAlignment(.center)
 
             Button("Empty the stack") { nav.path = [] }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

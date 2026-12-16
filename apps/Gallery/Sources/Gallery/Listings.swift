@@ -214,8 +214,7 @@ enum Listings {
                     .shape(.roundedRectangle(110))
                     .width(220)
                     .height(220)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
 
                 // The marks are laid out, not rotated: a quarter gets a bar,
                 // the other hours a dot, each pushed off center by margins -
@@ -229,8 +228,7 @@ enum Listings {
                         .width(wide)
                         .height(tall)
                         .margin(start: 2 * x, top: 2 * y, end: 0, bottom: 0)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
 
                 hand($hAngle, length: 56, width: 6, color: Palette.text)
@@ -243,10 +241,9 @@ enum Listings {
                     .shape(.roundedRectangle(6))
                     .width(12)
                     .height(12)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
-            .horizontalAlignment(.fill)
+            .alignment(horizontal: .fill)
             .onCreated {
                 // The page leaving ends its loop: its sleep throws. `visit` tells
                 // an earlier loop on a covered copy of this page that a newer
@@ -337,8 +334,7 @@ enum Listings {
                 .height(length)
                 .margin(start: 0, top: 0, end: 0, bottom: length)
                 .pivotY(1)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
 
         /// The forward distance to an angle within one turn, 0 up to but not 360.
@@ -466,7 +462,7 @@ enum Listings {
                         .minimum(0)
                         .maximum(20)
                         .step(1)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .samples(\.value) { shown in
                             let next = "count · \(Int(shown.rounded()))"
                             if countWords != next { countWords = next }
@@ -517,8 +513,7 @@ enum Listings {
                         Text("A property, carried")
                             .font(size: $look.fontSize)
                             .textColor($look.textColor)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .background(AppColors.violetLight)
                 }
@@ -554,7 +549,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     button("Text size") {
@@ -579,7 +574,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -628,7 +623,7 @@ enum Listings {
                 .background(Palette.brand)
                 .stroke(Palette.accent)
                 .shape(.roundedRectangle(32))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Picker(Self.curves, selection: $curve, caption: Self.name)
                     .accessibilityIdentifier("animation.curve")
@@ -678,7 +673,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // Whichever of them is moving; a state standing still is
                 // unaffected. Each stop leaves the value where it had got to, so
@@ -689,7 +684,7 @@ enum Listings {
                     try $scale.motionChannel?.stop()
                     try $angle.motionChannel?.stop()
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -777,7 +772,7 @@ enum Listings {
         Style<Text>(.headline)
             .font(.size(32).weight(.bold))
             .letterSpacing(-0.5)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .horizontalTextAlignment(.center)
 
         // A PAIR, and the second is written from the first: everything
@@ -921,7 +916,7 @@ enum Listings {
                 .clipsContent(true)
 
                 Button("Open all again", action: openAllAgain)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
@@ -1286,7 +1281,7 @@ enum Listings {
                 // One write for the whole application: every value without a
                 // motion of its own takes it.
                 Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // No `.motionLaw` here: the panel takes the application's.
                 Rectangle()
@@ -1294,10 +1289,10 @@ enum Listings {
                     .width(wide ? 300 : 120)
                     .height(60)
                     .cornerRadius(8)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Button("Change") { wide.toggle() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -1323,28 +1318,25 @@ enum Listings {
 
                     // Its natural size, where its alignments put it.
                     Badge(text: "start", color: Color(hex: 0xE53935))
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
 
                     Badge(text: "end", color: Color(hex: 0x00897B))
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.end)
+                        .alignment(horizontal: .end, vertical: .bottom)
 
                     // A badge in the panel's area at its own size, at the area's
                     // top end - right to left, the area and the badge turned.
                     Badge(text: "in the area", color: Color(hex: 0x8E24AA))
                         .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .end, vertical: .top)
                 }
                 .height(180)
                 .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
 
                 SwitchRow("Proportional area", $proportional)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Right to left", $rightToLeft)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -1423,7 +1415,7 @@ enum Listings {
 
                 Button("Clear the search") { query = "" }
                     .isEnabled(!query.isEmpty)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
             // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on
@@ -1685,7 +1677,7 @@ enum Listings {
                             if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                         }
                         Button("Send", action: send)
-                            .verticalAlignment(.end)
+                            .alignment(vertical: .bottom)
                             .gridColumn(1)
                     }
                     .columns(.fill, .automatic)
@@ -1717,7 +1709,7 @@ enum Listings {
             // height - and round corners on more.
             .shape(.roundedRectangle(20))
             .maximumWidth(300)
-            .horizontalAlignment(message.mine ? .end : .start)
+            .alignment(horizontal: message.mine ? .end : .start)
         }
         """#,
         "BoundPropertiesSample": #"""
@@ -1751,7 +1743,7 @@ enum Listings {
 
         /// A MEMBER: an enum the host sets as it stands. It crosses as the
         /// member's number, which the host resolves.
-        @State private var side = Alignment.start   // a member: the host sets it
+        @State private var side = HorizontalAlignment.start   // a member: the host sets it
 
         var body: some View {
             VStack {
@@ -1769,7 +1761,7 @@ enum Listings {
                     button("Bigger") { size = min(40, size + 4) }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 row("2 · a color the host animates - textColor($tint)") {
                     Text("Tinted words")
@@ -1811,10 +1803,10 @@ enum Listings {
 
                 button("To the middle") { level = 0.5 }
 
-                row("6 · a member the host sets - horizontalAlignment($side)") {
+                row("6 · a member the host sets - alignment(horizontal: $side)") {
                     Text("Where am I?")
                         .font(.size(15))
-                        .horizontalAlignment($side)
+                        .alignment(horizontal: $side)
                     DebugInfoLabel()
                 }
 
@@ -1826,7 +1818,7 @@ enum Listings {
                     Toggle($on).kind(.switch)
                         .accessibilityIdentifier("boundProperties.on")
                         .accessibilityLabel("On")
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     Text(on ? "on" : "off")
                         .font(.size(15))
                     DebugInfoLabel()   // climbs on every flip
@@ -1891,7 +1883,7 @@ enum Listings {
                     .height(80)
 
                 Button("to: \(Self.ends[end].name)") { end = (end + 1) % Self.ends.count }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("Out from a point")
 
@@ -1902,7 +1894,7 @@ enum Listings {
                         radius: 0.75))
                     .width(96)
                     .height(96)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("On a stroke and a background")
 
@@ -1975,7 +1967,7 @@ enum Listings {
                 }
 
                 SwitchRow("Editing", $editing)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 // A ForEach whose row changes its KIND with the choice. The
                 // row's identity is its ITEM, so moving the choice touches two
@@ -1988,7 +1980,7 @@ enum Listings {
                             .textColor(Palette.accent)
                     } else {
                         Button("turn \(turn)") { chosen = turn }
-                            .horizontalAlignment(.start)
+                            .alignment(horizontal: .start)
                     }
                 }
 
@@ -2045,11 +2037,11 @@ enum Listings {
                         .menu { Button("As PDF") { last = "Exported as PDF" } }
                         .contextMenu { Button("Copy") { last = "Copied" } }
                         .isEnabled($exports)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Toggle("Export", isOn: $exports).kind(.switch)
                         .accessibilityIdentifier("switch.export")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
 
@@ -2062,14 +2054,14 @@ enum Listings {
                     .shows(.iconOnly)
                     .style(look)
                     .showsMenuArrow(showsArrow)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                     Toggle($showsArrow).kind(.switch)
                         .accessibilityLabel("Arrow")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Text("Arrow")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
 
@@ -2150,7 +2142,7 @@ enum Listings {
                 .columnSpacing(10)
 
                 SwitchRow("Second button", $second)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -2166,7 +2158,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("Increment") { counter += 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("Clicked \(counter) time(s)")
                     .horizontalTextAlignment(.center)
@@ -2178,20 +2170,20 @@ enum Listings {
                     .lineWidth(1)
                     .shape(.capsule)
                     .padding(horizontal: 20, vertical: 10)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Button("Disabled") { counter += 1 }
                     .isEnabled(false)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
                 Button("Words enough to stand on more than one line") { counter += 1 }
                     .lineBreak(wraps ? .wordWrap : .tailTruncation)
                     .width(180)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -2292,7 +2284,7 @@ enum Listings {
                     PositionDots(count: cards.count, position: shown)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                     Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
                         .font(.size(13))
@@ -2322,7 +2314,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
                 HStack {
@@ -2333,7 +2325,7 @@ enum Listings {
                         .isEnabled(shown < cards.count - 1)
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(3)
 
                 HStack {
@@ -2345,7 +2337,7 @@ enum Listings {
                     SwitchRow("Right to left", $rightToLeft)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(4)
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
@@ -2409,7 +2401,7 @@ enum Listings {
                         .lineBreak(.tailTruncation)
                         .padding(horizontal: 12, vertical: 10)
                         .background(Color(hex: 0x000000, opacity: 0.7))
-                        .verticalAlignment(.end)
+                        .alignment(vertical: .bottom)
                 }
                 .clipsContent(true)
             }
@@ -2448,7 +2440,7 @@ enum Listings {
                         .motionLaw(.eased(.milliseconds(1400)))
                         // AND A PLACE THE PANEL CARRIES IT TO, which sets out
                         // only as the panel is laid out: waited for all the same.
-                        .horizontalAlignment(far ? .end : .start)
+                        .alignment(horizontal: far ? .end : .start)
                 }
                 .spacing(4)
                 .padding(16)
@@ -2523,7 +2515,7 @@ enum Listings {
                         Button("Sign in") { signedIn = true }
                     }
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onChanged(signedIn) { changes += 1 }
 
                 Text("Changed \(changes) times")
@@ -2598,7 +2590,7 @@ enum Listings {
                     Button("Remove") { try remove(cards[front].name) }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
 
                 HStack {
@@ -2608,7 +2600,7 @@ enum Listings {
                     SwitchRow("Spread", $spread)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
                 // Each switch changes one motion: the turn between cards, or the
@@ -2618,7 +2610,7 @@ enum Listings {
                     SwitchRow("Bouncy cards", $bouncy)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
@@ -2749,20 +2741,19 @@ enum Listings {
                         Image(card.icon)
                             .width(disc * 0.55)
                             .height(disc * 0.55)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(disc)
                     .height(disc)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
                         .font(.size(large ? 21 : 18).weight(.bold))
                         .textColor(Palette.onBrand)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(10)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
             // THE HAND TAKES THE CARD ITSELF where its first move goes up or down;
             // a first move sideways turns the deck. Thrown 120 points up, the
@@ -2818,7 +2809,7 @@ enum Listings {
                 ColorPicker($tint)
                     .choosesOpacity(seeThrough)
                     .accessibilityLabel("Tint")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .onColorChanged { _ in changes += 1 }
 
                 // The swatch wears the same state: the color chosen reaches it
@@ -2838,7 +2829,7 @@ enum Listings {
                 // A color the program writes is shown, and heard by nobody: the
                 // count stays where it is.
                 Button("Back to steel blue") { tint = .steelBlue }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -2871,10 +2862,10 @@ enum Listings {
                 .columns(fields.map { .fixed($0.width) })
                 .rowSpacing(6)
                 .columnSpacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Email column", $showsEmail)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -2958,7 +2949,7 @@ enum Listings {
                 .wraps(true)
                 .lineSpacing(8)
                 .lineAlignment(.center)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // THE LAYOUT CHANGES: the same cards, another arithmetic - each
                 // travels from where it stood.
@@ -3063,7 +3054,7 @@ enum Listings {
                     // where it stands and fades as the card leaves.
                     Text(card.name)
                         .font(.size(20).weight(.semibold))
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                         .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
                 }
@@ -3200,8 +3191,7 @@ enum Listings {
                     Text(card.name)
                         .font(.size(17).weight(.semibold))
                         .textColor(.white)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 // ONE TRANSITION ID WITH ITS DETAIL, its name: opened, the detail
                 // grows from it; back, the detail shrinks into it as its deck comes.
@@ -3230,14 +3220,14 @@ enum Listings {
         var body: some View {
             VStack {
                 Button("Write past the end of a list", action: writePastTheEnd)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // The second press supersedes the first, whose write is refused.
                 Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("\(presses) press(es) landed")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 ForEach(Array(heard.enumerated()), id: \.offset) { item in
                     Text(item.element)
@@ -3299,11 +3289,11 @@ enum Listings {
                                     .translationY(bar.element)
                                     .width(14)
                                     .height(46)
-                                    .verticalAlignment(.end)
+                                    .alignment(vertical: .bottom)
                             }
                         }
                         .spacing(10)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .height(92)
 
                         Text("in concert")
@@ -3358,7 +3348,7 @@ enum Listings {
                     .isEnabled(playing)
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .onDestroying {
                 playing = false
@@ -3449,7 +3439,7 @@ enum Listings {
 
                 Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
                     .isEnabled(!running)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(16)
         }
@@ -3516,7 +3506,7 @@ enum Listings {
 
                 Button("Save to the cloud") {}
                     .isEnabled(device.connectivity.networkAccess == .internet)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(10)
         }
@@ -3584,7 +3574,7 @@ enum Listings {
                     .textColor(Palette.accent)
 
                 Button("Start again", action: startAgain)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
             }
             .spacing(12)
         }
@@ -3776,15 +3766,15 @@ enum Listings {
                 // state: each button takes its disabled look from the branch.
                 .isEnabled($enabled)
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text("Hint")
                     .scale($hintScale)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Toggle("Enabled", isOn: $enabled).kind(.switch)
                     .accessibilityIdentifier("control-states.enabled")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("entered \(entered) · pressed \(presses) times")
                     .font(.size(13))
@@ -3942,7 +3932,7 @@ enum Listings {
                         .cornerRadius(6)
                         .width(area)
                         .motionLaw(.spring(), for: area)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .accessibilityIdentifier("converters.bar")
                     // The same result with no motion: the destination, at once.
                     Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
@@ -4086,7 +4076,7 @@ enum Listings {
                     .isSpinning($spinning)
                     .accessibilityIdentifier("cube3D.cube")
                     .accessibilityLabel("Cube")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
                     .font(.size(17))
@@ -4107,7 +4097,7 @@ enum Listings {
                 Toggle("Spin", isOn: $spinning).kind(.switch)
                     .accessibilityIdentifier("cube3D.spin")
                     .tint(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -4148,7 +4138,7 @@ enum Listings {
                 // A day written from the TREE is not a pick: the field moves and
                 // the count stays where it is.
                 Button("Push it to New Year") { due = CalendarDate(year: 2027, month: 1, day: 1) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -4399,7 +4389,7 @@ enum Listings {
                     .accessibilityIdentifier("drag.swaps")
 
                 Button("Empty it") { basket = [] }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .isEnabled(!basket.isEmpty)
             }
             .spacing(12)
@@ -4492,7 +4482,7 @@ enum Listings {
                 .background(Palette.accent)
                 .shape(.roundedRectangle(8))
                 .lineWidth(0)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
                 // The two readings, off ONE sample the engine is handed:
                 // `destination` is where the host is taking the value and `value`
@@ -4524,7 +4514,7 @@ enum Listings {
                 .background(Palette.subtle)
                 .shape(.roundedRectangle(5))
                 .lineWidth(0)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
                 HStack {
                     // A command goes to the width's channel, which is there
@@ -4582,15 +4572,14 @@ enum Listings {
                             .fill($tint)
                             .height(6)
                             .cornerRadius(3)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
 
                         Rectangle()
                             .fill(Palette.brand)
                             .width(20)
                             .height(20)
                             .cornerRadius(10)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .start, vertical: .center)
                             .translationX($offset)
                     }
                     .width(260)
@@ -4601,14 +4590,14 @@ enum Listings {
                 .background(Palette.well)
                 .stroke(.transparent)
                 .shape(.roundedRectangle(12))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // WORDS AN ENGINE WRITES, sampling the same value: before each
                 // frame is shown it is handed where the marker HAS GOT TO and
                 // writes the percentage, and nothing here reads anything.
                 Text($percent)
                     .font(.size(28).weight(.bold))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .engine(sampling: $offset) { _, offset in
                         percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
                         return .wait
@@ -4619,7 +4608,7 @@ enum Listings {
                 Text("Sent under \(law)")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
                     button("Empty") { try go(to: 0) }
@@ -4627,7 +4616,7 @@ enum Listings {
                     button("Full") { try go(to: 1) }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Take the long way", $slowly)
             }
@@ -4666,7 +4655,7 @@ enum Listings {
                     .width(32)
                     .height(32)
                     .translationX($offset)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
                     Button("Left") { offset = -120 }
@@ -4674,7 +4663,7 @@ enum Listings {
                     Button("Right") { offset = 120 }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(16)
             // THE ENGINE THAT ANIMATES THE STATE, while this view stands.
@@ -4732,20 +4721,20 @@ enum Listings {
                     Text($reading)
                         .font(.size(44).weight(.bold))
                         .horizontalTextAlignment(.center)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .style(.card)
                 .padding(horizontal: 24, vertical: 16)
                 .background(Palette.well)
                 .stroke(.transparent)
                 .shape(.roundedRectangle(12))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // Off state: the same reading, described every time it lands.
                 Text("Lap: \(lap)")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
                     Button($caption) {
@@ -4766,7 +4755,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
             .engine(tracking: $running) { cycle in
@@ -4885,7 +4874,7 @@ enum Listings {
                     VisitBadge()
 
                     Button("Visit again") { session.visits += 1 }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                     NameEditor()
                 }
@@ -5006,12 +4995,12 @@ enum Listings {
                 }
                 .width(300)
                 .height(120)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onPointerPressed { trail = [$0] }
                 .onPanUpdated { pan in trail = Array((trail + [pan.at]).suffix(120)) }
 
                 Button("Clear") { trail = [] }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .isEnabled(!trail.isEmpty)
             }
             .spacing(12)
@@ -5046,7 +5035,7 @@ enum Listings {
                 .height(120)
 
                 Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -5309,7 +5298,7 @@ enum Listings {
                         // A TRANSFORM: it moves what is drawn, never the layout.
                         .scale(larger ? 1.4 : 1)
                         // THE LAYOUT'S OWN: the stack carries the card across.
-                        .horizontalAlignment(far ? .end : .start)
+                        .alignment(horizontal: far ? .end : .start)
                         // ONE VIEW, TWO RECTANGLES, a state each: where its layout
                         // puts it, and the rectangle around what is drawn of it.
                         .samples(\.layoutFrame, into: $placed)
@@ -6097,15 +6086,14 @@ enum Listings {
                         Text("\(Int(frame.width)) × \(Int(frame.height))")
                             .font(.size(22).weight(.bold))
                             .textColor(Palette.onAccent)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     // Driven: the host carries the width, and no render
                     // describes it.
                     .width($width)
                     .height(120)
                     .background(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     // Reporting is a modifier on ANY view - one handler per
                     // space. Nothing is measured unless something asks: a view
                     // with no handler and no reading of its frame is not even
@@ -6163,7 +6151,7 @@ enum Listings {
                 // slider's thumb off the same state, together, and the frame
                 // reports say where the panel actually got to.
                 Button("Animate the width") { width = width < 240 ? 340 : 140 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
             // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
@@ -6240,7 +6228,7 @@ enum Listings {
                 // Changing a definition patches the grid in place: the cells keep
                 // their controls and only the column widths move.
                 SwitchRow("Second column twice as wide", $wideSecondColumn)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -6314,7 +6302,7 @@ enum Listings {
 
                 DebugInfoLabel()
                     .gridRow(2)
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
             }
             .rows(.automatic, .fill, .automatic)
             .rowSpacing(10)
@@ -6331,13 +6319,13 @@ enum Listings {
                 // The longer words show at once, laid out where the box is
                 // going; the box grows around them and cuts them on the way.
                 Button(long ? "Show every detail" : "Details") { long.toggle() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Made bold, the words need more room: they stand on one line
                 // the whole way while their box grows to it.
                 Text("A caption made bold")
                     .font(.size(15).weight(bold ? .bold : .regular))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Its column takes more of the row, so the words' box widens
                 // across it while the words move to its middle.
@@ -6368,7 +6356,7 @@ enum Listings {
 
                 Button("Weather in Kraków", policy: .cancelPrevious, action: askTheWeather)
                     .accessibilityIdentifier("httpRequest.weather")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text(said)
                     .accessibilityIdentifier("httpRequest.said")
@@ -6422,7 +6410,7 @@ enum Listings {
                         .cornerRadius(12)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         // WHAT SHOWS THE STATE: the panel stands where the value is.
                         .translationX($offset)
                         // WHAT GIVES IT TO THE HAND: dragged, the value follows the hand a point a point, less and
@@ -6436,7 +6424,7 @@ enum Listings {
                 }
                 .width(340)
                 .height(80)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
@@ -6447,7 +6435,7 @@ enum Listings {
                     Button("End") { offset = 240 }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(16)
             // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.
@@ -6472,12 +6460,11 @@ enum Listings {
                     Text("Press me")
                         .font(.weight(.semibold))
                         .textColor(Palette.onBrand)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(220)
                 .height(96)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .interaction(.elasticPress(maximumOffset: 10, scale: 1.03, maximumScale: 1.08))
                 .accessibilityIdentifier("pressed")
 
@@ -6488,12 +6475,11 @@ enum Listings {
                         .fill(Palette.raised)
                         .cornerRadius(22)
                     Text("Drag me")
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(140)
                 .height(44)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .interaction(.drag(.all))
                 .layoutBody(.onChange(response: .milliseconds(320), damping: 0.7))
                 .accessibilityIdentifier("dragged")
@@ -6505,12 +6491,11 @@ enum Listings {
                         .fill(Palette.raised)
                         .cornerRadius(12)
                     Text("Throw me up - \(thrown)")
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(180)
                 .height(56)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .interaction(.drag(.vertical).dismissal(directions: .up, threshold: 80))
                 .onDismissed { _ in thrown += 1 }
                 .layoutBody(.onChange(response: .milliseconds(320), damping: 0.8))
@@ -6795,20 +6780,19 @@ enum Listings {
                                 Image(icon.glyph)
                                     .width(48)
                                     .height(48)
-                                    .horizontalAlignment(.center)
-                                    .verticalAlignment(.center)
+                                    .alignment(horizontal: .center, vertical: .center)
                             }
                             .width(96)
                             .height(96)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
 
                             Text(icon.name)
                                 .font(.size(24).weight(.semibold))
                                 .textColor(.white)
-                                .horizontalAlignment(.center)
+                                .alignment(horizontal: .center)
                         }
                         .spacing(12)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                         .transition(HomeScreenSample.landing)
                         .motionLaw(HomeScreenSample.late)
 
@@ -6821,11 +6805,10 @@ enum Listings {
                                 .opacity(0.7)
                                 .width(120)
                                 .height(6)
-                                .horizontalAlignment(.center)
-                                .verticalAlignment(.center)
+                                .alignment(horizontal: .center, vertical: .center)
                         }
                         .height(40)
-                        .verticalAlignment(.end)
+                        .alignment(vertical: .bottom)
                         .transition(HomeScreenSample.landing)
                         .motionLaw(HomeScreenSample.late)
                         .onPanUpdated { pan in try pulled(pan) }
@@ -6889,7 +6872,7 @@ enum Listings {
                         Spacer()
                             .width(60)
                             .height(60)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     } else {
                         ZStack {
                             Rectangle()
@@ -6898,20 +6881,18 @@ enum Listings {
                                 .opacity(0.3)
                                 .width(42)
                                 .height(42)
-                                .horizontalAlignment(.center)
-                                .verticalAlignment(.center)
+                                .alignment(horizontal: .center, vertical: .center)
 
                             Image(icon.glyph)
                                 .width(26)
                                 .height(26)
-                                .horizontalAlignment(.center)
-                                .verticalAlignment(.center)
+                                .alignment(horizontal: .center, vertical: .center)
                         }
                         .background(icon.color)
                         .shape(.roundedRectangle(14))
                         .width(60)
                         .height(60)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         // ONE TRANSITION ID WITH ITS APP, the icon's name: the app
                         // grows out of the square and closes onto it, the two
                         // crossing over near the square.
@@ -6921,10 +6902,10 @@ enum Listings {
 
                     Text(icon.name)
                         .font(.size(12))
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(6)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
                 // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
                 // icon's own state, on a spring that goes a little past and back.
                 .controlState(.dragging) { $0.scale(1.18) }
@@ -6972,19 +6953,19 @@ enum Listings {
                     HStack {
                         Text(clock.0)
                             .font(.size(14))
-                            .horizontalAlignment(.start)
+                            .alignment(horizontal: .start)
 
                         Text(clock.1)
                             .font(.size(14))
                             .textColor(Palette.accent)
-                            .horizontalAlignment(.end)
+                            .alignment(horizontal: .end)
                             .horizontalTextAlignment(.end)
                     }
                     .spacing(12)
                 }
 
                 Button("Read again", policy: .ignoreWhileRunning) { try await read() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(10)
             .onCreated { try await read() }
@@ -7084,11 +7065,11 @@ enum Listings {
                         .shape(.roundedRectangle(32))
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text(pressed ? "Held down" : "Tapped \(taps) time\(taps == 1 ? "" : "s")")
                     .font(.size(14))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Words and a picture: the picture on the side chosen, the gap
                 // between them as the slider says - together, however wide; a
@@ -7099,11 +7080,11 @@ enum Listings {
                     .shows($shown)
                     .iconSide(side)
                     .iconSpacing(gap)
-                    .horizontalAlignment(wide ? .fill : .center)
+                    .alignment(horizontal: wide ? .fill : .center)
 
                 Picker(Self.sides, selection: $side) { "\($0)".titled }
                     .placeholder("Picture")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Slider($gap)
                     .minimum(0)
@@ -7111,7 +7092,7 @@ enum Listings {
 
                 Picker(Self.showings, selection: $shown) { "\($0)".titled }
                     .placeholder("Shows")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Full width", $wide)
 
@@ -7122,7 +7103,7 @@ enum Listings {
                     Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Slider($toolSize)
                     .minimum(10)
@@ -7144,7 +7125,7 @@ enum Listings {
                             Image(icon)
                                 .width(24)
                                 .height(24)
-                                .horizontalAlignment(.center)
+                                .alignment(horizontal: .center)
 
                             Text("\(icon)")
                                 .font(.caption)
@@ -7191,10 +7172,10 @@ enum Listings {
                     Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                         .width(24)
                         .height(24)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
             }
@@ -7255,7 +7236,7 @@ enum Listings {
                 Grid {
                     Text(item)
                         .font(.size(15))
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     TextField($typed)
                         .accessibilityIdentifier("identity.typed")
@@ -7297,7 +7278,7 @@ enum Listings {
                         .height(48)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Fit, fill or stretch")
 
@@ -7347,7 +7328,7 @@ enum Listings {
                     .spacing(4)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("One per theme")
 
@@ -7362,7 +7343,7 @@ enum Listings {
 
                     Text("a dark file beside it - switch the system between light and dark")
                         .font(.size(13))
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
 
@@ -7373,7 +7354,7 @@ enum Listings {
 
                     Text("one file, the same in both themes")
                         .font(.size(13))
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
 
@@ -7393,7 +7374,7 @@ enum Listings {
                     if device.honors(ImageContract.isAnimating) {
                         Toggle("Animating", isOn: $animates).kind(.switch)
                             .accessibilityIdentifier("image.animates")
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                 }
                 .spacing(12)
@@ -7444,7 +7425,7 @@ enum Listings {
                 RatingBar()
                     .maximum(tenStars ? 10 : 5)
                     .rating(4)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .control(stars)
 
                 SwitchRow("Ten stars", $tenStars)
@@ -7472,7 +7453,7 @@ enum Listings {
                 // The light reads the state itself; a lamp tapped lands on it.
                 TrafficLight()
                     .signal($signal)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("signal: \(signal)")
                     .font(.size(17))
@@ -7581,10 +7562,10 @@ enum Listings {
 
                 HStack {
                     Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
-                        .horizontalAlignment(.fill)
+                        .alignment(horizontal: .fill)
 
                     Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
-                        .horizontalAlignment(.fill)
+                        .alignment(horizontal: .fill)
                 }
                 .spacing(8)
 
@@ -7661,7 +7642,7 @@ enum Listings {
                     Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text("Layer one · a get")
                     .font(.size(11))
@@ -7837,7 +7818,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("+1") { counter += 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 boxed("Layer one · a get") {
                     Text("Counter \(counter)")
@@ -7887,22 +7868,22 @@ enum Listings {
                         .fill(Color(hex: 0xE53935))
                         .width(150)
                         .height(70)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .zIndex(redInFront ? 1 : 0)
 
                     Rectangle()
                         .fill(Color(hex: 0x1E88E5))
                         .width(150)
                         .height(70)
-                        .horizontalAlignment(.end)
+                        .alignment(horizontal: .end)
                         .zIndex(redInFront ? 0 : 1)
                 }
                 .height(70)
                 .maximumWidth(240)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Red in front", $redInFront)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -8115,15 +8096,15 @@ enum Listings {
                     Button("Pile") { arrangement = 2 }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
 
                 SwitchRow("Smooth curve", $smooth)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(2)
 
                 SwitchRow("The hand moves it", $byHand)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
@@ -8223,20 +8204,19 @@ enum Listings {
                         Image(card.icon)
                             .width(24)
                             .height(24)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(44)
                     .height(44)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
                         .font(.size(15).weight(.bold))
                         .textColor(Palette.onBrand)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(8)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
         }
         """#,
@@ -8291,7 +8271,7 @@ enum Listings {
                         // under way goes on as it was.
                         deal.spread = fanning ? 1 : 0
                     }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
@@ -8355,20 +8335,19 @@ enum Listings {
                         Image(card.icon)
                             .width(31)
                             .height(31)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(56)
                     .height(56)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
                         .font(.size(18).weight(.bold))
                         .textColor(Palette.onBrand)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(10)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
         }
         """#,
@@ -8505,8 +8484,7 @@ enum Listings {
                     // The ring turns for no build at all: the label says so, at
                     // the board's top corner.
                     DebugInfoLabel()
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .end, vertical: .top)
                         .margin(8)
                 }
                 .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
@@ -8519,7 +8497,7 @@ enum Listings {
                 Text("At rest on \(Self.cards[rested].name)")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(1)
 
                 HStack {
@@ -8531,11 +8509,11 @@ enum Listings {
 
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
                 Picker(Throwing.allCases, selection: $throwing) { $0.title }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(3)
 
                 HStack {
@@ -8562,7 +8540,7 @@ enum Listings {
                 .wraps(true)
                 .lineAlignment(.center)
                 .lineSpacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(4)
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
@@ -8683,7 +8661,7 @@ enum Listings {
                     // A dark strip under the words, so a caption reads over a
                     // picture of any color.
                     .background(Color(hex: 0x000000, opacity: 0.7))
-                    .verticalAlignment(.end)
+                    .alignment(vertical: .bottom)
                 }
                 // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
                 // the card is cut at its own room - the Web's reaches two points
@@ -8889,7 +8867,7 @@ enum Listings {
                     .lineWidth(1.5)
                     .shape(.roundedRectangle(14))
                     .padding(horizontal: 32, vertical: 36)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     // Once, as the render that brings the card in has walked the
                     // tree - its state and its environment are there to use.
                     .onCreated {
@@ -8942,13 +8920,13 @@ enum Listings {
                 // stands - a finger on it holds on - and the next move or throw
                 // comes to rest on a photo and a quarter turn.
                 SwitchRow("Snap", $snaps)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                 .gridRow(1)
 
                 // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
                 // the turn stay as they stand - no model of its own for each.
                 Button("Closer") { table.zoom = 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(2)
 
                 // A CONTROL ON A FIELD IS THAT AXIS: the thumb follows the fingers
@@ -9051,7 +9029,7 @@ enum Listings {
                 // An action as its words alone: a keyed style takes its box away, and it stays a button.
                 Button("Start the count again") { opened = 0 }
                     .style(.wordsAlone)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .isEnabled(enabled)
 
                 Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
@@ -9075,7 +9053,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Link("Open the Tap sample", address: GalleryLink.sample("tap"))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("links.tap")
 
                 SectionTitle("Given to this window")
@@ -9133,7 +9111,7 @@ enum Listings {
                         ZStack {
                             Text(Self.name(of: number))
                                 .font(.size(15))
-                                .verticalAlignment(.center)
+                                .alignment(vertical: .center)
                         }
                         .style(.card)
                         .padding(horizontal: 12, vertical: 8)
@@ -9202,8 +9180,7 @@ enum Listings {
                 Text(text)
                     .font(.size(13))
                     .textColor(color)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
             .style(.card)
             .background(.transparent)
@@ -9234,7 +9211,7 @@ enum Listings {
                     Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
                         .font(.size(13))
                         .textColor(Palette.accent)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
                 .gridRow(1)
@@ -9495,7 +9472,7 @@ enum Listings {
                     Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(0)
 
                 // One view per item, the item its identity - built as the
@@ -9505,12 +9482,12 @@ enum Listings {
                         Text("\(number)")
                             .font(.size(14))
                             .width(90)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
 
                         Text("\(number * number)")
                             .font(.size(13))
                             .textColor(Palette.subtle)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                     .spacing(12)
                     .padding(horizontal: 14, vertical: 10)
@@ -9597,7 +9574,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Button("Filters") { filtering = true }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .popover(isPresented: $filtering) {
                         VStack {
                             Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
@@ -9613,7 +9590,7 @@ enum Listings {
                     .textColor(Palette.accent)
             }
             .spacing(10)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         """#,
         "MailList": #"""
@@ -9895,7 +9872,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     SwitchRow("Traffic", $traffic)
@@ -9903,12 +9880,12 @@ enum Listings {
                     SwitchRow("Show me", $showsMe)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // Zoom and drag both off at once, which is what "locked" means to
                 // a user.
                 SwitchRow("Locked", $locked)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // The opening region is the INITIALIZER's, not an `.onCreated` act:
                 // written here it is kept until the platform's map has connected,
@@ -10037,9 +10014,9 @@ enum Listings {
                 SwitchRow("Clear glass", $clear)
                 SwitchRow("Glass answers the touch", $interactive)
                 Button("Change the color") { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                 Button("Blur, color, none") { ground = (ground + 1) % 3 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("materials.ground")
             }
             .spacing(10)
@@ -10058,8 +10035,7 @@ enum Listings {
             ZStack {
                 Text(name)
                     .font(.size(13).weight(.bold))
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
         }
         """#,
@@ -10332,16 +10308,16 @@ enum Listings {
                     .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                     Button("Close") { shown = false }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                     Button("Present another") { presentsAnother = true }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .sheet(isPresented: $presentsAnother) {
                             ModalPage(shown: $presentsAnother, depth: depth + 1)
                         }
 
                     Button("Present a stack") { presentsStack = true }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .sheet(isPresented: $presentsStack) {
                             StackSheet(shown: $presentsStack)
                         }
@@ -10353,7 +10329,7 @@ enum Listings {
                 }
                 .spacing(16)
                 .padding(24)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
         }
 
@@ -10392,7 +10368,7 @@ enum Listings {
 
                 Button("Present native modal") { nav.presentsPage = true }
                     .accessibilityIdentifier("modal.present")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text(nav.presentsPage ? "Presented" : "Nothing presented")
                     .font(.monospaced.size(13))
@@ -10470,7 +10446,7 @@ enum Listings {
                     .width($reach)
                     .height(24)
                     .cornerRadius(6)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 HStack {
                     // The law given here is this move's alone...
@@ -10496,7 +10472,7 @@ enum Listings {
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
                 .cornerRadius(wide ? 28 : 8)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .motionLaw(travels ? Self.law(law) : .none)
         }
 
@@ -10509,7 +10485,7 @@ enum Listings {
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
                 .cornerRadius(wide ? 28 : 8)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .motionLaw(Self.law(law))
                 .motionLaw(.none, .size)
         }
@@ -10595,14 +10571,14 @@ enum Listings {
                     opens("Colors", .colors)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     closes("Close fonts", .fonts)
                     closes("Close colors", .colors)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 VStack {
                     DebugInfoLabel()
@@ -10634,19 +10610,19 @@ enum Listings {
                     swatch(3)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("More gallery windows")
 
                 Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("scene.open")
 
                 Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("scene.close")
             }
             .spacing(12)
@@ -10769,7 +10745,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("Push a page") { nav.push(.level(1)) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // No act, no await, no question asked of the host: the answer is
                 // the state this page is reading.
@@ -10779,14 +10755,14 @@ enum Listings {
                     .horizontalTextAlignment(.center)
 
                 Button("Go home, and count the visit", action: goHome)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("Arrived home \(arrivals) time(s)")
                     .font(.size(13))
                     .horizontalTextAlignment(.center)
 
                 Button("Empty the stack") { nav.path = [] }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -10914,7 +10890,7 @@ enum Listings {
                         .gridRow(2)
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .horizontalTextAlignment(.center)
                         .gridRow(3)
 
@@ -10960,7 +10936,7 @@ enum Listings {
                         .gridRow(2)
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .horizontalTextAlignment(.center)
                         .gridRow(3)
 
@@ -11005,7 +10981,7 @@ enum Listings {
                         }
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .horizontalTextAlignment(.center)
                         .gridRow(3)
 
@@ -11055,7 +11031,7 @@ enum Listings {
                     Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
@@ -11092,7 +11068,7 @@ enum Listings {
 
                 Text("\(Int(celsius)) °C")
                     .font(.size(34).weight(.bold))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Slider($celsius)
                     .accessibilityIdentifier("onChanged.celsius")
@@ -11220,8 +11196,7 @@ enum Listings {
                 ZStack {
                     Text("An ellipse")
                         .font(.size(15))
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .padding(24)
                 .stroke(Palette.accent)
@@ -11408,7 +11383,7 @@ enum Listings {
                         .accessibilityLabel("Bring the box back")
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -11481,8 +11456,7 @@ enum Listings {
                         .cornerRadius(10)
                         .width(64)
                         .height(64)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                         // DRIVEN, both of them: the host reads the translation off
                         // the state every frame, and no report renders anything.
                         .translationX($liveX)
@@ -11551,7 +11525,7 @@ enum Listings {
                     .kind(.segmented)
 
                 Button("Put it back", action: putItBack)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                 // A SETPOINT, so the box TRAVELS home from wherever it was
                 // left - the same two states, written the other way.
             }
@@ -11672,7 +11646,7 @@ enum Listings {
                         .isEnabled(visits != 0)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 TextField($who)
                     .accessibilityIdentifier("persistent-state.who")
@@ -11702,7 +11676,7 @@ enum Listings {
                     .height(88)
 
                 Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
         }
@@ -11723,7 +11697,7 @@ enum Listings {
                         .isEnabled(!selectedRowIDs.isEmpty)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(0)
 
                 // A Set binding: as many selected as the user likes.
@@ -11782,7 +11756,7 @@ enum Listings {
                 // Only where the platform opens a list at the program's asking.
                 if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
                     Button("Open the list") { showing = true }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
 
                 // The same selection, offered as segments and as radio buttons.
@@ -11830,8 +11804,7 @@ enum Listings {
                         .cornerRadius(10)
                         .width(80)
                         .height(80)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                         .scale(pinch)
                         .rotation(turn)
                 }
@@ -11867,7 +11840,7 @@ enum Listings {
                     .horizontalTextAlignment(.center)
 
                 Button("Back as it was", action: backAsItWas)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -11995,7 +11968,7 @@ enum Listings {
                     .height(28)
 
                 Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
             .onCreated {
@@ -12066,14 +12039,14 @@ enum Listings {
                 PositionDots(count: Self.steps.count, position: step)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 PositionDots(count: Self.steps.count, position: step)
                     .dotShape(.square)
                     .dotSize(10)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // The room between the dots apart from their size: the slider
                 // writes `room`, which only the row reads, and the dots stay ten
@@ -12084,7 +12057,7 @@ enum Listings {
                     .spacing($room)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Slider($room)
                     .accessibilityIdentifier("positionDots.spacing")
@@ -12092,7 +12065,7 @@ enum Listings {
                     .minimum(2)
                     .maximum(30)
                     .width(200)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Each item's own mark - its letter, or a picture - the current
                 // one whole and the others faded, the position from the state
@@ -12101,14 +12074,14 @@ enum Listings {
                     Text(String(step.prefix(1)))
                         .font(.size(13).weight(.bold))
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 PositionDots(Self.steps, position: $step) { _ in
                     Image("menu_star.png")
                         .width(14)
                         .height(14)
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     Button("Back") { step -= 1 }
@@ -12118,7 +12091,7 @@ enum Listings {
                         .isEnabled(step < Self.steps.count - 1)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // Twelve items twice, at two caps. `maximumVisible` is a ceiling
                 // on the DOTS and not on the items: `count` is twelve in both
@@ -12127,31 +12100,31 @@ enum Listings {
                 Text("Twelve items, maximumVisible(12)")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 PositionDots(count: 12, position: step)
                     .maximumVisible(12)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("The same twelve, maximumVisible(\(Int(cap)))")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 PositionDots(count: 12, position: step)
                     .maximumVisible(Int(cap))
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Stepper($cap)
                     .accessibilityIdentifier("positionDots.cap")
                     .accessibilityLabel("How many dots")
                     .minimum(4)
                     .maximum(12)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // One item twice. `hidesForSingleItem` is true by default: the
                 // left-hand one says so and draws NOTHING at all - a lone dot says
@@ -12168,7 +12141,7 @@ enum Listings {
                             .hidesForSingleItem(true)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     }
                     .spacing(6)
 
@@ -12182,12 +12155,12 @@ enum Listings {
                             .hidesForSingleItem(false)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     }
                     .spacing(6)
                 }
                 .spacing(32)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -12217,7 +12190,7 @@ enum Listings {
                     .minimum(0)
                     .maximum(steps)
                     .step(1)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("What is left")
 
@@ -12256,7 +12229,7 @@ enum Listings {
                 VStack {
                     Button("Another visit") { profile.visits += 1 }
                         .accessibilityIdentifier("propertyReads.visit")
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
 
                 VStack {
@@ -12333,7 +12306,7 @@ enum Listings {
                     button("Pulse") { pulses += 1 }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // 1. A STATE BY BINDING: the child's engine follows `pulses` through
                 //    the binding it was handed. Pulse wakes the engine, which writes
@@ -12520,7 +12493,7 @@ enum Listings {
                     Button("Change right") { right += 1 }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // TWO OF THEM, because the reading is only worth anything against
                 // another: one panel answers and the other stands still, and the
@@ -12731,7 +12704,7 @@ enum Listings {
                     Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
                         .font(.size(13))
                         .textColor(Palette.accent)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
                 .gridRow(0)
@@ -12786,7 +12759,7 @@ enum Listings {
                         Grid {
                             Text(row)
                                 .font(.size(15))
-                                .verticalAlignment(.center)
+                                .alignment(vertical: .center)
                                 .gridColumn(0)
 
                             Button("Delete") { remove(row) }
@@ -12836,7 +12809,7 @@ enum Listings {
                         Text("Tile \(tile)")
                             .font(.size(13))
                             .horizontalTextAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                             .width(140)
                             .height(100)
                             .background(Palette.well)
@@ -12898,7 +12871,7 @@ enum Listings {
             .rowSpacing(10)
             // The bands are as tall as they need to be, so the pair sits in the
             // middle of whatever height the window gave the cell.
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
         }
         """#,
         "RowEditingSample": #"""
@@ -13099,7 +13072,7 @@ enum Listings {
                 DebugInfoLabel()
 
                 Button("Count \(counter)") { counter += 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // CARRIED: built with a constant, reading nothing.
                 Block(caption: "a constant", value: "fixed", tint: Palette.accent)
@@ -13246,11 +13219,11 @@ enum Listings {
         var body: some View {
             VStack {
                 Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("scene.scratchpad")
 
                 Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("scene.about")
 
                 VStack {
@@ -13326,7 +13299,7 @@ enum Listings {
                             .accessibilityIdentifier("scratchpad.closeScene")
                     }
                     .spacing(10)
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
                 }
                 .spacing(10)
                 .padding(16)
@@ -13454,7 +13427,7 @@ enum Listings {
 
                 Button("Clear the box") { query = "" }
                     .isEnabled(!query.isEmpty)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
             // The box goes in the page's title slot. It is an ordinary view in the
@@ -13466,7 +13439,7 @@ enum Listings {
                     .placeholder("Search the list")
                     .textColor(Palette.text)
                     .placeholderColor(Palette.subtle)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
         }
 
@@ -13588,14 +13561,14 @@ enum Listings {
                     .width(150)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
                     .font(.size(15))
                     .horizontalTextAlignment(.center)
 
                 SwitchRow("Describe the second button", $described)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A heading is what this says it is")
 
@@ -13615,7 +13588,7 @@ enum Listings {
                 .spacing(4)
 
                 SwitchRow("Read the first as a heading", $largeIsHeading)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("One thing made of parts")
 
@@ -13631,7 +13604,7 @@ enum Listings {
                     }
                 }
                 .spacing(4)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("semantics.rating")
                 .accessibilityLabel("Rating")
                 .accessibilityRole(.adjustable)
@@ -13653,7 +13626,7 @@ enum Listings {
                 // view can hold.
                 Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
                     .accessibilityIdentifier("semantics.announce")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // Shown as well as said: with no screen reader running there is
                 // nothing to see otherwise, and what was said is the point.
@@ -13699,7 +13672,7 @@ enum Listings {
                     .accessibilityPresence(.hiddenWithContents)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // A rule is decoration: a stop that would waste the user's time.
                 Surface(Palette.outline)
@@ -13716,10 +13689,10 @@ enum Listings {
                         .accessibilityPresence(homeLeftOut ? .hidden : .element)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Leave the Home picture out", $homeLeftOut)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -13795,7 +13768,7 @@ enum Listings {
                         .height(56)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // A capsule's ends stay round at every size: wide, tall, or square.
                 HStack {
@@ -13810,7 +13783,7 @@ enum Listings {
                         .height(80)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Stroked")
 
@@ -13868,7 +13841,7 @@ enum Listings {
                     .spacing(28)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Where the dashes start")
 
@@ -13892,7 +13865,7 @@ enum Listings {
                         .height(8)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("How far a sharp corner reaches")
 
@@ -13917,7 +13890,7 @@ enum Listings {
                         .height(72)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("An outline that crosses itself")
 
@@ -13926,10 +13899,10 @@ enum Listings {
                     .fillRule(evenOdd ? .evenOdd : .nonzero)
                     .width(56)
                     .height(56)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Even-odd fill", $evenOdd)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("Made of a material")
 
@@ -13966,8 +13939,7 @@ enum Listings {
                             .height(64)
                     }
                     .spacing(16)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                 }
                 .height(100)
                 .shape(.roundedRectangle(14))
@@ -14051,8 +14023,7 @@ enum Listings {
                         }
                     }
                     .spacing(8)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
             }
             .height(150)
@@ -14194,7 +14165,7 @@ enum Listings {
                         .font(.size(13))
                         .textColor(Palette.accent)
                         .accessibilityIdentifier("loading.short.asked")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
 
@@ -14328,16 +14299,16 @@ enum Listings {
                     .font(.size(14))
 
                 SwitchRow("Menu open", nav.$menuOpen)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Menu button", nav.$showsMenuButton)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // Where the platform places the menu for the room, as the split
                 // view writes it.
                 Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
                     .font(.size(14))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
                     Toggle(nav.$listsHiddenRow).kind(.switch)
@@ -14348,12 +14319,12 @@ enum Listings {
                         ? "The menu lists \"Not in the list\""
                         : "The menu does not list it")
                         .font(.size(14))
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(10)
 
                 Button("Go there anyway") { nav.open(.hidden) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -14388,7 +14359,7 @@ enum Listings {
                         .background(Palette.well)
                         .minimumWidth(240)
                         .maximumWidth(120)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .accessibilityIdentifier("sizing.floor"))
 
                 // The pair is the point: both ask for 80 high, and only the one
@@ -14399,14 +14370,14 @@ enum Listings {
                             .fill(Palette.outline)
                             .width(60)
                             .height(80)
-                            .verticalAlignment(.start)
+                            .alignment(vertical: .top)
 
                         Rectangle()
                             .fill(Palette.accent)
                             .width(60)
                             .height(80)
                             .maximumHeight(32)
-                            .verticalAlignment(.start)
+                            .alignment(vertical: .top)
                     }
                     .spacing(10))
 
@@ -14480,7 +14451,7 @@ enum Listings {
                 Toggle("Sound", isOn: $soundOn).kind(.switch)
                     .accessibilityIdentifier("slider.sound")
                     .tint(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -14502,7 +14473,7 @@ enum Listings {
                 Toggle("Working", isOn: $loading).kind(.switch)
                     .accessibilityIdentifier("spinner.loading")
                     .tint(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
             }
             .spacing(12)
@@ -14602,7 +14573,7 @@ enum Listings {
 
                 Button("Present the stack") { presented = true }
                     .accessibilityIdentifier("sheets.stack")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .sheet(isPresented: $presented) {
                         DraftSheet(said: $said)
                     }
@@ -14722,16 +14693,16 @@ enum Listings {
                 // Where a child sits in the room its stack gives it.
                 VStack {
                     StackCell(text: "start")
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
 
                     StackCell(text: "center")
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                     StackCell(text: "end")
-                        .horizontalAlignment(.end)
+                        .alignment(horizontal: .end)
 
                     StackCell(text: "fill")
-                        .horizontalAlignment(.fill)
+                        .alignment(horizontal: .fill)
                 }
                 .spacing(8)
 
@@ -14742,10 +14713,10 @@ enum Listings {
                 HStack {
                     Text("Total")
                         .font(.size(13))
-                        .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                        .alignment(vertical: onBaseline ? .firstBaseline : .center)
                     Text("€120")
                         .font(.size(34).weight(.bold))
-                        .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                        .alignment(vertical: onBaseline ? .firstBaseline : .center)
                 }
                 .spacing(8)
 
@@ -14773,7 +14744,7 @@ enum Listings {
                     StackCell(text: "Send")
                 }
                 .spacing(8)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
                 Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
                     .accessibilityIdentifier("stackLayout.asksAGap")
@@ -14948,7 +14919,7 @@ enum Listings {
                         .isEnabled(!basket.items.isEmpty)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 NoteRow(basket: $basket)
 
@@ -14991,7 +14962,7 @@ enum Listings {
                             .isEnabled(counter != 0)
                     }
                     .spacing(12)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     ZStack {
                         VStack {
@@ -15047,7 +15018,7 @@ enum Listings {
                     .minimum(1)
                     .maximum(12)
                     .step(1)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A bigger step")
 
@@ -15059,13 +15030,13 @@ enum Listings {
                     .minimum(1)
                     .maximum(12)
                     .step(5)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .onValueChanged { value in servings = value }
 
                 // One write: the value is the new one at once, the motion under
                 // the steppers is smooth, and each shows its steps alone on the way.
                 Button(servings < 7 ? "Twelve" : "One") { servings = servings < 7 ? 12 : 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -15091,7 +15062,7 @@ enum Listings {
                     Button("Cancel") {}.style(look)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // A style can say what a control looks like in a STATE; hearing
                 // the control enter one is what .onControlStateChanged is for, next
@@ -15099,14 +15070,14 @@ enum Listings {
                 Button(enabled ? "Enabled" : "Disabled") {}
                     .style(look)
                     .isEnabled(enabled)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Toggle("Enabled", isOn: $enabled).kind(.switch)
                     .accessibilityIdentifier("styles.enabled")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Toggle("Platform look", isOn: $platformLook).kind(.switch)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A style for a role")
 
@@ -15117,7 +15088,7 @@ enum Listings {
                     Button("Delete") {}.style(look).role(.destructive)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("A style for a kind of picker")
 
@@ -15126,7 +15097,7 @@ enum Listings {
                 Picker(["Day", "Week", "Month"], selection: $span) { $0 }
                     .kind(.segmented)
                     .style(platformLook ? .platform : nil)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A style asked for by name")
 
@@ -15177,7 +15148,7 @@ enum Listings {
                 }
             }
             .spacing(12)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         """#,
         "SurfaceSample": #"""
@@ -15246,8 +15217,7 @@ enum Listings {
                 // Clear, only outlined, it still hears a tap anywhere on it.
                 ZStack {
                     Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                     Surface()
                         .shape(.roundedRectangle(14))
                         .stroke(Palette.outline)
@@ -15269,8 +15239,7 @@ enum Listings {
                     .margin(12)
                 Text(name)
                     .font(.size(12).weight(.bold))
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
         }
         """#,
@@ -15354,7 +15323,7 @@ enum Listings {
 
                 Button("Present the tabs") { presented = true }
                     .accessibilityIdentifier("sheets.tabs")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .sheet(isPresented: $presented) {
                         MailSheet(said: $said, bound: bound)
                     }
@@ -15457,7 +15426,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Button("Open the tabs") { nav.open(.tabs) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -15560,7 +15529,7 @@ enum Listings {
                     }
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
@@ -15572,7 +15541,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
             .onDestroying { running = false }
@@ -15616,7 +15585,7 @@ enum Listings {
                             .growsWithText(true)
                     }
                     .spacing(4)
-                    .verticalAlignment(.start)
+                    .alignment(vertical: .top)
                     .gridColumn(1)
                 }
                 .columns(.fill, .fill)
@@ -15628,7 +15597,7 @@ enum Listings {
                     .horizontalTextAlignment(.center)
 
                 Button("Clear") { draft = "" }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .isEnabled(!draft.isEmpty)
             }
             .spacing(12)
@@ -15702,7 +15671,7 @@ enum Listings {
                 // A count past the words' end is held to them: `.max` selects
                 // the lot, and a start at their end puts the caret after them.
                 Button(selection.count == 0 ? "Select the lot" : "Clear the selection", action: selectOrClear)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 TextField("read only")
                     .accessibilityIdentifier("entry.readOnly")
@@ -15718,7 +15687,7 @@ enum Listings {
 
                 Toggle("Hidden", isOn: $hidden).kind(.switch)
                     .accessibilityIdentifier("entry.hidden")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 // The keyboard the platform brings up, a cap on the length, and
                 // what the return key does when it is pressed.
@@ -15801,7 +15770,7 @@ enum Listings {
                     .font(.size(16))
                     .maximumLines(2)
                     .width(260)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 Text("Letters spaced out")
                     .font(.size(16))
@@ -15954,7 +15923,7 @@ enum Listings {
                     Button("Reset") { ticker.reset() }
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
@@ -15965,7 +15934,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -16005,7 +15974,7 @@ enum Listings {
                     Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("One-way, written back by hand")
 
@@ -16035,7 +16004,7 @@ enum Listings {
         @State private var showsWords = true
         @State private var boldWords = false
         @State private var form = ToggleKind.automatic
-        @State private var alignment = Alignment.fill
+        @State private var alignment = HorizontalAlignment.fill
         @State private var said = "not flipped yet"
         @State private var extras = [false, false, false]
         @State private var locked = false
@@ -16044,7 +16013,7 @@ enum Listings {
         @State private var fillsWhileOn = false
 
         static let forms: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
-        static let alignments: [Alignment] = [.fill, .start, .center, .end]
+        static let alignments: [HorizontalAlignment] = [.fill, .start, .center, .end]
 
         var body: some View {
             VStack {
@@ -16068,7 +16037,7 @@ enum Listings {
                     .onToggled { on in said = on ? "flipped on" : "flipped off" }
                     // Filling its row, a switch's words stand at the start and
                     // the switch at the end; aligned, it is as wide as the two.
-                    .horizontalAlignment($alignment)
+                    .alignment(horizontal: $alignment)
 
                 Toggle("Words beside it", isOn: $showsWords)
                     .accessibilityIdentifier("toggle.words")
@@ -16696,8 +16665,7 @@ enum Listings {
                             .textColor(Palette.onBrand)
                             .background(Palette.brand)
                             .padding(horizontal: 24, vertical: 12)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                             .onTapped { child += 1 }
                     }
                     .padding(16)
@@ -16708,7 +16676,7 @@ enum Listings {
 
                 Text("below \(below)   child \(child)")
                     .font(.size(13))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
                     SwitchRow("Children too", $childrenToo)
@@ -16716,10 +16684,10 @@ enum Listings {
                     SwitchRow("Disabled", $disabled)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Button("Reset") { below = 0; child = 0 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(12)
         }
@@ -16821,12 +16789,12 @@ enum Listings {
                     Text(transformed ? "every transform on" : "plain squares")
                         .font(.size(12))
                         .textColor(Palette.subtle)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     DebugInfoLabel()
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // The same two parts in both chains; only the order differs, so
                 // the only thing the row shows is that order is what a chain MEANS.
@@ -16842,7 +16810,7 @@ enum Listings {
                         "move, then rotate")
                 }
                 .spacing(44)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     piece(box(Family.turn).rotation(transformed ? 20 : 0), "rotation")
@@ -16857,14 +16825,14 @@ enum Listings {
                         "anchor 0,0")
                 }
                 .spacing(24)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
                     piece(box(Family.turn).transform(transformed ? .tilt(55) : .identity), "tilt, flat")
                     piece(box(Family.turn).transform(transformed ? .turn(55) : .identity), "turn, flat")
                 }
                 .spacing(24)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 // The same square and the same factor three times, so the only
                 // thing the row shows is which axis each modifier reaches - and a
@@ -16877,7 +16845,7 @@ enum Listings {
                     piece(box(Family.size).scaleY(transformed ? 1.6 : 1), "scaleY")
                 }
                 .spacing(44)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(22)
         }
@@ -16940,7 +16908,7 @@ enum Listings {
                         ZStack {
                             Text("Note \(number)")
                                 .font(.size(15))
-                                .verticalAlignment(.center)
+                                .alignment(vertical: .center)
                         }
                         .style(.card)
                         .padding(horizontal: 12, vertical: 8)
@@ -17181,7 +17149,7 @@ enum Listings {
                         Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                     }
                     .spacing(8)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                 }
                 .spacing(4)
                 .gridRow(0)
@@ -17214,7 +17182,7 @@ enum Listings {
                     .gridRow(2)
 
                 Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(3)
 
                 Text(answer)
@@ -17337,12 +17305,12 @@ enum Listings {
 
                 ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
                     Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                         .accessibilityIdentifier("windows.edit.\(entry.offset + 1)")
                 }
 
                 Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("windows.open")
 
                 Text(said)
@@ -17438,7 +17406,7 @@ enum Listings {
             .overlays {
                 if onThisPage {
                     WindowNotice(words: "Over this page", shown: $onThisPage)
-                        .verticalAlignment(.end)
+                        .alignment(vertical: .bottom)
                 }
             }
             .sheet(isPresented: $sheetShown) {
@@ -17459,8 +17427,7 @@ enum Listings {
             var body: some View {
                 Toggle("Over this sheet", isOn: $noticed).kind(.switch)
                     .accessibilityIdentifier("window.overlay.sheet.notice")
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                     .overlays {
                         if noticed {
                             WindowNotice(words: "Over this sheet", shown: $noticed)
@@ -17480,7 +17447,7 @@ enum Listings {
                 HStack {
                     Text(words)
                         .textColor(.white)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                     Button("Dismiss") { shown = false }
                         .accessibilityIdentifier("window.overlay.dismiss")
                 }
@@ -17489,8 +17456,7 @@ enum Listings {
                 .background(Palette.accent)
                 .shape(.roundedRectangle(10))
                 .margin(12)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .center, vertical: .top)
             }
         }
         """#,
@@ -17549,14 +17515,14 @@ enum Listings {
                         .font(.size(13))
                         .textColor(Palette.subtle)
                         .width(110)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Text(value)
                         .font(.size(24).weight(.bold))
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
         }
         """#,

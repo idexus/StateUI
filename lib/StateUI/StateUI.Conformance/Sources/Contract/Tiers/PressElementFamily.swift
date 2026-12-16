@@ -21,7 +21,7 @@
                             .onReleased { heard.values.append("released") }
                             .width(120).height(40).id("button")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let button = try s.element("button")
 
@@ -44,7 +44,7 @@
                             .onEvent(PressElementContract.released) { heard.values.append("completed") }
                             .width(200).id("slider")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let slider = try s.element("slider")
 

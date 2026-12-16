@@ -185,7 +185,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let words = State(wrappedValue: "Wi-Fi")
         let host = AppKitRuntime.running {
             VStack {
-                Toggle(words.wrappedValue, isOn: true).kind(.switch).horizontalAlignment(.start)
+                Toggle(words.wrappedValue, isOn: true).kind(.switch).alignment(horizontal: .start)
             }
             .motionLaw(.none)
         }
@@ -211,7 +211,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let words = State(wrappedValue: "Wi-Fi")
         Renderer.shared.setApplication(OneWindowApplication {
             VStack {
-                Toggle(words.wrappedValue, isOn: true).kind(.switch).horizontalAlignment(.start)
+                Toggle(words.wrappedValue, isOn: true).kind(.switch).alignment(horizontal: .start)
             }
             .motionLaw(.eased(.milliseconds(1000), curve: .linear))
         })

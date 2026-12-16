@@ -24,7 +24,7 @@ struct SpinnerSample: SampleContent, ExampleContent {
             Toggle("Working", isOn: $loading).kind(.switch)
                 .accessibilityIdentifier("spinner.loading")
                 .tint(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
         }
         .spacing(12)

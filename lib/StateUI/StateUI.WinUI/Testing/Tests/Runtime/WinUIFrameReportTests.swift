@@ -24,8 +24,7 @@ final class WinUIFrameReportTests: XCTestCase {
                         .height(60)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { !heard.values.isEmpty }
 
@@ -50,8 +49,7 @@ final class WinUIFrameReportTests: XCTestCase {
                             .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             shown.wrappedValue = true
             host.settle { heard.values.count >= 2 || heard.values.first?[2] == 120 }
@@ -110,8 +108,7 @@ final class WinUIFrameReportTests: XCTestCase {
                     }
                     .width(200).height(300)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             host.settle { !heard.values.isEmpty }

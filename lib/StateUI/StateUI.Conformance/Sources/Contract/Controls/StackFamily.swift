@@ -30,13 +30,11 @@
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                             .id("cell")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .id("stack")
                     Button("Rotate") { vertical.wrappedValue = true }.id("rotate")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let place = { frames.values.last.map(ViewFrameReport.place) }
             s.settle { place() == [20, 0, 20, 20] }

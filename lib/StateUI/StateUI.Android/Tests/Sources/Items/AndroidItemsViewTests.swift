@@ -34,8 +34,7 @@ final class AndroidItemsViewTests: XCTestCase {
                         .width(200).height(300)
                 }
                 .spacing(0)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             defer { driver.close() }
             let host = try XCTUnwrap(driver.runtime)

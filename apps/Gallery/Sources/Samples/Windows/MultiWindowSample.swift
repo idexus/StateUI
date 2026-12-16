@@ -41,14 +41,14 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 opens("Colors", .colors)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 closes("Close fonts", .fonts)
                 closes("Close colors", .colors)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             VStack {
                 DebugInfoLabel()
@@ -80,19 +80,19 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 swatch(3)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("More gallery windows")
 
             Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.open")
 
             Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.close")
         }
         .spacing(12)

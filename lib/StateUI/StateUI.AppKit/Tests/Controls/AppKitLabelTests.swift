@@ -22,8 +22,7 @@ final class AppKitLabelTests: XCTestCase {
                 }
                 Label("Synced", icon: .mail).iconSize(28)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         try XCTUnwrap(host.windowsForTesting.first?.window?.contentView).layoutSubtreeIfNeeded()

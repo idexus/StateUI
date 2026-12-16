@@ -31,7 +31,7 @@ private struct SummedOffTheUIThread: ExampleContent {
             }
         }
         .spacing(12)
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
     // listing: end
 

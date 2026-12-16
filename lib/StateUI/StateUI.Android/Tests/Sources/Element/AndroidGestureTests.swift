@@ -175,7 +175,7 @@ final class AndroidGestureTests: XCTestCase {
                     Rectangle()
                         .fill(.blue)
                 }
-                .width(100).height(100).horizontalAlignment(.start).verticalAlignment(.start)
+                .width(100).height(100).alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -211,7 +211,7 @@ final class AndroidGestureTests: XCTestCase {
                         .onTapped { heard.values.append("tapped") }
                         .height(100)
                 }
-                .spacing(0).width(200).horizontalAlignment(.start).verticalAlignment(.start)
+                .spacing(0).width(200).alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             // A view's own click comes in a message of the UI thread's own, posted to a view in a window.
@@ -252,7 +252,7 @@ final class AndroidGestureTests: XCTestCase {
                     }
                     .spacing(0)
                 }
-                .spacing(0).width(200).horizontalAlignment(.start).verticalAlignment(.start)
+                .spacing(0).width(200).alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
@@ -277,9 +277,9 @@ final class AndroidGestureTests: XCTestCase {
                         .fill(.red)
                         .onPinchUpdated { if $0.phase != .changed { heard.values.append("\($0.phase)") } }
                         .width(400).height(200)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
-                .width(540).horizontalAlignment(.start).verticalAlignment(.start)
+                .width(540).alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -381,8 +381,7 @@ final class AndroidGestureTests: XCTestCase {
                 .interaction(.value(offset.projectedValue, gesture: .translation(.horizontal)).range(0...200).release(.stay))
                 .width(100)
                 .height(100)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
                 .motionLaw(.none, for: offset.projectedValue)
             }
             host.layOut()
@@ -409,8 +408,7 @@ final class AndroidGestureTests: XCTestCase {
                     .fill(.red)
                     .width(100)
                     .height(100)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start))
+                    .alignment(horizontal: .start, vertical: .top))
         }
         host.layOut()
         return (host, try XCTUnwrap(host.views(AndroidShapeView.self).first))

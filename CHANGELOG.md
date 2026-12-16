@@ -7,10 +7,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first twelve entries below come first for whoever moves over. The compiler names every place for nine of them;
+The first thirteen entries below come first for whoever moves over. The compiler names every place for ten of them;
 three build as they stand and change what runs.
 
-An application's sources move for a scroller's bars named by their axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
+An application's sources move for where a view sits and a scroller's bars, each named by its axis, a close that may
+be refused (`WindowError.closeRefused`), a field's caret and
 selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise.
 
@@ -18,6 +19,16 @@ A test's sources move for an act made by its name (`UserAction`) and the test wi
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail.
 
+- **Where a view sits is one modifier, a label for each axis.** `.alignment(horizontal:vertical:)` replaces
+  `.horizontalAlignment(_:)` and `.verticalAlignment(_:)`, and `HorizontalAlignment` and `VerticalAlignment` replace
+  `Alignment`: write `.alignment(horizontal: .end)` where `.horizontalAlignment(.end)` stood, `.alignment(vertical:
+  .top)` where `.verticalAlignment(.start)` stood, `.alignment(vertical: .bottom)` for `.end`, and both in one call,
+  `.alignment(horizontal: $side, vertical: .center)`, a value or a state for each. Across, `start`, `center`, `end`
+  and `fill`, which follow the writing direction; down, `top`, `center`, `bottom`, `fill` and `firstBaseline`. A
+  horizontal `.firstBaseline` stood as `.start`, and is written so. A label left out leaves its axis where it sits, and
+  a style takes the values alike. A state of `Alignment` used on both axes becomes one state for each, or a conversion
+  from one. `ViewContract.horizontalAlignment` and `.verticalAlignment` keep their names and their numbers.
+  [Layout](docs/interface/layout.md)
 - **A scroller's bars are named by their axis.** `.scrollIndicator(horizontal:vertical:)` replaces
   `.horizontalScrollIndicator(_:)` and `.verticalScrollIndicator(_:)`: write `.scrollIndicator(vertical: .never)` where
   `.verticalScrollIndicator(.never)` stood, and both bars in one call, `.scrollIndicator(horizontal: .visible,

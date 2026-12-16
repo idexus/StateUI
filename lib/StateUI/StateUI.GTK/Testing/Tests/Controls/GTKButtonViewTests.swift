@@ -26,8 +26,7 @@ final class GTKButtonViewTests: XCTestCase {
                     Toggle("On", isOn: true).kind(.button)
                     Toggle("On", isOn: false).kind(.button)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let buttons = host.views(GTKToggleButtonView.self)
@@ -47,8 +46,7 @@ final class GTKButtonViewTests: XCTestCase {
                     Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                         .textColor(Color(hex: 0xFF0000)).background(.transparent)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let toggle = host.views(GTKToggleButtonView.self)
@@ -240,7 +238,7 @@ final class GTKButtonViewTests: XCTestCase {
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             for button in host.views(GTKButtonView.self) {
@@ -278,8 +276,7 @@ final class GTKButtonViewTests: XCTestCase {
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let heights = host.views(GTKButtonView.self).map(\.frame.height)
@@ -317,7 +314,7 @@ final class GTKButtonViewTests: XCTestCase {
     func testAWideButtonsPictureStandsBesideItsWordsInItsMiddle() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                VStack { Button("Media").icon("test_dot.png").horizontalAlignment(.fill) }
+                VStack { Button("Media").icon("test_dot.png").alignment(horizontal: .fill) }
             }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let picture = try XCTUnwrap(button.picture?.widget)
@@ -404,8 +401,8 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
-                        .horizontalAlignment(.start)
-                    Image(.info).width(14).height(14).horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                    Image(.info).width(14).height(14).alignment(horizontal: .start)
                 }
             }
             host.layOut()

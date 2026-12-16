@@ -75,7 +75,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
             // A count past the words' end is held to them: `.max` selects
             // the lot, and a start at their end puts the caret after them.
             Button(selection.count == 0 ? "Select the lot" : "Clear the selection", action: selectOrClear)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             TextField("read only")
                 .accessibilityIdentifier("entry.readOnly")
@@ -91,7 +91,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
 
             Toggle("Hidden", isOn: $hidden).kind(.switch)
                 .accessibilityIdentifier("entry.hidden")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // The keyboard the platform brings up, a cap on the length, and
             // what the return key does when it is pressed.

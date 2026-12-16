@@ -99,8 +99,7 @@ final class WinUIDirectionTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack { AnyView(content()).width(100).layoutDirection(.rightToLeft) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
             host.settle { stack.pixels(at: [points[0]]) != [0] }

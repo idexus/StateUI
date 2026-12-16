@@ -66,8 +66,7 @@ final class UIKitButtonLookTests: XCTestCase {
                 Button("Erase").role(.destructive).textColor(.blue)
                 Button("Plain")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -121,8 +120,7 @@ final class UIKitButtonLookTests: XCTestCase {
                 Toggle("Lock", isOn: true).kind(.button).tint(blue).icon(.lock).shows(.iconOnly)
                 Toggle("Lock", isOn: false).kind(.button).tint(blue).icon(.lock).shows(.iconOnly)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -145,8 +143,7 @@ final class UIKitButtonLookTests: XCTestCase {
                     .background(.transparent)
                 Toggle("Info", isOn: false).kind(.button).icon(.info).shows(.iconOnly).textColor(green)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -171,8 +168,7 @@ final class UIKitButtonLookTests: XCTestCase {
                 Button("Dot").icon(.bytes(Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
                     .iconSize(15)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -192,8 +188,7 @@ final class UIKitButtonLookTests: XCTestCase {
                 Button("Info").icon(.info).shows(.iconOnly).iconSize(14)
                 Image(.info).width(14).height(14)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -287,8 +282,7 @@ private struct StyledButtons: View {
             Button("Save").style(platform ? .platform : nil)
             Button("Save").style(.platform)
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
         .onCreated {
             application.styles = StyleSheet {
                 Style<Button>()
@@ -316,8 +310,7 @@ private struct LitButton: View {
             .background(lit ? .red : .blue)
             .lineWidth(0)
             .padding(horizontal: 22, vertical: 10)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
     }
 }
 

@@ -32,8 +32,7 @@ final class WinUIBrushTests: XCTestCase {
                     Text("").background(circle).width(200).height(100)
                     Button("").background(circle).width(200).height(100)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let painted: [WinUIView] = [
                 try XCTUnwrap(host.views(WinUIZStackView.self).first), try XCTUnwrap(host.views(WinUIShapeView.self).first),
@@ -62,8 +61,7 @@ final class WinUIBrushTests: XCTestCase {
                         .width(40)
                         .height(40)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let figures = host.views(WinUIShapeView.self)
             XCTAssertEqual(figures.count, 2)
@@ -83,8 +81,7 @@ final class WinUIBrushTests: XCTestCase {
                 VStack {
                     ZStack {}.background(circle).width(tall.wrappedValue ? 100 : 200).height(tall.wrappedValue ? 200 : 100)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(WinUIZStackView.self).first)
 

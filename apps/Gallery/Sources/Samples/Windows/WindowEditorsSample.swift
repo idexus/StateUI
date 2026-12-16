@@ -39,12 +39,12 @@ struct WindowEditorsSample: SampleContent, ExampleContent {
 
             ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
                 Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("windows.edit.\(entry.offset + 1)")
             }
 
             Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("windows.open")
 
             Text(said)

@@ -54,13 +54,13 @@ struct LightTableSample: SampleContent, ExampleContent {
             // stands - a finger on it holds on - and the next move or throw
             // comes to rest on a photo and a quarter turn.
             SwitchRow("Snap", $snaps)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             .gridRow(1)
 
             // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
             // the turn stay as they stand - no model of its own for each.
             Button("Closer") { table.zoom = 1 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
             // A CONTROL ON A FIELD IS THAT AXIS: the thumb follows the fingers

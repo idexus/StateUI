@@ -8,16 +8,15 @@
 ///             .fill(.cornflowerBlue)
 ///
 ///         Text("Bottom right")
-///             .horizontalAlignment(.end)
-///             .verticalAlignment(.end)
+///             .alignment(horizontal: .end, vertical: .bottom)
 ///
 ///         Text("Right half")
 ///             .area(.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)))
 ///     }
 ///     .height(160)
 ///
-/// A child stands in its area by its own `horizontalAlignment` and
-/// `verticalAlignment`, as in any layout, and fills it unless it says
+/// A child stands in its area by its own `alignment(horizontal:vertical:)`,
+/// as in any layout, and fills it unless it says
 /// otherwise. A later child is drawn over an earlier one; `zIndex` reorders
 /// them without moving anything.
 public struct ZStack: LayoutElement, ElementView, PaddingElement {

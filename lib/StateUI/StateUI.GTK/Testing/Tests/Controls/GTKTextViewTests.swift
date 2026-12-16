@@ -106,8 +106,7 @@ final class GTKTextViewTests: XCTestCase {
                     Text("7").background(Color(hex: 0xFF0000)).verticalTextAlignment(.end).width(60).height(72)
                     Text("at the top").height(72)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let labels = host.views(GTKTextView.self)
             host.settle { labels[0].pixels(at: [(2, 2)]) != [0] }

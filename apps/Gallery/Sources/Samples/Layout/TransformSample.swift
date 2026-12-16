@@ -43,12 +43,12 @@ struct TransformSample: SampleContent, ExampleContent {
                 Text(transformed ? "every transform on" : "plain squares")
                     .font(.size(12))
                     .textColor(Palette.subtle)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                 DebugInfoLabel()
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // The same two parts in both chains; only the order differs, so
             // the only thing the row shows is that order is what a chain MEANS.
@@ -64,7 +64,7 @@ struct TransformSample: SampleContent, ExampleContent {
                     "move, then rotate")
             }
             .spacing(44)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 piece(box(Family.turn).rotation(transformed ? 20 : 0), "rotation")
@@ -79,14 +79,14 @@ struct TransformSample: SampleContent, ExampleContent {
                     "anchor 0,0")
             }
             .spacing(24)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 piece(box(Family.turn).transform(transformed ? .tilt(55) : .identity), "tilt, flat")
                 piece(box(Family.turn).transform(transformed ? .turn(55) : .identity), "turn, flat")
             }
             .spacing(24)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // The same square and the same factor three times, so the only
             // thing the row shows is which axis each modifier reaches - and a
@@ -99,7 +99,7 @@ struct TransformSample: SampleContent, ExampleContent {
                 piece(box(Family.size).scaleY(transformed ? 1.6 : 1), "scaleY")
             }
             .spacing(44)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(22)
     }

@@ -34,7 +34,7 @@ struct TabsExtraPage: View {
                 TabsControls(nav: nav, thisTab: .extra(number))
 
                 Button("Back to the Navigation samples") { nav.openGroup("navigation") }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
             .padding(24)

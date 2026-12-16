@@ -40,8 +40,7 @@ final class AndroidBrushTests: XCTestCase {
                         .width(100)
                         .height(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let boxes = host.views(AndroidZStackView.self)

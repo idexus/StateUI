@@ -32,7 +32,7 @@ func DebugInfoLabel() -> Text {
     Text(BuildCount.of(Text("").debugInfo()))
         .font(.size(12))
         .textColor(Palette.accent)
-        .horizontalAlignment(.end)
+        .alignment(horizontal: .end)
         .horizontalTextAlignment(.end)
         .ignoresInput(true)
 }

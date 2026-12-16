@@ -9,7 +9,7 @@ What every view a layout positions has: where it sits in its layout, the space k
 
 Text("Tapped \(taps) times")
     .margin(horizontal: 16, vertical: 8)
-    .horizontalAlignment(.center)
+    .alignment(horizontal: .center)
     .onTapped { taps += 1 }
 ```
 
@@ -43,7 +43,7 @@ How each of them realizes these members is on its own page.
 | `gridRowSpan` | property | `Int` | stateUI |
 | `onLongPressed` (`longPressed`) | event |  | native |
 | `longPressDuration` | property | `Double` | structure |
-| `horizontalAlignment` | property | `Alignment` | native |
+| `horizontalAlignment` | property | `HorizontalAlignment` | native |
 | `interaction` | program |  | stateUI |
 | `isDraggable` | property | `Bool` | native |
 | `localDragScope` | property | `Int` | structure |
@@ -66,4 +66,4 @@ How each of them realizes these members is on its own page.
 | `transition` | property | `Transition` | stateUI |
 | `transitionID` | property | `Int` | stateUI |
 | `transitionScope` | property | `Int` | stateUI |
-| `verticalAlignment` | property | `Alignment` | native |
+| `verticalAlignment` | property | `VerticalAlignment` | native |

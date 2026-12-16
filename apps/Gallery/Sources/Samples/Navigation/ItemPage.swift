@@ -32,7 +32,7 @@ struct ItemPage: View {
                     .horizontalTextAlignment(.center)
 
                 Button("Back") { path.removeLast() }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(16)
         }
@@ -42,7 +42,7 @@ struct ItemPage: View {
         .background(Palette.well)
         .stroke(.transparent)
         .shape(.roundedRectangle(12))
-        .verticalAlignment(.center)
+        .alignment(vertical: .center)
         .galleryPage(item.isEmpty ? "Item" : item)
     }
 }

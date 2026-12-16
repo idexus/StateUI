@@ -21,7 +21,7 @@ extension StackFamily {
                                     .fill(.red)
                                     .width(40)
                                     .height(name == "first" ? 20 : 30)
-                                    .horizontalAlignment(.start)
+                                    .alignment(horizontal: .start)
                                     .onEvent(ViewContract.layoutFrameChanged) {
                                         (name == "first" ? first : second).values.append($0)
                                     }
@@ -30,8 +30,7 @@ extension StackFamily {
                         }
                         Button("Swap") { swapped.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { second.values.last.map(ViewFrameReport.place) == [0, 20, 40, 30] }
                 s.expect(first.values.last.map(ViewFrameReport.place), [0, 0, 40, 20], "the first on top")
@@ -50,8 +49,7 @@ extension StackFamily {
                             .onEvent(ViewContract.layoutFrameChanged) { stack.values.append($0) }.id("stack")
                         Text("Words").onEvent(ViewContract.layoutFrameChanged) { line.values.append($0) }.id("line")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { !stack.values.isEmpty && !line.values.isEmpty }
                 let one = line.values.last.map(ViewFrameReport.size)?[1] ?? 0
@@ -94,8 +92,7 @@ extension StackFamily {
                         }
                         .id("rotate")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let field = try s.element("a")
                 let standing = {

@@ -48,7 +48,7 @@ private struct WebBrowserPart: ExampleContent {
                     Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
             .spacing(4)
             .gridRow(0)
@@ -81,7 +81,7 @@ private struct WebBrowserPart: ExampleContent {
                 .gridRow(2)
 
             Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(3)
 
             Text(answer)

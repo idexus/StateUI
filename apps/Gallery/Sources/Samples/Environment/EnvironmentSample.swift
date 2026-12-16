@@ -71,7 +71,7 @@ struct EnvironmentSample: SampleContent, ExampleContent {
                 VisitBadge()
 
                 Button("Visit again") { session.visits += 1 }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 NameEditor()
             }

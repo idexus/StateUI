@@ -95,7 +95,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             .wraps(true)
             .lineSpacing(8)
             .lineAlignment(.center)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // THE LAYOUT CHANGES: the same cards, another arithmetic - each
             // travels from where it stood.
@@ -200,7 +200,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 // where it stands and fades as the card leaves.
                 Text(card.name)
                     .font(.size(20).weight(.semibold))
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
                     .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
             }
@@ -337,8 +337,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 Text(card.name)
                     .font(.size(17).weight(.semibold))
                     .textColor(.white)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
             // ONE TRANSITION ID WITH ITS DETAIL, its name: opened, the detail
             // grows from it; back, the detail shrinks into it as its deck comes.

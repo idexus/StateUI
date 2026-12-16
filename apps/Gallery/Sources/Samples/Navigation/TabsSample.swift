@@ -20,7 +20,7 @@ struct TabsSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Button("Open the tabs") { nav.open(.tabs) }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

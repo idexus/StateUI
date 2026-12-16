@@ -25,7 +25,7 @@ private struct AccountPage: View {
                 Button("My account") { heard.values.append("clicked") }
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -42,7 +42,7 @@ private struct WideRowPage: View {
             }
             .width(300)
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -56,7 +56,7 @@ private struct LookPage: View {
                 .letterSpacing(2)
             Text("Outside")
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -66,7 +66,7 @@ private struct SortPage: View {
         VStack {
             Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 
     private var parts: Stack {

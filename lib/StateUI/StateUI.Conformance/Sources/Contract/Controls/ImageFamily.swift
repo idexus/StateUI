@@ -26,8 +26,7 @@
                         Image(.home).onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                             .id("image")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 // A host may read the icon's size a frame after it first lays the image out.
                 let size = { frames.values.last.map(ViewFrameReport.place).map { ($0[2], $0[3]) } }
@@ -48,8 +47,7 @@
                         Image(.bytes(Self.redPixels))
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 4, 2] }
@@ -64,8 +62,7 @@
             ]) { s in
                 s.start {
                     VStack { Image(.add).contentMode(.fit).width(32).height(32).id("image") }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try s.element("image")
                 let grid = stride(from: 1.0, to: 32, by: 2).flatMap { x in stride(from: 1.0, to: 32, by: 2).map { Point(x: x, y: $0) } }
@@ -100,8 +97,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack { Image("test_dot.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 6, 4] }
@@ -114,8 +110,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack { Image("test_wide.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 40, 20] }
@@ -129,12 +124,11 @@
                 s.start {
                     VStack {
                         Image(wide.wrappedValue ? "test_wide.svg" : "test_dot.png")
-                            .horizontalAlignment(.start)
+                            .alignment(horizontal: .start)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
                         Button("Wide") { wide.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { frames.values.last.map(ViewFrameReport.size) == [6, 4] }
 
@@ -149,8 +143,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack { Image("nowhere.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try s.element("image")
                 s.settle { !frames.values.isEmpty }
@@ -165,12 +158,11 @@
                 s.start {
                     VStack {
                         Image(gone.wrappedValue ? "nowhere.png" : "test_dot.png")
-                            .horizontalAlignment(.start)
+                            .alignment(horizontal: .start)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
                         Button("Gone") { gone.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { frames.values.last.map(ViewFrameReport.size) == [6, 4] }
 
@@ -240,8 +232,7 @@
                 Button("Stop") { says.wrappedValue = false }.id("stop")
                 Button("Unsay") { says.wrappedValue = nil }.id("unsay")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
     }
 
@@ -256,15 +247,14 @@
             let application = self.application
             return VStack {
                 Image("test_theme.png").onEvent(ViewContract.layoutFrameChanged) { themed.values.append($0) }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 Image("test_dot.png").onEvent(ViewContract.layoutFrameChanged) { plain.values.append($0) }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 Button("Dark") { application.theme = .dark }.id("dark")
                 Button("Light") { application.theme = .light }.id("light")
                 Button("System") { application.theme = nil }.id("system")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
     }
 

@@ -64,18 +64,6 @@ extension ViewProperties {
         margin(Insets(start: start, top: top, end: end, bottom: bottom))
     }
 
-    /// How the view uses the width its parent offers - filling it, or sitting at
-    /// one end of it.
-    ///
-    ///     Button("Save") { save() }.horizontalAlignment(.center)
-    public func horizontalAlignment(_ value: Alignment) -> Modified {
-        setValue(ViewContract.horizontalAlignment, value)
-    }
-
-    /// The same, for the height.
-    public func verticalAlignment(_ value: Alignment) -> Modified {
-        setValue(ViewContract.verticalAlignment, value)
-    }
 }
 
 extension View {
@@ -109,21 +97,9 @@ extension View {
 }
 
 extension View {
-    /// `horizontalAlignment` from a state, `$x`: the host sets each new value
-    /// as it stands, and no view is rebuilt for it.
-    public func horizontalAlignment(_ state: Binding<Alignment>) -> Modified {
-        twin(ViewContract.horizontalAlignment, by: state)
-    }
-
     /// `margin` from a state, `$x`: the host animates the property to each new
     /// value, and no view is rebuilt for it.
     public func margin(_ state: Binding<Insets>) -> Modified {
         twin(ViewContract.margin, by: state)
-    }
-
-    /// `verticalAlignment` from a state, `$x`: the host sets each new value as
-    /// it stands, and no view is rebuilt for it.
-    public func verticalAlignment(_ state: Binding<Alignment>) -> Modified {
-        twin(ViewContract.verticalAlignment, by: state)
     }
 }

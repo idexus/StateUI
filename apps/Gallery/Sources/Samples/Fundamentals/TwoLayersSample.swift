@@ -33,7 +33,7 @@ private struct LayerRows: ExampleContent {
             DebugInfoLabel()
 
             Button("+1") { counter += 1 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             boxed("Layer one · a get") {
                 Text("Counter \(counter)")
@@ -119,7 +119,7 @@ private struct LayerCost: ExampleContent {
                 Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Text("Layer one · a get")
                 .font(.size(11))

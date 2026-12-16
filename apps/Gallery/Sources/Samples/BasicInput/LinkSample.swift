@@ -47,7 +47,7 @@ struct LinkSample: SampleContent, ExampleContent {
             // An action as its words alone: a keyed style takes its box away, and it stays a button.
             Button("Start the count again") { opened = 0 }
                 .style(.wordsAlone)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .isEnabled(enabled)
 
             Text("Opened \(opened) time\(opened == 1 ? "" : "s")")

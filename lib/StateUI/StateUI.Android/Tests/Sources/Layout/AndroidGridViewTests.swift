@@ -20,9 +20,9 @@ final class AndroidGridViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 Grid {
-                    Text("A").width(50).height(20).horizontalAlignment(.start)
+                    Text("A").width(50).height(20).alignment(horizontal: .start)
                     Text("B").height(20).gridColumn(1)
-                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).horizontalAlignment(.end)
+                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).alignment(horizontal: .end)
                 }
                 .columns(.fixed(100), .fill)
                 .rows(.automatic, .automatic)
@@ -55,8 +55,8 @@ final class AndroidGridViewTests: XCTestCase {
                         .columns(.fill, .automatic)
                     }
                     .width(150)
-                    .horizontalAlignment(.start)
-                    Text("one").horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
+                    Text("one").alignment(horizontal: .start)
                 }
             }
             host.layOut()

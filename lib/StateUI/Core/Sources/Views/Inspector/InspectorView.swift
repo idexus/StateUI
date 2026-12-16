@@ -162,7 +162,7 @@ struct InspectorView: View {
                     Look.icon(Look.folding, "Collapse") { model.fold(scene) }
                     Look.icon(Look.closing, "Close", close)
                 }
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
                 .gridColumn(1)
             }
             .columns(.fill, .automatic)
@@ -240,7 +240,7 @@ struct InspectorView: View {
                         Text("Render #\(pass.number) · \(Look.road(pass.road))")
                             .font(.size(13).weight(.bold))
                             .textColor(Look.ink)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                     .spacing(8)
 
@@ -278,7 +278,7 @@ struct InspectorView: View {
             Text("Select a render to see what it built.")
                 .font(.size(12))
                 .textColor(Look.subtle)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
         }
     }
 
@@ -312,6 +312,6 @@ private struct Branch: View {
             .textColor(color)
             .lineBreak(.tailTruncation)
             .padding(horizontal: Double(entry.depth) * 12 + 6, vertical: 2)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
     }
 }

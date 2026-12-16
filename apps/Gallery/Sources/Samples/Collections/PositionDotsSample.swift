@@ -28,14 +28,14 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             PositionDots(count: Self.steps.count, position: step)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             PositionDots(count: Self.steps.count, position: step)
                 .dotShape(.square)
                 .dotSize(10)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // The room between the dots apart from their size: the slider
             // writes `room`, which only the row reads, and the dots stay ten
@@ -46,7 +46,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .spacing($room)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Slider($room)
                 .accessibilityIdentifier("positionDots.spacing")
@@ -54,7 +54,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .minimum(2)
                 .maximum(30)
                 .width(200)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Each item's own mark - its letter, or a picture - the current
             // one whole and the others faded, the position from the state
@@ -63,14 +63,14 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 Text(String(step.prefix(1)))
                     .font(.size(13).weight(.bold))
             }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             PositionDots(Self.steps, position: $step) { _ in
                 Image("menu_star.png")
                     .width(14)
                     .height(14)
             }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 Button("Back") { step -= 1 }
@@ -80,7 +80,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                     .isEnabled(step < Self.steps.count - 1)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Twelve items twice, at two caps. `maximumVisible` is a ceiling
             // on the DOTS and not on the items: `count` is twelve in both
@@ -89,31 +89,31 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             Text("Twelve items, maximumVisible(12)")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             PositionDots(count: 12, position: step)
                 .maximumVisible(12)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("The same twelve, maximumVisible(\(Int(cap)))")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             PositionDots(count: 12, position: step)
                 .maximumVisible(Int(cap))
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Stepper($cap)
                 .accessibilityIdentifier("positionDots.cap")
                 .accessibilityLabel("How many dots")
                 .minimum(4)
                 .maximum(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // One item twice. `hidesForSingleItem` is true by default: the
             // left-hand one says so and draws NOTHING at all - a lone dot says
@@ -130,7 +130,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                         .hidesForSingleItem(true)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(6)
 
@@ -144,12 +144,12 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                         .hidesForSingleItem(false)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
                 }
                 .spacing(6)
             }
             .spacing(32)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
     }

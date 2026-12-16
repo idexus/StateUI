@@ -42,8 +42,7 @@
                 VStack {
                     Image("test_wide.svg").contentMode(aspect).width(size.0).height(size.1).id("image")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let image = try s.element("image")
             try s.settle { try filled.allSatisfy { try s.color(of: image, at: Point(x: $0.0, y: $0.1)) != nil } }

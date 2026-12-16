@@ -139,7 +139,7 @@ struct HomePage: View {
                             Image("stateui_mark.png")
                                 .width(84)
                                 .height(84)
-                                .horizontalAlignment(.start)
+                                .alignment(horizontal: .start)
 
                             Text("StateUI Gallery")
                                 .font(.size(34).weight(.bold))
@@ -168,8 +168,7 @@ struct HomePage: View {
                             .controlState(.hovered, of: Link.self) { $0.background(Color(hex: 0xFFFFFF, opacity: 0.32)) }
                         }
                         .padding(14)
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .end, vertical: .top)
                     }
                     .style(.card)
                     .background(Palette.identity)
@@ -178,13 +177,13 @@ struct HomePage: View {
                     .shape(.roundedRectangle(18))
                 }
                 .padding(0)
-                .horizontalAlignment(.fill)
+                .alignment(horizontal: .fill)
 
                 SectionTitle("\(catalog.sampleCount(on: device)) SAMPLES "
                     + "IN \(groups.count) GROUPS")
             }
             .spacing(14)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
             // A PHONE ON ITS SIDE has no height for a heading: the cards are
             // what the page is for, so they are what it keeps.
             .isVisible(wearing.heads)
@@ -251,11 +250,11 @@ struct HomePage: View {
                 // empty underneath rather than how tall it is.
                 Caption(catalog: catalog, position: $chosen)
                     .height(Self.caption)
-                    .verticalAlignment(.start)
+                    .alignment(vertical: .top)
                     .isVisible(wearing.captions)
             }
             .spacing(Self.gap)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridRow(1)
 
             // WHAT THIS IS, at the FOOT of the page and centered: the cards are
@@ -643,7 +642,7 @@ private struct Steps: View {
             step("›", to: position + 1)
         }
         .spacing(10)
-        .horizontalAlignment(.center)
+        .alignment(horizontal: .center)
     }
 
     /// One arrow: where it goes, and whether there is anything there.
@@ -679,7 +678,7 @@ private struct GroupFace: View {
                         .padding(horizontal: 12, vertical: 10)
                 }
                 .background(Color(hex: 0x000000, opacity: 0.7))
-                .verticalAlignment(.end)
+                .alignment(vertical: .bottom)
             }
             // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
             // the card is painted at its own size all over the layout, so the

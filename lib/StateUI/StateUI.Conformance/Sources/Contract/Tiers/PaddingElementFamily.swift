@@ -37,14 +37,12 @@
                             .fill(.red)
                             .width(20)
                             .height(20)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.start)
+                            .alignment(horizontal: .start, vertical: .top)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                     }
                     Button("Wider") { wide.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { frames.values.last.map(ViewFrameReport.place)?.prefix(2) == [10, 6] }

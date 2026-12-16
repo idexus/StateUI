@@ -22,7 +22,7 @@ final class WinUIScrollViewTests: XCTestCase {
                     }.height(100)
                 }
                 .height(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
 
@@ -45,8 +45,7 @@ final class WinUIScrollViewTests: XCTestCase {
                 .lineWidth(2)
                 .width(100)
                 .height(80)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
@@ -71,7 +70,7 @@ final class WinUIScrollViewTests: XCTestCase {
                     .scrollOffset(offset.projectedValue)
                     .height(room.wrappedValue)
                 }
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
             offset.wrappedValue = Point(x: 0, y: 100)
@@ -103,7 +102,7 @@ final class WinUIScrollViewTests: XCTestCase {
                     .scrollOffset(offset.projectedValue)
                     .height(room.wrappedValue)
                 }
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
             offset.wrappedValue = Point(x: 0, y: 10_000)

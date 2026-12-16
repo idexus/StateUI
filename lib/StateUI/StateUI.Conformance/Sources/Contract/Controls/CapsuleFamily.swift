@@ -25,7 +25,7 @@
                             .id("shape")
                         Button("Stand") { tall.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
 

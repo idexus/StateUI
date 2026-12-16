@@ -26,7 +26,7 @@ final class WebLookTests: XCTestCase {
                 Button("Save") { heard.values.append("save") }.menu { Button("As PDF") {} }.isEnabled(enabled.projectedValue)
                 Button("Save") {}
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         for _ in 0..<5 { host.step() }
         let (split, plain) = (host.views(WebButtonView.self)[0], host.views(WebButtonView.self)[1])
@@ -83,8 +83,8 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Button("Save") { heard.values.append("save") }.menu { Button("As PDF") {} }
-                    .padding(horizontal: 20, vertical: 12).horizontalAlignment(.start)
-                Button("Save") {}.padding(horizontal: 20, vertical: 12).horizontalAlignment(.start)
+                    .padding(horizontal: 20, vertical: 12).alignment(horizontal: .start)
+                Button("Save") {}.padding(horizontal: 20, vertical: 12).alignment(horizontal: .start)
                 Button("Send") {}.menu { Button("Later") {} }.role(.primary).keyboardShortcut(.f10)
                 Button("Send") {}.role(.primary).keyboardShortcut(.f10)
             }

@@ -449,7 +449,7 @@ final class WinUIPagesTests: XCTestCase {
                     .font(.size(15)).textColor(.gray)
                 VStack {
                     VStack {
-                        Text("Example").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        Text("Example").font(.size(13).weight(.bold)).alignment(vertical: .center)
                         ZStack {
                             VStack {
                                 Text("This closure reads `counter`").font(.size(11)).letterSpacing(1)
@@ -459,7 +459,7 @@ final class WinUIPagesTests: XCTestCase {
                                     Button("Reset") {}
                                 }
                                 .spacing(12)
-                                .horizontalAlignment(.center)
+                                .alignment(horizontal: .center)
                                 TextField(State(wrappedValue: "").projectedValue).placeholder("And the same for text")
                                 Text("Hello, stranger").font(.size(17)).horizontalTextAlignment(.center)
                             }
@@ -469,12 +469,12 @@ final class WinUIPagesTests: XCTestCase {
                     }
                     .spacing(8)
                     VStack {
-                        Text("Notes").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        Text("Notes").font(.size(13).weight(.bold)).alignment(vertical: .center)
                         Self.notes
                     }
                     .spacing(8)
                     VStack {
-                        Text("In Swift").font(.size(13).weight(.bold)).verticalAlignment(.center)
+                        Text("In Swift").font(.size(13).weight(.bold)).alignment(vertical: .center)
                         Text("var body: some View {\n    ZStack {\n        VStack {\n        }\n    }\n}")
                             .font(.size(12))
                     }

@@ -30,8 +30,7 @@ private struct DocumentationPage: View {
             .onClicked { heard.values.append("opened") }
             .isEnabled(enabled)
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -48,8 +47,7 @@ final class WinUILinkContentTests: XCTestCase {
                         .onPressed { heard.values.append("pressed") }
                         .onReleased { heard.values.append("released") }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let window = try XCTUnwrap(host.window).handle
             // The address is held, never handed to Windows: no browser opens for a test.

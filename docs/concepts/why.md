@@ -51,14 +51,14 @@ changes:
 ```swift
 struct Total: View {
     @State private var weight: FontWeight = .bold
-    @State private var alignment: Alignment = .center
+    @State private var alignment: HorizontalAlignment = .center
     @State private var fade = 1.0
 
     var body: some View {
         VStack {
             Text("Total").font(.weight(.bold))
             Text("Total").font(weight: $weight)
-            Text("Total").horizontalAlignment($alignment)
+            Text("Total").alignment(horizontal: $alignment)
             Text("Total").opacity($fade)
         }
     }

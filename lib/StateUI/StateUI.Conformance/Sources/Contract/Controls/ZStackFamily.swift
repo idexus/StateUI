@@ -25,14 +25,12 @@
                                 .fill(.blue)
                                 .width(20)
                                 .height(20)
-                                .horizontalAlignment(.start)
-                                .verticalAlignment(.start)
+                                .alignment(horizontal: .start, vertical: .top)
                                 .onEvent(ViewContract.layoutFrameChanged) { front.values.append($0) }.id("front")
                         }
                         .width(60).height(40)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { back.values.last.map(ViewFrameReport.place) == [0, 0, 60, 40] }
@@ -50,14 +48,12 @@
                                 .fill(.blue)
                                 .width(20)
                                 .height(20)
-                                .horizontalAlignment(.start)
-                                .verticalAlignment(.start)
+                                .alignment(horizontal: .start, vertical: .top)
                                 .id("front")
                         }
                         .width(60).height(40)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let (back, front) = (try s.element("back"), try s.element("front"))
 
@@ -78,11 +74,10 @@
                                 .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("child")
                         }
                         .width(60).height(40)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         Button("Free") { placed.wrappedValue = false }.id("free")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { frames.values.last.map(ViewFrameReport.place) == [10, 20, 30, 15] }

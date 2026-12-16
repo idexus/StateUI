@@ -44,15 +44,14 @@ struct DrivenSample: SampleContent, ExampleContent {
                         .fill($tint)
                         .height(6)
                         .cornerRadius(3)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Rectangle()
                         .fill(Palette.brand)
                         .width(20)
                         .height(20)
                         .cornerRadius(10)
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .start, vertical: .center)
                         .translationX($offset)
                 }
                 .width(260)
@@ -63,14 +62,14 @@ struct DrivenSample: SampleContent, ExampleContent {
             .background(Palette.well)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // WORDS AN ENGINE WRITES, sampling the same value: before each
             // frame is shown it is handed where the marker HAS GOT TO and
             // writes the percentage, and nothing here reads anything.
             Text($percent)
                 .font(.size(28).weight(.bold))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .engine(sampling: $offset) { _, offset in
                     percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
                     return .wait
@@ -81,7 +80,7 @@ struct DrivenSample: SampleContent, ExampleContent {
             Text("Sent under \(law)")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
                 button("Empty") { try go(to: 0) }
@@ -89,7 +88,7 @@ struct DrivenSample: SampleContent, ExampleContent {
                 button("Full") { try go(to: 1) }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SwitchRow("Take the long way", $slowly)
         }

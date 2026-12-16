@@ -88,7 +88,7 @@ enum AppStyles {
             Style<Text>(.headline)
                 .font(.size(32).weight(.bold))
                 .letterSpacing(-0.5)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .horizontalTextAlignment(.center)
 
             // A PAIR, and the second is written from the first: everything
@@ -227,7 +227,7 @@ enum AppStyles {
                 }
 
             Style<Text>(.menuRowText)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
             // MARK: Lists
 

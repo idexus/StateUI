@@ -533,7 +533,7 @@ final class AppKitMeasurementTests: XCTestCase {
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[VisualElementContract.width.token] = .number(120)
         box.properties[VisualElementContract.height.token] = .number(56)
-        box.properties[.horizontalAlignment] = .enumeration(Alignment.start.rawValue)
+        box.properties[.horizontalAlignment] = .enumeration(HorizontalAlignment.start.rawValue)
         var button = HostPatch(id: .named("size"), type: .button)
         button.properties[.text] = .string("Size")
 

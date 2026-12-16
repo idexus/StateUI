@@ -54,15 +54,14 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                     Text("\(Int(frame.width)) × \(Int(frame.height))")
                         .font(.size(22).weight(.bold))
                         .textColor(Palette.onAccent)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 // Driven: the host carries the width, and no render
                 // describes it.
                 .width($width)
                 .height(120)
                 .background(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 // Reporting is a modifier on ANY view - one handler per
                 // space. Nothing is measured unless something asks: a view
                 // with no handler and no reading of its frame is not even
@@ -120,7 +119,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             // slider's thumb off the same state, together, and the frame
             // reports say where the panel actually got to.
             Button("Animate the width") { width = width < 240 ? 340 : 140 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
         // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
@@ -202,7 +201,7 @@ struct FrameStages: ExampleContent {
                     // A TRANSFORM: it moves what is drawn, never the layout.
                     .scale(larger ? 1.4 : 1)
                     // THE LAYOUT'S OWN: the stack carries the card across.
-                    .horizontalAlignment(far ? .end : .start)
+                    .alignment(horizontal: far ? .end : .start)
                     // ONE VIEW, TWO RECTANGLES, a state each: where its layout
                     // puts it, and the rectangle around what is drawn of it.
                     .samples(\.layoutFrame, into: $placed)

@@ -14,11 +14,11 @@ struct MainPage: View {
         VStack {
             Image("stateui_tile.png")
                 .height(120)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text(name.isEmpty ? "Hello, StateUI!" : "Hello, \(name)!")
                 .font(.size(28).weight(.bold))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             TextField($name)
                 .placeholder("Type your name")
@@ -27,11 +27,11 @@ struct MainPage: View {
 
             Button(Self.caption(clicks: count)) { count += 1 }
                 .accessibilityIdentifier("main.click")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .margin(20)
         }
         .spacing(16)
-        .verticalAlignment(.center)
+        .alignment(vertical: .center)
         .padding(30)
         .pageTitle("HelloWorld")
     }

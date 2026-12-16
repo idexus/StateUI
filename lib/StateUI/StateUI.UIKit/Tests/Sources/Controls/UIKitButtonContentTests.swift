@@ -28,7 +28,7 @@ private struct AccountPage: View {
                 Button("My account") {}.id("row")
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -38,7 +38,7 @@ private struct SortPage: View {
         VStack {
             Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 
     private var parts: Stack {

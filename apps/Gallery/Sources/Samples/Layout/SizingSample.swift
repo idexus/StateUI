@@ -35,7 +35,7 @@ struct SizingSample: SampleContent, ExampleContent {
                     .background(Palette.well)
                     .minimumWidth(240)
                     .maximumWidth(120)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .accessibilityIdentifier("sizing.floor"))
 
             // The pair is the point: both ask for 80 high, and only the one
@@ -46,14 +46,14 @@ struct SizingSample: SampleContent, ExampleContent {
                         .fill(Palette.outline)
                         .width(60)
                         .height(80)
-                        .verticalAlignment(.start)
+                        .alignment(vertical: .top)
 
                     Rectangle()
                         .fill(Palette.accent)
                         .width(60)
                         .height(80)
                         .maximumHeight(32)
-                        .verticalAlignment(.start)
+                        .alignment(vertical: .top)
                 }
                 .spacing(10))
 

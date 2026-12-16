@@ -26,11 +26,11 @@ struct ScenesSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.scratchpad")
 
             Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.about")
 
             VStack {

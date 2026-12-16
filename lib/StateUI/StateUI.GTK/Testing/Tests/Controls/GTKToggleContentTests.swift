@@ -28,7 +28,7 @@ private struct SettingPage: View {
             .width(300)
             .isEnabled(enabled)
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
     }
 }
@@ -41,15 +41,15 @@ private struct ContentLookPage: View {
     var body: some View {
         VStack {
             if let kind {
-                Toggle("Notifications", isOn: false) { VStack { Text("Inside").horizontalAlignment(.start) } }.kind(kind)
+                Toggle("Notifications", isOn: false) { VStack { Text("Inside").alignment(horizontal: .start) } }.kind(kind)
                     .font(.size(22).weight(.bold)).textColor(.red)
             } else {
-                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").horizontalAlignment(.start) } }
+                Link("Documentation", address: "https://example.com") { VStack { Text("Inside").alignment(horizontal: .start) } }
                     .textColor(.red)
             }
-            Text("Outside").horizontalAlignment(.start)
+            Text("Outside").alignment(horizontal: .start)
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 

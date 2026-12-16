@@ -96,7 +96,7 @@ struct TabsControls: View {
     /// One of the buttons, all of which look the same.
     private func move(_ caption: String, _ act: @escaping EventHandler) -> Button {
         Button(caption, policy: .ignoreWhileRunning, action: act)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
     }
 
     /// The index `TabView.selection` sends the host for this selection -

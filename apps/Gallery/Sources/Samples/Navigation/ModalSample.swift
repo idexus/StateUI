@@ -21,7 +21,7 @@ struct ModalSample: SampleContent, ExampleContent {
 
             Button("Present native modal") { nav.presentsPage = true }
                 .accessibilityIdentifier("modal.present")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text(nav.presentsPage ? "Presented" : "Nothing presented")
                 .font(.monospaced.size(13))

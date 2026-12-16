@@ -24,7 +24,7 @@ struct AboutPage: View {
                 .horizontalTextAlignment(.center)
 
             Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("about.close")
         }
         .spacing(12)

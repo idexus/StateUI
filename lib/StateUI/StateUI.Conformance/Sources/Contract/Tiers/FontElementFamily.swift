@@ -37,17 +37,17 @@
         ]) { s in
             s.start {
                 VStack {
-                    Text("iiiiiiii").font(.monospaced.size(20)).horizontalAlignment(.start).id("narrowInOneWidth")
-                    Text("WWWWWWWW").font(.monospaced.size(20)).horizontalAlignment(.start).id("wideInOneWidth")
-                    Text("iiiiiiii").font(.system.size(20)).horizontalAlignment(.start).id("narrow")
-                    Text("WWWWWWWW").font(.system.size(20)).horizontalAlignment(.start).id("wide")
-                    Text("iiiiiiii").font(.size(20)).horizontalAlignment(.start).id("unsaid")
+                    Text("iiiiiiii").font(.monospaced.size(20)).alignment(horizontal: .start).id("narrowInOneWidth")
+                    Text("WWWWWWWW").font(.monospaced.size(20)).alignment(horizontal: .start).id("wideInOneWidth")
+                    Text("iiiiiiii").font(.system.size(20)).alignment(horizontal: .start).id("narrow")
+                    Text("WWWWWWWW").font(.system.size(20)).alignment(horizontal: .start).id("wide")
+                    Text("iiiiiiii").font(.size(20)).alignment(horizontal: .start).id("unsaid")
                     Text { TextSpan("iiiiiiii").font(.system) }.font(.monospaced.size(20))
-                        .horizontalAlignment(.start).id("ownRun")
+                        .alignment(horizontal: .start).id("ownRun")
                     Text { TextSpan("iiiiiiii").font(.monospaced) }.font(.size(20))
-                        .horizontalAlignment(.start).id("oneWidthRun")
+                        .alignment(horizontal: .start).id("oneWidthRun")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let width = { (id: String) in try s.place(of: s.element(id)).width }
             try s.settle {

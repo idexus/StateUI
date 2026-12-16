@@ -11,8 +11,7 @@ Toggle($offline)
     .overlays {
         if offline {
             Text("Working offline")
-                .horizontalAlignment(.center)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .center, vertical: .top)
         }
     }
 ```

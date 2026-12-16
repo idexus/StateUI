@@ -42,7 +42,7 @@ struct PickerSample: SampleContent, ExampleContent {
             // Only where the platform opens a list at the program's asking.
             if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
                 Button("Open the list") { showing = true }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
 
             // The same selection, offered as segments and as radio buttons.

@@ -26,7 +26,7 @@
                                 .fill(.red)
                                 .width(50)
                                 .height(20)
-                                .horizontalAlignment(.start)
+                                .alignment(horizontal: .start)
                                 .onEvent(ViewContract.layoutFrameChanged) { a.values.append($0) }
                             Rectangle()
                                 .fill(.green)
@@ -39,7 +39,7 @@
                                 .height(40)
                                 .gridRow(1)
                                 .gridColumnSpan(2)
-                                .horizontalAlignment(.end)
+                                .alignment(horizontal: .end)
                                 .onEvent(ViewContract.layoutFrameChanged) { c.values.append($0) }
                         }
                         .columns(.fixed(100), .fill)
@@ -49,8 +49,7 @@
                         .padding(10)
                         .width(300)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { c.values.last.map(ViewFrameReport.place) == [260, 40, 30, 40] }
@@ -81,8 +80,7 @@
                         .width(100)
                         .height(200)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { box.values.last.map(ViewFrameReport.place) == [0, 30, 100, 150] }
@@ -114,8 +112,7 @@
                         .rowSpacing(10)
                         .width(100)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { box.values.last.map(ViewFrameReport.place) == [0, 0, 20, 60] }
@@ -147,8 +144,7 @@
                         .rowSpacing(wide.wrappedValue ? 25 : 5)
                         Button("Wider") { wide.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { box.values.last.map(ViewFrameReport.place) == [25, 25, 20, 20] }
 
@@ -176,8 +172,7 @@
                         .rows(.fixed(wide.wrappedValue ? 50 : 10), .fixed(20))
                         Button("Wider") { wide.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { box.values.last.map(ViewFrameReport.place) == [30, 10, 20, 20] }
 

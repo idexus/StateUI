@@ -136,8 +136,7 @@ final class GTKShapeViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { AnyView(shape()) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
             XCTAssertEqual(host.views(GTKShapeView.self).count, 1, "one shape, a panel of its own")

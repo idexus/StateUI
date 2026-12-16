@@ -42,8 +42,7 @@
                     .width(orientation == .horizontal ? 200 : 40)
                     .height(orientation == .horizontal ? 40 : 200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let along = orientation == .horizontal ? 0 : 1
             s.settle { last.values.last.map(ViewFrameReport.place)?[along] == 180 }
@@ -66,8 +65,7 @@
                         box(.blue).onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let along = orientation == .horizontal ? 0 : 1
             s.settle { last.values.last.map(ViewFrameReport.place)?[along] == 60 }
@@ -99,8 +97,7 @@
                     pair(170, 0)
                     pair(50, 2)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let places = { boxes.map { $0.values.last.map(ViewFrameReport.place)?[along] } }
             s.settle { places() == [90, 160, 24, 40] }
@@ -127,8 +124,7 @@
                         box(.blue).onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { last.values.last.map(ViewFrameReport.place)?[0] == 60 }
             s.expect(last.values.last.map(ViewFrameReport.place)?[0], 60, "after the spacer's 40")
@@ -161,8 +157,7 @@
                     .width(room.projectedValue)
                     .height(40)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let width = { words.values.last.map(ViewFrameReport.size)?[0] }
             let place = { last.values.last.map(ViewFrameReport.place)?[0] }
@@ -198,8 +193,7 @@
                     .width(horizontal ? 170 : 60)
                     .height(horizontal ? 60 : 170)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let expected: [Double] = horizontal ? [0, 20] : [20, 0]
             let corner = { last.values.last.map { Array(ViewFrameReport.place($0).prefix(2)) } }

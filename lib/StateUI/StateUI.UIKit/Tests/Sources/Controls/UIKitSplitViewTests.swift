@@ -64,7 +64,7 @@ final class UIKitSplitViewTests: XCTestCase {
             VStack {
                 SplitView(.horizontal) {
                     Rectangle().minimumWidth(160).splitLength(.fixed(100))
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .onEvent(ViewContract.layoutFrameChanged) { left = $0.first }
                         .id("wide")
                     Rectangle()

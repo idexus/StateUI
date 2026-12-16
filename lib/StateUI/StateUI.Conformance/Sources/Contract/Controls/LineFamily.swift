@@ -20,7 +20,7 @@
                         Line(from: Point(x: 10, y: 20), to: Point(x: 90, y: 20)).stroke(.red).lineWidth(4).contentMode(.center)
                             .width(100).height(40).id("shape")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
 
@@ -41,7 +41,7 @@
                             .stroke(.red).lineWidth(4).contentMode(.center).width(100).height(40).id("shape")
                         Button("Down") { down.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 50, y: 20)) }

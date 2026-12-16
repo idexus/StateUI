@@ -22,14 +22,14 @@ struct SwatchPage: View {
 
             Text("Swatch \(number)")
                 .font(.size(20).weight(.bold))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // The number through a conversion: a step onto a swatch another
             // window shows is refused on its way back, and the stepper stands
             // where it was - one window per swatch, whichever road writes it.
             Stepper($number.convert { Double($0) } back: { Int($0) })
                 .minimum(1)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("swatch.step")
 
             HStack {
@@ -38,7 +38,7 @@ struct SwatchPage: View {
                 Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(14)
         .padding(16)

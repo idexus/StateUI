@@ -46,7 +46,7 @@ private struct FollowsState: ExampleContent {
             .height(120)
 
             Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -89,12 +89,12 @@ private struct FollowsAFinger: ExampleContent {
             }
             .width(300)
             .height(120)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .onPointerPressed { trail = [$0] }
             .onPanUpdated { pan in trail = Array((trail + [pan.at]).suffix(120)) }
 
             Button("Clear") { trail = [] }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .isEnabled(!trail.isEmpty)
         }
         .spacing(12)

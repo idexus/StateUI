@@ -17,7 +17,7 @@ final class WinUIGridViewTests: XCTestCase {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let labels = host.views(WinUITextView.self)
             XCTAssertEqual(labels.count, 2)

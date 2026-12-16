@@ -38,7 +38,7 @@ struct BrushSample: SampleContent, ExampleContent {
                 .height(80)
 
             Button("to: \(Self.ends[end].name)") { end = (end + 1) % Self.ends.count }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("Out from a point")
 
@@ -49,7 +49,7 @@ struct BrushSample: SampleContent, ExampleContent {
                     radius: 0.75))
                 .width(96)
                 .height(96)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("On a stroke and a background")
 

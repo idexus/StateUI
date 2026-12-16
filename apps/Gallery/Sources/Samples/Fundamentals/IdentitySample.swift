@@ -82,7 +82,7 @@ private struct IdentityRow: View {
         Grid {
             Text(item)
                 .font(.size(15))
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
             TextField($typed)
                 .accessibilityIdentifier("identity.typed")

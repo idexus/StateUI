@@ -92,8 +92,7 @@ final class WinUIMeasurementTests: XCTestCase {
                         .lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap)
                         .width(100)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)

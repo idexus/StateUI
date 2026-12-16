@@ -28,7 +28,7 @@ private struct SettingPage: View {
             .width(300)
             .isEnabled(enabled)
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
     }
 }

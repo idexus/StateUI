@@ -78,7 +78,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
             .clipsContent(true)
 
             Button("Open all again", action: openAllAgain)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
         }
         .rows(.fill, .automatic)

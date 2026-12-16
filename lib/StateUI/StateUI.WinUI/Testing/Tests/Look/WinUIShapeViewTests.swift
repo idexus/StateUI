@@ -93,7 +93,7 @@ final class WinUIShapeViewTests: XCTestCase {
                     .geometryTransform(.skew(20, 0))
                     .width(40)
                     .height(40)
-                    .horizontalAlignment(.start).verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             .width(80).height(40)
         }
@@ -158,8 +158,7 @@ final class WinUIShapeViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack { AnyView(shape()) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
             XCTAssertEqual(host.views(WinUIShapeView.self).count, 1, "one shape, a WinUI Path")

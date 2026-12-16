@@ -22,7 +22,7 @@
                             .fill(.red).contentMode(.stretch).width(40).height(40).id("shape")
                         Button("Flip") { flipped.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 5, y: 5)) }

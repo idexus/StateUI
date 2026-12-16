@@ -20,7 +20,7 @@ struct RebuildSample: SampleContent, ExampleContent {
                 Button("Change right") { right += 1 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // TWO OF THEM, because the reading is only worth anything against
             // another: one panel answers and the other stands still, and the

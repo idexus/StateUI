@@ -18,7 +18,7 @@ struct IconSample: SampleContent, ExampleContent {
                         Image(icon)
                             .width(24)
                             .height(24)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
 
                         Text("\(icon)")
                             .font(.caption)
@@ -65,10 +65,10 @@ struct IconSample: SampleContent, ExampleContent {
                 Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                     .width(24)
                     .height(24)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                 Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
         }

@@ -12,7 +12,7 @@ private func tileStrip() -> ScrollView {
                 Text("Tile \(tile)")
                     .font(.size(13))
                     .horizontalTextAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
                     .width(140)
                     .height(100)
                     .background(Palette.well)
@@ -96,7 +96,7 @@ private struct DescribedOffset: View {
                 .gridRow(2)
 
             DebugInfoLabel()
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .horizontalTextAlignment(.center)
                 .gridRow(3)
 
@@ -144,7 +144,7 @@ private struct PacedOffset: View {
                 .gridRow(2)
 
             DebugInfoLabel()
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .horizontalTextAlignment(.center)
                 .gridRow(3)
 
@@ -191,7 +191,7 @@ private struct DrivenOffset: View {
                 }
 
             DebugInfoLabel()
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .horizontalTextAlignment(.center)
                 .gridRow(3)
 
@@ -246,7 +246,7 @@ private struct OffsetStrips: ExampleContent {
                 Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(1)
         }
         .rows(.fill, .automatic)
@@ -364,7 +364,7 @@ private struct RestStrips: ExampleContent {
         .rowSpacing(10)
         // The bands are as tall as they need to be, so the pair sits in the
         // middle of whatever height the window gave the cell.
-        .verticalAlignment(.center)
+        .alignment(vertical: .center)
     }
     // listing: end
 

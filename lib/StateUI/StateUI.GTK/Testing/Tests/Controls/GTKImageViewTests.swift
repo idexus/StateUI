@@ -19,8 +19,7 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { Image("test_wide.png") }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let image = try XCTUnwrap(host.views(GTKImageView.self).first)
             XCTAssertTrue(image.found)
@@ -36,8 +35,7 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { Image("test_dot.png") }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let image = try XCTUnwrap(host.views(GTKImageView.self).first)
             host.settle { image.frame.width == 6 }
@@ -52,8 +50,7 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { HStack { Image("test_dot.png") } }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let row = try XCTUnwrap(host.views(GTKStackView.self).last)
             host.settle { row.frame.width == 6 }
@@ -207,8 +204,7 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { Image(.add).width(32).height(32) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let image = try XCTUnwrap(host.views(GTKImageView.self).first)
             host.settle { image.frame.width == 32 }
@@ -228,8 +224,7 @@ final class GTKImageViewTests: XCTestCase {
                     let icon = Image(.add)
                     (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let image = try XCTUnwrap(host.views(GTKImageView.self).first)
             host.settle { image.frame.width == 32 }
@@ -268,8 +263,7 @@ final class GTKImageViewTests: XCTestCase {
                     Button("Share").icon(.share).textColor(Color(hex: 0xFF0000))
                     Button().icon(.settings).textColor(Color(hex: 0xFF0000))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let buttons = host.views(GTKButtonView.self)
             host.settle { buttons.allSatisfy { ($0.picture?.frame.width ?? 0) > 0 } }
@@ -295,8 +289,7 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { Image("test_wide.png").contentMode(aspect).width(width).height(height) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
             host.settle { stack.pixels(at: [(width / 2, height / 2)]) == [Self.wide] }

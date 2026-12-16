@@ -28,7 +28,7 @@ private struct AccountPage: View {
                 Button("My account") { heard.values.append("clicked") }
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -38,7 +38,7 @@ private struct SortPage: View {
         VStack {
             Button("Sort") {} content: { self.parts }.id("row").width(240).menu { Button("By name") {} }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 
     private var parts: Stack {
@@ -139,12 +139,12 @@ final class GTKButtonContentTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("My account") {} content: { VStack { Text("Manage your profile").alignment(horizontal: .start) } }
                         .font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
-                    Button("Save") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }.menu { Button("Save as") {} }
-                    Text("Manage your profile").horizontalAlignment(.start)
+                    Button("Save") {} content: { VStack { Text("Manage your profile").alignment(horizontal: .start) } }.menu { Button("Save as") {} }
+                    Text("Manage your profile").alignment(horizontal: .start)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             let texts = host.views(GTKTextView.self)

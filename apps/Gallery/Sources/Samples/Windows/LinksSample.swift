@@ -28,7 +28,7 @@ struct LinksSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Link("Open the Tap sample", address: GalleryLink.sample("tap"))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("links.tap")
 
             SectionTitle("Given to this window")

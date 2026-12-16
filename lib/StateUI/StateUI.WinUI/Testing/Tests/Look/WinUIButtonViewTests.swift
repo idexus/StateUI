@@ -23,7 +23,7 @@ final class WinUIButtonViewTests: XCTestCase {
                         .padding(horizontal: 16, vertical: 11)
                         .width(120)
                         .height(40)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -42,8 +42,7 @@ final class WinUIButtonViewTests: XCTestCase {
                     Toggle("On", isOn: true).kind(.button).tint(blue).background(red)
                     Toggle("On", isOn: false).kind(.button).tint(blue).background(red)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let buttons = host.views(WinUIToggleButtonView.self)
             XCTAssertEqual(buttons.count, 2)
@@ -62,8 +61,7 @@ final class WinUIButtonViewTests: XCTestCase {
                     Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                         .textColor(Color(hex: 0xFF0000)).background(.transparent)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let toggle = host.views(WinUIToggleButtonView.self)
             XCTAssertEqual(toggle.count, 1)
@@ -100,7 +98,7 @@ final class WinUIButtonViewTests: XCTestCase {
                         .lineWidth(0)
                         .width(120)
                         .height(40)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -122,9 +120,9 @@ final class WinUIButtonViewTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Delete").role(.destructive).width(120).height(40).horizontalAlignment(.start)
+                    Button("Delete").role(.destructive).width(120).height(40).alignment(horizontal: .start)
                     Button("Delete").role(.destructive).textColor(Color(hex: 0x0000FF))
-                        .width(120).height(40).horizontalAlignment(.start)
+                        .width(120).height(40).alignment(horizontal: .start)
                 }
             }
             let buttons = host.views(WinUIButtonView.self)
@@ -161,7 +159,7 @@ final class WinUIButtonViewTests: XCTestCase {
     func testAPictureBesideTheWordsStandsAtItsOwnSize() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                VStack { Button("Go").icon("test_wide.png").horizontalAlignment(.start) }
+                VStack { Button("Go").icon("test_wide.png").alignment(horizontal: .start) }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             host.settle { button.frame.width > 0 }
@@ -175,7 +173,7 @@ final class WinUIButtonViewTests: XCTestCase {
     func testAPictureAloneStandsAtItsOwnSize() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                VStack { Button("Go").icon("test_wide.png").shows(.iconOnly).horizontalAlignment(.start) }
+                VStack { Button("Go").icon("test_wide.png").shows(.iconOnly).alignment(horizontal: .start) }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             host.settle { button.frame.width > 0 }
@@ -191,7 +189,7 @@ final class WinUIButtonViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Go").icon("test_wide.png").font(.size(6)).padding(horizontal: 4, vertical: 0).height(12).horizontalAlignment(.start)
+                    Button("Go").icon("test_wide.png").font(.size(6)).padding(horizontal: 4, vertical: 0).height(12).alignment(horizontal: .start)
                 }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -205,8 +203,8 @@ final class WinUIButtonViewTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Spaced").horizontalAlignment(.start)
-                    Button("Spaced").letterSpacing(6).horizontalAlignment(.start)
+                    Button("Spaced").alignment(horizontal: .start)
+                    Button("Spaced").letterSpacing(6).alignment(horizontal: .start)
                 }
             }
             let buttons = host.views(WinUIButtonView.self)
@@ -222,7 +220,7 @@ final class WinUIButtonViewTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button().shape(.ellipse).stroke(.red).lineWidth(2).width(60).height(40).horizontalAlignment(.start)
+                    Button().shape(.ellipse).stroke(.red).lineWidth(2).width(60).height(40).alignment(horizontal: .start)
                 }
             }
             let button = host.views(WinUIButtonView.self)[0]
@@ -237,8 +235,8 @@ final class WinUIButtonViewTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Own").background(.transparent).width(120).height(40).horizontalAlignment(.start)
-                    Button("Plain").background(.transparent).lineWidth(0).width(120).height(40).horizontalAlignment(.start)
+                    Button("Own").background(.transparent).width(120).height(40).alignment(horizontal: .start)
+                    Button("Plain").background(.transparent).lineWidth(0).width(120).height(40).alignment(horizontal: .start)
                 }
             }
             let buttons = host.views(WinUIButtonView.self)
@@ -273,8 +271,7 @@ final class WinUIButtonViewTests: XCTestCase {
                         Text("").width(40).height(40)
                     }
                     .spacing(0)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let row = try XCTUnwrap(host.views(WinUIStackView.self).first)
                 host.settle { row.pixels(at: drawn).allSatisfy { $0 == 0xFF33_6699 } }
@@ -287,7 +284,7 @@ final class WinUIButtonViewTests: XCTestCase {
     /// A button nothing styles is WinUI's own: the platform's fill, not the application's.
     func testAButtonNothingStylesIsWinUIsOwn() throws {
         try onUIThread {
-            let host = WinUIRuntime.running { VStack { Button("Plain").width(120).height(40).horizontalAlignment(.start) } }
+            let host = WinUIRuntime.running { VStack { Button("Plain").width(120).height(40).alignment(horizontal: .start) } }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
 
             XCTAssertNotEqual(button.pixels(at: [(60, 3)]), [0xFF51_2BD4])
@@ -481,12 +478,12 @@ final class WinUIButtonViewTests: XCTestCase {
     private static func everyKind(in fill: Color) -> some View {
         VStack {
             Button("Plain").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
-                .width(120).height(40).horizontalAlignment(.start)
+                .width(120).height(40).alignment(horizontal: .start)
             Button("Main").role(.primary).background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
-                .width(120).height(40).horizontalAlignment(.start)
-            Button("Split") {}.background(fill).stroke(.blue).lineWidth(2).isEnabled(false).menu { Button("One") }.width(120).height(40).horizontalAlignment(.start)
+                .width(120).height(40).alignment(horizontal: .start)
+            Button("Split") {}.background(fill).stroke(.blue).lineWidth(2).isEnabled(false).menu { Button("One") }.width(120).height(40).alignment(horizontal: .start)
             Menu("Menu") { Button("One") }.background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
-                .width(120).height(40).horizontalAlignment(.start)
+                .width(120).height(40).alignment(horizontal: .start)
         }
     }
 
@@ -496,8 +493,8 @@ final class WinUIButtonViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
-                        .horizontalAlignment(.start)
-                    Image(.info).width(14).height(14).horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                    Image(.info).width(14).height(14).alignment(horizontal: .start)
                 }
             }
             for _ in 0..<10 { host.step() }

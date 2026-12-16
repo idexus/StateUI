@@ -50,8 +50,7 @@ enum Look {
                 .lineCap(.round)
                 .width(12)
                 .height(12)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
                 .ignoresInput(true)
         }
         .width(28)

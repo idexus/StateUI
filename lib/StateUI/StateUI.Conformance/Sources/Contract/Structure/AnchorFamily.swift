@@ -134,6 +134,6 @@ struct AnchoredPage: View {
             .onChanged(states.wide.wrappedValue) { states.log.values.append(states.wide.wrappedValue ? "wide" : "narrow") }
             Text("After").id("after")
         }
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }

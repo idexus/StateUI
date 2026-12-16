@@ -185,7 +185,7 @@ final class AppKitSharedMemberTests: XCTestCase {
                 view.properties = [
                     VisualElementContract.width.token: .number(40),
                     VisualElementContract.height.token: .number(20),
-                    .horizontalAlignment: .enumeration(Alignment.start.rawValue),
+                    .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
                     .ignoresInput: .bool(ignoresInput),
                 ]
                 return view
@@ -222,8 +222,8 @@ final class AppKitSharedMemberTests: XCTestCase {
             child.properties = [
                 VisualElementContract.width.token: .number(20),
                 VisualElementContract.height.token: .number(20),
-                .horizontalAlignment: .enumeration(Alignment.start.rawValue),
-                .verticalAlignment: .enumeration(Alignment.start.rawValue),
+                .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
+                .verticalAlignment: .enumeration(VerticalAlignment.top.rawValue),
             ]
             var layout = HostPatch(id: .named("layout"), type: type)
             layout.properties[.letsInputThrough] = .bool(true)

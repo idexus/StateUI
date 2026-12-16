@@ -38,7 +38,7 @@ final class GTKScrollViewTests: XCTestCase {
                     }.height(100)
                 }
                 .height(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
 
@@ -164,8 +164,7 @@ final class GTKScrollViewTests: XCTestCase {
                 .lineWidth(2)
                 .width(100)
                 .height(80)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)

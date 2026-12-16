@@ -76,7 +76,7 @@ struct MenuRow: View {
                     .width(20)
                     .height(20)
                     .isVisible(!picture.isEmpty)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                 Text(title)
                     .style(.menuRowText)

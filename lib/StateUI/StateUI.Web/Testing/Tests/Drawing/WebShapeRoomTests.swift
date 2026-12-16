@@ -36,8 +36,7 @@ final class WebShapeRoomTests: XCTestCase {
             [GradientStop(.red, 0), GradientStop(.blue, 1)], from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))
         let host = WebRuntime.running {
             VStack { Path("M0 0 H10 V10 H0 Z").fill(across).contentMode(.fill).width(100).height(100) }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -57,8 +56,7 @@ final class WebShapeRoomTests: XCTestCase {
             [GradientStop(.blue, 1), GradientStop(.red, 0)], from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))
         let host = WebRuntime.running {
             VStack { Rectangle().fill(across).width(100).height(100) }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -82,13 +80,11 @@ final class WebShapeRoomTests: XCTestCase {
                     .fill(.blur(.thin))
                     .width(80)
                     .height(80)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             .width(200)
             .height(120)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -120,8 +116,7 @@ final class WebShapeRoomTests: XCTestCase {
                     .width(100)
                     .height(100)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)

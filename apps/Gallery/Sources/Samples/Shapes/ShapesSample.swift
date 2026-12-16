@@ -49,7 +49,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                     .height(56)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // A capsule's ends stay round at every size: wide, tall, or square.
             HStack {
@@ -64,7 +64,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                     .height(80)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("Stroked")
 
@@ -122,7 +122,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                 .spacing(28)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("Where the dashes start")
 
@@ -146,7 +146,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                     .height(8)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("How far a sharp corner reaches")
 
@@ -171,7 +171,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                     .height(72)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("An outline that crosses itself")
 
@@ -180,10 +180,10 @@ struct ShapesSample: SampleContent, ExampleContent {
                 .fillRule(evenOdd ? .evenOdd : .nonzero)
                 .width(56)
                 .height(56)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SwitchRow("Even-odd fill", $evenOdd)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("Made of a material")
 
@@ -220,8 +220,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                         .height(64)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
             }
             .height(100)
             .shape(.roundedRectangle(14))

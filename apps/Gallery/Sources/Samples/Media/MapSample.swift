@@ -73,7 +73,7 @@ struct MapSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 SwitchRow("Traffic", $traffic)
@@ -81,12 +81,12 @@ struct MapSample: SampleContent, ExampleContent {
                 SwitchRow("Show me", $showsMe)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Zoom and drag both off at once, which is what "locked" means to
             // a user.
             SwitchRow("Locked", $locked)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // The opening region is the INITIALIZER's, not an `.onCreated` act:
             // written here it is kept until the platform's map has connected,

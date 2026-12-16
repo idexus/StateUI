@@ -188,7 +188,7 @@ final class AndroidZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -196,7 +196,7 @@ final class AndroidZStackViewTests: XCTestCase {
                         .shape(.roundedRectangle(20))
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -231,8 +231,7 @@ final class AndroidZStackViewTests: XCTestCase {
                     .background(Color(hex: 0x00FF00))
                     .width(100)
                     .height(80)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 

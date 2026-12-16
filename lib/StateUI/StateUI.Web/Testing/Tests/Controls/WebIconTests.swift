@@ -21,7 +21,7 @@ final class WebIconTests: XCTestCase {
             VStack {
                 Button("Save").icon("test_dot.png").shows(.iconOnly)
                 Button("Change")
-                Button("Save").icon("test_dot.png").shows(.iconOnly).horizontalAlignment(.start)
+                Button("Save").icon("test_dot.png").shows(.iconOnly).alignment(horizontal: .start)
             }
         }
         for _ in 0..<5 { host.step() }
@@ -49,8 +49,7 @@ final class WebIconTests: XCTestCase {
     func testAnUnsizedIconStandsAtItsOwnSize() throws {
         let host = WebRuntime.running {
             VStack { Image(.home) }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         for _ in 0..<5 { host.step() }
         let image = try XCTUnwrap(host.views(WebImageView.self).first)
@@ -64,12 +63,11 @@ final class WebIconTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Button("Info").icon(.info).shows(.iconOnly).iconSize(48).textColor(Color(hex: 0xFF0000))
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let buttons = host.views(WebButtonView.self)
@@ -92,16 +90,15 @@ final class WebIconTests: XCTestCase {
         let side = State(wrappedValue: 48.0)
         let host = WebRuntime.running {
             VStack {
-                Image(.info).width(48).height(48).horizontalAlignment(.start)
-                Image(.info).horizontalAlignment(.start)
-                Image(.info).style(iconStyle).horizontalAlignment(.start)
-                Image(.info).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
-                Image(.info).width(48).height(48).scale(2).horizontalAlignment(.start).margin(start: 48, top: 0, end: 0, bottom: 0)
-                Image(.warning).width(48).height(48).horizontalAlignment(.start).margin(start: 8, top: 0, end: 0, bottom: 0)
+                Image(.info).width(48).height(48).alignment(horizontal: .start)
+                Image(.info).alignment(horizontal: .start)
+                Image(.info).style(iconStyle).alignment(horizontal: .start)
+                Image(.info).width(side.projectedValue).height(side.projectedValue).alignment(horizontal: .start)
+                Image(.info).width(48).height(48).scale(2).alignment(horizontal: .start).margin(start: 48, top: 0, end: 0, bottom: 0)
+                Image(.warning).width(48).height(48).alignment(horizontal: .start).margin(start: 8, top: 0, end: 0, bottom: 0)
             }
             .spacing(60)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         HostBoundary.application.styles = StyleSheet { Style<Image>(iconStyle).width(16).height(16) }
         host.runtime.pump.turn()

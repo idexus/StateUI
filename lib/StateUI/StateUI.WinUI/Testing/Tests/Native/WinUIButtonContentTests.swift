@@ -28,7 +28,7 @@ private struct AccountPage: View {
                 Button("My account") { heard.values.append("clicked") }
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -46,7 +46,7 @@ private struct SortPage: View {
                 Button("Sort") { heard.values.append("clicked") }.id("row").width(240).menu { Button("By name") {} }
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 
     private var parts: Stack {
@@ -165,12 +165,12 @@ final class WinUIButtonContentTests: XCTestCase {
         onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("My account") {} content: { VStack { Text("Manage your profile").horizontalAlignment(.start) } }
+                    Button("My account") {} content: { VStack { Text("Manage your profile").alignment(horizontal: .start) } }
                         .role(.destructive).font(.size(22).weight(.bold)).letterSpacing(2).textColor(.red)
-                    Text("Manage your profile").horizontalAlignment(.start)
-                    Text("Manage your profile").horizontalAlignment(.start).textColor(.red)
+                    Text("Manage your profile").alignment(horizontal: .start)
+                    Text("Manage your profile").alignment(horizontal: .start).textColor(.red)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.settle { host.views(WinUITextView.self).allSatisfy { $0.frame.width > 0 } }
             let texts = host.views(WinUITextView.self)

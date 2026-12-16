@@ -90,7 +90,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                     .isEnabled(visits != 0)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             TextField($who)
                 .accessibilityIdentifier("persistent-state.who")
@@ -120,7 +120,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 .height(88)
 
             Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(14)
     }

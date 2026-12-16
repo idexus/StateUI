@@ -452,10 +452,10 @@ final class AppKitContainerTests: XCTestCase {
         column.children = .arranged([
             box("start", sized(30, [
                 .margin: .numbers([5, 2, 0, 3]),
-                .horizontalAlignment: .enumeration(Alignment.start.rawValue),
+                .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
             ])),
-            box("end", sized(30, [.horizontalAlignment: .enumeration(Alignment.end.rawValue)])),
-            box("center", sized(30, [.horizontalAlignment: .enumeration(Alignment.center.rawValue)])),
+            box("end", sized(30, [.horizontalAlignment: .enumeration(HorizontalAlignment.end.rawValue)])),
+            box("center", sized(30, [.horizontalAlignment: .enumeration(HorizontalAlignment.center.rawValue)])),
         ])
         var row = HostPatch(id: .named("row"), type: .stack)
         row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
@@ -463,9 +463,9 @@ final class AppKitContainerTests: XCTestCase {
         row.children = .arranged([
             box("bottom", sized(10, [
                 .margin: .numbers([3, 0, 0, 0]),
-                .verticalAlignment: .enumeration(Alignment.end.rawValue),
+                .verticalAlignment: .enumeration(VerticalAlignment.bottom.rawValue),
             ])),
-            box("middle", sized(10, [.verticalAlignment: .enumeration(Alignment.center.rawValue)])),
+            box("middle", sized(10, [.verticalAlignment: .enumeration(VerticalAlignment.center.rawValue)])),
         ])
         let columnHost = arranged(column, in: NSSize(width: 200, height: 200))
         defer { columnHost.finish() }
@@ -624,7 +624,7 @@ final class AppKitContainerTests: XCTestCase {
         column.children = .arranged([
             box("raised", [
                 VisualElementContract.height.token: .number(10),
-                .horizontalAlignment: .enumeration(Alignment.start.rawValue),
+                .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
                 VisualElementContract.minimumWidth.token: .number(50),
             ]),
             box("stopped", [VisualElementContract.height.token: .number(10), VisualElementContract.maximumWidth.token: .number(60)]),
@@ -634,7 +634,7 @@ final class AppKitContainerTests: XCTestCase {
         row.children = .arranged([
             box("tall", [
                 VisualElementContract.width.token: .number(10),
-                .verticalAlignment: .enumeration(Alignment.start.rawValue),
+                .verticalAlignment: .enumeration(VerticalAlignment.top.rawValue),
                 VisualElementContract.minimumHeight.token: .number(40),
             ]),
             box("short", [VisualElementContract.width.token: .number(10), VisualElementContract.maximumHeight.token: .number(30)]),

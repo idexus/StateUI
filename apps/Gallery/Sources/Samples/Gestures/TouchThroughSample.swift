@@ -41,8 +41,7 @@ struct TouchThroughSample: SampleContent, ExampleContent {
                         .textColor(Palette.onBrand)
                         .background(Palette.brand)
                         .padding(horizontal: 24, vertical: 12)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                         .onTapped { child += 1 }
                 }
                 .padding(16)
@@ -53,7 +52,7 @@ struct TouchThroughSample: SampleContent, ExampleContent {
 
             Text("below \(below)   child \(child)")
                 .font(.size(13))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
                 SwitchRow("Children too", $childrenToo)
@@ -61,10 +60,10 @@ struct TouchThroughSample: SampleContent, ExampleContent {
                 SwitchRow("Disabled", $disabled)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Button("Reset") { below = 0; child = 0 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

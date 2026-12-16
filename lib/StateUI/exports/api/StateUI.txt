@@ -63,10 +63,6 @@ swift.conformance ActionRole: Swift.Equatable
 swift.conformance ActionRole: Swift.Hashable
 swift.conformance ActionRole: Swift.RawRepresentable
 swift.conformance ActionRole: Swift.Sendable
-swift.conformance Alignment: Swift.Equatable
-swift.conformance Alignment: Swift.Hashable
-swift.conformance Alignment: Swift.RawRepresentable
-swift.conformance Alignment: Swift.Sendable
 swift.conformance AnchorContract: StateUI.WornContract
 swift.conformance AnchorContract: Swift.Sendable
 swift.conformance AnyStyle: Swift.Sendable
@@ -379,6 +375,10 @@ swift.conformance HTTPRequest: Swift.Sendable
 swift.conformance HTTPResponse: Swift.Equatable
 swift.conformance HTTPResponse: Swift.Hashable
 swift.conformance HTTPResponse: Swift.Sendable
+swift.conformance HorizontalAlignment: Swift.Equatable
+swift.conformance HorizontalAlignment: Swift.Hashable
+swift.conformance HorizontalAlignment: Swift.RawRepresentable
+swift.conformance HorizontalAlignment: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Tier
 swift.conformance HoverElementContract: StateUI.WornContract
 swift.conformance HoverElementContract: Swift.Sendable
@@ -1098,6 +1098,10 @@ swift.conformance Transition: Swift.Sendable
 swift.conformance TransitionEffect: Swift.Equatable
 swift.conformance TransitionEffect: Swift.Sendable
 swift.conformance UserLocale: Swift.Sendable
+swift.conformance VerticalAlignment: Swift.Equatable
+swift.conformance VerticalAlignment: Swift.Hashable
+swift.conformance VerticalAlignment: Swift.RawRepresentable
+swift.conformance VerticalAlignment: Swift.Sendable
 swift.conformance View: StateUI.Views
 swift.conformance ViewBuilder: Swift.Sendable
 swift.conformance ViewContract: StateUI.Tier
@@ -1172,7 +1176,6 @@ swift.enum AccessibilityPresence: enum AccessibilityPresence
 swift.enum AccessibilityRole: enum AccessibilityRole
 swift.enum ActionElementContract: enum ActionElementContract
 swift.enum ActionRole: enum ActionRole
-swift.enum Alignment: enum Alignment
 swift.enum AnchorContract: enum AnchorContract
 swift.enum ApplicationBuilder: @MainActor @resultBuilder enum ApplicationBuilder
 swift.enum ApplicationContract: enum ApplicationContract
@@ -1234,6 +1237,7 @@ swift.enum GesturePhase: enum GesturePhase
 swift.enum Glass.Clarity: enum Clarity
 swift.enum GridContract: enum GridContract
 swift.enum GridLength: enum GridLength
+swift.enum HorizontalAlignment: enum HorizontalAlignment
 swift.enum HoverElementContract: enum HoverElementContract
 swift.enum IconElementContract: enum IconElementContract
 swift.enum IconPlacementElementContract: enum IconPlacementElementContract
@@ -1377,6 +1381,7 @@ swift.enum ToolbarPosition: enum ToolbarPosition
 swift.enum ToolbarSearchFieldContract: enum ToolbarSearchFieldContract
 swift.enum ToolbarSpacerContract: enum ToolbarSpacerContract
 swift.enum ToolbarToggleContract: enum ToolbarToggleContract
+swift.enum VerticalAlignment: enum VerticalAlignment
 swift.enum ViewBuilder: @MainActor @resultBuilder enum ViewBuilder
 swift.enum ViewContract: enum ViewContract
 swift.enum ViewFrameStage: enum ViewFrameStage
@@ -1413,11 +1418,6 @@ swift.enum.case AccessibilityRole.text: case text
 swift.enum.case AccessibilityRole.toggle: case toggle
 swift.enum.case ActionRole.destructive: case destructive
 swift.enum.case ActionRole.normal: case normal
-swift.enum.case Alignment.center: case center
-swift.enum.case Alignment.end: case end
-swift.enum.case Alignment.fill: case fill
-swift.enum.case Alignment.firstBaseline: case firstBaseline
-swift.enum.case Alignment.start: case start
 swift.enum.case Area.absolute(_:): case absolute(Rect)
 swift.enum.case Area.proportional(_:): case proportional(Rect)
 swift.enum.case BarButtonStyle.automatic: case automatic
@@ -1521,6 +1521,10 @@ swift.enum.case Glass.Clarity.regular: case regular
 swift.enum.case GridLength.automatic: case automatic
 swift.enum.case GridLength.fixed(_:): case fixed(Double)
 swift.enum.case GridLength.proportional(_:): case proportional(Double)
+swift.enum.case HorizontalAlignment.center: case center
+swift.enum.case HorizontalAlignment.end: case end
+swift.enum.case HorizontalAlignment.fill: case fill
+swift.enum.case HorizontalAlignment.start: case start
 swift.enum.case IconSide.bottom: case bottom
 swift.enum.case IconSide.end: case end
 swift.enum.case IconSide.start: case start
@@ -1683,6 +1687,11 @@ swift.enum.case ToolbarEdge.top: case top
 swift.enum.case ToolbarPosition.end: case end
 swift.enum.case ToolbarPosition.overflow: case overflow
 swift.enum.case ToolbarPosition.start: case start
+swift.enum.case VerticalAlignment.bottom: case bottom
+swift.enum.case VerticalAlignment.center: case center
+swift.enum.case VerticalAlignment.fill: case fill
+swift.enum.case VerticalAlignment.firstBaseline: case firstBaseline
+swift.enum.case VerticalAlignment.top: case top
 swift.enum.case ViewFrameStage.layout: case layout
 swift.enum.case ViewFrameStage.presentation: case presentation
 swift.enum.case WebNavigationKind.back: case back
@@ -1943,6 +1952,12 @@ swift.method @SwiftNever.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method @SwiftNever.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method @SwiftNever.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method @SwiftNever.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method @SwiftNever.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method @SwiftNever.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method @SwiftNever.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method @SwiftNever.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method @SwiftNever.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method @SwiftNever.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method @SwiftNever.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method @SwiftNever.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method @SwiftNever.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -1970,7 +1985,6 @@ swift.method @SwiftNever.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ st
 swift.method @SwiftNever.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method @SwiftNever.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method @SwiftNever.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method @SwiftNever.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method @SwiftNever.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method @SwiftNever.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method @SwiftNever.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -2124,7 +2138,6 @@ swift.method @SwiftNever.transitionID(_:): @MainActor func transitionID(_ id: so
 swift.method @SwiftNever.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method @SwiftNever.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method @SwiftNever.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method @SwiftNever.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ActionElement.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
@@ -2138,6 +2151,12 @@ swift.method AnyView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method AnyView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method AnyView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method AnyView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method AnyView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method AnyView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method AnyView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method AnyView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method AnyView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method AnyView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method AnyView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method AnyView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method AnyView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2164,7 +2183,6 @@ swift.method AnyView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method AnyView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method AnyView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method AnyView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method AnyView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method AnyView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method AnyView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method AnyView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -2318,7 +2336,6 @@ swift.method AnyView.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method AnyView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method AnyView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method AnyView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method AnyView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method AnyView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ApplicationSession.announce(_:): @MainActor func announce(_ text: String) async throws
@@ -2366,6 +2383,12 @@ swift.method Button.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Button.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Button.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Button.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Button.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Button.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Button.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Button.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Button.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Button.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Button.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Button.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Button.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2402,7 +2425,6 @@ swift.method Button.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) 
 swift.method Button.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Button.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedButton
-swift.method Button.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -2591,7 +2613,6 @@ swift.method Button.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Button.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Button.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
@@ -2607,6 +2628,12 @@ swift.method Canvas.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Canvas.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Canvas.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Canvas.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Canvas.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Canvas.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Canvas.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Canvas.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Canvas.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Canvas.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Canvas.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Canvas.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2636,7 +2663,6 @@ swift.method Canvas.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Canvas.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Canvas.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Canvas.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Canvas.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Canvas.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Canvas.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Canvas.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -2794,7 +2820,6 @@ swift.method Canvas.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Canvas.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Canvas.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Canvas.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Canvas.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Canvas.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Capsule.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -2807,6 +2832,12 @@ swift.method Capsule.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Capsule.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Capsule.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Capsule.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Capsule.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Capsule.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Capsule.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Capsule.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Capsule.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Capsule.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Capsule.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Capsule.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Capsule.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2845,7 +2876,6 @@ swift.method Capsule.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Capsule.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Capsule.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Capsule.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Capsule.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Capsule.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Capsule.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Capsule.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -3006,7 +3036,6 @@ swift.method Capsule.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Capsule.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Capsule.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Capsule.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Capsule.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Capsule.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method CarouselView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -3019,6 +3048,12 @@ swift.method CarouselView.accessibilityLabel(_:): @MainActor func accessibilityL
 swift.method CarouselView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method CarouselView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method CarouselView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method CarouselView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method CarouselView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method CarouselView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method CarouselView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method CarouselView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method CarouselView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method CarouselView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method CarouselView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method CarouselView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3047,7 +3082,6 @@ swift.method CarouselView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ s
 swift.method CarouselView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method CarouselView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method CarouselView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method CarouselView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method CarouselView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method CarouselView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method CarouselView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -3214,7 +3248,6 @@ swift.method CarouselView.transitionID(_:): @MainActor func transitionID(_ id: s
 swift.method CarouselView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method CarouselView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method CarouselView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method CarouselView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method CarouselView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method CarouselView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ChosenFile.launch(): @discardableResult func launch() async throws -> Bool
@@ -3236,6 +3269,12 @@ swift.method ColorPicker.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method ColorPicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ColorPicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ColorPicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ColorPicker.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ColorPicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ColorPicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ColorPicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ColorPicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ColorPicker.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ColorPicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ColorPicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3266,7 +3305,6 @@ swift.method ColorPicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ st
 swift.method ColorPicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ColorPicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ColorPicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ColorPicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ColorPicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ColorPicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ColorPicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -3431,7 +3469,6 @@ swift.method ColorPicker.transitionID(_:): @MainActor func transitionID(_ id: so
 swift.method ColorPicker.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ColorPicker.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ColorPicker.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ColorPicker.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ColorPicker.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ColorPickerProperties.choosesOpacity(_:): @MainActor func choosesOpacity(_ value: Bool) -> Self.Modified
@@ -3463,6 +3500,12 @@ swift.method DatePicker.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method DatePicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method DatePicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method DatePicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method DatePicker.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method DatePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method DatePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method DatePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method DatePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method DatePicker.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method DatePicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method DatePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3498,7 +3541,6 @@ swift.method DatePicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ sta
 swift.method DatePicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method DatePicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method DatePicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method DatePicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DatePicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method DatePicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method DatePicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -3675,7 +3717,6 @@ swift.method DatePicker.transitionID(_:): @MainActor func transitionID(_ id: som
 swift.method DatePicker.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method DatePicker.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method DatePicker.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DatePicker.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method DatePicker.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method DatePickerProperties.format(_:): @MainActor func format(_ format: DateFormat) -> Self.Modified
@@ -3691,6 +3732,12 @@ swift.method DebugInspector.accessibilityLabel(_:): @MainActor func accessibilit
 swift.method DebugInspector.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method DebugInspector.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method DebugInspector.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method DebugInspector.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method DebugInspector.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method DebugInspector.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method DebugInspector.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method DebugInspector.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method DebugInspector.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method DebugInspector.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method DebugInspector.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DebugInspector.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3717,7 +3764,6 @@ swift.method DebugInspector.gridColumnSpan(_:): @MainActor func gridColumnSpan(_
 swift.method DebugInspector.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspector.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method DebugInspector.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method DebugInspector.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DebugInspector.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method DebugInspector.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method DebugInspector.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -3871,7 +3917,6 @@ swift.method DebugInspector.transitionID(_:): @MainActor func transitionID(_ id:
 swift.method DebugInspector.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method DebugInspector.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method DebugInspector.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method DebugInspector.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method DebugInspector.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Device.honors(_:): @MainActor func honors<Owner, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>) -> Bool where Owner : Contract
@@ -3899,6 +3944,14 @@ swift.method Either.accessibilityRole(_:): @MainActor func accessibilityRole(_ s
 swift.method Either.accessibilityRole(_:): @MainActor func accessibilityRole(_ value: AccessibilityRole) -> Self.Modified
 swift.method Either.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
 swift.method Either.accessibilityValue(_:): @MainActor func accessibilityValue(_ value: String) -> Self.Modified
+swift.method Either.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Either.alignment(horizontal:): @MainActor func alignment(horizontal: HorizontalAlignment) -> Self.Modified
+swift.method Either.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Either.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Either.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Either.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Either.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Either.alignment(vertical:): @MainActor func alignment(vertical: VerticalAlignment) -> Self.Modified
 swift.method Either.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Either.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Either.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3930,8 +3983,6 @@ swift.method Either.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Either.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) -> Self.Modified
 swift.method Either.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.height(_:): @MainActor func height(_ value: Double) -> Self.Modified
-swift.method Either.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method Either.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Either.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Either.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Either.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -4107,8 +4158,6 @@ swift.method Either.translationX(_:): @MainActor func translationX(_ state: Bind
 swift.method Either.translationX(_:): @MainActor func translationX(_ value: Double) -> Self.Modified
 swift.method Either.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.translationY(_:): @MainActor func translationY(_ value: Double) -> Self.Modified
-swift.method Either.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
-swift.method Either.verticalAlignment(_:): @MainActor func verticalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Either.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Either.width(_:): @MainActor func width(_ value: Double) -> Self.Modified
 swift.method Either.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
@@ -4124,6 +4173,12 @@ swift.method Ellipse.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Ellipse.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Ellipse.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Ellipse.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Ellipse.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Ellipse.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Ellipse.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Ellipse.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Ellipse.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Ellipse.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Ellipse.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Ellipse.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Ellipse.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4162,7 +4217,6 @@ swift.method Ellipse.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Ellipse.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Ellipse.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Ellipse.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Ellipse.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Ellipse.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Ellipse.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Ellipse.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -4323,7 +4377,6 @@ swift.method Ellipse.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Ellipse.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Ellipse.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Ellipse.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Ellipse.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Ellipse.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method EngineMotion.finish(): @MainActor func finish()
@@ -4356,6 +4409,12 @@ swift.method GeometryReader.accessibilityLabel(_:): @MainActor func accessibilit
 swift.method GeometryReader.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method GeometryReader.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method GeometryReader.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method GeometryReader.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method GeometryReader.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method GeometryReader.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method GeometryReader.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method GeometryReader.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method GeometryReader.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method GeometryReader.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method GeometryReader.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GeometryReader.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4382,7 +4441,6 @@ swift.method GeometryReader.gridColumnSpan(_:): @MainActor func gridColumnSpan(_
 swift.method GeometryReader.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method GeometryReader.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method GeometryReader.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method GeometryReader.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method GeometryReader.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method GeometryReader.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method GeometryReader.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -4536,7 +4594,6 @@ swift.method GeometryReader.transitionID(_:): @MainActor func transitionID(_ id:
 swift.method GeometryReader.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method GeometryReader.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method GeometryReader.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method GeometryReader.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method GeometryReader.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Glass.isInteractive(_:): func isInteractive(_ value: Bool) -> Glass
@@ -4551,6 +4608,12 @@ swift.method Grid.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Grid.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Grid.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Grid.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Grid.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Grid.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Grid.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Grid.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Grid.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Grid.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Grid.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Grid.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4583,7 +4646,6 @@ swift.method Grid.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method Grid.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Grid.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Grid.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Grid.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Grid.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Grid.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Grid.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -4758,7 +4820,6 @@ swift.method Grid.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Grid.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Grid.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Grid.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Grid.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Grid.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method GridProperties.columnSpacing(_:): @MainActor func columnSpacing(_ value: Double) -> Self.Modified
@@ -4784,6 +4845,12 @@ swift.method Image.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Image.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Image.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Image.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Image.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Image.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Image.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Image.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Image.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Image.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Image.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Image.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Image.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4814,7 +4881,6 @@ swift.method Image.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: B
 swift.method Image.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Image.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Image.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Image.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Image.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Image.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Image.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -4974,7 +5040,6 @@ swift.method Image.transitionID(_:): @MainActor func transitionID(_ id: some Has
 swift.method Image.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Image.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Image.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Image.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Image.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ImageProperties.isAnimating(_:): @MainActor func isAnimating(_ value: Bool) -> Self.Modified
@@ -5000,6 +5065,12 @@ swift.method ItemsView.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method ItemsView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ItemsView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ItemsView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ItemsView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ItemsView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ItemsView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ItemsView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ItemsView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ItemsView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ItemsView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ItemsView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5032,7 +5103,6 @@ swift.method ItemsView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int
 swift.method ItemsView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ItemsView.header(_:): @MainActor func header<Content>(@ViewBuilder _ content: () -> Content) -> ItemsView<ID> where Content : View
 swift.method ItemsView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ItemsView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ItemsView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ItemsView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ItemsView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -5212,7 +5282,6 @@ swift.method ItemsView.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method ItemsView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ItemsView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ItemsView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ItemsView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ItemsView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method KeyboardElement.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
@@ -5228,6 +5297,12 @@ swift.method Label.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Label.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Label.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Label.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Label.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Label.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Label.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Label.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Label.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Label.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Label.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Label.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Label.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5260,7 +5335,6 @@ swift.method Label.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -
 swift.method Label.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Label.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel
-swift.method Label.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Label
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Label
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Label
@@ -5429,7 +5503,6 @@ swift.method Label.transitionID(_:): @MainActor func transitionID(_ id: some Has
 swift.method Label.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Label.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Label.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Label.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Label.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Layout.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -5442,6 +5515,12 @@ swift.method Layout.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Layout.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Layout.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Layout.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Layout.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Layout.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Layout.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Layout.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Layout.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Layout.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Layout.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Layout.axis(_:range:keyframes:segments:periodic:): @MainActor func axis(_ axis: WritableKeyPath<Parameters, Double>, range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
 swift.method Layout.axis(range:keyframes:segments:periodic:): @MainActor func axis(range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> Layout<Items, ID, Parameters> where Parameters == Double
@@ -5475,7 +5554,6 @@ swift.method Layout.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Layout.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Layout.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Layout.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Layout.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Layout.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Layout.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Layout.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -5662,7 +5740,6 @@ swift.method Layout.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Layout.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Layout.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Layout.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Layout.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Layout.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Layout.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method LayoutCurve.value(at:segment:knots:values:): func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double
@@ -5695,6 +5772,12 @@ swift.method Line.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Line.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Line.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Line.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Line.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Line.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Line.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Line.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Line.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Line.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Line.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Line.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Line.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5728,7 +5811,6 @@ swift.method Line.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method Line.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Line.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Line.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Line.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Line.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Line.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Line.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -5889,7 +5971,6 @@ swift.method Line.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Line.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Line.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Line.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Line.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Line.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method LineBreakElement.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
@@ -5906,6 +5987,12 @@ swift.method Link.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Link.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Link.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Link.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Link.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Link.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Link.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Link.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Link.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Link.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Link.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Link.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Link.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5942,7 +6029,6 @@ swift.method Link.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) ->
 swift.method Link.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Link.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
-swift.method Link.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Link.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Link.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
@@ -6131,7 +6217,6 @@ swift.method Link.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Link.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Link.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Link.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Link.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Link.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Localization.date(_:format:): @MainActor func date(_ day: CalendarDate, format: DateFormat = .short) -> String
@@ -6154,6 +6239,12 @@ swift.method Map.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ st
 swift.method Map.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Map.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Map.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Map.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Map.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Map.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Map.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Map.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Map.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Map.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Map.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Map.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6183,7 +6274,6 @@ swift.method Map.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bin
 swift.method Map.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Map.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Map.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Map.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Map.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Map.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Map.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -6350,7 +6440,6 @@ swift.method Map.transitionID(_:): @MainActor func transitionID(_ id: some Hasha
 swift.method Map.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Map.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Map.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Map.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Map.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MapMarker.debugInfo(): @MainActor func debugInfo() -> String
@@ -6378,6 +6467,12 @@ swift.method Menu.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Menu.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Menu.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Menu.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Menu.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Menu.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Menu.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Menu.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Menu.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Menu.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Menu.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Menu.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6410,7 +6505,6 @@ swift.method Menu.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) ->
 swift.method Menu.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Menu.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
-swift.method Menu.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Menu.icon(_:): @MainActor func icon(_ value: ImageSource) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
@@ -6592,7 +6686,6 @@ swift.method Menu.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Menu.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Menu.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Menu.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Menu.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Menu.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MessageContext.date(_:format:): func date(_ day: CalendarDate, format: DateFormat = .short) -> String
@@ -6625,6 +6718,12 @@ swift.method ModifiedContent.accessibilityLabel(_:): @MainActor func accessibili
 swift.method ModifiedContent.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ModifiedContent.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ModifiedContent.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ModifiedContent.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ModifiedContent.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ModifiedContent.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ModifiedContent.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ModifiedContent.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ModifiedContent.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ModifiedContent.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ModifiedContent.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ModifiedContent.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6651,7 +6750,6 @@ swift.method ModifiedContent.gridColumnSpan(_:): @MainActor func gridColumnSpan(
 swift.method ModifiedContent.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ModifiedContent.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ModifiedContent.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ModifiedContent.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ModifiedContent.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ModifiedContent.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ModifiedContent.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -6805,7 +6903,6 @@ swift.method ModifiedContent.transitionID(_:): @MainActor func transitionID(_ id
 swift.method ModifiedContent.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ModifiedContent.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ModifiedContent.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ModifiedContent.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ModifiedContent.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MotionChannel.move(to:): @discardableResult @MainActor func move(to target: Value) throws -> MotionRun
@@ -6823,6 +6920,12 @@ swift.method NavigationStack.accessibilityLabel(_:): @MainActor func accessibili
 swift.method NavigationStack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method NavigationStack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method NavigationStack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method NavigationStack.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method NavigationStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method NavigationStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method NavigationStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method NavigationStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method NavigationStack.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method NavigationStack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method NavigationStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method NavigationStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6859,7 +6962,6 @@ swift.method NavigationStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(
 swift.method NavigationStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method NavigationStack.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method NavigationStack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method NavigationStack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method NavigationStack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method NavigationStack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -7013,7 +7115,6 @@ swift.method NavigationStack.transitionID(_:): @MainActor func transitionID(_ id
 swift.method NavigationStack.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method NavigationStack.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method NavigationStack.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method NavigationStack.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method NavigationStack.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PaddingElement.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
@@ -7030,6 +7131,12 @@ swift.method Path.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Path.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Path.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Path.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Path.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Path.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Path.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Path.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Path.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Path.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Path.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Path.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Path.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7068,7 +7175,6 @@ swift.method Path.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method Path.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Path.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Path.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Path.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Path.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Path.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Path.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -7231,7 +7337,6 @@ swift.method Path.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Path.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Path.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Path.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Path.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Path.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Picker.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -7244,6 +7349,12 @@ swift.method Picker.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Picker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Picker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Picker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Picker.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Picker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Picker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Picker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Picker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Picker.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Picker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Picker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7278,7 +7389,6 @@ swift.method Picker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Picker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Picker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Picker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Picker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Picker.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Picker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
@@ -7457,7 +7567,6 @@ swift.method Picker.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Picker.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Picker.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Picker.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Picker.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Picker.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PlacedButton.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -7861,6 +7970,12 @@ swift.method Polygon.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Polygon.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Polygon.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Polygon.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Polygon.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Polygon.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Polygon.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Polygon.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Polygon.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Polygon.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Polygon.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Polygon.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polygon.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7900,7 +8015,6 @@ swift.method Polygon.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Polygon.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Polygon.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Polygon.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Polygon.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polygon.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Polygon.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Polygon.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8063,7 +8177,6 @@ swift.method Polygon.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Polygon.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Polygon.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Polygon.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polygon.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Polygon.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Polyline.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -8076,6 +8189,12 @@ swift.method Polyline.accessibilityLabel(_:): @MainActor func accessibilityLabel
 swift.method Polyline.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Polyline.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Polyline.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Polyline.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Polyline.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Polyline.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Polyline.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Polyline.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Polyline.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Polyline.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Polyline.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polyline.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8115,7 +8234,6 @@ swift.method Polyline.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state
 swift.method Polyline.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Polyline.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Polyline.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Polyline.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polyline.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Polyline.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Polyline.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8278,7 +8396,6 @@ swift.method Polyline.transitionID(_:): @MainActor func transitionID(_ id: some 
 swift.method Polyline.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Polyline.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Polyline.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Polyline.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Polyline.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PopupElement.isOpen(_:): @MainActor func isOpen(_ state: Binding<Bool>) -> Self.Modified
@@ -8299,6 +8416,12 @@ swift.method PositionDots.accessibilityLabel(_:): @MainActor func accessibilityL
 swift.method PositionDots.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method PositionDots.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method PositionDots.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method PositionDots.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method PositionDots.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method PositionDots.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method PositionDots.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method PositionDots.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method PositionDots.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method PositionDots.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method PositionDots.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method PositionDots.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8335,7 +8458,6 @@ swift.method PositionDots.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: 
 swift.method PositionDots.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingleItem(_ state: Binding<Bool>) -> PositionDots
 swift.method PositionDots.hidesForSingleItem(_:): @MainActor func hidesForSingleItem(_ value: Bool) -> PositionDots
-swift.method PositionDots.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method PositionDots.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method PositionDots.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method PositionDots.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8493,7 +8615,6 @@ swift.method PositionDots.transitionID(_:): @MainActor func transitionID(_ id: s
 swift.method PositionDots.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method PositionDots.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method PositionDots.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method PositionDots.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method PresentationChange.applied(): @discardableResult @MainActor func applied() async throws -> PresentationDelivery
@@ -8514,6 +8635,12 @@ swift.method ProgressBar.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method ProgressBar.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ProgressBar.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ProgressBar.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ProgressBar.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ProgressBar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ProgressBar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ProgressBar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ProgressBar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ProgressBar.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ProgressBar.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ProgressBar.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8543,7 +8670,6 @@ swift.method ProgressBar.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ st
 swift.method ProgressBar.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ProgressBar.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ProgressBar.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ProgressBar.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ProgressBar.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ProgressBar.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ProgressBar.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8702,7 +8828,6 @@ swift.method ProgressBar.transitionID(_:): @MainActor func transitionID(_ id: so
 swift.method ProgressBar.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ProgressBar.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ProgressBar.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ProgressBar.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ProgressBar.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method RangeElement.maximum(_:): @MainActor func maximum(_ state: Binding<Double>) -> Self.Modified in extension where Self : ModifiableElement
@@ -8722,6 +8847,12 @@ swift.method Rectangle.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method Rectangle.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Rectangle.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Rectangle.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Rectangle.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Rectangle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Rectangle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Rectangle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Rectangle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Rectangle.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Rectangle.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Rectangle.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Rectangle.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8762,7 +8893,6 @@ swift.method Rectangle.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ stat
 swift.method Rectangle.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Rectangle.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Rectangle.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Rectangle.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Rectangle.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Rectangle.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Rectangle.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -8925,7 +9055,6 @@ swift.method Rectangle.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method Rectangle.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Rectangle.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Rectangle.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Rectangle.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method RectangleProperties.cornerRadius(_:): @MainActor func cornerRadius(_ value: Double) -> Self.Modified
@@ -8950,6 +9079,12 @@ swift.method ScrollView.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method ScrollView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ScrollView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ScrollView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ScrollView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ScrollView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ScrollView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ScrollView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ScrollView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ScrollView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ScrollView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8979,7 +9114,6 @@ swift.method ScrollView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ sta
 swift.method ScrollView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ScrollView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ScrollView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ScrollView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ScrollView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -9164,7 +9298,6 @@ swift.method ScrollView.transitionID(_:): @MainActor func transitionID(_ id: som
 swift.method ScrollView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ScrollView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ScrollView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ScrollView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ScrollViewProperties.orientations(_:): @MainActor func orientations(_ value: Orientations) -> Self.Modified
@@ -9181,6 +9314,12 @@ swift.method SearchField.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method SearchField.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SearchField.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SearchField.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method SearchField.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method SearchField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SearchField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method SearchField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SearchField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method SearchField.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method SearchField.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SearchField.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SearchField.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9215,7 +9354,6 @@ swift.method SearchField.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ st
 swift.method SearchField.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SearchField.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method SearchField.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SearchField.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method SearchField.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
@@ -9401,7 +9539,6 @@ swift.method SearchField.transitionID(_:): @MainActor func transitionID(_ id: so
 swift.method SearchField.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method SearchField.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method SearchField.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SearchField.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SearchField.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Separator.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -9414,6 +9551,12 @@ swift.method Separator.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method Separator.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Separator.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Separator.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Separator.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Separator.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Separator.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Separator.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Separator.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Separator.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Separator.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Separator.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9443,7 +9586,6 @@ swift.method Separator.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ stat
 swift.method Separator.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Separator.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Separator.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Separator.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Separator.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Separator.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Separator.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -9601,7 +9743,6 @@ swift.method Separator.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method Separator.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Separator.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Separator.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Separator.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Separator.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Shape.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
@@ -9626,6 +9767,12 @@ swift.method SidebarView.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method SidebarView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SidebarView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SidebarView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method SidebarView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method SidebarView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SidebarView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method SidebarView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SidebarView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method SidebarView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method SidebarView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SidebarView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SidebarView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9662,7 +9809,6 @@ swift.method SidebarView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ st
 swift.method SidebarView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method SidebarView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SidebarView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method SidebarView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SidebarView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method SidebarView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SidebarView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -9830,7 +9976,6 @@ swift.method SidebarView.transitionID(_:): @MainActor func transitionID(_ id: so
 swift.method SidebarView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method SidebarView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method SidebarView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SidebarView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SidebarView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Slider.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -9843,6 +9988,12 @@ swift.method Slider.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Slider.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Slider.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Slider.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Slider.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Slider.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Slider.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Slider.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Slider.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Slider.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Slider.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Slider.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9872,7 +10023,6 @@ swift.method Slider.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Slider.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Slider.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Slider.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Slider.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Slider.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Slider.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Slider.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -10046,7 +10196,6 @@ swift.method Slider.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Slider.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Slider.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Slider.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Slider.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Slider.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Spacer.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -10059,6 +10208,12 @@ swift.method Spacer.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Spacer.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Spacer.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Spacer.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Spacer.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Spacer.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Spacer.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Spacer.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Spacer.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Spacer.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Spacer.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Spacer.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spacer.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10088,7 +10243,6 @@ swift.method Spacer.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Spacer.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Spacer.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Spacer.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Spacer.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spacer.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Spacer.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Spacer.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -10251,7 +10405,6 @@ swift.method Spacer.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Spacer.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Spacer.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Spacer.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spacer.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spacer.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method SpacerProperties.preferredHeight(_:): @MainActor func preferredHeight(_ value: Double) -> Self.Modified
@@ -10266,6 +10419,12 @@ swift.method Spinner.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Spinner.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Spinner.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Spinner.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Spinner.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Spinner.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Spinner.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Spinner.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Spinner.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Spinner.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Spinner.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Spinner.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10295,7 +10454,6 @@ swift.method Spinner.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Spinner.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Spinner.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Spinner.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Spinner.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Spinner.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Spinner.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -10454,7 +10612,6 @@ swift.method Spinner.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Spinner.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Spinner.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Spinner.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -10467,6 +10624,12 @@ swift.method SplitView.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method SplitView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SplitView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SplitView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method SplitView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SplitView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method SplitView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method SplitView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method SplitView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method SplitView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10500,7 +10663,6 @@ swift.method SplitView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ stat
 swift.method SplitView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method SplitView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method SplitView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method SplitView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -10673,7 +10835,6 @@ swift.method SplitView.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method SplitView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method SplitView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method SplitView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Stack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -10686,6 +10847,12 @@ swift.method Stack.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Stack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Stack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Stack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Stack.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Stack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Stack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Stack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Stack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Stack.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Stack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Stack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10716,7 +10883,6 @@ swift.method Stack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: B
 swift.method Stack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Stack.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Stack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Stack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Stack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Stack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -10892,7 +11058,6 @@ swift.method Stack.transitionID(_:): @MainActor func transitionID(_ id: some Has
 swift.method Stack.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Stack.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Stack.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stack.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Stack.wraps(_:): @MainActor func wraps(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stack.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
@@ -10914,6 +11079,12 @@ swift.method Stepper.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Stepper.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Stepper.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Stepper.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Stepper.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Stepper.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Stepper.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Stepper.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Stepper.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Stepper.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Stepper.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Stepper.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10943,7 +11114,6 @@ swift.method Stepper.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Stepper.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Stepper.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Stepper.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Stepper.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stepper.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Stepper.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Stepper.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -11111,7 +11281,6 @@ swift.method Stepper.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Stepper.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Stepper.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Stepper.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Stepper.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Stepper.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method StepperProperties.step(_:): @MainActor func step(_ value: Double) -> Self.Modified
@@ -11128,6 +11297,9 @@ swift.method Styling.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Styling.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ value: AccessibilityPresence) -> Self.Modified
 swift.method Styling.accessibilityRole(_:): @MainActor func accessibilityRole(_ value: AccessibilityRole) -> Self.Modified
 swift.method Styling.accessibilityValue(_:): @MainActor func accessibilityValue(_ value: String) -> Self.Modified
+swift.method Styling.alignment(horizontal:): @MainActor func alignment(horizontal: HorizontalAlignment) -> Self.Modified
+swift.method Styling.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Styling.alignment(vertical:): @MainActor func alignment(vertical: VerticalAlignment) -> Self.Modified
 swift.method Styling.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
@@ -11168,7 +11340,6 @@ swift.method Styling.gridRow(_:): @MainActor func gridRow(_ value: Int) -> Self.
 swift.method Styling.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) -> Self.Modified
 swift.method Styling.growsWithText(_:): @MainActor func growsWithText(_ value: Bool) -> Self.Modified
 swift.method Styling.height(_:): @MainActor func height(_ value: Double) -> Self.Modified
-swift.method Styling.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Styling.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Styling.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
@@ -11262,7 +11433,6 @@ swift.method Styling.transitionScope(_:): @MainActor func transitionScope(_ scop
 swift.method Styling.translationX(_:): @MainActor func translationX(_ value: Double) -> Self.Modified
 swift.method Styling.translationY(_:): @MainActor func translationY(_ value: Double) -> Self.Modified
 swift.method Styling.userAgent(_:): @MainActor func userAgent(_ value: String) -> Self.Modified
-swift.method Styling.verticalAlignment(_:): @MainActor func verticalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Styling.verticalTextAlignment(_:): @MainActor func verticalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.width(_:): @MainActor func width(_ value: Double) -> Self.Modified
 swift.method Styling.wraps(_:): @MainActor func wraps(_ value: Bool) -> Self.Modified
@@ -11282,6 +11452,12 @@ swift.method Surface.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Surface.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Surface.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Surface.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Surface.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Surface.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Surface.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Surface.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Surface.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Surface.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Surface.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Surface.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Surface.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11311,7 +11487,6 @@ swift.method Surface.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Surface.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Surface.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Surface.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Surface.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Surface.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Surface.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Surface.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -11472,7 +11647,6 @@ swift.method Surface.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Surface.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Surface.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Surface.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Surface.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Surface.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method TabView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -11485,6 +11659,12 @@ swift.method TabView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method TabView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TabView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TabView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method TabView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method TabView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TabView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method TabView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TabView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method TabView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method TabView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TabView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TabView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11521,7 +11701,6 @@ swift.method TabView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method TabView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method TabView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TabView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TabView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method TabView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TabView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -11679,7 +11858,6 @@ swift.method TabView.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method TabView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method TabView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method TabView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TabView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method TabView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -11692,6 +11870,12 @@ swift.method Text.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Text.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Text.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Text.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Text.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Text.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Text.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Text.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Text.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Text.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Text.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Text.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Text.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11727,7 +11911,6 @@ swift.method Text.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) ->
 swift.method Text.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel
-swift.method Text.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Text.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Text.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
@@ -11899,7 +12082,6 @@ swift.method Text.transitionID(_:): @MainActor func transitionID(_ id: some Hash
 swift.method Text.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Text.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Text.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Text.verticalTextAlignment(_:): @MainActor func verticalTextAlignment(_ state: Binding<TextAlignment>) -> Text.Modified
 swift.method Text.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
@@ -11921,6 +12103,12 @@ swift.method TextEditor.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method TextEditor.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TextEditor.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TextEditor.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method TextEditor.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method TextEditor.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TextEditor.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method TextEditor.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TextEditor.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method TextEditor.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method TextEditor.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TextEditor.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextEditor.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11956,7 +12144,6 @@ swift.method TextEditor.gridRow(_:): @MainActor func gridRow(_ state: Binding<In
 swift.method TextEditor.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditor.growsWithText(_:): @MainActor func growsWithText(_ state: Binding<Bool>) -> TextEditor.Modified
 swift.method TextEditor.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method TextEditor.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextEditor.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method TextEditor.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
@@ -12137,7 +12324,6 @@ swift.method TextEditor.transitionID(_:): @MainActor func transitionID(_ id: som
 swift.method TextEditor.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method TextEditor.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method TextEditor.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextEditor.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method TextEditor.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method TextEditorProperties.growsWithText(_:): @MainActor func growsWithText(_ value: Bool) -> Self.Modified
@@ -12151,6 +12337,12 @@ swift.method TextField.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method TextField.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TextField.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TextField.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method TextField.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method TextField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TextField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method TextField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TextField.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method TextField.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method TextField.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TextField.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextField.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12185,7 +12377,6 @@ swift.method TextField.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ stat
 swift.method TextField.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TextField.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method TextField.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextField.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method TextField.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
@@ -12372,7 +12563,6 @@ swift.method TextField.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method TextField.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method TextField.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method TextField.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TextField.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method TextField.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method TextFieldElement.showsClearButton(_:): @MainActor func showsClearButton(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
@@ -12434,6 +12624,12 @@ swift.method TimePicker.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method TimePicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TimePicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TimePicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method TimePicker.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method TimePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TimePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method TimePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method TimePicker.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method TimePicker.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method TimePicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TimePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12469,7 +12665,6 @@ swift.method TimePicker.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ sta
 swift.method TimePicker.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method TimePicker.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method TimePicker.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method TimePicker.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TimePicker.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method TimePicker.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method TimePicker.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -12644,7 +12839,6 @@ swift.method TimePicker.transitionID(_:): @MainActor func transitionID(_ id: som
 swift.method TimePicker.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method TimePicker.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method TimePicker.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method TimePicker.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method TimePicker.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method TimePickerProperties.format(_:): @MainActor func format(_ format: TimeFormat) -> Self.Modified
@@ -12660,6 +12854,12 @@ swift.method Toggle.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Toggle.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Toggle.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Toggle.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Toggle.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Toggle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Toggle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Toggle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Toggle.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Toggle.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Toggle.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Toggle.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Toggle.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12695,7 +12895,6 @@ swift.method Toggle.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) 
 swift.method Toggle.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Toggle.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedToggle
-swift.method Toggle.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Toggle.Modified
 swift.method Toggle.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method Toggle.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
@@ -12879,7 +13078,6 @@ swift.method Toggle.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method Toggle.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Toggle.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Toggle.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toggle.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Toggle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
@@ -12896,6 +13094,12 @@ swift.method Toolbar.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Toolbar.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Toolbar.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Toolbar.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Toolbar.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method Toolbar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Toolbar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method Toolbar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method Toolbar.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method Toolbar.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method Toolbar.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Toolbar.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Toolbar.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12933,7 +13137,6 @@ swift.method Toolbar.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method Toolbar.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Toolbar.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Toolbar.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method Toolbar.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toolbar.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Toolbar.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method Toolbar.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -13091,7 +13294,6 @@ swift.method Toolbar.transitionID(_:): @MainActor func transitionID(_ id: some H
 swift.method Toolbar.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method Toolbar.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method Toolbar.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Toolbar.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Toolbar.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ToolbarButton.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
@@ -13197,6 +13399,11 @@ swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Color) ->
 swift.method ToolbarToggle.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled: Bool) -> Transition
 swift.method TransitionEffect.combined(with:): func combined(with other: TransitionEffect) -> TransitionEffect
+swift.method View.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method View.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method View.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method View.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method View.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method View.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
 swift.method View.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: Binding<ScrollEdgeTreatment>, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -13210,7 +13417,6 @@ swift.method View.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<In
 swift.method View.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method View.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method View.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method View.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method View.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method View.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
 swift.method View.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
@@ -13320,13 +13526,14 @@ swift.method View.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> S
 swift.method View.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method View.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
-swift.method View.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method ViewProperties.alignment(horizontal:): @MainActor func alignment(horizontal: HorizontalAlignment) -> Self.Modified
+swift.method ViewProperties.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ViewProperties.alignment(vertical:): @MainActor func alignment(vertical: VerticalAlignment) -> Self.Modified
 swift.method ViewProperties.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ViewProperties.gridColumn(_:): @MainActor func gridColumn(_ value: Int) -> Self.Modified
 swift.method ViewProperties.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ value: Int) -> Self.Modified
 swift.method ViewProperties.gridRow(_:): @MainActor func gridRow(_ value: Int) -> Self.Modified
 swift.method ViewProperties.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) -> Self.Modified
-swift.method ViewProperties.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
 swift.method ViewProperties.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
 swift.method ViewProperties.margin(_:): @MainActor func margin(_ value: Insets) -> Self.Modified
 swift.method ViewProperties.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
@@ -13335,7 +13542,6 @@ swift.method ViewProperties.splitLength(_:): @MainActor func splitLength(_ value
 swift.method ViewProperties.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
 swift.method ViewProperties.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
 swift.method ViewProperties.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
-swift.method ViewProperties.verticalAlignment(_:): @MainActor func verticalAlignment(_ value: Alignment) -> Self.Modified
 swift.method ViewScope.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ViewScope.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ViewScope.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13346,6 +13552,12 @@ swift.method ViewScope.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method ViewScope.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ViewScope.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ViewScope.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ViewScope.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ViewScope.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ViewScope.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ViewScope.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ViewScope.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ViewScope.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ViewScope.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ViewScope.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ViewScope.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -13372,7 +13584,6 @@ swift.method ViewScope.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ stat
 swift.method ViewScope.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ViewScope.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ViewScope.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ViewScope.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ViewScope.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ViewScope.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ViewScope.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -13526,7 +13737,6 @@ swift.method ViewScope.transitionID(_:): @MainActor func transitionID(_ id: some
 swift.method ViewScope.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ViewScope.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ViewScope.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ViewScope.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ViewScope.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ViewTransform.rotate(_:): func rotate(_ degrees: Double) -> ViewTransform
@@ -13628,6 +13838,12 @@ swift.method WebView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method WebView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method WebView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method WebView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method WebView.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method WebView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method WebView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method WebView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method WebView.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method WebView.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method WebView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method WebView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -13659,7 +13875,6 @@ swift.method WebView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state:
 swift.method WebView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method WebView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method WebView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method WebView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method WebView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method WebView.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method WebView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -13831,7 +14046,6 @@ swift.method WebView.transitionScope(_:): @MainActor func transitionScope(_ scop
 swift.method WebView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.userAgent(_:): @MainActor func userAgent(_ value: String) -> Self.Modified
-swift.method WebView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method WebView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method WebView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method WebViewProperties.userAgent(_:): @MainActor func userAgent(_ value: String) -> Self.Modified
@@ -13867,6 +14081,12 @@ swift.method ZStack.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method ZStack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ZStack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ZStack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method ZStack.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
+swift.method ZStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ZStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>, vertical: VerticalAlignment) -> Self.Modified
+swift.method ZStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: Binding<VerticalAlignment>) -> Self.Modified
+swift.method ZStack.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
+swift.method ZStack.alignment(vertical:): @MainActor func alignment(vertical: Binding<VerticalAlignment>) -> Self.Modified
 swift.method ZStack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ZStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -13897,7 +14117,6 @@ swift.method ZStack.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method ZStack.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method ZStack.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method ZStack.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
-swift.method ZStack.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ZStack.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method ZStack.identityScope(keeping:): @MainActor func identityScope<ID>(keeping keys: [ID]) -> some View where ID : Hashable
 swift.method ZStack.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -14071,7 +14290,6 @@ swift.method ZStack.transitionID(_:): @MainActor func transitionID(_ id: some Ha
 swift.method ZStack.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
 swift.method ZStack.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
-swift.method ZStack.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method ZStack.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ZStack.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.property @SwiftNever.body: @MainActor var body: Never { get }
@@ -15424,7 +15642,7 @@ swift.type.property ViewContract.gridColumnSpan: static let gridColumnSpan: Elem
 swift.type.property ViewContract.gridRow: static let gridRow: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.gridRowSpan: static let gridRowSpan: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.heldChanged: static let heldChanged: ElementEvent<ViewContract, Bool>
-swift.type.property ViewContract.horizontalAlignment: static let horizontalAlignment: ElementProperty<ViewContract, Alignment>
+swift.type.property ViewContract.horizontalAlignment: static let horizontalAlignment: ElementProperty<ViewContract, HorizontalAlignment>
 swift.type.property ViewContract.interaction: static let interaction: ElementProgram<ViewContract, Interaction>
 swift.type.property ViewContract.isDraggable: static let isDraggable: ElementProperty<ViewContract, Bool>
 swift.type.property ViewContract.layoutBody: static let layoutBody: ElementProperty<ViewContract, LayoutBody>
@@ -15453,7 +15671,7 @@ swift.type.property ViewContract.textDropped: static let textDropped: ElementEve
 swift.type.property ViewContract.transition: static let transition: ElementProperty<ViewContract, Transition>
 swift.type.property ViewContract.transitionID: static let transitionID: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.transitionScope: static let transitionScope: ElementProperty<ViewContract, Int>
-swift.type.property ViewContract.verticalAlignment: static let verticalAlignment: ElementProperty<ViewContract, Alignment>
+swift.type.property ViewContract.verticalAlignment: static let verticalAlignment: ElementProperty<ViewContract, VerticalAlignment>
 swift.type.property ViewTransform.identity: static let identity: ViewTransform
 swift.type.property VisualElementContract.accessibilityActionPerformed: static let accessibilityActionPerformed: ElementEvent<VisualElementContract, String>
 swift.type.property VisualElementContract.accessibilityActions: static let accessibilityActions: ElementProperty<VisualElementContract, [String]>

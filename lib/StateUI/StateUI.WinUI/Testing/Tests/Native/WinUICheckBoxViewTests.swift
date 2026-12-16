@@ -13,8 +13,7 @@ final class WinUICheckBoxViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.checkbox) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
 

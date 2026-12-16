@@ -164,7 +164,7 @@ final class SplitViewTests: XCTestCase {
         XCTAssertEqual(fills(look(.line, context(hovered: true, revealed: false)), RectangleContract.nodeType), [accent],
                        "an accent line under the pointer")
         XCTAssertEqual(shapes(look(.line, context(hovered: true, revealed: false)), RectangleContract.nodeType)
-            .map { $0.properties[.verticalAlignment] }, [Alignment.fill.memberValue], "the divider's whole length")
+            .map { $0.properties[.verticalAlignment] }, [VerticalAlignment.fill.memberValue], "the divider's whole length")
 
         func drawn(_ split: SplitView) -> HostPatch? {
             Renders().render(split.node).children.first { $0.type == .splitDivider }?.children.first

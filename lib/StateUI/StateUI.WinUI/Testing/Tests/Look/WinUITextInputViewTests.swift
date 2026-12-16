@@ -105,8 +105,8 @@ final class WinUITextInputViewTests: XCTestCase {
             let words = State(wrappedValue: "")
             let host = WinUIRuntime.running {
                 VStack {
-                    TextField(words.projectedValue).width(120).horizontalAlignment(.start)
-                    TextField(words.projectedValue).lineWidth(0).width(120).horizontalAlignment(.start)
+                    TextField(words.projectedValue).width(120).alignment(horizontal: .start)
+                    TextField(words.projectedValue).lineWidth(0).width(120).alignment(horizontal: .start)
                 }
             }
             let fields = host.views(WinUITextFieldView.self)

@@ -47,7 +47,7 @@ private struct SettingRow: View {
                 Toggle("Notifications", isOn: on.projectedValue).kind(form.kind).id("row")
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -106,7 +106,7 @@ enum ToggleContentCases {
                     .kind(form.kind)
                     .id("row")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, part) = (try s.element("row"), try s.element("part"))
             try s.settle { try s.place(of: part).width > 0 }

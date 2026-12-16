@@ -22,7 +22,7 @@ private struct ContentRow: View {
                     "Account", id: "row", action: { heard.values.append("opened") }, entry: { heard.values.append("entry") })
             }
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 
@@ -54,7 +54,7 @@ private struct ContentRow: View {
                     Button("Account") {} content: { Text("My account").id("words") }.icon("test_dot.png").id("row")
                     Button("Plain") {}.icon("test_dot.png").id("plain")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, plain) = (try s.element("row"), try s.element("plain"))
             try s.settle { try s.place(of: s.element("words")).width > 0 }
@@ -78,7 +78,7 @@ private struct ContentRow: View {
                     Toggle("Lock", isOn: true) { Text("Locked").id("words") }.kind(.button).icon("test_dot.png").id("row")
                     Toggle("Plain", isOn: true).kind(.button).icon("test_dot.png").id("plain")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, plain) = (try s.element("row"), try s.element("plain"))
             try s.settle { try s.place(of: s.element("words")).width > 0 }
@@ -106,7 +106,7 @@ private struct ContentRow: View {
                         }
                     }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, part) = (try s.element("row"), try s.element("part"))
             try s.settle { try s.place(of: part).width > 0 }
@@ -141,7 +141,7 @@ private struct ContentRow: View {
                         .id("content")
                     }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let (row, content) = (try s.element("row"), try s.element("content"))
             try s.settle { try s.place(of: content).width > 0 }

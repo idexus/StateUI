@@ -85,7 +85,7 @@ struct SampleTabPage: View {
                 // An example that scrolls itself takes the whole cell; one
                 // that does not keeps its own height at the top.
                 SamplePage.boxed(sample.examples[index].view, fills: sample.fills)
-                    .verticalAlignment(sample.fills ? .fill : .start)
+                    .alignment(vertical: sample.fills ? .fill : .top)
                     .gridRow(1)
             } else {
                 ScrollView {

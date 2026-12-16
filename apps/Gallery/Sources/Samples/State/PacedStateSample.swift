@@ -102,7 +102,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                     .accessibilityLabel("Bring the box back")
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
     }

@@ -150,8 +150,7 @@ struct LayoutSample: SampleContent, ExampleContent {
                 // The ring turns for no build at all: the label says so, at
                 // the board's top corner.
                 DebugInfoLabel()
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .end, vertical: .top)
                     .margin(8)
             }
             .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
@@ -164,7 +163,7 @@ struct LayoutSample: SampleContent, ExampleContent {
             Text("At rest on \(Self.cards[rested].name)")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
 
             HStack {
@@ -176,11 +175,11 @@ struct LayoutSample: SampleContent, ExampleContent {
 
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(2)
 
             Picker(Throwing.allCases, selection: $throwing) { $0.title }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(3)
 
             HStack {
@@ -207,7 +206,7 @@ struct LayoutSample: SampleContent, ExampleContent {
             .wraps(true)
             .lineAlignment(.center)
             .lineSpacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(4)
         }
         .rows(.fill, .automatic, .automatic, .automatic, .automatic)
@@ -328,7 +327,7 @@ struct LayoutSample: SampleContent, ExampleContent {
                 // A dark strip under the words, so a caption reads over a
                 // picture of any color.
                 .background(Color(hex: 0x000000, opacity: 0.7))
-                .verticalAlignment(.end)
+                .alignment(vertical: .bottom)
             }
             // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
             // the card is cut at its own room - the Web's reaches two points

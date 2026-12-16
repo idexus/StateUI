@@ -29,7 +29,7 @@ private struct DocumentationPage: View {
             .onClicked { heard.values.append("opened") }
             .isEnabled(enabled)
         }
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
 }
 

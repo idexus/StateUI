@@ -40,19 +40,19 @@ struct HostTimeSample: SampleContent, ExampleContent {
                 HStack {
                     Text(clock.0)
                         .font(.size(14))
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
 
                     Text(clock.1)
                         .font(.size(14))
                         .textColor(Palette.accent)
-                        .horizontalAlignment(.end)
+                        .alignment(horizontal: .end)
                         .horizontalTextAlignment(.end)
                 }
                 .spacing(12)
             }
 
             Button("Read again", policy: .ignoreWhileRunning) { try await read() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(10)
         .onCreated { try await read() }

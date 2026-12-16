@@ -18,12 +18,12 @@ final class GTKSplitViewTests: XCTestCase {
                 ZStack {
                     SplitView(.horizontal) {
                         Rectangle().fill(.red).width(20).height(20)
-                            .horizontalAlignment(.start).verticalAlignment(.start)
+                            .alignment(horizontal: .start, vertical: .top)
                             .translationX(30).translationY(30)
                     }
-                    .width(40).height(40).horizontalAlignment(.start).verticalAlignment(.start)
+                    .width(40).height(40).alignment(horizontal: .start, vertical: .top)
                 }
-                .width(100).height(100).horizontalAlignment(.start).verticalAlignment(.start).id("room")
+                .width(100).height(100).alignment(horizontal: .start, vertical: .top).id("room")
             }
             for _ in 0..<3 {
                 host.runtime.pump.turn()

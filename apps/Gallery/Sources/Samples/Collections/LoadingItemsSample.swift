@@ -22,7 +22,7 @@ private struct LoadingList: ExampleContent {
                 Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
                     .font(.size(13))
                     .textColor(Palette.accent)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
             .gridRow(1)
@@ -80,7 +80,7 @@ private struct ShortList: ExampleContent {
                     .font(.size(13))
                     .textColor(Palette.accent)
                     .accessibilityIdentifier("loading.short.asked")
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 

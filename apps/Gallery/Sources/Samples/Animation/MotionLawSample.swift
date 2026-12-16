@@ -79,7 +79,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
                 .width($reach)
                 .height(24)
                 .cornerRadius(6)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
             HStack {
                 // The law given here is this move's alone...
@@ -105,7 +105,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
             .width(wide ? 300 : 120)
             .height(wide ? 110 : 56)
             .cornerRadius(wide ? 28 : 8)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
             .motionLaw(travels ? Self.law(law) : .none)
     }
 
@@ -118,7 +118,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
             .width(wide ? 300 : 120)
             .height(wide ? 110 : 56)
             .cornerRadius(wide ? 28 : 8)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
             .motionLaw(Self.law(law))
             .motionLaw(.none, .size)
     }
@@ -176,7 +176,7 @@ struct ChangeAwaited: ExampleContent {
                     .motionLaw(.eased(.milliseconds(1400)))
                     // AND A PLACE THE PANEL CARRIES IT TO, which sets out
                     // only as the panel is laid out: waited for all the same.
-                    .horizontalAlignment(far ? .end : .start)
+                    .alignment(horizontal: far ? .end : .start)
             }
             .spacing(4)
             .padding(16)

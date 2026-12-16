@@ -48,8 +48,7 @@ final class AndroidFrameReportTests: XCTestCase {
                         .height(60)
                         .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.runtime.frames.laidOut()
             host.frame()
@@ -79,8 +78,7 @@ final class AndroidFrameReportTests: XCTestCase {
                             .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             shown.wrappedValue = true
@@ -114,8 +112,7 @@ final class AndroidFrameReportTests: XCTestCase {
                     }
                     .width(200).height(300)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             defer { driver.close() }
             let host = try XCTUnwrap(driver.runtime)

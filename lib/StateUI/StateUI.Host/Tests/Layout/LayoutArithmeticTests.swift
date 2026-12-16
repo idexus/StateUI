@@ -281,10 +281,10 @@ final class LayoutArithmeticTests: XCTestCase {
         large.baseline = 30
         var box = Child(width: 20, height: 10)
         var top = Child(width: 10, height: 50)
-        small.values.vertical = Alignment.firstBaseline.rawValue
-        large.values.vertical = Alignment.firstBaseline.rawValue
-        box.values.vertical = Alignment.firstBaseline.rawValue
-        top.values.vertical = Alignment.start.rawValue
+        small.values.vertical = VerticalAlignment.firstBaseline.rawValue
+        large.values.vertical = VerticalAlignment.firstBaseline.rawValue
+        box.values.vertical = VerticalAlignment.firstBaseline.rawValue
+        top.values.vertical = VerticalAlignment.top.rawValue
         let row = [small, large, box, top]
 
         let size = StackArithmetic.size(of: row, orientation: .horizontal, spacing: 0, padding: Insets(0), width: nil)
@@ -301,7 +301,7 @@ final class LayoutArithmeticTests: XCTestCase {
             30)
 
         var column = [small, large]
-        column[0].values.vertical = Alignment.firstBaseline.rawValue
+        column[0].values.vertical = VerticalAlignment.firstBaseline.rawValue
         let stacked = StackArithmetic.places(
             of: column, orientation: .vertical, spacing: 4, padding: Insets(0),
             in: Rect(x: 0, y: 0, width: 100, height: 60),
@@ -314,7 +314,7 @@ final class LayoutArithmeticTests: XCTestCase {
     /// to left, each line fills from the right, and a growing child takes what its own line leaves.
     func testARowThatWrapsGoesOnOntoFurtherLines() {
         var low = Child(width: 40, height: 10)
-        low.values.vertical = Alignment.start.rawValue
+        low.values.vertical = VerticalAlignment.top.rawValue
         let row = [Child(width: 60, height: 20), Child(width: 60, height: 20), Child(width: 60, height: 30), low]
         let lines = StackArithmetic.Lines.wrapped(spacing: 6)
         let padding = Insets(4)

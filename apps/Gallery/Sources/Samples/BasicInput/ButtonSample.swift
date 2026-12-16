@@ -19,7 +19,7 @@ struct ButtonSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Button("Increment") { counter += 1 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("Clicked \(counter) time(s)")
                 .horizontalTextAlignment(.center)
@@ -31,20 +31,20 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .lineWidth(1)
                 .shape(.capsule)
                 .padding(horizontal: 20, vertical: 10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Button("Disabled") { counter += 1 }
                 .isEnabled(false)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
             Button("Words enough to stand on more than one line") { counter += 1 }
                 .lineBreak(wraps ? .wordWrap : .tailTruncation)
                 .width(180)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

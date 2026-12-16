@@ -34,7 +34,7 @@ private struct InsetContent<Content: View, Bar: Views>: View {
                 bar()
                 if covered {
                     Surface(Color.gray.opacity(0.5)).height(1)
-                        .verticalAlignment(edge == .top ? .end : .start)
+                        .alignment(vertical: edge == .top ? .bottom : .top)
                         .ignoresInput(true)
                         .accessibilityPresence(.hidden)
                 }

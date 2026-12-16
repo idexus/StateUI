@@ -120,7 +120,7 @@ final class DrivenPatchTests: XCTestCase {
     /// from a plain number (`font(size: $size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the
     /// host sets and reports (`isOn($on)`), and a
-    /// MEMBER (`horizontalAlignment($side)`), which crosses as its number and is
+    /// MEMBER (`alignment(horizontal: $side)`), which crosses as its number and is
     /// resolved by the host into the platform's own member. A host is held to
     /// landing each of them.
     func testEveryShapeOfABoundPropertyRegistersItsChannel() throws {
@@ -128,14 +128,14 @@ final class DrivenPatchTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let hint = State(wrappedValue: "Type here")
         let on = State(wrappedValue: false)
-        let side = State(wrappedValue: Alignment.center)
+        let side = State(wrappedValue: HorizontalAlignment.center)
 
         let page = try page(
             VStack {
                 Text("bound")
                     .font(size: size.projectedValue)
                     .isVisible(shown.projectedValue)
-                    .horizontalAlignment(side.projectedValue)
+                    .alignment(horizontal: side.projectedValue)
                 TextField()
                     .placeholder(hint.projectedValue)
                 Toggle(on.projectedValue).kind(.switch)

@@ -16,11 +16,10 @@ private struct OverlaidPage: View {
     var body: some View {
         let notice = notice
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .overlays {
                 if notice.wrappedValue {
-                    Text("Offline").horizontalAlignment(.center).verticalAlignment(.start)
+                    Text("Offline").alignment(horizontal: .center, vertical: .top)
                 }
             }
     }
@@ -34,8 +33,7 @@ private struct ScenePage: View {
     var body: some View {
         let (windows, window) = (self.windows, self.window)
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .onCreated { windows.values.append(window) }
     }
 }

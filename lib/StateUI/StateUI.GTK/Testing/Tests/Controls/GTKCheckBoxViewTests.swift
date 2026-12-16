@@ -17,8 +17,7 @@ final class GTKCheckBoxViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.checkbox) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(GTKCheckBoxView.self).first)
 
@@ -37,8 +36,7 @@ final class GTKCheckBoxViewTests: XCTestCase {
                     Toggle("Wi-Fi", isOn: on.projectedValue).kind(.switch).width(300)
                     Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let toggle = try XCTUnwrap(host.views(GTKSwitchView.self).first)
             XCTAssertEqual(try XCTUnwrap(host.views(GTKCheckBoxView.self).first).text, "AGREE")
@@ -89,8 +87,7 @@ final class GTKCheckBoxViewTests: XCTestCase {
                     Slider(0.5).tint(Color(hex: 0xFF0000)).width(200)
                     Toggle(true).kind(.switch)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let views: [GTKView] = host.views(GTKSwitchView.self) + host.views(GTKCheckBoxView.self) + host.views(GTKSliderView.self)
             @MainActor func red(_ view: GTKView) -> Bool {

@@ -47,7 +47,7 @@ struct AnimationSample: SampleContent, ExampleContent {
             .background(Palette.brand)
             .stroke(Palette.accent)
             .shape(.roundedRectangle(32))
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Picker(Self.curves, selection: $curve, caption: Self.name)
                 .accessibilityIdentifier("animation.curve")
@@ -97,7 +97,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Whichever of them is moving; a state standing still is
             // unaffected. Each stop leaves the value where it had got to, so
@@ -108,7 +108,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 try $scale.motionChannel?.stop()
                 try $angle.motionChannel?.stop()
             }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
     }

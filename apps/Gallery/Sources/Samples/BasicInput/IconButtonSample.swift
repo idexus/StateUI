@@ -54,11 +54,11 @@ struct IconButtonSample: SampleContent, ExampleContent {
                     .shape(.roundedRectangle(32))
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Text(pressed ? "Held down" : "Tapped \(taps) time\(taps == 1 ? "" : "s")")
                 .font(.size(14))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Words and a picture: the picture on the side chosen, the gap
             // between them as the slider says - together, however wide; a
@@ -69,11 +69,11 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 .shows($shown)
                 .iconSide(side)
                 .iconSpacing(gap)
-                .horizontalAlignment(wide ? .fill : .center)
+                .alignment(horizontal: wide ? .fill : .center)
 
             Picker(Self.sides, selection: $side) { "\($0)".titled }
                 .placeholder("Picture")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Slider($gap)
                 .minimum(0)
@@ -81,7 +81,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             Picker(Self.showings, selection: $shown) { "\($0)".titled }
                 .placeholder("Shows")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SwitchRow("Full width", $wide)
 
@@ -92,7 +92,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Slider($toolSize)
                 .minimum(10)

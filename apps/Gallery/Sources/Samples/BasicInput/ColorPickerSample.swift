@@ -18,7 +18,7 @@ struct ColorPickerSample: SampleContent, ExampleContent {
             ColorPicker($tint)
                 .choosesOpacity(seeThrough)
                 .accessibilityLabel("Tint")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onColorChanged { _ in changes += 1 }
 
             // The swatch wears the same state: the color chosen reaches it
@@ -38,7 +38,7 @@ struct ColorPickerSample: SampleContent, ExampleContent {
             // A color the program writes is shown, and heard by nobody: the
             // count stays where it is.
             Button("Back to steel blue") { tint = .steelBlue }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

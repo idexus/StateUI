@@ -93,7 +93,7 @@ public struct PositionDots: View {
             }
         }
         .spacing(spacing?.current ?? dotSize.current)
-        .horizontalAlignment(.center)
+        .alignment(horizontal: .center)
     }
 
     /// The mark at `place`: the item's own, or a dot in the color its being

@@ -72,15 +72,15 @@ struct ControlStateSample: SampleContent, ExampleContent {
             // state: each button takes its disabled look from the branch.
             .isEnabled($enabled)
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Text("Hint")
                 .scale($hintScale)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Toggle("Enabled", isOn: $enabled).kind(.switch)
                 .accessibilityIdentifier("control-states.enabled")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("entered \(entered) · pressed \(presses) times")
                 .font(.size(13))

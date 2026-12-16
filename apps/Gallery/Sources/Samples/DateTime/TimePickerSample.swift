@@ -35,7 +35,7 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("One-way, written back by hand")
 

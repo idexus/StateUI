@@ -36,7 +36,7 @@ struct TextSample: SampleContent, ExampleContent {
                 .font(.size(16))
                 .maximumLines(2)
                 .width(260)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
             Text("Letters spaced out")
                 .font(.size(16))

@@ -57,20 +57,20 @@ private struct EngineClock: ExampleContent {
                 Text($reading)
                     .font(.size(44).weight(.bold))
                     .horizontalTextAlignment(.center)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .style(.card)
             .padding(horizontal: 24, vertical: 16)
             .background(Palette.well)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Off state: the same reading, described every time it lands.
             Text("Lap: \(lap)")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
                 Button($caption) {
@@ -91,7 +91,7 @@ private struct EngineClock: ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
         .engine(tracking: $running) { cycle in

@@ -23,7 +23,7 @@ final class WebToggleTests: XCTestCase {
                 Toggle("Wi-Fi", isOn: on.projectedValue).kind(.switch).width(300)
                 Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase).width(300)
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         let toggles = host.views(WebToggleView.self)
         XCTAssertEqual(toggles.count, 2)
@@ -55,7 +55,7 @@ final class WebToggleTests: XCTestCase {
                 Toggle("On", isOn: false).kind(.button).tint(blue).background(red)
                 Toggle("On", isOn: true).kind(.button).tint(blue)
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         let buttons = host.views(WebToggleButtonView.self)
         XCTAssertEqual(buttons.count, 3)
@@ -78,7 +78,7 @@ final class WebToggleTests: XCTestCase {
                 Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                     .textColor(Color(hex: 0xFF0000)).background(.transparent)
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         let button = try XCTUnwrap(host.views(WebToggleButtonView.self).first)
         let picture = "getComputedStyle(e.querySelector('img')).backgroundColor"
@@ -120,7 +120,7 @@ final class WebToggleTests: XCTestCase {
         let host = WebRuntime.running {
             VStack { Toggle("Wi-Fi", isOn: false).kind(.switch).width(300) }
                 .layoutDirection(.rightToLeft)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
         }
         let toggle = try XCTUnwrap(host.views(WebToggleView.self).first)
         host.settle { (try? Self.place(of: "input", in: toggle)) ?? 1 < 0.5 }

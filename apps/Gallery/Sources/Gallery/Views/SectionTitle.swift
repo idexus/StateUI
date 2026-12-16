@@ -21,7 +21,7 @@ struct SectionTitle: View {
             .accessibilityHeading(.h2)
             .font(.size(13).weight(.bold))
             .textColor(Palette.subtle)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
     }
 }
 
@@ -40,7 +40,7 @@ struct ExampleTitle: View {
         Text(text)
             .accessibilityHeading(.h2)
             .font(.size(17).weight(.bold))
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
     }
 }
 
@@ -68,6 +68,6 @@ struct WarningMark: View {
         Image("warning.png")
             .width(side)
             .height(side)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
     }
 }

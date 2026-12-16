@@ -70,7 +70,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
 
             Button("Start again", action: startAgain)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
         }
         .spacing(12)
     }

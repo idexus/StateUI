@@ -10,7 +10,7 @@ private struct MailFilters: ExampleContent {
     var body: some View {
         VStack {
             Button("Filters") { filtering = true }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .popover(isPresented: $filtering) {
                     VStack {
                         Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
@@ -26,7 +26,7 @@ private struct MailFilters: ExampleContent {
                 .textColor(Palette.accent)
         }
         .spacing(10)
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
     // listing: end
 

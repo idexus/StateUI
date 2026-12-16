@@ -56,11 +56,11 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     .menu { Button("As PDF") { last = "Exported as PDF" } }
                     .contextMenu { Button("Copy") { last = "Copied" } }
                     .isEnabled($exports)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                 Toggle("Export", isOn: $exports).kind(.switch)
                     .accessibilityIdentifier("switch.export")
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
@@ -73,14 +73,14 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                 .shows(.iconOnly)
                 .style(look)
                 .showsMenuArrow(showsArrow)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
                 Toggle($showsArrow).kind(.switch)
                     .accessibilityLabel("Arrow")
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
                 Text("Arrow")
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 

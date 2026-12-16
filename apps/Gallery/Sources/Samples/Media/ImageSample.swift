@@ -31,7 +31,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(48)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("Fit, fill or stretch")
 
@@ -81,7 +81,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 .spacing(4)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("One per theme")
 
@@ -96,7 +96,7 @@ struct ImageSample: SampleContent, ExampleContent {
 
                 Text("a dark file beside it - switch the system between light and dark")
                     .font(.size(13))
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
@@ -107,7 +107,7 @@ struct ImageSample: SampleContent, ExampleContent {
 
                 Text("one file, the same in both themes")
                     .font(.size(13))
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
@@ -127,7 +127,7 @@ struct ImageSample: SampleContent, ExampleContent {
                 if device.honors(ImageContract.isAnimating) {
                     Toggle("Animating", isOn: $animates).kind(.switch)
                         .accessibilityIdentifier("image.animates")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
             }
             .spacing(12)

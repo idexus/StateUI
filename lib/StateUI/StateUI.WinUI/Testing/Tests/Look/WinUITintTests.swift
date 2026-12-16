@@ -17,8 +17,7 @@ private struct TintedPage: View {
             Toggle(true).kind(.checkbox).tint(blue ? Color(hex: 0x0000FF) : Color(hex: 0xFF0000))
             Button("Blue") { blue = true }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -36,8 +35,7 @@ final class WinUITintTests: XCTestCase {
                     Toggle("On", isOn: true).kind(.button).tint(Color(hex: 0xFF0000))
                     Slider(0.5).tint(Color(hex: 0xFF0000)).width(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             let toggle = try XCTUnwrap(host.views(WinUISwitchView.self).first)
@@ -77,8 +75,7 @@ final class WinUITintTests: XCTestCase {
             let host = WinUIRuntime.running {
                 let box = Toggle(true).kind(.checkbox)
                 return VStack { tinted.wrappedValue ? box.tint(Color(hex: 0xFF0000)) : box }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             host.layOut()

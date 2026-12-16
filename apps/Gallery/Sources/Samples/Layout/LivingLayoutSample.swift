@@ -50,7 +50,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                     ZStack {
                         Text(Self.name(of: number))
                             .font(.size(15))
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                     .style(.card)
                     .padding(horizontal: 12, vertical: 8)
@@ -119,8 +119,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             Text(text)
                 .font(.size(13))
                 .textColor(color)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
         .style(.card)
         .background(.transparent)
@@ -178,13 +177,13 @@ private struct GrowingWords: ExampleContent {
             // The longer words show at once, laid out where the box is
             // going; the box grows around them and cuts them on the way.
             Button(long ? "Show every detail" : "Details") { long.toggle() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Made bold, the words need more room: they stand on one line
             // the whole way while their box grows to it.
             Text("A caption made bold")
                 .font(.size(15).weight(bold ? .bold : .regular))
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // Its column takes more of the row, so the words' box widens
             // across it while the words move to its middle.

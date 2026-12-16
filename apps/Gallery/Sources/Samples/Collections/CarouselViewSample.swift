@@ -112,7 +112,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                 PositionDots(count: cards.count, position: shown)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
                     .font(.size(13))
@@ -142,7 +142,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(2)
 
             HStack {
@@ -153,7 +153,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                     .isEnabled(shown < cards.count - 1)
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(3)
 
             HStack {
@@ -165,7 +165,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                 SwitchRow("Right to left", $rightToLeft)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(4)
         }
         .rows(.fill, .automatic, .automatic, .automatic, .automatic)
@@ -229,7 +229,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                     .lineBreak(.tailTruncation)
                     .padding(horizontal: 12, vertical: 10)
                     .background(Color(hex: 0x000000, opacity: 0.7))
-                    .verticalAlignment(.end)
+                    .alignment(vertical: .bottom)
             }
             .clipsContent(true)
         }

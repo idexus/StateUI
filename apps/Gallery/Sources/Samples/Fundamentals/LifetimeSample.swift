@@ -108,7 +108,7 @@ private struct LifetimeCard: View {
             .lineWidth(1.5)
             .shape(.roundedRectangle(14))
             .padding(horizontal: 32, vertical: 36)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             // Once, as the render that brings the card in has walked the
             // tree - its state and its environment are there to use.
             .onCreated {

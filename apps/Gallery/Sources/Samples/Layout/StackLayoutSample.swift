@@ -50,16 +50,16 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // Where a child sits in the room its stack gives it.
             VStack {
                 StackCell(text: "start")
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 StackCell(text: "center")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 StackCell(text: "end")
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
 
                 StackCell(text: "fill")
-                    .horizontalAlignment(.fill)
+                    .alignment(horizontal: .fill)
             }
             .spacing(8)
 
@@ -70,10 +70,10 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             HStack {
                 Text("Total")
                     .font(.size(13))
-                    .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                    .alignment(vertical: onBaseline ? .firstBaseline : .center)
                 Text("€120")
                     .font(.size(34).weight(.bold))
-                    .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                    .alignment(vertical: onBaseline ? .firstBaseline : .center)
             }
             .spacing(8)
 
@@ -101,7 +101,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
                 StackCell(text: "Send")
             }
             .spacing(8)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
             Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
                 .accessibilityIdentifier("stackLayout.asksAGap")
@@ -192,7 +192,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("`.horizontalAlignment` places a child across the room its stack gives it; `.firstBaseline` rests "
+        Text("`.alignment(horizontal:)` places a child across the room its stack gives it; `.firstBaseline` rests "
             + "words of other sizes on one line. A `Spacer` takes the room its siblings leave and keeps the length it "
             + "asks while there is room; a row short of room takes it from its spacers, then its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
             + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack, "

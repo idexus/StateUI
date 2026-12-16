@@ -19,8 +19,7 @@ struct StudioContent: View {
                 Text(session.title(.tool(tool)))
             }
             .spacing(8)
-            .horizontalAlignment(.center)
-            .verticalAlignment(.center)
+            .alignment(horizontal: .center, vertical: .center)
         }
     }
 }

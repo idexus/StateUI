@@ -31,7 +31,7 @@
                         .id("surface")
                     Button("Cool") { warm.wrappedValue = false }.id("change")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let surface = try s.element("surface")
 
@@ -62,8 +62,7 @@
                     .width(120)
                     .height(80)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 120, 80] }
             s.expect(frames.values.last.map(ViewFrameReport.place), [0, 0, 120, 80], "the room its ZStack offers")
@@ -92,8 +91,7 @@
                     .width(orientation == .horizontal ? 200 : 40)
                     .height(orientation == .horizontal ? 40 : 200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let along = orientation == .horizontal ? 0 : 1
             s.settle { last.values.last.map(ViewFrameReport.place)?[along] == 8 }

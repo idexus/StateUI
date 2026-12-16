@@ -78,8 +78,7 @@
                     .translationX(30)
                     .onEvent(ViewContract.layoutFrameChanged) { held.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
                 .onEvent(ViewContract.layoutFrameChanged) { outer.values.append($0) }
             }
             s.settle { [outer, moved, held, inner].allSatisfy { !$0.values.isEmpty } }
@@ -106,12 +105,11 @@
         ]) { s in
             s.start {
                 VStack {
-                    Rectangle().fill(.red).width(40).height(20).translationX(60).horizontalAlignment(.start).id("moved")
+                    Rectangle().fill(.red).width(40).height(20).translationX(60).alignment(horizontal: .start).id("moved")
                 }
                 .width(200)
                 .height(100)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let moved = try s.element("moved")
             try s.settle { try s.reaches(moved, at: Point(x: 80, y: 10)) }
@@ -135,8 +133,7 @@
                     Button("Hide") { shown.wrappedValue = false }.id("hide")
                     Button("Show") { shown.wrappedValue = true }.id("show")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let view = try s.element("fading")
             try s.settle { try s.reaches(view, at: Point(x: 40, y: 20)) }
@@ -447,7 +444,7 @@
                     ])
                     Button("Enable") { enabled.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -506,8 +503,7 @@
                             .fill(.red)
                             .width(60)
                             .height(30)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.start)
+                            .alignment(horizontal: .start, vertical: .top)
                             .samples(\.layoutFrame, into: room.projectedValue),
                         [
                             Write(VisualElementContract.layoutDirection, direction.wrappedValue),
@@ -515,8 +511,7 @@
                         ])
                     Button("Turn") { direction.wrappedValue = .rightToLeft }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { room.wrappedValue.x == 0 }
@@ -571,8 +566,7 @@
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                     ])
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 120, 40] }
@@ -602,8 +596,7 @@
                         Write(VisualElementContract.height, 120), Write(VisualElementContract.maximumHeight, 60),
                     ], id: "widened")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle {
@@ -628,7 +621,7 @@
             let across = Received<[Double]>()
             let down = Received<[Double]>()
             let fill: [any Worn] = [
-                Write(ViewContract.horizontalAlignment, Alignment.fill), Write(ViewContract.verticalAlignment, Alignment.fill),
+                Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill), Write(ViewContract.verticalAlignment, VerticalAlignment.fill),
             ]
             s.start {
                 VStack {
@@ -646,8 +639,7 @@
                     .columns(.fixed(100))
                     .rows(.fixed(100))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             let places = { (across.values.last.map(ViewFrameReport.place), down.values.last.map(ViewFrameReport.place)) }
@@ -687,8 +679,7 @@
                     ])
                     Button("Ignore") { ignores.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let view = try s.element("specimen")
             try s.settle { try s.reaches(view, at: Point(x: 40, y: 20)) }
@@ -736,12 +727,11 @@
                 VStack {
                     ViewDressing.framed(Specimens.view(element, [
                         Write(VisualElementContract.width, wide.wrappedValue ? 90 : 60), Write(VisualElementContract.height, 30),
-                        Write(ViewContract.horizontalAlignment, Alignment.start),
+                        Write(ViewContract.horizontalAlignment, HorizontalAlignment.start),
                     ]), into: room.projectedValue)
                     Button("Widen") { wide.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { room.wrappedValue.width == 60 }
@@ -771,13 +761,12 @@
                     ViewDressing.framed(
                         ViewDressing.framed(Specimens.view(element, [
                             Write(VisualElementContract.width, 60), Write(VisualElementContract.height, 30),
-                            Write(ViewContract.horizontalAlignment, Alignment.start),
+                            Write(ViewContract.horizontalAlignment, HorizontalAlignment.start),
                             Write(VisualElementContract.scale, 2),
                         ]), into: placed.projectedValue),
                         into: drawn.projectedValue, stage: .presentation)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { drawn.wrappedValue.width == 120 && placed.wrappedValue.width == 60 }

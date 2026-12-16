@@ -49,8 +49,7 @@
                         .onTapped { heard.values.append("tapped") }
                         .id("row")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             try s.perform(.accessibilityPress, on: s.element("row"))
@@ -76,8 +75,7 @@
                         .onTapped {}
                         .id("row")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let row = try s.element("row")
             let background = { try s.held(BackgroundElementContract.background, on: row) }
@@ -112,8 +110,7 @@
                         .onTapped { tapped.values.append("tapped") }
                         .id("row")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let row = try s.element("row")
             let background = { try s.held(BackgroundElementContract.background, on: row) }
@@ -160,12 +157,11 @@
                                 .width(120)
                                 .height(2000)
                         }
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     }
                     .width(200).height(300).id("scroller")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { !frames.values.isEmpty }
             s.frames(of: clock, until: 400)
@@ -201,8 +197,7 @@
                     }
                     .width(200).height(300).id("list")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { !frames.values.isEmpty }
             s.frames(of: clock, until: 400)
@@ -236,8 +231,7 @@
                             .height(60)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .pageTitle("Corner")
                 } destination: { _ in Text("Below") }
             }
@@ -258,13 +252,12 @@
             s.start {
                 VStack {
                     HStack {
-                        Text("Total").font(.size(12)).verticalAlignment(.firstBaseline).id("small")
-                        Text("120").font(.size(40)).verticalAlignment(.firstBaseline).id("large")
+                        Text("Total").font(.size(12)).alignment(vertical: .firstBaseline).id("small")
+                        Text("120").font(.size(40)).alignment(vertical: .firstBaseline).id("large")
                     }
                     .spacing(8)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let places = { (try? s.place(of: s.element("small")), try? s.place(of: s.element("large"))) }
             s.settle { places().0.map { $0.height > 0 } ?? false }
@@ -305,8 +298,7 @@
                     // The place leaps a hundred on.
                     Button("Leap") { phase.wrappedValue = 1 }.id("leap")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
                 .motionLaw(.none, for: phase.projectedValue)
             }
             s.settle { laid.values.last == 0 }
@@ -364,8 +356,7 @@
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                     ], id: "under")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
             s.settle { placed.values.last.map(ViewFrameReport.size) == [120, 40] && under.values.last != nil }
@@ -422,8 +413,7 @@
                         .id(7)
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
             s.settle { drawn.values.last.map(ViewFrameReport.size) == [120, 40] }
@@ -496,8 +486,7 @@
                         .transitionID("picture")
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -548,8 +537,7 @@
                         .transitionScope(apart.wrappedValue ? "thumbnail" : "both")
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.frames(of: clock, until: 200)
 
@@ -587,8 +575,7 @@
                         ])
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             try s.perform(.activate, on: s.element("show"))
@@ -625,8 +612,7 @@
                         .motionLaw(.eased(.milliseconds(600), curve: .linear))
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             _ = try s.element("show")
             s.frames(of: clock, until: 200)
@@ -670,8 +656,7 @@
                         Write(ViewContract.margin, Insets(start: 10, top: 6, end: 0, bottom: 0)),
                     ])
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { frames.values.last.map(ViewFrameReport.place) == [10, 6, 120, 40] }
@@ -697,8 +682,7 @@
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                     ])
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle {
@@ -743,8 +727,7 @@
                     }
                     .id("read")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle {
                 drawn.values.last.map(ViewFrameReport.place) == [60, 30, 180, 60]
@@ -787,8 +770,7 @@
                     }
                     .id("move")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { placed.values.last.map(ViewFrameReport.place) == [0, 0, 40, 40] }
             s.frames(of: clock, until: 200)
@@ -836,20 +818,19 @@
                     VStack {
                         reporting(element, across, [
                             Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 20),
-                            Write(ViewContract.horizontalAlignment, Alignment.end),
+                            Write(ViewContract.horizontalAlignment, HorizontalAlignment.end),
                         ], id: "across")
                     }
                     .width(300)
                     HStack {
                         reporting(element, down, [
                             Write(VisualElementContract.width, 20), Write(VisualElementContract.height, 40),
-                            Write(ViewContract.verticalAlignment, Alignment.end),
+                            Write(ViewContract.verticalAlignment, VerticalAlignment.bottom),
                         ], id: "down")
                     }
                     .height(100)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { across.values.last.map(ViewFrameReport.place)?[0] == 200 && down.values.last.map(ViewFrameReport.place)?[1] == 60 }
@@ -879,20 +860,20 @@
             let frames = Received<[Double]>()
             let worn: [[any Worn]] = [
                 [Write(ViewContract.area, Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40))),
-                 Write(ViewContract.horizontalAlignment, Alignment.fill)],
+                 Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill)],
                 [Write(ViewContract.area, Area.proportional(Rect(x: 0.5, y: 0.5, width: 0.5, height: 0.5))),
-                 Write(ViewContract.horizontalAlignment, Alignment.fill)],
+                 Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill)],
                 [Write(ViewContract.area, Area.absolute(Rect(x: -10, y: -5, width: 80, height: 60))),
                  Write(VisualElementContract.width, 30), Write(VisualElementContract.height, 40),
-                 Write(ViewContract.horizontalAlignment, Alignment.start), Write(ViewContract.verticalAlignment, Alignment.end)],
+                 Write(ViewContract.horizontalAlignment, HorizontalAlignment.start), Write(ViewContract.verticalAlignment, VerticalAlignment.bottom)],
                 [Write(ViewContract.area, Area.absolute(Rect(x: -10, y: -5, width: 80, height: 60))),
                  Write(VisualElementContract.width, 30), Write(VisualElementContract.height, 40),
-                 Write(ViewContract.horizontalAlignment, Alignment.start), Write(ViewContract.verticalAlignment, Alignment.end)],
+                 Write(ViewContract.horizontalAlignment, HorizontalAlignment.start), Write(ViewContract.verticalAlignment, VerticalAlignment.bottom)],
                 [Write(ViewContract.area, Area.absolute(Rect(x: 20, y: 30, width: 40, height: 40))),
                  Write(VisualElementContract.width, 60), Write(VisualElementContract.maximumHeight, 20),
-                 Write(ViewContract.horizontalAlignment, Alignment.start)],
+                 Write(ViewContract.horizontalAlignment, HorizontalAlignment.start)],
                 [Write(ViewContract.area, Area.absolute(Rect(x: 0, y: 0, width: 40, height: 40))),
-                 Write(VisualElementContract.minimumWidth, 60), Write(ViewContract.horizontalAlignment, Alignment.start)],
+                 Write(VisualElementContract.minimumWidth, 60), Write(ViewContract.horizontalAlignment, HorizontalAlignment.start)],
             ]
             s.start {
                 VStack {
@@ -903,8 +884,7 @@
                     .layoutDirection(step.wrappedValue == 3 ? .rightToLeft : .leftToRight)
                     Button("Next") { step.wrappedValue += 1 }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             let places: [([Double], String)] = [
@@ -936,14 +916,13 @@
                     Grid {
                         reporting(element, frames, [
                             Write(ViewContract.gridColumn, 1), Write(ViewContract.gridRow, 1),
-                            Write(ViewContract.horizontalAlignment, Alignment.fill),
+                            Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill),
                         ])
                     }
                     .columns(.fixed(40), .fixed(60))
                     .rows(.fixed(30), .fixed(50))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { frames.values.last.map(ViewFrameReport.place) == [40, 30, 60, 50] }
@@ -964,14 +943,13 @@
                     Grid {
                         reporting(element, frames, [
                             Write(ViewContract.gridColumnSpan, 2), Write(ViewContract.gridRowSpan, 2),
-                            Write(ViewContract.horizontalAlignment, Alignment.fill),
+                            Write(ViewContract.horizontalAlignment, HorizontalAlignment.fill),
                         ])
                     }
                     .columns(.fixed(40), .fixed(60))
                     .rows(.fixed(30), .fixed(50))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             s.settle { frames.values.last.map(ViewFrameReport.place) == [0, 0, 100, 80] }
@@ -993,7 +971,7 @@
                         Write(ViewContract.tapCount, 2), HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1021,7 +999,7 @@
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1055,7 +1033,7 @@
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1084,7 +1062,7 @@
                         Write(ViewContract.longPressDuration, long.wrappedValue ? 900 : 700), HearBare(ViewContract.longPressed) {},
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
             try s.settle { try s.held(ViewContract.longPressDuration, on: view) == 700 }
@@ -1120,7 +1098,7 @@
                     ])
                 }
                 .padding(start: 120, top: 120, end: 0, bottom: 0)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
 
             try s.perform(.pan(by: Point(x: -60, y: 20)), on: s.element("specimen"))
@@ -1158,7 +1136,7 @@
                         return .wait
                     }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             s.frames(of: clock, until: 64)
 
@@ -1184,8 +1162,7 @@
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                     ]))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
             let view = try s.element("specimen")
@@ -1217,8 +1194,7 @@
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                     ]))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
             let view = try s.element("specimen")
@@ -1251,8 +1227,7 @@
                         Hear(ViewContract.heldChanged) { held in told.values.append(held) },
                     ]))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let view = try s.element("specimen")
 
@@ -1288,8 +1263,7 @@
                         HearTwo(ViewContract.dismissed) { direction, _ in told.values.append("\(direction)") },
                     ]))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
             let view = try s.element("specimen")
@@ -1329,7 +1303,7 @@
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1363,8 +1337,7 @@
                         HearTwo(ViewContract.dismissed) { direction, _ in told.values.append("\(direction)") },
                     ]))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { drawn.values.last.map(ViewFrameReport.place) == [0, 0, 100, 100] }
             let view = try s.element("specimen")
@@ -1401,7 +1374,7 @@
                         Hear(ViewContract.swiped) { heard.values.append($0) },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1431,7 +1404,7 @@
                         },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
 
             try s.perform(.pinch(scale: 1.5, at: Point(x: 0.25, y: 0.75)), on: s.element("specimen"))
@@ -1458,7 +1431,7 @@
                         },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
 
             try s.perform(.rotate(degrees: 30, at: Point(x: 0.5, y: 0.5)), on: s.element("specimen"))
@@ -1498,7 +1471,7 @@
                         HearBare(HoverElementContract.pointerExited) { heard.values.append("exited") },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1536,7 +1509,7 @@
                         .setValue(ViewContract.allowsDrop, true)
                         .onEvent(ViewContract.textDropped) { heard.values.append("drop \($0)") }.id("target")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
 
             try s.perform(.dragAndDrop(onto: "target"), on: s.element("specimen"))
@@ -1572,7 +1545,7 @@
                         Write(ViewContract.allowsDrop, true), Hear(ViewContract.textDropped) { heard.values.append("drop \($0)") },
                     ], id: "target")
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
 
             try s.perform(.dragAndDrop(onto: "target", across: "crossed"), on: s.element("source"))
@@ -1597,7 +1570,7 @@
                         Hear(ViewContract.filesDropped) { heard.values.append($0.map(\.name).joined(separator: " ")) },
                     ])
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let view = try s.element("specimen")
 
@@ -1637,14 +1610,14 @@ private struct Carried: View {
                 .fill(.red)
                 .width(40)
                 .height(40)
-                .horizontalAlignment(far.wrappedValue ? .end : .start)
+                .alignment(horizontal: far.wrappedValue ? .end : .start)
                 .onEvent(ViewContract.layoutFrameChanged) { placed.values.append($0) }
                 .onEvent(ViewContract.presentationFrameChanged) { drawn.values.append($0) }
                 .id("specimen")
         }
         .width(200)
         .height(40)
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
         .motionLaw(.eased(.milliseconds(600), curve: .linear))
         .control(handle)
     }

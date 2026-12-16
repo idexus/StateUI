@@ -39,8 +39,7 @@
                     .spacing(wide.wrappedValue ? 20 : 10)
                     Button("Wider") { wide.wrappedValue = true }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             s.settle { second.values.last.map(ViewFrameReport.place)?[0] == 30 }
             s.expect(second.values.last.map(ViewFrameReport.place)?[0], 30, "the first's 20 and the spacing's 10 on")

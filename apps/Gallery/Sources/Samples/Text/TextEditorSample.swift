@@ -45,7 +45,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
                         .growsWithText(true)
                 }
                 .spacing(4)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
                 .gridColumn(1)
             }
             .columns(.fill, .fill)
@@ -57,7 +57,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             Button("Clear") { draft = "" }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .isEnabled(!draft.isEmpty)
         }
         .spacing(12)

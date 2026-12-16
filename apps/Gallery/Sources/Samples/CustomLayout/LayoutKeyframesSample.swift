@@ -66,15 +66,15 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
                 Button("Pile") { arrangement = 2 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(1)
 
             SwitchRow("Smooth curve", $smooth)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
             SwitchRow("The hand moves it", $byHand)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(3)
         }
         .rows(.fill, .automatic, .automatic, .automatic)
@@ -174,20 +174,19 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
                     Image(card.icon)
                         .width(24)
                         .height(24)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .width(44)
                 .height(44)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 Text(card.name)
                     .font(.size(15).weight(.bold))
                     .textColor(Palette.onBrand)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
             .spacing(8)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
         }
     }
     // listing: end

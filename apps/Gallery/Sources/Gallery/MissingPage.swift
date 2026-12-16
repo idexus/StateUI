@@ -37,7 +37,7 @@ struct MissingPage: View {
                 .horizontalTextAlignment(.center)
 
             Button("Back") { path.removeLast() }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)

@@ -32,7 +32,7 @@ struct LayeredBoxes: View {
             }
             .width(40)
             .height(40)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
             Button("Blue") { blueInFront = true }
             Button("Green") { green = 5 }
@@ -125,7 +125,7 @@ final class WinUIZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -133,7 +133,7 @@ final class WinUIZStackViewTests: XCTestCase {
                         .shape(.roundedRectangle(20))
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -142,7 +142,7 @@ final class WinUIZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
 

@@ -41,7 +41,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
 
             Button("Save to the cloud") {}
                 .isEnabled(device.connectivity.networkAccess == .internet)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(10)
     }

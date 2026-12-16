@@ -60,7 +60,7 @@ final class AppKitSplitTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: true) {
             VStack {
                 SplitView(.horizontal) {
-                    Rectangle().width(minimum.wrappedValue).minimumWidth(minimum.wrappedValue).horizontalAlignment(.start)
+                    Rectangle().width(minimum.wrappedValue).minimumWidth(minimum.wrappedValue).alignment(horizontal: .start)
                         .splitLength(.fixed(100)).id("page")
                     Rectangle()
                 }.layoutDirection(.rightToLeft).width(240).height(80).id("split")

@@ -230,8 +230,7 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button().icon("test_wide.svg").contentMode(.fit).width(64).height(64).padding(12)
                     .background(Color(hex: 0xFFFFFF)).shape(.roundedRectangle(12))
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }))
         let host = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
         host.startForTesting()
@@ -264,8 +263,7 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                 Image(.info).width(14).height(14)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
@@ -299,8 +297,7 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button().icon("save.png").width(48).height(48).padding(10)
                 Button("Save")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
@@ -686,8 +683,7 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Delete").icon(.delete).role(.destructive)
                 Button("Mail").icon(.mail).textColor(.blue)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()

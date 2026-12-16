@@ -21,14 +21,14 @@ struct ComplaintsSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Button("Write past the end of a list", action: writePastTheEnd)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             // The second press supersedes the first, whose write is refused.
             Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("\(presses) press(es) landed")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             ForEach(Array(heard.enumerated()), id: \.offset) { item in
                 Text(item.element)

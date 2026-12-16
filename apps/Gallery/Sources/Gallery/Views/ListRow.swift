@@ -68,7 +68,7 @@ struct ListRow: View {
                     .fill(Palette.outline)
                     .height(1)
                     .margin(start: 16, top: 0, end: 0, bottom: 0)
-                    .verticalAlignment(.start)
+                    .alignment(vertical: .top)
                     .isVisible(isSeparated)
 
                 Grid {
@@ -76,7 +76,7 @@ struct ListRow: View {
                         .width(24)
                         .height(24)
                         .isVisible(!picture.isEmpty)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     VStack {
                         // The name in the platform's body and the words' own
@@ -94,14 +94,13 @@ struct ListRow: View {
                     }
                     .gridColumn(1)
                     .spacing(2)
-                    .horizontalAlignment(.fill)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .fill, vertical: .center)
 
                     Text("›")
                         .gridColumn(2)
                         .font(.size(20))
                         .textColor(Palette.disabled)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .columnSpacing(12)
                 // The TEXT is the star column: a star column is given what the

@@ -66,7 +66,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
                 .isSpinning($spinning)
                 .accessibilityIdentifier("cube3D.cube")
                 .accessibilityLabel("Cube")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
                 .font(.size(17))
@@ -87,7 +87,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
             Toggle("Spin", isOn: $spinning).kind(.switch)
                 .accessibilityIdentifier("cube3D.spin")
                 .tint(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

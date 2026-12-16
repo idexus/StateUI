@@ -35,8 +35,7 @@ struct PinchSample: SampleContent, ExampleContent {
                     .cornerRadius(10)
                     .width(80)
                     .height(80)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                     .scale(pinch)
                     .rotation(turn)
             }
@@ -72,7 +71,7 @@ struct PinchSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             Button("Back as it was", action: backAsItWas)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

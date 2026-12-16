@@ -16,11 +16,11 @@ private struct SaidPage: View {
             VStack {
                 Text(open.wrappedValue ? "The popover shows" : "The popover is closed").font(.size(13)).id("said")
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
             .id("stack")
         }
         .motionLaw(.eased(.milliseconds(400), curve: .linear))
-        .verticalAlignment(.start)
+        .alignment(vertical: .top)
     }
 }
 
@@ -119,11 +119,10 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = DriverClock()
             let long = State(wrappedValue: false)
             let host = AndroidRuntime.running(clock: clock) {
-                VStack { Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start).id("caption") }
+                VStack { Text(long.wrappedValue ? "Text & typing" : "Text").background(.red).alignment(horizontal: .start).id("caption") }
                     .motionLaw(.eased(.milliseconds(200), curve: .linear))
                     .width(300)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let label = try XCTUnwrap(host.view(id: .named("caption")))
@@ -157,10 +156,10 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let clock = DriverClock()
             let enabled = State(wrappedValue: true)
             let host = AndroidRuntime.running(clock: clock) {
-                VStack { Button(enabled.wrappedValue ? "On" : "Switched off") {}.horizontalAlignment(.center).id("toggle") }
+                VStack { Button(enabled.wrappedValue ? "On" : "Switched off") {}.alignment(horizontal: .center).id("toggle") }
                     .motionLaw(.eased(.milliseconds(200), curve: .linear))
                     .width(300)
-                    .verticalAlignment(.start)
+                    .alignment(vertical: .top)
             }
             host.layOut()
             let button = try XCTUnwrap(host.view(id: .named("toggle")) as? AndroidButtonView)
@@ -196,13 +195,13 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let long = State(wrappedValue: false)
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
-                    Button(long.wrappedValue ? "Log out now" : "Log out").icon("test_wide.png").horizontalAlignment(.start)
+                    Button(long.wrappedValue ? "Log out now" : "Log out").icon("test_wide.png").alignment(horizontal: .start)
                         .id("traveled")
-                    Button("Log out now").icon("test_wide.png").horizontalAlignment(.start).id("twin")
+                    Button("Log out now").icon("test_wide.png").alignment(horizontal: .start).id("twin")
                 }
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .width(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             host.layOut()
             long.wrappedValue = true
@@ -233,11 +232,11 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Button("Info").icon(.info).shows(.iconOnly).iconSize(large.wrappedValue ? 40 : 15)
-                        .horizontalAlignment(.start).id("info")
+                        .alignment(horizontal: .start).id("info")
                 }
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .width(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             host.layOut()
             let button = try XCTUnwrap(host.view(id: .named("info")))

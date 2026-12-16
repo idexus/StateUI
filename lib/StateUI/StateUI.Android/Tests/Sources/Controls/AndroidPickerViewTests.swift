@@ -93,7 +93,7 @@ final class AndroidPickerViewTests: XCTestCase {
                         .kind(.segmented)
                         .width(300)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             let pickers = host.views(AndroidPickerView.self)

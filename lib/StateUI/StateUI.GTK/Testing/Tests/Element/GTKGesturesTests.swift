@@ -28,8 +28,7 @@ private struct TapsPage: View {
                 .height(40)
             Button("Hide") { shown = false }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -50,8 +49,7 @@ private struct LongPressPage: View {
                 .height(40)
                 .onLongPressed(minimum: .milliseconds(1)) {}
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -79,8 +77,7 @@ private struct DragPage: View {
                 .onPointerPressed { point in said += "pressed \(Int(point.x)); " }
                 .onPointerReleased { point in said += "released \(Int(point.x)); " }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -149,7 +146,7 @@ final class GTKGesturesTests: XCTestCase {
         try onUIThread {
             var taps = 0
             let host = GTKRuntime.running {
-                VStack { Slider(0.5).onTapped { taps += 1 }.width(80).height(40) }.horizontalAlignment(.start)
+                VStack { Slider(0.5).onTapped { taps += 1 }.width(80).height(40) }.alignment(horizontal: .start)
             }
             let slider = try XCTUnwrap(host.views(GTKSliderView.self).first)
             XCTAssertLessThan(gtk_widget_get_height(slider.widget), 30, "the slider's content is shorter than its box")
@@ -292,8 +289,7 @@ final class GTKGesturesTests: XCTestCase {
                         .height(40)
                         .interaction(.drag(.all))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
@@ -325,8 +321,7 @@ final class GTKGesturesTests: XCTestCase {
                         .height(40)
                         .interaction(.drag(.all))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)

@@ -31,7 +31,7 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                     Grid {
                         Text(row)
                             .font(.size(15))
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                             .gridColumn(0)
 
                         Button("Delete") { remove(row) }

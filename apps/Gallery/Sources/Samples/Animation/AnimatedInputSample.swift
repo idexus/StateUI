@@ -123,7 +123,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .minimum(0)
                     .maximum(20)
                     .step(1)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .samples(\.value) { shown in
                         let next = "count · \(Int(shown.rounded()))"
                         if countWords != next { countWords = next }

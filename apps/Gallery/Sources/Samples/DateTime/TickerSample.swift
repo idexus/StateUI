@@ -35,7 +35,7 @@ struct TickerSample: SampleContent, ExampleContent {
                 Button("Reset") { ticker.reset() }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 ForEach([10, 30, 60]) { length in
@@ -46,7 +46,7 @@ struct TickerSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
     }

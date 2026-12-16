@@ -420,7 +420,7 @@ file name:
 ```swift
 Image("stateui_tile.png")
     .height(120)
-    .horizontalAlignment(.center)
+    .alignment(horizontal: .center)
 ```
 
 The AppKit head reads its pictures from `Images` among the application

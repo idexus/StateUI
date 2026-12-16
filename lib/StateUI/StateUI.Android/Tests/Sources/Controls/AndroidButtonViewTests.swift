@@ -44,8 +44,8 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Go").horizontalAlignment(.center)
-                    Button("Go").minimumWidth(120).horizontalAlignment(.center)
+                    Button("Go").alignment(horizontal: .center)
+                    Button("Go").minimumWidth(120).alignment(horizontal: .center)
                 }
             }
             host.layOut()
@@ -64,7 +64,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAnIconAloneFitsTheRoomInsideThePadding() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Button().icon("test_wide.png").width(40).height(40).padding(8).horizontalAlignment(.start)
+                Button().icon("test_wide.png").width(40).height(40).padding(8).alignment(horizontal: .start)
             }
             host.layOut()
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -99,8 +99,8 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start)
-                    Button("Log out").icon("test_wide.png").horizontalAlignment(.start)
+                    Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start)
+                    Button("Log out").icon("test_wide.png").alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -150,7 +150,7 @@ final class AndroidButtonViewTests: XCTestCase {
                     Toggle("Lock", isOn: true).kind(.button).icon(.lock).shows(.iconOnly)
                     Toggle("Lock", isOn: false).kind(.button).icon(.lock).shows(.iconOnly)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -169,7 +169,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
                     .textColor(Color(hex: 0xFF0000)).background(.transparent)
-                    .horizontalAlignment(.start).verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
@@ -211,8 +211,8 @@ final class AndroidButtonViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("On").background(.firebrick).horizontalAlignment(.start)
-                    Button("Off").background(.firebrick).isEnabled(false).horizontalAlignment(.start)
+                    Button("On").background(.firebrick).alignment(horizontal: .start)
+                    Button("Off").background(.firebrick).isEnabled(false).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -422,7 +422,7 @@ final class AndroidButtonViewTests: XCTestCase {
                     Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
                     Menu("More") { Button("Mail") }.icon(.more).shows(.iconOnly).padding(horizontal: 16, vertical: 8)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             let buttons = host.views(AndroidButtonView.self)
@@ -570,7 +570,7 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 Button().icon(.settings).textColor(Color(hex: 0xFF0000))
-                    .horizontalAlignment(.start).verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -654,12 +654,12 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     if padded.wrappedValue {
-                        Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).padding(4)
+                        Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).padding(4)
                             .id("changing")
                     } else {
-                        Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).id("changing")
+                        Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).id("changing")
                     }
-                    Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).id("twin")
+                    Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).id("twin")
                 }
             }
             host.layOut()
@@ -690,8 +690,7 @@ final class AndroidButtonViewTests: XCTestCase {
                     Button("Add").icon(.add).shows(.iconOnly).iconSize(15).textColor(Color(hex: 0xFF0000))
                     Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let buttons = host.views(AndroidButtonView.self)
@@ -723,8 +722,7 @@ final class AndroidButtonViewTests: XCTestCase {
                             .id("changing")
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             var shares: [Double] = []
             for given in [false, true, false] {

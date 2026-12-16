@@ -23,7 +23,7 @@
                             .fill(.blue).contentMode(.center).width(40).height(40).id("shape")
                         Button("Move") { moved.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.blue, on: shape, at: Point(x: 8, y: 8)) }
@@ -43,7 +43,7 @@
                             .width(40).height(40).id("shape")
                         Button("Nonzero") { rule.wrappedValue = .nonzero }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.blue, on: shape, at: Point(x: 2, y: 2)) }
@@ -64,7 +64,7 @@
                             .stroke(.red).lineWidth(4).contentMode(.center).width(40).height(40).id("shape")
                         Button("Move") { moved.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 20, y: 10)) }
@@ -86,7 +86,7 @@
                             .width(40).height(40).id("shape")
                         Button("Nonzero") { rule.wrappedValue = .nonzero }.id("change")
                     }
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 }
                 let shape = try s.element("shape")
                 try s.settle { try s.shows(.blue, on: shape, at: Point(x: 2, y: 2)) }

@@ -46,7 +46,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
 
             Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
                 .isEnabled(!running)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(16)
     }

@@ -94,8 +94,8 @@ final class AndroidTextViewTests: XCTestCase {
                             TextSpan("small ").textColor(.red).font(.size(12))
                             TextSpan("large").font(.size(36).weight(.bold))
                         }
-                        .horizontalAlignment(.start)
-                    Text("small large").font(.size(12)).horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                    Text("small large").font(.size(12)).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -177,8 +177,7 @@ final class AndroidTextViewTests: XCTestCase {
                         to: Point(x: 1, y: 0)))
                     .width(100)
                     .height(20)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -195,7 +194,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testALabelsWordsStandInTheThemesPrimaryColor() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Text("Words").horizontalAlignment(.start).verticalAlignment(.start)
+                Text("Words").alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 

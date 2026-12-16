@@ -59,8 +59,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 .shape(.roundedRectangle(110))
                 .width(220)
                 .height(220)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
 
             // The marks are laid out, not rotated: a quarter gets a bar,
             // the other hours a dot, each pushed off center by margins -
@@ -74,8 +73,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     .width(wide)
                     .height(tall)
                     .margin(start: 2 * x, top: 2 * y, end: 0, bottom: 0)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
 
             hand($hAngle, length: 56, width: 6, color: Palette.text)
@@ -88,10 +86,9 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 .shape(.roundedRectangle(6))
                 .width(12)
                 .height(12)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
-        .horizontalAlignment(.fill)
+        .alignment(horizontal: .fill)
         .onCreated {
             // The page leaving ends its loop: its sleep throws. `visit` tells
             // an earlier loop on a covered copy of this page that a newer
@@ -224,8 +221,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
             .height(length)
             .margin(start: 0, top: 0, end: 0, bottom: length)
             .pivotY(1)
-            .horizontalAlignment(.center)
-            .verticalAlignment(.center)
+            .alignment(horizontal: .center, vertical: .center)
     }
     // listing: end
 }

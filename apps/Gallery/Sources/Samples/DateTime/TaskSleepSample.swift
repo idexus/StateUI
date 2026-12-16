@@ -65,7 +65,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 ForEach([10, 30, 60]) { length in
@@ -77,7 +77,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
         .onDestroying { running = false }

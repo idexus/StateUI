@@ -35,7 +35,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
     /// A MEMBER: an enum the host sets as it stands. It crosses as the
     /// member's number, which the host resolves.
-    @State private var side = Alignment.start   // a member: the host sets it
+    @State private var side = HorizontalAlignment.start   // a member: the host sets it
     // listing: end
 
     static let id = "boundProperties"
@@ -59,7 +59,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 button("Bigger") { size = min(40, size + 4) }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             row("2 · a color the host animates - textColor($tint)") {
                 Text("Tinted words")
@@ -101,10 +101,10 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             button("To the middle") { level = 0.5 }
 
-            row("6 · a member the host sets - horizontalAlignment($side)") {
+            row("6 · a member the host sets - alignment(horizontal: $side)") {
                 Text("Where am I?")
                     .font(.size(15))
-                    .horizontalAlignment($side)
+                    .alignment(horizontal: $side)
                 DebugInfoLabel()
             }
 
@@ -116,7 +116,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 Toggle($on).kind(.switch)
                     .accessibilityIdentifier("boundProperties.on")
                     .accessibilityLabel("On")
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 Text(on ? "on" : "off")
                     .font(.size(15))
                 DebugInfoLabel()   // climbs on every flip

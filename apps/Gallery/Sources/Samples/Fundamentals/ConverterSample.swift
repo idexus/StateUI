@@ -158,7 +158,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                     .cornerRadius(6)
                     .width(area)
                     .motionLaw(.spring(), for: area)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .accessibilityIdentifier("converters.bar")
                 // The same result with no motion: the destination, at once.
                 Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })

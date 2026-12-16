@@ -321,8 +321,7 @@ private struct LeavingStyle: View {
             Button("Save").style(platform ? .platform : nil).id("styled")
             Button("Save").style(.platform).id("bare")
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
         .onCreated {
             application.styles = StyleSheet {
                 Style<Button>().background(.red).padding(horizontal: 30, vertical: 20)

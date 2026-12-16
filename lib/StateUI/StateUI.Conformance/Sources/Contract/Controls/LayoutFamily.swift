@@ -32,8 +32,7 @@
                         }
                         .width(60).height(40)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 // The second's corner from the first's: where the layout itself stands in the window is no matter.
@@ -81,11 +80,9 @@
                                 .width(120).height(80)
                             }
                         }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.frames(of: clock, until: 200)
 
@@ -115,8 +112,7 @@
                         }
                         .width(width.projectedValue).height(40)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 s.settle { rooms.values.last == Rect(x: 0, y: 0, width: 60, height: 40) }
@@ -150,8 +146,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { below.values.append($0) }
                     }
                     .spacing(0)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 // How far below the first view the last stands: the first's height alone where the layout between
@@ -197,8 +192,7 @@
                         }
                         .width(200).height(60)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 let apart = {
@@ -226,7 +220,7 @@
                 s.start {
                     VStack {
                         Text("Measured words")
-                            .horizontalAlignment(.start)
+                            .alignment(horizontal: .start)
                             .onEvent(ViewContract.layoutFrameChanged) { alone.values.append($0) }
                         Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Text("Measured words")
@@ -239,8 +233,7 @@
                         }
                         .width(300).height(60)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 // The same words: in the layout at the size they measure, beside it at the size they take.
@@ -286,7 +279,7 @@
                         probe("stated").height(60)
                         ZStack {
                             probe("layer")
-                                .verticalAlignment(.start)
+                                .alignment(vertical: .top)
                                 .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                         }
                         .height(room.wrappedValue)
@@ -337,8 +330,7 @@
                     }
                     .spacing(0)
                     .width(wide.wrappedValue)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 let size = { frames.values.last.map(ViewFrameReport.size).flatMap { $0.count == 2 ? $0 : nil } }
@@ -387,8 +379,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { below.values.append($0) }
                     }
                     .spacing(0)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 // How far below the first view the last stands: the first's height and the layout's own.
@@ -434,8 +425,7 @@
                         }
                         .width(width.projectedValue).height(140)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let field = try s.element("name")
                 let mounted = field.mount
@@ -470,8 +460,7 @@
                         .mirrorsRightToLeft(true)
                         .width(60).height(40)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .layoutDirection(.rightToLeft)
                 }
 
@@ -508,8 +497,7 @@
                         }
                         .id("go")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .motionLaw(.eased(.milliseconds(400), curve: .linear), for: phase.projectedValue)
                 }
                 s.settle { handed.values.last == 0 }
@@ -548,8 +536,7 @@
                         Button("Go") { phase.wrappedValue = 4 }
                             .id("go")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
                 }
                 s.frames(of: clock, until: 64)
@@ -592,8 +579,7 @@
                         Button("Zoom") { phase.wrappedValue.zoom = 2 }
                             .id("zoom")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .motionLaw(.eased(.milliseconds(400), curve: .linear), for: phase.projectedValue)
                 }
                 s.settle { handed.values.last == Orbit() }
@@ -645,8 +631,7 @@
                         Button("Go") { arrangement.wrappedValue = 1 }
                             .id("go")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                     .motionLaw(.eased(.milliseconds(200), curve: .linear), for: arrangement.projectedValue)
                 }
                 s.settle { handed.values.last == 0 }
@@ -752,8 +737,7 @@ private func itemLayout(
                 layout.width(100).height(40)
             }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
         // The parameters travel under the law declared for them.
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: phase.projectedValue)
     }

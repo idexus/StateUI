@@ -54,8 +54,7 @@ final class AndroidInputTests: XCTestCase {
                 }
                 .width(200)
                 .height(100)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let page = try XCTUnwrap(host.views(AndroidSingleChildView.self).first)
@@ -83,8 +82,7 @@ extension AndroidInputTests {
                     }
                     .width(200)
                     .height(100)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 host.layOut()
                 let page = try XCTUnwrap(host.views(AndroidSingleChildView.self).first)

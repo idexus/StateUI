@@ -17,7 +17,7 @@ private struct PickList: ExampleContent {
                     .isEnabled(!selectedRowIDs.isEmpty)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(0)
 
             // A Set binding: as many selected as the user likes.

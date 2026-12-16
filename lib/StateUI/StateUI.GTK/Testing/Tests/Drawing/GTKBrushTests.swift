@@ -36,8 +36,7 @@ final class GTKBrushTests: XCTestCase {
                         .width(100)
                         .height(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let boxes = host.views(GTKZStackView.self)
             let shapes = host.views(GTKShapeView.self)

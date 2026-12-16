@@ -380,8 +380,7 @@ extension ControlDictionary {
                 .overlays {
                     if offline {
                         Text("Working offline")
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.start)
+                            .alignment(horizontal: .center, vertical: .top)
                     }
                 }
             """#),
@@ -725,8 +724,7 @@ extension ControlDictionary {
                 Rectangle()
                     .fill(.cornflowerBlue)
                 Text("Bottom right")
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.end)
+                    .alignment(horizontal: .end, vertical: .bottom)
             }
             .height(160)
             """#),
@@ -755,7 +753,7 @@ extension ControlDictionary {
 
             Text("Tapped \(taps) times")
                 .margin(horizontal: 16, vertical: 8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onTapped { taps += 1 }
             """#),
 

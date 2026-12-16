@@ -26,8 +26,7 @@
                 VStack {
                     Image(.bytes(ImageFamily.redPixels)).tint(Color(red: 0, green: 0, blue: 255)).id("image")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let image = try s.element("image")
             try s.settle { try s.color(of: image, at: Point(x: 2, y: 1)) != nil }
@@ -52,8 +51,7 @@
                     tints[min(step.wrappedValue, 2)].map { icon.tint($0) } ?? icon
                     Button("Change") { step.wrappedValue += 1 }.id("change")
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let grid = stride(from: 1.0, to: 32, by: 1).flatMap { x in stride(from: 1.0, to: 32, by: 1).map { Point(x: x, y: $0) } }
             let ink = { try s.colors(of: s.element("image"), at: grid).compactMap { $0 } }

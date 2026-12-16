@@ -52,7 +52,7 @@ struct BuilderSample: SampleContent, ExampleContent {
             }
 
             SwitchRow("Editing", $editing)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
             // A ForEach whose row changes its KIND with the choice. The
             // row's identity is its ITEM, so moving the choice touches two
@@ -65,7 +65,7 @@ struct BuilderSample: SampleContent, ExampleContent {
                         .textColor(Palette.accent)
                 } else {
                     Button("turn \(turn)") { chosen = turn }
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
 

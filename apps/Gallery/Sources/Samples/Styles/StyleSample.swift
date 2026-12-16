@@ -30,7 +30,7 @@ struct StyleSample: SampleContent, ExampleContent {
                 Button("Cancel") {}.style(look)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // A style can say what a control looks like in a STATE; hearing
             // the control enter one is what .onControlStateChanged is for, next
@@ -38,14 +38,14 @@ struct StyleSample: SampleContent, ExampleContent {
             Button(enabled ? "Enabled" : "Disabled") {}
                 .style(look)
                 .isEnabled(enabled)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Toggle("Enabled", isOn: $enabled).kind(.switch)
                 .accessibilityIdentifier("styles.enabled")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Toggle("Platform look", isOn: $platformLook).kind(.switch)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("A style for a role")
 
@@ -56,7 +56,7 @@ struct StyleSample: SampleContent, ExampleContent {
                 Button("Delete") {}.style(look).role(.destructive)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("A style for a kind of picker")
 
@@ -65,7 +65,7 @@ struct StyleSample: SampleContent, ExampleContent {
             Picker(["Day", "Week", "Month"], selection: $span) { $0 }
                 .kind(.segmented)
                 .style(platformLook ? .platform : nil)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("A style asked for by name")
 

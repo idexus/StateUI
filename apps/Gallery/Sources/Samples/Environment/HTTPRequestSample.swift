@@ -19,7 +19,7 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
 
             Button("Weather in Kraków", policy: .cancelPrevious, action: askTheWeather)
                 .accessibilityIdentifier("httpRequest.weather")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text(said)
                 .accessibilityIdentifier("httpRequest.said")

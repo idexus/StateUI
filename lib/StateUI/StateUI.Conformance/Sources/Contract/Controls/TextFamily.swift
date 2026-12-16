@@ -59,8 +59,7 @@
                         Button("More") { lines.wrappedValue = 3 }.id("change")
                         Button("Fewer") { lines.wrappedValue = 1 }.id("fewer")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { !frames.values.isEmpty }
                 let height = { frames.values.last.map(ViewFrameReport.size)?[1] ?? 0 }

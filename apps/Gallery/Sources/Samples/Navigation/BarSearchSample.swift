@@ -36,7 +36,7 @@ struct BarSearchSample: SampleContent, ExampleContent {
 
             Button("Clear the search") { query = "" }
                 .isEnabled(!query.isEmpty)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
         // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on

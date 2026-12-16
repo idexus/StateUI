@@ -67,14 +67,14 @@ private struct PhaseRow: View {
                 .font(.size(13))
                 .textColor(Palette.subtle)
                 .width(110)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
             Text(value)
                 .font(.size(24).weight(.bold))
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
         }
         .spacing(12)
-        .horizontalAlignment(.center)
+        .alignment(horizontal: .center)
     }
 }
 // listing: end

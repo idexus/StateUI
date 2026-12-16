@@ -107,8 +107,7 @@ final class UIKitButtonMenuTests: XCTestCase {
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
                 Toggle(shows.projectedValue).kind(.switch)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()

@@ -185,7 +185,7 @@ final class WebSplitViewTests: XCTestCase {
         let host = WebRuntime.running(clock: clock) {
             VStack {
                 SplitView(.horizontal) {
-                    Rectangle().width(30).horizontalAlignment(atEnd.wrappedValue ? .end : .start)
+                    Rectangle().width(30).alignment(horizontal: atEnd.wrappedValue ? .end : .start)
                         .accessibilityIdentifier("moving-pane")
                     Rectangle()
                 }

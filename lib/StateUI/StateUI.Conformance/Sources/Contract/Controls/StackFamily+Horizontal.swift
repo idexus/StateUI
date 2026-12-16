@@ -32,8 +32,7 @@ extension StackFamily {
                         }
                         Button("Take") { both.wrappedValue = false }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { second.values.last.map(ViewFrameReport.place) == [30, 0, 40, 20] }
                 s.expect(second.values.last.map(ViewFrameReport.place), [30, 0, 40, 20], "beside the first")
@@ -59,8 +58,7 @@ extension StackFamily {
                         .spacing(0)
                         .width(200)
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
 
                 // Across alone: how tall the words stand is each toolkit's.

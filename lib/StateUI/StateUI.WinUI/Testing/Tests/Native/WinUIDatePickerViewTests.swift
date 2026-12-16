@@ -40,7 +40,7 @@ final class WinUIDatePickerViewTests: XCTestCase {
                         .background(Color(hex: 0xFF0000))
                         .width(200)
                         .height(32)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             let picker = try XCTUnwrap(host.views(WinUIDatePickerView.self).first)

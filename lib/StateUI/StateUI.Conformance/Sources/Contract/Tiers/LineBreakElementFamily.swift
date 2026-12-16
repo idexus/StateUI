@@ -22,8 +22,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("label")
                         Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { !frames.values.isEmpty }
                 let one = frames.values.last.map(ViewFrameReport.size)?[1] ?? 0
@@ -43,8 +42,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("caption")
                         Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 s.settle { !frames.values.isEmpty }
                 let one = frames.values.last.map(ViewFrameReport.size)?[1] ?? 0
