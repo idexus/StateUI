@@ -180,7 +180,7 @@ final class APISurfaceTests: XCTestCase {
             line.contains("MemberValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
         }
 
-        XCTAssertGreaterThan(application.count, 5_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(application.count, 4_000, "the record holds almost nothing")
         XCTAssertEqual(offenders.map(String.init), [], "an application's surface names a host's value")
     }
 
@@ -216,14 +216,18 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertEqual(unknown, [], "the handbook spells an initializer with a label it does not have")
     }
 
-    /// A style carries values and states alone: no modifier of `Styling` takes a binding, which the sheet could not
-    /// carry and would drop without a word.
-    func testAStyleTakesNoState() throws {
-        let styling = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n")
-            .filter { $0.hasPrefix("swift.method Styling.") }
+    func testAControlReceivesEveryApplicableOverloadFromItsProtocols() throws {
+        let record = try Self.recorded()
+        let text = try XCTUnwrap(RecordedMethods(of: "Text", in: record).names["textColor(_:)"])
+        XCTAssertTrue(text.contains { $0.contains("_ value: Color") })
+        XCTAssertTrue(text.contains { $0.contains("Binding<Color>") })
+        XCTAssertEqual(text.count, 2)
+    }
 
+    func testAStyleTakesNoState() throws {
+        let styling = RecordedMethods(of: "Styling", in: try Self.recorded()).names.values.flatMap { $0 }
         XCTAssertGreaterThan(styling.count, 100, "the record holds almost no style modifier")
-        XCTAssertEqual(styling.filter { $0.contains("Binding<") }.map(String.init), [], "a style modifier takes a state")
+        XCTAssertEqual(styling.filter { $0.contains("Binding<") }, [], "a style modifier takes a state")
     }
 
     /// A control takes its purpose value in its initializer alone: what its one-parameter initializer names -
@@ -307,7 +311,7 @@ final class APISurfaceTests: XCTestCase {
             if !isWritten && !isNamed { unmet.append(type.path) }
         }
 
-        XCTAssertGreaterThan(fields.count, 10_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(fields.count, 4_000, "the record holds almost nothing")
         XCTAssertEqual(unmet.sorted(), [], "the application surface holds a type no application meets")
     }
 
@@ -430,8 +434,11 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertTrue(original.contains("swift.property Example.$value: @MainActor var $value: Int { get }"),
                       "restricting the wrapped setter alone leaves the projection public")
         XCTAssertTrue(original.contains("swift.property Example.setting: @Wrapped @MainActor var setting: Int { get set }"))
-        XCTAssertTrue(original.contains("swift.property Conforming.count: var count: Int { get }"),
-                      "an inherited declaration keeps its public accessor")
+        XCTAssertTrue(original.contains("swift.property Counted.count: var count: Int { get }"))
+        XCTAssertTrue(original.contains("swift.conformance Conforming: APIExample.Counted"))
+        XCTAssertEqual(original.filter { $0.hasPrefix("swift.method Counted.add(_:)") }.count, 2)
+        XCTAssertFalse(original.contains { $0.hasPrefix("swift.method Conforming.add(")
+            || $0.hasPrefix("swift.property Conforming.count:") })
         XCTAssertFalse(original.contains { $0.contains("Example.hidden") || $0.contains("Example.$hidden")
             || $0.contains("Example.hostValue") || $0.contains("Example.$hostValue") })
 
@@ -475,7 +482,11 @@ final class APISurfaceTests: XCTestCase {
                 public init() {}
             }
             public protocol Counted {}
-            extension Counted { public var count: Int { 1 } }
+            extension Counted {
+                public var count: Int { 1 }
+                public func add(_ value: Int) {}
+                public func add(_ value: String) {}
+            }
             public struct Conforming: Counted { public init() {} }
             public struct Boxed<Content> { public init() {} }
             extension Boxed\(constrained ? " where Content == Int" : "") { public func total() -> Int { 0 } }
@@ -505,7 +516,7 @@ final class APISurfaceTests: XCTestCase {
 
         let target = try triple ?? Self.triple(), sdk = try given ?? Self.sdk()
         var arguments = ["-module-name", module, "-I", modules.path, "-target", target,
-                         "-minimum-access-level", "public", "-output-dir", output.path] + extra
+                         "-minimum-access-level", "public", "-skip-synthesized-members", "-output-dir", output.path] + extra
         if let sdk { arguments += ["-sdk", sdk] }
         let said = try run("swift-symbolgraph-extract", arguments)
         let graphs = try FileManager.default.contentsOfDirectory(atPath: output.path).filter { $0.hasSuffix(".json") }
@@ -554,11 +565,6 @@ final class APISurfaceTests: XCTestCase {
         var wrappers: Set<String> = []
         for (extended, json) in read {
             for symbol in json["symbols"] as? [[String: Any]] ?? [] {
-                // A member another module's protocol lends a StateUI type - `!=`, `hashValue`, an integer's
-                // `init(bigEndian:)` - is that module's: the conformance below records it, toolchain by toolchain alike.
-                // Design: docs/design/architecture.md#the-public-surface
-                let lent = Self.identifier(of: symbol).components(separatedBy: "::SYNTHESIZED::")
-                if lent.count > 1, !lent[0].contains("\(module.utf8.count)\(module)") { continue }
                 let kind = (symbol["kind"] as? [String: Any])?["identifier"] as? String ?? "?"
                 let path = (symbol["pathComponents"] as? [String] ?? []).joined(separator: ".")
                 let fragments = symbol["declarationFragments"] as? [[String: Any]] ?? []

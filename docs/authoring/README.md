@@ -34,13 +34,18 @@ materials are local, including the examples and tests.
 | Which targets support it? | [Control dictionary](../controls/README.md) and [matrix legend](../platform-contract.md#reading-the-matrix) | Read the exact property, event or action row on each target. Check partial support, missing evidence and provider requirements. |
 | How can I prove it? | [Testing an application](../interface/testing.md), [testing API](../../lib/StateUI/exports/api/StateUITesting.txt) and [runnable tests](../../lib/StateUI/StateUI.Testing/Tests/Recipes) | Act on a control and assert an observable result. Verify native geometry, keyboard behavior and physical gestures on the target device. |
 
-For example, search for `TextEditor.selection`, then `TextInput.selection`.
+Look up a modifier on its declaring type or protocol. For example, the
+conformance of `TextEditor` to `TextInput` leads to `TextInput.selection`.
 The state passed to `.selection($selection)` follows both writers.
 The `.onSelectionChanged` handler receives the range selected by the user.
 The first recipe tests the difference.
 
-An export records declarations. To find a value overload such as
-`.barButtonStyle(.plain)`, also check `BarElement.barButtonStyle`.
+Each declaration has one owner. Search both files for the type's
+`swift.conformance` lines. For `Text`, follow `TextColorElement` to
+`TextColorElement.textColor(_:)`. The value overload takes `Color`. The
+binding overload requires `Self : VisualElement`, which `Text` satisfies.
+Check the extension constraint before using that overload on another type.
+For `.barButtonStyle(.plain)`, look up `BarElement.barButtonStyle`.
 For `ScrollView.scrollOffset` the binding itself is required. Compile
 the exact call in the client before recommending a different argument.
 

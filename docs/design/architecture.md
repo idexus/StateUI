@@ -203,7 +203,7 @@ The graph remains the public surface's filter, so private and SPI projections
 stay out. `APISurfaceTests` compares the
 module with the record, so a change to the public API stands in its commit's
 diff as lines added and taken away, and passes only once
-`STATEUI_UPDATE_EXPORTS=1` has written it. `@_spi(Host)` declarations are the
+`stateui repo api record` has written it. `@_spi(Host)` declarations are the
 hosts' and stay out; documentation changes nothing there.
 
 Compiled fixtures prove that changing a setter's access, a projection or actor
@@ -212,16 +212,20 @@ reported facts can be read, while application-owned settings lend writable
 bindings. Both use the compiler and module under test, with no handwritten
 projection inventory in the exporter.
 
-The record holds StateUI's declarations and each type's conformances. A
-member another module's protocol lends a StateUI type - `!=` from `Equatable`,
-`hashValue`, a set's `union(_:)`, an integer's `init(bigEndian:)` once StateUI
-extends `Int` - is that module's: the record leaves it out and says the
-conformance that brings it, `swift.conformance PlatformIcon: Swift.Hashable`. What the
-standard library lends changes with the toolchain - Windows' extractor alone
-loads the regex parser, whose members reach every describable type - while a
-conformance is StateUI's word. Every type is `Copyable` and `Escapable` unless
-it says otherwise, so those stay out, and an extended type of another module
-lists only the StateUI protocols it takes.
+The symbol graph uses `-skip-synthesized-members`. Each declaration appears
+once on its owner. A protocol extension can lend a method to dozens of controls,
+but the record gives its overloads on the protocol and the conformances on
+each type. A method declared by the concrete type still appears on that type.
+The fixtures check that both overloads survive and a conformer adds no copies.
+The compiler digest supplies property wrapper projections independently.
+
+`RecordedMethods` joins a control's declared methods with those of the protocols
+it adopts for the tests that compare placed items and controls. These tests
+check the receivers required by conditional extensions. A style, for example,
+can take a fixed text color without offering the binding overload restricted
+to visual elements. The record leaves out implicit `Copyable` and `Escapable`
+conformances. For types extended from other modules it records only the StateUI
+protocols they adopt.
 
 The record is the same on every system. The extractor is the one of the
 toolchain that built the module - beside `swift` on PATH, else Xcode's, whose

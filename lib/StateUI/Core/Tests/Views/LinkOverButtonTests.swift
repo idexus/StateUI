@@ -94,11 +94,7 @@ final class LinkOverButtonTests: XCTestCase {
     func testALinkTakesWhatAButtonTakesButItsMenuAndItsRole() throws {
         let record = try APISurfaceTests.recorded()
         func methods(of type: String) -> Set<String> {
-            Set(record.split(separator: "\n").compactMap { line -> String? in
-                let prefix = "swift.method \(type)."
-                guard line.hasPrefix(prefix), let colon = line.range(of: ": ") else { return nil }
-                return String(line[line.index(line.startIndex, offsetBy: prefix.count)..<colon.lowerBound])
-            })
+            Set(RecordedMethods(of: type, in: record).names.keys)
         }
         let (button, link) = (methods(of: "Button"), methods(of: "Link"))
 

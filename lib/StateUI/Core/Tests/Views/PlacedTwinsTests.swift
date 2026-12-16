@@ -13,19 +13,16 @@ final class PlacedTwinsTests: XCTestCase {
     /// The methods the record names for `type`, each as its name and labels and its signature, the type's own name
     /// and its placed twin's said `Self`: `isEnabled(_:) func isEnabled(_ state: Binding<Bool>) -> Self.Modified`.
     private func methods(of listed: String, type: String, placed: String, in record: String) -> [String: Set<String>] {
-        var methods: [String: Set<String>] = [:]
-        for line in record.split(separator: "\n") {
-            let prefix = "swift.method \(listed)."
-            guard line.hasPrefix(prefix), let colon = line.range(of: ": ") else { continue }
-            let name = String(line[line.index(line.startIndex, offsetBy: prefix.count)..<colon.lowerBound])
-            var signature = String(line[colon.upperBound...])
-            for (pattern, said) in [("\\b\(placed)\\b", "Self"), ("\\b\(type)\\.Modified\\b", "Self"),
-                                    ("\\b\(type)\\b", "Self"), ("\\bSelf\\.Modified\\b", "Self")] {
-                signature = signature.replacingOccurrences(of: pattern, with: said, options: .regularExpression)
-            }
-            methods[name, default: []].insert(signature)
+        RecordedMethods(of: listed, in: record).names.mapValues { signatures in
+            Set(signatures.map { original in
+                var signature = original
+                for (pattern, said) in [("\\b\(placed)\\b", "Self"), ("\\b\(type)\\.Modified\\b", "Self"),
+                                        ("\\b\(type)\\b", "Self"), ("\\bSelf\\.Modified\\b", "Self")] {
+                    signature = signature.replacingOccurrences(of: pattern, with: said, options: .regularExpression)
+                }
+                return signature
+            })
         }
-        return methods
     }
 
     /// The signatures of `type` its twin has no equal of, by name, and the twin's no `type` has.
