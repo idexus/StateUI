@@ -18,8 +18,8 @@ extension WinUIElement {
         hadContextMenu = context != nil || held != nil
         guard let button else { return view.setContextMenu(WinUIMenu(context)) }
         button.setMenu(WinUIMenu(entries: ButtonMenu.entries(of: element)))
-        // A held button's menu is its context menu (setMenu); any other's stands after its own menu's items.
-        if button.opening != .longPress { button.setContextMenu(WinUIMenu(context), after: button.menuActions.count) }
+        // A held button's menu is its context menu (setMenu).
+        if button.opening != .longPress { button.setContextMenu(WinUIMenu(context)) }
     }
 
     func makeView() -> WinUIView? {

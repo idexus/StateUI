@@ -41,7 +41,7 @@ final class WinUISheetView: WinUIView {
         let room = [Self.room.least.width, Self.room.least.height, Self.room.standard.width, Self.room.standard.height]
         stateui_winui_sheet_set(
             handle, title, page?.handle, back != nil, close != nil, words.back, words.close, fits, room)
-        menuActions = actions.show(leading: leading, trailing: trailing, overflow: overflow, on: handle)
+        actions.show(leading: leading, trailing: trailing, overflow: overflow, on: handle)
         // Words on a band the tree paints: the color written, else light on a dark band and dark on a light one.
         let band = WinUIGround(material)
         let background = material.painted

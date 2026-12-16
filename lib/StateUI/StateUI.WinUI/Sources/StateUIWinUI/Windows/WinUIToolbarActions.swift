@@ -25,13 +25,11 @@ struct WinUIToolbarActions {
     var drawnBehindMore: [Bool] { drawnPlaces.map { $0 < 0 } }
     private var drawnLeading: Int32 = 0
 
-    /// Draws `leading`, `trailing` and `overflow` on the bar `handle` where they differ from what it shows: what each
-    /// entry of their menus does, in order (`WinUIView.menuActions`). Each group's place is its index on the bar,
-    /// and behind "more" below nought, a section of its own each.
+    /// Updates changed actions and their menus. Negative places group overflow entries by section.
     mutating func show(
         leading: [[WinUIToolbarAction]], trailing: [[WinUIToolbarAction]], overflow: [[WinUIToolbarAction]],
         on handle: StateUIObjectRef
-    ) -> [() -> Void] {
+    ) {
         let groups = leading + trailing
         let actions = (groups + overflow).flatMap { $0 }
         let places = groups.enumerated().flatMap { place, group in group.map { _ in Int32(place) } }
@@ -45,7 +43,6 @@ struct WinUIToolbarActions {
             showMenus(of: actions, places: places, on: handle)
         }
         drawn = actions
-        return Self.menus(of: actions, places: places).flatMap { $0.menu.actions }
     }
 
     /// Writes `actions` on the bar through the relay.
@@ -87,21 +84,17 @@ struct WinUIToolbarActions {
         }
     }
 
-    /// The menus the actions' buttons open, each with its action's place, whether a long press opens it, and its
-    /// items told from where the items of those before it end: on the bar, its menu - a split button's arrow's, a
-    /// click's, or a long press's; behind "more", what it offers there, its click opening it.
+    /// Each button keeps its own menu. In overflow, a click opens the menu offered there.
     /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
     private static func menus(
         of actions: [WinUIToolbarAction], places: [Int32]
-    ) -> [(place: Int32, longPress: Bool, first: Int32, menu: WinUIMenu)] {
-        var first: Int32 = 0
+    ) -> [(place: Int32, longPress: Bool, menu: WinUIMenu)] {
         return zip(actions.indices, actions).compactMap { place, action in
             let behind = places[place] < 0
             // Behind "more", a button offering nothing there is its own action (`ButtonMenu.inOverflow`).
             guard let opened = action.menu, let entries = behind ? opened.inOverflow : opened.entries else { return nil }
             let menu = WinUIMenu(entries: entries)
-            defer { first += Int32(menu.actions.count) }
-            return (Int32(place), !behind && opened.opening == .longPress, first, menu)
+            return (Int32(place), !behind && opened.opening == .longPress, menu)
         }
     }
 
@@ -113,8 +106,8 @@ struct WinUIToolbarActions {
         case .pane: stateui_winui_split_set_action_menu
         case .foot: stateui_winui_bottom_toolbar_set_action_menu
         }
-        for (place, longPress, first, menu) in Self.menus(of: actions, places: places) {
-            menu.relayed { set(handle, place, longPress, first, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+        for (place, longPress, menu) in Self.menus(of: actions, places: places) {
+            menu.relayed { set(handle, place, longPress, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) }
         }
     }
 }

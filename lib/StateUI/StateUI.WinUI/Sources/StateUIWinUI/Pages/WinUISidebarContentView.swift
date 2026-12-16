@@ -49,7 +49,7 @@ final class WinUISidebarContentView: WinUIView {
 
     /// Shows the sidebar's part of the bar on the pane's head: `leading`, `trailing` and `overflow`.
     func showActions(leading: [[WinUIToolbarAction]], trailing: [[WinUIToolbarAction]], overflow: [[WinUIToolbarAction]]) {
-        menuActions = actions.show(leading: leading, trailing: trailing, overflow: overflow, on: handle)
+        actions.show(leading: leading, trailing: trailing, overflow: overflow, on: handle)
     }
 
     /// The user pressed an action on the pane's head by its place.

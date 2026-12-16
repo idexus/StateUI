@@ -33,7 +33,7 @@ final class WinUIBottomToolbarView: WinUIView {
     /// Shows `chosen`, drawing only what changed.
     func show(_ chosen: ChromeActions) {
         let action = WinUIWindowController.action
-        menuActions = actions.show(
+        actions.show(
             leading: BarPart.groups(of: chosen.start, leavingRoomOn: "WinUI's command bar").map { $0.map(action) }, trailing: BarPart.groups(of: chosen.end, leavingRoomOn: "WinUI's command bar").map { $0.map(action) },
             overflow: chosen.overflowSections.map { $0.map(action) }, on: handle)
         // Actions drawn anew take the words' color the bar wears.

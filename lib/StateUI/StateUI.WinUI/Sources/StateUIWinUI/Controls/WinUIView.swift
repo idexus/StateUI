@@ -498,17 +498,12 @@ class WinUIView {
     /// The color a color picker holds changed - the user's, or the program's: its channels as one ARGB number.
     func colorChosen(_ argb: UInt32) {}
 
-    /// What the items of the menus the view offers do, in their order: a button's own menu's, then its context
-    /// menu's - or a menu bar's.
-    var menuActions: [() -> Void] = []
+    private(set) var acceptsMenuActions = true
 
-    /// Gives the view `menu` as its context menu, its items numbered after the `first` of `menuActions` - a button's
-    /// own menu's, written just before; an empty one takes it away.
-    /// Design: docs/design/platforms/winui/pages.md#menus
-    func setContextMenu(_ menu: WinUIMenu, after first: Int = 0) {
-        menuActions = Array(menuActions.prefix(first)) + menu.actions
+    /// An empty menu removes the current context menu.
+    func setContextMenu(_ menu: WinUIMenu) {
         menu.relayed {
-            stateui_winui_set_context_menu(handle, number, Int32(first), $0, $1, $2, $3, $4, $5, $6, $7, $8, $9)
+            stateui_winui_set_context_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         }
     }
 
@@ -542,11 +537,6 @@ class WinUIView {
         guard focused != heardFocus else { return }
         heardFocus = focused
         onFocusChanged?(focused)
-    }
-
-    /// The user chose the item at `index` of the view's menus.
-    func menuChosen(_ index: Int) {
-        if menuActions.indices.contains(index) { menuActions[index]() }
     }
 
     /// What of the user's input the view listens for, the way a hand moves it where it hears one; what hears it.
@@ -774,7 +764,7 @@ class WinUIView {
         hear([]) { _ in false }
         setFocusChanged(nil)
         offer(.none) { _ in }
-        menuActions = []
+        acceptsMenuActions = false
         paintsBySize = [:]
     }
 }

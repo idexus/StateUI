@@ -812,14 +812,14 @@ final class WinUIPagesTests: XCTestCase {
             XCTAssertTrue(stateui_winui_focus(other.handle, true), "the focus leaves it, as a menu takes it")
 
             // The Edit menu's entries in their order, the page's Find after them: Undo is 0, Cut 2, Paste 4, All 6.
-            window.menuBar.menuChosen(6)
-            window.menuBar.menuChosen(2)
+            stateui_winui_menus_choose(window.menuBar.handle, 6)
+            stateui_winui_menus_choose(window.menuBar.handle, 2)
             host.settle { words.wrappedValue.isEmpty }
             XCTAssertEqual(words.wrappedValue, "", "the words cut")
-            window.menuBar.menuChosen(4)
+            stateui_winui_menus_choose(window.menuBar.handle, 4)
             host.settle { words.wrappedValue == "hello" }
             XCTAssertEqual(words.wrappedValue, "hello", "the clipboard's words pasted back")
-            window.menuBar.menuChosen(0)
+            stateui_winui_menus_choose(window.menuBar.handle, 0)
             host.settle { words.wrappedValue.isEmpty }
             XCTAssertEqual(words.wrappedValue, "", "the paste undone")
         }

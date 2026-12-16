@@ -5,7 +5,7 @@
 // a right click, the menu key, a long press - and a window's menu bar, WinUI's
 // MenuBar. Both are written from the same flat entries - items, separators
 // and submenus - an item with its picture and its destructive mark, each
-// item's choice told through `menuChosen` by its place among the items.
+// item's choice told through `menuChosen` with the actions of this menu.
 // Design: docs/design/platforms/winui/pages.md#menus
 
 #include "Automation.h"
@@ -47,6 +47,11 @@ namespace {
         return standing;
     }
 
+    std::shared_ptr<void> menuActions(void *snapshot) {
+        callbacks.menuRetain(snapshot);
+        return std::shared_ptr<void>(snapshot, callbacks.menuRelease);
+    }
+
     /// Writes a menu's flat entries into the lists they belong to, each of its `StateUIMenuEntry` kind. On a bar, a menu
     /// at the top is one of the bar's own. An item's shortcut is WinUI's accelerator on a bar, whose words WinUI shows beside it; a context
     /// menu's item only shows its words, its accelerator held disabled.
@@ -54,6 +59,7 @@ namespace {
         int64_t view;
         controls::MenuBar bar{nullptr};
         std::vector<Entries> levels;
+        std::shared_ptr<void> snapshot;
         int32_t chosen = 0;
         /// Whether this writing still stands (`writing`).
         std::shared_ptr<bool> standing = std::make_shared<bool>(true);
@@ -123,10 +129,10 @@ namespace {
                     item.KeyboardAccelerators().Append(held);
                 }
                 item.Click(guarded("handling Click",
-                    [view = view, place = chosen++, group = rows, standing = standing](
+                    [view = view, snapshot = snapshot, place = chosen++, group = rows, standing = standing](
                         IInspectable const &, xaml::RoutedEventArgs const &) {
                     if (group && !*standing) return;
-                    callbacks.menuChosen(view, place);
+                    callbacks.menuChosen(view, snapshot.get(), place);
                     // A row checks itself as it is chosen: its group stands as written until the menu is written again,
                     // which a choice the tree took has done by now.
                     if (!group) return;
@@ -232,7 +238,7 @@ namespace {
 }
 
 extern "C" void stateui_winui_set_context_menu(
-    StateUIObjectRef handle, int64_t view, int32_t first, int32_t const *kinds, char const *const *titles, bool const *enabled,
+    StateUIObjectRef handle, int64_t view, void *snapshot, int32_t const *kinds, char const *const *titles, bool const *enabled,
     char const *const *identifiers, char const *const *icons, bool const *destructive, int32_t const *keys,
     int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
@@ -243,7 +249,7 @@ extern "C" void stateui_winui_set_context_menu(
             element.ContextFlyout(nullptr);
         } else {
             controls::MenuFlyout flyout;
-            Writer writer{view, nullptr, {flyout.Items()}, first};
+            Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
             writer.standing = writing(winrt::get_abi(element), Slot::context);
             for (int32_t index = 0; index < count; ++index) {
                 writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
@@ -258,14 +264,14 @@ extern "C" void stateui_winui_set_context_menu(
 }
 
 extern "C" void stateui_winui_button_set_menu(
-    StateUIObjectRef handle, int64_t view, int32_t const *kinds, char const *const *titles, bool const *enabled,
+    StateUIObjectRef handle, int64_t view, void *snapshot, int32_t const *kinds, char const *const *titles, bool const *enabled,
     char const *const *identifiers, char const *const *icons, bool const *destructive, int32_t const *keys,
     int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         controls::MenuFlyout flyout;
         auto element = as<IInspectable>(handle);
-        Writer writer{view, nullptr, {flyout.Items()}};
+        Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
         writer.standing = writing(winrt::get_abi(element), Slot::button);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
@@ -279,13 +285,13 @@ extern "C" void stateui_winui_button_set_menu(
 }
 
 extern "C" void stateui_winui_title_bar_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool longPress, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, void *snapshot, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto bar = borrow<controls::TitleBar>(handle);
-        setActionMenu(actionEdges(bar), winrt::unbox_value<int64_t>(bar.Tag()), place, longPress, first, kinds, titles,
+        setActionMenu(actionEdges(bar), winrt::unbox_value<int64_t>(bar.Tag()), place, longPress, snapshot, kinds, titles,
                       enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving a bar's action its menu");
@@ -293,14 +299,14 @@ extern "C" void stateui_winui_title_bar_set_action_menu(
 }
 
 void stateui::setActionMenu(
-    ActionEdges const &edges, int64_t view, int32_t place, bool longPress, int32_t first, int32_t const *kinds,
+    ActionEdges const &edges, int64_t view, int32_t place, bool longPress, void *snapshot, int32_t const *kinds,
     char const *const *titles, bool const *enabled, char const *const *identifiers, char const *const *icons,
     bool const *destructive, int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     auto button = actionButton(edges, place);
     if (!button) return;
     controls::MenuFlyout flyout;
-    Writer writer{view, nullptr, {flyout.Items()}, first};
+    Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
     writer.standing = writing(winrt::get_abi(button), Slot::action);
     for (int32_t index = 0; index < count; ++index) {
         writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
@@ -383,14 +389,14 @@ extern "C" StateUIObjectRef stateui_winui_menu_bar_make(int64_t) {
 }
 
 extern "C" void stateui_winui_menu_bar_set(
-    StateUIObjectRef handle, int64_t view, int32_t const *kinds, char const *const *titles, bool const *enabled,
+    StateUIObjectRef handle, int64_t view, void *snapshot, int32_t const *kinds, char const *const *titles, bool const *enabled,
     char const *const *identifiers, char const *const *icons, bool const *destructive, int32_t const *keys,
     int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto bar = borrow<controls::MenuBar>(handle);
         bar.Items().Clear();
-        Writer writer{view, bar, {}};
+        Writer writer{view, bar, {}, menuActions(snapshot)};
         writer.standing = writing(winrt::get_abi(bar), Slot::bar);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],

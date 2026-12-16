@@ -53,7 +53,7 @@ final class WinUITitleBarView: WinUIView {
                 theme?.rawValue ?? 0)
         }
 
-        menuActions = actions.show(
+        actions.show(
             leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow, on: handle)
 
         if previous.search !== chrome.search { stateui_winui_title_bar_set_search(handle, chrome.search?.handle) }

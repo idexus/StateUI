@@ -205,8 +205,17 @@ enum WinUICallbacks {
             colorChosen: { view, argb in
                 MainActor.assumeIsolated { WinUIView.find(view)?.colorChosen(argb) }
             },
-            menuChosen: { view, index in
-                MainActor.assumeIsolated { WinUIView.find(view)?.menuChosen(Int(index)) }
+            menuRetain: { pointer in
+                _ = Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).retain()
+            },
+            menuRelease: { pointer in
+                Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).release()
+            },
+            menuChosen: { view, pointer, index in
+                let actions = Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).takeUnretainedValue()
+                MainActor.assumeIsolated {
+                    if WinUIView.find(view)?.acceptsMenuActions == true { actions.choose(Int(index)) }
+                }
             },
             focused: { view, focused in
                 MainActor.assumeIsolated { WinUIView.find(view)?.focusChanged(focused) }

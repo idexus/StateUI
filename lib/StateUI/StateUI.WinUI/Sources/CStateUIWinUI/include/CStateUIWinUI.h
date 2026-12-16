@@ -414,8 +414,10 @@ typedef struct {
     /// The color a color picker holds changed - the user's, or the program's: its channels as one ARGB number.
     void (*colorChosen)(int64_t view, uint32_t argb);
 
-    /// The user chose an item of a view's menu: its place among the menu's items, from 0.
-    void (*menuChosen)(int64_t view, int32_t index);
+    /// Swift owns the actions for one menu. Native items share a single reference until the last one goes.
+    void (*menuRetain)(void *snapshot);
+    void (*menuRelease)(void *snapshot);
+    void (*menuChosen)(int64_t view, void *snapshot, int32_t index);
 
     /// The keyboard came into a view - to it or to what stands in it - or left it.
     void (*focused)(int64_t view, bool focused);
@@ -822,7 +824,7 @@ StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButtonKind kind)
 
 /// A button's menu, written as a context menu is (`stateui_winui_set_context_menu`): the flyout a Button, a
 /// DropDownButton or a SplitButton opens.
-void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, int32_t const *kinds,
+void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, void *snapshot, int32_t const *kinds,
                                    char const *const *titles, bool const *enabled, char const *const *identifiers,
                                    char const *const *icons, bool const *destructive, int32_t const *keys,
                                    int32_t const *modifiers, bool const *givesWay, int32_t count);
@@ -899,7 +901,7 @@ void stateui_winui_sheet_set_actions(StateUIObjectRef sheet, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool longPress, int32_t first,
+void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool longPress, void *snapshot,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -935,9 +937,8 @@ int32_t stateui_winui_window_sheets(StateUIObjectRef window);
 /// A view's context menu: `count` entries, each of its `StateUIMenuEntry` kind, with its caption, whether it can be chosen, the identifier automation finds it by (empty for none), the files its
 /// picture may stand in - each ended by a line feed, empty for none - whether choosing it destroys something, and an
 /// item's shortcut, its key 0 for none (`stateui_winui_set_shortcut`), shown beside it; an item's choice told through
-/// `menuChosen` by its place among the items, the first `first` - after a button's own menu's. None takes the menu
-/// away.
-void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int32_t first, int32_t const *kinds,
+/// `menuChosen` by its place in this menu's `snapshot`. An empty list removes the menu.
+void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, void *snapshot, int32_t const *kinds,
                                     char const *const *titles, bool const *enabled, char const *const *identifiers,
                                     char const *const *icons, bool const *destructive, int32_t const *keys,
                                     int32_t const *modifiers, bool const *givesWay, int32_t count);
@@ -945,7 +946,7 @@ void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int3
 /// A window's menu bar: WinUI's MenuBar, written as a context menu is, each menu at the top one of the bar's own, an
 /// item's shortcut pressing it while the window is in front.
 StateUIObjectRef stateui_winui_menu_bar_make(int64_t view);
-void stateui_winui_menu_bar_set(StateUIObjectRef bar, int64_t view, int32_t const *kinds, char const *const *titles,
+void stateui_winui_menu_bar_set(StateUIObjectRef bar, int64_t view, void *snapshot, int32_t const *kinds, char const *const *titles,
                                 bool const *enabled, char const *const *identifiers, char const *const *icons,
                                 bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                 bool const *givesWay, int32_t count);
@@ -1364,9 +1365,9 @@ void stateui_winui_title_bar_set_actions(StateUIObjectRef bar, char const *const
                                          int32_t const *capsules, int32_t count);
 
 /// The menu of the title bar's action at `place`, written as a context menu is (`stateui_winui_set_context_menu`), its
-/// items' choices told from `first` on: the flyout its click opens, or - `longPress` - its context menu, press and hold or
+/// items' choices reported through `snapshot`: the flyout its click opens, or - `longPress` - its context menu, press and hold or
 /// the mouse's other button opening it.
-void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, int32_t first,
+void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                              int32_t const *kinds, char const *const *titles, bool const *enabled,
                                              char const *const *identifiers, char const *const *icons,
                                              bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1416,7 +1417,7 @@ void stateui_winui_split_set_actions(StateUIObjectRef split, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool longPress, int32_t first,
+void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool longPress, void *snapshot,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1438,7 +1439,7 @@ void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *
                                         int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                         int32_t const *states, int32_t const *openings, int32_t const *capsules,
                                         int32_t count);
-void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, int32_t first,
+void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,
                                             bool const *destructive, int32_t const *keys, int32_t const *modifiers,

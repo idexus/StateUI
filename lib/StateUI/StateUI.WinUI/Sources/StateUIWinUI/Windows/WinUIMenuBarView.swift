@@ -5,8 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
-/// A window's menu bar: WinUI's `MenuBar` beneath the chrome, the visible page's menus on it, an item the user
-/// chooses run by its place.
+/// The window's `MenuBar` shows the visible page's menus. Each item acts on the menu that created it.
 /// Design: docs/design/platforms/winui/pages.md#menus
 @MainActor
 final class WinUIMenuBarView: WinUIView {
@@ -22,11 +21,10 @@ final class WinUIMenuBarView: WinUIView {
 
     /// Shows `menu`, the bar written again only where what it draws changed: a menu the user holds open stays.
     func show(_ menu: WinUIMenu) {
-        menuActions = menu.actions
         guard !menu.draws(like: shown) else { return }
 
         shown = menu
-        menu.relayed { stateui_winui_menu_bar_set(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+        menu.relayed { stateui_winui_menu_bar_set(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) }
     }
 
     /// Paints the bar as one of the window's bars: in the bars' color, its menus' words in theirs - the color

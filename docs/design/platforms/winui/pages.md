@@ -452,10 +452,12 @@ and WinUI keeps every item's words in line beside it; a destructive item's
 words stand in the theme's critical color ([a destructive
 entry](#a-destructive-entry)). The host hands the relay the menu flat - an
 item, a separator, a submenu opening and closing, each with its caption, an
-item with its picture and its mark - and hears a choice by the item's place
-among the items, submenus' included; the item's own handler runs. A button's
-context menu stands beside its own menu, the two written together, its items
-numbered after the flyout's. A bar's menus are written the same way. Any entry
+item with its picture and its mark. Each native item keeps the actions of the
+menu that created it. The relay shares one Swift reference across those items
+and calls back to Swift to release it when the last item goes. A click already
+queued chooses the original target even if a different item now occupies that
+index. Element references are weak. Detaching the owner stops delivery, and
+picker rows also require their original options to remain current. Any entry
 the tree changes, adds or removes gives the view its menu again, and so does
 the view's own reach turning - a branch disabled or enabled around it - as its
 entries are in reach with it; a menu with no entries is none.

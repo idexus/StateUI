@@ -75,14 +75,13 @@ final class WinUIButtonView: WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
     let contentLayout: WinUISingleChildView?
 
-    /// The menu a button holding one opens, or holds as its context menu; its items' actions are the view's.
+    /// The menu a button holding one opens, or holds as its context menu.
     func setMenu(_ menu: WinUIMenu) {
         switch opening {
         case .none: return
         case .longPress: setContextMenu(menu)
         case .click, .arrow:
-            menuActions = menu.actions
-            menu.relayed { stateui_winui_button_set_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+            menu.relayed { stateui_winui_button_set_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) }
         }
     }
 
