@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+import StateUI
+import StateUITesting
+
+@MainActor final class WindowKeyPressTests: XCTestCase {
+    func testShortcutTypingAndSheet() async throws {
+        var seen: [String] = []
+        let open = State(wrappedValue: false)
+        let window = try await TestWindow(motionLaw: .none) {
+            VStack {
+                TextField("").accessibilityIdentifier("field")
+                Button("Save") { seen.append("main") }.keyboardShortcut("s")
+                Button("Type") { seen.append("letter") }.keyboardShortcut("x", modifiers: [])
+                Button("Disabled") {}.keyboardShortcut("d").isEnabled(false)
+            }
+            .onKeyPressed([.escape]) { _ in seen.append("escape") }
+            .sheet(isPresented: open.projectedValue) {
+                Button("Sheet") { seen.append("sheet") }.keyboardShortcut("s")
+            }
+        }
+        try await window.element("field").perform(.focus)
+        XCTAssertThrowsError(try window.send(KeyPress("x")))
+        XCTAssertThrowsError(try window.send(KeyPress("d", modifiers: .primary)))
+        try await window.perform(KeyPress(.escape))
+        let save = KeyPress("s", modifiers: .primary)
+        try await window.perform(save)
+        open.wrappedValue = true
+        try await window.flush()
+        try await window.perform(save)
+        XCTAssertEqual(seen, ["escape", "main", "sheet"])
+        try await window.close()
+    }
+
+    func testAKeyOnAManualClockReportsTheHandlersFailureOnce() async throws {
+        struct Refused: Error {}
+        let window = try await TestWindow(clock: TestClock()) {
+            Button("Fail") { throw Refused() }.keyboardShortcut("f")
+        }
+        try window.send(KeyPress("f", modifiers: .primary))
+        do { try await window.flush(); XCTFail() }
+        catch let failure as TestFailure { XCTAssertEqual(failure.code, .handlerFailed) }
+        try await window.flush()
+        try await window.close()
+    }
+}

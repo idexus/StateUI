@@ -163,6 +163,11 @@ A search field on the page's top bar accepts `.type("Ada")` through
 its text binding. Use `.submit` to submit the current query. Clearing
 the binding in application code changes the field without submitting it.
 
+Send a shortcut to the window with `try await window.perform(KeyPress("s", modifiers: .primary))`.
+The active layer receives it. An ordinary character shortcut gives way to typing.
+Use `.type` to enter text. An unhandled key fails the step. With a manual clock,
+use `try window.send(KeyPress(.escape))` followed by `try await window.flush()`.
+
 ## Time wound by hand
 
 A window given a `TestClock` stands at the clock's time. A movement begun

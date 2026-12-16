@@ -93,6 +93,13 @@ final class ToolkitlessDriver: HostDriver {
         if case .lift(let point) = act { return try endPress(at: point, on: element, in: runtime) }
         guard element.isEffectivelyEnabled else { throw DriverCannot("\(act) on \(element.type.name)", because: "it is disabled") }
         switch act {
+        case .pressKeys(let shortcut):
+            let typing = focused.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } ?? false
+            guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing)
+                || KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
+                                    front: shownWindow.frontPage, in: runtime) else {
+                throw DriverCannot("press \(shortcut)", because: "no active command or view took the key")
+            }
         case .pressDown(let point):
             try pressDown(at: point, on: element, in: runtime)
         case .drag(let point):
