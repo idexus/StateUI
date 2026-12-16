@@ -11,7 +11,7 @@ proposal to change one starts as a Proposal issue that answers the reason given
 here ([Contributing](../../CONTRIBUTING.md)). The last section says what a
 consistent API is and the rules every change to it keeps.
 
-## Made by a person and AI, for people and AI
+## Designed by a human, built with AI, for humans and AI
 
 StateUI lets an author take an idea to a proven native application, and gets
 it there faster. That author is a person, AI, or the two working together,

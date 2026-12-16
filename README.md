@@ -10,17 +10,9 @@
 # StateUI
 
  **Native interfaces, written in Swift.**
-> StateUI lets you take an idea to a proven native application, and gets you
-> there faster. You write the interface once, in Swift. Every platform draws it
-> with its own controls. Each thing is said one way. Where a type can tell a
-> mistake, the compiler refuses it. A test answers in the time a function
-> takes.
->
-> StateUI is made by a person and AI, for people and AI. What either writes is
-> checked the same way, and one suite of tests holds every platform to the
-> same contract.
-> [Why it is shaped this way](docs/concepts/why.md#made-by-a-person-and-ai-for-people-and-ai)
-> says what that asks of every API.
+> Write your interface once in Swift. Each platform renders it with its own
+> controls. The compiler catches type errors, and fast tests let you check how
+> your app behaves as you build it. [Why StateUI is shaped this way](docs/concepts/why.md).
 
 Swift owns the interface's tree, identity, state, diffing, and motion; a thin
 host applies sparse patches to controls from its platform toolkit. Every host
