@@ -21,6 +21,12 @@ public struct ToolbarContent {
 /// an item beside an `if` wants an id.
 @resultBuilder @MainActor
 public enum ToolbarBuilder {
+    /// Inserts a fragment written with `@ToolbarBuilder` without changing its grouping.
+    public static func buildExpression(_ expression: ToolbarContent) -> ToolbarContent {
+        expression
+    }
+
+
     /// An item standing alone.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent {
         ToolbarContent(groups: expression.standingAlone)
@@ -199,6 +205,12 @@ public struct ToolbarGroupContent {
 /// Collects a `ToolbarGroup`'s items: items only, so a group holds no group.
 @resultBuilder @MainActor
 public enum ToolbarGroupBuilder {
+    /// Inserts a fragment written with `@ToolbarGroupBuilder` without changing its grouping.
+    public static func buildExpression(_ expression: ToolbarGroupContent) -> ToolbarGroupContent {
+        expression
+    }
+
+
     /// A single item written as a statement.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.held)

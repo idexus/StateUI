@@ -2001,7 +2001,13 @@ enum Listings {
         @State private var last = "nothing yet"
         @State private var showsArrow = true
         @State private var platformLook = false
+        @State private var snap = false
         @State private var exports = true
+
+        @MenuBuilder private func fileCommands() -> MenuEntries {
+            Button("Rename") { last = "Renamed" }
+            Button("Delete") { last = "Deleted" }
+        }
 
         var body: some View {
             // The platform's own buttons, or the gallery's every button wears.
@@ -2057,9 +2063,15 @@ enum Listings {
                 .spacing(12)
 
                 HStack {
+                    Menu("View") {
+                        Toggle("Snap", isOn: $snap)
+                        Separator()
+                        fileCommands()
+                    }
+                    .style(look)
+
                     Menu("More") {
-                        Button("Rename") { last = "Renamed" }
-                        Button("Delete") { last = "Deleted" }
+                        fileCommands()
                     }
                     .icon(.more)
                     .shows(.iconOnly)
@@ -4311,6 +4323,7 @@ enum Listings {
         @State private var items = ["Alpha", "Beta", "Gamma"]
         @State private var basket: [String] = []
         @State private var over = false
+        @State private var draggable = true
         @State private var finished = "nothing dragged yet"
 
         /// Whether a drag held over the basket swaps it for a new one, and which
@@ -4324,7 +4337,7 @@ enum Listings {
                 // so a drop builds this closure.
                 DebugInfoLabel()
 
-                SectionTitle("Drag from here")
+                Toggle("Allow dragging", isOn: $draggable).kind(.switch)
 
                 HStack {
                     ForEach(items) { item in
@@ -4340,6 +4353,8 @@ enum Listings {
                         // What travels is decided before the drag starts: a
                         // native drag session needs its payload at once.
                         .dragText(item)
+                        .isDraggable($draggable)
+                        .onDragStarting { finished = "Dragging \(item)" }
                         // The view that was DRAGGED hears when its own drag ends,
                         // wherever it ended.
                         .onDragEnded { finished = "\(item): drop finished" }
@@ -9260,7 +9275,11 @@ enum Listings {
 
         @State private var area = LocalDrag<LabelName>()
         @State private var labels = LabelName.allCases
-        @State private var target: Int?
+        private struct Move: Equatable {
+            let label: LabelName
+            let place: Int
+        }
+        @State private var target: Move?
 
         var body: some View {
             VStack {
@@ -9270,7 +9289,7 @@ enum Listings {
                         ForEach(labels, id: \.self) { label in
                             ZStack { Text(label.rawValue) }
                                 .width(80).height(48)
-                                .stroke(labels.firstIndex(of: label) == target ? Palette.accent : Palette.outline)
+                                .stroke(labels.firstIndex(of: label) == target?.place ? Palette.accent : Palette.outline)
                                 .lineWidth(2)
                                 .dragValue(label, in: area)
                         }
@@ -9278,21 +9297,24 @@ enum Listings {
                     .spacing(0)
                 }
                 .width(240).height(48)
-                .onLocalDropUpdated(in: area, receive)
+                .onLocalDrop(in: area, proposing: proposal, preview: $target, perform: move)
                 Button("Restore order") { labels = LabelName.allCases }
                     .isEnabled(labels != LabelName.allCases)
             }
             .spacing(12)
         }
 
-        private func receive(_ drop: LocalDropUpdate<LabelName>) {
+        private func proposal(_ drop: LocalDropUpdate<LabelName>) -> Move? {
             let over = drop.at.x >= 0 && drop.at.x < 240 && drop.at.y >= 0 && drop.at.y < 48
             let column = over ? Int(drop.at.x / 80) : nil
             let place = column.map { drop.layoutDirection == .rightToLeft ? labels.count - 1 - $0 : $0 }
-            target = drop.phase == .began || drop.phase == .changed ? place : nil
-            guard drop.phase == .ended, let place, let from = labels.firstIndex(of: drop.value), from != place else {
-                return
-            }
+            guard let place, let from = labels.firstIndex(of: drop.value), from != place else { return nil }
+            return Move(label: drop.value, place: place)
+        }
+
+        private func move(_ action: Move) {
+            guard let from = labels.firstIndex(of: action.label) else { return }
+            let place = action.place
             var order = labels
             order.insert(order.remove(at: from), at: place)
             labels = order
@@ -11765,6 +11787,7 @@ enum Listings {
         /// The value selected, nil while none is.
         @State private var size: SizeChoice? = .medium
         @State private var limited = false
+        @State private var closed = 0
         @State private var opened = 0
         @State private var showing = false
 
@@ -11790,6 +11813,7 @@ enum Listings {
                     // and the platform - never this side's own write.
                     .isOpen($showing)
                     .onOpened { opened += 1 }
+                    .onClosed { closed += 1 }
                     .onSelectionChanged(applyLimit)
 
                 // Only where the platform opens a list at the program's asking.
@@ -11820,7 +11844,7 @@ enum Listings {
                     .font(.size(17))
                     .textAlignment(horizontal: .center)
 
-                Text("Opened \(opened)x")
+                Text("Opened \(opened)x, closed \(closed)x")
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
             }
@@ -16469,36 +16493,7 @@ enum Listings {
 
                     // Behind More, each group a section of its menu: these two
                     // together, the link and Clear apart.
-                    ToolbarGroup {
-                        Button("Duplicate", action: duplicate)
-                            .id("duplicate")
-                            .isEnabled(!recent.isEmpty)
-
-                        Button("Forget last") { recent.removeLast() }
-                            .id("forgetLast")
-                            .isEnabled(!recent.isEmpty)
-                    }
-                    .placement(at: .overflow)
-
-                    // A link given its place: the command opening its address in
-                    // the browser.
-                    Link("StateUI on the Web", address: "https://stateui.dev")
-                        .id("web")
-                        .placement(at: .overflow)
-
-                    Button("Clear") { saved = 0 }
-                        .id("clear")
-                        .placement(at: .overflow)
-                        .role(.destructive)
-                        .isEnabled(saved > 0)
-                        // Shown as the switch below says, the bar described
-                        // again alone.
-                        .isVisible($offersClear)
-
-                    // Words behind More: an entry nobody chooses.
-                    Text("Saved \(saved) time(s)")
-                        .id("savedCount")
-                        .placement(at: .overflow)
+                    overflowCommands()
                 }
                 // The bar at the page's foot, by the same rules: words nobody
                 // chooses at its start, an action at its end - its click its own,
@@ -16587,7 +16582,40 @@ enum Listings {
             .spacing(12)
         }
 
-        /// Sort: a menu its click opens, an arrow saying so.
+        @ToolbarGroupBuilder private func recentCommands() -> ToolbarGroupContent {
+            Button("Duplicate", action: duplicate)
+                .id("duplicate")
+                .isEnabled(!recent.isEmpty)
+            Button("Forget last") { recent.removeLast() }
+                .id("forgetLast")
+                .isEnabled(!recent.isEmpty)
+        }
+
+        @ToolbarBuilder private func overflowCommands() -> ToolbarContent {
+            ToolbarGroup {
+                recentCommands()
+            }
+            .placement(at: .overflow)
+            // A link given its place: the command opening its address in
+            // the browser.
+            Link("StateUI on the Web", address: "https://stateui.dev")
+                .id("web")
+                .placement(at: .overflow)
+            Button("Clear") { saved = 0 }
+                .id("clear")
+                .placement(at: .overflow)
+                .role(.destructive)
+                .isEnabled(saved > 0)
+                // Shown as the switch below says, the bar described
+                // again alone.
+                .isVisible($offersClear)
+            // Words behind More: an entry nobody chooses.
+            Text("Saved \(saved) time(s)")
+                .id("savedCount")
+                .placement(at: .overflow)
+        }
+
+        /// Sort opens its menu on a click.
         private var sort: Menu {
             Menu("Sort") {
                 Button("A to Z") { recent.sort() }.id("sort.up")
@@ -16644,6 +16672,7 @@ enum Listings {
         """#,
         "ToolbarViewSample": #"""
         // Sources/Samples/Navigation/ToolbarViewSample.swift
+        @Environment(\.device) private var device
         @State private var list = "Milk, eggs"
         @State private var locked = false
         @State private var tools = true
@@ -16671,6 +16700,8 @@ enum Listings {
                     }
                 }
                 .accessibilityIdentifier("toolbarView.bar")
+                .barButtonStyle(device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)
+                    ? .plain : .automatic)
 
                 Text(list.isEmpty ? "Nothing to buy" : list)
                     .accessibilityIdentifier("toolbarView.list")

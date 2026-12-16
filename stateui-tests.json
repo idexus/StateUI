@@ -1,5 +1,30 @@
 {
   "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "studio.editor",
+      "intent": "Move the live editor between panels and rotate without losing focus or selection.",
+      "initial": "A source editor and preview share the readme document.",
+      "suite": "apps/Studio",
+      "start": "MovingEditorTests/testInitialEditor",
+      "test": "MovingEditorTests/testOpeningKeepsItsEditorAcrossPanelsAndRotation"
+    },
+    {
+      "id": "studio.editor",
+      "intent": "Drag the live editor to a second panel and cancel a return drag.",
+      "initial": "Studio with its source editor focused.",
+      "host": "appkit",
+      "suite": "apps/Studio/Platforms/AppKit",
+      "test": "StudioNativeDragTests/testNativeTabDragMovesTheLiveEditorAndCancellationLeavesItInPlace"
+    },
+    {
+      "id": "form.greeting",
+      "intent": "Type a name and turn on the lamp.",
+      "initial": "A blank field and an unlit lamp.",
+      "suite": "lib/StateUI/StateUI.Testing",
+      "test": "ScenarioTests/testEveryStepRunsOnFreshState"
+    }
+  ],
   "suites": [
     {
       "id": "core",
@@ -172,6 +197,10 @@
       "suite": "testing",
       "selectors": [
         "ReviewTests",
+        "FilteredTasksTests",
+        "ValidatedFormTests",
+        "RecordDetailTests",
+        "RetryPageTests",
         "NoteReaderTests"
       ]
     },

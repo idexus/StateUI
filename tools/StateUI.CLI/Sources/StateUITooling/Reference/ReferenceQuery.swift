@@ -41,7 +41,21 @@ extension ToolingService {
         do {
             let index = try ReferenceIndex.load(root)
             let selected = host.map { [$0] } ?? hosts
-            return try index.answer(symbol, hosts: selected.map(\.rawValue), revision: library?.revision)
+            do {
+                return try index.answer(symbol, hosts: selected.map(\.rawValue), revision: library?.revision)
+            } catch var error as ToolingError where error.code.rawValue == "EXPLAIN_UNKNOWN_SYMBOL" {
+                if let log = try? String(contentsOf: root.appendingPathComponent("CHANGELOG.md"), encoding: .utf8) {
+                    for (line, text) in log.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+                        guard text.hasPrefix("<!-- stateui-rename ") else { continue }
+                        let parts = text.split(separator: " ")
+                        guard parts.count == 5, parts[2] == symbol, parts[4] == "-->",
+                              index.declarations.contains(where: { $0.name == parts[3] }) else { continue }
+                        error.message += "\nCHANGELOG.md:\(line + 1) — use \(parts[3]) in this checkout."
+                        break
+                    }
+                }
+                throw error
+            }
         } catch let error as ToolingError { throw error }
         catch { throw ReferenceIndex.issue("INVALID_INDEX", "Could not read the reference at \(root.path): \(error)") }
     }

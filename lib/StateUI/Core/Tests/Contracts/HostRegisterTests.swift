@@ -11,6 +11,19 @@ import Darwin
 /// passing - what is missing, or why the host's family never has it.
 @MainActor
 final class HostRegisterTests: XCTestCase {
+    func testPartialSupportIsSpecificToOneWearerAndValue() {
+        let register = HostRegister(records: [
+            .notPlanned(BarElementContract.barButtonStyle, reason: "Platform appearance"),
+            .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self,
+                     supporting: [.plain, .glass], missing: "No rounded appearance")
+        ])
+        for style in [BarButtonStyle.plain, .glass, .rounded] {
+            XCTAssertEqual(register.honors(style.rawValue, of: "barButtonStyle", on: "Toolbar", from: "BarElement"),
+                           style != .rounded)
+            XCTAssertFalse(register.honors(style.rawValue, of: "barButtonStyle", on: "NavigationStack", from: "BarElement"))
+        }
+    }
+
     /// A member the runtime realizes is judged whole, so a test of it runs; one realized nowhere runs nothing.
     func testWhatTheRuntimeRealizesRuns() {
         let register = HostRegister(records: []).and([.complete(ToggleElementContract.isOn)])

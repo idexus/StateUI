@@ -23,6 +23,7 @@ extension TestWindow {
     }
 
     private func dispatch(_ press: KeyPress) throws {
+        stepNumber += 1
         guard let window = root?.windows.first else {
             throw TestFailure(code: .windowClosed, description: "no window to receive \(press)")
         }

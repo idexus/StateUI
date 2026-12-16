@@ -37,7 +37,7 @@ final class ApplicationMakerTests: XCTestCase {
 
         let model = files(under: helloWorld)
         XCTAssertFalse(model.isEmpty)
-        XCTAssertEqual(files(under: made), model.map { $0.replacingOccurrences(of: "HelloWorld", with: "Probe") }.sorted())
+        XCTAssertEqual(files(under: made).filter { $0 != "AGENTS.md" }, model.map { $0.replacingOccurrences(of: "HelloWorld", with: "Probe") }.sorted())
         for original in model where !original.hasSuffix("Package.swift") && original != "stateui.json" {
             let source = try Data(contentsOf: helloWorld.appendingPathComponent(original))
             let expected = String(data: source, encoding: .utf8).map {
@@ -71,6 +71,22 @@ final class ApplicationMakerTests: XCTestCase {
 
     /// An application made for some platforms has their heads alone, and the project says those hosts; none at all
     /// makes nothing.
+    func testUpdatingInstructionsPreservesTheProjectsOwnText() throws {
+        let target = try ApplicationMaker().make("Draft", in: folder(), from: ProjectReaderTests.repository)
+        let file = target.appendingPathComponent("AGENTS.md")
+        let generated = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(generated.contains("stateui explain TextEditor.selection"))
+        let authored = "Custom vocabulary\n" + generated + "My tests\n"
+        try Data(authored.utf8).write(to: file)
+        XCTAssertNil(try AuthorInstructions.change(in: target, checkout: ProjectReaderTests.repository, create: false))
+        let replacement = try XCTUnwrap(try AuthorInstructions.change(in: target, checkout: folder(), create: false))
+        XCTAssertTrue(replacement.1.hasPrefix("Custom vocabulary\n"))
+        XCTAssertTrue(replacement.1.hasSuffix("My tests\n"))
+        XCTAssertFalse(replacement.1.contains("stateui explain"))
+        try Data("Manual".utf8).write(to: file)
+        XCTAssertNil(try AuthorInstructions.change(in: target, checkout: ProjectReaderTests.repository, create: false))
+    }
+
     func testANewApplicationHasTheHeadsOfItsPlatforms() async throws {
         let parent = try folder()
         let made = try ApplicationMaker().make("Probe", platforms: [.web, .appkit], in: parent, from: ProjectReaderTests.repository)

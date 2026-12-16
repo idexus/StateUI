@@ -20,6 +20,8 @@ struct ExplainCommand: AsyncParsableCommand {
     var host: HostFamily?
     @Flag(help: "Include declarations, limitations, platform results, sources and a standalone example.")
     var full = false
+    @Flag(help: "Look up a scenario ID in the project inventory.")
+    var scenario = false
     @OptionGroup var output: OutputOptions
 
     func validate() throws {
@@ -28,6 +30,13 @@ struct ExplainCommand: AsyncParsableCommand {
 
     func run() async throws {
         let directory = URL(fileURLWithPath: project ?? FileManager.default.currentDirectoryPath)
+        if scenario {
+            guard checkout == nil else { throw ValidationError("Select the project with --project.") }
+            try await output.answer({
+                try ToolingService().scenario(symbol, in: directory, host: host)
+            }, text: { "\($0.id) — \($0.intent)\n\($0.initial)\n\($0.suite) \($0.test)" })
+            return
+        }
         let source = checkout.map { URL(fileURLWithPath: $0) }
         try await output.answer({
             try await ToolingService().explain(symbol, in: directory, checkout: source, host: host)

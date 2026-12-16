@@ -45,6 +45,7 @@ struct TestManifest: Sendable {
         let suites: [Suite]
         var plans: Plans?
         let checks: [String: Check]?
+        let scenarios: [ProjectScenario]?
     }
 
     let root: URL
@@ -52,6 +53,7 @@ struct TestManifest: Sendable {
     let applications: [Suite]
     let plans: Plans
     let checks: [String: Check]
+    let scenarios: [ProjectScenario]
     let repository: Bool
 
     static func nearest(_ folder: URL) throws -> TestManifest? {
@@ -89,6 +91,13 @@ struct TestManifest: Sendable {
         suites = file.suites + apps
         plans = expanded
         checks = file.checks ?? [:]
+        scenarios = file.scenarios ?? []
+        var keys = Set<String>()
+        for scenario in scenarios {
+            guard scenario.id.wholeMatch(of: /[A-Za-z0-9._-]+/) != nil, !scenario.intent.isEmpty,
+                  keys.insert(scenario.id + ":" + (scenario.host?.rawValue ?? "model")).inserted,
+                  !scenario.suite.isEmpty, !scenario.test.isEmpty else { throw invalid("Invalid or duplicate scenario \(scenario.id).") }
+        }
         var ids = Set<String>()
         for suite in suites {
             guard !suite.id.isEmpty, ids.insert(suite.id).inserted else { throw invalid("Invalid or duplicate suite \(suite.id).") }

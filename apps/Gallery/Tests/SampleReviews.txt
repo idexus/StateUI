@@ -18,7 +18,7 @@ BottomViewSample.swift 57c7b17d721bffc7
 BoundPropertiesSample.swift e7cefa37abc1475f
 BrushSample.swift a3847b8363310914
 BuilderSample.swift 74d61d8436549e3c
-ButtonMenuSample.swift 9fa170c9a76eb6f1
+ButtonMenuSample.swift 26081d293b73c400
 ButtonRoleSample.swift 1920e6816dadf32d
 ButtonSample.swift 9d3b33687bd7d079
 CanvasSample.swift 39fd245c4028d72c
@@ -41,7 +41,7 @@ DatePickerSample.swift 33acf5d56cad40ff
 DeviceDisplaySample.swift 35a2f1d6ff3b7a7d
 DeviceInfoSample.swift 6c478e8df561110d
 DialogsSample.swift 54768c212968c3c0
-DragAndDropSample.swift 14654ff451394ff9
+DragAndDropSample.swift cff579119570e85a
 DrawnAwaySample.swift 8f86a4b48079692f
 DrivenReadingSample.swift b877018a24db738a
 DrivenSample.swift 2a2c164a920e912d
@@ -83,7 +83,7 @@ LinkSample.swift 05cab404b58c2426
 LinksSample.swift c5a62977aae4b61e
 LivingLayoutSample.swift 082f6518fbf3d5e0
 LoadingItemsSample.swift 943d09b65ffcfa9e
-LocalDropSample.swift a849e4c6b357b145
+LocalDropSample.swift 7a9032974ac2b9c8
 LocalizationSample.swift e3b52c61ec4e610d
 LongPressSample.swift 9b5a84f308735640
 MainQueueSample.swift 0f67d3d302cc68a6
@@ -102,7 +102,7 @@ PacedStateSample.swift 475c72f22d25259d
 PanSample.swift 2c9ca8c43bd035b6
 PanelHeaderSample.swift 5c2f2199aba087d7
 PersistentStateSample.swift 59ff836e4d9457bb
-PickerSample.swift f7ea837d5ea78284
+PickerSample.swift 03fb23dacf758769
 PinchSample.swift 9edd8c3142d5b202
 PlatformSupportSample.swift bb86f919e5a8d199
 PointerSample.swift 04e313cea8ff3e70
@@ -153,8 +153,8 @@ TickerSample.swift d7b4365c03ccaf87
 TimePickerSample.swift 88fac323b2be3b07
 ToggleSample.swift 60e76e17a0746fb7
 ToolbarLayersSample.swift 4d352a9d8e1a951e
-ToolbarSample.swift d49cd52df01aa2f1
-ToolbarViewSample.swift f1f481fa3b104d12
+ToolbarSample.swift 90c93f669961008b
+ToolbarViewSample.swift 3dcd397dd90279b7
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift d1dbfdc1867a52e7
 TransformSample.swift 6d33ddba095560eb

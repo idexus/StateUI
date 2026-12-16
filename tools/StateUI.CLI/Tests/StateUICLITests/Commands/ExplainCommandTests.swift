@@ -11,6 +11,41 @@ final class ExplainCommandTests: XCTestCase {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
+    func testScenarioLookupUsesTheSelectedManifest() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let entry = #"{"id":"draft.save","intent":"Save the current draft","initial":"Empty","suite":"Draft","test":"DraftTests/testSave"}"#
+        let text = #"{"schemaVersion":1,"suites":[{"id":"Draft","runner":"swiftpm","package":"."}],"scenarios":[\#(entry)]}"#
+        let manifest = folder.appendingPathComponent("stateui-tests.json")
+        try Data(text.utf8).write(to: manifest)
+        for args in [["preview", "--list"], ["explain", "--scenario", "draft.save"]] {
+            let (result, lines, errors) = try await Stateui.run(args + ["--project", folder.path])
+            XCTAssertTrue(result.succeeded, errors.joined())
+            XCTAssertTrue(lines.joined().contains("Save the current draft"))
+        }
+        let (native, _, _) = try await Stateui.run("preview", "--scenario", "draft.save", "--project", folder.path, "--host", "appkit")
+        XCTAssertFalse(native.succeeded)
+    }
+
+    func testDirectionAndMigrationBelongToTheCheckout() async throws {
+        for (symbol, words) in [
+            ("TextEditor.onSelectionChanged", "User event"), ("Text.onChanged", "State observation"),
+            ("TextEditor.selection", "Two-way binding"), ("Button.isEnabled", "value(EnabledElementContract.isEnabled)"),
+            ("Control.scroll", "Asynchronous operation")
+        ] {
+            let (result, lines, errors) = try await Stateui.run(
+                "explain", symbol, "--checkout", Self.repository.path, "--full")
+            XCTAssertTrue(result.succeeded, errors.joined())
+            XCTAssertTrue(lines.joined().contains(words), symbol)
+        }
+        let (result, _, errors) = try await Stateui.run(
+            "explain", "PlacementLayout", "--checkout", Self.repository.path)
+        XCTAssertFalse(result.succeeded)
+        XCTAssertTrue(errors.joined().contains("CHANGELOG.md"))
+        XCTAssertTrue(errors.joined().contains("use Layout"))
+    }
+
     func testAnApplicationReadsTheOverloadsOfTheResolvedLibrary() async throws {
         let project = Self.repository.appendingPathComponent("apps/Studio").path
         let (result, lines, errors) = try await Stateui.run(

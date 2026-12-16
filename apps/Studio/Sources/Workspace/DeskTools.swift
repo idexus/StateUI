@@ -33,10 +33,14 @@ struct DeskTools: View {
     }
     private func save(_ file: NoteFile) -> Button {
         Button(session.word(.save)) { session.documents[file].save() }.icon(.save).menu {
-            Button(session.word(.saveAll)) { session.documents.saveAll() }
-            Button(session.word(.revert)) { session.documents[file].revert() }
+            fileActions(file)
         }
     }
+    @MenuBuilder private func fileActions(_ file: NoteFile) -> MenuEntries {
+        Button(session.word(.saveAll)) { session.documents.saveAll() }
+        Button(session.word(.revert)) { session.documents[file].revert() }
+    }
+
     private func beside(_ file: NoteFile) -> Button {
         Button(session.word(.beside)) { session.edit { $0.open(.source(file), at: .edge(panel.id, .end)) } }
             .icon(.splitRight)
@@ -73,8 +77,7 @@ struct DeskTools: View {
             if case .source(let file) = item {
                 Menu(session.word(.save)) {
                     Button(session.word(.save)) { session.documents[file].save() }
-                    Button(session.word(.saveAll)) { session.documents.saveAll() }
-                    Button(session.word(.revert)) { session.documents[file].revert() }
+                    fileActions(file)
                 }
                 lock(file)
                 beside(file)

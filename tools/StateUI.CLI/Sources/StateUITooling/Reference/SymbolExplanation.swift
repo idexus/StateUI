@@ -59,6 +59,9 @@ public struct SymbolExplanation: Codable, Sendable {
             section("PLATFORMS", host.map { "\($0)  \(support[$0] ?? "No recorded result.")" })
             section("LIMITS", limits)
         }
+        if arguments.contains(where: { $0.member == "isEnabled" && ["VisualElement", "VisualElementProperties"].contains($0.receiver) }) {
+            section("READ IN A TEST", ["try element.value(EnabledElementContract.isEnabled)"])
+        }
         if let test, let testSource, let run {
             let code = testSource.components(separatedBy: "\n")
             var check = [test]
@@ -148,11 +151,23 @@ extension ReferenceIndex {
         }
         let context = contract.map { "\($0.kind) · \($0.layer) · \($0.key)" } ?? "Public \(signatures[0].kind)"
         let directions = Set(signatures.map { item in
+            if item.member == "onChanged" && item.receiver == "ModifiableElement" {
+                return "State observation (including application writes)"
+            }
+            if item.member == "onSelectionChanged" && item.receiver == "TextInput" {
+                return "User event (application writes do not fire it)"
+            }
+            if item.member == "isEnabled" {
+                return item.signature.contains("Binding<") ? "Read from state" : "Set a value"
+            }
             if contract?.kind == "event" { return "Event handler" }
             if item.signature.contains("Binding<") {
                 return item.documentation?.contains("both ways") == true ? "Two-way binding" : "Binding"
             }
+            if item.receiver == "TestElement" && item.member == "value" { return "Read a property" }
+            if item.receiver == "Binding" && item.member == "wrappedValue" { return "Read and write" }
             if item.signature.contains(" async") { return "Asynchronous operation" }
+            if contract?.kind == "property", item.kind == "swift.method" { return "Set a value" }
             return "Value or declaration"
         }).sorted()
         let siblings = evidence.contracts.keys.filter { other in

@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import StateUI
+import StateUITesting
+import XCTest
+
+@MainActor final class RowTests: XCTestCase {
+    func testResizeKeepsIdentityAndExpectationNamesItsStep() async throws {
+        var layout = TestLayout(size: Size(width: 320, height: 640))
+        layout.measure("name") { _ in TestMeasure(size: Size(width: 112, height: 32)) }
+        let window = try await TestWindow(configuration: .init(layout: layout)) {
+            VStack { Text("Ada").accessibilityIdentifier("name") }.accessibilityIdentifier("card")
+        }
+        let name = try window.element("card").element("name")
+        let generation = try name.presentation().generation
+        try name.expect(TextElementContract.text, "Ada")
+        XCTAssertThrowsError(try name.expect(TextElementContract.text, "Eva")) { error in
+            for part in ["Step 2", "card", "name", "text", "Ada", "Eva"] {
+                XCTAssertTrue(String(describing: error).contains(part))
+            }
+        }
+        try await window.resize(to: Size(width: 640, height: 320))
+        XCTAssertEqual(try name.presentation().generation, generation)
+        XCTAssertEqual(try name.frame().height, 32)
+        try await window.close()
+    }
+
+    func testScrollChangesTheSetOfMountedRows() async throws {
+        let list = Control<ItemsView<Int>>()
+        let window = try await TestWindow {
+            VStack {
+                ItemsView(Array(0..<50000)) { i in Text("Item \(i)").accessibilityIdentifier("item.\(i)") }
+                    .height(120).control(list)
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 49999) }.accessibilityIdentifier("end")
+            }
+        }
+        XCTAssertEqual(try window.count("item.0"), 1)
+        XCTAssertEqual(try window.count("item.49999"), 0)
+        try await window.element("end").perform(.activate)
+        XCTAssertEqual(try window.count("item.49999"), 1)
+        XCTAssertEqual(try window.count("item.0"), 0)
+        try await window.close()
+    }
+
+    func testAZeroHeightListReportsOnceAfterSettling() async throws {
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 640)))) {
+            VStack {
+                ItemsView([1]) { _ in Text("One") }.height(0)
+                ItemsView([Int]()) { _ in Text("Empty") }.height(0)
+            }
+        }
+        try await window.flush()
+        XCTAssertEqual(window.complaints.filter { $0.code == .emptyViewport }.count, 1)
+        try await window.close()
+    }
+
+    func testVisibleRow() async throws {
+        let done = State(wrappedValue: false)
+        let window = try await TestWindow(motionLaw: .none) {
+            ItemsView([1]) { id in
+                Toggle("Done", isOn: done.projectedValue)
+                    .accessibilityIdentifier("todo.\(id)")
+            }
+            .height(240)
+            .accessibilityIdentifier("list")
+        }
+        _ = try window.element("list")
+        try await window.element("todo.1").perform(.toggle)
+        XCTAssertTrue(done.wrappedValue)
+        try await window.close()
+    }
+}

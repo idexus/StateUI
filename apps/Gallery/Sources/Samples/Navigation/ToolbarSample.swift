@@ -173,36 +173,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                 // Behind More, each group a section of its menu: these two
                 // together, the link and Clear apart.
-                ToolbarGroup {
-                    Button("Duplicate", action: duplicate)
-                        .id("duplicate")
-                        .isEnabled(!recent.isEmpty)
-
-                    Button("Forget last") { recent.removeLast() }
-                        .id("forgetLast")
-                        .isEnabled(!recent.isEmpty)
-                }
-                .placement(at: .overflow)
-
-                // A link given its place: the command opening its address in
-                // the browser.
-                Link("StateUI on the Web", address: "https://stateui.dev")
-                    .id("web")
-                    .placement(at: .overflow)
-
-                Button("Clear") { saved = 0 }
-                    .id("clear")
-                    .placement(at: .overflow)
-                    .role(.destructive)
-                    .isEnabled(saved > 0)
-                    // Shown as the switch below says, the bar described
-                    // again alone.
-                    .isVisible($offersClear)
-
-                // Words behind More: an entry nobody chooses.
-                Text("Saved \(saved) time(s)")
-                    .id("savedCount")
-                    .placement(at: .overflow)
+                overflowCommands()
             }
             // The bar at the page's foot, by the same rules: words nobody
             // chooses at its start, an action at its end - its click its own,
@@ -291,7 +262,40 @@ struct ToolbarSample: SampleContent, ExampleContent {
         .spacing(12)
     }
 
-    /// Sort: a menu its click opens, an arrow saying so.
+    @ToolbarGroupBuilder private func recentCommands() -> ToolbarGroupContent {
+        Button("Duplicate", action: duplicate)
+            .id("duplicate")
+            .isEnabled(!recent.isEmpty)
+        Button("Forget last") { recent.removeLast() }
+            .id("forgetLast")
+            .isEnabled(!recent.isEmpty)
+    }
+
+    @ToolbarBuilder private func overflowCommands() -> ToolbarContent {
+        ToolbarGroup {
+            recentCommands()
+        }
+        .placement(at: .overflow)
+        // A link given its place: the command opening its address in
+        // the browser.
+        Link("StateUI on the Web", address: "https://stateui.dev")
+            .id("web")
+            .placement(at: .overflow)
+        Button("Clear") { saved = 0 }
+            .id("clear")
+            .placement(at: .overflow)
+            .role(.destructive)
+            .isEnabled(saved > 0)
+            // Shown as the switch below says, the bar described
+            // again alone.
+            .isVisible($offersClear)
+        // Words behind More: an entry nobody chooses.
+        Text("Saved \(saved) time(s)")
+            .id("savedCount")
+            .placement(at: .overflow)
+    }
+
+    /// Sort opens its menu on a click.
     private var sort: Menu {
         Menu("Sort") {
             Button("A to Z") { recent.sort() }.id("sort.up")

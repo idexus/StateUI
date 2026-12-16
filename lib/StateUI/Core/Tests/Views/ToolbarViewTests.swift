@@ -8,6 +8,25 @@ import XCTest
 /// Design: docs/design/views/pages.md#a-toolbar-standing-in-content
 @MainActor
 final class ToolbarViewTests: XCTestCase {
+    func testFragmentsKeepTheirGroupAndOneAction() throws {
+        var count = 0
+        @MenuBuilder func commands(_ included: Bool) -> MenuEntries {
+            if included { Button("Keep") { count += 1 }.id("keep").keyboardShortcut("s") }
+        }
+        @ToolbarGroupBuilder func tools() -> ToolbarGroupContent { Button("Save") {}.id("save") }
+        @ToolbarBuilder func bar() -> ToolbarContent { ToolbarGroup { tools() } }
+        let renders = Renders()
+        let shown = renders.render(Toolbar {
+            bar()
+            Menu("File") { commands(false); commands(true) }
+        }.node)
+        XCTAssertEqual(shown.children.count, 2)
+        let items = shown.subtree.filter { $0.id == .named("keep") }
+        XCTAssertEqual(items.count, 1)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(items.first?.events?[ClickElementContract.clicked.token])))
+        XCTAssertEqual(count, 1)
+    }
+
     /// A TOOLBAR IS A VIEW HOLDING A BAR'S GROUPS: a lone item in a group of its own, a group as written, room as a
     /// group's - each saying it stands on a bar off the top, as a page's foot holds them.
     func testAToolbarIsAViewHoldingABarsGroups() throws {

@@ -17,6 +17,8 @@ public struct TestFailure: Error, CustomStringConvertible {
         public static let inactive = Code(name: "inactive")
         /// The target or driver cannot perform this action.
         public static let unsupportedAction = Code(name: "unsupportedAction")
+        /// A typed expectation failed.
+        public static let mismatch = Code(name: "mismatch")
         /// A handler threw an uncaught error.
         public static let handlerFailed = Code(name: "handlerFailed")
     }

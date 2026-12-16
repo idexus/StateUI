@@ -117,7 +117,7 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(manifest.contains("path: \"\(path)\")"), manifest)
         XCTAssertTrue(manifest.contains("path: \"\(path)/lib/StateUI/StateUI.Testing\")"), manifest)
         let notes = demo.appendingPathComponent("Notes")
-        XCTAssertEqual(rewritten.map(\.path), (ApplicationManifest.manifests(of: notes) + [demo.appendingPathComponent("stateui-workspace.json")]).map(\.path))
+        XCTAssertEqual(rewritten.map(\.path), (ApplicationManifest.manifests(of: notes) + [notes.appendingPathComponent("AGENTS.md"), demo.appendingPathComponent("stateui-workspace.json")]).map(\.path))
         XCTAssertEqual(ApplicationManifest.manifests(of: notes).count, 1 + HostFamily.allCases.count)
 
         let other = demo.appendingPathComponent("Notes/Package.swift")
@@ -141,7 +141,7 @@ final class WorkspaceMakerTests: XCTestCase {
         let path = ApplicationMaker.relativePath(from: made, to: origin.folder)
         XCTAssertEqual(change.projectUri, FileURI.string(made))
         XCTAssertEqual(change.library, path)
-        XCTAssertEqual(change.changedUris, ApplicationManifest.manifests(of: made).map(FileURI.string))
+        XCTAssertEqual(change.changedUris, (ApplicationManifest.manifests(of: made) + [made.appendingPathComponent("AGENTS.md")]).map(FileURI.string))
         let manifest = try text(made.appendingPathComponent("Package.swift"))
         XCTAssertTrue(manifest.contains("path: \"\(path)\")"), manifest)
 

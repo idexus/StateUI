@@ -9,6 +9,14 @@
 /// host and with no toolkit.
 /// Design: docs/design/host/testing.md#the-same-test-on-every-host
 @_spi(Host) @MainActor public enum TestWindowWalk {
+    static var form: TestScenario<FormPage> {
+        TestScenario(id: "form.greeting", intent: "Type a name and turn on the lamp", page: { FormPage() }, steps: [
+            .perform(.type("Ada"), on: "form.name"),
+            .perform(.toggle, on: "form.lamp"),
+            .expect("form.greeting", TextElementContract.text, "Hello, Ada - lit")
+        ])
+    }
+
     /// What went otherwise than the walk expects on the host `driver` drives; none where everything held.
     public static func failures(on driver: any HostDriver) -> [String] {
         var failures: [String] = []
@@ -22,11 +30,7 @@
             try button.performNow(.activate)
             expect(try button.value(TextElementContract.text), "Clicked 2 times", "a click counted")
 
-            let form = TestWindow(driver: driver, motionLaw: .none) { FormPage() }
-            try form.element("form.name").performNow(.type("Ada"))
-            try form.element("form.lamp").performNow(.toggle)
-            expect(try form.element("form.greeting").value(TextElementContract.text), "Hello, Ada - lit",
-                   "words typed and a switch turned")
+            try form.run(on: driver)
 
             let page = HandlePage()
             var disappeared = false

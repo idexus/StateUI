@@ -28,6 +28,17 @@
     /// What the record says of it.
     public let judgment: Judgment
 
+    var supportedValues: Set<Int32>?
+
+    /// Names the cases of a closed vocabulary implemented on one element.
+    public static func partial<Owner: Tier, Value: RawRepresentable, Element: ElementContract>(
+        _ member: ElementProperty<Owner, Value>, on element: Element.Type, supporting values: [Value], missing: String
+    ) -> HostRecord where Value.RawValue == Int32 {
+        var record = partial(member, on: element, missing: missing)
+        record.supportedValues = Set(values.map(\.rawValue))
+        return record
+    }
+
     /// The form of its element the record speaks of - a toggle's switch - as its kind names it; nil for every form.
     /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
     public let form: String?

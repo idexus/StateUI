@@ -14,7 +14,11 @@ final class ToolkitlessDriver: HostDriver {
     let register = HostRegister(records: [])
     let cannot: [String: String] = [:]
 
-    private var runtime: HostRuntime?
+    private(set) var runtime: HostRuntime?
+    var layout: TestLayout?
+    var responses: TestResponses?
+    var nextReply = 0
+    var pending: [Int: Task<Void, Never>] = [:]
     private let clock = ToolkitlessClock()
 
     /// The window's presentation: what a host's window controller keeps, so the page hears it is shown.
@@ -73,6 +77,8 @@ final class ToolkitlessDriver: HostDriver {
     }
 
     func close() {
+        for reply in pending.values { reply.cancel() }
+        pending.removeAll()
         runtime?.tree.root?.leave()
         runtime = nil
         clock.held = false
@@ -234,11 +240,29 @@ extension ToolkitlessDriver: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {
         guard let runtime, let window = runtime.tree.root?.windows.first else { return }
         _ = shownWindow.show(window, in: runtime.sessionPhases)
+        arrange()
     }
 
     func presentFrame(movedChrome: Bool) {}
 
     func perform(_ call: HostActCall) {
+        if respond(call) { return }
+        if let runtime, call.act == .scrollTo {
+            do {
+                let element = try runtime.tree.element(for: call)
+                guard let list = (element.native as? ToolkitlessView)?.collection,
+                      let id = call.arguments.value(1)?.string, let index = list.items.identities.firstIndex(of: id) else {
+                    runtime.core.fail(call, "The selected item is unavailable", log: { _ in })
+                    return
+                }
+                list.first = index
+                arrange()
+                runtime.core.reply(call, [])
+            } catch {
+                runtime.core.fail(call, error.reason, log: { _ in })
+            }
+            return
+        }
         if let runtime, call.act == .focus || call.act == .unfocus {
             do {
                 let target = try runtime.tree.element(for: call)
@@ -283,7 +307,10 @@ private final class ToolkitlessClock: FrameClock {
 
 /// A view's native half with nothing behind it: the tree holds what it shows.
 @MainActor
-private final class ToolkitlessView: NativeElement {
+final class ToolkitlessView: NativeElement {
+    var frame: [Double]?
+    var collection: TestCollection?
+    func frameNumbers() -> [Double]? { frame }
     func measured(width: Double?, height: Double?) -> HostChildSize {
         HostChildSize(size: .zero, firstBaseline: nil)
     }

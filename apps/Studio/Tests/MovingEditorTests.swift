@@ -4,6 +4,13 @@ import XCTest
 @testable import StudioUI
 
 @MainActor final class MovingEditorTests: XCTestCase {
+    func testInitialEditor() async throws {
+        let session = DeskSession(address: "stateui-studio://open/0/s-readme,p-readme", documents: StudioDocuments())
+        let window = try await TestWindow(motionLaw: .none) { StudioDesk(session: session) }
+        XCTAssertEqual(try window.count("studio.editor.1", activeOnly: true), 1)
+        try await window.close()
+    }
+
     func testOpeningKeepsItsEditorAcrossPanelsAndRotation() async throws {
         let session = DeskSession(address: "stateui-studio://open/0/s-readme,p-readme", documents: StudioDocuments())
         let tab = OpeningID(number: 1)

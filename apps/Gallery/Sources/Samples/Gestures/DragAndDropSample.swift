@@ -6,6 +6,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
     @State private var items = ["Alpha", "Beta", "Gamma"]
     @State private var basket: [String] = []
     @State private var over = false
+    @State private var draggable = true
     @State private var finished = "nothing dragged yet"
 
     /// Whether a drag held over the basket swaps it for a new one, and which
@@ -30,7 +31,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             // so a drop builds this closure.
             DebugInfoLabel()
 
-            SectionTitle("Drag from here")
+            Toggle("Allow dragging", isOn: $draggable).kind(.switch)
 
             HStack {
                 ForEach(items) { item in
@@ -46,6 +47,8 @@ struct DragAndDropSample: SampleContent, ExampleContent {
                     // What travels is decided before the drag starts: a
                     // native drag session needs its payload at once.
                     .dragText(item)
+                    .isDraggable($draggable)
+                    .onDragStarting { finished = "Dragging \(item)" }
                     // The view that was DRAGGED hears when its own drag ends,
                     // wherever it ended.
                     .onDragEnded { finished = "\(item): drop finished" }

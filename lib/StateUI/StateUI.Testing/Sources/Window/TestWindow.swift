@@ -57,6 +57,10 @@ public final class TestWindow {
     /// The count of runs begun before the first act sent with no wait; nil while none was sent. What the runs begun
     /// since threw fails the flush that ran them.
     var sentSince: Int?
+    var stepNumber = 0
+
+    /// Number of actions and expectations attempted by this window.
+    public var steps: Int { stepNumber }
 
     /// Shows `page` in a window, every change in it animating under `law` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
@@ -75,17 +79,41 @@ public final class TestWindow {
         motionLaw law: MotionLaw = .standard, clock: TestClock? = nil,
         @ViewBuilder _ page: @escaping @MainActor () -> some View
     ) async throws {
+        try await self.init(configuration: TestConfiguration(), motionLaw: law, clock: clock, page)
+    }
+
+    /// Opens a window with test measurements or services installed before the first render.
+    public convenience init(
+        configuration: TestConfiguration, motionLaw law: MotionLaw = .standard, clock: TestClock? = nil,
+        @ViewBuilder _ page: @escaping @MainActor () -> some View
+    ) async throws {
         if let wound = clock?.window, wound.isOpen {
             throw TestFailure(description: "the clock already winds an open window: one clock winds one at a time")
         }
         try await Self.standing?.close()
-        guard let clock else {
-            self.init(driver: ToolkitlessDriver(), motionLaw: law, page)
+        let driver = ToolkitlessDriver()
+        driver.layout = configuration.layout
+        driver.responses = configuration.responses
+        self.init(driver: driver, law: law, clock: clock, page)
+        if let clock {
+            clock.window = self
+            try await flush()
+        } else {
             try await settle(since: nil)
-            return
         }
-        self.init(driver: ToolkitlessDriver(), law: law, clock: clock, page)
-        clock.window = self
+    }
+
+    /// Changes the test viewport without creating a new window.
+    public func resize(to size: Size) async throws {
+        guard isOpen, let driver = driver as? ToolkitlessDriver else {
+            throw TestFailure(description: "Only an open model window can be resized")
+        }
+        guard size.width.isFinite, size.height.isFinite, size.width >= 0, size.height >= 0 else {
+            throw TestFailure(description: "Invalid viewport")
+        }
+        if driver.layout == nil { driver.layout = TestLayout(size: size) }
+        driver.layout?.size = size
+        driver.arrange()
         try await flush()
     }
 
@@ -189,6 +217,7 @@ public final class TestWindow {
             diagnostics.observing { driver.step() }
             await Task.yield()
         }
+        try (driver as? ToolkitlessDriver)?.verifyReplies(closing: true)
     }
 
     /// The same wait in a native host's own loop, whose steps run the UI thread's work.
@@ -250,6 +279,16 @@ public final class TestWindow {
     /// The elements the page mounted now, searched from the window's root; none once the window closed.
     var root: MountedElement? { tree?.root }
 
+    private func checkRoom() {
+        guard let driver = driver as? ToolkitlessDriver, driver.layout != nil, let root else { return }
+        func check(_ view: MountedElement) {
+            guard view.bool(.isVisible) != false else { return }
+            (view.native as? ToolkitlessView)?.collection?.checkRoom()
+            for child in view.children { check(child) }
+        }
+        diagnostics.observing { check(root) }
+    }
+
     /// Runs the work that is ready and shows what it changed, at the present time: the handlers an act raised, the
     /// build they asked for, the patch. No time passes, so a movement begun stands where it began and an engine
     /// asking for its next frame waits for the clock. A closed window has nothing to flush.
@@ -273,6 +312,7 @@ public final class TestWindow {
             quiet = waited || HostBoundary.wantsTurn || HostBoundary.resumesWaiting ? 0 : quiet + 1
             rounds += 1
         }
+        checkRoom()
         if let sentSince { try failIfHandlersFailed(since: sentSince, "after an act was sent") }
     }
 
@@ -282,6 +322,7 @@ public final class TestWindow {
     func failIfHandlersFailed(since mark: Int, _ when: String) throws {
         let reasons = driver is ToolkitlessDriver
             ? diagnostics.takeFailures(since: mark) : HostBoundary.takeHandlerFailures(since: mark)
+        try (driver as? ToolkitlessDriver)?.verifyReplies(closing: false)
         try report(reasons, when)
     }
 
@@ -314,6 +355,7 @@ public final class TestWindow {
             frames += 1
             await Task.yield()
         }
+        checkRoom()
     }
 
     /// The same, the driver's steps alone running the UI thread's work - a host's own loop, turned by its driver.

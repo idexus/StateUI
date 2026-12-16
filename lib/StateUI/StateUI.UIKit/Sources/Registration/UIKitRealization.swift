@@ -39,7 +39,7 @@ enum UIKitRealization {
         .complete(BarElementContract.barBackground),
         .complete(BarScrollEdgeElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep iOS's own look."),
-        .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self,
+        .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self, supporting: [.automatic, .plain, .glass],
             missing: "Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance."),
         .complete(BarElementContract.barForegroundColor),
         .complete(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),

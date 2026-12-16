@@ -704,6 +704,18 @@ an equal value at another position sends no event. The first matching
 position stays selected. Range bounds are semantic constraints and are
 not animated presentation values.
 
+For a menu picker, observe closing separately from selection. Closing the
+list can leave the selected value unchanged.
+
+```swift
+@State var size = "Medium"
+@State var closes = 0
+VStack {
+    Picker(["Small", "Medium", "Large"], selection: $size).onClosed { closes += 1 }
+    Text("Closed \(closes) times")
+}
+```
+
 ## Activity and progress
 
 `Spinner` turns while work with no measurable length runs; `ProgressBar`

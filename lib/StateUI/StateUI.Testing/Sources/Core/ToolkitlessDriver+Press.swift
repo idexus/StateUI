@@ -12,6 +12,7 @@ struct ToolkitlessPress {
     weak var element: MountedElement?
     /// Where the press went down.
     let down: Point
+    var local = false
     var drag = DragRecognition(distance: .radius(0))
     var hand = HandRecognition(distance: .radius(0))
 }
@@ -42,14 +43,19 @@ extension ToolkitlessDriver {
         guard var made = press, made.element === element else {
             throw DriverCannot("drag on \(element.type.name)", because: "no press went down on it")
         }
-        // A view carrying a value to its surface, moved from where it went down: the drag of the value, which begins
-        // where the two stand - and this window places no view. The press ends here, so no lift clicks the view.
-        // Design: docs/design/host/testing.md#a-press-in-phases
-        if point != made.down, let surface = element.localDropTarget {
-            try endPress(at: nil, on: element, in: runtime)
-            throw PressRefused(
-                "it carries a value to \(Self.named(surface)), and that drag begins where the two stand: "
-                    + "a test's window lays no view out, so neither has a frame")
+        if made.local || point != made.down && element.localDropTarget != nil {
+            if !made.local, element.localDropTarget?.native.frameNumbers() == nil || element.native.frameNumbers() == nil {
+                guard let surface = element.localDropTarget else { throw PressRefused("The drag surface left") }
+                try endPress(at: nil, on: element, in: runtime)
+                throw PressRefused("Dragging from \(Self.named(element)) to \(Self.named(surface)) requires frames. Supply a TestLayout.")
+            }
+            if !made.local {
+                made.local = true
+                press = made
+                element.hear(.drag(.began, x: 0, y: 0, from: made.down), in: runtime)
+            }
+            element.hear(.drag(.changed, x: point.x - made.down.x, y: point.y - made.down.y, from: made.down), in: runtime)
+            return
         }
         let hearing = element.hearing
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerMoved, point), in: runtime) }
@@ -78,6 +84,12 @@ extension ToolkitlessDriver {
                                because: "no press went down on it")
         }
         press = nil
+        if made.local {
+            let at = point ?? made.down
+            element.hear(.drag(letGo ? .ended : .cancelled, x: at.x - made.down.x, y: at.y - made.down.y,
+                               from: made.down), in: runtime)
+            return
+        }
         let hearing = element.hearing
         let moved = made.drag.isDragging || made.hand.isTaken
         if let ended = made.drag.ended(letGo: letGo) { element.hear(ended, in: runtime) }

@@ -70,6 +70,14 @@ extension Device {
         HostRealizations.honors(member.name, of: Owner.name, on: Element.name)
     }
 
+    /// Whether a closed vocabulary's specific case is supported on this element.
+    /// Partial support without explicit case evidence answers false.
+    public func honors<Owner: Tier, Value: RawRepresentable, Element: ElementContract>(
+        _ member: ElementProperty<Owner, Value>, on element: Element.Type, value: Value
+    ) -> Bool where Value.RawValue == Int32 {
+        HostRealizations.register?.honors(value.rawValue, of: member.name, on: Element.name, from: Owner.name) ?? false
+    }
+
     /// Whether the platform the application runs on raises a tier's `event` on `element`.
     public func honors<Owner: Tier, Payload, Element: ElementContract>(
         _ event: ElementEvent<Owner, Payload>, on element: Element.Type

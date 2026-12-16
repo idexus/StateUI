@@ -159,9 +159,9 @@ page does by itself - as it appears, in a service it began, as it leaves -
 is no act's: its error fails no act.
 
 A view that carries a value (`dragValue(_:in:)`) takes a press, and let go
-where it went down it is the view's click. A drag of it fails, saying that
-a test's window lays no view out: no click follows, and the press is over.
-Write `.activate` where a test means the click.
+where it went down it is the view's click. For a drag, supply the window
+size and the measurements the source and destination need. Without frames
+the move fails and ends the press without a click.
 
 `value(_:)` reads a contract member - `TextElementContract.text`,
 `ToggleElementContract.isOn`, `VisualElementContract.accessibilityValue` - as the
@@ -211,6 +211,140 @@ Use `try window.checkForUnhandledErrors()` after an action or after
 `try await window.close()` to fail on uncaught errors from the page itself.
 It reports outstanding errors once and does not wait for an ongoing service.
 An error already reported by a step is not reported again.
+
+## Test a measured page
+
+Use `TestConfiguration` for measurements and service replies. The default
+window still accepts a motion law and a clock. A model window uses the
+shared stack and layer arithmetic. Supply intrinsic sizes explicitly when
+the result depends on a font. Read `frame()` in window coordinates.
+`resize(to:)` changes the proposal on the same window.
+
+```swift
+import StateUI
+import StateUITesting
+
+var layout = TestLayout(size: Size(width: 320, height: 640))
+layout.measure("name") { _ in
+    TestMeasure(size: Size(width: 112, height: 32), firstBaseline: 22)
+}
+let window = try await TestWindow(configuration: .init(layout: layout)) {
+    VStack { Text("Ada").accessibilityIdentifier("name") }
+        .accessibilityIdentifier("card")
+}
+let name = try window.element("card").element("name")
+try name.expect(TextElementContract.text, "Ada")
+let before = try name.presentation().generation
+try await window.resize(to: Size(width: 640, height: 320))
+let after = try name.presentation().generation
+let frame = try name.frame()
+assert(before == after && frame.height == 32)
+try await window.close()
+```
+
+An expectation uses the same member as `value` and reports its step,
+target path, member and both values. For `ItemsView`, give the list a
+height or a bounded parent. The model uses the host layer's estimated
+cell extent and builds nearby rows. A lookup can include buffered rows.
+Use a real host for exact visibility, clipping and variable row heights.
+A populated list with zero height in a settled test layout reports
+`.emptyViewport`. See [row tests](../../lib/StateUI/StateUI.Testing/Tests/RowTests.swift).
+
+For a local drag use `try await source.drag(to: target, at: .end)`.
+`TestDropPoint` names the center, an edge inset ten percent, or an exact
+point. Start and end follow reading order. `TestDropResult` distinguishes
+refusal, cancellation and delivery. `.delivered` describes input to the surface. Check the application state
+separately to verify the decision. To change it during the gesture, send
+a press and a move, flush, change the state, then send a lift or cancel.
+
+## Script services
+
+A strict script checks requests in order, even when the application catches
+the failure. An unused reply fails close. A reply can suspend until a
+test releases a continuation. A thrown error simulates service failure.
+
+```swift
+import StateUI
+import StateUITesting
+
+struct QuestionPage: View {
+    @Environment(\.window) private var window
+    @State private var status = "Draft"
+
+    var body: some View {
+        VStack {
+            Button("Remove", policy: .ignoreWhileRunning) {
+                if try await window.confirm("Remove?") { status = "Removed" }
+            }.accessibilityIdentifier("remove")
+            Text(status).accessibilityIdentifier("status")
+        }
+    }
+}
+
+var replies = TestResponses()
+replies.confirm { _ in false }
+let window = try await TestWindow(configuration: .init(responses: replies)) { QuestionPage() }
+try await window.element("remove").perform(.activate)
+try window.element("status").expect(TextElementContract.text, "Draft")
+try await window.close()
+```
+
+The [service tests](../../lib/StateUI/StateUI.Testing/Tests/ResponseTests.swift)
+also check the choice index, open and save dialogs and HTTP requests.
+`TestResponses.file(named:)` creates a test token with no filesystem access.
+
+## Repeat a scenario
+
+```swift
+import StateUI
+import StateUITesting
+
+struct SwitchPage: View {
+    @State private var enabled = false
+
+    var body: some View {
+        Toggle("Preview", isOn: $enabled).accessibilityIdentifier("preview")
+    }
+}
+
+let scenario = TestScenario(id: "preview.enable", intent: "Turn on the preview",
+    page: { SwitchPage() }, steps: [
+        .perform(.toggle, on: "preview"),
+        .expect("preview", ToggleElementContract.isOn, true)
+    ])
+let results = try await scenario.run()
+assert(results.count == 2)
+```
+
+Each `TestStep` describes one required action or expectation. Each run starts with a new page. An empty scenario or a failed step throws.
+The results identify the input source. A model or driver action alone
+cannot prove physical keyboard, pointer or touch behavior.
+
+### Select a registered scenario
+
+From this checkout, list the scenarios declared in `stateui-tests.json`.
+The same inventory supplies the description and exact suite and test
+selector for a run. A host-specific run needs its own registration.
+
+```sh
+stateui preview --list
+stateui explain --scenario studio.editor --project apps/Studio
+stateui preview --scenario studio.editor --project apps/Studio --mode start
+stateui preview --scenario studio.editor --project apps/Studio --mode replay --format json
+stateui preview --scenario studio.editor --project apps/Studio --host appkit
+```
+
+`start` runs the initial-state test where one is registered. `replay`
+runs the full test from new state. Neither keeps a running window.
+Rerun after changing code. The JSON result includes the registered initial
+conditions, pass status, the first available failure diagnostic and an
+argument array for repeating the run. A failed test exits unsuccessfully.
+
+For a new entry, give `id`, `intent`, `initial`, the `suite` printed by
+`stateui test list`, and a single `test` in `Class/method` form. Add `start`
+for the initial-state test and `host` for a native suite. The model
+and host entries may share an ID. The format is demonstrated in the
+[repository manifest](../../stateui-tests.json).
 
 ## Time wound by hand
 

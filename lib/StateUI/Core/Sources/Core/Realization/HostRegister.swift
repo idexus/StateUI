@@ -101,14 +101,27 @@
         default: break
         }
 
+        return record(member, on: element, from: tier)?.judgment
+    }
+
+    private func record(_ member: String, on element: String, from tier: String?) -> HostRecord? {
         let worn = (Self.wornBy[element] ?? []).map { $0.name }
         let owners = [element] + (Self.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
         for owner in owners {
             if let record = recordsOf[Pair(owner: owner, member: member)]?.first(where: { $0.form == nil }) {
-                return record.judgment
+                return record
             }
         }
         return nil
+    }
+
+    func honors(_ value: Int32, of member: String, on element: String, from tier: String) -> Bool {
+        switch judgment(of: member, on: element, from: tier) {
+        case .complete?: return true
+        case .partial?:
+            return record(member, on: element, from: tier)?.supportedValues?.contains(value) ?? false
+        default: return false
+        }
     }
 
     /// The contract that declares `member` among what the library's element `element` wears, itself first - what a

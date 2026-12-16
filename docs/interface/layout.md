@@ -190,6 +190,25 @@ the stack's axis.
 The [migration notes](../../CHANGELOG.md) cover existing wrapped
 rows whose lines touch and styles that target one orientation.
 
+Start with a wrapping stack for a row of commands. Each button keeps its
+own action as the available width changes.
+
+```swift
+struct WrappingActions: View {
+    @State private var choice = ""
+    var body: some View {
+        HStack {
+            Button("Review") { choice = "Review" }
+            Button("Approve") { choice = "Approve" }
+            Button("Return for changes") { choice = "Return" }
+            Text(choice)
+        }
+        .wraps(true)
+        .spacing(8)
+    }
+}
+```
+
 ```swift
 struct Tags: View {
     let names = ["Swift", "Layout", "State", "Motion", "Channel", "Native"]

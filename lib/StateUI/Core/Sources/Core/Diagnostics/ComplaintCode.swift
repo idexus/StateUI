@@ -18,6 +18,8 @@ extension Complaint {
         /// The code as a log, the handbook and the tool write it: `REPEATED_IDENTITY`.
         public var description: String { written }
 
+        /// A populated collection received zero height in a settled test layout.
+        public static let emptyViewport = Code("EMPTY_VIEWPORT")
         /// An uncaught handler error in a test window, including work begun by the page itself.
         public static let handlerFailed = Code("HANDLER_FAILED")
 

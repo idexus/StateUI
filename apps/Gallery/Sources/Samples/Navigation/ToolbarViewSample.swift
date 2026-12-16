@@ -3,6 +3,7 @@ import StateUI
 /// A bar standing in content: a list's own tools over its text.
 struct ToolbarViewSample: SampleContent, ExampleContent {
     // listing: ToolbarViewSample
+    @Environment(\.device) private var device
     @State private var list = "Milk, eggs"
     @State private var locked = false
     @State private var tools = true
@@ -36,6 +37,8 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
                 }
             }
             .accessibilityIdentifier("toolbarView.bar")
+            .barButtonStyle(device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)
+                ? .plain : .automatic)
 
             Text(list.isEmpty ? "Nothing to buy" : list)
                 .accessibilityIdentifier("toolbarView.list")

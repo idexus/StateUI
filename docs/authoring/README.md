@@ -7,6 +7,15 @@ who can change it, and how the test will tell the difference.
 | --- | --- |
 | [Show a selection and count user changes](review-desk.md) | The editor and the application can both move the caret. Only a user action increments the counter. |
 | [Put a header on a navigation page](note-reader.md) | The inbox shows its header, opens a particular note and returns to the inbox. |
+| [Filter tasks without moving their state](filtered-tasks.md) | The toggle follows its row through reordering. |
+| [Focus the first invalid field](validated-form.md) | An empty submission focuses the field and saves nothing. |
+| [Keep the detail tied to its ID](record-detail.md) | Deleting the selected ID clears the detail. |
+| [Retry a failed request once](retry-page.md) | Two quick clicks issue one request. |
+
+`stateui new` gives the application a marked section in `AGENTS.md`.
+Changing the checkout through the tool refreshes only that section.
+Keep local vocabulary, rules and project decisions outside the markers.
+An existing project without the section remains under your control.
 
 ## Working rule for coding agents
 
@@ -63,7 +72,12 @@ Look up a modifier on its declaring type or protocol. For example, the
 conformance of `TextEditor` to `TextInput` leads to `TextInput.selection`.
 The state passed to `.selection($selection)` follows both writers.
 The `.onSelectionChanged` handler receives the range selected by the user.
-The first recipe tests the difference.
+[ReviewTests](../../lib/StateUI/StateUI.Testing/Tests/Recipes/ReviewTests.swift)
+uses `.selectText` to check the user event and a programmatic selection to
+check that it produces no echo. Read a button's enabled state with
+`try element.value(EnabledElementContract.isEnabled)`. A missing member
+in `stateui explain` calls for checking the receiver and its members.
+Use a migration only when the selected checkout documents it.
 
 Each declaration has one owner. Search both files for the type's
 `swift.conformance` lines. For `Text`, follow `TextColorElement` to

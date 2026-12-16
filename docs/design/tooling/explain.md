@@ -28,6 +28,11 @@ samples, handbook and evidence roots. Generated records have their own
 checksums and do not enter that fingerprint. Record files are replaced
 atomically, the manifest last. A reader refuses mixed or stale generations.
 
+A missing symbol can have a migration in the selected checkout's
+`CHANGELOG.md`. A `stateui-rename` marker names the exact source and
+replacement. The reader checks that the target exists. Unknown names
+retain the ordinary lookup diagnostic.
+
 ## Lookup
 
 `stateui explain` uses the project's library path and declared hosts.

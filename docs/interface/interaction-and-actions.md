@@ -398,6 +398,20 @@ pointer hover; application behavior must not depend on hover as its sole route.
 
 ### Drag and drop
 
+Set the payload before the gesture. Use the start event to update feedback.
+
+```swift
+@State var enabled = true
+@State var status = "Ready"
+VStack {
+    Toggle("Allow dragging", isOn: $enabled)
+    Text("Note").dragText("Note").isDraggable($enabled)
+        .onDragStarting { status = "Dragging" }
+        .onDragEnded { status = "Ready" }
+    Text(status)
+}
+```
+
 A drag can offer text to other views and applications:
 
 ```swift
@@ -435,13 +449,23 @@ a row place an item in reading order. Preview while the phase is `.changed`, com
 `.ended` and clear the preview on `.cancelled`. A release outside the surface cancels
 the drag. The payload stays in this application.
 
+Use `.onLocalDrop(in:proposing:preview:perform:)` when release must
+match a preview. Propose a comparable operation, or nil to refuse.
+The surface evaluates it again on release and clears the preview before
+performing a still-matching operation. Include the identity of the target
+in the operation when a reorder could change what the same index means.
+
 ```swift listing LocalDropSample
 // Sources/Samples/Gestures/LocalDropSample.swift
 enum LabelName: String, CaseIterable { case red = "Red", green = "Green", blue = "Blue" }
 
 @State private var area = LocalDrag<LabelName>()
 @State private var labels = LabelName.allCases
-@State private var target: Int?
+private struct Move: Equatable {
+    let label: LabelName
+    let place: Int
+}
+@State private var target: Move?
 
 var body: some View {
     VStack {
@@ -451,7 +475,7 @@ var body: some View {
                 ForEach(labels, id: \.self) { label in
                     ZStack { Text(label.rawValue) }
                         .width(80).height(48)
-                        .stroke(labels.firstIndex(of: label) == target ? Palette.accent : Palette.outline)
+                        .stroke(labels.firstIndex(of: label) == target?.place ? Palette.accent : Palette.outline)
                         .lineWidth(2)
                         .dragValue(label, in: area)
                 }
@@ -459,21 +483,24 @@ var body: some View {
             .spacing(0)
         }
         .width(240).height(48)
-        .onLocalDropUpdated(in: area, receive)
+        .onLocalDrop(in: area, proposing: proposal, preview: $target, perform: move)
         Button("Restore order") { labels = LabelName.allCases }
             .isEnabled(labels != LabelName.allCases)
     }
     .spacing(12)
 }
 
-private func receive(_ drop: LocalDropUpdate<LabelName>) {
+private func proposal(_ drop: LocalDropUpdate<LabelName>) -> Move? {
     let over = drop.at.x >= 0 && drop.at.x < 240 && drop.at.y >= 0 && drop.at.y < 48
     let column = over ? Int(drop.at.x / 80) : nil
     let place = column.map { drop.layoutDirection == .rightToLeft ? labels.count - 1 - $0 : $0 }
-    target = drop.phase == .began || drop.phase == .changed ? place : nil
-    guard drop.phase == .ended, let place, let from = labels.firstIndex(of: drop.value), from != place else {
-        return
-    }
+    guard let place, let from = labels.firstIndex(of: drop.value), from != place else { return nil }
+    return Move(label: drop.value, place: place)
+}
+
+private func move(_ action: Move) {
+    guard let from = labels.firstIndex(of: action.label) else { return }
+    let place = action.place
     var order = labels
     order.insert(order.remove(at: from), at: place)
     labels = order

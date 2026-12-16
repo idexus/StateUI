@@ -1138,6 +1138,65 @@ stood under it closes up. A page's search stands on
 its top bar alone: a `SearchField` written in a `Toolbar` is left out and said
 once.
 
+### Check one appearance
+
+Member support can be partial. Check a specific case when the result
+matters. A partial record with no confirmed cases answers false. Inline
+UIKit toolbars support plain and shared glass. Rounded buttons use the
+standard appearance there. A capability check cannot guarantee that an
+individual action such as requesting focus will succeed.
+
+```swift
+struct PanelTools: View {
+    @Environment(\.device) private var device
+
+    var body: some View {
+        let plain = device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)
+        Toolbar { Button("Save") {} }.barButtonStyle(plain ? .plain : .automatic)
+    }
+}
+```
+
+### Reuse commands in a panel
+
+A helper returns the same builder content as its caller. Use `@MenuBuilder`
+for entries, `@ToolbarGroupBuilder` for items in one group and `@ToolbarBuilder`
+for whole groups. An empty fragment contributes nothing.
+
+```swift
+struct PanelCommands: View {
+    @State private var snap = false
+    @State private var status = "Ready"
+
+    @MenuBuilder private func settings() -> MenuEntries {
+        Toggle("Snap", isOn: $snap)
+    }
+
+    @ToolbarGroupBuilder private func tools() -> ToolbarGroupContent {
+        Button("Save") { status = "Saved" }
+    }
+
+    @ToolbarBuilder private func actions() -> ToolbarContent {
+        ToolbarGroup { tools() }
+        Menu("View") { settings() }
+        Button("Reset") { snap = false }.placement(at: .overflow)
+    }
+
+    var body: some View {
+        VStack {
+            Toolbar { actions() }
+            Text(snap ? "Snap on" : "Snap off")
+        }
+        .toolbar(.bottom) { Text(status) }
+    }
+}
+```
+
+On UIKit, the bottom bar belongs to the page. A panel owns its inline
+`Toolbar`. In [Studio](../../apps/Studio/Sources/Workspace/DeskTools.swift)
+the panel chooses its own commands and reuses the file actions in the Save
+button and in the panel menu. A toolbar group cannot contain another group.
+
 ## Menu bars and context menus
 
 A page's menus are declared like its actions, with `.menuBar { }` on the
@@ -1219,7 +1278,7 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `Button`, `Link`, `Toggle`, `MenuToggle`, `Picker`, `Text`,
+bar. `Menu` holds only `Button`, `Link`, `Toggle`, `Picker`, `Text`,
 `Menu` and `Separator`, and a menu bar only `Menu`: anything else does not
 compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,

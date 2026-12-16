@@ -11,6 +11,48 @@ import XCTest
 final class LocalDragPressTests: XCTestCase {
     private let down = Point(x: 10, y: 10)
 
+    func testAChangedProposalRefusesTheLiftAndClearsThePreview() async throws {
+        let area = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil)
+        let allowed = State(wrappedValue: true)
+        let heard = Heard()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100)))) {
+            ZStack {
+                Button("Token") { heard.clicks += 10 }.dragValue(1, in: area).accessibilityIdentifier("token")
+            }.onLocalDrop(in: area, proposing: { _ in allowed.wrappedValue ? 2 : nil },
+                          preview: preview.projectedValue) { _ in
+                XCTAssertNil(preview.wrappedValue)
+                heard.clicks += 1
+            }
+        }
+        let token = try window.element("token")
+        for accept in [false, true] {
+            allowed.wrappedValue = true
+            try token.send(.pressDown(at: down))
+            try token.send(.drag(to: Point(x: 80, y: 30)))
+            try await window.flush()
+            XCTAssertEqual(preview.wrappedValue, 2)
+            allowed.wrappedValue = accept
+            try token.send(.lift)
+            try await window.flush()
+            XCTAssertNil(preview.wrappedValue)
+            XCTAssertEqual(heard.clicks, accept ? 1 : 0)
+        }
+        try await window.close()
+    }
+
+    func testADragUsesTheMeasuredSurfaceAndNeverClicks() async throws {
+        let heard = Heard()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 240, height: 80)))) {
+            BoardPage(heard: heard)
+        }
+        let result = try await window.element("token").drag(to: window.element("words"), at: .end)
+        XCTAssertEqual(result, .delivered)
+        XCTAssertEqual(heard.phases, [.began, .changed, .ended])
+        XCTAssertEqual(heard.clicks, 0)
+        try await window.close()
+    }
+
     func testAPressLetGoWhereItWentDownClicksTheViewCarryingAValue() async throws {
         let heard = Heard()
         let window = try await TestWindow(clock: TestClock()) { BoardPage(heard: heard) }

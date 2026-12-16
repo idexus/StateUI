@@ -107,8 +107,8 @@ public enum MenuBuilder {
         MenuEntries(expression.hiddenForGood ? [] : [expression.menuLine])
     }
 
-    /// Entries the library made itself, standing as made.
-    static func buildExpression(_ expression: MenuEntries) -> MenuEntries {
+    /// Inserts the entries returned by another `@MenuBuilder` function in declaration order.
+    public static func buildExpression(_ expression: MenuEntries) -> MenuEntries {
         expression
     }
 

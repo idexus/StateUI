@@ -2050,6 +2050,7 @@ swift.method Device.honors(_:): @MainActor func honors<Owner, Payload>(_ event: 
 swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : Contract, Value : HostRepresentable
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Payload, Element>(_ event: ElementEvent<Owner, Payload>, on element: Element.Type) -> Bool where Owner : Tier, Element : ElementContract
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract
+swift.method Device.honors(_:on:value:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type, value: Value) -> Bool where Owner : Tier, Value : HostRepresentable, Value : RawRepresentable, Element : ElementContract, Value.RawValue == Int32
 swift.method DividedElement.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
@@ -2765,6 +2766,7 @@ swift.method WindowSession.share(address:): @discardableResult @MainActor func s
 swift.method WindowSession.share(text:): @discardableResult @MainActor func share(text: String) async throws -> Bool
 swift.method WindowSession.share(text:address:): @discardableResult @MainActor func share(text: String, address: String) async throws -> Bool
 swift.method WindowSession.toggleDebugInspector(): @MainActor func toggleDebugInspector()
+swift.method ZStack.onLocalDrop(in:proposing:preview:perform:): @MainActor func onLocalDrop<Value, Operation>(in area: LocalDrag<Value>, proposing proposal: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) -> Operation?, preview: Binding<Operation?>, perform: @escaping @MainActor @Sendable (Operation) throws -> Void) -> ZStack where Operation : Equatable
 swift.method ZStack.onLocalDropUpdated(in:_:): @MainActor func onLocalDropUpdated<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) throws -> Void) -> ZStack
 swift.property @SwiftNever.body: @MainActor var body: Never { get }
 swift.property AccessibilitySettings.isScreenReaderOn: @MainActor var isScreenReaderOn: Bool { get }
@@ -3391,6 +3393,7 @@ swift.type.method MenuBuilder.buildEither(second:): @MainActor static func build
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Link) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: MenuEntries) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Picker) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Separator) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> MenuEntries
@@ -3447,6 +3450,7 @@ swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func bui
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Spacer) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Label]) -> ToolbarContent
@@ -3478,6 +3482,7 @@ swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static fun
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroupContent) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Label]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent
@@ -3587,6 +3592,7 @@ swift.type.property ColorPickerContract.choosesOpacity: static let choosesOpacit
 swift.type.property ColorPickerContract.color: static let color: ElementProperty<ColorPickerContract, Color>
 swift.type.property ColorPickerContract.colorChanged: static let colorChanged: ElementEvent<ColorPickerContract, Color>
 swift.type.property Complaint.Code.elementGone: static let elementGone: Complaint.Code
+swift.type.property Complaint.Code.emptyViewport: static let emptyViewport: Complaint.Code
 swift.type.property Complaint.Code.handlerFailed: static let handlerFailed: Complaint.Code
 swift.type.property Complaint.Code.repeatedIdentity: static let repeatedIdentity: Complaint.Code
 swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code

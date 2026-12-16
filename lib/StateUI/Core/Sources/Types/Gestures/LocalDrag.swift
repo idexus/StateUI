@@ -35,6 +35,28 @@ extension View {
 }
 
 extension ZStack {
+    /// Previews a local operation and commits it once only if release still proposes that operation.
+    /// Return nil to refuse. Cancellation and release clear the preview before any action runs.
+    public func onLocalDrop<Value, Operation: Equatable>(
+        in area: LocalDrag<Value>,
+        proposing proposal: @escaping @MainActor (LocalDropUpdate<Value>) -> Operation?,
+        preview: Binding<Operation?>,
+        perform: @escaping @MainActor (Operation) throws -> Void
+    ) -> Self {
+        onLocalDropUpdated(in: area) { update in
+            switch update.phase {
+            case .began, .changed:
+                preview.wrappedValue = proposal(update)
+            case .ended:
+                let last = preview.wrappedValue
+                let current = proposal(update)
+                preview.wrappedValue = nil
+                if let last, last == current { try perform(last) }
+            case .cancelled: preview.wrappedValue = nil
+            }
+        }
+    }
+
     /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the
     /// value, the drag's phase, where it is in points from the surface's top left, and the surface's resolved
     /// reading direction. Preview on `.changed`, perform the accepted operation on `.ended`, and clear the preview

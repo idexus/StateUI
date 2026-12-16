@@ -12,6 +12,7 @@ struct PickerSample: SampleContent, ExampleContent {
     /// The value selected, nil while none is.
     @State private var size: SizeChoice? = .medium
     @State private var limited = false
+    @State private var closed = 0
     @State private var opened = 0
     @State private var showing = false
 
@@ -43,6 +44,7 @@ struct PickerSample: SampleContent, ExampleContent {
                 // and the platform - never this side's own write.
                 .isOpen($showing)
                 .onOpened { opened += 1 }
+                .onClosed { closed += 1 }
                 .onSelectionChanged(applyLimit)
 
             // Only where the platform opens a list at the program's asking.
@@ -73,7 +75,7 @@ struct PickerSample: SampleContent, ExampleContent {
                 .font(.size(17))
                 .textAlignment(horizontal: .center)
 
-            Text("Opened \(opened)x")
+            Text("Opened \(opened)x, closed \(closed)x")
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
         }

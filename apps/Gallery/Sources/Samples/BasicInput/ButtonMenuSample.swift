@@ -6,6 +6,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     @State private var last = "nothing yet"
     @State private var showsArrow = true
     @State private var platformLook = false
+    @State private var snap = false
     @State private var exports = true
     // listing: end
 
@@ -14,6 +15,11 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     static let summary = "A button opening a menu, a split button, and a button's context menu."
 
     // listing: ButtonMenuSample
+    @MenuBuilder private func fileCommands() -> MenuEntries {
+        Button("Rename") { last = "Renamed" }
+        Button("Delete") { last = "Deleted" }
+    }
+
     var body: some View {
         // The platform's own buttons, or the gallery's every button wears.
         let look: StyleKey<Button>? = platformLook ? .platform : nil
@@ -68,9 +74,15 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             .spacing(12)
 
             HStack {
+                Menu("View") {
+                    Toggle("Snap", isOn: $snap)
+                    Separator()
+                    fileCommands()
+                }
+                .style(look)
+
                 Menu("More") {
-                    Button("Rename") { last = "Renamed" }
-                    Button("Delete") { last = "Deleted" }
+                    fileCommands()
                 }
                 .icon(.more)
                 .shows(.iconOnly)

@@ -172,6 +172,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `TestWindow.init(motionLaw:clock:_:)`. What the library comes to offer arrives as a parameter with a default,
   so a call keeps building; a function's full name is no part of that promise.
   [Testing](docs/interface/testing.md)
+<!-- stateui-rename PlacementLayout Layout -->
+<!-- stateui-rename MotionLayout Layout -->
 - **Build a custom layout with `Layout`.** Rename the `Layout` protocol in generic constraints,
   extensions and conformances to `LayoutElement` first. Then change `PlacementLayout` (or `MotionLayout`)
   to `Layout`. Its initializers, `placements:` closure and `.measure` work as before.

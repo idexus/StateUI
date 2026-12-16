@@ -62,6 +62,7 @@ public struct TestElement {
 
     /// Does `action` to the view standing now, through the window's driver.
     private func does(_ action: UserAction) throws {
+        window.stepNumber += 1
         let element = try mounted()
         let available: Bool = switch action.kind {
         case .cancelPress, .lift: true
@@ -85,6 +86,17 @@ public struct TestElement {
             window.pressedAt = nil
             throw TestFailure(code: .unsupportedAction, description: "\(self) cannot \(action): \(refused.because)")
         }
+    }
+
+    /// Checks a typed property. Failure identifies the step, target, member and both values.
+    public func expect<Owner: WornContract, Value: HostRepresentable & Equatable>(
+        _ member: ElementProperty<Owner, Value>, _ expected: Value?
+    ) throws {
+        window.stepNumber += 1
+        let actual = try value(member)
+        guard actual != expected else { return }
+        let target = "Step \(window.steps), \(self), \(Owner.name).\(member.name)"
+        throw TestFailure(code: .mismatch, description: "\(target) expected \(String(describing: expected)), got \(String(describing: actual))")
     }
 
     /// What the view holds of `member` now - its words, its value, whether it is enabled - as the window shows it;
