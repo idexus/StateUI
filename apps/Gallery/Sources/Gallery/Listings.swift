@@ -15737,6 +15737,15 @@ enum Listings {
         """#,
         "TextSample": #"""
         // Sources/Samples/Text/TextSample.swift
+        @State private var box = HorizontalAlignment.end
+        @State private var across = TextAlignment.start
+        @State private var down = VerticalTextAlignment.center
+        @State private var rightToLeft = false
+
+        static let boxPlaces: [HorizontalAlignment] = [.start, .center, .end]
+        static let acrossPlaces: [TextAlignment] = [.start, .center, .end]
+        static let downPlaces: [VerticalTextAlignment] = [.top, .center, .bottom]
+
         var body: some View {
             VStack {
                 Text("Plain")
@@ -15804,6 +15813,50 @@ enum Listings {
                 Text("Stays at 16 whatever the system says")
                     .font(.size(16))
                     .isFontAutoScalingEnabled(false)
+
+                SectionTitle("Where the letters sit")
+
+                // The row places the box; the box places its letters. Moving one
+                // leaves the other where it was.
+                VStack {
+                    Text("Draft")
+                        .font(.size(16))
+                        .background(Palette.accent.opacity(0.15))
+                        .width(200)
+                        .height(80)
+                        .alignment(horizontal: $box)
+                        .textAlignment(horizontal: $across, vertical: $down)
+                }
+                .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
+
+                HStack {
+                    Text("Box")
+                        .width(64)
+                    Picker(Self.boxPlaces, selection: $box) { "\($0)".titled }
+                        .accessibilityLabel("Box")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                HStack {
+                    Text("Across")
+                        .width(64)
+                    Picker(Self.acrossPlaces, selection: $across) { "\($0)".titled }
+                        .accessibilityLabel("Letters across")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                HStack {
+                    Text("Down")
+                        .width(64)
+                    Picker(Self.downPlaces, selection: $down) { "\($0)".titled }
+                        .accessibilityLabel("Letters down")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                SwitchRow("Right to left", $rightToLeft)
             }
             .spacing(10)
         }

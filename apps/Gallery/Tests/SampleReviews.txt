@@ -147,7 +147,7 @@ TapSample.swift e866e8baecf6915e
 TaskSleepSample.swift 9e7570eaa25a5e45
 TextEditorSample.swift 6203367e3e8dc91c
 TextFieldSample.swift 69530f333702c0a4
-TextSample.swift cb7311d845ba24e5
+TextSample.swift 070ed3ba34c0450e
 TextSpanSample.swift 521f246430286bc6
 TickerSample.swift d7b4365c03ccaf87
 TimePickerSample.swift 88fac323b2be3b07
