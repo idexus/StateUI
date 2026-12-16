@@ -59,7 +59,7 @@ public struct HostSuite: Sendable {
         artifact: URL? = nil, recording: Bool = false, staleOnly: Bool = false, revisions: [String: String] = [:],
         api: APIRecords = .held, reporter: BuildReporter = BuildReporter()
     ) async throws -> SuiteResult {
-        // One filter on every host: names a comma apart, which `swift test` takes as an expression matching them.
+        // SwiftPM receives an expression for the same names that device runners receive as a list.
         let named = try filter.map(TestFilter.init)
         let filter = named?.written
         // What writes marks and exports is asked by name, never inherited; an API phase never records.

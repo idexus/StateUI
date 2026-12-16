@@ -34,8 +34,14 @@ struct RepoCommand: AsyncParsableCommand {
         @Option(help: "host:android: run the test APK a --build-only made, from its folder, instead of building one.")
         var artifact: String?
 
-        @Option(help: "Only the tests named, a comma apart, the same on every host: a test class, Class/test or a conformance family; a suite's alone, never with --plan.")
+        @Option(help: "Comma-separated names in one suite: Class, Class/test, a package test module, or a host conformance family.")
         var filter: String?
+
+        @Option(help: "Build a local SwiftPM suite in debug or release mode.")
+        var configuration: BuildConfiguration?
+
+        @Flag(help: "Run a local SwiftPM suite with Thread Sanitizer in a separate build folder.")
+        var threadSanitizer = false
 
         @Flag(help: "List plans and suites, or expand one package suite to its test IDs.")
         var list = false
@@ -46,6 +52,12 @@ struct RepoCommand: AsyncParsableCommand {
         @OptionGroup var output: OutputOptions
 
         func validate() throws {
+            if configuration != nil || threadSanitizer {
+                guard let suite, plan == nil, device == nil, !list, !suite.hasPrefix("host:"),
+                      !buildOnly, architecture == nil, artifact == nil else {
+                    throw ValidationError("Build options require --suite alone for a local SwiftPM package.")
+                }
+            }
             guard !(list && (plan != nil || filter != nil || testID != nil || device != nil || buildOnly || artifact != nil || architecture != nil)),
                   !(testID != nil && filter != nil) else { throw ValidationError("Choose a list, a filter, or a test ID.") }
             guard list || plan != nil || suite != nil else { throw ValidationError("Name a --suite, or a --plan.") }
@@ -75,7 +87,8 @@ struct RepoCommand: AsyncParsableCommand {
                 } else {
                     try await ToolingService().testSuite(
                         suite ?? "", filter: filter, device: device, buildOnly: buildOnly, architecture: architecture,
-                        artifact: artifact.map { URL(fileURLWithPath: $0) }, testID: testID, in: here, reporter: BuildOptions.terminal)
+                        artifact: artifact.map { URL(fileURLWithPath: $0) }, testID: testID,
+                        configuration: configuration, threadSanitizer: threadSanitizer, in: here, reporter: BuildOptions.terminal)
                 }
                 passed = ran.passed
                 return ran

@@ -18,7 +18,7 @@ struct WinUISuite {
     var api = APIRecords.held
     let packages: WinUIPackages
 
-    /// What `swift test` is told for `filter`: every test in a process of its own - WinUI keeps the GDI objects of
+    /// SwiftPM runs each selected test in a separate process. WinUI keeps the GDI objects of
     /// every window a test closes, and a process holds only so many - and no conformance unless asked.
     private func narrowing(_ filter: String?) -> [String] {
         let implicit = plan.entry.explicitConformance == true ? ["--skip", plan.conformance] : []

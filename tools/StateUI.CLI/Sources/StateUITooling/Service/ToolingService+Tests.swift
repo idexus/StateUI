@@ -28,22 +28,29 @@ extension ToolingService {
         return list
     }
 
-    func packageSuite(_ id: String, filter: String?, testID: String?, device: String?, in folder: URL,
+    func packageSuite(_ id: String, filter: String?, testID: String?, device: String?,
+                      configuration: BuildConfiguration?, threadSanitizer: Bool, in folder: URL,
                       reporter: BuildReporter) async throws -> SuiteResult {
         let manifest = try repositoryTests(in: folder)
         let entry = try manifest.suite(id)
+        let customBuild = configuration != nil || threadSanitizer
+        if customBuild, entry.runner != .swiftpm || device != nil {
+            throw ToolingError(.invalidConfiguration, "Build options require a local SwiftPM suite.")
+        }
         if let device {
             guard filter == nil, testID == nil, manifest.plans.portable.contains(id) else {
                 throw ToolingError(.invalidConfiguration, "A remote plan cannot guarantee this test selection.")
             }
             return try await runPlan(.portable, only: id, device: device, in: folder, reporter: reporter)
         }
-        if filter == nil, testID == nil, entry.runner != .project,
+        if !customBuild, filter == nil, testID == nil, entry.runner != .project,
            manifest.plans.portable.contains(id) || entry.runner == .heads {
             return try await RepositoryPlan(checkout: manifest.root).run(
                 manifest.plans.portable.contains(id) ? .portable : .native, only: id, reporter: reporter)
         }
-        let package = try Self.package(manifest.description(id), manifest: manifest)
+        var package = try Self.package(manifest.description(id), manifest: manifest)
+        package.configuration = configuration
+        package.threadSanitizer = threadSanitizer
         return try await package.run(names: filter.map { try TestFilter($0).names }, ids: testID.map { [$0] }, reporter: reporter)
     }
 

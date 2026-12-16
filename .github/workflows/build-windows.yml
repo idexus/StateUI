@@ -9,8 +9,7 @@
 #
 # Nothing about this platform is preinstalled - the runner has Visual Studio and
 # no Swift at all. swiftc reads the MSVC headers and import libraries through
-# LIB and INCLUDE, which a developer-environment step sets, `swift test` having
-# no script in front of it.
+# LIB and INCLUDE, which the developer environment step sets for the CLI and its packages.
 #
 # `windows-2025` carries Visual Studio 2026 (v18) under
 # `C:\Program Files\Microsoft Visual Studio\18\Enterprise`. Nothing here names a
@@ -46,9 +45,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      # HERE it is needed: `swift test` compiles and LINKS on its own, with no
-      # script in front of it to set MSVC up, and swiftc reads the C
-      # runtime and Windows SDK through LIB and INCLUDE.
       - name: Visual Studio developer environment
         uses: compnerd/gha-setup-vsdevenv@v7
 
@@ -107,33 +103,33 @@ jobs:
       # separator or a line ending goes wrong if one ever does. The working tree
       # is LF on every machine - .gitattributes says so - so a red test here is
       # about the code and not about the checkout.
-      - name: Swift tests
-        run: swift test
+      - name: Test StateUI
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core
 
       - name: Host layer tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Host
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer
 
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Conformance runner tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Conformance
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance
 
       - name: Application-testing package tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Testing
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
 
       # In this job rather than one of their own, as on macOS and Linux: here a
       # job sets Swift and Visual Studio up first, at the steps above.
       - name: Gallery tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path apps/Gallery
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
       - name: HelloWorld tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path apps/HelloWorld
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
 
       - name: Test Studio
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path apps/Studio
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio

@@ -29,7 +29,7 @@ the paths its build wrote; no client spells them.
 Builds run at once, each in a folder of its own, and wait only for what two of
 them would share (`BuildPermit`, `BuildResource`). A build holds the SwiftPM
 scratch folder it writes - an application's `<application>/.build/<host>/<key>`,
-a host suite's own, the package's `.build` of a plain `swift test` - from
+a host suite's own, or a portable package's `.build` - from
 before it compiles until nothing reads what it made: two builds in one folder
 would rewrite the same objects, and the second could run or package the
 first's stale output. An application's builds for two hosts, two hosts'

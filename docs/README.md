@@ -130,6 +130,8 @@ process.
   devices on which each host's suites pass and its Gallery is walked.
 - [Project structure and development](development.md) covers repository
   layout, Gallery samples, vertical feature work, tests, and native builds.
+- [Testing the CLI](development.md#testing-the-cli) explains how to check
+  the tool itself, including on a machine without an installed copy.
 - [Design notes](design/README.md) draw the architecture and give the reasons
   behind the code, with a glossary of StateUI's terms.
 - [Contributing](../CONTRIBUTING.md) states the evidence, documentation, and

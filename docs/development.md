@@ -64,7 +64,7 @@ builds the application with its host's trait -
 depends on `lib/StateUI.Head` with the same trait, which brings the
 `StateUIAppKit` host; no head names a host package itself. The trait defines
 `APPKIT` for every module of the application. A build of the application's
-own package enables none, so `swift test` resolves no host package and
+own package enables none, so its portable test suite resolves no host package and
 compiles no line of one host's half, and a head's folder needs no condition
 inside it. A trait is declared, never inherited: Xcode, the language server
 and SwiftPM's caches all see it.
@@ -107,10 +107,10 @@ home count derive from that catalog.
 A sample's listing is cut from its running code by `// listing: <name>` …
 `// listing: end`, every line of it as it is written. Once its
 notes and the comments in its listings are read against the code,
-`STATEUI_UPDATE_SAMPLES=1 swift test --package-path apps/Gallery --filter
-'SampleListingsTests|SampleReviewTests'` writes `Listings.swift` and records
-the review; nobody edits either. Give the sample a unique stable id and a
-short title. Its summary is one instruction or result, not a second handbook.
+`stateui repo samples update` writes `Listings.swift` and records the
+review. Run `stateui repo samples check` to verify both. Give the sample
+a unique stable ID and a short title. Its summary describes one action
+or result.
 
 A sample that owns vertical scrolling or a continuous drag must own its page
 viewport; do not nest it under the page's scroller. Boolean choices are
@@ -132,9 +132,8 @@ Treat one control, property, event, or host action as one vertical change:
 5. Add focused core tests and direct native-host tests, and a conformance case
    where executing the contract shows the effect.
 6. Add or update the smallest Gallery demonstration and handbook section.
-7. Let each host say what it realizes, only after its tests pass. A member a
-   registration takes or raises records itself: a host's suite run with
-   `STATEUI_UPDATE_EXPORTS=1` writes its declaration,
+7. Record each host's conformance results with `stateui repo conformance run`
+   and `--record`. The host writes its declaration,
    `lib/StateUI/exports/<host>.txt` - `appkit`, `uikit`, `android`, `winui`,
    `gtk` - and its conformance verdicts, and the contracts name each member's
    owner when the documents are rendered. What a registry cannot know stays
@@ -144,9 +143,9 @@ Treat one control, property, event, or host action as one vertical change:
    saying what is missing, what a host realizes none of, what it leaves to the
    application or to a backend, and what it presents with no view of its own.
    Where the change alters what a family's cases prove, raise the family's
-   revision first. Then `STATEUI_UPDATE_DOCS=1 swift test --filter
-   ControlDictionaryTests` writes `docs/controls/` and the tables of
-   `platform-contract.md`. [Conformance and marks](#conformance-and-marks)
+   revision first. Then `stateui repo docs update` writes `docs/controls/`
+   and the tables of `platform-contract.md`.
+   [Conformance and marks](#conformance-and-marks)
    walks through it.
 
 Removing a capability follows the same path: remove stale vocabulary, host
@@ -193,6 +192,30 @@ and Windows from every run. `stateui doctor` says what each host needs of the
 machine - `stateui doctor --host gtk --device "Ubuntu 26"` of a Parallels guest
 of a Mac a GTK or WinUI head is built in, whose own stateui
 `stateui guest prepare --device "Ubuntu 26"` lays.
+
+### Testing the CLI
+
+From the repository root, run the tool's own tests with the installed
+`stateui`. The first command runs all three test targets in
+`tools/StateUI.CLI`. The second selects the command parser and package
+selection tests.
+
+```bash
+stateui repo test --suite tool
+stateui repo test --suite tool --filter RepoCommandTests,PackageTestsTests
+```
+
+If you are building the CLI for the first time, or the installed tool
+cannot start, use SwiftPM directly to build and test the CLI in this checkout.
+
+```bash
+swift test --package-path tools/StateUI.CLI
+```
+
+Check the exit status and the results for `StateUICLITests`,
+`StateUIToolingTests` and `StateUIToolingProtocolTests`. If a protocol
+message changes, also run `npm run test:tooling` in `editors/VSCode`
+after `npm ci` to verify the editor client.
 
 ## Build
 
@@ -339,19 +362,17 @@ Keep device registration in the host package. No tool rebuild is needed.
 | Documentation, samples and API checks | When renaming a class or method that serves a named check, update its role in `stateui-tests.json` in the same commit. |
 
 For [application tests](interface/testing.md#run-a-test-in-your-application),
-use `stateui test list` and `stateui test run`.
+use `stateui test list` and `stateui test run`. To test the tool itself,
+see [Testing the CLI](#testing-the-cli).
 
-To diagnose the underlying SwiftPM package, run it directly:
+For a local SwiftPM suite, `--configuration release` selects an optimized
+build. A filter can name a whole test module, such as `StateUIHostBenchmarks`.
+Class and method names take precedence. On macOS, `--thread-sanitizer`
+checks for data races using a separate build folder under `.build/tsan`.
 
 ```bash
-swift test
-swift test --package-path lib/StateUI/StateUI.Host
-swift test --package-path lib/StateUI/StateUI.Conformance
-swift test --package-path lib/StateUI/StateUI.Testing
-swift test --package-path lib/StateUI/StateUI.AppKit
-swift test --package-path apps/Gallery
-swift test --package-path apps/HelloWorld
-swift test --package-path apps/Studio
+stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks
+stateui repo test --suite testing --thread-sanitizer
 ```
 
 `stateui repo test --plan portable` runs the owner packages' suites every
@@ -377,8 +398,8 @@ which a new application starts with: its page shown in a test window, its
 button clicked. In VS Code, **StateUI: Run Tests**
 runs them as the chosen host.
 
-Each host suite runs its tests and its conformance cases. The AppKit
-host runs `swift test` in `lib/StateUI/StateUI.AppKit`.
+Each host suite runs its tests and its conformance cases. For AppKit,
+run the full suite or select its conformance class.
 
 ```bash
 stateui repo test --suite host:appkit
@@ -450,9 +471,8 @@ and the Gallery, HelloWorld and Studio), and one for each host - **AppKit**, **U
 macOS, Linux and Windows with the editor extension's client of it. **Core
 macOS** runs the core, the host layer, the
 conformance runner and the application-testing package once more under
-Thread Sanitizer, where a race it sees fails the run -
-`swift test --sanitize=thread` on a Mac; on Linux the
-sanitizer cannot see through a `Mutex` and reports every guarded access.
+Thread Sanitizer. A detected race fails the run. On Linux the sanitizer
+cannot see through a `Mutex` and reports every guarded access.
 A host's workflow holds every conformance verdict to its marks and never
 writes them: a family whose verdicts changed fails there, and its marks are
 written again on that platform's machine. The Web's workflow runs the host's

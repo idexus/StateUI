@@ -32,18 +32,18 @@ jobs:
       - name: Report the toolchain
         run: swift --version
       - name: Test StateUI
-        run: swift test
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core
       - name: Test StateUI.Host
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Host
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Test StateUI.Conformance
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Conformance
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance
       - name: Test StateUI.Testing
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Testing
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
 
   # The same suites under Thread Sanitizer: a race it sees fails the run. On
   # macOS, whose locks it understands; on Linux a `Mutex` is a futex it cannot
@@ -60,16 +60,16 @@ jobs:
       - name: Report the toolchain
         run: swift --version
       - name: Test StateUI
-        run: swift test --sanitize=thread
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core --thread-sanitizer
       - name: Test StateUI.Host
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --sanitize=thread --package-path lib/StateUI/StateUI.Host
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer --thread-sanitizer
       - name: Test StateUI.Conformance
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --sanitize=thread --package-path lib/StateUI/StateUI.Conformance
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance --thread-sanitizer
       - name: Test StateUI.Testing
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --sanitize=thread --package-path lib/StateUI/StateUI.Testing
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing --thread-sanitizer
 
   # The benchmarks built for release: the debug runs above gate their counts, and this run writes each gesture's
   # times, a trend read across runs (docs/design/host/benchmarks.md).
@@ -84,7 +84,7 @@ jobs:
       - name: Report the toolchain
         run: swift --version
       - name: Benchmark StateUI.Host, release
-        run: swift test -c release --package-path lib/StateUI/StateUI.Host --filter StateUIHostBenchmarks
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks
 
   gallery:
     name: Gallery
@@ -98,14 +98,14 @@ jobs:
       - name: Report the toolchain
         run: swift --version
       - name: Test Gallery
-        run: swift test --package-path apps/Gallery
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
       - name: Test HelloWorld
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path apps/HelloWorld
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
 
       - name: Test Studio
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path apps/Studio
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio
       - name: Test Studio's AppKit head
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
-        run: swift test --package-path apps/Studio/Platforms/AppKit
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui test run --host appkit --suite apps/Studio/Platforms/AppKit

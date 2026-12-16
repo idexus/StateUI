@@ -20,7 +20,7 @@ public struct TestDiscoveryQuery: Codable, Equatable, Sendable {
 
 /// One suite a folder holds, and how it runs.
 public struct TestSuiteDescription: Codable, Equatable, Sendable {
-    /// A package's own tests, by `swift test`; or a host's suite, as `stateui repo test` runs it.
+    /// A SwiftPM package or a platform host suite.
     public enum Kind: String, Codable, Sendable {
         case package, host
     }
@@ -71,7 +71,7 @@ public struct TestRunRequest: Codable, Equatable, Sendable {
     /// A suite on a device: its device, simulator, emulator or guest.
     public var device: String?
     public var folderUri: String?
-    /// Only the tests whose names this matches, as `swift test --filter` takes it.
+    /// A SwiftPM filter expression for a package or comma-separated names for a host suite.
     public var filter: String?
     /// Exact names, independently resolved against the package.
     public var selectors: [String]?

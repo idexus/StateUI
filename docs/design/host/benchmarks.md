@@ -25,7 +25,7 @@ across runs, never asserted; it says whether it came from a debug or a
 release build, and only a release build's is a measure:
 
 ```bash
-swift test -c release --package-path lib/StateUI/StateUI.Host --filter StateUIHostBenchmarks
+stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks
 ```
 
 CI runs that once on macOS, beside the suites.

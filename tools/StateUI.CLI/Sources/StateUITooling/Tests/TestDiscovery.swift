@@ -44,7 +44,7 @@ enum TestDiscovery {
             } else if host == .appkit, owned.contains(folder.standardizedFileURL.path) {
                 suites += appKitTests(id: id, in: folder)
             } else {
-                suites.append(TestSuiteDescription(id: id, detail: "swift test", kind: .package, packageUri: uri))
+                suites.append(TestSuiteDescription(id: id, detail: "SwiftPM package", kind: .package, packageUri: uri))
             }
         }
         for (device, folder, words) in [(HostFamily.android, "lib/StateUI/StateUI.Android/Tests", "the Android host's own tests on the device chosen, every verdict held, then its API record"),
@@ -59,18 +59,18 @@ enum TestDiscovery {
 
     /// An application's shared tests built for AppKit, and its AppKit head's own tests when the head declares them.
     static func appKitTests(id: String, in application: URL) -> [TestSuiteDescription] {
-        let shared = TestSuiteDescription(id: id, detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
+        let shared = TestSuiteDescription(id: id, detail: "AppKit build in .build/appkit", kind: .package,
                                           packageUri: FileURI.string(application), host: .appkit)
         let head = application.appendingPathComponent("Platforms/AppKit")
         guard let manifest = try? String(contentsOf: head.appendingPathComponent("Package.swift"), encoding: .utf8),
               manifest.contains(".testTarget(") else { return [shared] }
-        let native = TestSuiteDescription(id: "\(id)/Platforms/AppKit", detail: "swift test in the native AppKit head",
+        let native = TestSuiteDescription(id: "\(id)/Platforms/AppKit", detail: "AppKit head",
                                           kind: .package, packageUri: FileURI.string(head))
         return [shared, native]
     }
 }
 
-/// One suite run as `TestDiscovery` describes it: a package's by `swift test` - an application built as an AppKit head
+/// One suite run as `TestDiscovery` describes it: a package's through SwiftPM - an application built as an AppKit head
 /// with the trait `AppKit` in `.build/appkit`, every other as plain Swift - a host's by its repository suite.
 /// Design: docs/design/tooling/tests.md
 struct TestRunner {

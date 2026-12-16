@@ -40,22 +40,22 @@ jobs:
         id: toolchain
         run: swift --version
 
-      - name: Swift tests
-        run: swift test
+      - name: Test StateUI
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core
 
       - name: Host layer tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Host
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer
 
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Conformance runner tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Conformance
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance
 
       - name: Application-testing package tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path lib/StateUI/StateUI.Testing
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
 
   gallery:
     name: Gallery
@@ -70,12 +70,12 @@ jobs:
         run: swift --version
 
       - name: Gallery tests
-        run: swift test --package-path apps/Gallery
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
       - name: HelloWorld tests
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path apps/HelloWorld
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
 
       - name: Test Studio
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        run: swift test --package-path apps/Studio
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio

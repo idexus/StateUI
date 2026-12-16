@@ -10,6 +10,29 @@ final class PackageTestsTests: XCTestCase {
     let a = TestEntry(id: "M.OneTests/testA", name: "OneTests/testA", selectors: ["OneTests", "OneTests/testA"])
     let b = TestEntry(id: "M.OtherOneTests/testB", name: "OtherOneTests/testB", selectors: ["OtherOneTests", "OtherOneTests/testB"])
 
+    func testAWholeModuleSelectsOnlyItsOwnClasses() throws {
+        let other = TestEntry(id: "More.OneTests/testA", name: a.name, selectors: a.selectors)
+        let entries = [a, b, other]
+        XCTAssertEqual(try PackageTests.select(entries, names: ["M"], ids: nil), [a.id, b.id])
+        XCTAssertThrowsError(try PackageTests.select(entries, names: ["M", "Missing"], ids: nil))
+        XCTAssertThrowsError(try PackageTests.select(entries, names: ["OneTests"], ids: nil))
+        XCTAssertThrowsError(try PackageTests.select(entries, names: ["M"], ids: nil, swiftPM: false))
+    }
+
+    func testBuildOptionsReachThePackageAndUseTheSanitizedScratchFolder() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("Desk")
+        let suite = TestSuiteDescription(id: "desk", detail: "", kind: .package, packageUri: FileURI.string(path))
+        var package = PackageTests(suite: suite, tools: ToolResolver())
+        XCTAssertEqual(try package.arguments(), ["test", "--package-path", path.path])
+        package.configuration = .release
+        XCTAssertEqual(try package.arguments().suffix(2), ["--configuration", "release"])
+        package.configuration = nil
+        package.threadSanitizer = true
+        let args = try package.arguments()
+        XCTAssertTrue(args.contains("--sanitize=thread"))
+        XCTAssertEqual(TestRun.scratch(of: args).path, path.appendingPathComponent(".build/tsan").path)
+    }
+
     func testEverySelectorMustMatch() throws {
         XCTAssertThrowsError(try PackageTests.select([a, b], names: ["OneTests", "Bogus"], ids: nil))
         XCTAssertEqual(try PackageTests.select([a, b], names: ["OneTests", "OneTests/testA"], ids: nil), [a.id])

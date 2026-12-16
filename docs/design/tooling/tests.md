@@ -32,11 +32,12 @@ asks for one only when such a suite runs.
 
 ## How one runs
 
-`TestRunner` runs a package's tests with `swift test`, every `STATEUI_`
-switch that records something taken away; an application built as an AppKit
-head with the trait `AppKit` and its own scratch folder, `.build/appkit`, so
-its plain build stays. A host's suite runs as `stateui repo test --suite
-host:<host>` does, in the checkout the folder belongs to. The result is the
+`TestRunner` runs package tests through SwiftPM with recording disabled.
+An application built as an AppKit head uses the `AppKit` trait and its own
+`.build/appkit` folder. For a local SwiftPM suite, `stateui repo test`
+applies `--configuration` and `--thread-sanitizer` to both discovery and
+execution. Sanitized builds use `.build/tsan`. The host command
+`stateui repo test --suite host:<host>` uses the checkout's host runner. The result is the
 suite's phases, each passed or not, and the run's output its events.
 
 The editor's Testing view holds each suite as an item, found again when the
@@ -48,8 +49,9 @@ of them.
 
 `tests/discover` with a package `suite` returns `tests`. Each entry
 has its opaque `id`, display `name` and exact `selectors`. `tests/run`
-takes either `ids` or `selectors`. The original `filter` field carries
-a SwiftPM expression for packages. Do not mix the fields. A package
+takes either `ids` or `selectors`. A SwiftPM package also accepts its exact
+test module name when no class or method matches. The original `filter` field
+carries a SwiftPM expression for packages. Do not mix the fields. A package
 selection holds its scratch directory from discovery through execution.
 The result includes `schemaVersion`, `selected` and one phase per ID.
 A missing or extra result fails the run. A remote plan cannot silently

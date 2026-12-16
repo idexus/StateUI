@@ -15,7 +15,7 @@ final class TestFilterTests: XCTestCase {
         XCTAssertEqual(filter.written, "AppKitPageTests,Button,AppKitPageTests/testOne")
     }
 
-    /// `swift test` is handed an expression matching the names alone: a class by its whole name, a test to its end,
+    /// SwiftPM receives an expression matching the names alone: a class by its whole name, a test to its end,
     /// a family with its numbered parts and no family beginning so.
     func testTheExpressionMatchesTheNamesAlone() throws {
         let expression = try TestFilter("AppKitPageTests,AppKitPageTests/testOne,Button").expression(conformance: "AppKitConformanceTests")
@@ -29,7 +29,7 @@ final class TestFilterTests: XCTestCase {
         XCTAssertFalse(matches("StateUIAppKitTests.AppKitConformanceTests/testButtonMenu"), "a family beginning so")
     }
 
-    /// An expression, as `swift test --filter` would take it, is refused with the names to write.
+    /// A regular expression is refused with the names to write.
     func testAnExpressionIsRefused() {
         for written in ["A|B", "AppKitPageTests/test(One|Two)", "Button.*", "", " , "] {
             XCTAssertThrowsError(try TestFilter(written), written) { error in

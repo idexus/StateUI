@@ -63,7 +63,7 @@ enum TestRun {
         return true
     }
 
-    /// Whether `lines` - what `swift test` said - tell of a test run: XCTest's count, Swift Testing's, or a parallel
+    /// Whether SwiftPM reported any tests in `lines`: XCTest's count, Swift Testing's, or a parallel
     /// run's progress.
     static func ranAny(_ lines: [String]) -> Bool {
         lines.contains {

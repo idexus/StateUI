@@ -14,14 +14,14 @@
       "host" : "appkit",
       "suites" : [
         {
-          "detail" : "swift test",
+          "detail" : "SwiftPM package",
           "id" : "Demo",
           "kind" : "package",
           "onDevice" : false,
           "packageUri" : "file:///Users/example/Projects/Demo"
         },
         {
-          "detail" : "swift test as an AppKit build, on .build/appkit",
+          "detail" : "AppKit build in .build/appkit",
           "host" : "appkit",
           "id" : "apps/Notes",
           "kind" : "package",

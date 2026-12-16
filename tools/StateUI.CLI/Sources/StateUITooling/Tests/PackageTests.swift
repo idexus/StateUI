@@ -10,16 +10,21 @@ struct PackageTests {
     let tools: ToolResolver
     var permit = BuildPermit()
     var project: TestManifest.Suite?
+    var configuration: BuildConfiguration?
+    var threadSanitizer = false
 
     private var environment: ProcessEnvironment {
         ProcessEnvironment.inherited.removing("STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS",
                                               "STATEUI_UPDATE_SAMPLES", "STATEUI_STALE_ONLY", "STATEUI_FILTER")
     }
 
-    private func arguments() throws -> [String] {
+    func arguments() throws -> [String] {
         let path = try FileURI.url(suite.packageUri)
         var args = ["test", "--package-path", path.path]
-        if suite.host == .appkit {
+        if let configuration { args += ["--configuration", configuration.rawValue] }
+        if threadSanitizer {
+            args += ["--sanitize=thread", "--scratch-path", path.appendingPathComponent(".build/tsan").path]
+        } else if suite.host == .appkit {
             args += ["--traits", HostFamily.appkit.folder, "--scratch-path", path.appendingPathComponent(".build/appkit").path]
         }
         return args
@@ -64,7 +69,7 @@ struct PackageTests {
         return try await inventory(args, reporter: reporter)
     }
 
-    static func select(_ entries: [TestEntry], names: [String]?, ids: [String]?) throws -> [String] {
+    static func select(_ entries: [TestEntry], names: [String]?, ids: [String]?, swiftPM: Bool = true) throws -> [String] {
         let available = Set(entries.map(\.id))
         guard available.count == entries.count, !available.contains("") else {
             throw ToolingError(.invalidConfiguration, "Duplicate or empty test ID.")
@@ -77,6 +82,13 @@ struct PackageTests {
         }
         for name in names ?? [] {
             let hits = entries.filter { $0.selectors.contains(name) }
+            if hits.isEmpty, swiftPM {
+                let module = entries.filter { $0.id == name + "." + $0.name }
+                if !module.isEmpty {
+                    chosen.formUnion(module.map(\.id))
+                    continue
+                }
+            }
             guard !hits.isEmpty else { throw ToolingError(.invalidConfiguration, "No test matched \(name).") }
             let classes = Set(hits.filter { $0.id.hasSuffix("." + $0.name) }.map { $0.id.prefix { $0 != "/" } })
             guard classes.count <= 1 else {
@@ -91,10 +103,14 @@ struct PackageTests {
 
     func run(names: [String]?, ids: [String]?, reporter: BuildReporter) async throws -> SuiteResult {
         let args = try arguments()
+        if names == nil, ids == nil, project == nil {
+            let passed = try await TestRun.swift(tools.swift, args, environment, reporter, scratch: .leased(permit))
+            return SuiteResult(suite: suite.id, phases: [.init(name: suite.id, passed: passed)])
+        }
         let held = try await lease(args, reporter)
         defer { held.release() }
         let entries = try await inventory(args, reporter: reporter)
-        let selected = try Self.select(entries, names: names, ids: ids)
+        let selected = try Self.select(entries, names: names, ids: ids, swiftPM: project == nil)
         let phases: [SuiteResult.Phase]
         if let project {
             phases = try await ProjectTests(suite: project, root: FileURI.url(suite.packageUri), tools: tools).run(selected, reporter)

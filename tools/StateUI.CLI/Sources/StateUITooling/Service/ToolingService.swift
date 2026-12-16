@@ -410,13 +410,18 @@ public struct ToolingService: Sendable {
     ///   none of.
     public func testSuite(
         _ suite: String, filter: String?, device: String? = nil, buildOnly: Bool = false, architecture: Architecture? = nil,
-        artifact: URL? = nil, testID: String? = nil, in folder: URL, reporter: BuildReporter
+        artifact: URL? = nil, testID: String? = nil, configuration: BuildConfiguration? = nil,
+        threadSanitizer: Bool = false, in folder: URL, reporter: BuildReporter
     ) async throws -> SuiteResult {
         if !suite.hasPrefix("host:") {
             guard !buildOnly, architecture == nil, artifact == nil else {
                 throw ToolingError(.invalidConfiguration, "These build options require a host suite.")
             }
-            return try await packageSuite(suite, filter: filter, testID: testID, device: device, in: folder, reporter: reporter)
+            return try await packageSuite(suite, filter: filter, testID: testID, device: device,
+                                          configuration: configuration, threadSanitizer: threadSanitizer, in: folder, reporter: reporter)
+        }
+        guard configuration == nil, !threadSanitizer else {
+            throw ToolingError(.invalidConfiguration, "A host suite controls its own build settings.")
         }
         guard testID == nil else { throw ToolingError(.invalidConfiguration, "Use --filter with a host suite.") }
         guard let checkout = Checkout.holding(folder)?.root else {

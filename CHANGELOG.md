@@ -1690,11 +1690,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- Local SwiftPM suites accept `stateui repo test --suite <id> --configuration release` and
+  `--thread-sanitizer`. A package filter can select a whole test module by its exact name.
 - `stateui repo test --filter` reads the same on every host: names a comma apart, each a test class, a class and
   one of its tests (`Class/test`) or a conformance family, and a name selects exactly what it names - `Button` no
   test of `ButtonMenu`. Write `--filter AppKitPageTests,AppKitMotionTests` where `'AppKitPageTests|AppKitMotionTests'`
-  stood: an expression is refused, saying the names to write. `swift test --filter` in a package takes its
-  expression as before.
+  stood. The tool rejects regular expressions and suggests the corresponding names.
 - A Web page says which pictures the application holds - the tool writes the names of the files in
   `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
   cost a fetch that failed first.
@@ -2104,7 +2105,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   its API records, each a phase of the result - and the AppKit workflow runs it.
 - `stateui test list [--host <host>]` (`tests/discover`) lists a folder's suites for a host, in the order they are
   best run, and `stateui test run --suite <suite> [--host <host>] [--device <device>]` (`tests/run`) runs one - a
-  package's by `swift test`, a host's as `stateui repo test` does. The VS Code extension's suites stand in the Testing
+  package's through SwiftPM, a host's as `stateui repo test` does. The VS Code extension's suites stand in the Testing
   view, found and run by the tool, and **StateUI: Run Tests** runs the ones picked there too, their output in Test
   Results.
 - `stateui repo integration package --editor vscode` (`repository/integrationPackage`) packages the checkout's VS Code
@@ -2112,7 +2113,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `code` install it and finds it listed at that version; **StateUI: Reinstall VS Code Extension** goes through both,
   and **Conformance - Rebuild all** and **Rebuild changed** through `repository/conformance`, their phases named at
   the end. **StateUI: Deploy** is titled **StateUI: Package**, as `stateui package` does the work; its command,
-  `stateui.deploy`, stays. A `swift test` a suite runs that ran no test fails, filtered or not.
+  `stateui.deploy`, stays. A suite that runs zero tests fails, even with a filter.
 - One package is indexed as one host at a time: `index/acquire` holds a window's packages as its host for the
   connection's life, and answers the package and host where another window holds one as another host. The VS Code
   extension takes the lease before it writes a package's `.sourcekit-lsp/config.json` - a host another window holds is

@@ -236,8 +236,8 @@ final class ProtocolExamplesTests: XCTestCase {
             Example(name: "tests-discover", messages: [
                 ("request", try request("18", "tests/discover", TestDiscoveryQuery(host: .appkit))),
                 ("response", try response("18", TestSuiteList(host: .appkit, suites: [
-                    TestSuiteDescription(id: "Demo", detail: "swift test", kind: .package, packageUri: demo),
-                    TestSuiteDescription(id: "apps/Notes", detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
+                    TestSuiteDescription(id: "Demo", detail: "SwiftPM package", kind: .package, packageUri: demo),
+                    TestSuiteDescription(id: "apps/Notes", detail: "AppKit build in .build/appkit", kind: .package,
                                          packageUri: demo + "/apps/Notes", host: .appkit),
                 ]))),
             ], answeredAsWritten: false),

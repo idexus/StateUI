@@ -26,11 +26,11 @@ and the checkout supplies its class and method names.
 ## A host's suite
 
 `stateui repo test --suite host:<host>` runs a host's own suite as the host's
-CI runs it: `swift test` of the host's package - its tests, and every
-conformance family held to the marks recorded for it - then the host's
-facade and `StateUITesting` held to their API records by the core's
-`APISurfaceTests`, each told its module and the folder the host's build laid
-the modules in. Each is a phase of the result, so tests that pass beside an
+CI runs it. The tool runs the host package's tests and checks every
+conformance family against its recorded marks. It then checks the
+modules in `apiModules` against their API records. The core's
+`APISurfaceTests` receives the module name and the host build's output
+directory for each check. Each is a phase of the result, so tests that pass beside an
 API that differs read as what they are, and the command fails if any phase
 did. Nothing is written: `STATEUI_UPDATE_EXPORTS`, `STATEUI_UPDATE_DOCS`,
 `STATEUI_STALE_ONLY` and `STATEUI_FILTER` are taken out of what the suite
@@ -50,10 +50,9 @@ its tests, `Class/test`; or a conformance family by its name, which stands
 for the family's test in the host's conformance class and each of its
 numbered parts. A name selects exactly what it names - never a class or a
 family whose name only holds it, so `Button` runs no `ButtonMenu`. The tool
-reads the names once: `swift test` is handed an expression matching them
-alone, and the test applications of UIKit and Android and the Web's runner
-the names as written, which they select by the same rule in the host layer
-(`TestSelection`). An expression - `A|B` - is refused before anything is
+reads the names once. SwiftPM receives an expression matching them
+exactly. The UIKit and Android test applications use `TestSelection`.
+The Web runner resolves the same names against its test inventory. An expression - `A|B` - is refused before anything is
 built or copied to another machine, with the names to write. A conformance
 round names its families the same way, the host's declarations' class with
 them.
@@ -217,9 +216,9 @@ A driver that reads the repository tells the stale families itself
 (`STATEUI_STALE_ONLY=1`). Android's device reads none: the tool names the
 stale families from the helper ([A family's revision](#a-familys-revision)),
 and writes each verdict file it takes off the device under the revision the
-helper gives its family. On UIKit and Android a family's name selects the
-tests whose names hold it, so `Button` takes `ButtonMenu` along: a family
-more, whole, never one less.
+helper gives its family. On UIKit and Android, selecting `Button`
+runs its own cases, including numbered parts. `ButtonMenu` is a separate
+family.
 
 What a host declares it realizes - `lib/StateUI/exports/<host>.txt`, which
 the Web writes none of - is held with its families, whichever a run takes,
@@ -313,7 +312,7 @@ ended, then told whole. Only a suite's end is said at once, with how it went
 and how long it took - `stateui: gallery passed in 91 s` - so whoever watches
 knows which suites still run.
 
-The library's tests run in processes side by side (`swift test --parallel`),
+The library's portable suite runs tests in parallel processes,
 which takes its two thousand tests a third of the time. No other package's
 do: a process a test costs more than it gives where the tests are small -
 the host layer's take twice as long so.
@@ -322,9 +321,9 @@ Each suite is a phase of its own, a host suite's phases under its id; one
 failing never stops another - one that throws stands as failed, what it threw
 said - and a suite this machine cannot run - an Android one with no device
 running - stands as not run, never as passed. `--suite <id>` runs one
-of the plan's. A suite's own options - `--filter`, `--build-only`,
-`--architecture`, `--artifact` - are refused with a plan, as it runs its
-suites whole; they go with `--suite` alone. Full WinUI conformance is never
+of the plan's. A plan runs each suite in full. Use `--suite` alone for
+`--filter`, `--test-id`, `--build-only`, `--architecture`, `--artifact`,
+`--configuration` or `--thread-sanitizer`. Full WinUI conformance is never
 part of a plan.
 
 `--device` naming a guest of this Mac or a machine paired runs the plan on
