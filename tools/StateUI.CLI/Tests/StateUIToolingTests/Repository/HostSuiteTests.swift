@@ -16,6 +16,7 @@ final class HostSuiteTests: XCTestCase {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try RepositoryPlanTests.copyPlan(to: root)
         let asked = root.appendingPathComponent("asked")
         let swift = root.appendingPathComponent("swift")
         let script = """
@@ -48,6 +49,7 @@ final class HostSuiteTests: XCTestCase {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try RepositoryPlanTests.copyPlan(to: root)
         let (asked, swift) = (root.appendingPathComponent("asked"), root.appendingPathComponent("swift"))
         let script = """
             #!/bin/sh
@@ -78,6 +80,7 @@ final class HostSuiteTests: XCTestCase {
     func testASuiteHoldsItsOwnScratchFolderAlone() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try RepositoryPlanTests.copyPlan(to: root)
         defer { try? FileManager.default.removeItem(at: root) }
         let (swift, running) = (root.appendingPathComponent("swift"), root.appendingPathComponent("running"))
         let script = """
@@ -107,6 +110,8 @@ final class HostSuiteTests: XCTestCase {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let permit = BuildPermit(folder: root.appendingPathComponent("state"))
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try RepositoryPlanTests.copyPlan(to: root)
         let pad = Destination(id: "PAD", udid: "U-PAD", name: "Pad", kind: .device, version: "27.0")
         do {
             _ = try await HostSuite(checkout: root, permit: permit, destinations: { _ in [pad] }).run(.uikit, device: "Pad")

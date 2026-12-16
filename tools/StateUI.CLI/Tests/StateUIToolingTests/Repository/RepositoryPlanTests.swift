@@ -10,6 +10,12 @@ import XCTest
 final class RepositoryPlanTests: XCTestCase {
     static let root = (0..<6).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
 
+    static func copyPlan(to folder: URL) throws {
+        for name in [TestManifest.name, WorkspaceFile.name] {
+            try FileManager.default.copyItem(at: root.appendingPathComponent(name), to: folder.appendingPathComponent(name))
+        }
+    }
+
     func testAChangedPlanIsReadWithoutRebuildingTheTool() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

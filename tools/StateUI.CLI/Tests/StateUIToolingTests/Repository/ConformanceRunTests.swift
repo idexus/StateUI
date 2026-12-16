@@ -23,23 +23,23 @@ final class TestRunTests: XCTestCase {
 final class ConformanceRunTests: XCTestCase {
     /// A host's suite is filtered to whole families, named alike on every host: the families by name, the
     /// conformance class where none are named, the host's declarations held with them where it writes any.
-    func testAFilterTakesWholeFamilies() {
-        XCTAssertEqual(ConformanceRun.filter(for: .appkit, families: nil), "AppKitConformanceTests,AppKitDeclarationExportTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .android, families: nil), "AndroidConformanceTests,AndroidDeclarationExportTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .web, families: nil), "WebConformanceTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .winui, families: ["Button", "VisualElement"]),
+    func testAFilterTakesWholeFamilies() throws {
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .appkit).filter(nil), "AppKitConformanceTests,AppKitDeclarationExportTests")
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .android).filter(nil), "AndroidConformanceTests,AndroidDeclarationExportTests")
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .web).filter(nil), "WebConformanceTests")
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .winui).filter(["Button", "VisualElement"]),
                        "Button,VisualElement,WinUIDeclarationExportTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .android, families: ["Slider", "Text"]), "Slider,Text,AndroidDeclarationExportTests")
-        XCTAssertEqual(ConformanceRun.filter(for: .web, families: ["Button"]), "Button")
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .android).filter(["Slider", "Text"]), "Slider,Text,AndroidDeclarationExportTests")
+        XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]), "Button")
     }
 
     /// WHAT A HOST DECLARES IS HELD BY EVERY RUN OF ITS FAMILIES, a few of them as all: a member that left a contract
     /// leaves the host's declaration in the run that proves the change, whichever families it takes.
-    func testEveryRunOfFamiliesHoldsWhatItsHostDeclares() {
+    func testEveryRunOfFamiliesHoldsWhatItsHostDeclares() throws {
         for host in [HostFamily.appkit, .uikit, .android, .winui, .gtk] {
             for families in [nil, ["View"], ["Layout", "View"]] as [[String]?] {
                 XCTAssertTrue(
-                    ConformanceRun.filter(for: host, families: families).contains("\(host.folder)DeclarationExportTests"),
+                    try HostTestPlan(RepositoryPlanTests.root, host).filter(families).contains("\(host.folder)DeclarationExportTests"),
                     "\(host.folder) run of \(families?.joined(separator: ", ") ?? "every family")")
             }
         }
@@ -55,6 +55,7 @@ final class ConformanceRunTests: XCTestCase {
 
         init() throws {
             try FileManager.default.createDirectory(at: root.appendingPathComponent("bin"), withIntermediateDirectories: true)
+            try RepositoryPlanTests.copyPlan(to: root)
             let programs = [
                 swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac",
                 root.appendingPathComponent("bin/stateui-conformance-metadata"): "cat \"\(status.path)-$4\"",
@@ -101,7 +102,7 @@ final class ConformanceRunTests: XCTestCase {
         XCTAssertEqual(try lines().filter { $0.contains("--product stateui-conformance-metadata") }.count, 1)
         XCTAssertEqual(try lines().filter { $0.hasPrefix("test ") }, [
             "test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/",
-            "test --package-path \(root.path) --filter ControlDictionaryTests",
+            "test --package-path \(root.path) --filter \\.ControlDictionaryTests/",
         ], "the suite's families, then the documents: no API record")
 
         try FileManager.default.removeItem(at: asked)

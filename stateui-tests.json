@@ -33,7 +33,12 @@
       "host": "appkit",
       "package": "lib/StateUI/StateUI.AppKit",
       "conformance": "AppKitConformanceTests",
-      "declarations": "AppKitDeclarationExportTests"
+      "declarations": "AppKitDeclarationExportTests",
+      "product": "StateUIAppKitTests",
+      "apiModules": [
+        "StateUIAppKit",
+        "StateUITesting"
+      ]
     },
     {
       "id": "host:uikit",
@@ -41,7 +46,13 @@
       "host": "uikit",
       "package": "lib/StateUI/StateUI.UIKit/Tests",
       "conformance": "UIKitConformanceTests",
-      "declarations": "UIKitDeclarationExportTests"
+      "declarations": "UIKitDeclarationExportTests",
+      "product": "StateUIUIKitTests",
+      "apiModules": [
+        "StateUIUIKit",
+        "StateUITesting"
+      ],
+      "onDevice": true
     },
     {
       "id": "host:android",
@@ -49,7 +60,13 @@
       "host": "android",
       "package": "lib/StateUI/StateUI.Android/Tests",
       "conformance": "AndroidConformanceTests",
-      "declarations": "AndroidDeclarationExportTests"
+      "declarations": "AndroidDeclarationExportTests",
+      "product": "StateUIAndroidTests",
+      "registry": "AndroidTestRunner.swift",
+      "apiModules": [
+        "StateUIAndroid"
+      ],
+      "onDevice": true
     },
     {
       "id": "host:gtk",
@@ -58,7 +75,12 @@
       "package": "lib/StateUI/StateUI.GTK/Testing",
       "conformance": "GTKConformanceTests",
       "declarations": "GTKDeclarationExportTests",
-      "foundation": true
+      "foundation": true,
+      "product": "StateUIGTKTests",
+      "apiModules": [
+        "StateUIGTK",
+        "StateUIWebViewGTK"
+      ]
     },
     {
       "id": "host:winui",
@@ -69,14 +91,24 @@
       "declarations": "WinUIDeclarationExportTests",
       "foundation": true,
       "explicitConformance": true,
-      "isolated": true
+      "isolated": true,
+      "product": "StateUIWinUITests",
+      "apiModules": [
+        "StateUIWinUI",
+        "StateUIWebViewWinUI"
+      ]
     },
     {
       "id": "host:web",
       "runner": "host",
       "host": "web",
       "package": "lib/StateUI/StateUI.Web/Testing",
-      "conformance": "WebConformanceTests"
+      "conformance": "WebConformanceTests",
+      "product": "StateUIWebTests",
+      "browser": "browser-tests.json",
+      "apiModules": [
+        "StateUIWeb"
+      ]
     },
     {
       "id": "apps:appkit",

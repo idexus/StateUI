@@ -40,7 +40,7 @@ public struct HostSuite: Sendable {
         let environment = ProcessEnvironment.inherited.forAPIRecord(recording ? .recorded : .held)
             .removing("STATEUI_API_MODULE", "STATEUI_API_MODULES", "STATEUI_API_ARGUMENTS")
         let held = try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests"], environment, reporter, scratch: .leased(permit))
+            tools.swift, TestManifest(checkout).arguments(for: "api.check"), environment, reporter, scratch: .leased(permit))
         return SuiteResult(suite: "api:StateUI", phases: [SuiteResult.Phase(name: recording ? "api StateUI recorded" : "api StateUI", passed: held)])
     }
 
@@ -69,9 +69,10 @@ public struct HostSuite: Sendable {
         if buildOnly || artifact != nil, host != .android {
             throw ToolingError(.invalidConfiguration, "A suite is built alone, or run from what such a build made, for host:android.")
         }
+        let plan = try HostTestPlan(checkout, host)
         if host == .web {
             #if os(macOS) || os(Linux)
-            let phases = try await WebSuite(checkout: checkout, tools: tools, permit: permit, api: api)
+            let phases = try await WebSuite(plan: plan, checkout: checkout, tools: tools, permit: permit, api: api)
                 .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:web", phases: phases)
             #else
@@ -81,8 +82,8 @@ public struct HostSuite: Sendable {
         if host == .winui {
             #if os(Windows)
             let phases = try await WinUISuite(
-                checkout: checkout, tools: tools, permit: permit, api: api, packages: WinUIPackages(environment: environment))
-                .run(filter: named?.expression, environment: checked, reporter: reporter)
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, packages: WinUIPackages(environment: environment))
+                .run(filter: named?.expression(conformance: plan.conformance), environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:winui", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The WinUI host's suite runs on Windows.")
@@ -90,8 +91,8 @@ public struct HostSuite: Sendable {
         }
         if host == .gtk {
             #if os(Linux)
-            let phases = try await GTKSuite(checkout: checkout, tools: tools, permit: permit, api: api)
-                .run(filter: named?.expression, environment: checked, reporter: reporter)
+            let phases = try await GTKSuite(plan: plan, checkout: checkout, tools: tools, permit: permit, api: api)
+                .run(filter: named?.expression(conformance: plan.conformance), environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:gtk", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The GTK host's suite runs on Linux.")
@@ -100,7 +101,7 @@ public struct HostSuite: Sendable {
         if host == .android {
             let destinations = self.destinations
             return try await AndroidSuite(
-                checkout: checkout, tools: tools, permit: permit, api: api, android: AndroidTools(environment: environment),
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, android: AndroidTools(environment: environment),
                 destinations: { await destinations(.android) }
             ).run(device: device, filter: named, buildOnly: buildOnly, architecture: architecture, artifact: artifact,
                   recording: recording ? revisions : nil, environment: checked, reporter: reporter)
@@ -109,31 +110,31 @@ public struct HostSuite: Sendable {
             #if os(macOS)
             let destinations = self.destinations
             let phases = try await UIKitSuite(
-                checkout: checkout, tools: tools, permit: permit, api: api, destinations: { await destinations(.uikit) })
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, destinations: { await destinations(.uikit) })
                 .run(device: device, filter: filter, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:uikit", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The UIKit host's suite runs on a Mac.")
             #endif
         }
-        let package = checkout.appendingPathComponent("lib/StateUI/StateUI.AppKit").path
+        let package = plan.package.path
         let lease = try await permit.hold(
             .folder(URL(fileURLWithPath: package).appendingPathComponent(".build")), for: "the AppKit host's suite", reporter: reporter)
         defer { lease.release() }
         reporter.progress("testing the AppKit host")
         let tests = try await run(
-            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression] } ?? []), checked, reporter, scratch: .held(lease))
+            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []), checked, reporter, scratch: .held(lease))
         var phases = [SuiteResult.Phase(name: "tests", passed: tests)]
         guard api != .leftOut else { return SuiteResult(suite: "host:\(host.rawValue)", phases: phases) }
 
         reporter.progress("checking the API records")
         let modules = try await ProductFolder.of(tools.swift, placing: ["--package-path", package], environment: checked).path
-        for module in ["StateUIAppKit", "StateUITesting"] {
+        for module in plan.apiModules {
             let environment = checked.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: "")
             let held = try await run(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+                TestManifest(checkout).arguments(for: "api.module"),
                 environment, reporter, scratch: .leased(permit))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: held))
         }

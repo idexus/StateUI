@@ -113,3 +113,20 @@ extension TestManifest {
         return ["test"] + (suite.parallel == true ? ["--parallel"] : []) + ["--package-path", root.appendingPathComponent(path).path]
     }
 }
+
+extension TestManifest {
+    func arguments(for role: String) throws -> [String] {
+        guard let check = checks[role], let relative = try suite(check.suite).package else {
+            throw ToolingError(.invalidConfiguration, "Missing test role \(role).")
+        }
+        let path = relative == "." ? root : root.appendingPathComponent(relative)
+        let expression: String
+        if let module = check.module, !module.isEmpty {
+            expression = "^" + NSRegularExpression.escapedPattern(for: module) + "\\."
+        } else {
+            let selectors = try TestFilter((check.selectors ?? []).joined(separator: ",")).names
+            expression = selectors.map { "\\." + $0 + ($0.contains("/") ? "$" : "/") }.joined(separator: "|")
+        }
+        return ["test", "--package-path", path.path, "--filter", expression]
+    }
+}

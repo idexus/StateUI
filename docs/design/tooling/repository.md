@@ -14,6 +14,15 @@ selectors that own it. The tool reads this file from the selected checkout
 for every invocation. It rejects duplicate IDs, unknown references,
 paths outside the checkout and unsupported versions.
 
+`suites` is an array. A `swiftpm` suite gives its `package` and optional
+`parallel` flag. A `host` gives its host, test package, product, conformance
+class, ordered `apiModules` for its API checks and optional declarations class. The Android registry and Web
+browser order belong to their packages. `heads` expands the workspace
+applications as AppKit heads. The [project runner](tests.md#project-runners)
+covers custom execution. Each entry in `checks` names a suite and its
+exact selectors or its whole test module. The command chooses a role,
+and the checkout supplies its class and method names.
+
 ## A host's suite
 
 `stateui repo test --suite host:<host>` runs a host's own suite as the host's
@@ -138,7 +147,7 @@ since it only gains members and one of a source since gone would link twice
 - and holds the facade to its API record for `wasm32-unknown-wasip1`. The
 host's own tests run in Node over a page with just enough of a DOM, through
 the host's relay; the conformance families and the host's tests that run a
-host - their classes listed in `WebSuite`, each needing a browser's layout,
+host - their classes listed in the Web package’s `browser-tests.json`, each needing a browser's layout,
 focus, dialogs and input - run headless in Google Chrome or Chromium (or the
 browser `STATEUI_BROWSER` names), each in a program of its own on a tab of
 its own, so nothing a class emulated - a touch screen among them - reaches the

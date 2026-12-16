@@ -6,6 +6,33 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    private var selection: WebTestSelection {
+        get throws { try WebTestSelection(HostTestPlan(RepositoryPlanTests.root, .web)) }
+    }
+
+    func testOneToolReadsEachCheckoutsOwnBrowserAndDocumentationTests() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try RepositoryPlanTests.copyPlan(to: root)
+        let manifest = root.appendingPathComponent(TestManifest.name)
+        let original = try String(contentsOf: manifest, encoding: .utf8)
+        let plan = try HostTestPlan(root, .web)
+        try FileManager.default.createDirectory(at: plan.package, withIntermediateDirectories: true)
+        let browser = plan.package.appendingPathComponent(try XCTUnwrap(plan.entry.browser))
+        for name in ["FirstTests", "SecondTests"] {
+            try original.replacingOccurrences(of: "ControlDictionaryTests", with: name)
+                .write(to: manifest, atomically: true, encoding: .utf8)
+            try #"{"schemaVersion":1,"classes":["\#(name)"]}"#.write(to: browser, atomically: true, encoding: .utf8)
+            let current = try WebTestSelection(plan)
+            let test = "\(plan.product).\(name)/testOne"
+            let selected = try current.split([test], filter: TestFilter(name))
+            XCTAssertEqual(selected.browser, ["\(plan.product).\(name)"])
+            XCTAssertTrue(selected.node.isEmpty)
+            XCTAssertEqual(try TestManifest(root).arguments(for: "docs.check").last, "\\.\(name)/")
+        }
+    }
+
     private let listed = [
         "StateUIWebTests.WebRelayTests/testOne", "StateUIWebTests.WebLookTests/testPaint",
         "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider",
@@ -13,8 +40,8 @@ final class WebSuiteTests: XCTestCase {
 
     /// Unfiltered, Node runs the host's own tests a page with a DOM enough for; a browser runs every conformance
     /// family and the host's classes that run a host.
-    func testTheTestsSplitWhereTheyRun() {
-        let (node, browser) = WebSuite.split(listed, filter: nil)
+    func testTheTestsSplitWhereTheyRun() throws {
+        let (node, browser) = try selection.split(listed, filter: nil)
         XCTAssertEqual(node, ["StateUIWebTests.WebRelayTests/testOne"])
         XCTAssertTrue(browser.starts(with: ["StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
         XCTAssertTrue(browser.contains("StateUIWebTests.WebLookTests"))
@@ -23,7 +50,7 @@ final class WebSuiteTests: XCTestCase {
     /// Every family, as `conformance run --all` asks for the class whole, runs each in a program of its own: one
     /// program holding them all strands the handlers its later families resume.
     func testEveryFamilyRunsApartWhenTheClassIsAskedWhole() throws {
-        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter(ConformanceRun.filter(for: .web, families: nil))) == ([], [
+        XCTAssertTrue(try selection.split(listed, filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(nil))) == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
     }
 
@@ -31,18 +58,18 @@ final class WebSuiteTests: XCTestCase {
     /// listing that came back empty, as a failed or a timed-out one does, lacks every family: no test ran, so the
     /// run cannot pass.
     func testWhatIsListedNothingOfIsSaid() throws {
-        XCTAssertEqual(WebSuite.missing(listed, filter: nil), [])
-        XCTAssertEqual(WebSuite.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")), [])
-        XCTAssertEqual(WebSuite.missing(listed, filter: try TestFilter("Bogus,Slider")), ["Bogus"])
-        XCTAssertEqual(WebSuite.missing([], filter: nil), ["WebConformanceTests"])
-        XCTAssertEqual(WebSuite.missing([], filter: try TestFilter(ConformanceRun.filter(for: .web, families: ["Button"]))), ["Button"])
+        XCTAssertEqual(try selection.missing(listed, filter: nil), [])
+        XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")), [])
+        XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Bogus,Slider")), ["Bogus"])
+        XCTAssertEqual(try selection.missing([], filter: nil), ["WebConformanceTests"])
+        XCTAssertEqual(try selection.missing([], filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]))), ["Button"])
     }
 
     /// A name is listed only whole: a family, class or test whose name another's begins with stands in for nothing.
     func testANameIsListedOnlyWhole() throws {
         let listed = ["StateUIWebTests.WebConformanceTests/testButtonMenu2", "StateUIWebTests.WebLookTestsExtra/testPaint",
                       "StateUIWebTests.WebRelayTests/testOneMore"]
-        let missing = WebSuite.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne,ButtonMenu"))
+        let missing = try selection.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne,ButtonMenu"))
         XCTAssertEqual(Set(missing), ["Button", "WebLookTests", "WebRelayTests/testOne"])
     }
 
@@ -51,19 +78,19 @@ final class WebSuiteTests: XCTestCase {
         let (browser, node) = ("StateUIWebTests.WebLookTests/testPaint", "StateUIWebTests.WebLookTestsExtra/testOther")
         let listed = [browser, "StateUIWebTests.WebLookTests/testColors", node]
         let filter = try TestFilter("WebLookTests/testPaint, WebLookTestsExtra/testOther")
-        XCTAssertEqual(WebSuite.missing(listed, filter: filter), [])
-        XCTAssertTrue(WebSuite.split(listed, filter: filter) == ([node], [browser]))
+        XCTAssertEqual(try selection.missing(listed, filter: filter), [])
+        XCTAssertTrue(try selection.split(listed, filter: filter) == ([node], [browser]))
     }
 
     /// A filter names a family, a class or a test, which runs where it belongs.
     func testAFilterRunsWhereItBelongs() throws {
-        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("Button")) == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
-        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("WebLookTests")) == ([], ["StateUIWebTests.WebLookTests"]))
-        XCTAssertTrue(WebSuite.split(listed, filter: try TestFilter("WebRelayTests/testOne")) == (["StateUIWebTests.WebRelayTests/testOne"], []))
+        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("Button")) == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
+        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("WebLookTests")) == ([], ["StateUIWebTests.WebLookTests"]))
+        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("WebRelayTests/testOne")) == (["StateUIWebTests.WebRelayTests/testOne"], []))
         // Families, a list of them: each its test, or its parts.
         let parted = listed + ["StateUIWebTests.WebConformanceTests/testVisualElement1", "StateUIWebTests.WebConformanceTests/testVisualElement2",
                                "StateUIWebTests.WebConformanceTests/testButtonMenu"]
-        XCTAssertTrue(WebSuite.split(parted, filter: try TestFilter("Button,VisualElement")) == ([], [
+        XCTAssertTrue(try selection.split(parted, filter: try TestFilter("Button,VisualElement")) == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testVisualElement1",
             "StateUIWebTests.WebConformanceTests/testVisualElement2"]))
     }

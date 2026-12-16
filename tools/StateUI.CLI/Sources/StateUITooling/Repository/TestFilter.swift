@@ -33,17 +33,17 @@ public struct TestFilter: Equatable, Sendable {
 
     /// The expression `swift test --filter` runs exactly the names by: a class's tests, a class's one test, a
     /// family's conformance test with its numbered parts.
-    public var expression: String {
+    public func expression(conformance: String) -> String {
         names.map { name in
             if name.contains("/") { return "\\.\(name)$" }
-            return name.hasSuffix("Tests") ? "\\.\(name)/" : "ConformanceTests/test\(name)[0-9]*$"
+            return name.hasSuffix("Tests") ? "\\.\(name)/" : "\\.\(conformance)/test\(name)[0-9]*$"
         }
         .joined(separator: "|")
     }
 
-    /// Whether the names ask for a conformance family, or for the conformance class of `host` whole.
-    public func namesConformance(of host: HostFamily) -> Bool {
-        names.contains { !$0.contains("/") && (!$0.hasSuffix("Tests") || $0 == "\(host.folder)ConformanceTests") }
+    /// Whether the names ask for a conformance family, or for the conformance class `conformance` whole.
+    public func namesConformance(_ conformance: String) -> Bool {
+        names.contains { !$0.contains("/") && (!$0.hasSuffix("Tests") || $0 == conformance) }
     }
 
     /// Whether the names ask for the class `named`, whole or one test of it.

@@ -226,22 +226,9 @@ public struct ToolingService: Sendable {
     }
 
     private func discoverSuites(for host: HostFamily?, in folder: URL) async throws -> TestSuiteList {
-        if let manifest = try TestManifest.nearest(folder), !manifest.repository {
-            return TestSuiteList(host: host, suites: try manifest.suites.map { try manifest.description($0.id) })
-        }
-        if let entries = try TestManifest.nearest(folder) {
-            let root = entries.root
-            let apps = entries.applications.compactMap { $0.package.map { root.appendingPathComponent($0) } }
+        if let manifest = try TestManifest.nearest(folder) {
             let elsewhere = RemoteWork.elsewhere(host, remotes: try RemoteMachines(project: folder).list())
-            var suites = TestDiscovery.suites(in: root, host: host, applications: apps, elsewhere: elsewhere)
-            for item in entries.suites where item.runner == .swiftpm || item.runner == .project {
-                let extra = try entries.description(item.id)
-                if item.runner == .project {
-                    suites.removeAll { $0.packageUri == extra.packageUri && $0.kind == .package }
-                    suites.append(extra)
-                } else if !suites.contains(where: { $0.packageUri == extra.packageUri }) { suites.append(extra) }
-            }
-            return TestSuiteList(host: host, suites: suites)
+            return try manifest.discover(host, elsewhere: elsewhere)
         }
         if FileManager.default.fileExists(atPath: folder.appendingPathComponent("Package.swift").path),
            !FileManager.default.fileExists(atPath: folder.appendingPathComponent("stateui.json").path),

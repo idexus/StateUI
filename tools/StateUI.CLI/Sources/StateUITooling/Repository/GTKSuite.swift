@@ -9,6 +9,7 @@ import StateUIToolingProtocol
 /// backend held to their API records, their C modules found by their maps and pkg-config's flags.
 /// Design: docs/design/tooling/repository.md#the-gtk-hosts-suite
 struct GTKSuite {
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
@@ -19,12 +20,12 @@ struct GTKSuite {
         // Every machine meets one desktop: a user who chose the accent, as GNOME's from 47 on.
         let desktop = environment.setting("ADW_DEBUG_ACCENT_COLOR", to: "blue")
         var phases: [SuiteResult.Phase] = []
-        if filter == nil {
+        if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Linux")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], desktop, reporter, scratch: .leased(permit))))
+                TestManifest(checkout).arguments(for: "foundation"), desktop, reporter, scratch: .leased(permit))))
         }
-        let testing = checkout.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing").path
+        let testing = plan.package.path
         let lease = try await permit.hold(
             .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the GTK host's suite", reporter: reporter)
         defer { lease.release() }
@@ -42,12 +43,12 @@ struct GTKSuite {
         let flags = (await ToolOutput.standardOutput(.name("pkg-config"), ["--cflags", "libadwaita-1", "libsoup-3.0", "webkitgtk-6.0"]) ?? "")
             .split(whereSeparator: \.isWhitespace).map(String.init)
         let arguments = (maps + flags).flatMap { ["-Xcc", $0] }
-        for module in ["StateUIGTK", "StateUIWebViewGTK"] {
+        for module in plan.apiModules {
             let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter,
+                TestManifest(checkout).arguments(for: "api.module"), held, reporter,
                 scratch: .leased(permit))))
         }
         return phases

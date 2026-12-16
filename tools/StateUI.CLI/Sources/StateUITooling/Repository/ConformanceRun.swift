@@ -140,7 +140,7 @@ public struct ConformanceRun: Sendable {
         return Part(host: host) { reporter in
             reporter.progress("running \(host.folder)'s conformance families: \(families?.joined(separator: ", ") ?? (selection == .changed ? "the stale ones" : "every one"))")
             return try await suites.run(
-                host, filter: Self.filter(for: host, families: families), device: device, recording: record,
+                host, filter: HostTestPlan(checkout, host).filter(families), device: device, recording: record,
                 staleOnly: selection == .changed && host != .android, revisions: revisions, api: .leftOut, reporter: reporter).phases
         }
     }
@@ -163,13 +163,6 @@ public struct ConformanceRun: Sendable {
         return phases
     }
 
-    /// What a host's suite is filtered by for `families` - the conformance class whole where none are named - as
-    /// every host reads a filter (`TestFilter`): the families by name. What the host declares it realizes -
-    /// `exports/<host>.txt`, which the Web writes none of - is held with them, whichever they are.
-    static func filter(for host: HostFamily, families: [String]?) -> String {
-        let named = families ?? ["\(host.folder)ConformanceTests"]
-        return (named + (host == .web ? [] : ["\(host.folder)DeclarationExportTests"])).joined(separator: ",")
-    }
 }
 
 extension ConformanceRun.Elsewhere {

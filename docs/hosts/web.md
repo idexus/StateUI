@@ -410,6 +410,12 @@ listeners. The host's own relay stands beneath it, and the suite reads what
 the page holds through functions of its own. It proves what the host does to
 the page's elements, not how a browser draws them.
 
+Add each class that needs a browser to
+[the ordered browser list](../../lib/StateUI/StateUI.Web/Testing/browser-tests.json).
+Keep touch screen checks before the desktop pointer checks. Ordinary Node
+tests are discovered directly from the compiled test module. The checkout
+names the conformance class separately, with one run per family.
+
 What needs a browser's own page runs next in Google Chrome or Chromium,
 headless - or the browser `STATEUI_BROWSER` names: the conformance suite,
 with the user's input as the browser takes it - every family, or the one

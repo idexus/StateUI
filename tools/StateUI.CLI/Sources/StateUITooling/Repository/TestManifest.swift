@@ -23,6 +23,9 @@ struct TestManifest: Sendable {
         var explicitConformance: Bool?
         var isolated: Bool?
         var browser: String?
+        var registry: String?
+        var onDevice: Bool?
+        var apiModules: [String]?
     }
 
     struct Check: Decodable, Sendable {
@@ -94,11 +97,11 @@ struct TestManifest: Sendable {
                 if path != "." { _ = try FolderFiles.place(path, in: root) }
             }
             if suite.runner == .host {
-                guard let host = suite.host, suite.id == "host:" + host.rawValue, suite.conformance != nil else {
+                guard let host = suite.host, suite.id == "host:" + host.rawValue, suite.conformance?.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*Tests/) != nil else {
                     throw invalid("Invalid host suite \(suite.id).")
                 }
             }
-            if suite.runner == .project {
+            if suite.runner == .project || suite.runner == .host {
                 guard let product = suite.product, product.wholeMatch(of: /[A-Za-z0-9_][A-Za-z0-9_.-]*/) != nil else {
                     throw invalid("Invalid test product for \(suite.id).")
                 }

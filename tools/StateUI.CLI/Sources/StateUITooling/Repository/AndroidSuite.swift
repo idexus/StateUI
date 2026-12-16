@@ -13,6 +13,7 @@ struct AndroidSuite {
     static let identity = ApplicationFile(
         identifier: "dev.stateui.androidtests", version: Release.version, build: 1, name: "StateUI Android host tests")
 
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
@@ -30,14 +31,14 @@ struct AndroidSuite {
         var swiftSDK: String
     }
 
-    private var tests: URL { checkout.appendingPathComponent("lib/StateUI/StateUI.Android/Tests") }
-    private let product = "StateUIAndroidTests"
+    private var tests: URL { plan.package }
+    private var product: String { plan.product }
 
     func run(
         device: String?, filter: TestFilter?, buildOnly: Bool, architecture: Architecture?, artifact: URL?,
         recording revisions: [String: String]? = nil, environment: ProcessEnvironment, reporter: BuildReporter
     ) async throws -> SuiteResult {
-        let unlisted = try Self.unlisted(in: tests.appendingPathComponent("Sources"))
+        let unlisted = try Self.unlisted(in: tests.appendingPathComponent("Sources"), registry: plan.entry.registry)
         guard unlisted.isEmpty else {
             throw ToolingError(.invalidConfiguration, "Listed nowhere, so never run: \(unlisted.joined(separator: ", ")).")
         }
@@ -72,25 +73,29 @@ struct AndroidSuite {
         let passed = try await runTests(apk, package: package, on: target, filter: filter?.written, reporter: reporter)
         var phases = [SuiteResult.Phase(name: "tests", passed: passed)]
         // The device reads no repository: what a run proved is held to the records here, or written there.
-        let declared = filter.map { $0.names(class: "AndroidDeclarationExportTests") } ?? true
+        let declared = plan.entry.declarations.map { name in filter?.names(class: name) ?? true } ?? false
         if passed, let revisions {
             phases.append(try await recordMarks(package: package, on: target, revisions: revisions, declared: declared, reporter: reporter))
-        } else if passed, filter == nil || filter?.namesConformance(of: .android) == true {
+        } else if passed, filter == nil || filter?.namesConformance(plan.conformance) == true {
             phases += try await holdRecords(package: package, on: target, whole: filter == nil, declared: declared, reporter: reporter)
         }
         onDevice.release()
         if let built, api != .leftOut {
-            phases.append(SuiteResult.Phase(name: "api StateUIAndroid", passed: try await recordAPI(built, environment: environment, reporter: reporter)))
+            for module in plan.apiModules {
+                let passed = try await recordAPI(built, module: module, environment: environment, reporter: reporter)
+                phases.append(SuiteResult.Phase(name: "api \(module)", passed: passed))
+            }
         }
         return SuiteResult(suite: "host:android", phases: phases)
     }
 
     /// The tests no list names, so none would run: a `func test` its file's `allTests` leaves out, a case the runner
     /// does not name.
-    static func unlisted(in sources: URL) throws -> [String] {
+    static func unlisted(in sources: URL, registry: String?) throws -> [String] {
+        guard let registry else { throw ToolingError(.invalidConfiguration, "Missing test registry.") }
         let files = FileManager.default
         let paths = ((files.enumerator(atPath: sources.path)?.allObjects as? [String]) ?? []).filter { $0.hasSuffix(".swift") }.sorted()
-        let runner = paths.first { $0.hasSuffix("AndroidTestRunner.swift") }
+        let runner = paths.first { $0.hasSuffix(registry) }
             .flatMap { try? String(contentsOf: sources.appendingPathComponent($0), encoding: .utf8) } ?? ""
         var missing: [String] = []
         for path in paths {
@@ -337,7 +342,7 @@ struct AndroidSuite {
     }
 
     /// The facade the build made, held to its API record for the ABI's triple and the Swift SDK.
-    private func recordAPI(_ built: Built, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Bool {
+    private func recordAPI(_ built: Built, module: String, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Bool {
         reporter.progress("checking the API record")
         let shown = await ToolOutput.text(built.compiler, ["sdk", "configure", "--show-configuration", built.swiftSDK, built.triple]) ?? ""
         let value = { (key: String) in
@@ -346,11 +351,11 @@ struct AndroidSuite {
         let android = checkout.appendingPathComponent("lib/StateUI/StateUI.Android/Sources/CStateUIAndroid/include/module.modulemap").path
         let host = checkout.appendingPathComponent("lib/StateUI/StateUI.Host/CStateUIHost/module.modulemap").path
         let arguments = ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(android)", "-Xcc", "-fmodule-map-file=\(host)"]
-        let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: "StateUIAndroid")
+        let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
             .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
             .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
         return try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+            tools.swift, TestManifest(checkout).arguments(for: "api.module"),
             held, reporter, scratch: .leased(permit))
     }
 }

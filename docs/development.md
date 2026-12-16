@@ -329,6 +329,15 @@ result fails the command.
 Add ordinary tests directly to their test target. For a new suite, declare
 its package and runner in [the checkout's manifest](design/tooling/repository.md#test-manifest).
 Keep device registration in the host package. No tool rebuild is needed.
+
+| Where a case runs | How to add it |
+|---|---|
+| SwiftPM, AppKit, GTK, WinUI | Add the test to the owning test target. WinUI isolates each test and runs conformance only on request. |
+| UIKit | Add an XCTestCase subclass to the simulator test application. Its runner discovers the test methods. |
+| Android | Register the method in the class’s `allTests` and a new class in the Android test runner. The suite checks registration. |
+| Web | Add the test to the Web test target. Add a browser-only class to [the ordered list](../lib/StateUI/StateUI.Web/Testing/browser-tests.json). |
+| Documentation, samples and API checks | When renaming a class or method that serves a named check, update its role in `stateui-tests.json` in the same commit. |
+
 For [application tests](interface/testing.md#run-a-test-in-your-application),
 use `stateui test list` and `stateui test run`.
 

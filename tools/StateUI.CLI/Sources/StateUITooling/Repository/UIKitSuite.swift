@@ -14,6 +14,7 @@ struct UIKitSuite {
     /// What the tests' application is - no application's `stateui.json`, the suite's own - at StateUI's release.
     static let identity = ApplicationFile(identifier: "dev.stateui.uikit.tests", version: Release.version, build: 1)
 
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
@@ -35,8 +36,8 @@ struct UIKitSuite {
         reporter.progress("booting \(simulator.name)")
         try await ToolStep.run(.name("xcrun"), ["simctl", "bootstatus", simulator.udid, "-b"], limit: .seconds(300))
 
-        let package = checkout.appendingPathComponent("lib/StateUI/StateUI.UIKit/Tests")
-        let product = "StateUIUIKitTests"
+        let package = plan.package
+        let product = plan.product
         let architecture = Architecture(rawValue: Machine.current.architecture) ?? .arm64
         let context = BuildContext(
             application: package, product: product, host: .uikit, configuration: .debug, architecture: architecture,
@@ -98,12 +99,12 @@ struct UIKitSuite {
         guard api != .leftOut else { return phases }
 
         reporter.progress("checking the API records")
-        for module in ["StateUIUIKit", "StateUITesting"] {
+        for module in plan.apiModules {
             let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: binaries.path).setting("STATEUI_API_TRIPLE", to: triple)
                 .setting("STATEUI_API_SDK", to: sdk.path).setting("STATEUI_API_ARGUMENTS", to: "")
             let passed = try await TestRun.swift(
-                tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
+                tools.swift, TestManifest(checkout).arguments(for: "api.module"),
                 held, reporter, scratch: .leased(permit))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: passed))
         }

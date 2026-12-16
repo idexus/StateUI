@@ -10,6 +10,7 @@ import StateUIToolingProtocol
 /// backend held to their API records.
 /// Design: docs/design/tooling/repository.md#the-winui-hosts-suite
 struct WinUISuite {
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
     let permit: BuildPermit
@@ -17,24 +18,23 @@ struct WinUISuite {
     var api = APIRecords.held
     let packages: WinUIPackages
 
-    /// The conformance suite, some fifteen minutes: run only where a filter names it.
-    static let conformance = "WinUIConformanceTests"
-
     /// What `swift test` is told for `filter`: every test in a process of its own - WinUI keeps the GDI objects of
     /// every window a test closes, and a process holds only so many - and no conformance unless asked.
-    static func narrowing(_ filter: String?) -> [String] {
-        (filter.map { ["--filter", $0] } ?? ["--skip", conformance]) + ["--parallel", "--num-workers", "1"]
+    private func narrowing(_ filter: String?) -> [String] {
+        let implicit = plan.entry.explicitConformance == true ? ["--skip", plan.conformance] : []
+        let workers = plan.entry.isolated == true ? ["--parallel", "--num-workers", "1"] : []
+        return (filter.map { ["--filter", $0] } ?? implicit) + workers
     }
 
     func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         try await WinUIProjection(library: checkout, packages: packages, permit: permit).ready(reporter: reporter)
         var phases: [SuiteResult.Phase] = []
-        if filter == nil {
+        if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Windows")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], environment, reporter, scratch: .leased(permit))))
+                TestManifest(checkout).arguments(for: "foundation"), environment, reporter, scratch: .leased(permit))))
         }
-        let testing = checkout.appendingPathComponent("lib/StateUI/StateUI.WinUI/Testing").path
+        let testing = plan.package.path
         let lease = try await permit.hold(
             .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the WinUI host's suite", reporter: reporter)
         defer { lease.release() }
@@ -47,7 +47,7 @@ struct WinUISuite {
         let machine = Architecture(rawValue: Machine.current.architecture) ?? .arm64
         reporter.progress("laying the Windows App SDK beside the test runner")
         try await WinUIHead.makeSelfContained(
-            products, executables: ["StateUIWinUITests-test-runner.exe"], architecture: machine, machine: machine,
+            products, executables: ["\(plan.product)-test-runner.exe"], architecture: machine, machine: machine,
             dependencies: try await WinUIHead.resolvedDependencies(
                 of: URL(fileURLWithPath: testing), scratch: [], compiler: tools.swift, environment: environment),
             packages: packages,
@@ -55,7 +55,7 @@ struct WinUISuite {
             reporter: reporter)
         reporter.progress("testing the WinUI host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing, "--skip-build"] + Self.narrowing(filter), environment, reporter, scratch: .held(lease))))
+            ["test", "--package-path", testing, "--skip-build"] + narrowing(filter), environment, reporter, scratch: .held(lease))))
 
         guard api != .leftOut else { return phases }
 
@@ -63,12 +63,12 @@ struct WinUISuite {
         let maps = ["StateUI/StateUI.WinUI/Sources/CStateUIWinUI/include", "Backends/WebView.WinUI/Relay/include", "StateUI/StateUI.Host/CStateUIHost"]
             .map { "-fmodule-map-file=\(checkout.appendingPathComponent("lib/\($0)/module.modulemap").path)" }
         let arguments = maps.flatMap { ["-Xcc", $0] }
-        for module in ["StateUIWinUI", "StateUIWebViewWinUI"] {
+        for module in plan.apiModules {
             let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter,
+                TestManifest(checkout).arguments(for: "api.module"), held, reporter,
                 scratch: .leased(permit))))
         }
         return phases

@@ -57,6 +57,28 @@ extension ToolingService {
 }
 
 extension TestManifest {
+    func discover(_ host: HostFamily?, elsewhere: Bool) throws -> TestSuiteList {
+        var listed: [TestSuiteDescription] = []
+        let apps = Set(applications.map(\.id))
+        let order = plans.portable + suites.map(\.id).filter { !plans.portable.contains($0) }
+        for id in order {
+            let entry = try suite(id)
+            guard let path = entry.package else { continue }
+            if entry.runner == .host && entry.host != host { continue }
+            let folder = path == "." ? root : root.appendingPathComponent(path)
+            let key = repository && entry.runner != .project ? (path == "." ? root.lastPathComponent : path) : id
+            if host == .appkit && apps.contains(id) {
+                listed += TestDiscovery.appKitTests(id: key, in: folder)
+            } else {
+                var item = try description(id)
+                item.id = key
+                item.onDevice = entry.onDevice == true || (entry.runner == .host && elsewhere)
+                listed.append(item)
+            }
+        }
+        return TestSuiteList(host: host, suites: listed)
+    }
+
     func description(_ id: String) throws -> TestSuiteDescription {
         let entry = try suite(id)
         guard let path = entry.package else { throw ToolingError(.invalidConfiguration, "Select a package rather than a group.") }

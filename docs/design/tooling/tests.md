@@ -6,7 +6,11 @@ plain Swift; an editor shows what it found and runs what is picked through it.
 
 ## What a folder holds
 
-`TestDiscovery` takes, in the order they are best run:
+In a checkout, the test manifest determines the packages, host ownership,
+execution order and device requirements. Workspace suite IDs keep the
+package paths used by editors. The shorter IDs in `repo test` come from
+the same entries. A project may supply its own manifest. Without one,
+`TestDiscovery` takes, in order:
 
 - the folder's own package, then the packages in `lib/` and `lib/StateUI/`,
   each with the `Testing` package standing inside it, then the folder's
