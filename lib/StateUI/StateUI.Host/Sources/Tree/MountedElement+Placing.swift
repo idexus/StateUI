@@ -79,6 +79,15 @@ extension MountedElement {
         }
     }
 
+    /// Lays out a model window synchronously using the same program as a native layout.
+    public func placeForTesting(in room: Size) -> HostPlacements? {
+        guard lifecycle == .active, let program = layoutProgram, let tree else { return nil }
+        laidOutRoom = (room.width, room.height)
+        program.layOut(room.width, room.height)
+        tree.takePlaces(of: self)
+        return placements
+    }
+
     /// Whether the program has shown a place for `child`, one of the element's children, since it holds it.
     func hasPlaced(_ child: MountedElement) -> Bool {
         guard let index = children.firstIndex(where: { $0 === child }) else { return false }

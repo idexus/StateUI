@@ -3851,6 +3851,7 @@ swift.type.property PathContract.data: static let data: ElementProperty<PathCont
 swift.type.property PickerContract.kind: static let kind: ElementProperty<PickerContract, PickerKind>
 swift.type.property PlaceholderElementContract.name: static let name: String
 swift.type.property PlaceholderElementContract.placeholder: static let placeholder: ElementProperty<PlaceholderElementContract, String>
+swift.type.property Placement.measureOnly: static var measureOnly: Placement { get }
 swift.type.property Point.zero: static let zero: Point
 swift.type.property PointsShapeContract.fillRule: static let fillRule: ElementProperty<PointsShapeContract, FillRule>
 swift.type.property PointsShapeContract.name: static let name: String

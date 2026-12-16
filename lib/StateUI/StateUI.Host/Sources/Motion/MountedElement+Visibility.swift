@@ -29,7 +29,7 @@ extension MountedElement {
     /// content only while it holds something to show (`holdsNothingToShow`).
     /// Design: docs/design/host/pages.md#a-toolbar-standing-in-content
     public var standsShown: Bool {
-        isFadingOut || value(.isVisible)?.bool != false && !holdsNothingToShow
+        !measuringOnly && (isFadingOut || value(.isVisible)?.bool != false && !holdsNothingToShow)
     }
 
     /// Whether the element answers no input: as the tree says, while it fades out (`presented`), or kept as it

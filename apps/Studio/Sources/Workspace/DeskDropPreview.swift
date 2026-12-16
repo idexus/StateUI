@@ -70,7 +70,7 @@ struct DeskDropPreview: View {
             .clipsContent(true)
             .accessibilityPresence(.hiddenWithContents)
         } placements: { context in
-            [Placement(Rect(x: context.bounds.width, y: context.bounds.height, width: 0, height: 0))]
+            [.measureOnly]
         }
         .measure { context in
             context.subviews[0].sizeThatFits(width: context.proposal.width, height: context.proposal.height)

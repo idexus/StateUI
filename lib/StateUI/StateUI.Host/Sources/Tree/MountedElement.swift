@@ -108,6 +108,15 @@
 
     /// Where the layout program last put the children, as the element presents them, and the children it was asked
     /// for, by their mounts.
+    var measuringOnly = false
+
+    private func participation(_ only: Bool) {
+        guard measuringOnly != only else { return }
+        measuringOnly = only
+        native.applied(changed: [.isVisible, .isEnabled, .ignoresInput], wasDescribed: false)
+        enablementTurned()
+    }
+
     private(set) var programPlaces: [HostPlacement] = []
     private(set) var programPlacedChildren: [UInt64] = []
 
@@ -279,6 +288,9 @@
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
         let answer = askProgram(program) ?? program.answered()
+        for (index, child) in children.enumerated() {
+            child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
+        }
         let placed = programPresentation.take(
             answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
@@ -606,6 +618,7 @@
             if let before = layoutProgram { tree.layoutLeft(before.slot) }
             layoutProgram = nil
             programPlaces = []
+            for child in children { child.participation(false) }
             programPlacedChildren = []
             programPresentation = LayoutProgramPresentation()
         case nil:

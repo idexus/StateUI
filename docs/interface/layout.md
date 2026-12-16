@@ -1132,6 +1132,34 @@ padding: it stands its views from its own top left, so leave the room in
 both a custom `Layout` and a `Grid`. The [element it builds](../controls/Layout.md)
 lists what each platform does with these.
 
+### Measure alternative controls
+
+Use `Placement.measureOnly` for each child you still need to measure
+but cannot show in the current room. Only the selected variant receives
+input. Use the same rule for sizing and placement. If the width is
+unspecified, measure the full variant first.
+
+```swift
+struct AdaptiveAction: View {
+    @State private var count = 0
+
+    private func choose(_ context: some LayoutContext<Int>) -> Int {
+        let width = context.subviews[0].sizeThatFits().width
+        return (context.proposal.width ?? width) >= width ? 0 : 1
+    }
+
+    var body: some View {
+        Layout([0, 1]) { index in
+            Button(index == 0 ? "Add another item" : "Add") { count += 1 }
+        } placements: { context in
+            let active = choose(context)
+            return context.subviews.indices.map { $0 == active ? Placement(context.bounds) : .measureOnly }
+        }
+        .measure { context in context.subviews[choose(context)].sizeThatFits() }
+    }
+}
+```
+
 ### Place the children
 
 1. Give `Layout` the items in display order. Distinct, stable `Hashable`

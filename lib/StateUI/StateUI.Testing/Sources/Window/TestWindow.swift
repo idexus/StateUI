@@ -282,7 +282,7 @@ public final class TestWindow {
     private func checkRoom() {
         guard let driver = driver as? ToolkitlessDriver, driver.layout != nil, let root else { return }
         func check(_ view: MountedElement) {
-            guard view.bool(.isVisible) != false else { return }
+            guard view.standsShown else { return }
             (view.native as? ToolkitlessView)?.collection?.checkRoom()
             for child in view.children { check(child) }
         }

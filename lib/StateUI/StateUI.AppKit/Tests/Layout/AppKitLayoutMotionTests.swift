@@ -12,6 +12,33 @@ import XCTest
 /// layout's motion, and follow a room that moves with no patch behind it.
 @MainActor
 final class AppKitLayoutMotionTests: XCTestCase {
+    @MainActor
+    func testMeasurementOnlyNeverShowsBothVariants() throws {
+        let compact = State(wrappedValue: true)
+        let host = AppKitRuntime.running {
+            let selected = compact.wrappedValue ? 0 : 1
+            Layout([0, 1]) { index in
+                Button("Choice \(index)") {}.id("choice.\(index)")
+            } placements: { context in
+                [0, 1].map { $0 == selected ? Placement(context.bounds) : .measureOnly }
+            }.height(60)
+        }
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        for selected in [0, 1, 0] {
+            compact.wrappedValue = selected == 0
+            host.runtime.pump.turn()
+            content.layoutSubtreeIfNeeded()
+            host.runtime.displayCycle.frame(now: 0)
+            for i in [0, 1] {
+                let item = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("choice.\(i)")))
+                let view = try XCTUnwrap((item.native as? AppKitElement)?.view)
+                XCTAssertEqual(item.acceptsAction, i == selected)
+                XCTAssertEqual(view.isHiddenOrHasHiddenAncestor, i != selected)
+            }
+        }
+    }
+
     /// A vertical stack of 100-wide boxes, 40 tall unless `heights` says
     /// otherwise, in `order`.
     private func stack(

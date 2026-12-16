@@ -41,6 +41,16 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
             .background(Palette.well)
             .accessibilityIdentifier("adaptive.fields")
 
+            Layout([0, 1]) { index in
+                Button(index == 0 ? "Clear both fields" : "Clear", action: clear)
+                    .accessibilityIdentifier("adaptive.clear.\(index)")
+            } placements: { context in
+                let selected = Self.variant(context)
+                return context.subviews.indices.map { $0 == selected ? Placement(context.bounds) : .measureOnly }
+            }
+            .measure { context in context.subviews[Self.variant(context)].sizeThatFits() }
+            .maximumWidth($room)
+
             Slider($room)
                 .accessibilityIdentifier("adaptive.room")
                 .accessibilityLabel("Room")
@@ -48,6 +58,16 @@ struct AdaptiveFieldsSample: SampleContent, ExampleContent {
                 .maximum(640)
         }
         .spacing(16)
+    }
+
+    private func clear() {
+        name = ""
+        city = ""
+    }
+
+    private static func variant(_ context: some LayoutContext<Int>) -> Int {
+        let full = context.subviews[0].sizeThatFits().width
+        return (context.proposal.width ?? max(200, full)) >= max(200, full) ? 0 : 1
     }
 
     /// Share a row equally while each field gets its least width. Otherwise give each the full width.

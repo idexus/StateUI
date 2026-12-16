@@ -3,6 +3,9 @@
 
 /// One child placement delivered to a native layout host.
 @_spi(Host) public struct HostPlacement: Equatable, Sendable {
+    /// Whether this child only participates in measurement.
+    public internal(set) var measuringOnly = false
+
     /// The child's rectangle in its layout's coordinates.
     public let bounds: Rect
 

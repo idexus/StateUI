@@ -8,7 +8,7 @@
 extension MountedElement {
     /// Whether the user's hand reaches the element: neither it nor any element holding it says `isEnabled(false)`.
     public var isEffectivelyEnabled: Bool {
-        value(.isEnabled)?.bool != false && parent?.isEffectivelyEnabled != false
+        !measuringOnly && value(.isEnabled)?.bool != false && parent?.isEffectivelyEnabled != false
     }
 
     /// Whether this branch can receive a new action in the front layer of its window.
@@ -42,7 +42,9 @@ extension MountedElement {
     /// disabled, `ignoresInput` true while it fades out, and no picture on a button or a toggle standing content.
     public func presented(_ property: PropertyKey) -> MemberValue? {
         switch property {
-        case .isEnabled where parent?.isEffectivelyEnabled == false: .bool(false)
+        case .isEnabled where measuringOnly || parent?.isEffectivelyEnabled == false: .bool(false)
+        case .isVisible where measuringOnly: .bool(false)
+        case .ignoresInput where measuringOnly: .bool(true)
         case .isRefreshEnabled: isEffectivelyEnabled ? offeredRefresh : offeredRefresh.map { _ in .bool(false) }
         case .ignoresInput where isFadingOut: .bool(true)
         // A control standing content in place of its words and picture presents no picture of its own.

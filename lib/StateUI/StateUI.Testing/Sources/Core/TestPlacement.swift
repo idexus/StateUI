@@ -35,6 +35,8 @@ extension ToolkitlessDriver {
         let size: Size
         if let measure {
             size = measure(LayoutProposal(width: w, height: h)).size
+        } else if element.layoutProgram != nil {
+            size = element.programSize(w) ?? .zero
         } else if element.type == .stack {
             size = StackArithmetic.size(of: children, orientation: orientation, spacing: spacing,
                                         padding: padding, width: w, height: h)
@@ -68,7 +70,20 @@ extension ToolkitlessDriver {
         let direction = element.layoutDirection
         let places: [Rect?]
         if let room {
+            let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
             switch element.type {
+            case _ where element.layoutProgram != nil:
+                for item in items {
+                    (item.element.native as? ToolkitlessView)?.measure = item.measure
+                }
+                let run = element.placeForTesting(in: Size(width: room.width, height: room.height))
+                places = items.indices.map { index in
+                    guard let run, run.places.indices.contains(index), !run.places[index].measuringOnly else { return nil }
+                    var local = run.place(of: index, in: bounds)
+                    local.x += room.x
+                    local.y += room.y
+                    return local
+                }
             case .stack:
                 places = StackArithmetic.places(of: items, orientation: orientation, spacing: spacing,
                     padding: padding, in: room, direction: direction)

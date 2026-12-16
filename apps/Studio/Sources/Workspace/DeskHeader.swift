@@ -114,7 +114,7 @@ struct DeskHeader: View {
         }
         return (Size(width: available, height: height), parts.map {
             if let rect = rects[$0] { return Placement(rect) }
-            return Placement(Rect(x: -1, y: -1, width: 0, height: 0), opacity: 0)
+            return .measureOnly
         })
     }
 

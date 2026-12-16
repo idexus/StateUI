@@ -64,7 +64,8 @@ struct LayoutProgramPresentation {
 
         var bodied = Set<Int>()
         for view in answer.children {
-            guard let body = (view.body ?? layoutBodies).host, !reducesMotion else { continue }
+            guard !view.target.measuringOnly, stood[view.key]?.target.measuringOnly != true,
+                  let body = (view.body ?? layoutBodies).host, !reducesMotion else { continue }
 
             bodied.insert(view.key)
             var last = stood[view.key]?.target

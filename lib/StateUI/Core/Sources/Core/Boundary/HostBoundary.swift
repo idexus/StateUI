@@ -224,7 +224,7 @@
 
     /// One placement as the host is handed it.
     static func placement(of placement: Placement) -> HostPlacement {
-        HostPlacement(
+        var result = HostPlacement(
             bounds: placement.bounds,
             translationX: placement.transform.x,
             translationY: placement.transform.y,
@@ -234,6 +234,8 @@
             opacity: placement.opacity,
             zIndex: placement.zIndex,
             shade: placement.shade)
+        result.measuringOnly = placement.measuringOnly
+        return result
     }
 
     /// Builds and returns a typed patch against the generation the host holds.

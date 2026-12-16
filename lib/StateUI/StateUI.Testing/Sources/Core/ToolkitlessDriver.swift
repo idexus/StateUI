@@ -311,8 +311,10 @@ final class ToolkitlessView: NativeElement {
     var frame: [Double]?
     var collection: TestCollection?
     func frameNumbers() -> [Double]? { frame }
+    var measure: ((LayoutProposal) -> TestMeasure)?
     func measured(width: Double?, height: Double?) -> HostChildSize {
-        HostChildSize(size: .zero, firstBaseline: nil)
+        let reply = measure?(LayoutProposal(width: width, height: height))
+        return HostChildSize(size: reply?.size ?? .zero, firstBaseline: reply?.firstBaseline)
     }
     let presentsView = true
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }

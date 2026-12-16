@@ -2,7 +2,7 @@
 # notes were last read against them. SampleReviewTests compares; only after the reading,
 # STATEUI_UPDATE_SAMPLES=1 records.
 AccessibilitySettingsSample.swift a59202e762c9d989
-AdaptiveFieldsSample.swift bdc1f7c279690bba
+AdaptiveFieldsSample.swift 36ea29bed768c86b
 AnalogClockSample.swift b69039e07084fcc2
 AnimatedInputSample.swift a3cd64776099538f
 AnimatedPropertySample.swift 0730344aec8799e1

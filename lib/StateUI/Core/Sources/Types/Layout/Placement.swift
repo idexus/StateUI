@@ -18,6 +18,16 @@
 ///
 /// Design: docs/design/types/placement.md#one-picture-on-every-platform
 public struct Placement: Equatable, Sendable {
+    var measuringOnly = false
+
+    /// Keeps the child available for measurement without presenting it or accepting input.
+    /// Use one ordinary placement for the selected variant and `.measureOnly` for the others.
+    public static var measureOnly: Placement {
+        var placement = Placement(Rect(x: 0, y: 0, width: 0, height: 0), opacity: 0)
+        placement.measuringOnly = true
+        return placement
+    }
+
     /// Where the view goes, in device units from the layout's own top left.
     public var bounds: Rect
 
