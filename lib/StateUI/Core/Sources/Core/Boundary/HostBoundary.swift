@@ -412,6 +412,9 @@
     /// Design: docs/design/core/scenes.md#a-close-that-is-asked
     public static var closeBeingAsked: Bool { OpenScenes.shared.closesBeingAsked }
 
+    /// The active host's visible page handlers in closing order. Nil until the window is mounted.
+    public static var visibleCloseHandlers: ((String, String) -> [Int32]?)?
+
     /// How many runs under way or waiting their turn descend from one begun after `mark`, a count `runsBegun` gave:
     /// the handlers an act after the mark raised and what they began; what a run begun before began is left out.
     public static func runsUnderWay(since mark: Int) -> Int { GateRuns.underWay(since: mark) }

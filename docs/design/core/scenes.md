@@ -101,7 +101,7 @@ The asking belongs to the core, one per open window:
   answer's task in `closeQuestions`; a request made meanwhile waits for that
   task and asks nothing. The task clears its own entry.
 - **Who is asked.** Every element of the window that hears
-  `windowCloseRequested`, as the tree stands rendered, the outermost first,
+  `windowCloseRequested` on the visible path, starting with the top sheet,
   and each one's answers one after another in the order written; the first
   that refuses ends the asking. A window in no render yet, or with
   nothing asked, closes at once, in the caller's own step, as it did before

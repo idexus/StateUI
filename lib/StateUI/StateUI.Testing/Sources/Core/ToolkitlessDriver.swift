@@ -22,7 +22,8 @@ final class ToolkitlessDriver: HostDriver {
     private let clock = ToolkitlessClock()
 
     /// The window's presentation: what a host's window controller keeps, so the page hears it is shown.
-    private var shownWindow = ShownWindow()
+    private var presentations: [UInt64: ShownWindow] = [:]
+    var installApplication: (() -> Void)?
 
     /// The element holding the keyboard; nil for none.
     private weak var focused: MountedElement?
@@ -37,12 +38,17 @@ final class ToolkitlessDriver: HostDriver {
         clock: StateUIHost.DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         self.clock.wound = clock
-        Renderer.shared.setApplication(OneWindowApplication(page: page))
+        if let installApplication {
+            installApplication()
+            self.installApplication = nil
+        } else {
+            Renderer.shared.setApplication(OneWindowApplication(page: page))
+        }
         let runtime = HostRuntime(
             clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { _ in ToolkitlessView() }, log: { _ in })
         runtime.toolkit = self
         self.runtime = runtime
-        shownWindow = ShownWindow()
+        presentations.removeAll()
         runtime.connectWindow()
         runtime.pump.turn()
         return runtime.tree
@@ -83,7 +89,7 @@ final class ToolkitlessDriver: HostDriver {
         runtime = nil
         clock.held = false
         clock.onFrame = nil
-        shownWindow = ShownWindow()
+        presentations.removeAll()
         focused = nil
         press = nil
     }
@@ -103,7 +109,7 @@ final class ToolkitlessDriver: HostDriver {
             let typing = focused.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } ?? false
             guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing)
                 || KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
-                                    front: shownWindow.frontPage, in: runtime) else {
+                                    front: presentations[element.mount]?.frontPage, in: runtime) else {
                 throw DriverCannot("press \(shortcut)", because: "no active command or view took the key")
             }
         case .pressDown(let point):
@@ -238,8 +244,15 @@ final class ToolkitlessDriver: HostDriver {
 /// reads is the tree's, and an act - a question, a file - is answered as a host answers one it cannot perform.
 extension ToolkitlessDriver: RuntimeToolkit {
     func presentRendered(touchedChrome: Bool) {
-        guard let runtime, let window = runtime.tree.root?.windows.first else { return }
-        _ = shownWindow.show(window, in: runtime.sessionPhases)
+        guard let runtime else { return }
+        let windows = runtime.tree.root?.windows ?? []
+        let mounts = Set(windows.map(\.mount))
+        presentations = presentations.filter { mounts.contains($0.key) }
+        for window in windows {
+            let shown = presentations[window.mount] ?? ShownWindow()
+            presentations[window.mount] = shown
+            _ = shown.show(window, in: runtime.sessionPhases)
+        }
         arrange()
     }
 

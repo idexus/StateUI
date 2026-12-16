@@ -6,6 +6,32 @@ import StateUI
 import StateUITesting
 
 @MainActor final class WindowKeyPressTests: XCTestCase {
+    func testOneSaveShortcutFollowsThePanelWithFocus() async throws {
+        let focused = State(wrappedValue: "")
+        let blocked = State(wrappedValue: false)
+        var saves: [String] = []
+        let window = try await TestWindow {
+            VStack {
+                HStack { TextField("").accessibilityIdentifier("left") }
+                    .onFocusWithinChanged { if $0 { focused.wrappedValue = "left" } }
+                HStack { TextField("").accessibilityIdentifier("right") }
+                    .onFocusWithinChanged { if $0 { focused.wrappedValue = "right" } }
+                Button("Save") { saves.append(focused.wrappedValue) }
+                    .isEnabled(!blocked.wrappedValue).keyboardShortcut("s")
+            }
+        }
+        let save = KeyPress("s", modifiers: .primary)
+        for side in ["left", "right"] {
+            try await window.element(side).perform(.focus)
+            try await window.perform(save)
+        }
+        blocked.wrappedValue = true
+        try await window.flush()
+        XCTAssertThrowsError(try window.send(save))
+        XCTAssertEqual(saves, ["left", "right"])
+        try await window.close()
+    }
+
     func testShortcutTypingAndSheet() async throws {
         var seen: [String] = []
         let open = State(wrappedValue: false)

@@ -72,7 +72,7 @@ extension OpenScene {
         return await answering.value
     }
 
-    /// Asks the elements of window `key` in the tree's order, each one's answers one after another as written:
+    /// Asks the visible pages of window `key`, each one's answers one after another as written:
     /// false at the first that refuses or never answers - its handler threw, its run was superseded. A window that
     /// went meanwhile is asked no more.
     private func ask(_ asked: [EventHandlers], toClose key: String) async -> Bool {
@@ -118,16 +118,19 @@ extension OpenScene {
 
 extension Renderer {
     /// The handlers of every element of window `window` of scene `scene` that is asked whether the window may
-    /// close, as the tree stands rendered, the outermost first; none for a window in no render yet.
+    /// close, from the innermost visible page out; none for a window in no render yet.
     func closeAsked(scene: String, window: String) -> [EventHandlers] {
         let standing = rendered?.children.first { $0.id == .named(scene) }?
             .children.first { $0.id == .named(window) }
         guard let standing else { return [] }
+        if let handlers = HostBoundary.visibleCloseHandlers?(scene, window) {
+            return handlers.compactMap { differ.handler(Int($0)) }
+        }
 
         var found: [EventHandlers] = []
         func walk(_ node: RenderedNode) {
+            node.children.reversed().forEach(walk)
             if let id = node.events[.windowCloseRequested], let handlers = differ.handler(id) { found.append(handlers) }
-            node.children.forEach(walk)
         }
         walk(standing)
         return found

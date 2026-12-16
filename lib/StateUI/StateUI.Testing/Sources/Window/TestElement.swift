@@ -11,6 +11,7 @@ public struct TestElement {
     /// How the element is found.
     enum Finding {
         /// By the identifier automation knows it by.
+        case window(UInt64)
         case identifier(String)
         indirect case descendant(TestElement, String)
         /// By the handle pinned on it: where each view wearing it stands now, the keys from the root down.
@@ -155,6 +156,11 @@ public struct TestElement {
     private func matches() throws -> [MountedElement] {
         guard let root = window.root else { throw TestFailure(code: .windowClosed, description: "no view is \(self)") }
         switch finding {
+        case .window(let mount):
+            guard let window = root.windows.first(where: { $0.mount == mount }) else {
+                throw TestFailure(code: .windowClosed, description: "The test window has closed.")
+            }
+            return [window]
         case .identifier(let identifier):
             return Self.all(in: root) { $0.value(.accessibilityIdentifier)?.string == identifier }
         case .descendant(let parent, let identifier):
@@ -175,6 +181,7 @@ extension TestElement: @MainActor CustomStringConvertible {
     /// How a failure names the element: by its identifier, or as the view its handle is pinned on.
     public var description: String {
         switch finding {
+        case .window(let mount): "window \(mount)"
         case .identifier(let identifier): "the view \"\(identifier)\""
         case .descendant(let parent, let name): "\(parent) → the view \"\(name)\""
         case .control: "the view the handle is pinned on"

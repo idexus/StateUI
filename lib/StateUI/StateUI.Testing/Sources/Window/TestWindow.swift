@@ -103,6 +103,14 @@ public final class TestWindow {
         }
     }
 
+    convenience init<App: Application>(application: @escaping @MainActor () -> App) async throws {
+        try await Self.standing?.close()
+        let driver = ToolkitlessDriver()
+        driver.installApplication = { Renderer.shared.setApplication(application()) }
+        self.init(driver: driver, law: .none, clock: nil) { Text("") }
+        try await settle(since: nil)
+    }
+
     /// Changes the test viewport without creating a new window.
     public func resize(to size: Size) async throws {
         guard isOpen, let driver = driver as? ToolkitlessDriver else {
@@ -174,13 +182,16 @@ public final class TestWindow {
         guard let window = root?.windows.first else {
             throw TestFailure(code: .windowClosed, description: "the window is closed already: there is none to ask to close")
         }
+        return try await requestClose(window)
+    }
+
+    func requestClose(_ window: MountedElement) async throws -> Bool {
         let begun = HostBoundary.runsBegun
         try diagnostics.observing { try driver.perform(.close, on: window) }
         try await answered(since: begun)
         try failIfHandlersFailed(since: begun, "during the request to close the window")
-        guard root?.windows.isEmpty != false else { return false }
-
-        try await close()
+        guard root?.windows.contains(where: { $0 === window }) != true else { return false }
+        if root?.windows.isEmpty != false { try await close() }
         return true
     }
 

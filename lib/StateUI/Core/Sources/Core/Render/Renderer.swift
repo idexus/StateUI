@@ -170,6 +170,7 @@ public final class Renderer {
             releaseTree()
             application = nil
             making = nil
+            HostBoundary.visibleCloseHandlers = nil
             OpenScenes.shared.reset()
             clearInvalidation()
             for handler in differ.takeFoundHandlers() { run(handler, teardown: ending) }

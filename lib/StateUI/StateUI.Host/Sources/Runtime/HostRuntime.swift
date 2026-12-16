@@ -341,7 +341,19 @@
     /// Whether a page or an arrangement of `window` answers for its close: what a host that registers its
     /// toolkit's question only while one does reads after a render.
     public static func isAskedToClose(_ window: MountedElement) -> Bool {
-        window.handler(.windowCloseRequested) != nil || window.children.contains(where: isAskedToClose)
+        !closeHandlers(in: window).isEmpty
+    }
+
+    private static func closeHandlers(in window: MountedElement) -> [Int32] {
+        var ids: [Int32] = []
+        func visit(_ node: MountedElement) {
+            guard node.lifecycle == .active, node.standsShown, node.type != .sheet else { return }
+            for child in node.children where node.shows(child) { visit(child) }
+            if let handler = node.handler(.windowCloseRequested) { ids.append(handler) }
+        }
+        for sheet in (window.tree?.presentedSheets(in: window) ?? []).reversed() { visit(sheet) }
+        visit(window)
+        return ids
     }
 
     /// The user closed `window`: what that tells (`toldOnClosing`) runs in order, each rendered before the next.
@@ -377,6 +389,12 @@
 
 extension HostRuntime: TurnPresenter {
     func presentRendered(touchedChrome: Bool) {
+        HostBoundary.visibleCloseHandlers = { [weak tree] scene, key in
+            guard let window = tree?.root?.windows.first(where: {
+                $0.id == .named(key) && $0.enclosing(type: .scene)?.id == .named(scene)
+            }) else { return nil }
+            return Self.closeHandlers(in: window)
+        }
         toolkit?.presentRendered(touchedChrome: touchedChrome)
         if !tree.frameCollectors.isEmpty { frames.laidOut() }
         // A window that hears links may stand now: what waits for one is given a turn later.

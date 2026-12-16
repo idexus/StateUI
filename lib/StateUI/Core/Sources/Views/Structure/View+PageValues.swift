@@ -194,8 +194,8 @@ extension View {
     ///         return try await window.confirm("Discard the changes?")
     ///     }
     ///
-    /// Every page and arrangement of the window that is asked answers, the outermost first, and the first that
-    /// refuses ends the asking. A refused `close()` throws `WindowError.closeRefused`; a handler that throws
+    /// Visible pages answer first, starting with the top sheet, then their containing arrangements.
+    /// The first refusal ends the request. A refused `close()` throws `WindowError.closeRefused`; a handler that throws
     /// keeps the window open, its error reported as any handler's. A window closed where nothing can be asked
     /// first - a scene swiped away, a browser's tab, the application quitting - is not asked.
     public func onWindowCloseRequested(_ decide: @escaping @MainActor () async throws -> Bool) -> Modified {

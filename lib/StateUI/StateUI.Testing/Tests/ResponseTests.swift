@@ -6,6 +6,47 @@ import StateUITesting
 import XCTest
 
 @MainActor final class ResponseTests: XCTestCase {
+    func testRemovingTheOwnerCancelsAPendingAnswer() async throws {
+        var script = TestResponses()
+        var waiting: CheckedContinuation<Bool, Never>?
+        script.confirm { _ in await withCheckedContinuation { waiting = $0 } }
+        let visible = State(wrappedValue: true)
+        let saved = State(wrappedValue: false)
+        let window = try await TestWindow(configuration: .init(responses: script)) {
+            VStack {
+                if visible.wrappedValue { LateSave(saved: saved.projectedValue) }
+                Text("Here")
+            }
+        }
+        try window.element("save").send(.activate)
+        for _ in 0..<20 where waiting == nil { try await window.flush() }
+        let response = try XCTUnwrap(waiting)
+        visible.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(try window.count("save"), 0)
+        response.resume(returning: true)
+        try await window.flush()
+        XCTAssertFalse(saved.wrappedValue)
+        try await window.close()
+    }
+
+    func testAMissingReplyFailsEvenIfThePageUsesTryOptional() async throws {
+        let window = try await TestWindow(configuration: .init(responses: TestResponses())) { Services() }
+        do { try await window.element("run").perform(.activate); XCTFail() }
+        catch { XCTAssertTrue(String(describing: error).contains("confirm")) }
+        try await window.close()
+    }
+
+    func testASimulatedFailureReachesThePage() async throws {
+        struct Offline: Error {}
+        var replies = TestResponses()
+        replies.confirm { _ in throw Offline() }
+        let window = try await TestWindow(configuration: .init(responses: replies)) { Services() }
+        try await window.element("run").perform(.activate)
+        try window.element("result").expect(TextElementContract.text, "")
+        try await window.close()
+    }
+
     func testAnswersInOrderAndChecksContents() async throws {
         var script = TestResponses()
         script.confirm { XCTAssertEqual($0.title, "Keep?"); return false }
@@ -57,5 +98,19 @@ private struct Services: View {
               try await window.saveFile([7], name: "note.txt") == nil else { return }
         let response = try await app.send(HTTPRequest("https://example.test", method: .post, body: [8]))
         result = "\(name) \(file.name) \(response.status)"
+    }
+}
+
+private struct LateSave: View {
+    @Environment(\.window) private var window
+    @Binding var saved: Bool
+
+    var body: some View {
+        Button("Save", policy: .ignoreWhileRunning) {
+            if try await window.confirm("Save?") {
+                try Task.checkCancellation()
+                saved = true
+            }
+        }.accessibilityIdentifier("save")
     }
 }

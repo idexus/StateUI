@@ -438,9 +438,9 @@ Every way of closing asks the same pages:
 
 - **One question.** Requests made while a page answers wait for that answer;
   the page is asked once.
-- **Every page of the window.** Each page and arrangement that is asked
-  answers, the outermost first, one answer after another; the first refusal
-  ends the asking.
+- **Visible pages.** The top sheet answers first. Visible content answers
+  before its containing arrangement. Inactive tabs and earlier pages in a
+  navigation stack have no vote. The first refusal ends the request.
 - **An answer that never comes keeps the window.** A handler that throws is
   reported as any handler's error, and a page that left the window before it
   answered gave no answer for what the window shows now.

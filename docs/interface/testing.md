@@ -124,6 +124,42 @@ let closed = try await window.requestClose()
 assert(closed)
 ```
 
+### Test a scene with two windows
+
+A `TestApplication` opens an application's default window group. A
+`TestApplicationWindow` limits lookups to that window. Use the same ID
+on both pages to verify the distinction between scene state and window
+state. `requestClose()` asks one window for consent. `app.close()` ends
+the session and releases both windows.
+
+```swift
+import StateUI
+import StateUITesting
+
+struct Documents: Application {
+    var body: some Scene { Editing() }
+}
+
+struct Editing: Scene {
+    @State private var document = "Start"
+
+    var body: some Scene {
+        WindowGroup {
+            TextEditor($document).accessibilityIdentifier("document")
+        }
+    }
+}
+
+let app = try await TestApplication { Documents() }
+let first = try app.firstWindow()
+let second = try await app.openWindow()
+try await first.element("document").perform(.type("Revised"))
+try second.element("document").expect(TextElementContract.text, "Revised")
+let accepted = try await first.requestClose()
+assert(accepted)
+try await app.close()
+```
+
 ## Acting and reading
 
 `perform(_:)` takes a `UserAction`, what a user does - `.activate`,

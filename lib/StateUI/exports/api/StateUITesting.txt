@@ -1,5 +1,8 @@
+swift.class TestApplication: @MainActor final class TestApplication
 swift.class TestClock: @MainActor final class TestClock
 swift.class TestWindow: @MainActor final class TestWindow
+swift.conformance TestApplication: Swift.Sendable
+swift.conformance TestApplicationWindow: Swift.Sendable
 swift.conformance TestClock: Swift.Sendable
 swift.conformance TestConfiguration: Swift.Sendable
 swift.conformance TestDropPoint: Swift.Sendable
@@ -47,6 +50,7 @@ swift.enum.case TestDropResult.delivered: case delivered
 swift.enum.case TestDropResult.refused: case refused
 swift.enum.case TestStep.Source.driver: case driver
 swift.enum.case TestStep.Source.model: case model
+swift.init TestApplication.init(_:): @MainActor init<App>(_ application: @escaping @MainActor @Sendable () -> App) async throws where App : Application
 swift.init TestClock.init(): @MainActor init()
 swift.init TestConfiguration.init(layout:responses:): @MainActor init(layout: TestLayout? = nil, responses: TestResponses? = nil)
 swift.init TestLayout.init(size:): @MainActor init(size: Size)
@@ -56,6 +60,11 @@ swift.init TestScenario.init(id:intent:page:steps:): @MainActor init(id: String,
 swift.init TestStep.Source.init(rawValue:): init?(rawValue: String)
 swift.init TestWindow.init(configuration:motionLaw:clock:_:): @MainActor convenience init(configuration: TestConfiguration, motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
+swift.method TestApplication.close(): @MainActor func close() async throws
+swift.method TestApplication.firstWindow(): @MainActor func firstWindow() throws -> TestApplicationWindow
+swift.method TestApplication.openWindow(): @MainActor func openWindow() async throws -> TestApplicationWindow
+swift.method TestApplicationWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
+swift.method TestApplicationWindow.requestClose(): @MainActor func requestClose() async throws -> Bool
 swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: Duration, step: Duration = .milliseconds(10)) async throws
 swift.method TestElement.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
 swift.method TestElement.drag(to:at:): @MainActor func drag(to target: TestElement, at point: TestDropPoint = .center) async throws -> TestDropResult
@@ -117,6 +126,7 @@ swift.property TestStep.Result.target: let target: String
 swift.property TestWindow.complaints: @MainActor var complaints: [Complaint] { get }
 swift.property TestWindow.steps: @MainActor var steps: Int { get }
 swift.property UserAction.description: var description: String { get }
+swift.struct TestApplicationWindow: @MainActor struct TestApplicationWindow
 swift.struct TestConfiguration: @MainActor struct TestConfiguration
 swift.struct TestElement: @MainActor struct TestElement
 swift.struct TestFailure.Code: struct Code

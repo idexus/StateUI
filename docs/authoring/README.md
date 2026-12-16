@@ -132,6 +132,15 @@ Use a [button with additional commands](../interface/navigation-and-presentation
 when the first entry should run the main action. In a menu, StateUI groups
 that action with the button’s `.menu` and `.contextMenu` commands.
 
+### Route Save to the focused panel
+
+Give the window a single Save command. Each panel changes the active
+model when `.onFocusWithinChanged` reports entry. Disable the command when
+the active model cannot be saved. A keyboard shortcut on a neighboring
+panel must never receive the action by accident. See
+[WindowKeyPressTests](../../lib/StateUI/StateUI.Testing/Tests/WindowKeyPressTests.swift)
+for the two-panel check, typing and presentation of a sheet.
+
 ## Verify a recipe
 
 Choose the command for the copy you want to test. Use `stateui test` in
