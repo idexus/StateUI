@@ -29,10 +29,18 @@ changes stays intact.
 
 ## Run the test
 
-From the StateUI checkout, run
+Run the original example from the StateUI checkout.
 
 ```sh
-swift test --package-path lib/StateUI/StateUI.Testing -Xswiftc -warnings-as-errors --filter ReviewTests
+stateui repo test --suite testing --filter ReviewTests/testSelection
+```
+
+If you [copied the two files into your application](README.md#in-your-application),
+run this from the project folder. Replace `Desk` with the suite ID from
+`stateui test list`.
+
+```sh
+stateui test run --suite Desk --filter ReviewTests/testSelection
 ```
 
 | Action in `TestWindow` | Selected characters | User changes |

@@ -21,10 +21,18 @@ content above its controls belongs inside that page. In this example
 
 ## Run the test
 
-From the StateUI checkout, run
+Run the original example from the StateUI checkout.
 
 ```sh
-swift test --package-path lib/StateUI/StateUI.Testing -Xswiftc -warnings-as-errors --filter NoteReaderTests
+stateui repo test --suite testing --filter NoteReaderTests/testOpenAndReturn
+```
+
+If you [copied the two files into your application](README.md#in-your-application),
+run this from the project folder. Replace `Desk` with the suite ID from
+`stateui test list`.
+
+```sh
+stateui test run --suite Desk --filter NoteReaderTests/testOpenAndReturn
 ```
 
 The test reads `Inbox`, activates `Read note` and checks for `Note 7`.

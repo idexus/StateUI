@@ -13,9 +13,10 @@ who can change it, and how the test will tell the difference.
 Use the StateUI version resolved by the application. Check the receiver,
 argument labels and builder context before writing a call. Start with the
 smallest example that matches the request. Write shared UI with `import StateUI`
-and test it with `StateUITesting`. Check the effect and a case that would
-expose a plausible mistake. If a capability is missing, identify the gap
-and the targets you could verify. Keep host objects, SPI and platform
+and test it with `StateUITesting`. [Run the test with `stateui`](#verify-a-recipe)
+and verify that the intended test ran. Check the effect and a case that
+would expose a plausible mistake. If a capability is missing, identify the
+gap and the targets you could verify. Keep host objects, SPI and platform
 branches out of the shared view.
 
 ## Find the answer in this checkout
@@ -57,25 +58,64 @@ the exact call in the client before recommending a different argument.
 
 ## Verify a recipe
 
-Discover the suite in this version with `stateui test list`. Expand a
-package with `stateui test list --suite <id>`. Run the exact test and
-check its result. In a StateUI checkout, for example, use
-`stateui repo test --suite testing --filter DraftTests/testEmpty`.
-[Try the failing variant](../interface/testing.md#run-a-test-in-your-application)
-to confirm the assertion guards the intended behavior.
+Choose the command for the copy you want to test. Use `stateui test` in
+your application and `stateui repo test` for the examples in the StateUI
+checkout. Each command runs the files in its own project.
 
-Run the command on the recipe page from the StateUI checkout. To try it
-in a separate client, copy the linked view and test into the same test
-target with the `StateUI` and `StateUITesting` products. The test target
-uses XCTest. Run `swift test --filter ReviewTests` or
-`swift test --filter NoteReaderTests` from the client package.
+### In your application
+
+Copy the view and test linked at the top of a recipe into the same
+XCTest target with access to `StateUI` and `StateUITesting`. In an app
+created with `stateui new`, put both files in `Tests/`.
+
+From the project folder, list the suites, then list the tests in your
+suite. Replace `Desk` with the suite ID from the first command. This
+example runs the [ReviewDesk](review-desk.md) selection test.
+
+```sh
+stateui test list
+stateui test list --suite Desk
+stateui test run --suite Desk --filter ReviewTests/testSelection
+```
+
+Use `--filter ReviewTests` to run the whole class, or omit the filter
+to run the entire suite. If a name is ambiguous, use `--test-id` with
+the full ID from the second command. For example, the suite `Desk`
+contains tests from the module `DeskTests`.
+
+```sh
+stateui test run --suite Desk --test-id DeskTests.ReviewTests/testSelection
+```
 
 When you move a recipe view into your application, make the test target
 depend on the shared UI module. Its view is internal by default. Import
 the module with `@testable import MyAppUI`, using your module's actual
 name, as in [HelloWorld](../../apps/HelloWorld/Tests/MainPageTests.swift).
 
-If a test fails, first check the identifier, the state owner and the
+### In the StateUI checkout
+
+The recipes belong to the `testing` suite. Run the command on either
+recipe page to check one example, or select both classes by separating
+their names with a comma.
+
+```sh
+stateui repo test --suite testing --list
+stateui repo test --suite testing --filter ReviewTests,NoteReaderTests --format json
+```
+
+### Check the result
+
+Check the exit status and the test names beside `passed` or `FAILED`.
+For automation, add `--format json` to a filtered run. Compare
+`result.selected` with the IDs you intended to run and check the matching
+entries in `result.phases`. Every name in a filter must match.
+
+Try the failure described in the recipe in a temporary copy. Rerun the
+same command there, check which assertion fails, then restore the code
+and run it again. For a shorter example,
+[test an empty draft](../interface/testing.md#run-a-test-in-your-application).
+
+If a test fails unexpectedly, first check the identifier, the state owner and the
 [diagnostic](../interface/composition-and-identity.md#complaints).
 A test window can check state, events and identity without rendering
 native controls. It cannot supply native text measurements or perform a
